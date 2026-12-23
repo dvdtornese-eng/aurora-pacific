@@ -128,6 +128,17 @@ const GUASTI = { 'op1-m1': {
   'l\'idrovolante regge tutto': m => { innesco(m, 'kf_perso').se.di[0].almeno = 9000; },
   'gli Zero non arrivano mai': m => { innesco(m, 'arrivano').se.di[1].secondi = 900; },
   'camera dentro l\'idrovolante': (m, t, f) => { f.inquadrature[1].da = [2, 1, -3]; },
+}, 'op6-m1': {
+  'nessuno si mette mai in coda': m => { innesco(m, 'in_coda').allora = innesco(m, 'in_coda').allora.filter(a => a.tipo !== 'entra'); },
+  'lo Zero è consegnato prima ancora di averlo chiesto': m => { innesco(m, 'consegna_1').se.di[0].secondi = 0; },
+  'chi porta via gli Zero non lascia solo nessuno': m => { innesco(m, 'soli').se = { tipo: 'tempo', secondi: 9000 }; },
+  'gli idrovolanti non arrivano mai': m => { innesco(m, 'salgono').allora = []; },
+  'le bombe non cadono, e nessuno torna più a casa': m => { innesco(m, 'sganciano').se = { tipo: 'distanza', chi: 'liberator', da: 'hitachi', sotto_m: 10 }; },
+  'punto di ripresa anche a partita persa': m => { innesco(m, 'riprendi').se = { tipo: 'dopo', innesco: 'a_casa', secondi: 0.5 }; },
+  'i Liberator segnati con un nome sbagliato': m => { m.obiettivi[1].segna = ['fortezze']; },
+  'si torna a casa prima di essersi contati': m => { m.esito.vittoria.attesa_s = 0; },
+  'gli Zero prendono ordini': m => { gruppo(m, 'fronte').obbedisce = false; },
+  'camera dentro la fusoliera': (m, t, f) => { f.inquadrature[1].da = [0, 0, 0]; },
 }, 'op6-m2': {
   'nessuno segue il capo, e la terza stella arriva lo stesso': m => { m.obiettivi.find(o => o.id === 'basso').riesce.di.pop(); },
   'si può volare alti senza che nessuno lo dica': m => { innesco(m, 'troppo_alto').se.di[2].sopra_m = 900; },
@@ -174,6 +185,7 @@ const GUASTI = { 'op1-m1': {
   'il serbatoio bucato con il formato vecchio': m => { m.formato = 7; },
   'camera sotto la prua del trasporto': (m, t, f) => { f.inquadrature[0].da = [2, -8, -40]; },
 }, 'op6-g2': {
+  'chi abbatte l\'ultima ondata troppo presto non finisce più': m => { const r = m.obiettivi.find(o => o.id === 'porto').riesce; r.di[0] = r.di[0].di[0]; },
   'chi viene colpito sgancia dritto lo stesso': m => { for (const x of 'abc') innesco(m, 'storti_' + x).se.di[3].al_massimo = 0.1; },
   'due bombe larghe bastano a perdere': m => { m.navi[0].resiste = 1; },
   'navi che non affondano mai': m => { for (const n of m.navi) n.resiste = 90; },
@@ -194,6 +206,43 @@ const GUASTI = { 'op1-m1': {
   'uno strumento da spegnere che non c\'è': m => { innesco(m, 'via').allora[1].spegni = ['radar']; },
   'l\'indovinello segna un\'isola che non c\'è': m => { m.obiettivi[1].segna[0].cosa = 'isola'; },
   'camera dentro la fusoliera': (m, t, f) => { f.inquadrature[2].da = [0, 0, 0]; },
+}, 'op7-m2': {
+  'le fiammelle non si vedono mai': m => { innesco(m, 'visti').se.di[0].di[1].entro_m = 5; innesco(m, 'visti').se.di[1].secondi = 900; },
+  'la fila non si rompe': m => { innesco(m, 'rotti').se.di[1].di = [{ tipo: 'dopo', innesco: 'visti', secondi: 900 }]; },
+  'gli altri quattro non arrivano': m => { innesco(m, 'luci').allora = innesco(m, 'luci').allora.filter(a => a.tipo !== 'entra'); },
+  'la Enterprise regge a tutto': m => { innesco(m, 'troppi').se.di[0].almeno = 9; nave(m, 'enterprise').resiste = 90; },
+  'le luci sull\'acqua non ci sono': m => { m.bersagli = []; },
+  'i due dietro l\'Avenger segnati senza dire che non si sa chi sono': m => { m.obiettivi[1].segna.forEach(s => { delete s.nascosto; }); },
+  'nessuno segue l\'Avenger': m => { innesco(m, 'adunata').allora = innesco(m, 'adunata').allora.filter(a => a.gruppo !== 'coda'); },
+  'chi non conta le fiammelle non finisce mai': m => { innesco(m, 'capo_giu').se.di[0].secondi = 9000; },
+  'si ordina a chi non risponde alla radio': m => { gruppo(m, 'quattro').obbedisce = 'sempre'; },
+  'camera dentro la fusoliera': (m, t, f) => { f.inquadrature[0].da = [0, 0, 0]; },
+}, 'op6-g1': {
+  'gli Wildcat dall\'alto non arrivano mai': m => { for (const x of ['due_sopra', 'wildcat']) innesco(m, x).allora = []; },
+  'chi viene lasciato solo non cade': m => { for (const i of m.inneschi) i.allora = i.allora.filter(a => a.tipo !== 'abbatti'); },
+  'i Val non si tuffano mai': m => { innesco(m, 'si_tuffano').se = { tipo: 'tempo', secondi: 9000 }; },
+  'gli ultimi tre non mollano mai Sette': m => { innesco(m, 'molla_ultimi').se = { tipo: 'tempo', secondi: 9000 }; },
+  'nessuno dice che Sette perde benzina': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'riga_bianca'); },
+  'quello solo non fuma mai': m => { innesco(m, 'fuma').se = { tipo: 'tempo', secondi: 9000 }; },
+  'camera dentro il Val': (m, t, f) => { f.inquadrature[0].da = [0, 0, 0]; },
+}, 'op7-s1': {
+  'la terza foto non si può fare': m => { const c = innesco(m, 'foto_3').se; JSON.stringify(c, (k, v) => { if (v?.tipo === 'punta') { v.oltre_gradi = 170; delete v.entro_gradi; } return v; }); },
+  'nessuno dice che manca il lato dell\'oceano': m => { m.inneschi = m.inneschi.filter(i => !['manca_l_oceano', 'dove_sei', 'fretta'].includes(i.id)); },
+  'chi non fotografa vola per sempre': m => { innesco(m, 'tardi').se = { tipo: 'tempo', secondi: 9000 }; },
+  'la quinta foto riesce appena nasce': m => { innesco(m, 'foto_vicina').se = { tipo: 'dopo', innesco: 'sicuro', secondi: 0 }; },
+  'gli Zero di dietro non hanno un gruppo': m => { m.gruppi = m.gruppi.filter(g => g.id !== 'coda'); },
+  'la ripresa a cose fatte': m => { innesco(m, 'arrivo').allora.push({ tipo: 'ripresa' }); },
+  'la pista non è segnata': m => { m.obiettivi.forEach(o => { delete o.segna; }); },
+  'camera dentro la fusoliera': (m, t, f) => { f.inquadrature[0].da = [0, 0, 0]; },
+}, 'op8-s2': {
+  'il capo non fa mai il buco in mezzo': m => { innesco(m, 'centro').se = { tipo: 'tempo', secondi: 9000 }; },
+  'chi non sgancia resta in volo per sempre': m => { innesco(m, 'intera').se = { tipo: 'tempo', secondi: 9000 }; },
+  'il Quattro non rimedia a chi sbaglia': m => { innesco(m, 'vado_io').se = { tipo: 'tempo', secondi: 9000 }; },
+  'gli Zero non si staccano mai dalla pista': m => { innesco(m, 'elica').allora = innesco(m, 'elica').allora.filter(a => a.tipo !== 'entra'); },
+  'nessuno dice da dove spara la batteria nascosta': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'verso_ovest'); },
+  'la batteria nascosta non tace mai': m => { m.bersagli.find(b => b.id === 'nascosta').raffiche_per_cadere = 90; innesco(m, 'faccio_io').allora.shift(); },
+  'il lato ovest della pista non cade con una bomba': m => { m.bersagli.find(b => b.id === 'taglio_ovest').bombe_per_cadere = 3; },
+  'camera dentro il P-47': (m, t, f) => { f.inquadrature[1].da = [0, 0, 0]; },
 }, 'op7-g2': {
   'gli Hellcat non mollano mai': m => { for (let i = 1; i < 6; i++) innesco(m, 'rotti_' + i).se.di[0].secondi = 900; },
   'chi è salvo non lo dice e non si unisce': m => { m.inneschi = m.inneschi.filter(i => !i.id.startsWith('su_')); },
@@ -223,6 +272,16 @@ const GUASTI = { 'op1-m1': {
   'nessuno parla mentre si mitraglia': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'a_meta'); },
   'bombe che nella scheda non ci sono': m => { m.giocatore.carico = 'bomba_250'; },
   'camera dentro lo Zero': (m, t, f) => { f.inquadrature[2].da = [2, 1, 3]; },
+}, 'op5-m2': {
+  'un atterraggio in una missione del formato 13': m => { m.formato = 13; },
+  'due trasporti che scendono insieme': m => { gruppo(m, 'uno').quanti = 2; },
+  'una pista che su quella mappa non c\'è': m => { gruppo(m, 'uno').compito.pista = 'lae'; },
+  'un finale che comincia di lato alla pista': m => { innesco(m, 'parte_due').allora[0].compito.punti = [[-1500, 500, -1800]]; },
+  'un finale che comincia sopra la pista': m => { gruppo(m, 'uno').compito.punti = [[800, 400, -450]]; },
+  'un posto fuori dalla pista': m => { gruppo(m, 'uno').compito.posto = [700, 0]; },
+  'trasporti che nessuno può perdere': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'due_persi'); },
+  'il riquadro che conta un gruppo che non c\'è': m => { m.obiettivi[0].conta = ['uno', 'quattro']; },
+  'caccia che non tornano indietro': m => { innesco(m, 'libero_uno').se.di[0].secondi = 900; },
 }, 'op5-m3': {
   'bombe che rimbalzano in una missione del formato 12': m => { m.formato = 12; for (const n of m.navi) delete n.esplode; },
   'una nave che esplode in una missione del formato 12': m => { m.formato = 12; for (const g of [m.giocatore, ...m.gruppi]) if (g.carico === 'bombe_500_rit_x4') g.carico = 'bombe_500_x4'; },
@@ -230,6 +289,29 @@ const GUASTI = { 'op1-m1': {
   'il giocatore con le bombe che non rimbalzano': m => { m.giocatore.carico = 'bombe_500_x4'; },
   'mercantili che le bombe non affondano': m => { for (const n of m.navi) if (n.resiste) n.resiste = 12; },
   'nessuna seconda strada per chi ha finito le bombe': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'solo_armi'); },
+}, 'op5-g2': {
+  'i P-38 arrivano in cima e non costa niente': m => { for (const k of [1, 2, 3]) innesco(m, 'caduto_' + k).allora = innesco(m, 'caduto_' + k).allora.filter(a => a.tipo !== 'abbatti'); },
+  'colpirli in cima non serve a niente': m => { for (const k of [1, 2, 3]) innesco(m, 'presi_' + k).se.di[1].di.forEach(c => { c.almeno = 99; }); },
+  'la cresta prima dell\'ultima ondata': m => { innesco(m, 'oltre').se.di = innesco(m, 'oltre').se.di.filter(c => c.tipo !== 'dopo'); },
+  'i due che cercano il giocatore non arrivano mai': m => { innesco(m, 'vogliono_te').allora = innesco(m, 'vogliono_te').allora.filter(a => a.tipo !== 'entra'); },
+  'nessuno dice che vogliono il giocatore': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'dietro'); },
+  'camera dentro il bimotore': (m, t, f) => { f.inquadrature[1].da = [0, 0, 0]; },
+}, 'op5-s1': {
+  'l\'ultimo stormo non gira mai verso la benzina': m => { innesco(m, 'quarta_passata').allora = [{ tipo: 'fase', id: 'la_corsa' }]; },
+  'la benzina che brucia con una bomba sola': m => { m.bersagli.find(b => b.id === 'fusti').bombe_per_cadere = 1; },
+  'ne basta uno': m => { m.obiettivi[0].riesce.di[0].almeno = 1; },
+  'gli Zero di rincalzo che spuntano davanti al muso': m => { innesco(m, 'rincalzo').allora[0].accanto.scarto = [600, 0, 0]; },
+  'nessuno dice che l\'ultimo stormo ha girato': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'tre_soli'); },
+  'camera dentro il bimotore': (m, t, f) => { f.inquadrature[1].da = [0, 0, 0]; },
+}, 'op5-m4': {
+  'bombe col paracadutino in una missione del formato 13': m => { m.formato = 13; },
+  'un aereo al posto della bomba col paracadutino': m => { m.ripiego_modelli = { bomba_par_23: 'g4m' }; },
+  'il giocatore con le bombe senza paracadute': m => { m.giocatore.carico = 'bombe_500_x4'; },
+  'un bombardiere senza paracadutini che sgancia da 42 metri': m => { gruppo(m, 'capo').carico = 'bombe_500_x4'; },
+  'aerei a terra che le bombe non distruggono': m => { for (const b of m.bersagli) if (/^[abde]/.test(b.id)) b.bombe_per_cadere = 12; },
+  'nessuna seconda strada per chi ha finito le bombe': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'solo_armi'); },
+  'il fuoco che corre su un aereo che non c\'è': m => { innesco(m, 'corre').allora[0].bersaglio = 'b9'; },
+  'basta passare su una fila sola': m => { innesco(m, 'abbastanza').se.al_massimo = 24; },
 }, 'op3-m1': {
   'gruppo che non esiste': m => { innesco(m, 'giu').se.di[0].b = 'betty'; },
   'campo scritto male': m => { innesco(m, 'mira').se.secondo = 3; },
@@ -281,7 +363,22 @@ const GUASTI = { 'op1-m1': {
   'una fabbrica che quattro bombe non bastano a colpire': m => { for (const b of m.bersagli) b.bombe_per_cadere = 3; },
 }, 'op2-m3': {
   'un obiettivo che compare già riuscito': m => { m.obiettivi.find(o => o.id === 'piccole').riesce.innesco = 'piccola_buona'; },
+}, 'op8-s1': {
+  'la catapulta in un formato che non la conosce': m => { m.formato = 13; },
+  'due aerei sulla stessa catapulta': m => { gruppo(m, 'due').quanti = 2; },
+  'gli aerei in sosta davanti alla catapulta': m => { gruppo(m, 'parcheggio').sul_ponte.posto = -2; },
+  'agganciato alla catapulta e anche in fila': m => { m.giocatore.sul_ponte.posto = 1; },
+  'chi non parte non perde mai': m => { innesco(m, 'arriva_muso').se = { tipo: 'dopo', innesco: 'lanciato', secondi: 20 }; },
+  'due bombe e la nave è ancora lì': m => { innesco(m, 'affonda').se.di[1].secondi = 9000; },
+  'gli schermi non si puliscono mai': m => { innesco(m, 'radar').se = { tipo: 'tempo', secondi: 9000 }; },
+  'il taglio porta fuori dalla mappa': m => { innesco(m, 'isola').allora[0].pos = [-60000, 420, 5300]; },
+  'il segno di casa in mezzo alla pista': m => { m.punti.soglia = [0, 65, 0]; },
+  'si vince senza essere a terra': m => { m.obiettivi[0].riesce = { tipo: 'dopo', innesco: 'mai', secondi: 0 }; },
+  'gli aerosiluranti non escono mai da Tinian': m => { innesco(m, 'isola').allora = innesco(m, 'isola').allora.filter(a => a.gruppo !== 'jill'); },
+  'atterrare per forza in una missione d\'aria': (m, t, f, s) => { s.tipo = 'difesa_flotta'; },
+  'camera dentro il ponte': (m, t, f) => { f.inquadrature[2].a = [0, 2, 10]; },
 }, 'op8-m3': {
+  'il segno porta a casa e lascia solo chi va coperto': m => { for (const o of m.obiettivi) o.segna = o.segna?.filter(x => x.cosa !== 'capo'); },
   'la flotta segnata sulla carta prima di trovarla': m => { delete m.navi.find(n => n.id === 'zuikaku').visto_come; },
   'una nave che nessuno trova mai': m => { m.navi.find(n => n.id === 'cisterna').visto_come = 'niente'; },
   'una nave nascosta con il formato di ieri': m => { m.formato = 12; },
@@ -296,6 +393,19 @@ const GUASTI = { 'op1-m1': {
   'gli Zero di fronte non entrano mai': m => { innesco(m, 'altri_due').se.secondi = 900; },
   'silenzio lungo in uscita': m => { innesco(m, 'non_restare').volte = 1; },
   'il compagno risponde dopo la fine': m => { m.obiettivi[0].riesce.di.pop(); m.obiettivi[0].riesce.di[1].sopra_m = 2500; },
+}, 'op9-m4': {
+  'i cannoni con il formato di ieri': m => { m.formato = 13; },
+  'cannoni che non sanno a chi tirare': m => { delete innesco(m, 'via').allora.find(a => a.tipo === 'cannoneggia').contro; },
+  'cannoni che sparano a sé stessi': m => { const a = innesco(m, 'via').allora.find(x => x.tipo === 'cannoneggia'); a.contro = a.nave; },
+  'cannoni a raffica': m => { innesco(m, 'via').allora.find(a => a.tipo === 'cannoneggia').ogni_s = 1; },
+}, 'op8-m4': {
+  'le luci di una nave che non c\'è': m => { innesco(m, 'lume').allora[0].elenco = ['hornet']; },
+  'luci né accese né spente': m => { innesco(m, 'luci').allora.find(a => a.tipo === 'illumina').stato = 'forse'; },
+  'le luci con il formato di ieri': m => { m.formato = 13; },
+  'un nome di nave scritto in minuscolo': m => { m.navi.find(n => n.id === 'lexington').insegna = 'Lexington'; },
+  'nessun ponte libero': m => { innesco(m, 'cavo').se.da = 'belleau'; },
+  'il ritorno non comincia mai': m => { innesco(m, 'ritorno').se = { tipo: 'tempo', secondi: 900 }; },
+  'il gregario in acqua che nessuno può trovare': m => { innesco(m, 'segnato').se.di[1] = { tipo: 'tempo', secondi: 900 }; },
 }, 'op4-m4': {
   'la voce di una pista che non c\'è': m => { innesco(m, 'sentiero_alto').se.nave = 'carney'; },
   'la torre aspetta una voce che non esiste': m => { innesco(m, 'pista_ancora_libera').se.di[1].innesco = 'sentiero_buonissimo'; },
@@ -319,8 +429,8 @@ const GUASTI = { 'op1-m1': {
 } };
 
 function guai(id, rompi) {
-  const m = leggi(`missioni/${id}.json`), t = leggi(`testi/${id}.json`), f = leggi(`filmati/${id}.json`), operazione = operazioni.find(o => o.missioni.some(x => x.id === id)), scheda = operazione.missioni.find(x => x.id === id);
-  rompi(m, t, f);
+  const m = leggi(`missioni/${id}.json`), t = leggi(`testi/${id}.json`), f = leggi(`filmati/${id}.json`), operazione = operazioni.find(o => o.missioni.some(x => x.id === id)), scheda = structuredClone(operazione.missioni.find(x => x.id === id));
+  rompi(m, t, f, scheda);
   const fermi = [...controllaMissione(m, t, scheda, operazione), ...controllaApertura(m, f)];
   return fermi.length ? fermi : verifica(m, t, scheda).guai;
 }

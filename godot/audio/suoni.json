@@ -20,8 +20,8 @@
   "voci": { "controllo": "terra", "torre": "terra", "terra": "terra", "mitragliere": "interfono", "io": "interfono", "secondo": "interfono", "puntatore": "interfono" },
   "altre": "aereo",
   "timbri": {
-   "terra": { "radio": true, "alti_hz": 450, "bassi_hz": 2600, "sporco": 0.2, "fruscio_db": -5, "voce_db": 6 },
-   "aereo": { "radio": true, "alti_hz": 360, "bassi_hz": 3100, "sporco": 0.28, "fruscio_db": 0, "voce_db": 7, "sotto": ["radio_motore"] },
+   "terra": { "radio": true, "alti_hz": 250, "bassi_hz": 3600, "sporco": 0.2, "fruscio_db": -5, "voce_db": 6 },
+   "aereo": { "radio": true, "alti_hz": 220, "bassi_hz": 3800, "sporco": 0.28, "fruscio_db": 0, "voce_db": 7, "sotto": ["radio_motore"] },
    "interfono": { "radio": false, "voce_db": -4, "sotto": ["interfono_vento", "interfono_motore"] }
   },
   "nomi": { "controllo": "MIDWAY", "capo": "LEADER", "tre": "RED THREE", "quattro": "RED FOUR", "sei": "SIX", "otto": "EIGHT", "mitragliere": "GUNNER", "gregario": "WINGMAN", "due": "TWO", "torre": "TOWER", "terra": "BASE", "pilota-usa": "LEADER" },
@@ -161,24 +161,20 @@
   "_come_si_legge": "Per famiglia tre strati (basso = minimo, crociera, alto = pieno; chi ne ha due lo dice con «strati»), ognuno con la versione da dentro l'abitacolo. tono = altezza al minimo e al massimo di ogni strato. Gli altri aerei usano la crociera. passaggio = quale suono fa quando passa raso.",
   "passaggio": { "entro_m": 70, "almeno_ms": 70, "anticipo_s": 0.9, "di_nuovo_oltre_m": 300 },
   "famiglie": {
-   "radiale": { "file": "motore_radiale", "tono_basso": [0.85, 1.25], "tono_crociera": [0.82, 1.14], "tono_alto": [0.82, 1.1], "db": -11, "db_altri": -7, "unit": 45, "passaggio": "passaggio", "aerei": ["f4f", "f4u", "f6f", "p47", "tbf", "sbd", "t28", "sb2c"] },
-   "radiale_giapponese": { "file": "motore_radiale_giapponese", "tono_basso": [0.85, 1.25], "tono_crociera": [0.82, 1.16], "tono_alto": [0.84, 1.12], "db": -13, "db_altri": -9, "unit": 45, "passaggio": "passaggio_giapponese", "aerei": ["a6m", "zero", "b5n", "d3a", "j2m", "n1k", "ki43", "a5m", "b6n", "jfight", "shinden"] },
-   "bimotore": { "file": "motore_bimotore", "tono_basso": [0.88, 1.2], "tono_crociera": [0.85, 1.12], "tono_alto": [0.85, 1.08], "db": -11, "db_altri": -7, "unit": 60, "passaggio": "passaggio", "aerei": ["b25", "b26", "g3m", "ki21", "g4m", "pby"] },
-   "quadrimotore": { "file": "motore_quadrimotore", "tono_basso": [0.9, 1.15], "tono_crociera": [0.88, 1.1], "tono_alto": [0.88, 1.08], "db": -8, "db_altri": -5, "unit": 80, "passaggio": "passaggio", "aerei": ["b17", "b29"] },
-   "linea": { "file": "motore_linea", "strati": ["basso", "alto"], "tono_basso": [0.8, 1.25], "tono_alto": [0.75, 1.1], "db": -9, "db_altri": -6, "unit": 45, "passaggio": "passaggio", "aerei": ["p51", "p40", "p38", "spitfire", "ki61", "d4y"] },
-   "radiale": { "file": "motore_radiale", "tono_basso": [0.85, 1.25], "tono_crociera": [0.82, 1.14], "tono_alto": [0.82, 1.1], "db": -8.5, "db_altri": -12, "unit": 45, "passaggio": "passaggio", "aerei": ["f4f", "f4u", "f6f", "p47", "tbf", "sbd", "t28", "sb2c"] },
-   "radiale_giapponese": { "file": "motore_radiale_giapponese", "tono_basso": [0.85, 1.25], "tono_crociera": [0.82, 1.16], "tono_alto": [0.84, 1.12], "db": -9.5, "db_altri": -14, "unit": 45, "passaggio": "passaggio_giapponese", "aerei": ["a6m", "zero", "b5n", "d3a", "j2m", "n1k", "ki43", "jfight", "shinden"] },
-   "bimotore": { "file": "motore_bimotore", "tono_basso": [0.88, 1.2], "tono_crociera": [0.85, 1.12], "tono_alto": [0.85, 1.08], "db": -8.5, "db_altri": -12, "unit": 60, "passaggio": "passaggio", "aerei": ["b25", "g3m", "ki21", "g4m"] },
-   "quadrimotore": { "file": "motore_quadrimotore", "tono_basso": [0.9, 1.15], "tono_crociera": [0.88, 1.1], "tono_alto": [0.88, 1.08], "db": -8.5, "db_altri": -10, "unit": 80, "passaggio": "passaggio", "aerei": ["b17", "b29"] },
-   "linea": { "file": "motore_linea", "strati": ["basso", "alto"], "tono_basso": [0.8, 1.25], "tono_alto": [0.75, 1.1], "db": -8.5, "db_altri": -11, "unit": 45, "passaggio": "passaggio", "aerei": ["p51", "p40", "p38", "spitfire", "ki61"] }
+   "radiale": { "file": "motore_radiale", "tono_basso": [0.85, 1.25], "tono_crociera": [0.82, 1.14], "tono_alto": [0.82, 1.1], "db": -8.5, "db_altri": -12, "unit": 45, "passaggio": "passaggio", "aerei": ["f4f", "f4u", "f6f", "p47", "tbf", "tbd", "sbd", "t28", "sb2c"] },
+   "radiale_giapponese": { "file": "motore_radiale_giapponese", "tono_basso": [0.85, 1.25], "tono_crociera": [0.82, 1.16], "tono_alto": [0.84, 1.12], "db": -9.5, "db_altri": -14, "unit": 45, "passaggio": "passaggio_giapponese", "aerei": ["a6m", "zero", "b5n", "d3a", "j2m", "n1k", "ki43", "a5m", "b6n", "jfight", "shinden"] },
+   "bimotore": { "file": "motore_bimotore", "tono_basso": [0.88, 1.2], "tono_crociera": [0.85, 1.12], "tono_alto": [0.85, 1.08], "db": -8.5, "db_altri": -12, "unit": 60, "passaggio": "passaggio", "aerei": ["b25", "b26", "c47", "g3m", "ki21", "g4m", "pby"] },
+   "quadrimotore": { "file": "motore_quadrimotore", "tono_basso": [0.9, 1.15], "tono_crociera": [0.88, 1.1], "tono_alto": [0.88, 1.08], "db": -8.5, "db_altri": -10, "unit": 80, "passaggio": "passaggio", "aerei": ["b17", "pb4y", "b29"] },
+   "linea": { "file": "motore_linea", "strati": ["basso", "alto"], "tono_basso": [0.8, 1.25], "tono_alto": [0.75, 1.1], "db": -8.5, "db_altri": -11, "unit": 45, "passaggio": "passaggio", "aerei": ["p51", "p40", "p38", "spitfire", "ki61", "d4y"] }
   },
   "per_squadra": ["radiale_giapponese", "radiale"]
  },
 
  "musica": {
   "_come_si_legge": "Brani di Kevin MacLeod (CC BY 4.0, credito obbligatorio: lo mostra la scheda dei riconoscimenti). La musica segue le ondate (audio/regia_musica.gd): calma, tensione = arrivano i nemici, ingaggio = si combatte, respiro = ondata finita (il finale dello stesso brano), ripresa = si riparte; la battaglia dopo usa ingaggio2 e respiro2, poi si ricomincia; vittoria e sconfitta chiudono il quadro. I cambi aspettano la battuta: bpm e misura (battiti per battuta, 4 se non c'è scritto) sono misurati [DA VERIFICARE a orecchio]. menu = per le schermate (classe MusicaMenu).",
-  "db": -5.5,
-  "sotto_i_miei_spari_db": -4,
+  "db": -1.0,
+  "radio_abbassa_db": -6,
+  "sotto_i_miei_spari_db": -6,
   "_regia": "entro_m = un aereo nemico più vicino sta arrivando (entro_navi_m per le navi); addosso_m = si combatte; campo_m = l'ondata è finita quando nessuno è più vicino di così, anche se altri arrivano da lontano; di_nuovo_m = chi arriva così vicino interrompe il finale dell'ondata; resta_s = tensione dopo che si sono allontanati; battaglia_s = musica di battaglia dopo l'ultimo colpo; quiete_s = senza nessuno prima di dire che l'ondata è finita, fuga_s se invece di cadere se ne sono andati; fresco_s = un abbattimento più vecchio non si festeggia; respiro_s = quanto dura il finale dell'ondata.",
   "regia": { "entro_m": 4500, "entro_navi_m": 3500, "addosso_m": 700, "campo_m": 3000, "di_nuovo_m": 2000, "resta_s": 8.0, "battaglia_s": 12.0, "quiete_s": 1.5, "fuga_s": 8.0, "fresco_s": 20.0, "respiro_s": 9.0 },
   "menu": { "file": "musica_menu", "db": -12, "brano": "Heroic Age" },

@@ -1,0 +1,1749 @@
+{
+ "id": "p47",
+ "nome": "Republic P-47D Thunderbolt",
+ "origine": {
+  "file": "republic-p-47-thunderbolt.glb",
+  "pagina": "https://sketchfab.com/3d-models/e831a70ab29c42d3a1dbd352d8bd4684",
+  "muso": "-y",
+  "apertura": 12.43,
+  "beccheggio": 12.4,
+  "centro": [
+   0,
+   1.4,
+   -2.27
+  ]
+ },
+ "misure_vere": {
+  "apertura": 12.43,
+  "lunghezza": 11.0
+ },
+ "vernici": [
+  "paint"
+ ],
+ "colori": {
+  "taglio": {
+   "colore": [
+    0.07,
+    0.075,
+    0.045
+   ],
+   "ruvido": 0.6
+  },
+  "vano": {
+   "colore": [
+    0.12,
+    0.13,
+    0.05
+   ],
+   "ruvido": 0.7
+  },
+  "sotto": {
+   "colore": [
+    0.2,
+    0.23,
+    0.25
+   ],
+   "ruvido": 0.6
+  }
+ },
+ "pezzi": [
+  {
+   "nodo": "via",
+   "nota": "coccarde inglesi appoggiate su ali e fianchi",
+   "materiale": "Palette.*001",
+   "facce": [
+    600,
+    2700
+   ],
+   "scatola": [
+    [
+     3.6,
+     4.5
+    ],
+    [
+     -0.4,
+     0.0
+    ],
+    [
+     -0.05,
+     0.8
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "materiale": "Palette.*001",
+   "facce": [
+    600,
+    1500
+   ],
+   "scatola": [
+    [
+     0.55,
+     0.72
+    ],
+    [
+     -0.3,
+     0.35
+    ],
+    [
+     2.1,
+     2.8
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "nota": "codice RS e numero di serie appoggiati",
+   "materiale": "Palette.*001",
+   "facce": [
+    500,
+    1500
+   ],
+   "scatola": [
+    [
+     0.58,
+     0.72
+    ],
+    [
+     -0.05,
+     0.55
+    ],
+    [
+     1.0,
+     1.7
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "materiale": "Palette.*001",
+   "facce": [
+    40,
+    420
+   ],
+   "scatola": [
+    [
+     0.24,
+     0.43
+    ],
+    [
+     -0.15,
+     0.22
+    ],
+    [
+     4.8,
+     5.8
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "facce": [
+    4,
+    340
+   ],
+   "scatola": [
+    [
+     0.03,
+     0.07
+    ],
+    [
+     0.94,
+     1.1
+    ],
+    [
+     5.84,
+     6.2
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "gruppo": "vetro",
+   "nodo": "Vetro",
+   "materiale": "Palette.*003",
+   "scatola": [
+    [
+     -1,
+     1
+    ],
+    [
+     0.7,
+     1.4
+    ],
+    [
+     0,
+     2.6
+    ]
+   ]
+  },
+  {
+   "gruppo": "elica",
+   "nodo": "Elica",
+   "facce": [
+    3200,
+    3420
+   ],
+   "scatola": [
+    [
+     -2.1,
+     2.1
+    ],
+    [
+     -2.1,
+     2.1
+    ],
+    [
+     -3.4,
+     -2.9
+    ]
+   ]
+  },
+  {
+   "gruppo": "elica",
+   "nodo": "Elica",
+   "nota": "mozzo e ogiva",
+   "facce": [
+    260,
+    480
+   ],
+   "scatola": [
+    [
+     -0.3,
+     0.3
+    ],
+    [
+     -0.3,
+     0.35
+    ],
+    [
+     -3.7,
+     -2.55
+    ]
+   ]
+  },
+  {
+   "gruppo": "equilibratore",
+   "nodo": "Equilibratore",
+   "materiale": "paint",
+   "facce": [
+    2100,
+    2300
+   ],
+   "scatola": [
+    [
+     -2.5,
+     2.5
+    ],
+    [
+     0.2,
+     0.5
+    ],
+    [
+     6.4,
+     7.4
+    ]
+   ]
+  },
+  {
+   "gruppo": "timone",
+   "nodo": "Timone",
+   "materiale": "paint_side",
+   "facce": [
+    1850,
+    2050
+   ],
+   "scatola": [
+    [
+     -0.12,
+     0.12
+    ],
+    [
+     -0.2,
+     2.3
+    ],
+    [
+     6.4,
+     7.6
+    ]
+   ]
+  },
+  {
+   "gruppo": "timone",
+   "nodo": "Timone",
+   "nota": "aletta e fanale di coda",
+   "facce": [
+    4,
+    80
+   ],
+   "scatola": [
+    [
+     -0.04,
+     0.04
+    ],
+    [
+     0.3,
+     0.9
+    ],
+    [
+     7.1,
+     7.5
+    ]
+   ]
+  },
+  {
+   "gruppo": "alettoni",
+   "nodo": "Alettone",
+   "lati": "dx",
+   "materiale": "paint",
+   "facce": [
+    2800,
+    3000
+   ],
+   "scatola": [
+    [
+     3.6,
+     6.0
+    ],
+    [
+     -0.4,
+     0.1
+    ],
+    [
+     0.3,
+     1.8
+    ]
+   ]
+  },
+  {
+   "gruppo": "flap",
+   "nodo": "Flap",
+   "lati": "dx",
+   "materiale": "paint",
+   "facce": [
+    2800,
+    3000
+   ],
+   "scatola": [
+    [
+     0.7,
+     3.68
+    ],
+    [
+     -0.75,
+     -0.1
+    ],
+    [
+     1.1,
+     2.25
+    ]
+   ]
+  },
+  {
+   "gruppo": "sportelli",
+   "nota": "portello interno del vano: chiuso copre il vano dipinto",
+   "colore": "#7D8489",
+   "ruvido": 0.6,
+   "vernice": false,
+   "nodo": "Portello",
+   "lati": "dx",
+   "facce": [
+    20,
+    20
+   ],
+   "scatola": [
+    [
+     0.7,
+     1.0
+    ],
+    [
+     -1.4,
+     -0.65
+    ],
+    [
+     -0.7,
+     0.4
+    ]
+   ]
+  },
+  {
+   "gruppo": "lembi",
+   "nota": "portello della gamba: largo com'era, chiuso sporgeva davanti all'ala",
+   "colore": "#7D8489",
+   "ruvido": 0.6,
+   "nodo": "Carrello",
+   "lati": "dx",
+   "facce": [
+    24,
+    24
+   ],
+   "scala": [
+    1,
+    1,
+    0.68
+   ],
+   "sposta": [
+    0,
+    0,
+    0.12
+   ],
+   "scatola": [
+    [
+     2.5,
+     2.62
+    ],
+    [
+     -1.7,
+     -0.3
+    ],
+    [
+     -1.0,
+     -0.2
+    ]
+   ]
+  },
+  {
+   "gruppo": "carrello",
+   "nodo": "Carrello",
+   "lati": "dx",
+   "scatola": [
+    [
+     2.2,
+     2.62
+    ],
+    [
+     -2.1,
+     -0.3
+    ],
+    [
+     -1.15,
+     -0.2
+    ]
+   ]
+  },
+  {
+   "gruppo": "ruotino",
+   "nodo": "Carrello_coda",
+   "scatola": [
+    [
+     -0.12,
+     0.12
+    ],
+    [
+     -0.75,
+     -0.28
+    ],
+    [
+     5.2,
+     5.65
+    ]
+   ]
+  },
+  {
+   "gruppo": "fusoliera",
+   "facce": [
+    20000,
+    25000
+   ],
+   "scatola": [
+    [
+     -0.75,
+     0.75
+    ],
+    [
+     -1.3,
+     0.95
+    ],
+    [
+     -3,
+     6.9
+    ]
+   ]
+  },
+  {
+   "gruppo": "ali",
+   "materiale": "paint",
+   "facce": [
+    8500,
+    9500
+   ],
+   "scatola": [
+    [
+     -6.4,
+     6.4
+    ],
+    [
+     -0.9,
+     0.15
+    ],
+    [
+     -1,
+     2.4
+    ]
+   ]
+  },
+  {
+   "gruppo": "raccordi",
+   "materiale": "paint",
+   "facce": [
+    1500,
+    1560
+   ],
+   "scatola": [
+    [
+     -0.85,
+     0.85
+    ],
+    [
+     -0.7,
+     -0.15
+    ],
+    [
+     -1,
+     2.5
+    ]
+   ]
+  },
+  {
+   "gruppo": "coda",
+   "materiale": "paint",
+   "facce": [
+    6500,
+    7200
+   ],
+   "scatola": [
+    [
+     -2.6,
+     2.6
+    ],
+    [
+     0.15,
+     0.55
+    ],
+    [
+     5.2,
+     7.0
+    ]
+   ]
+  },
+  {
+   "gruppo": "derive",
+   "materiale": "paint_side",
+   "facce": [
+    1200,
+    1400
+   ],
+   "scatola": [
+    [
+     -0.1,
+     0.1
+    ],
+    [
+     0.4,
+     2.3
+    ],
+    [
+     3.3,
+     6.8
+    ]
+   ]
+  },
+  {
+   "gruppo": "scarichi",
+   "nota": "scarico del turbocompressore sotto la pancia",
+   "materiale": "Palette.*001",
+   "facce": [
+    12,
+    2450
+   ],
+   "scatola": [
+    [
+     -0.3,
+     0.3
+    ],
+    [
+     -0.9,
+     -0.45
+    ],
+    [
+     3.7,
+     4.7
+    ]
+   ]
+  },
+  {
+   "gruppo": "motore",
+   "materiale": "Palette.*001",
+   "scatola": [
+    [
+     -0.66,
+     0.66
+    ],
+    [
+     -1.02,
+     0.7
+    ],
+    [
+     -2.95,
+     -2.35
+    ]
+   ]
+  },
+  {
+   "gruppo": "telai",
+   "nota": "base del parabrezza e specchietto",
+   "materiale": "Palette.*001",
+   "colore": "#494A35",
+   "ruvido": 0.6,
+   "facce": [
+    108,
+    108
+   ],
+   "scatola": [
+    [
+     -0.3,
+     0.3
+    ],
+    [
+     1.22,
+     1.35
+    ],
+    [
+     0.6,
+     0.8
+    ]
+   ]
+  },
+  {
+   "gruppo": "cabina",
+   "nota": "sedile, corazza, mirino, radio, manetta",
+   "materiale": "Palette.*001",
+   "facce": [
+    84,
+    108
+   ],
+   "scatola": [
+    [
+     -0.36,
+     0.36
+    ],
+    [
+     -0.5,
+     1.2
+    ],
+    [
+     0.28,
+     2.3
+    ]
+   ]
+  },
+  {
+   "gruppo": "telai",
+   "nota": "archi, soglia e montanti del tettuccio",
+   "materiale": "Palette.*001",
+   "colore": "#494A35",
+   "ruvido": 0.6,
+   "facce": [
+    60,
+    340
+   ],
+   "scatola": [
+    [
+     -0.46,
+     0.46
+    ],
+    [
+     0.72,
+     1.35
+    ],
+    [
+     0.2,
+     2.6
+    ]
+   ]
+  },
+  {
+   "gruppo": "vasca",
+   "nota": "i fianchi della cabina: nell'originale guardano fuori",
+   "rovescia": true,
+   "facce": [
+    2500,
+    2700
+   ],
+   "scatola": [
+    [
+     -0.6,
+     0.6
+    ],
+    [
+     -0.5,
+     0.9
+    ],
+    [
+     0.15,
+     2.6
+    ]
+   ]
+  },
+  {
+   "gruppo": "cabina",
+   "scatola": [
+    [
+     -0.5,
+     0.5
+    ],
+    [
+     -0.5,
+     1.32
+    ],
+    [
+     0.15,
+     2.6
+    ]
+   ]
+  },
+  {
+   "gruppo": "particolari",
+   "nota": "prese ai fianchi, del colore dell'aereo",
+   "materiale": "Palette.*001",
+   "colore": "#494A35",
+   "ruvido": 0.6,
+   "vernice": true,
+   "facce": [
+    200,
+    200
+   ],
+   "scatola": [
+    [
+     -0.6,
+     0.6
+    ],
+    [
+     -0.3,
+     0.4
+    ],
+    [
+     3.8,
+     4.2
+    ]
+   ]
+  },
+  {
+   "gruppo": "particolari",
+   "scatola": [
+    [
+     -6.4,
+     6.4
+    ],
+    [
+     -1.1,
+     1.9
+    ],
+    [
+     -3,
+     7.6
+    ]
+   ]
+  }
+ ],
+ "elica": {
+  "centro": [
+   0,
+   0.01,
+   -3.15
+  ],
+  "raggio": 1.99,
+  "pale": 4,
+  "verso": 1
+ },
+ "carrello": {
+  "Carrello_dx": {
+   "perno": [
+    2.5,
+    -0.43,
+    -0.6
+   ],
+   "gamba": [
+    -0.11,
+    -0.99,
+    0
+   ],
+   "chiuso": {
+    "lato": 80,
+    "piega": -31,
+    "torsione": 0
+   }
+  },
+  "Portello_dx": {
+   "perno": [
+    0.77,
+    -0.735,
+    -0.13
+   ],
+   "gamba": [
+    0.28,
+    -0.96,
+    0
+   ],
+   "chiuso": {
+    "lato": -80.6
+   }
+  },
+  "Carrello_coda": {
+   "perno": [
+    0,
+    -0.3,
+    5.25
+   ],
+   "gamba": [
+    0,
+    -1,
+    0.3
+   ],
+   "chiuso": {
+    "piega": -75
+   },
+   "sparisce": true
+  }
+ },
+ "fodera": [
+  {
+   "gruppo": "fusoliera",
+   "nota": "fianchi accanto alla cabina: sotto il binario del tettuccio si vedeva il cielo",
+   "scatola": [[0, 0.75], [-0.55, 0.98], [0.15, 2.6]],
+   "colore": "#3A4230",
+   "ruvido": 0.8,
+   "dentro": 0.012,
+   "fino_a": ["telai"],
+   "salto": 0.08
+  },
+  {
+   "gruppo": "fusoliera",
+   "scatola": [
+    [
+     0,
+     0.75
+    ],
+    [
+     -1.2,
+     0.9
+    ],
+    [
+     -2.64,
+     -2.0
+    ]
+   ],
+   "colore": "#3A3F38",
+   "ruvido": 0.8,
+   "dentro": 0.03,
+   "triangoli": 2200
+  }
+ ],
+ "nascoste": [
+  {
+   "gruppo": "fusoliera",
+   "nota": "il labbro del cofano è sovrapposto alla pelle",
+   "scatola": [
+    [
+     0,
+     0.75
+    ],
+    [
+     -1.3,
+     0.95
+    ],
+    [
+     -2.84,
+     -2.58
+    ]
+   ]
+  },
+  {
+   "gruppo": "fusoliera",
+   "scatola": [
+    [
+     0,
+     0.75
+    ],
+    [
+     -0.5,
+     0.95
+    ],
+    [
+     -1.8,
+     -1.4
+    ]
+   ]
+  }
+ ],
+ "triangoli": {
+  "fusoliera": 10600,
+  "ali": 7600,
+  "raccordi": 800,
+  "coda": 2200,
+  "derive": 1700,
+  "timone": 1600,
+  "equilibratore": 2000,
+  "alettoni": 2000,
+  "flap": 2000,
+  "elica": 4200,
+  "motore": 2600,
+  "scarichi": 900,
+  "telai": 1700,
+  "cabina": 1400,
+  "vasca": 1500,
+  "particolari": 2200,
+  "ruotino": 700,
+  "carrello": 3000,
+  "sportelli": 40,
+  "lembi": 24,
+  "vetro": 1900,
+  "lontano": 2800
+ },
+ "lontano": [
+  "fusoliera",
+  "ali",
+  "raccordi",
+  "coda",
+  "derive",
+  "equilibratore",
+  "alettoni",
+  "flap",
+  "timone"
+ ],
+ "texture": 4096,
+ "ruvido": 0.6,
+ "normali_esatte": true,
+ "livrea": {
+  "nota": "19° Fighter Squadron, 318° Fighter Group, Saipan, estate 1944: verde oliva sopra e grigio sotto, cofano e coda in alluminio nudo, strisce blu dello squadrone",
+  "classi": {
+   "verde": "#3f4d33",
+   "sabbia": "#8a6a45",
+   "grigio": "#7e8790",
+   "bianco": "#dcdcdc",
+   "nero": "#1c1d1f"
+  },
+  "forza": 0.0,
+  "macchie": 0.1,
+  "nudo": {
+   "metallo": 0.88,
+   "ruvido": 0.42
+  },
+  "zone": [
+   {
+    "colore": "#B4B7B9"
+   },
+   {
+    "colore": "#7D8489",
+    "z": [
+     -1.76,
+     9
+    ],
+    "sfuma": 0.01
+   },
+   {
+    "colore": "#494A35",
+    "x": [
+     0,
+     0.72
+    ],
+    "z": [
+     -1.76,
+     9
+    ],
+    "su": [
+     -0.45,
+     2
+    ],
+    "sfuma_su": 0.1,
+    "y": [
+     -0.3,
+     9
+    ],
+    "sfuma": 0.05,
+    "onda": 0.05
+   },
+   {
+    "colore": "#494A35",
+    "x": [
+     0.62,
+     7
+    ],
+    "z": [
+     -1.76,
+     9
+    ],
+    "su": [
+     -0.1,
+     2
+    ],
+    "sfuma_su": 0.15,
+    "sfuma": 0.05
+   },
+   {
+    "colore": "#7D8489",
+    "z": [
+     -1.76,
+     9
+    ],
+    "su": [
+     -2,
+     -0.45
+    ],
+    "sfuma_su": 0.1
+   },
+   {
+    "nota": "sotto la coda il grigio risale",
+    "colore": "#7D8489",
+    "x": [
+     0,
+     0.4
+    ],
+    "y": [
+     -1,
+     0.2
+    ],
+    "z": [
+     5.5,
+     7.4
+    ],
+    "sfuma": 0.05
+   },
+   {
+    "nota": "piani di coda, deriva e timone in alluminio",
+    "colore": "#B4B7B9",
+    "metallo": 1,
+    "x": [
+     0.35,
+     2.6
+    ],
+    "y": [
+     0.1,
+     0.6
+    ],
+    "z": [
+     5.3,
+     7.4
+    ],
+    "sfuma": 0.01
+   },
+   {
+    "colore": "#B4B7B9",
+    "metallo": 1,
+    "x": [
+     0,
+     0.12
+    ],
+    "y": [
+     0.62,
+     2.3
+    ],
+    "z": [
+     5.5,
+     7.5
+    ],
+    "sfuma": 0.01
+   },
+   {
+    "colore": "#A6A9AB",
+    "metallo": 0.4,
+    "x": [
+     0,
+     0.12
+    ],
+    "y": [
+     -0.2,
+     2.3
+    ],
+    "z": [
+     6.62,
+     7.5
+    ],
+    "sfuma": 0.01
+   },
+   {
+    "nota": "alette del cofano, estremità e strisce dello squadrone",
+    "colore": "#2F5C9C",
+    "x": [
+     0,
+     0.8
+    ],
+    "y": [
+     -0.62,
+     1
+    ],
+    "z": [
+     -1.76,
+     -1.46
+    ],
+    "sfuma": 0.006
+   },
+   {
+    "colore": "#2F5C9C",
+    "x": [
+     5.86,
+     6.4
+    ],
+    "z": [
+     -1,
+     2
+    ],
+    "sfuma": 0.006
+   },
+   {
+    "colore": "#2F5C9C",
+    "x": [
+     1.25,
+     1.6
+    ],
+    "y": [
+     0.1,
+     0.6
+    ],
+    "z": [
+     5.3,
+     7.4
+    ],
+    "sfuma": 0.006
+   },
+   {
+    "colore": "#2F5C9C",
+    "x": [
+     0,
+     0.12
+    ],
+    "y": [
+     1.3,
+     1.62
+    ],
+    "z": [
+     5.3,
+     7.5
+    ],
+    "sfuma": 0.006
+   },
+   {
+    "nota": "antiriflesso sul cofano",
+    "colore": "#494A35",
+    "su": [
+     0.6,
+     2
+    ],
+    "sfuma_su": 0.06,
+    "x": [
+     0,
+     0.24
+    ],
+    "y": [
+     0.3,
+     1
+    ],
+    "z": [
+     -2.8,
+     -1.76
+    ],
+    "sfuma": 0.008
+   },
+   {
+    "nota": "elica nera, punte gialle, ogiva blu",
+    "colore": "#17191B",
+    "raggio": [
+     0.01,
+     2.1,
+     0,
+     0.2
+    ],
+    "z": [
+     -3.4,
+     -2.95
+    ],
+    "sfuma": 0.004
+   },
+   {
+    "colore": "#D9A520",
+    "raggio": [
+     0.01,
+     2.1,
+     0,
+     1.88
+    ],
+    "z": [
+     -3.4,
+     -2.95
+    ],
+    "sfuma": 0.004
+   },
+   {
+    "colore": "#2F5C9C",
+    "raggio": [
+     0.01,
+     0.2
+    ],
+    "z": [
+     -3.7,
+     -3.3
+    ],
+    "sfuma": 0.004
+   }
+  ],
+  "corda": [
+   {
+    "x": [
+     0.5,
+     3.0,
+     5.4
+    ],
+    "davanti": [
+     -0.815,
+     -0.682,
+     -0.54
+    ],
+    "dietro": [
+     2.2,
+     1.82,
+     1.047
+    ]
+   }
+  ],
+  "linee": [
+   {
+    "asse": "corda",
+    "linee": [
+     0.1,
+     0.27,
+     0.45,
+     0.6
+    ],
+    "dove": {
+     "x": [
+      0.6,
+      5.9
+     ],
+     "y": [
+      -0.8,
+      0.1
+     ],
+     "z": [
+      -0.75,
+      1.6
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     1.1,
+     1.75,
+     2.4,
+     2.66,
+     3.34,
+     3.68,
+     4.3,
+     4.9,
+     5.5
+    ],
+    "dove": {
+     "x": [
+      0.8,
+      6
+     ],
+     "y": [
+      -0.8,
+      0.1
+     ],
+     "z": [
+      -0.7,
+      1.7
+     ]
+    }
+   },
+   {
+    "asse": "z",
+    "linee": [
+     -2.62,
+     -1.76,
+     -1.46,
+     -0.75,
+     0.15,
+     2.6,
+     3.1,
+     3.6,
+     4.15,
+     4.7,
+     5.3
+    ],
+    "dove": {
+     "x": [
+      0,
+      0.75
+     ],
+     "z": [
+      -2.85,
+      6.4
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     -0.55,
+     -0.1,
+     0.4
+    ],
+    "dove": {
+     "x": [
+      0.1,
+      0.75
+     ],
+     "z": [
+      -2.8,
+      6.0
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     0.5,
+     0.95,
+     1.4,
+     1.85
+    ],
+    "dove": {
+     "x": [
+      0.27,
+      2.4
+     ],
+     "y": [
+      0.1,
+      0.6
+     ],
+     "z": [
+      5.4,
+      7.2
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     0.8,
+     1.15,
+     1.5,
+     1.85
+    ],
+    "dove": {
+     "x": [
+      0,
+      0.12
+     ],
+     "y": [
+      0.6,
+      2.2
+     ],
+     "z": [
+      5.4,
+      7.4
+     ]
+    }
+   }
+  ],
+  "insegne": [
+   {
+    "forma": "poligono",
+    "nota": "vano della ruota: dipinto, lo copre il portello",
+    "lato": "sotto",
+    "centro": [
+     1.08,
+     -0.13
+    ],
+    "misura": 1,
+    "punti": [
+     [
+      -0.25,
+      -0.36
+     ],
+     [
+      0.25,
+      -0.36
+     ],
+     [
+      0.25,
+      0.36
+     ],
+     [
+      -0.25,
+      0.36
+     ]
+    ],
+    "colore": "#23281C",
+    "specchio": true
+   },
+   {
+    "forma": "stella_barre",
+    "lato": "sopra",
+    "centro": [
+     -4.1,
+     0.4
+    ],
+    "misura": 2.0
+   },
+   {
+    "forma": "stella_barre",
+    "lato": "sotto",
+    "centro": [
+     4.1,
+     0.4
+    ],
+    "misura": 2.0
+   },
+   {
+    "forma": "stella_barre",
+    "lato": "fianchi",
+    "centro": [
+     3.55,
+     0.08
+    ],
+    "misura": 1.62
+   }
+  ]
+ },
+ "usura": {
+  "metallo": "#8E918F",
+  "scaglie": 0.2,
+  "metallico": 0.5,
+  "fumo": [
+   {
+    "da": [
+     0.0,
+     -0.8,
+     4.55
+    ],
+    "lungo": 1.6,
+    "largo": 0.2,
+    "forza": 0.6
+   },
+   {
+    "da": [
+     0.6,
+     -0.62,
+     -1.1
+    ],
+    "lungo": 1.8,
+    "largo": 0.12,
+    "forza": 0.45
+   }
+  ],
+  "consumo": [
+   {
+    "dove": {
+     "su": [
+      -0.2,
+      2
+     ],
+     "x": [
+      0.6,
+      6
+     ],
+     "z": [
+      -0.85,
+      -0.4
+     ],
+     "y": [
+      -0.7,
+      0.1
+     ]
+    },
+    "quanto": 0.22
+   },
+   {
+    "dove": {
+     "su": [
+      0.3,
+      2
+     ],
+     "x": [
+      0.6,
+      1.8
+     ],
+     "z": [
+      -0.6,
+      2.2
+     ],
+     "y": [
+      -0.6,
+      0.1
+     ]
+    },
+    "quanto": 0.26
+   },
+   {
+    "dove": {
+     "su": [
+      0.2,
+      2
+     ],
+     "x": [
+      1.8,
+      6
+     ],
+     "z": [
+      -0.7,
+      1.9
+     ],
+     "y": [
+      -0.6,
+      0.1
+     ]
+    },
+    "quanto": 0.13
+   },
+   {
+    "dove": {
+     "x": [
+      0,
+      0.75
+     ],
+     "y": [
+      -0.4,
+      0.9
+     ],
+     "z": [
+      -1.7,
+      0.2
+     ]
+    },
+    "quanto": 0.18
+   },
+   {
+    "dove": {
+     "x": [
+      0,
+      0.7
+     ],
+     "y": [
+      -0.3,
+      0.9
+     ],
+     "z": [
+      0.2,
+      5.4
+     ]
+    },
+    "quanto": 0.11
+   }
+  ]
+ },
+ "cruscotto": {
+  "disegno": "usa",
+  "scatola": [
+   [
+    -0.34,
+    0.34
+   ],
+   [
+    0.43,
+    0.83
+   ],
+   [
+    0.34,
+    0.46
+   ]
+  ],
+  "alto": 0.8,
+  "largo": 0.6
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/e831a70ab29c42d3a1dbd352d8bd4684 «Republic P-47D Thunderbolt — RAF scheme»",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta p47.json: messo in linea di volo, tolte coccarde, sigle e numeri inglesi, parti mobili sui perni, carrello che rientra nell'ala, portello interno che si chiude sul vano, meno triangoli, versione da lontano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Colori degli interni, dei vetri e dell'elica dall'originale; vernici, giunti e insegne disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
+  }
+ ],
+ "scheda": {
+  "versione": 1,
+  "dal": "1944-06-22",
+  "al": "1945-05-31",
+  "licenza": "cc0",
+  "tettuccio": "trasparente",
+  "uso": "Caccia del giocatore a Saipan e Tinian (op8-s1, op8-s2).",
+  "lontano_da": 300,
+  "mozzo": 0.3,
+  "elica_raggio": 1.99,
+  "elica_pale": 4,
+  "punti": {
+   "razzi": [
+    [
+     -4.7,
+     -0.19,
+     -0.1
+    ],
+    [
+     4.7,
+     -0.19,
+     -0.1
+    ],
+    [
+     -4.3,
+     -0.245,
+     -0.1
+    ],
+    [
+     4.3,
+     -0.245,
+     -0.1
+    ],
+    [
+     -3.9,
+     -0.29,
+     -0.1
+    ],
+    [
+     3.9,
+     -0.29,
+     -0.1
+    ],
+    [
+     -3.5,
+     -0.345,
+     -0.1
+    ],
+    [
+     3.5,
+     -0.345,
+     -0.1
+    ]
+   ],
+   "occhi": [
+    [
+     0,
+     1.0,
+     1.2
+    ]
+   ],
+   "bocche": [
+    [
+     2.73,
+     -0.325,
+     -1.13
+    ],
+    [
+     2.9,
+     -0.31,
+     -1.0
+    ],
+    [
+     3.07,
+     -0.295,
+     -0.87
+    ],
+    [
+     3.24,
+     -0.28,
+     -0.72
+    ],
+    [
+     -2.73,
+     -0.325,
+     -1.13
+    ],
+    [
+     -2.9,
+     -0.31,
+     -1.0
+    ],
+    [
+     -3.07,
+     -0.295,
+     -0.87
+    ],
+    [
+     -3.24,
+     -0.28,
+     -0.72
+    ]
+   ],
+   "scarichi": [
+    [
+     0.63,
+     -0.6,
+     -1.0
+    ],
+    [
+     -0.63,
+     -0.6,
+     -1.0
+    ]
+   ],
+   "luci": [
+    [
+     6.17,
+     0.02,
+     0.09
+    ],
+    [
+     -6.17,
+     0.02,
+     0.09
+    ],
+    [
+     0,
+     0.49,
+     7.4
+    ]
+   ],
+   "serbatoi": [
+    [
+     0.3,
+     -0.4,
+     0.0
+    ],
+    [
+     -0.3,
+     -0.4,
+     0.0
+    ]
+   ],
+   "carichi": [
+    [
+     2.0,
+     -0.65,
+     0.2
+    ],
+    [
+     -2.0,
+     -0.65,
+     0.2
+    ]
+   ],
+   "dorso": [[0.31, 1.69, 3.03]],
+   "ala": [[3.42, 0.66, 1.38]],
+   "muso": [[0.0, 1.33, -0.94]],
+   "coda": [[0.0, 2.9, 7.22]]
+  },
+  "da_rifare": [
+   "Il tettuccio è a goccia: il 318° gruppo nel giugno 1944 aveva i P-47D col dorso alto (razorback). Il modello a goccia è il più pulito che abbiamo.",
+   "Sulla deriva manca il numero di serie, sul cofano il numero dell'aereo.",
+   "Il vano delle ruote è dipinto, non incavato."
+  ],
+  "fonti": {
+   "misure": "Apertura 12,43 m, lunghezza 11,00 m (P-47D)",
+   "livrea": "P-47D «Miss Mary Lou», 19° squadrone, Saipan 1944: verde oliva 41 e grigio 43, cofano e piani di coda in alluminio, alette del cofano, estremità, ogiva e strisce di coda blu (http://www.modelingmadness.com/review/allies/us/kolp47.htm). Larghezza e posto delle strisce [DA VERIFICARE]"
+  }
+ }
+}

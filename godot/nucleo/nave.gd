@@ -6,6 +6,7 @@ extends Mezzo
 
 ## per classe: lunghezza e larghezza del ponte, altezza del ponte e di ciò che c'è sopra dal mare, raggio della virata più stretta, m.
 ## Navi vere del 1942, arrotondate; il raggio è una scelta di gioco vicina alle prove in mare [DA VERIFICARE per ogni classe]
+const PENDE: float = 0.1                ## rad: da qui in su una nave che affonda si rovescia dalla parte dove pendeva [scelta di gioco]; sta qui e non in Navigazione, se no il menu si porta dietro la battaglia
 const MISURE: Dictionary[StringName, Array] = {
 	&"portaerei": [235.0, 28.0, 17.0, 36.0, 520.0],
 	&"corazzata": [215.0, 31.0, 8.0, 38.0, 480.0],
@@ -19,7 +20,7 @@ const MISURE: Dictionary[StringName, Array] = {
 ## le lunghezze fuori tutto delle navi che hanno un nome, m
 const LUNGHE: Dictionary[StringName, float] = {
 	&"hiryu": 227.0, &"soryu": 227.0, &"akagi": 260.0, &"kaga": 247.0, &"lexington": 270.0, &"yorktown": 246.0, &"haruna": 222.0,
-	&"nagara": 162.0, &"tenryu": 142.0, &"yubari": 139.0, &"minneapolis": 179.0, &"indianapolis": 186.0,
+	&"nagara": 162.0, &"tenryu": 142.0, &"yubari": 139.0, &"minneapolis": 179.0, &"indianapolis": 186.0, &"essex": 266.0, &"independence": 190.0, &"casablanca": 156.0,
 	&"fubuki": 118.0, &"hagikaze": 118.0, &"maikaze": 118.0, &"hayate": 102.0, &"kisaragi": 102.0, &"yayoi": 102.0,
 	&"pbm": 19.2, &"lvt": 11.0,                       # sull'acqua: finché si vedono il Catalina e l'Higgins valgono le loro misure
 }
@@ -30,6 +31,7 @@ const PONTI: Dictionary[StringName, float] = {&"akagi": 19.943, &"kaga": 21.616,
 const IMMERSIONE: float = 6.0      ## m sotto il pelo dell'acqua: un siluro la prende fin lì
 
 var nome: StringName = &""         ## l'id nella missione
+var insegna: String = ""           ## il nome che si legge a schermo, quando il modello è quello di una gemella (formato 20): «LEXINGTON» su una Essex
 var classe: StringName = &"cacciatorpediniere"  ## portaerei, corazzata, incrociatore, cacciatorpediniere, trasporto, petroliera, sommergibile
 var rotta: float = 0.0             ## rad, 0 = nord (-z), + = verso est
 var nodi: float = 0.0
@@ -48,13 +50,24 @@ var compito: Dictionary = {}       ## «naviga», con i metri a cui comincia a s
 var rotta_ordinata: float = 0.0    ## quella della missione: ci torna dopo aver schivato
 var rotta_voluta: float = 0.0
 var nodi_ordinati: float = 0.0
+var urta: StringName = &""        ## la storia vuole che finisca addosso a questa (op5-m3, l'Arashio e la Nojima): fra le due non ci si scansa
+var scansa: bool = false           ## sta accostando per non finire addosso a un'altra (Navigazione)
 var resiste: int = 0               ## bombe che la affondano; 0 = non affonda
 var bombe: int = 0                 ## prese finora
+var razzi: int = 0                 ## razzi presi finora: pochi alla volta non bastano (Battaglia.RAZZI_PER_BOMBA)
 var esplode: bool = false          ## porta benzina o munizioni: quando affonda salta in aria
 var affonda_come: StringName = &"" ## di_lato, di_prua, esplosa, sotto (un sommergibile: scende e basta)
 var affonda_da: int = 0            ## passo in cui ha cominciato
 var colpita_nel_passo: int = -1    ## l'ultimo passo con una bomba a segno, e quante in quel passo
 var colpi_nel_passo: int = 0
+var tira_a: int = -1               ## la nave su cui sparano i suoi cannoni (Cannoni), -1 = tacciono
+var tira_ogni: float = 20.0        ## s fra una salva e l'altra
+var tira_errore: float = 150.0     ## m: quanto lontano dallo scafo può cadere la rosa
+var tira_quando: float = 0.0       ## quando parte la prossima salva
+var tira_da_prima: bool = false    ## sparava già: le granate partite prima stanno per cadere
+var granate_quando: PackedFloat64Array = PackedFloat64Array()   ## le granate in viaggio: quando e dove cadono
+var granate_dove: PackedVector3Array = PackedVector3Array()
+var illuminata: bool = false       ## di notte: luci del ponte e proiettore verso il cielo, per chi deve ritrovarla (EffettiNotte)
 
 
 func lunga() -> float:
@@ -147,5 +160,10 @@ func colpita(quante: int, passo: int) -> bool:
 		return false
 	affonda = true
 	affonda_da = passo
-	affonda_come = &"sotto" if classe == &"sommergibile" else &"esplosa" if colpi_nel_passo > 1 or esplode else (&"di_lato" if id % 2 == 0 or absf(sbanda) > 0.1 else &"di_prua")
+	if classe == &"sommergibile":
+		affonda_come = &"sotto"
+	elif absf(sbanda) > PENDE:
+		affonda_come = &"di_lato"
+	else:
+		affonda_come = &"esplosa" if colpi_nel_passo > 1 or esplode else (&"di_lato" if id % 2 == 0 else &"di_prua")
 	return true

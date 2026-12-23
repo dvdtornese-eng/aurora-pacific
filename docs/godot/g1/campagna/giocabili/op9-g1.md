@@ -41,7 +41,7 @@
 | akizuki | cacciatorpediniere | 1300, -300 | 0 | 20 |
 | hatsuzuki | cacciatorpediniere | -1100, 900 | 0 | 20 |
 
-Finché manca il modello giusto: `zuikaku` usa `shokaku`, `chitose` usa `shoho`, `zuiho` usa `shoho`, `chiyoda` usa `shoho`, `ise` usa `haruna`, `oyodo` usa `nagara`, `akizuki` usa `fubuki`, `hatsuzuki` usa `fubuki`.
+Finché manca il modello giusto: `zuikaku` usa `shokaku`, `chitose` usa `shoho`, `zuiho` usa `shoho`, `chiyoda` usa `shoho`, `hatsuzuki` usa `akizuki`.
 
 ## Come va, secondo per secondo
 
@@ -125,8 +125,8 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
-| fermo | sconfitta | 6:55 | 0 | 100% | 0 |
-| se_ne_va | sconfitta | 6:55 | 0 | 100% | 0 |
+| fermo | sconfitta | 6:44 | 0 | 100% | 0 |
+| se_ne_va | sconfitta | 6:44 | 0 | 100% | 0 |
 | medio | vittoria | 6:48 | 6 | 100% | 2 |
 | bravo | vittoria | 5:06 | 8 | 100% | 3 |
 | asso | vittoria | 5:00 | 8 | 100% | 3 |

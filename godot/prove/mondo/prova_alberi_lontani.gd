@@ -12,6 +12,7 @@ const POSTI: Dictionary[String, Array] = {
 	"rabaul": [Vector3(1300, 280, -600), Vector3(8900, 250, 12700)],
 	"buin": [Vector3(4500, 300, -9900)],
 	"guadalcanal": [Vector3(-18000, 300, 24000)],
+	"kwajalein": [Vector3(-300, 300, -1300)],
 }
 ## le mappe che hanno alberi anche fuori dalle aree fitte
 const LARGHE: Array[String] = ["oahu", "luzon", "saipan", "rabaul", "buin", "leyte", "buna", "guadalcanal", "truk", "huon", "moresby", "wau", "wewak", "munda", "torokina"]

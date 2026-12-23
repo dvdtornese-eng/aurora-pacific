@@ -52,26 +52,26 @@ func prova_si_ferma_a_comando() -> void:
 ## azione «sbanda» (op9-m2, op10-m3): la nave ferita si inclina piano dalla parte chiesta, abbassa la prua, resta a galla; se poi affonda si
 ## rovescia da quella parte. E in virata una nave si inclina verso l'esterno: con il timone a dritta la fiancata di dritta si alza
 func prova_nave_ferita_si_inclina() -> void:
-	var fa: Array = [{"tipo": "sbanda", "nave": "x", "gradi": -20, "prua_gradi": 2}, {"tipo": "sbanda", "nave": "y", "gradi": 12}]
+	var fa: Array = [{"tipo": "sbanda", "nave": "x", "gradi": -20, "prua_gradi": 2}, {"tipo": "sbanda", "nave": "y", "gradi": 12, "subito": true}]
 	var b: Battaglia = _apri(_missione([], {"navi": [_nave("x", "haruna", "corazzata", [0, 0, 6000], 90, 10, {"resiste": 4}), _nave("y", "haruna", "corazzata", [0, 0, 9000], 90, 10, {"resiste": 4}),
 			_nave("z", "haruna", "corazzata", [0, 0, 12000], 90, 24)],
 		"inneschi": [{"id": "ferite", "se": {"tipo": "tempo", "secondi": 1}, "allora": fa},
-			{"id": "prese", "se": {"tipo": "tempo", "secondi": 98}, "allora": [{"tipo": "colpisci", "bersaglio": "x", "colpi": 3}, {"tipo": "colpisci", "bersaglio": "y", "colpi": 3}]},
-			{"id": "colate", "se": {"tipo": "tempo", "secondi": 100}, "allora": [{"tipo": "colpisci", "bersaglio": "x", "colpi": 1}, {"tipo": "colpisci", "bersaglio": "y", "colpi": 1}]}]}))
+			{"id": "colate", "se": {"tipo": "tempo", "secondi": 100}, "allora": [{"tipo": "colpisci", "bersaglio": "x", "colpi": 4}, {"tipo": "colpisci", "bersaglio": "y", "colpi": 4}]}]}))
 	var x: Nave = b.per_nave[&"x"]
 	var y: Nave = b.per_nave[&"y"]
 	var z: Nave = b.per_nave[&"z"]
 	b.ordina(&"z", {"tipo": "naviga", "schiva_m": 0, "rotta": 200.0})
 	_vola(b, 11.0)
 	verifica((x.assetto * Vector3.RIGHT).y > 0.02 and (x.assetto * Vector3.RIGHT).y < 0.1, "si inclina piano: dopo dieci secondi si vede appena")
+	verifica((y.assetto * Vector3.RIGHT).y < -0.17, "chi deve pendere subito pende già")
 	verifica(z.timone > 0.5 and (z.assetto * Vector3.RIGHT).y > 0.03, "in virata a dritta la fiancata di dritta si alza")
 	_vola(b, 84.0)
 	vicino(rad_to_deg(asin((x.assetto * Vector3.RIGHT).y)), 20.0, 1.5, "dopo un minuto e mezzo pende di venti gradi a sinistra")
 	vicino(rad_to_deg(asin((y.assetto * Vector3.RIGHT).y)), -12.0, 1.5, "l'altra pende a dritta")
 	verifica(x.avanti().y < -0.02 and x.vivo and not x.affonda, "la prua è bassa, ma sta a galla")
 	_vola(b, 45.0)
-	uguale([x.affonda_come, y.affonda_come], [&"di_lato", &"di_lato"], "chi pendeva si rovescia")
-	verifica((x.assetto * Vector3.RIGHT).y > 0.5 and (y.assetto * Vector3.RIGHT).y < -0.4, "ognuna dalla sua parte (%.2f e %.2f)" % [(x.assetto * Vector3.RIGHT).y, (y.assetto * Vector3.RIGHT).y])
+	uguale([x.affonda_come, y.affonda_come], [&"di_lato", &"di_lato"], "chi pendeva si rovescia, anche con tanti colpi insieme")
+	verifica((x.assetto * Vector3.RIGHT).y > 0.95 and (y.assetto * Vector3.RIGHT).y < -0.95, "ognuna dalla sua parte (%.2f e %.2f)" % [(x.assetto * Vector3.RIGHT).y, (y.assetto * Vector3.RIGHT).y])
 
 
 ## azione «carica»: a terra si cambia arma, prima il siluro e poi le bombe (op4-m4)

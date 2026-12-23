@@ -279,6 +279,9 @@ func prova_ogni_missione_ha_i_suoi_nomi() -> void:
 		var b: Dictionary = battute[chiave]
 		if not chiave.contains("_radio_") or b["chi"] == "io":
 			continue
+		# le voci possono arrivare un giro prima della loro missione
+		if not FileAccess.file_exists("res://dati/campagna/testi/%s.json" % (b["testo"] as String).get_slice(".", 0)):
+			continue
 		var c: CodaRadio.Chiamata = CodaRadio.Chiamata.new()
 		c.testo = StringName(b["testo"])
 		c.chi = StringName(b["chi"])
@@ -309,17 +312,21 @@ func prova_ogni_voce_ha_il_suo_timbro() -> void:
 		d.azzera()
 		d.fotogramma(DT)
 		_evento(Evento.Tipo.RADIO, c[0])
-		await _avanti(0.2)
+		# lo squelch dura un attimo di tempo vero: su un computer lento era già finito dopo 0,2 s di gioco (rosso su GitHub il 23/12). Si guarda a ogni fotogramma
+		var squelch: int = 0
+		for i: int in int(0.2 / DT):
+			d.fotogramma(DT)
+			squelch = maxi(squelch, _squelch())
 		uguale(d.parlato.timbro, c[1], "%s: timbro di %s" % [c[0], coda.in_corso.chi])
 		var sotto: Array = d.parlato._strati.map(func(s: StratoAudio) -> StringName: return s.scheda.chiave)
 		alti[c[1]] = (BusAudio.effetto(&"Voci", "radio_alti") as AudioEffectHighPassFilter).cutoff_hz
 		match c[1]:
 			&"terra":
-				verifica(BusAudio.acceso(&"Voci", "radio_alti") and sotto == [&"fruscio"] and _squelch() == 1, "controllo: banda stretta, poco sotto %s" % [sotto])
+				verifica(BusAudio.acceso(&"Voci", "radio_alti") and sotto == [&"fruscio"] and squelch == 1, "controllo: banda stretta, poco sotto %s" % [sotto])
 			&"aereo":
-				verifica(BusAudio.acceso(&"Voci", "radio_alti") and &"radio_motore" in sotto and _squelch() == 1, "caccia: c'è il motore %s" % [sotto])
+				verifica(BusAudio.acceso(&"Voci", "radio_alti") and &"radio_motore" in sotto and squelch == 1, "caccia: c'è il motore %s" % [sotto])
 			&"interfono":
-				verifica(not BusAudio.acceso(&"Voci", "radio_alti") and _squelch() == 0 and &"interfono_vento" in sotto and not &"fruscio" in sotto,
+				verifica(not BusAudio.acceso(&"Voci", "radio_alti") and squelch == 0 and &"interfono_vento" in sotto and not &"fruscio" in sotto,
 						"interfono: niente filtro né squelch, vento dietro %s" % [sotto])
 	verifica(alti[&"terra"] > alti[&"aereo"], "da terra la banda è più stretta che da un aereo")
 	_evento(Evento.Tipo.STRUMENTO, &"radio", 1.0)

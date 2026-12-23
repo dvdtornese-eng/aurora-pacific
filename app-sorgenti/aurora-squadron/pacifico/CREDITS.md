@@ -400,5 +400,28 @@ Le modifiche a ogni originale sono scritte nel suo `RISORSE.json`; le fa `godot/
 | `godot/mezzi/aerei/a6m` | mgg8 (Sketchfab), https://sketchfab.com/3d-models/d4c7c301d2754e9da0a37e9992886a2a — modificato | CC0 |
 | `godot/mezzi/aerei/b25` | mgg8 (Sketchfab), https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798 — modificato | CC0 |
 | `godot/mezzi/ordigni/bomba_100`, `godot/mezzi/ordigni/bomba_1000`, `godot/mezzi/ordigni/bomba_500` | theanh75, con Meshy, https://www.meshy.ai/posts/Depth-Charge-019fbd5f-1487-758f-a4ad-7e08ac926376 — modificato | CC0 |
+| `godot/mezzi/ordigni/razzo_127` | «Tiny Tim Rocket» di jokesforboats (https://sketchfab.com/jokesforboats), https://sketchfab.com/3d-models/tiny-tim-rocket-79ce5209fb184708b21d92a91a7eee02 — modificato: misure dell'HVAR da 5 pollici, tinte rifatte, alleggerito | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
 | Republic P-47D Thunderbolt (`godot/mezzi/aerei/p47`) | «Republic P-47D Thunderbolt — RAF scheme» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/e831a70ab29c42d3a1dbd352d8bd4684 | CC0 1.0 |
+| Lockheed P-38J Lightning (`godot/mezzi/aerei/p38`) | «Lockheed P-38 Lightning — 44-53232» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/da49677724f04f71a5c02d08af382b56 | CC0 1.0 |
+| Grumman TBF Avenger (`godot/mezzi/aerei/tbf`) | «Grumman Tbm Avenger» di helijah (https://sketchfab.com/helijah), https://sketchfab.com/3d-models/4db814ed356a498cabe4badafd06ff6c, modificato; la mitragliatrice della torretta da «North American B-25 Mitchell» di mgg8 (CC0) | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
+| Nakajima B5N «Kate» (`godot/mezzi/aerei/b5n`) | «Nakajima B5N "Kate"» di helijah (https://sketchfab.com/helijah), https://sketchfab.com/3d-models/030b98bbffd6481ebc86f6133e42ebcd, modificato; sedili e cloche da «Mitsubishi Zero», mitragliatrice da «North American B-25 Mitchell», tutti e due di mgg8 (CC0) | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
+| Mitsubishi G4M1 «Betty» (`godot/mezzi/aerei/g4m`) | «Mitsubishi G4M1 Model 11 «Betty»» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/52df65347ae54a028586dbf90e2492a3 | CC0 1.0 |
+| Mitsubishi J2M3 Raiden «Jack» (`godot/mezzi/aerei/j2m`) | «Mitsubishi J2M3 Raiden «Jack»» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/87078bfbdb4e40b19d5aeafd4eb26513 | CC0 1.0 |
+| Consolidated PB4Y-1 Liberator (`godot/mezzi/aerei/pb4y`) | «Consolidated B-24L Liberator — KN751» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/4571ae7b91ea41c889df0c21024e5835; sedili, cruscotto, cloche e canne della torretta da «North American B-25J Mitchell» dello stesso autore, https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798; paratia dal suo «Boeing B-29 Superfortress», https://sketchfab.com/3d-models/f3ac8db7269f4f61a8713143505b918c | CC0 1.0 |
+| Grumman F6F Hellcat (`godot/mezzi/aerei/f6f`) | «Grumman F6F Hellcat» di helijah (https://sketchfab.com/helijah), https://sketchfab.com/3d-models/42881a522d6a4e6396e8318bba70165d — modificato; il motore viene dal «Vought Corsair IV / FG-1A (KD431)» di mgg8 (CC0) | CC BY 4.0 |
 | `godot/personaggi` | lucasmedeirosanjo, https://www.meshy.ai/posts/019c0aa9-b388-71e6-ae13-ca7f2a34760c — modificato | CC0 |
+
+## Carri e jeep sulle isole nel gioco in Godot (22/12, `godot/effetti/sfondo/modelli/`)
+
+Scaricati da Sketchfab con l'accesso di Davide. Tutti modificati con `godot/strumenti/effetti/cuoci_sfondo.gd`: triangoli ridotti a poche centinaia, orientati, texture a 128 px.
+
+| Cosa | Autore e modello | Licenza |
+|---|---|---|
+| Carro giapponese Type 97 Chi-Ha (`chi_ha`) | «Type 97 Chi-Ha» di snrnsrk5 (https://sketchfab.com/snrnsrk5), https://sketchfab.com/3d-models/type-97-chi-ha-d3568f32ec4440848e243e4b893a8ba6 — modificato | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
+| Carro giapponese Type 95 Ha-Go (`ha_go`) | «Type 95 Ha-Go» di JesperLandin (https://sketchfab.com/JesperLandin), https://sketchfab.com/3d-models/9ebd80d2ea12441dae8e41ad695d939d — modificato | CC BY 4.0 |
+| Carro americano M4A3 Sherman (`sherman`) | «Low Poly M4A3(75)W Sherman Tank» di Dezryelle (https://sketchfab.com/Dezryelle), https://sketchfab.com/3d-models/0d5533e114bf4849bc8c9213e4ee9cf9 — modificato (tinto verde oliva) | CC BY 4.0 |
+| Jeep Willys MB (`jeep`) | «Willys MB Jeep Low Poly» di BedoyaCamilo (https://sketchfab.com/BedoyaCamilo), https://sketchfab.com/3d-models/1320959ea88c445fbe3add44e02411d3 — modificato | CC BY 4.0 |
+
+## Gioco Godot: voci (22/12)
+
+- Battute in inglese e giapponese sintetizzate con **Qwen3-TTS 1.7B** (Apache 2.0), voci disegnate da una descrizione: nessuna persona imitata. Dettagli in `docs/godot/g1/personaggi/VOLTI-PARLANTI.md`.

@@ -1,0 +1,69 @@
+{
+ "nota": "Scritto da isole/cuoci/cuoci_kwajalein.py: non modificare a mano.",
+ "aree": {
+  "isola": {
+   "x0": -2560.0,
+   "z0": -2560.0,
+   "lati": [
+    1536,
+    1536
+   ],
+   "passo": 2.5
+  },
+  "ebeye": {
+   "x0": -1280.0,
+   "z0": -8960.0,
+   "lati": [
+    640,
+    640
+   ],
+   "passo": 6.0
+  },
+  "enubuj": {
+   "x0": -6400.0,
+   "z0": -3840.0,
+   "lati": [
+    320,
+    320
+   ],
+   "passo": 8.0
+  }
+ },
+ "fondale": {
+  "lati": [
+   1536,
+   1536
+  ]
+ },
+ "albero": {
+  "livelli": 8,
+  "celle": 16,
+  "unita": 0.1
+ },
+ "orizzonte": {
+  "azimut": 110.0,
+  "massimo": 0.6
+ },
+ "terra": [
+  0.47,
+  0.41,
+  0.3
+ ],
+ "foresta": [
+  1.25,
+  1.55,
+  1.0
+ ],
+ "piante_largo": 2048,
+ "alberi_almeno": 4200.0,
+ "case": {
+  "cella": 128.0,
+  "file": "case.bin",
+  "modelli": "res://mezzi/citta/pacifico/pacifico.glb",
+  "piccole": "MAI",
+  "citta": 0,
+  "paesi": 0,
+  "officine": 4,
+  "caserme": 221
+ }
+}

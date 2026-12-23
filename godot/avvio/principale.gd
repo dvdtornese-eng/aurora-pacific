@@ -5,6 +5,7 @@ extends Node
 ##   gioca {missione, difficolta}   vola   riprova   riprendi (dall'ultimo punto di ripresa, se Sessione.ripresa c'è)   menu   vai {scena}   esci
 ## e ricevono, se ce l'hanno,  imposta_missione(dati: Dictionary)  e, dopo il volo,  imposta_esito(p: Partita).
 ## Da riga di comando, dopo `--`:  --scena=volo  --missione=op3-m1  --seme=7  --profilo=mobile   (servono a prove, foto e misure)
+## Nei voli liberi anche  --aereo=f6f  --carico=pieno
 
 signal scena_cambiata(nome: StringName)
 
@@ -22,6 +23,7 @@ const MISSIONI: String = "res://dati/campagna/missioni/%s.json"
 const FINALE: String = "res://foto/ripresa_finale.gd"
 const FILMATI: String = "res://dati/campagna/filmati/%s.json"
 const DOPO_LA_FINE: float = 5.0            ## secondi in cui si vola ancora, dopo l'esito
+const SMESSA: float = 0.4                  ## e quando è chi gioca a dire basta (battaglia infinita)
 const PRIMA_DELLA_RIPRESA: float = 2.5     ## e quelli prima di rivedere la giocata migliore, se è pronta; nei voli liberi subito
 const ATTESA: String = "res://interfaccia/attesa/attesa.tscn"
 
@@ -53,7 +55,7 @@ func _ready() -> void:
 		Impostazioni.scrivi("grafica/profilo", opzioni["profilo"])
 	seme = opzioni.get("seme", "0").to_int()
 	if opzioni.has("missione"):
-		scegli(StringName(opzioni["missione"]))
+		scegli(StringName(opzioni["missione"]), {"aereo": opzioni.get("aereo", ""), "carico": opzioni.get("carico", "pulito")})
 	var prima: StringName = StringName(opzioni.get("scena", "menu" if esiste(&"menu") else "volo"))
 	# all'avvio del gioco vero la schermata d'attesa sta sopra tutto finché risorse e shader non sono pronti.
 	# Prove (senza schermo), foto e misure che chiedono una scena o una missione vanno dritte.
@@ -250,7 +252,7 @@ func _partita_finita(_esito: StringName) -> void:
 		if not is_inside_tree() or Sessione.partita == null or not Sessione.in_ripresa() or scena != &"volo":
 			return                             # se n'è andato dalla pausa
 	else:
-		await get_tree().create_timer(DOPO_LA_FINE, false, false, true).timeout
+		await get_tree().create_timer(SMESSA if p.smessa else DOPO_LA_FINE, false, false, true).timeout
 		if not is_inside_tree() or Sessione.partita != p or scena != &"volo":
 			return
 	if not esiste(&"debriefing"):
@@ -259,3 +261,4 @@ func _partita_finita(_esito: StringName) -> void:
 	await vai(&"debriefing")
 	if attuale.has_method(&"imposta_esito"):
 		attuale.call(&"imposta_esito", p)
+		SceltaVolo.anticipa()                  # il rapporto ha già scelto la missione dopo: intanto scende

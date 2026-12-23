@@ -25,8 +25,8 @@
 | tre | 1 a6m | +10, -115, 0 da giocatore |  |  | 85 | segui capo |
 | jill | 6 b6n | 900, -650 | 5650 | 90 | 85 | rotta |
 | bombe | 4 a6m | 2300, -300 | 5750 | 90 | 85 | rotta |
-| primi | 4 f6f | 8800, -3500 | 8000 | 270 | 135 | attacca bombe |
-| coppia | 2 f6f | 9000, 1500 | 7800 | 285 | 135 | attacca capo |
+| primi | 4 f6f | 7300, -2900 | 7700 | 270 | 135 | attacca bombe |
+| coppia | 2 f6f | 7500, 1300 | 7600 | 285 | 135 | attacca capo |
 | ultimi | 2 f6f | 2800, -9200 | 7500 | 180 | 130 | attacca jill |
 | dietro | 2 f6f | -5200, -1500 | 7000 | 95 | 135 | attacca giocatore |
 | altri | 2 f6f | 3200, 5500 | 7500 | 0 | 130 | attacca jill |
@@ -42,62 +42,64 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 0:00 | comincia la fase formazione |  |
 | 0:00 | nuovo obiettivo: virata |  |
 | 0:01 |  | capo: «Due. Non guardare il mare. Guarda me.» |
-| 0:09 |  | io: «Lo guardo. Ha tre toppe sull'ala sinistra. Continuo a contarle.» |
-| 0:18 |  | capo: «Se giro, giri. Se scendo, scendi. Il perché me lo chiedi stasera.» |
-| 0:18 | nuovo obiettivo: capo |  |
-| 0:29 |  | io: «Giriamo in tondo per rimetterci in ordine. Tutti, quassù, in piena vista.» |
-| 0:44 |  | capo: «Proviamo una volta. Adesso! A destra, con me!» |
-| 0:52 |  | capo: «Bene. Mezzo secondo di ritardo. È quel mezzo secondo che ti ammazza.» |
-| 1:00 | entra primi |  |
-| 1:08 |  | io: «Quelli davanti portano le bombe. Volano come me, aggrappati a qualcuno.» |
-| 1:20 |  | io: «Puntini. Lassù, contro il sole. Non sono dei nostri.» |
-| 1:20 | comincia la fase hellcat |  |
-| 1:20 | entra coppia |  |
-| 1:42 | cade bombe (copione) |  |
-| 1:46 |  | io: «Fumo, là davanti. Uno. Due. Smetto di contare.» |
-| 1:46 | cade bombe (copione) |  |
-| 2:06 |  | capo: «Arrivano! Adesso! A destra, con me!» |
-| 2:14 |  | io: «Ci sono passati accanto. A uno ho visto la faccia.» |
-| 2:26 |  | capo: «Di nuovo! Dall'altra parte! Stammi vicino!» |
-| 2:39 |  | capo: «Due, vai dai siluranti. Io ti raggiungo. Non voltarti.» |
-| 2:39 | entra ultimi |  |
-| 2:39 | obiettivo riuscito: capo |  |
-| 2:51 | cade capo (copione) |  |
-| 2:56 |  | io: «Uno? Mi sono voltato. Dove c'era lui, adesso c'è solo cielo.» |
-| 2:56 | comincia la fase da_soli |  |
-| 2:56 | punto di ripresa |  |
-| 3:05 |  | io: «C'è qualcuno sulla mia ala. È il Tre. Batte le ali. Guarda me.» |
-| 3:05 | fa un segno (ali): tre |  |
-| 3:13 |  | io: «Hellcat, sui siluranti! Vieni, Tre. Con me.» |
-| 3:13 | comincia la fase i_siluranti |  |
-| 3:17 | entra dietro |  |
-| 3:30 |  | io: «Gli sto dietro e si staccano. Ho fatto quello che avrebbe fatto lui.» |
-| 3:30 | cade ultimi (giocatore) |  |
-| 3:59 |  | io: «Questi due vogliono me. Lui adesso scarterebbe. Adesso!» |
-| 3:59 | entra altri |  |
-| 4:06 |  | io: «Sono passati oltre. E il Tre ha scartato con me. Mezzo secondo di ritardo.» |
-| 4:26 |  | io: «Altri due, dall'altra parte. Non inseguire nessuno. Resta con i nostri.» |
-| 4:26 | comincia la fase a_meta |  |
-| 4:50 |  | io: «Via, anche questi. Lasciali andare.» |
-| 4:50 | cade altri (giocatore) |  |
-| 4:54 |  | io: «Tirate dritto. Ancora un poco. Sono qui.» |
-| 4:59 |  | io: «Il primo sta virando. A ovest. Si torna.» |
-| 4:59 | comincia la fase a_casa |  |
-| 5:00 | obiettivo riuscito: virata |  |
-| 5:00 | esito: vittoria |  |
-| 5:07 | fa un segno (ali): tre |  |
-| 5:07 |  | io: «Il Tre è ancora lì. Non guardare il mare, gli dico. Guarda me.» |
+| 0:07 |  | io: «Lo guardo. Ha tre toppe sull'ala sinistra. Continuo a contarle.» |
+| 0:13 |  | capo: «Se giro, giri. Se scendo, scendi. Il perché me lo chiedi stasera.» |
+| 0:13 | nuovo obiettivo: capo |  |
+| 0:20 |  | io: «Giriamo in tondo per rimetterci in ordine. Tutti, quassù, in piena vista.» |
+| 0:27 |  | capo: «Proviamo una volta. Adesso! A destra, con me!» |
+| 0:35 |  | capo: «Bene. Mezzo secondo di ritardo. È quel mezzo secondo che ti ammazza.» |
+| 0:41 | entra primi |  |
+| 0:48 |  | io: «Quelli davanti portano le bombe. Volano come me, aggrappati a qualcuno.» |
+| 0:57 | comincia la fase hellcat |  |
+| 0:57 | entra coppia |  |
+| 0:57 |  | io: «Puntini. Lassù, contro il sole. Non sono dei nostri.» |
+| 1:19 | cade bombe (copione) |  |
+| 1:23 |  | io: «Fumo, là davanti. Uno. Due. Smetto di contare.» |
+| 1:23 | cade bombe (copione) |  |
+| 1:27 |  | capo: «Arrivano! Adesso! A destra, con me!» |
+| 1:31 | cade bombe (primi) |  |
+| 1:31 | cade bombe (primi) |  |
+| 1:35 |  | io: «Ci sono passati accanto. A uno ho visto la faccia.» |
+| 1:47 |  | capo: «Di nuovo! Dall'altra parte! Stammi vicino!» |
+| 2:00 |  | capo: «Due, vai dai siluranti. Io ti raggiungo. Non voltarti.» |
+| 2:00 | entra ultimi |  |
+| 2:00 | obiettivo riuscito: capo |  |
+| 2:12 | cade capo (copione) |  |
+| 2:17 |  | io: «Uno? Mi sono voltato. Dove c'era lui, adesso c'è solo cielo.» |
+| 2:17 | comincia la fase da_soli |  |
+| 2:17 | punto di ripresa |  |
+| 2:26 |  | io: «C'è qualcuno sulla mia ala. È il Tre. Batte le ali. Guarda me.» |
+| 2:26 | fa un segno (ali): tre |  |
+| 2:34 |  | io: «Hellcat, sui siluranti! Vieni, Tre. Con me.» |
+| 2:34 | comincia la fase i_siluranti |  |
+| 2:39 | entra dietro |  |
+| 2:49 |  | io: «Gli sto dietro e si staccano. Ho fatto quello che avrebbe fatto lui.» |
+| 2:49 | cade ultimi (giocatore) |  |
+| 3:18 |  | io: «Questi due vogliono me. Lui adesso scarterebbe. Adesso!» |
+| 3:18 | entra altri |  |
+| 3:25 |  | io: «Sono passati oltre. E il Tre ha scartato con me. Mezzo secondo di ritardo.» |
+| 3:45 |  | io: «Altri due, dall'altra parte. Non inseguire nessuno. Resta con i nostri.» |
+| 3:45 | comincia la fase a_meta |  |
+| 4:03 |  | io: «Via, anche questi. Lasciali andare.» |
+| 4:03 | cade altri (giocatore) |  |
+| 4:09 |  | io: «Tirate dritto. Ancora un poco. Sono qui.» |
+| 4:13 | comincia la fase a_casa |  |
+| 4:13 |  | io: «Il primo sta virando. A ovest. Si torna.» |
+| 4:14 | obiettivo riuscito: virata |  |
+| 4:14 | esito: vittoria |  |
+| 4:20 |  | io: «Il Tre è ancora lì. Non guardare il mare, gli dico. Guarda me.» |
+| 4:21 | fa un segno (ali): tre |  |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
-| fermo | sconfitta | 5:48 | 0 | 100% | 0 |
-| medio | vittoria | 5:17 | 2 | 83% | 3 |
-| bravo | vittoria | 5:17 | 2 | 90% | 3 |
-| tardo | vittoria | 5:17 | 2 | 80% | 3 |
-| distratto | vittoria | 5:17 | 2 | 80% | 2 |
-| abbattuto | sconfitta | 4:46 | 1 | 0% | 0 |
+| fermo | sconfitta | 5:08 | 0 | 100% | 0 |
+| medio | vittoria | 4:31 | 2 | 85% | 3 |
+| bravo | vittoria | 4:30 | 2 | 91% | 3 |
+| tardo | vittoria | 4:30 | 2 | 82% | 2 |
+| distratto | vittoria | 4:31 | 2 | 82% | 2 |
+| abbattuto | sconfitta | 4:06 | 1 | 0% | 0 |
 
 ## Che cosa è storico
 

@@ -31,7 +31,7 @@ const MORBIDO_ALTO := 28.0
 
 # disposizione
 const CANDIDATI := 16000            # posti provati a ogni passata
-const COPERTURA_SERENO := 0.27     # parte del cielo coperta a livello 0, vista dall'alto
+const COPERTURA_SERENO := 0.135    # parte del cielo coperta a livello 0, vista dall'alto (era 0,27: Davide ne ha chieste la metà)
 const AREA_GRUPPI := 0.55          # parte del mare dove possono nascere i gruppi: il resto sono vuoti di sicuro
 ## dove stanno i gruppi: onde intere sul quadrato (giri in x, giri in z, peso). La prima fa le file lungo il vento, a 6,4 km
 const ONDE: Array[Vector3] = [Vector3(4, 3, 1.0), Vector3(3, -4, 0.8), Vector3(2, -1, 0.75), Vector3(1, 3, 0.6),
@@ -40,7 +40,7 @@ const HUMILIS := Vector2i(0, 4)    # prima forma e quante
 const MEDIOCRIS := Vector2i(4, 6)
 const CONGESTO := Vector2i(10, 4)
 const CUMULONEMBO := Vector2i(14, 2)
-const GRANDI := 36                 # i gruppi: ognuno ha nel cuore una nuvola che domina
+const GRANDI := 18                 # i gruppi: ognuno ha nel cuore una nuvola che domina
 const GRANDI_LONTANE := 3700.0     # almeno tanto fra una e l'altra
 const TORREGGIANTI := 0.30         # quante delle grandi salgono a torre: circa una ogni 9 km
 const PIEGATO := 10                # il congesto piegato dal vento in quota (e quello con la cima piatta, 12) non si specchia
@@ -82,7 +82,7 @@ const RICORDATI := 3
 
 
 func _init() -> void:
-	_base = FileAccess.get_file_as_bytes(RISORSE + "rumore_base.bin").slice(128 * 128 * 128, 128 * 128 * 128 + 64 * 64 * 64)
+	_base = FileAccess.get_file_as_bytes(RISORSE + "rumore_piccolo.bin").slice(128 * 128)
 	var testo: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RISORSE + "forme.json"))
 	forme = testo["forme"]
 	_sdf = FileAccess.get_file_as_bytes(RISORSE + "forme_densita.bin").decompress(COLONNE * RIGHE * NX * NY * NZ / 8, FileAccess.COMPRESSION_GZIP)
@@ -139,7 +139,7 @@ func _elenco(l: float, vento: Vector2) -> void:
 				_prova(Vector2(f[0], f[1]) - spinta, f[2], alta / float(forme[forma]["cima"]), forma, 1.0, k + 1, 0, 1.0)
 			k += 1
 	# poi i cumuli, sempre nello stesso ordine: col tempo che peggiora se ne aggiungono, quelli che c'erano restano
-	var obiettivo: float = clampf(COPERTURA_SERENO + 0.15 * minf(l, 1.0) + 0.07 * maxf(l - 1.0, 0.0), 0.0, 0.55)
+	var obiettivo: float = clampf(COPERTURA_SERENO + 0.075 * minf(l, 1.0) + 0.035 * maxf(l - 1.0, 0.0), 0.0, 0.28)
 	var r := RandomNumberGenerator.new()
 	r.seed = SEME
 	var fasi := PackedFloat32Array()

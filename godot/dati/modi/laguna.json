@@ -1,0 +1,95 @@
+{
+  "nota": "La battaglia infinita: tutto ciò che si vede e dove sta. Cambiare scenario (un'occasione, un'altra isola) = scrivere un altro file come questo; le regole stanno in modi/atollo.gd e nucleo/missione/infinita.gd. x est, z sud, metri.",
+  "id": "laguna",
+  "luogo": "laguna",
+  "teatro": "laguna",
+  "ambiente": {
+    "mappa": "truk",
+    "data": "1944-02-17",
+    "fuso": 12,
+    "lat": 7.42,
+    "lon": 151.78,
+    "ora": 8.6,
+    "livello": 0.05,
+    "foschia": 0.15,
+    "vento": [0, 0, 0]
+  },
+  "cieli": [
+    {"ora": 8.6},
+    {"ora": 10.4},
+    {"ora": 16.4, "livello": 0.1},
+    {"ora": 17.3, "livello": 0.1}
+  ],
+  "area": {
+    "centro": [13200, 5000],
+    "raggio_m": 11000,
+    "tetto_m": 5500
+  },
+  "partenza": {
+    "pos": [13900, 380, 2700],
+    "rotta": 207
+  },
+  "punti": {
+    "casa_noi": [13800, 900, -4500],
+    "casa_loro": [12800, 900, 12800],
+    "mischia": [12700, 430, 5500],
+    "pista_loro": [11640, 450, 7020],
+    "spiaggia_noi": [12640, 430, 3440],
+    "isolotto": [11520, 0, 7130], "sbarco": [11330, 0, 7270], "base_a_terra": [11640, 0, 7100]
+  },
+  "flotta": {
+    "noi": {"giro": [[14500, 1300], [17600, 1200], [17600, 3100], [14700, 3300]], "inizio": [14900, 2600], "da": 0},
+    "loro": {"giro": [[15100, 5700], [18200, 5300], [18000, 8300], [15000, 8400]], "inizio": [16900, 5450], "da": 0},
+    "convoglio": {"giro": [[14150, 4200], [14100, 9300], [10500, 9500], [10500, 10700], [19950, 10700], [19950, 4300]], "inizio": [14150, 4500], "da": 1},
+    "rifornimento": {"giro": [[13200, 300], [16500, -700], [13600, -1600]], "inizio": [14200, 200], "da": 0}
+  },
+  "navi": {
+    "usa": {"portaerei": ["essex", "yorktown"], "ammiraglia": ["ncarolina", "corazzata"], "incrociatore": "minneapolis", "caccia": "fletcher", "trasporto": "trasporto", "petroliera": "petroliera", "arma": "mitragliere_127"},
+    "giappone": {"portaerei": ["shokaku", "hiryu"], "ammiraglia": ["haruna", "corazzata"], "incrociatore": "mogami", "caccia": "fubuki", "trasporto": "trasporto", "petroliera": "petroliera", "arma": "mitragliere_25"}
+  },
+  "base_loro": [
+    {"id": "fila_1", "tipo": "caccia_parcheggiati", "pos": [11672, 7074], "rotta": 50.5, "raggio_m": 28, "bombe_per_cadere": 1, "raffiche_per_cadere": 2, "brucia": "medio"},
+    {"id": "fila_2", "tipo": "caccia_parcheggiati", "pos": [11733, 7023], "rotta": 50.5, "raggio_m": 28, "bombe_per_cadere": 1, "raffiche_per_cadere": 2, "brucia": "nero"},
+    {"id": "fila_3", "tipo": "caccia_parcheggiati", "pos": [11795, 6972], "rotta": 50.5, "raggio_m": 28, "bombe_per_cadere": 1, "raffiche_per_cadere": 2, "brucia": "medio"},
+    {"id": "hangar_1", "tipo": "hangar_caccia", "pos": [11400, 7358], "rotta": 50.5, "raggio_m": 45, "bombe_per_cadere": 2, "raffiche_per_cadere": 3, "brucia": "nero"},
+    {"id": "hangar_2", "tipo": "hangar_caccia", "pos": [11477, 7294], "rotta": 50.5, "raggio_m": 45, "bombe_per_cadere": 2, "raffiche_per_cadere": 3, "brucia": "nero"},
+    {"id": "torre", "tipo": "torre_controllo", "pos": [11603, 7164], "rotta": 50.5, "raggio_m": 25, "bombe_per_cadere": 1, "raffiche_per_cadere": 2, "brucia": "medio"},
+    {"id": "deposito", "tipo": "deposito_munizioni", "pos": [11544, 7226], "rotta": 50.5, "raggio_m": 35, "bombe_per_cadere": 1, "raffiche_per_cadere": 2, "brucia": "nero"}
+  ],
+  "porto_loro": [
+    {"id": "serbatoi_1", "tipo": "serbatoi_carburante", "pos": [10900, 6000], "rotta": 20, "raggio_m": 45, "bombe_per_cadere": 2, "raffiche_per_cadere": 2, "brucia": "nero"},
+    {"id": "magazzini", "tipo": "magazzini", "pos": [10700, 6050], "rotta": 20, "raggio_m": 45, "bombe_per_cadere": 2, "raffiche_per_cadere": 2, "brucia": "medio"},
+    {"id": "radio", "tipo": "stazione_radio", "pos": [10900, 3520], "rotta": 0, "raggio_m": 35, "bombe_per_cadere": 1, "raffiche_per_cadere": 2, "brucia": "medio"}
+  ],
+  "base_noi": [
+    {"id": "casa_munizioni", "tipo": "deposito_munizioni", "pos": [12620, 3430], "rotta": 40, "raggio_m": 35, "bombe_per_cadere": 1, "brucia": "nero"},
+    {"id": "casa_carburante", "tipo": "deposito_carburante", "pos": [12710, 3470], "rotta": 40, "raggio_m": 35, "bombe_per_cadere": 1, "brucia": "nero"},
+    {"id": "casa_magazzini", "tipo": "magazzini", "pos": [12530, 3480], "rotta": 40, "raggio_m": 45, "bombe_per_cadere": 2, "brucia": "medio"},
+    {"id": "casa_radio", "tipo": "stazione_radio", "pos": [12640, 3530], "rotta": 40, "raggio_m": 30, "bombe_per_cadere": 1, "brucia": "medio"}
+  ],
+  "cannoni": {
+    "loro": [
+      {"id": "flak_eten", "arma": "flak_76", "pos": [11930, 6890], "portata_m": 4500, "efficacia": 0.03},
+      {"id": "mitragliere_eten", "arma": "mitragliere", "pos": [11910, 6875], "portata_m": 1400, "efficacia": 0.03},
+      {"id": "flak_dublon", "arma": "flak_76", "pos": [10950, 3560], "portata_m": 4200, "efficacia": 0.03}
+    ],
+    "noi": [
+      {"id": "flak_spiaggia", "arma": "flak_76", "pos": [12760, 3410], "portata_m": 4500, "efficacia": 0.05},
+      {"id": "mitragliere_spiaggia", "arma": "mitragliere", "pos": [12590, 3380], "portata_m": 1400, "efficacia": 0.04}
+    ]
+  },
+  "quota_caccia_m": 560,
+  "agenti": {
+    "loro": [
+      {"id": "presidio", "cosa": "carro", "quanti": 4, "punto": "isolotto", "compito": "difendi", "raggio_m": 260, "sparsi_m": 260, "rinasce_s": 35},
+      {"id": "presidio_jeep", "cosa": "jeep", "quanti": 2, "punto": "isolotto", "compito": "pattuglia", "raggio_m": 300, "sparsi_m": 260, "rinasce_s": 30},
+      {"id": "cannoni_isolotto", "cosa": "contraerea", "quanti": 2, "punto": "isolotto", "compito": "difendi", "sparsi_m": 280, "rinasce_s": 90},
+      {"id": "base_jeep", "cosa": "jeep", "quanti": 3, "punto": "base_a_terra", "compito": "pattuglia", "raggio_m": 450, "sparsi_m": 350, "rinasce_s": 40},
+      {"id": "base_carri", "cosa": "carro", "quanti": 2, "punto": "base_a_terra", "compito": "pattuglia", "raggio_m": 400, "sparsi_m": 300, "rinasce_s": 60}
+    ],
+    "noi": [
+      {"id": "sbarcati", "cosa": "carro", "quanti": 5, "da": "sbarco", "punto": "isolotto", "compito": "attacca", "raggio_m": 220, "sparsi_m": 160, "rinasce_s": 25},
+      {"id": "sbarcati_jeep", "cosa": "jeep", "quanti": 2, "da": "sbarco", "punto": "isolotto", "compito": "attacca", "raggio_m": 260, "sparsi_m": 160, "rinasce_s": 30}
+    ]
+  }
+}

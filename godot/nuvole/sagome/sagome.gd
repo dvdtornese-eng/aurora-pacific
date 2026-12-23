@@ -165,7 +165,7 @@ func _contorni() -> void:
 
 ## quattro rumori in una lettura sola, dalla stessa fetta delle altre versioni: grana, grana fine, strappi, bolle
 func _rumore_cartelli() -> ImageTexture:
-	var fetta := FileAccess.get_file_as_bytes(RISORSE + "rumore_base.bin").slice(0, 128 * 128)
+	var fetta := FileAccess.get_file_as_bytes(RISORSE + "rumore_piccolo.bin").slice(0, 128 * 128)
 	var tutti := PackedByteArray()
 	tutti.resize(128 * 128 * 4)
 	for y: int in 128:
@@ -182,7 +182,7 @@ func _rumore_cartelli() -> ImageTexture:
 
 ## una fetta del rumore volumetrico: lo stesso disegno delle altre versioni
 func _fetta_rumore() -> ImageTexture:
-	var fetta := FileAccess.get_file_as_bytes(RISORSE + "rumore_base.bin").slice(0, 128 * 128)
+	var fetta := FileAccess.get_file_as_bytes(RISORSE + "rumore_piccolo.bin").slice(0, 128 * 128)
 	var i := Image.create_from_data(128, 128, false, Image.FORMAT_L8, fetta)
 	i.generate_mipmaps()
 	return ImageTexture.create_from_image(i)
@@ -344,7 +344,7 @@ func _bianco_dentro(qui: Vector2, quota: float, avanti: Vector3) -> void:
 ## metri entro cui dentro una nuvola ci si vede ancora: ci deve stare il proprio aereo. Con lo schermo in piedi la camera della
 ## Regia si allontana (regia/inquadratura.gd)
 static func fin_dove_si_vede(aspetto: float) -> float:
-	return 48.0 * maxf(1.0, 1.15 / aspetto)
+	return 52.0 * maxf(1.0, 1.15 / aspetto)
 
 
 func _comincia(qui: Vector2, quota: float, avanti: Vector3, tan_mezzo: float) -> void:

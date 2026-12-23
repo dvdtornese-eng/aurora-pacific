@@ -7,7 +7,7 @@ Una libreria sola (`isole/cuoci/alta.py`) e un file corto per mappa (`isole/cuoc
 |---|---|---|---|---|
 | `guadalcanal` | in mezzo allo stretto, 9,2665 S 160,1024 E | 82 km, 40 m | Lunga e Henderson, Tulagi, Tassafaronga | op2-m2, op4-m2, op4-m4, op4-s1, op4-g2, op6-g1 |
 | `luzon` | Clark Field, 15,186 N 120,56 E, suolo a 148 m | 197 km, 96 m | Clark (8 m), la piana attorno (24 m, solo colori) | op1-g1, op9-g2 |
-| `truk` | centro della laguna, 7,42 N 151,78 E | 82 km, 40 m | Moen, Dublon con Eten e Fefan, Param | op7-m4, op7-s1, op7-s2, op7-g2 |
+| `truk` | centro della laguna, 7,42 N 151,78 E | 82 km, 40 m | Moen, Dublon con Eten e Fefan, Param | op7-m4, op7-s2, op7-g2 |
 | `saipan` | Aslito, 15,119 N 145,729 E, suolo a 65 m | 49 km, 24 m | Aslito e Charan Kanoa, Marpi, Ushi, Gurguan e Tinian | op8-m1, op8-s1, op8-s2 |
 | `rabaul` | Simpson Harbor, 4,22 S 152,18 E | 82 km, 40 m | Simpson e i vulcani, Vunakanau, Kokopo con Rapopo e Tobera, Keravat | op6-m3, op6-g2 |
 | `buin` | Buin, 6,83 S 155,65 E | 82 km, 40 m | Kahili, Ballale, Faisi, costa di sud-ovest | op6-m1, op6-m2 |
@@ -23,6 +23,7 @@ Una libreria sola (`isole/cuoci/alta.py`) e un file corto per mappa (`isole/cuoc
 | `tokyo` | Baia di Tokyo, 35,55 N 140,05 E | 164 km, 80 m | Tokyo, Yokohama, i campi di Chiba e Kujukuri, il Fuji | op2-m1, op10-m2, op10-g1 |
 | `iwo` | Iwo Jima, 24,78 N 141,32 E | 20 km, 10 m | il Suribachi, le spiagge dello sbarco, i tre campi di Motoyama | op10-m1 |
 | `tarawa` | Tarawa, 1,36 N 172,93 E | 41 km, 20 m | Betio con la pista e il molo; il resto dell'atollo e la laguna | op7-m1 |
+| `kwajalein` | Kwajalein, 8,72 N 167,73 E | 20 km, 10 m | l'isola il 4/12/1943 con la pista finita a metà (`pista_ovest`, `pista_pronta`, `pista_est`), i pontili, Ebeye ed Enubuj, la laguna | op7-s1 |
 
 I punti con un nome (piste, villaggi, monti, rade) stanno in `dati/mappe/<id>.json` → `punti`.
 
@@ -41,6 +42,7 @@ I punti con un nome (piste, villaggi, monti, rade) stanno in `dati/mappe/<id>.js
    Ogni mappa nuova mette `SENZA_RIPETERE = True` (senza, da lontano la giungla mostra macchie uguali a intervalli regolari).
    Altri attrezzi: `CORSI` fiumi a mano dove la pianura non li guida, `FIUMI_SOPRA` spegne quelli trovati dalle quote sotto una quota,
    zone `crateri` con `CRATERI` (quanto è fitto il bombardamento), `RIPIDO` per le scogliere a picco, `TOGLI` e `TERRE` per la costa del 1942.
+   `ALBERI_ALMENO` = fin dove si vedono almeno gli alberi lontani (metri): per un'isola piccola che si guarda tutta da fuori, come Kwajalein.
    `ORLO` (5% del lato) è la striscia in cui un'area fitta sfuma nei colori attorno: senza, città e campi finivano con un taglio dritto.
    `CRATERI_SPOGLIANO` = quanta vegetazione tolgono i bombardamenti; `striscia()` in `TERRE` mette la terra sotto una pista in riva al mare.
    Il Giappone parte da `giappone.py` (campi, boschetti allineati, città, officine, parchi) e non da `alta.py`.

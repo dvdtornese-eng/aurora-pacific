@@ -58,7 +58,9 @@ function maiNelBrowser(dove) {
   // dei volti basta il modello leggero (personaggio.gd usa quello che trova); occhi e iride sono gli stessi per tutti e due
   const volti = ['pilota-usa', 'pilota-giap'].filter((c) => fs.existsSync(path.join(dove, `personaggi/${c}/${c}_leggero.glb`)))
     .flatMap((c) => ['.glb', ...['colore', 'normali', 'orm', 'bocca', 'denti'].map((x) => `_${x}.webp`)].map((x) => `personaggi/${c}/${c}${x}`));
-  return [...volti, 'nuvole/volume/*', 'nuvole/risorse/forme.bin', ...ci.filter((f) => ci.includes(f.replace('.res', '_telefono.res'))).map((f) => `${maglie}/${f}`)];
+  // delle increspature corte il profilo del browser tiene un fotogramma solo (dentro onde.bin): la pila intera è per chi ne ha tre
+  const profilo = path.join(dove, 'profili/web.tres'), duecascate = fs.existsSync(profilo) && /^mare_cascate = 2$/m.test(fs.readFileSync(profilo, 'utf8'));
+  return [...volti, ...(duecascate ? ['oceano/dati/pend2.png'] : []), 'nuvole/volume/*', 'nuvole/risorse/forme.bin', 'nuvole/risorse/rumore_base.bin', ...ci.filter((f) => ci.includes(f.replace('.res', '_telefono.res'))).map((f) => `${maglie}/${f}`)];
 }
 
 // tutto ciò che una missione non usa: mezzi che non nomina, altre mappe, altre missioni con i loro testi, filmati e voci
@@ -95,6 +97,10 @@ function esporta(p, per, g) {
   const ritocca = per === 'web' ? rimpicciolisci : null;
   const dove = prepara(p, PURO ? { ritocca } : { ritocca, conMotore: true, avvio: piano(p, { impostazioni: x.impostazioni || [], emulatore: Boolean(x.emulatore) }) });
   importa(g, dove);
+  if (per === 'web') {
+    const q = spawnSync(g, ['--headless', '--path', dove, '-s', path.join(RADICE, 'godot/strumenti/pacchetti/quote_strette.gd')], { encoding: 'utf8', timeout: 600000 });
+    if (q.status !== 0) throw new Error(`le quote delle mappe non si stringono: ${`${q.stdout}${q.stderr}`.split('\n').filter((r) => /QUOTE|ERROR/.test(r)).slice(0, 5).join(' ')}`);
+  }
   // l'app di prova porta con sé prove/: le tappe del piano possono usare i suoi piloti finti. Quella dei giocatori no
   if (!PURO) { const f = path.join(dove, 'export_presets.cfg'); fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replaceAll('exclude_filter="prove/*, ', 'exclude_filter="')); }
   const shader = op.shader === 'true';

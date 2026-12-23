@@ -3,6 +3,8 @@ extends "res://interfaccia/hud/pezzo.gd"
 ## il nucleo le dice.
 
 const CORPO_DISTANZA: int = 15
+const CORPO_PUNTI: int = 16
+const NUOVI_S: float = 1.6     ## per quanto i punti appena fatti prendono il posto del moltiplicatore
 
 var chiave: String = ""        ## «BOMBERS», «KAGA»…; vuota = resta solo il tempo
 var valore: String = ""        ## quanti, o a che distanza
@@ -11,6 +13,9 @@ var secondi: int = 0
 var salute: float = -1.0       ## -1 = il nucleo non la dice: niente barra
 var munizioni: float = -1.0
 var solo_uno: bool = false     ## sul telefono e sul tablet: l'obiettivo, o il tempo se obiettivo non c'è. Mai tutti e due
+var punti: int = -1            ## battaglia infinita: i punti, da quanto si moltiplicano e gli ultimi fatti. -1 = non si contano
+var molt: int = 1
+var nuovi: int = 0
 var obiettivi: PackedInt32Array = []   ## uno per obiettivo detto finora: 0 aperto, 1 riuscito, -1 fallito
 
 
@@ -34,8 +39,16 @@ func metti_obiettivi(stati: PackedInt32Array) -> void:
 		queue_redraw()
 
 
+func metti_punti(p: int, m: int, n: int) -> void:
+	if p != punti or m != molt or n != nuovi:
+		punti = p
+		molt = m
+		nuovi = n
+		queue_redraw()
+
+
 func altezza() -> float:
-	return 40.0 + (10.0 if salute >= 0.0 else 0.0) + (17.0 if munizioni >= 0.0 else 0.0) + (16.0 if not obiettivi.is_empty() else 0.0)
+	return 40.0 + (22.0 if punti >= 0 else 0.0) + (10.0 if salute >= 0.0 else 0.0) + (17.0 if munizioni >= 0.0 else 0.0) + (16.0 if not obiettivi.is_empty() else 0.0)
 
 
 func testi_stretti() -> PackedStringArray:
@@ -76,7 +89,8 @@ func cataloga() -> void:
 	targa_figura(6.0, 0.5)
 	cifre(18, "0123456789:")
 	cifre(CORPO_DISTANZA, "0123456789 .KM")
-	for c: String in ["ENEMY", "ZEROS", "BOMBERS", "TARGET", "BASE", "KAGA", "HIRYU", "TIME"]:
+	cifre(CORPO_PUNTI, "0123456789 ×+")
+	for c: String in ["ENEMY", "ZEROS", "BOMBERS", "TRANSPORTS", "TARGET", "BASE", "KAGA", "HIRYU", "TIME"]:
 		parola_pronta(c, _massimo() + 2.0)
 	parola_pronta("AMMO", 10000.0)
 	for stato: int in [-1, 0, 1]:
@@ -99,6 +113,13 @@ func _draw() -> void:
 	if solo_tempo or not solo_uno:
 		_cella(d.x - cella, cella, Traduzioni.t("TIME"), "%d:%02d" % [secondi / 60, secondi % 60], 18, Color(AMBRA, 0.85))
 	var y: float = 41.0
+	if punti >= 0:
+		var scritti: String = TemaUI.migliaia(punti)
+		numero(scritti, Vector2(10.0 + largo(scritti, CORPO_PUNTI, TemaUI.titoli()) / 2.0, y + 7.0), CORPO_PUNTI, CREMA)
+		var accanto: String = "+%d" % nuovi if nuovi > 0 else ("×%d" % molt if molt > 1 else "")
+		if accanto != "":
+			numero(accanto, Vector2(d.x - 8.0 - largo(accanto, CORPO_PUNTI, TemaUI.titoli()) / 2.0, y + 7.0), CORPO_PUNTI, TemaUI.VERDE if nuovi > 0 else AMBRA)
+		y += 22.0
 	if salute >= 0.0:
 		var col: Color = TemaUI.VERDE if salute > 0.5 else (AMBRA if salute > 0.25 else TemaUI.ROSSO)
 		var passo: float = (d.x - 16.0) / 20.0

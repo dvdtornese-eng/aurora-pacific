@@ -162,15 +162,20 @@ def voce():
 
 
 def primo_piano():
-    """motore e spari di chi gioca stanno davanti alla musica anche dall'altoparlante del telefono; la musica però si sente.
-    La stessa partita a ondate registrata due volte: solo la musica, e tutto il resto"""
+    """motore e spari di chi gioca stanno davanti alla musica anche dall'altoparlante del telefono; la musica però si sente:
+    non sta mai troppo sotto il resto (Davide, 22/12: «non si sente la colonna sonora»). La stessa partita a ondate
+    registrata due volte: solo la musica, e tutto il resto"""
     solo = 'ondate_musica' if os.path.exists(f'{DIR}/ondate_musica.wav') else 'ondate'
-    for che, da, a, almeno, al_massimo, forte in (('motore in volo', 1.0, 7.5, 2, 12, -23), ('motore alla ripresa', 39.0, 45.5, 2, 12, -23),
+    for che, da, a, almeno, al_massimo, forte in (('motore in volo', 1.0, 7.5, 0, 9, -23), ('motore alla ripresa', 39.0, 45.5, 0, 9, -23),
                                                   ('spari, prima battaglia', 23.2, 25.6, 8, 99, -17), ('spari, seconda battaglia', 61.2, 63.6, 8, 99, -17)):
         mondo, musica = ebur('ondate_mondo', da, a, ALTOPARLANTE)[0], ebur(solo, da, a, ALTOPARLANTE)[0]
         giudica(almeno <= mondo - musica <= al_massimo and mondo >= forte,
                 f'primo piano, {che}: dal telefono {mondo:.1f} LUFS (almeno {forte}), {mondo - musica:+.1f} dB sulla musica (da {almeno}'
                 + (f' a {al_massimo})' if al_massimo < 99 else ' in su)'))
+    # quanto può stare sotto il resto, dal telefono: oltre, la colonna sonora non si sente più
+    for che, da, a, sotto in (('volo calmo', 1.0, 7.5, 10), ('ripresa', 39.0, 45.5, 10), ('prima battaglia', 20.0, 26.0, 14), ('seconda battaglia', 58.0, 64.0, 14)):
+        mondo, musica = ebur('ondate_mondo', da, a, ALTOPARLANTE)[0], ebur(solo, da, a, ALTOPARLANTE)[0]
+        giudica(mondo - musica <= sotto, f'la musica si sente, {che}: {mondo - musica:.1f} dB sotto il resto (al massimo {sotto})')
 
 
 def picchiata():

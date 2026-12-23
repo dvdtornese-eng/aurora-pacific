@@ -1,6 +1,6 @@
 // «Mezzogiorno su Wake»: come giocano i giocatori finti. Numeri inventati per provare la storia, non misure di gioco.
 //   colpi = quante delle quattro bombe vanno a segno, nell'ordine dei bersagli; ritardo = secondi fra le bombe del capo e le sue; giro = sgancia solo al secondo passaggio;
-//   motore = velocità in discesa (oltre 104 li sentono); largo = si allontana mentre passano i quattro caccia; altrove = nella discesa va per conto suo; solo = non resta vicino al capo nella ritirata
+//   motore = velocità in discesa (oltre 124 li sentono: dietro al capo, in discesa, si arriva a 113); largo = si allontana mentre passano i quattro caccia; altrove = nella discesa va per conto suo; solo = non resta vicino al capo nella ritirata
 const dopo = (innesco, secondi = 0) => ({ tipo: 'dopo', innesco, secondi });
 const tutte = (...di) => ({ tipo: 'tutte', di });
 const non = di => ({ tipo: 'non', di });
@@ -21,10 +21,10 @@ const chi = g => ({ ritardo: 1, ...g, piano: [
 export default {
   giocatori: {
     fermo: { danno: 0, piano: [{ fai: 'dritto', secondi: 60, velocita: 72 }, { fai: 'fermo' }] },
-    scarso: chi({ danno: 0.8, colpi: 1, giro: true, motore: 108 }),
+    scarso: chi({ danno: 0.8, colpi: 1, giro: true, motore: 130 }),
     medio: chi({ danno: 0.5, colpi: 3, ritardo: 2 }),
     bravo: chi({ danno: 0.3, colpi: 4 }),
-    rumoroso: chi({ danno: 0.6, colpi: 4, motore: 110 }),
+    rumoroso: chi({ danno: 0.6, colpi: 4, motore: 132 }),
     in_alto: { danno: 0.2, piano: [{ fai: 'dritto', secondi: 16, velocita: 72 }, { fai: 'vai', a: 'guida', quota: 3048, velocita: 72 }] },
     presto: chi({ danno: 0.4, colpi: 0, presto: true }),
     sbandato: chi({ danno: 0.9, colpi: 2, largo: true }),

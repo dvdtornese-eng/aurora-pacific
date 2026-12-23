@@ -49,6 +49,9 @@ func prova_op8_g1_la_prima_ondata() -> void:
 	for id: StringName in [&"bravo", &"passati", &"scartati"]:
 		verifica(b.storia.scattati.has(id), "op8-g1: chi resta col capo passa da «%s»" % id)
 	verifica(not b.storia.scattati.has(&"perso"), "op8-g1: chi resta col capo non lo perde")
+	# una partita sola balla da 2 a 6 (22/12, sei semi): si fa la media di tre
+	var restano: int = b.vivi(&"jill") + _gioca(&"op8-g1", 0.5, 1, "medio", true).vivi(&"jill") + _gioca(&"op8-g1", 0.5, 2, "medio", true).vivi(&"jill")
+	verifica(restano >= 9, "op8-g1: gli Hellcat non sterminano la scorta, restano in media almeno tre siluranti (%d in tre partite)" % restano)
 
 
 ## chi tira dritto perde il capo di vista, sente che ha tardato, e i siluranti non arrivano alla virata
@@ -93,6 +96,25 @@ func prova_op8_m3_il_rapporto() -> void:
 	verifica(solo.storia.scattati.has(&"interrotto_1") or solo.storia.scattati.has(&"interrotto"), "op8-m3: con uno Zero in coda il rapporto si ferma")
 
 
+## op8-s1: si parte dalla catapulta di una portaerei di scorta, senza corsa e senza gancio: si finisce per forza sull'isola
+func prova_op8_s1_dalla_catapulta_all_isola() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op8-s1", 0.5, 2)
+	for i: StringName in [&"via_due", &"via_tre", &"via_quattro"]:
+		verifica(b.storia.scattati.has(i), "op8-s1: i compagni partono uno alla volta (%s)" % i)
+	verifica(b.storia.scattati.has(&"a_terra") and b.giocatore.pos.distance_to(Vector3(0, 65, 0)) < 700.0, "op8-s1: si finisce fermi ad Aslito")
+	verifica(float(b.storia.scattati[&"arriva_muso"]) - float(b.storia.scattati[&"lanciato"]) < 21.0, "op8-s1: la prima ondata non si fa aspettare")
+
+
+## la nave regge una bomba, non due: chi arriva tardi alla prima ondata può ancora salvarla, chi non parte la perde
+func prova_op8_s1_una_bomba_si_due_no() -> void:
+	var tardi: Battaglia = _con_passi(&"op8-s1", [{"finche": "lanciato", "fai": "parti"}, {"finche": "presa_a", "fai": "vai", "dove": "natoma_bay", "quota": 900}, {"fai": "caccia", "chi": ["sinistra"], "bassa": 120}], &"radar")
+	verifica(tardi.storia.scattati.has(&"presa_a"), "op8-s1: chi si allontana lascia passare la prima ondata")
+	verifica(tardi.storia.scattati.has(&"radar") and not tardi.storia.scattati.has(&"affonda"), "op8-s1: con una bomba sola la nave è ancora lì")
+	var fermo: Battaglia = _gioca(&"op8-s1", 0.0, 5, "medio", true)
+	uguale(fermo.esito, &"sconfitta", "op8-s1: chi resta sulla catapulta perde la nave")
+	verifica(fermo.storia.scattati.has(&"affonda") and fermo.secondi() < 240.0, "op8-s1: e la partita non resta aperta")
+
+
 func _con_passi(id: StringName, passi: Array, fino: StringName, al_massimo: float = 260.0) -> Battaglia:
 	var b: Battaglia = Battaglia.new()
 	b.prepara(Campagna.missione(id).duplicate(true), 1)
@@ -104,3 +126,71 @@ func _con_passi(id: StringName, passi: Array, fino: StringName, al_massimo: floa
 		b.passo(chi.decidi(b))
 		b.passo_n += 1
 	return b
+
+
+## op8-g2: la nave è persa, si vince tenendo pulito il cielo sopra chi raccoglie i naufraghi. Il gesto: chi viene colpito butta le bombe
+func prova_op8_g2_ultima_luce_sulla_hiyo() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op8-g2", 0.5, 3)
+	verifica(b.storia.scattati.has(&"in_mare"), "op8-g2: chi viene colpito butta le bombe in mare")
+	verifica(b.storia.scattati.has(&"buio") and not b.storia.scattati.has(&"tutte_e_due"), "op8-g2: arriva il buio e almeno una nave è salva")
+
+
+## la Hiyo non si salva, qualunque cosa faccia chi gioca; e dopo il taglio in nero non resta in giro nessuno del primo tempo da inseguire
+func prova_op8_g2_dopo_il_taglio_restano_solo_quelli_nuovi() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op8-g2"), 2)
+	while not b.storia.scattati.has(&"contro_luce") and not b.finita and b.secondi() < 260.0:
+		b.eventi.clear()
+		b.passo(ComandiVolo.new())
+		b.passo_n += 1
+	verifica(b.storia.scattati.has(&"siluro"), "op8-g2: il siluro ferma la Hiyo")
+	for g: StringName in [&"picchiatori", &"cani", &"da_nord", &"siluri_sud", &"cani_bassi"]:
+		uguale(b.gruppi[g].sq.membri.filter(func(a: Aereo) -> bool: return a.vivo).size(), 0, "op8-g2: dopo il taglio %s non c'è più" % g)
+
+
+## op8-m4: il siluro al tramonto, poi il ritorno al buio: il ponte occupato, il gregario in acqua, l'altra portaerei
+func prova_op8_m4_accendete_le_luci() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op8-m4", 0.5, 1)
+	for id: StringName in [&"ritorno", &"luci", &"occupato", &"segnato", &"cavo"]:
+		verifica(b.storia.scattati.has(id), "op8-m4: si passa da «%s»" % id)
+	verifica(not b.storia.scattati.has(&"non_un_ponte"), "op8-m4: chi va dritto ai due ponti non si sente dire di risalire")
+
+
+## il gesto: chi scende basso su un cacciatorpediniere si sente dire che non è un ponte, chi scende sulla portaerei no.
+## E il primo ponte è chiuso davvero: chi lo tocca non trova cavi
+func prova_op8_m4_quello_non_e_un_ponte() -> void:
+	for caso: Array in [["primo_lume", true], ["belleau", false]]:
+		var b: Battaglia = Battaglia.new()
+		b.prepara(Campagna.missione(&"op8-m4").duplicate(true), 1)
+		var chi: PilotaMissione = PilotaMissione.per(&"op8-m4", 1) as PilotaMissione
+		chi._copione = [{"finche": "ritorno", "fai": "vai", "dove": "via", "quota": 60}, {"finche": "luci", "fai": "vai", "dove": "flotta", "quota": 300}, {"fai": "vai", "dove": caso[0], "quota": 120}]
+		while b.secondi() < 190.0 and not b.finita and not b.storia.scattati.has(&"occupato"):
+			b.eventi.clear()
+			b.passo(chi.decidi(b))
+			b.passo_n += 1
+		uguale(b.storia.scattati.has(&"non_un_ponte"), caso[1], "op8-m4: basso su «%s»" % caso[0])
+		verifica(b.per_nave[&"belleau"].illuminata, "op8-m4: la flotta è accesa")
+		verifica(not b.per_nave[&"hiyo"].illuminata, "op8-m4: e quella giapponese no")
+
+
+## op8-s2: due crateri ai lati di quello del capo; gli Zero mollano il Quattro se li si insegue, e la batteria nascosta va cercata
+func prova_op8_s2_le_piste_di_tinian() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op8-s2")
+	verifica(b.storia.scattati.has(&"tagliata") and not b.storia.scattati.has(&"vado_io"), "op8-s2: la pista la spezza chi gioca")
+	verifica(b.storia.scattati.get("in_volo", 999.0) < 90.0, "op8-s2: gli Zero si staccano entro un minuto e mezzo")
+	verifica(b.storia.scattati.has(&"molla") and not b.storia.scattati.has(&"preso_quattro"), "op8-s2: gli Zero mollano il Quattro")
+	verifica(b.storia.scattati.has(&"muta") and not b.storia.scattati.has(&"faccio_io"), "op8-s2: la batteria nascosta tace")
+
+
+## op8-s2: chi butta le bombe nella canna da zucchero non perde: il Quattro finisce il lavoro, e le stelle calano
+func prova_op8_s2_chi_sbaglia_le_bombe_non_perde() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op8-s2"), 1)
+	while not b.finita and not b.storia.scattati.has(&"tagliata") and b.secondi() < 160.0:
+		var c: ComandiVolo = ComandiVolo.new()
+		c.sgancio = b.passo_n % 120 == 60 and b.secondi() < 10.0
+		b.eventi.clear()
+		b.passo(c)
+		b.passo_n += 1
+	verifica(b.storia.scattati.has(&"vado_io"), "op8-s2: il Quattro si offre")
+	verifica(b.storia.scattati.has(&"tagliata"), "op8-s2: e la pista è spezzata lo stesso")

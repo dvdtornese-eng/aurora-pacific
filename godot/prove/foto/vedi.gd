@@ -2,6 +2,8 @@ extends Node
 ## Foto del modo foto, dalla pausa all'anteprima, in una partita vera:
 ##   SCENA=res://prove/foto/vedi.tscn strumenti/mondo/scatta.sh --renderer gl_compatibility --profilo=web --res 1266x585 --passo 30 \
 ##     --tocco=1.5 --foto=CARTELLA [--missione=dogfight] [--giorno=2026-12-22] [--aereo=f4u] [--seme=3] [--secondi=12] [--lingua=it] [--filtri=0,2,5]
+## Con --razzi=METRI (missione libera) si parte in picchiata a tanti metri dalla loro portaerei, e i razzi partono a uno, due e tre secondi.
+## Con --pulita niente strumenti: solo la scena, per le figure del menu.
 ## Con --ripresa gioca la missione fino in fondo e fotografa la giocata migliore, una foto ogni 4 fotogrammi (bastano 10 al secondo: --passo 10).
 
 var _opzioni: Dictionary[String, String] = {}
@@ -11,8 +13,18 @@ class Manda:
 	extends ComandiGiocatore
 	var pilota: PilotaFinto
 	var b: Battaglia
+	var razzi: float = 0.0
+	var _via: Vector3 = Vector3.ZERO
 
-	func leggi(c: ComandiVolo, _passo: int) -> void:
+	func leggi(c: ComandiVolo, passo: int) -> void:
+		if razzi > 0.0:
+			var nave: Vector3 = b.luogo(StringName(ModoLibera.LORO))
+			if _via == Vector3.ZERO:
+				_via = Vector3(0.7, -0.3, 0.7).normalized()
+				b.giocatore.metti(nave - _via * razzi, _via, 130.0)
+			c.azzera()
+			c.sgancio = passo >= 60 and passo % 60 < 10
+			return
 		var d: ComandiVolo = pilota.decidi(b)
 		for p: Dictionary in d.get_property_list():
 			if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
@@ -32,7 +44,7 @@ func _ready() -> void:
 	HudVolo.punto_prova = 1.0 / minf(punti.x / 1280.0, punti.y / 720.0)
 	KitMenu.punto_finto = HudVolo.punto_prova
 	var id: StringName = StringName(_opzioni.get("missione", "dogfight"))
-	var scelte: Dictionary = {"aereo": _opzioni.get("aereo", "f4u"), "seme": int(_opzioni.get("seme", "3"))}
+	var scelte: Dictionary = {"aereo": _opzioni.get("aereo", "f4u"), "seme": int(_opzioni.get("seme", "3")), "carico": "si" if _opzioni.has("razzi") or _opzioni.has("carico") else "pulito"}
 	if _opzioni.has("giorno"):
 		scelte["giorno"] = _opzioni["giorno"]
 	var dati: Dictionary = Modi.missione(id, scelte) if Modi.ha(id) else Campagna.missione(id)
@@ -44,6 +56,7 @@ func _ready() -> void:
 	chi.b = b
 	chi.pilota = PilotaMissione.per(id)
 	chi.pilota.bravura = 0.8
+	chi.razzi = float(_opzioni.get("razzi", "0"))
 	if _opzioni.has("ripresa"):
 		await _ripresa(s, b, dati, chi)
 		get_tree().quit()
@@ -52,6 +65,7 @@ func _ready() -> void:
 	Sessione.inizia(b, dati, int(scelte["seme"]), chi)
 	if dati.has("scuola"):
 		s.add_child(SegniScuola.new(s))
+	s.pezzi[&"interfaccia"].set(&"visible", not _opzioni.has("pulita"))
 	for quando: String in _opzioni.get("secondi", "12").split(","):
 		# si corre senza disegnare fino a un attimo prima (come prove/modelli/foto.gd)
 		Sessione.set_block_signals(true)

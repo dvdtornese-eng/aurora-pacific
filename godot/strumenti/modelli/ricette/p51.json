@@ -786,8 +786,8 @@
   "verso": 1
  },
  "triangoli": {
-  "fusoliera": 10700,
-  "ali": 9000,
+  "fusoliera": 10100,
+  "ali": 8850,
   "raccordi": 1200,
   "radiatore": 2200,
   "coda": 2600,
@@ -865,6 +865,7 @@
   }
  ],
  "fodera": [
+  {"gruppo": "cabina", "nota": "il rovescio del cruscotto: senza, sotto il pannello si vedeva il cielo", "scatola": [[0, 0.45], [-0.35, 0.3], [-0.3, 0.1]], "colore": "#1C211A", "ruvido": 0.85, "dentro": 0.004},
   {
    "gruppo": "fusoliera",
    "scatola": [
@@ -884,9 +885,29 @@
    "colore": "#5A6440",
    "dentro": 0.02,
    "fino_a": [
-    "telaio"
+    "telaio",
+    "cabina"
    ],
    "salto": 0.1
+  },
+  {
+   "gruppo": "telaio",
+   "scatola": [
+    [
+     0,
+     0.5
+    ],
+    [
+     0.3,
+     0.62
+    ],
+    [
+     0.2,
+     1.2
+    ]
+   ],
+   "colore": "#5A6440",
+   "dentro": 0.012
   }
  ],
  "texture": 4096,
@@ -1547,5 +1568,98 @@
   ],
   "alto": 0.48,
   "largo": 0.54
- }
+ },
+ "ritocchi_pelle": [
+  {
+   "scatola": [
+    [
+     -0.335,
+     0.335
+    ],
+    [
+     0.3,
+     0.62
+    ],
+    [
+     1.0,
+     2.16
+    ]
+   ],
+   "affusola": {
+    "z": [
+     1.0,
+     1.2,
+     1.4,
+     1.6,
+     1.8,
+     1.95,
+     2.08,
+     2.16
+    ],
+    "k": [
+     0.975,
+     0.93,
+     0.86,
+     0.775,
+     0.71,
+     0.61,
+     0.43,
+     0.12
+    ]
+   },
+   "verso": [
+    0,
+    1,
+    0
+   ],
+   "fai": "vernicia",
+   "colore": "#2E332A",
+   "ruvido": 0.82,
+   "nota": "il dorso sotto la goccia, dietro il sedile, era metallo nudo e abbagliava"
+  },
+  {
+   "scatola": [
+    [
+     0.3,
+     0.412
+    ],
+    [
+     -0.4,
+     -0.1
+    ],
+    [
+     -0.35,
+     1.6
+    ]
+   ],
+   "verso": [
+    -1,
+    0.6,
+    0
+   ],
+   "specchio": true,
+   "fai": "vernicia",
+   "colore": "#5A6440",
+   "ruvido": 0.8,
+   "nota": "il bordo del raccordo dell'ala sporge dentro la cabina"
+  },
+  {
+   "fai": "fondo",
+   "sezioni": [
+    -2.97,
+    -2.3
+   ],
+   "centro": [
+    0,
+    -0.07
+   ],
+   "quale": 30,
+   "dentro": 0.02,
+   "nero": [
+    0.0493,
+    0.1685
+   ],
+   "nota": "dalla presa sotto l'ogiva si vedeva il cielo attraverso il muso"
+  }
+ ]
 }

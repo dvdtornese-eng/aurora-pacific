@@ -3,10 +3,11 @@
 // Prima si prepara la pagina vera, con i pacchetti tagliati:
 //   node godot/strumenti/pacchetti/confeziona.mjs --in godot-prove/pacchi/web
 //   node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in godot-prove/pacchi/pagina-web --versione prova
-// --chi true: dopo il decollo scrive quali materiali fanno i triangoli. --ritorno true: riapre la pagina, senza e con i programmi in anticipo.
+// --chi true: dopo il decollo scrive quali materiali fanno i triangoli. --ritorno true: riapre la pagina tre volte, senza e con i programmi in anticipo.
 // --registra true: mette nella pagina i programmi della scheda grafica che il gioco ha chiesto (../../web/registra-programmi.mjs).
 //   node godot/strumenti/collaudi/piattaforme/prova-browser.mjs [--cartella godot-prove/pacchi/pagina-web] [--missione op3-m1]
-//        [--motore chromium|webkit|safari|aperto] [--formati iphone-lato,ipad] [--secondi 40] [--tappe menu,volo]
+//        [--motore chromium|webkit|safari|aperto] [--formati iphone-lato,ipad,android] [--secondi 40] [--tappe menu,volo]
+//        [--scelte aereo=f6f,carico=pieno: solo nei voli liberi] [--premi 0.93x0.55: un tocco lì, in parti dello schermo, o un tasto (Digit1), e due foto dopo]
 // «safari» è il Safari vero, solo su un Mac (sudo safaridriver --enable): mac = quello del computer, iphone e ipad = quello dei simulatori di
 // Xcode, che stanno solo in piedi. Non dice quanto corre un iPhone vero né quando gli finisce la memoria.
 // «aperto» è il browser di tutti i giorni, senza safaridriver: su un Mac vero misura quanto corre davvero (browser-aperto.mjs).
@@ -15,6 +16,7 @@
 // Scrive foto e resoconto.json in godot-prove/uscite/browser-<motore>/. Uscite: 0 bene, 1 difetto, 2 non verificato. Tetti: prestazioni/tetti.json, «web».
 import fs from 'node:fs';
 import http from 'node:http';
+import https from 'node:https';
 import path from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -26,12 +28,15 @@ import { apriAperto, macchina, posta, ubbidisci } from './browser-aperto.mjs';
 const op = {};
 for (let i = 2; i < process.argv.length; i += 2) op[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
 const SCHERMI = { iphone: [390, 844], 'iphone-lato': [844, 390], ipad: [820, 1180], 'ipad-lato': [1180, 820], mac: [1440, 900],
-  'mac-quadro': [900, 925] };   // la finestra di Safari com'era davvero sul Mac di Davide (22/12): titolo del briefing sopra il casco
+  'mac-quadro': [900, 925],   // la finestra di Safari com'era davvero sul Mac di Davide (22/12): titolo del briefing sopra il casco
+  android: [412, 915], 'android-lato': [915, 412] };   // un Pixel, in piedi e di lato
 // Godot riconosce il telefono da qui: senza, su uno schermo da iPhone partirebbe il gioco da computer. L'iPad si presenta come un Mac
 const SAFARI = 'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0';
 const CHI = {
   iphone: `Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) ${SAFARI} Mobile/15E148 Safari/604.1`,
   ipad: `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ${SAFARI} Safari/605.1.15`,
+  // Chrome su Android dichiara sempre «Android 10; K», qualunque sia il telefono
+  android: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36',
 };
 const TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png' };
 let cartella;
@@ -213,16 +218,22 @@ const leggiAttesa = async () => {
 };
 
 function servi(cartella) {
-  const s = http.createServer((q, r) => {
+  const rispondi = (q, r) => {
     const u = new URL(q.url, 'http://x');
     if (s.posta?.rispondi(q, r, u)) return undefined;
     const f = path.join(cartella, u.pathname.endsWith('/') ? 'index.html' : path.normalize(u.pathname));
     if (!fs.existsSync(f)) { r.writeHead(u.pathname === '/favicon.ico' ? 204 : 404); return r.end(); }
     s.dati = (s.dati || 0) + fs.statSync(f).size;
-    r.writeHead(200, { 'content-type': TIPI[path.extname(f)] || 'application/octet-stream' });
+    // le stesse regole di tornil.it (server/gate.php): la pagina mai tenuta, i pezzi con l'impronta nel nome per sempre
+    const tieni = path.basename(f) === 'index.html' ? 'private, no-store' : f.includes(`${path.sep}pezzi${path.sep}`) ? 'private, max-age=31536000, immutable' : 'private, max-age=3600';
+    r.writeHead(200, { 'content-type': TIPI[path.extname(f)] || 'application/octet-stream', 'cache-control': tieni });
     if (path.basename(f) !== 'index.html') return fs.createReadStream(f).pipe(r);
     return r.end(fs.readFileSync(f, 'utf8').replace(/<head>/i, `<head><script>(${spia})()${s.posta ? `;(${ubbidisci})()` : ''}</script>`));
-  });
+  };
+  // --https CARTELLA: col certificato di certificato-prova.sh. Safari butta la pagina «no-store» solo in https, e la memoria di chi riapre si misura così
+  const sicuro = op.https && fs.existsSync(path.join(op.https, 'fidato'));
+  const s = sicuro ? https.createServer({ key: fs.readFileSync(path.join(op.https, 'chiave.pem')), cert: fs.readFileSync(path.join(op.https, 'certificato.pem')) }, rispondi) : http.createServer(rispondi);
+  s.via = () => `http${sicuro ? 's' : ''}://127.0.0.1:${s.address().port}/`;
   return new Promise((fatto) => { s.listen(0, '127.0.0.1', () => fatto(s)); });
 }
 
@@ -238,7 +249,8 @@ async function apri(motore, nome, server) {
   const pagina = await (await browser.newContext({ viewport: { width, height }, hasTouch: tocco, isMobile: tocco, userAgent: CHI[nome.split('-')[0]] })).newPage();
   const p = { chiusa: false, lati: async () => [width, height] };
   pagina.on('crash', () => { p.chiusa = true; });
-  // quello che la scheda grafica di un iPhone non sa fare (letto il 22/12 dal simulatore su un Mac fisico): senza questo, qui passa e lì si vede nero
+  // quello che la scheda grafica di un iPhone non sa fare (letto il 22/12 dal simulatore su un Mac fisico): senza questo, qui passa e lì si vede nero.
+  // Vale anche per Android: è il caso più stretto fra i telefoni
   if (tocco) await pagina.addInitScript(() => {
     const W = WebGL2RenderingContext.prototype, { getExtension, getSupportedExtensions } = W, manca = (n) => ['OES_texture_float_linear', 'EXT_float_blend'].includes(n) || /s3tc/.test(n);
     W.getExtension = function (n) { return manca(n) ? null : getExtension.call(this, n); };
@@ -250,7 +262,8 @@ async function apri(motore, nome, server) {
       await pagina.evaluate(() => { window.__spia.scatto = null; window.__spia.scatta = true; }); await pausa(4000);
       return stampa(await pagina.evaluate(() => window.__spia.scatto));
     },
-    tocca: (x, y) => (tocco ? pagina.touchscreen.tap(x, y) : pagina.mouse.click(x, y, { delay: 80 })), chiudi: () => browser.close(),
+    tocca: (x, y) => (tocco ? pagina.touchscreen.tap(x, y) : pagina.mouse.click(x, y, { delay: 80 })),
+    batti: (tasto) => pagina.keyboard.press(tasto, { delay: 150 }), chiudi: () => browser.close(),
   });
 }
 
@@ -299,6 +312,8 @@ async function apriSafari(nome) {
       for (let i = 0; i < 120; i++) { const d = await valuta(() => window.__spia.scatto); if (d) return stampa(d); await pausa(500); }
       throw new Error('il gioco non disegna più: nessun fotogramma in un minuto');
     },
+    batti: (tasto) => chiedi('POST', `${s}/actions`, { actions: [{ type: 'key', id: 'tasti',
+      actions: [{ type: 'keyDown', value: tasto.slice(-1).toLowerCase() }, { type: 'pause', duration: 150 }, { type: 'keyUp', value: tasto.slice(-1).toLowerCase() }] }] }),
     tocca: (x, y) => chiedi('POST', `${s}/actions`, { actions: [{ type: 'pointer', id: 'dito', parameters: { pointerType: nome.startsWith('mac') ? 'mouse' : 'touch' },
       actions: [{ type: 'pointerMove', duration: 0, x: Math.round(x), y: Math.round(y) }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: 100 }, { type: 'pointerUp', button: 0 }] }] }),
     pesi,
@@ -376,10 +391,16 @@ async function tappa(motore, server, quale, nome, dove) {
       await pausa(500);
     }
   };
+  let al_primo_menu = 0;
+  const ritorni = [];   // memoria dopo ogni riapertura, in MB
   const foto = async (cosa) => {
     const dati = await pagina.foto(), [w, h] = await pagina.lati();
     const peso = pagina.pesi?.();
     if (peso) console.log(`       ${nome} ${cosa}, memoria: ${peso}`);
+    // chi riapre il gioco non deve tenersi in memoria anche la pagina di prima: 505, 567, 556, 540 MB in https, 520, 1366, 1440 se resta (22/12, Safari 26)
+    const mb = parseInt(peso, 10);
+    if (cosa === 'menu') al_primo_menu = mb;
+    if (cosa.startsWith('ritorno-')) ritorni.push(mb);
     fs.writeFileSync(path.join(dove, `${nome}-${cosa}.png`), dati);
     if (dati.length < w * h / 40) difetti.push(`${cosa}: la foto è quasi vuota (${dati.length} byte), schermo nero?`);
   };
@@ -398,7 +419,7 @@ async function tappa(motore, server, quale, nome, dove) {
   };
   const esito = { tappa: quale, schermo: nome }, corre = motore === 'aperto' || (motore === 'safari' && nome.startsWith('mac'));
   try {
-    await pagina.vai(`http://127.0.0.1:${server.address().port}/${quale === 'volo' ? `?scena=volo&missione=${op.missione || 'op3-m1'}&seme=7` : op.registra ? '?prepara=tutto' : ''}`);
+    await pagina.vai(`${server.via()}${quale === 'volo' ? `?scena=volo&missione=${op.missione || 'op3-m1'}&seme=7${op.scelte ? '&' + op.scelte.replaceAll(',', '&') : ''}` : op.registra ? '?prepara=tutto' : ''}`);
     console.log(`       ${nome}: ${await pagina.valuta(leggiScheda).catch((e) => e.message)}`);
     esito.pronta_s = await scena(quale);
     const tela = await pagina.valuta(leggiTela);
@@ -408,6 +429,15 @@ async function tappa(motore, server, quale, nome, dove) {
     await pausa(Number(op.secondi || 40) * 1000);
     if (corre) { esito.ritmo = await pagina.valuta(leggiRitmo); console.log(`       ${nome} ${quale}: ${esito.ritmo.testo}`); }
     await foto(quale);
+    if (quale === 'volo' && op.premi) {      // un tasto dello schermo: «--premi 0.72x0.62», in parti della pagina
+      if (/^[A-Z]/.test(op.premi)) {         // o un tasto del computer, col nome del browser: «--premi Digit1»
+        await pagina.batti(op.premi);
+      } else {
+        const [px, py] = op.premi.split('x').map(Number), [lx, ly] = await pagina.valuta(() => [innerWidth, innerHeight]);
+        await pagina.tocca(px * lx, py * ly);
+      }
+      for (const n of [1, 2]) { await pausa(1500); await foto(`tocco-${n}`); }
+    }
     if (quale === 'volo') {
       const v = await provaVideo(pagina);
       console.log(`       ${nome}: ${v.testo}`);
@@ -419,10 +449,8 @@ async function tappa(motore, server, quale, nome, dove) {
       console.log(`       apertura ${nome}: motore acceso a ${a.motore / 1000} s, poi ${a.passi.length} passi in ${Math.round(a.passi.reduce((t, x) => t + x[1], 0) / 1000)} s${a.guasto ? ` (${a.guasto})` : ''}\n         ${a.passi.slice(0, 14).map(([k, ms]) => `${k} ${ms} ms`).join('\n         ')}`);
       esito.attesa = a;
       // il percorso di chi gioca, nella stessa pagina: la memoria si somma e si vede se basta
-      const compila = () => pagina.valuta(() => Math.round(window.__spia.compila)), al_menu = await compila();
+      const compila = () => pagina.valuta(() => Math.round(window.__spia.compila));
       esito.briefing_s = await vola('menu', 'briefing');
-      esito.compila_ms = [al_menu, await compila() - al_menu];
-      console.log(`       ${nome}: fermo ad aspettare gli shader ${esito.compila_ms[0]} ms fino al menu, ${esito.compila_ms[1]} ms dal menu al briefing`);
       for (const r of (await pagina.valuta(() => window.__spia.righe)).filter((x) => x.startsWith('ATTESA '))) console.log(`       ${nome}: ${r}`);
       await pausa(8000);
       await foto('briefing');
@@ -444,16 +472,21 @@ async function tappa(motore, server, quale, nome, dove) {
       console.log(`       ${nome}: programmi della scheda grafica in anticipo ${await conto()}`);
       if (op.registra) console.log(`       ${nome}: ${mettiProgrammi(cartella, motore, Buffer.from(await pagina.valuta(() => window.auroraProgrammi.esporta())))} programmi messi nella pagina`);
       // chi torna, senza e con i programmi preparati in anticipo (strumenti/web/programmi.js): anche il sistema se li ricorda, quindi si confronta
-      for (const come of op.ritorno ? ['?anticipo=0', ''] : []) {
+      for (const [volta, come] of (op.ritorno ? ['?anticipo=0', '', ''] : []).entries()) {
         const da = secondi();
-        await pagina.vai(`http://127.0.0.1:${server.address().port}/${come}`);
+        await pagina.vai(`${server.via()}${come}`);
         const menu = await scena('menu') - da, al_menu = await compila();
-        await foto(come ? 'ritorno-senza' : 'ritorno');
+        await foto(`ritorno-${volta + 1}`);
         const tocco = secondi(), briefing = await vola('menu', 'briefing') - tocco;
         (esito.ritorni ||= []).push({ come, menu_s: menu, briefing_s: briefing, compila_ms: [al_menu, await compila() - al_menu] });
         console.log(`       ${nome}: di nuovo, ${come || 'in anticipo'}: menu in ${menu.toFixed(1)} s, briefing ${briefing.toFixed(1)} s dopo il tocco, fermo per gli shader ${esito.ritorni.at(-1).compila_ms.join(' + ')} ms, programmi ${await conto()}`);
         for (const r of righe.filter((x) => x.startsWith('ATTESA '))) console.log(`       ${nome}: ${r}`);
       }
+      // Safari libera la pagina di prima quando gli pare: un picco alla prima riapertura che poi rientra (1121, 488, 513 MB il 22/12) non è il difetto.
+      // Lo è se la memoria resta alta: all'ultima riapertura, o in due riaperture di fila. Vale solo in https, dove «no-store» fa il suo lavoro.
+      const alta = ritorni.map((mb) => mb > al_primo_menu * 1.6);
+      if (server.via().startsWith('https') && alta.some((x, i) => x && (i === alta.length - 1 || alta[i + 1])))
+        difetti.push(`riaprendo, ${ritorni.join(', ')} MB contro ${al_primo_menu} la prima volta: la pagina di prima è rimasta in memoria`);
       console.log(`       ${nome}: briefing a ${esito.briefing_s} s (scarico e preparazione del volo), in volo a ${esito.decollo_s} s, shader nuovi in volo ${esito.programmi_in_volo}`);
     }
   } catch (e) { difetti.push(e.message.split('\n')[0]); }

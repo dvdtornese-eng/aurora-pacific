@@ -17,7 +17,7 @@
 
  "giocatore": {
   "tipo": "a6m", "parte": "giappone", "ruolo": "caccia",
-  "pos": [300, 5500, -9400], "rotta": 180, "velocita": 80, "manetta": 0.8
+  "pos": [150, 5150, -9900], "rotta": 180, "velocita": 80, "manetta": 0.8
  },
 
  "gruppi": [
@@ -289,7 +289,7 @@
     { "tipo": "una", "di": [
      { "tipo": "dopo", "innesco": "rinunciano", "secondi": 3 },
      { "tipo": "tutte", "di": [
-      { "tipo": "dopo", "innesco": "altri_tre", "secondi": 0 },
+      { "tipo": "dopo", "innesco": "iba", "secondi": 5 },
       { "tipo": "vivi", "gruppo": "p40b", "al_massimo": 0 } ] } ] },
     { "tipo": "non", "di": { "tipo": "obiettivo", "id": "tre", "stato": "aperto" } },
     { "tipo": "vivi", "gruppo": "nell", "almeno": 7 } ] }, "allora": [

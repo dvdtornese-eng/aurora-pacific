@@ -70,6 +70,7 @@ class Volo:
 var posti: int = POSTI_PC
 var telefono: bool = false
 var _tipi: Dictionary[String, Tipo] = {}
+var _interi: Dictionary[String, bool] = {}      ## gli aerei mai tagliati: si avvisa una volta sola, e non finiscono fra i tipi
 var _voli: Dictionary[int, Volo] = {}
 var _prossimo: int = 1
 
@@ -80,6 +81,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	for t: Tipo in _tipi.values():
 		t.nodo.queue_free()
 	_tipi.clear()
+	_interi.clear()
 	_voli.clear()
 
 
@@ -103,9 +105,13 @@ func tipo_di(v: VistaMezzo) -> Tipo:
 	if not v is VistaAereo or v.scheda == null:
 		return null
 	var chiave: String = "%s|%s" % [v.scheda.id, v.mezzo.livrea]
-	if not _tipi.has(chiave):
-		_tipi[chiave] = _carica(v)
-	return _tipi[chiave]
+	if not _tipi.has(chiave) and not _interi.has(chiave):
+		var t: Tipo = _carica(v)
+		if t == null:
+			_interi[chiave] = true
+		else:
+			_tipi[chiave] = t
+	return _tipi.get(chiave)
 
 
 ## la maglia tagliata giusta per il dispositivo, o l'unica che c'è: il pacchetto per il browser porta solo quelle leggere
@@ -175,7 +181,7 @@ func _materiale(t: Tipo) -> ShaderMaterial:
 
 ## le texture e i numeri della vernice vera, più il rumore degli strappi
 static func copia_vernice(da: ShaderMaterial, a: ShaderMaterial) -> void:
-	for nome: StringName in [&"colore", &"orm", &"normali", &"rilievo", &"ruvidita_minima"]:
+	for nome: StringName in [&"colore", &"orm", &"normali", &"rilievo", &"ruvidita_minima", &"lustro"]:
 		var valore: Variant = da.get_shader_parameter(nome) if da != null else null
 		if valore != null:
 			a.set_shader_parameter(nome, valore)

@@ -15,7 +15,7 @@ const DOPPIETTA: int = 480           ## due colpi entro questi passi valgono di 
 const A_TERRA: float = 60.0          ## quanto è largo ciò che si inquadra attorno a un bersaglio a terra
 const TEMPO: int = 7000              ## microsecondi a fotogramma per rifarla mentre si vola ancora
 const SCATTO: int = 20               ## passi dopo il colpo: l'esplosione è aperta. È la foto per il cinegiornale
-const VOLI_SENZA_VITTORIA: Array[StringName] = [&"sopravvivenza"]     ## finiscono sempre con una sconfitta
+const VOLI_SENZA_VITTORIA: Array[StringName] = [&"sopravvivenza", &"atollo"]     ## finiscono sempre con una sconfitta
 
 class Momento extends RefCounted:
 	var ritratto: Partita = null

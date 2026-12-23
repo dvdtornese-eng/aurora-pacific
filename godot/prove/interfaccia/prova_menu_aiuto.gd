@@ -20,6 +20,10 @@ class Padre:
 
 
 static func prima() -> Dictionary:
+	# un hangar lasciato pronto da una prova dell'attesa ha l'elenco degli aerei veri: con la cartella finta il menu lo prendeva e le schede erano vuote
+	if is_instance_valid(HangarScena.pronto):
+		HangarScena.pronto.free()
+	HangarScena.pronto = null
 	StatoCampagna.graduale = false
 	SceltaVolo._pronte = [&"op3-m1", &"op3-m2", &"op3-m3"]      # come quando i modelli ci saranno tutti: il menu non cambia
 	var valori: Dictionary = {}

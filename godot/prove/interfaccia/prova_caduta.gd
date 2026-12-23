@@ -70,6 +70,24 @@ func prova_la_bomba_cade_dove_dice() -> void:
 	verifica(a_segno >= 8 and fuori >= 8, "provati tutti e due i casi")
 
 
+## mollata quella che basta, il mirino si spegne su quella nave: se no si butta la seconda (op7-s2, 22/12). Se ne servono due resta acceso
+func prova_non_si_butta_la_seconda_bomba() -> void:
+	for resiste: int in [1, 2]:
+		var b: Battaglia = _pronta("trasporto", 50.0, 8.0, &"bombe_500_500")
+		var n: Nave = b.per_nave[&"x"]
+		n.resiste = resiste
+		var v: Vector3 = Vector3(0.0, 0.0, 95.0)
+		var t: float = Ordigno.tempo_di_caduta(750.0, v.y)
+		var dove: Vector3 = n.pos + n.vel * t - v * t + Vector3(0.0, 750.0 + n.ponte(), 0.0)
+		_metti(b, dove, v)
+		var r: Caduta.Previsione = Caduta.prevedi(b)
+		verifica(r != null and r.preso == n, "sopra la nave il mirino è acceso (resiste %d)" % resiste)
+		b._molla(b.giocatore, &"giocatore", null, b.velocita_di_sgancio())
+		_metti(b, dove, v)
+		r = Caduta.prevedi(b)
+		uguale(r != null and r.preso == n, resiste == 2, "con la prima in aria, resiste %d" % resiste)
+
+
 ## sopra le colline il segno sta sul terreno, non sul mare che c'è sotto
 func prova_la_bomba_sul_terreno() -> void:
 	var m: Dictionary = _missione([], {"navi": [_nave("trasporto", 0.0, 0.0)]})
@@ -136,6 +154,43 @@ func prova_il_siluro_corre_dove_dice() -> void:
 		visti["a segno" if r.preso != null else ("passa oltre" if r.buono else "croce")] += 1
 	nota("siluri: %s" % visti)
 	verifica(visti["a segno"] >= 3 and visti["passa oltre"] >= 2 and visti["croce"] >= 3, "provati tutti i casi")
+
+
+## una nave che sta virando: il segno pieno conta la virata. Difetto di op10-m3 su iPad: acceso puntando la prua, e in quaranta secondi
+## la nave aveva girato di trenta gradi e il siluro le passava davanti
+func prova_il_siluro_contro_chi_vira() -> void:
+	var giusti: int = 0
+	var accesi: int = 0
+	var dritti: int = 0                       # quanti ne avrebbe sbagliati guardando solo dove va adesso
+	for verso: float in [-60.0, 60.0]:
+		for lontano: float in [500.0, 800.0]:
+			for sbaglio: float in [-9.0, -6.0, -3.0, 0.0, 3.0, 6.0, 9.0]:
+				var b: Battaglia = _pronta("corazzata", 60.0, 9.0, &"siluro_mk13")
+				var n: Nave = b.per_nave[&"x"]
+				n.rotta_ordinata = deg_to_rad(60.0 + verso)
+				_vola(b, 9.0)                       # il timone è girato, la nave comincia a voltarsi
+				var da: Vector3 = Vector3(n.pos.x, 40.0, n.pos.z - lontano - 170.0)
+				var v: Vector3 = Vector3(0.0, 0.0, 80.0)
+				for giro: int in 6:
+					_metti(b, da, v)
+					var q: Caduta.Previsione = Caduta.prevedi(b)
+					v = Vector3(q.incontro.x - da.x, 0.0, q.incontro.z - da.z).normalized() * 80.0
+				_metti(b, da, v.rotated(Vector3.UP, deg_to_rad(sbaglio)))
+				var r: Caduta.Previsione = Caduta.prevedi(b)
+				var timone: float = n.timone
+				n.timone = 0.0
+				var dritto: bool = Caduta.prevedi(b).preso == n
+				n.timone = timone
+				_molla_adesso(b)
+				var preso: Evento = _primo(_vola(b, 85.0), Evento.Tipo.SILURO_A_SEGNO)
+				var colpita: bool = preso != null and preso.forza > 0.0
+				accesi += int(r.preso == n)
+				giusti += int((r.preso == n) == colpita)
+				dritti += int(dritto == colpita)
+				if sbaglio == 0.0:
+					verifica(colpita and r.preso == n, "puntando al centro della porta si prende chi vira (%.0f gradi, %.0f m)" % [verso, lontano])
+	nota("contro chi vira: %d accesi, %d detti giusti su 28 (guardando solo dove va adesso: %d)" % [accesi, giusti, dritti])
+	verifica(accesi >= 8 and giusti >= 26 and giusti > dritti, "il segno conta la virata")
 
 
 # ---------------------------------------------------------------- lo schermo
@@ -235,5 +290,20 @@ func prova_il_siluro_sceglie_e_aspetta() -> void:
 			verifica(r != null and r.incontro.distance_to(x.pos) < 30.0, "mira a quella segnata, " + come)
 			uguale(r.preso == x, schiva == 0.0 or lontano < 1000.0, "acceso, " + come)
 			_metti(b, y.pos + Vector3(0.0, 30.0, -lontano), Vector3(0.0, 0.0, 80.0))
+			r = Caduta.prevedi(b, PackedInt32Array([x.id]))
+			verifica(r != null and r.preso != y, "sulla linea c'è un'altra nave, non quella segnata: non si accende per lei, " + come)
+			_metti(b, y.pos + Vector3(0.0, 30.0, -lontano), Vector3(0.0, 0.0, 80.0))
 			r = Caduta.prevedi(b)
 			verifica(r != null and r.incontro.distance_to(y.pos) < 30.0, "senza una nave segnata, quella sulla linea, " + come)
+			# la missione destina il siluro alla corazzata: davanti al caccia la linea c'è, il segno pieno no; e finché il segno è
+			# altrove il mirino non c'è proprio
+			b.storia.dati["obiettivi"] = [{"id": "siluro", "segna": [{"cosa": "x", "col_carico": true, "dopo": "piu_tardi"}]}]
+			verifica(Caduta.prevedi(b) == null, "niente mirino prima del momento, " + come)
+			b.per_nave[&"x"].pos.x += 4000.0
+			r = Caduta.prevedi(b, PackedInt32Array([x.id]))
+			verifica(r != null and r.preso == null, "spento davanti a una nave che non è il bersaglio, " + come)
+			b.storia.dati["obiettivi"][0]["segna"].append({"cosa": "*nave", "col_carico": true})
+			uguale(Caduta.prevedi(b).preso == y, schiva == 0.0 or lontano < 1000.0, "con «*nave» va bene anche il caccia, " + come)
+			b.storia.dati["obiettivi"][0]["segna"].pop_back()
+			_metti(b, x.pos + Vector3(0.0, 30.0, -lontano), Vector3(0.0, 0.0, 80.0))
+			uguale(Caduta.prevedi(b, PackedInt32Array([x.id])).preso == x, schiva == 0.0 or lontano < 1000.0, "davanti al bersaglio si accende, " + come)

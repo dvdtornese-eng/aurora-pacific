@@ -53,7 +53,7 @@ Due soli ponti, scelti apposta stretti:
 Nati dalla prima partita di Davide, il 22/12. Il pilota di prova mira troppo bene per accorgersi di questi difetti: si misurano con `prove/nucleo/pollice.gd`, una mano che vede con 0,22 s di ritardo, sbaglia di un grado e mezzo e punta l'aereo invece dell'anticipo. Nessuna persona è stata misurata.
 
 - **Presa** (`nucleo/combattimento/presa.gd`): i colpi di chi gioca vanno dalle canne al punto d'anticipo del nemico che sta nel cerchio, sempre meno stretti verso il bordo. Prima quella mano metteva a segno 2 colpi su 100; ora 33 in duello e 38 contro i bombardieri di Midway. I colpi fanno meno danno di prima (`Battaglia.AIUTO_GIOCATORE`), così un caccia cade dopo due o tre secondi buoni invece che al primo contatto. Nel «Realistico» è spenta.
-- **Quanto regge chi è colpito**: stando incollati alla coda, un caccia cade dopo circa 2 secondi di fuoco e un bombardiere dopo circa 4 (`Battaglia.AIUTO_GIOCATORE`, `DURO_BOMBARDIERE`): senza, in op1-m4 un G4M cadeva prima di averlo inseguito. Nel «Realistico» senza dito non c'è la presa e i colpi fanno male come prima (`AIUTO_SENZA_PRESA`).
+- **Quanto regge chi è colpito**: stando incollati alla coda, un caccia cade dopo circa 2 secondi di fuoco e un bombardiere dopo circa 4 (`Battaglia.AIUTO_GIOCATORE`, `DURO_BOMBARDIERE`): senza, in op1-m4 un G4M cadeva prima di averlo inseguito. Nel «Realistico» senza dito non c'è la presa e i colpi fanno male come prima (`AIUTO_SENZA_PRESA`). Un bimotore preso di muso non ha questo sconto (`Balistica.DI_MUSO`): muso contro muso si spara per due secondi e mezzo, e davanti ci sono vetri, piloti e motori (op5-s1).
 - **Inseguimento**: vicino a chi si insegue TURBO dà al massimo una dozzina di m/s più di lui (`VoloArcade.tetto_turbo`), e il nemico con chi gioca in coda serpeggia, sale e picchia a una velocità che si segue (`Manovre.DANZA`). Su «difficile» difende come prima.
 - **Secondo pilota** (`nucleo/volo/secondo.gd`, `ComandiVolo.automatico`): carrello, flap, freno, decollo, discesa, sosta e ripartenza, con gli stessi comandi di una mano. Scende su una portaerei della sua parte, su una pista con cose della sua parte vicino, o dove la missione lo aspetta (`MotoreMissione.aspetta`), mai con un nemico entro 2,5 km. Barra tenuta forte per 0,6 s, o TURBO: chi gioca si riprende l'aereo. Tiene anche il muso fuori dall'acqua.
 - **Siluro** (`Secondo.Fase.LANCIO`): col siluro appeso e una nave nemica davanti l'aereo scende da solo a 32 m e 82 m/s, i numeri con cui il Mk 13 entra in acqua intero; a chi gioca restano destra, sinistra e lo sgancio. Dopo il lancio risale. Tirando a fondo o col TURBO si rinuncia.
@@ -201,3 +201,15 @@ Classi dell'audit (`../../g0/moduli.csv`): A si riusa, B si riscrive con miglior
 3. Asimmetria e peso in `Menomazioni`.
 4. Rientro dei compagni sulla portaerei.
 5. Far provare a Davide il profilo realistico: è già nel menu, ma nessuna persona l'ha ancora giudicato.
+
+## Volare raso terra e raso mare (regole 25)
+
+Davide, 22/12: «mi blocchi con pull up e a un certo punto inizio a rimbalzare». Cause: `Secondo.tieni_su` tirava a tutta barra appena restavano meno di 14 m a
+richiamata finita; nella fase di prova chi toccava era rimesso 25 m più su.
+
+- Cuscino morbido in `tieni_su`: più si è vicini, meno in fretta si scende (1,4 m/s per ogni metro); pavimento a 4 m, 9 in piena virata; colline scavalcate; non spinge mai in giù. A barra ferma rimette in piano il muso che ha alzato lui.
+- `Battaglia.sfiora`: chi tocca (senza danni) resta a 3 m; la botta si sente solo se era forte; il salto verso l'alto resta solo contro un fianco di collina e nelle navi.
+- «PULL UP» solo con l'urto vicino: `Partita.suolo_stretto()`, o `HudVolo.pericolo` (meno di 1,6 s scendendo piano, 5 in picchiata).
+
+Misurato prima e dopo, barra in giù: minimo 8-14 m con rimbalzi fino a 22 (64 sulle colline) → 3-4 m in piano; avviso dal 28-43% del tempo a 0 una volta giù.
+Prova: `prove/nucleo/prova_raso.gd`.

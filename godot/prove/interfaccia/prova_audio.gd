@@ -80,6 +80,21 @@ func _difetti(risorse: Array, file: PackedStringArray) -> PackedStringArray:
 	return out
 
 
+## 22/12: unendo due rami le famiglie dei motori erano rimaste scritte due volte. In un JSON vince l'ultima, e B-26, PBY, B6N, D4Y e A5M
+## suonavano come un caccia americano. Ogni famiglia si scrive una volta sola, e ogni aereo del gioco sta in una
+func prova_ogni_aereo_ha_il_suo_motore() -> void:
+	var testo: String = FileAccess.get_file_as_string("res://audio/suoni.json")
+	var famiglie: Dictionary = ((JSON.parse_string(testo) as Dictionary)["motori"] as Dictionary)["famiglie"]
+	var quante: Dictionary[String, int] = {}
+	for nome: String in famiglie:
+		uguale(testo.count("\"%s\": { \"file\"" % nome), 1, "la famiglia «%s» è scritta una volta sola" % nome)
+		for id: String in famiglie[nome]["aerei"]:
+			quante[id] = quante.get(id, 0) + 1
+	for id: String in DirAccess.get_directories_at("res://mezzi/aerei"):
+		if FileAccess.file_exists("res://mezzi/aerei/%s/scheda.json" % id):
+			uguale(quante.get(id, 0), 1, "%s: sta in una famiglia di motori" % id)
+
+
 func prova_solo_suoni_ripubblicabili() -> void:
 	var file: PackedStringArray = PackedStringArray()
 	for f: String in DirAccess.get_files_at("res://audio/suoni"):
@@ -135,3 +150,16 @@ func prova_cambiare_un_suono_e_una_riga() -> void:
 	uguale(nuova.scheda(&"flak").flussi[0].resource_path, "res://audio/suoni/sirena.ogg", "e suona il file nuovo")
 	(d["suoni"]["flak"] as Dictionary)["file"] = ["che_non_ce"]
 	verifica(not TabellaSuoni.da_dizionario(d).errori.is_empty(), "un file che manca si vede")
+
+
+## 22/12: le voci alla radio uscivano distorte. La saturazione non si accende e la banda resta larga abbastanza da capire le parole
+func prova_radio_senza_distorsione() -> void:
+	BusAudio.prepara()
+	BusAudio.radio(true)
+	verifica(BusAudio.acceso(&"Voci", "radio_alti") and BusAudio.acceso(&"Voci", "radio_bassi"), "la banda della radio si sente")
+	verifica(not BusAudio.acceso(&"Voci", "radio_sporco"), "niente OVERDRIVE sulle voci")
+	BusAudio.radio(false)
+	var timbri: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://audio/suoni.json"))["radio"]["timbri"]
+	for chi: String in timbri:
+		if timbri[chi]["radio"]:
+			verifica(float(timbri[chi]["alti_hz"]) <= 250.0 and float(timbri[chi]["bassi_hz"]) >= 3600.0, "%s: banda %s-%s Hz" % [chi, timbri[chi]["alti_hz"], timbri[chi]["bassi_hz"]])

@@ -115,6 +115,40 @@ func _entra_due_volte(da: Array) -> Dictionary:
 	return {"sveglie": -1, "detto": false}
 
 
+## op10-m3: si gira dietro la poppa, si colpisce il fianco che si alza e la nave si rovescia dalla parte dove pendeva
+func prova_op10_m3_il_fianco_scoperto() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op10-m3", 0.5, 1)
+	for id: StringName in [&"dietro", &"la_pancia", &"sganciato_1", &"giusto_1", &"mia_1", &"voltatevi", &"si_rovescia", &"silenzio"]:
+		verifica(b.storia.scattati.has(id), "op10-m3: si passa da «%s»" % id)
+	verifica(not b.storia.scattati.has(&"tocca_al_sei"), "op10-m3: chi colpisce il lato giusto non ha una seconda corsa")
+	var lei: Nave = b.per_nave[&"yamato"]
+	uguale(lei.affonda_come, &"di_lato", "op10-m3: si rovescia")
+	nota("op10-m3: alla fine la Yamato è in (%.0f, %.0f), rotta %.0f, inclinata di %.0f gradi" % [lei.pos.x, lei.pos.z, rad_to_deg(lei.rotta), rad_to_deg((lei.assetto * Vector3.UP).angle_to(Vector3.UP))])
+	verifica((lei.assetto * Vector3.RIGHT).y > 0.8, "op10-m3: distesa sul lato sinistro, con il fianco di dritta in aria (%.2f)" % (lei.assetto * Vector3.RIGHT).y)
+
+
+## op10-m3: un siluro a segno sul lato della corazza non basta; poi tocca al sesto Avenger, dall'altra parte
+func prova_op10_m3_il_lato_della_corazza() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op10-m3").duplicate(true), 1)
+	var chi: PilotaMissione = PilotaMissione.per(&"op10-m3", 1) as PilotaMissione
+	chi.bravura = 0.5
+	chi._copione = chi._copione.filter(func(p: Dictionary) -> bool: return not p.get("dove") in ["poppa", "fianco"])
+	var lei: Nave = b.per_nave[&"yamato"]
+	var preso: bool = false
+	while not b.finita and b.secondi() < 500.0:
+		b.eventi.clear()
+		# il siluro arriva di sicuro: qui si prova la storia, non la mira
+		if not preso and b.storia.scattati.has(&"sganciato_1") and b.storia.scattati[&"sganciato_1"] < b.secondi() - 20.0:
+			preso = true
+			b._nave_presa(lei, 3, lei.pos, b.giocatore.id)
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	verifica(b.storia.scattati.has(&"corazza_1") and not b.storia.scattati.has(&"mia_1"), "op10-m3: da sinistra prende la corazza, e non conta")
+	verifica(b.storia.scattati.has(&"tocca_al_sei") and b.storia.scattati.has(&"mia_2"), "op10-m3: il sesto Avenger trova il fianco scoperto")
+	uguale(b.esito, &"vittoria", "op10-m3: e basta quello")
+
+
 ## op10-g2: gli ultimi minuti di copertura alla Yamato, in tempo reale. Chi non combatte arriva alle dieci con i ricognitori ancora sopra
 func prova_op10_g2_fino_alle_dieci() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op10-g2", 0.5, 1)
@@ -246,3 +280,35 @@ func prova_op10_m1_allungare() -> void:
 func _spara_sulla_sabbia(b: Battaglia, dove: StringName) -> void:
 	for k: int in Installazione.COLPI_A_RAFFICA:
 		b._mitragliata(b.installazioni[dove].pos, b.giocatore.id)
+
+
+
+
+
+func prova_op10_m2_la_prima_rotta_lunga() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op10-m2", 0.5, 2)
+	for id: StringName in [&"davanti", &"rotta_1", &"non_spara", &"bombe", &"taglio", &"ripresa", &"resta", &"arrivano_ultimi", &"costa", &"tre_ore"]:
+		verifica(b.storia.scattati.has(id), "op10-m2: si passa da «%s»" % id)
+	verifica(b.storia.scattati.get(&"rotta_1", 99.0) < 60.0, "op10-m2: il primo scontro è nel primo minuto")
+	verifica(b.secondi() < 360.0, "op10-m2: dura meno di sei minuti")
+	verifica(not b.in_piedi(&"officina_c"), "op10-m2: le bombe dei B-29 arrivano sulla fabbrica")
+	for g: StringName in [&"guida", &"onda_1", &"raiden"]:
+		verifica(b.primo_di(g) == null or not b.aerei.has(b.primo_di(g)), "op10-m2: dopo il taglio «%s» non resta a volare dall'altra parte della città" % g)
+
+
+## il gesto della missione: l'ondata che nessuno disturba porta via un B-29, quella presa di muso si rompe
+func prova_op10_m2_davanti_ai_bombardieri() -> void:
+	for bravura: float in [0.0, 0.5]:
+		var b: Battaglia = Battaglia.new()
+		b.prepara(Campagna.missione(&"op10-m2").duplicate(true), 2)
+		var chi: PilotaMissione = PilotaMissione.per(&"op10-m2", 2) as PilotaMissione
+		chi.bravura = bravura
+		while not b.finita and b.secondi() < 50.0:
+			b.eventi.clear()
+			b.passo(chi.decidi(b))
+			b.passo_n += 1
+		var vivi: int = 0
+		for a: Aereo in b.gruppi[&"guida"].membri:
+			vivi += int(a.vivo)
+		uguale(vivi, 3 if bravura > 0.0 else 2, "op10-m2: B-29 della prima sezione ancora in volo, con bravura %.1f" % bravura)
+		uguale(b.storia.scattati.has(&"rotta_1"), bravura > 0.0, "op10-m2: l'ondata si rompe solo se qualcuno le va incontro")

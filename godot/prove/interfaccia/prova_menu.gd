@@ -124,13 +124,13 @@ func prova_solo_le_missioni_che_il_motore_sa_giocare() -> void:
 	SceltaVolo._pronte = []
 
 
-func prova_i_cinque_voli() -> void:
+func prova_i_voli_da_scegliere() -> void:
 	var v: Dictionary = prima()
 	var m: MenuPrincipale = await menu_in(schermo("390x844"))
 	m.casa.tasto_volo.pressed.emit()
 	await fotogrammi(3)
 	var carte: Array[CartaVolo] = (m.sopra as SchermoBattaglie).carte
-	uguale(carte.size(), 6 if Modi.ha(&"scuola") else 5, "campagna, dogfight, sopravvivenza, battaglia libera, sfida del giorno (e la scuola, quando c'è)")
+	uguale(carte.size(), 7 if Modi.ha(&"scuola") else 6, "campagna, battaglia infinita, dogfight, sopravvivenza, battaglia libera, sfida del giorno (e la scuola, quando c'è)")
 	for formato: String in ["844x390", "667x375"]:
 		var di_lato: MenuPrincipale = await menu_in(schermo(formato))
 		di_lato.apri_voce(&"volo")
@@ -151,15 +151,16 @@ func prova_i_cinque_voli() -> void:
 	dopo(v)
 
 
-## con un volo libero parte l'aereo dell'hangar; chi non ha ancora i dati di volo lascia il posto a un caccia della sua parte
+## con un volo libero parte l'aereo dell'hangar; chi non ha i dati di volo lascia il posto a un caccia
 func prova_che_cosa_si_chiede() -> void:
 	var v: Dictionary = prima()
 	SceltaVolo.scegli(&"dogfight")
 	SceltaVolo.aereo = &"f4u"
 	SceltaVolo.livrea = &"blu"
 	uguale(SceltaVolo.richiesta(), {"missione": "dogfight", "difficolta": Impostazioni.leggi("gioco/difficolta"), "aereo": "f4u", "livrea": "blu", "carico": "pulito"}, "la richiesta di un duello")
-	SceltaVolo.aereo = &"j2m"
-	uguale(SceltaVolo.richiesta()["aereo"], "a6m", "il J2M non ha ancora i dati di volo: si vola con lo Zero")
+	SceltaVolo.aereo = &"ki84"
+	uguale(SceltaVolo.richiesta()["aereo"], Modi.RISERVA, "chi non ha i dati di volo lascia il posto a un caccia che li ha")
+	verifica(FileAccess.file_exists("res://dati/aerei/%s.json" % Modi.RISERVA), "e quel caccia si vola davvero")
 	uguale(SceltaVolo.richiesta()["livrea"], "", "e non con la vernice dell'altro")
 	SceltaVolo.scegli(&"giorno")
 	uguale([SceltaVolo.richiesta()["missione"], SceltaVolo.richiesta()["giorno"], SceltaVolo.richiesta()["carico"]], ["sopravvivenza", ModoSopravvivenza.oggi(), "pulito"], "la sfida del giorno è una sopravvivenza con la data di oggi")

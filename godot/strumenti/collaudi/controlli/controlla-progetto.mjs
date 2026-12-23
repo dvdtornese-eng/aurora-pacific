@@ -379,9 +379,9 @@ if (prova.status !== 0) {
 if (!prova.stdout.startsWith(attesa)) difetto('progetto Godot', `il Godot usato è ${prova.stdout.trim()}, atteso ${attesa}`);
 
 // Importare da zero dura minuti. In locale si riparte dalle risorse già importate accanto al progetto: Godot confronta le impronte e rifà
-// solo ciò che è cambiato. Su GitHub la cartella è sempre nuova, quindi lì si importa tutto da zero.
+// solo ciò che è cambiato. Su GitHub si importa tutto da zero, tranne per un candidato (RIUSA_IMPORTATE): da zero sono 9 minuti su 10 (22/12).
 const pronte = path.join(progetto, '.godot/imported');
-if (!process.env.CI && fs.existsSync(pronte)) {
+if ((!process.env.CI || process.env.RIUSA_IMPORTATE) && fs.existsSync(pronte)) {
   fs.cpSync(pronte, path.join(copia, '.godot/imported'), { recursive: true });
   console.log('  risorse già importate riusate (da zero le importa GitHub a ogni push)');
 }

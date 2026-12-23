@@ -1,0 +1,13 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi, così si sente anche se il filmato si salta. Mattina limpida, sole alle spalle a est, mare calmo nel canale. Numeri di ripresa da ritoccare in regia, le lunghezze no.",
+ "id": "op8-s2",
+ "comandi_fermi": true,
+ "vero": "I P-47 del 318th attaccavano le piste di Tinian da Isely, a pochi chilometri di mare.",
+ "inventato": "I quattro piloti, il meccanico con il binocolo e le loro parole.",
+ "inquadrature": [
+  {"dura": 4.0, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [6.4, 1.6, -10.5], "a": [5.6, 1.4, -9.2], "guarda": [0, 0.4, 0], "fov": [48, 44], "mano": 0.25, "vicino": 0.1, "in_piedi": {"da": [4.6, 2.2, -14], "a": [4.0, 2.0, -12], "guarda": [0, 0.4, 0], "fov": [60, 56]}, "nota": "Il giocatore da davanti: dietro la coda, Saipan e il campo appena lasciato, vicinissimi. Suono: un motore grosso, pieno."},
+  {"dura": 3.2, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.6, -1.9, 4.2], "a": [5.0, -1.7, 3.4], "guarda": [0, -0.4, -1.5], "fov": [46, 42], "mano": 0.25, "vicino": 0.1, "in_piedi": {"da": [4.4, -2.6, 6.6], "a": [4.0, -2.4, 5.6], "guarda": [0, -0.4, -1.5], "fov": [58, 54]}, "nota": "Sotto l'ala: le due bombe, e sotto le bombe il canale."},
+  {"dura": 2.9, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [-14, 8, -95], "a": [-11, 6, -84], "guarda": [2, -1, 0], "fov": [34, 32], "mano": 0.2, "in_piedi": {"da": [-26, 30, -104], "a": [-22, 26, -88], "guarda": [3, -5, 36], "fov": [64, 60]}, "nota": "Il giocatore in controluce da davanti, con i compagni vicini, il mare calmo sotto. Suono: i motori insieme."},
+  {"dura": 2.6, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.5, 2.8, 13], "guarda": [0, -1.6, -30], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [4.2, 3.8, 17], "guarda": [0, -2, -30], "fov": [58, 60]}, "nota": "Dietro al giocatore: Tinian occupa già tutto l'orizzonte. La camera si ferma dove comincia il gioco."}
+ ]
+}

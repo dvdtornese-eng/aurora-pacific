@@ -15,11 +15,12 @@ const RIMBALZI: float = 0.1              ## quanti colpi a segno schizzano via d
 const FUOCO_SUL_MARE: float = 28.0        ## secondi di carburante acceso dopo un tuffo
 const FUOCO_A_TERRA: float = 90.0
 const SPRUZZI: Array[StringName] = [&"bomba_mare", &"siluro", &"tuffo"]      ## a volarci attraverso, bagnano il parabrezza
+const GRANATE: Array[Color] = [Color(1.0, 0.36, 0.54), Color(0.34, 0.68, 0.40), Color(1.0, 0.74, 0.22), Color(0.88, 0.24, 0.18), Color(0.58, 0.36, 0.90)]   ## il colorante delle granate giapponesi, uno per nave [tinte da tarare a occhio]
 const FUORI_DAL_MARE: PackedStringArray = ["punta_sx", "punta_dx", "ala_sx", "deriva", "piano_dx", "alettone_dx"]      ## ciò che un tuffo butta in aria
 
 ## ciò che nessuno scoppio, scia o sparo di prova fa vedere. Un materiale disegnato la prima volta va compilato, e nel browser il gioco intanto
 ## è fermo: un shader nuovo in effetti/ o lo disegna uno di questi nomi o le prove si fermano (prova_browser.gd)
-const DA_MOSTRARE: Array[StringName] = [&"scie", &"feriti", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce"]
+const DA_MOSTRARE: Array[StringName] = [&"scie", &"feriti", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce", &"sfondo"]
 
 var armi: ArmiViste = ArmiViste.new()
 var scoppi: Scoppi = Scoppi.new()
@@ -36,6 +37,8 @@ var rovesci: Rovesci = Rovesci.new()
 var vetro: GocceVetro = GocceVetro.new()
 var rottami: Rottami = Rottami.new()
 var danni: DanniVisibili = DanniVisibili.new()
+var sfondo: BattagliaSfondo = BattagliaSfondo.new()     ## la battaglia viva attorno (sfondo/): si vede e non decide niente
+var veicoli: VeicoliVisti = VeicoliVisti.new()          ## carri e jeep veri degli agenti (agenti/)
 var viste: Dictionary[int, VistaMezzo] = {}        ## i mezzi in scena: lo stesso dizionario di ScenaVolo
 var _scena: ScenaVolo
 var _isole: Node
@@ -45,14 +48,26 @@ var _tipi: Dictionary[int, Rottami.Tipo] = {}      ## il modello tagliato di ogn
 var _interi: Dictionary[int, int] = {}             ## per chi ha perso qualcosa: i pezzi che ha ancora
 var _arrivi: Array[Array] = []                     ## pezzi in volo: [ora del mondo, dove, raggio, è terra]
 var _siluri: Dictionary[int, bool] = {}            ## quelli che corrono e di cui si è vista la sagoma in scena
+var _fumano: Dictionary[int, bool] = {}       ## i razzi col motore acceso
 var _strappi: Dictionary[int, float] = {}             ## chi è colpito -> quando gli si è visto l'ultimo strappo
 var _in_canna: Array[Array] = []                   ## i traccianti del giocatore che partono fra poco: [ora, il colpo di cui sono parte, chi, bocca, verso sull'aereo, arma, resistenza]
 var _primo_passo: int = -1                         ## il primo passo di simulazione di questo fotogramma
 
 
 func _init() -> void:
-	for n: Node3D in [chiazze, scie, terra, nastri, scoppi, aerei, navi, traccianti, rottami, luci, notte, rovesci]:
+	for n: Node3D in [chiazze, scie, terra, nastri, scoppi, aerei, navi, traccianti, rottami, luci, notte, rovesci, sfondo, veicoli]:
 		add_child(n)
+	sfondo.traccianti = traccianti
+	sfondo.nastri = nastri
+	sfondo.colonne = terra.colonne
+	sfondo.suolo = _suolo
+	sfondo.scossa = func(pos: Vector3, forza: float) -> void:
+		if _scena != null:
+			_scena.regia.scuoti(forza, pos, 450.0)
+	sfondo.rumore = func(pos: Vector3, forza: float) -> void:
+		var audio: Node = _scena.pezzi.get(&"audio") if _scena != null else null
+		if audio != null and audio.has_method(&"botto"):
+			audio.call(&"botto", pos, forza)
 	aerei.scoppi = scoppi
 	aerei.nastri = nastri
 	navi.scoppi = scoppi
@@ -79,6 +94,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	scie.imposta_profilo(p)
 	danni.imposta_profilo(p)
 	rottami.imposta_profilo(p)
+	sfondo.imposta_profilo(p)
 	_tipi.clear()
 
 
@@ -90,6 +106,7 @@ func imposta_camera(c: Camera3D) -> void:
 	terra.imposta_camera(c)
 	notte.imposta_camera(c)
 	rovesci.camera = c
+	sfondo.imposta_camera(c)
 
 
 func imposta_scena(s: ScenaVolo) -> void:
@@ -102,6 +119,7 @@ func imposta_scena(s: ScenaVolo) -> void:
 	if not Sessione.partita_iniziata.is_connected(_partita_iniziata):
 		Sessione.partita_iniziata.connect(_partita_iniziata)
 		Sessione.partita_chiusa.connect(svuota)
+		Sessione.partita_chiusa.connect(sfondo.togli)
 
 
 func metti_viste(v: Dictionary[int, VistaMezzo]) -> void:
@@ -110,6 +128,7 @@ func metti_viste(v: Dictionary[int, VistaMezzo]) -> void:
 	navi.viste = v
 	terra.viste = v
 	notte.viste = v
+	sfondo.viste = v
 
 
 func _partita_iniziata(p: Partita) -> void:
@@ -118,6 +137,8 @@ func _partita_iniziata(p: Partita) -> void:
 	var ambiente: Dictionary = p.ambiente if not p.ambiente.is_empty() else (_scena.missione.get("ambiente", {}) if _scena != null else {})
 	terra.sfondo(ambiente.get("fumi", []))
 	rovesci.prepara(ambiente)
+	sfondo.giocatore = aerei.giocatore
+	sfondo.prepara(p, _scena.missione if _scena != null else {})
 
 
 ## il giocatore è altrove: scoppi, scie e pioggia dell'altro posto non lo seguono. I guasti del suo aereo sì
@@ -130,6 +151,7 @@ func stacco(p: Partita) -> void:
 	terra.sfondo(p.ambiente.get("fumi", []))
 	rovesci.svuota()
 	rovesci.prepara(p.ambiente)
+	sfondo.prepara(p, _scena.missione if _scena != null else {})
 
 
 func svuota() -> void:
@@ -146,8 +168,10 @@ func svuota() -> void:
 	chiazze.svuota()
 	scie.svuota()
 	_siluri.clear()
+	_fumano.clear()
 	danni.svuota()
 	rottami.svuota()
+	sfondo.svuota()
 	_tipi.clear()
 	_interi.clear()
 	_arrivi.clear()
@@ -185,6 +209,7 @@ func mostra(cosa: StringName, dove: Vector3) -> void:
 			notte.luci.alone(dove, 6.0, 1.0, LuciNotte.LAMPADA)
 			notte.luci.finisci()
 		&"rovescio": rovesci.mostra(sul_mare)
+		&"sfondo": sfondo.mostra(dove)
 		&"gocce": vetro.mostra(self, dove)
 
 
@@ -194,7 +219,9 @@ func fotogramma(_delta: float) -> void:
 	aerei.fotogramma()
 	navi.fotogramma()
 	terra.fotogramma()
+	sfondo.fotogramma()
 	_in_acqua()
+	_razzi()
 	luci.fotogramma()
 	notte.giocatore = aerei.giocatore
 	notte.fotogramma()
@@ -229,11 +256,11 @@ func _bagna() -> void:
 	vetro.fotogramma(vista, in_cabina, piove)
 
 
-func lancia(tipo: StringName, pos: Vector3, verso: Vector3 = Vector3.UP, scala: float = 1.0, vel: Vector3 = Vector3.ZERO) -> int:
+func lancia(tipo: StringName, pos: Vector3, verso: Vector3 = Vector3.UP, scala: float = 1.0, vel: Vector3 = Vector3.ZERO, tinta: Color = Color.WHITE) -> int:
 	if RicetteScoppi.COLPETTI.has(tipo):
 		scoppi.colpetto(tipo, pos, scala, verso, vel, _suolo(pos))
 		return -1
-	var id: int = scoppi.lancia(tipo, pos, scala, verso, vel, _suolo(pos))
+	var id: int = scoppi.lancia(tipo, pos, scala, verso, vel, _suolo(pos), 0.0, tinta)
 	if id < 0:
 		return id
 	_lascia(tipo, pos, scala)
@@ -265,6 +292,7 @@ func spegni(id: int) -> void:
 
 
 func evento(e: Evento) -> void:
+	sfondo.evento(e)
 	match e.tipo:
 		Evento.Tipo.SPARO: _sparo(e)
 		Evento.Tipo.COLPO_AEREO:
@@ -334,7 +362,15 @@ func _bomba(e: Evento) -> void:
 			_: scoppi.colpetto(&"lamiera", e.pos, 3.0, Vector3.UP, e.vel)
 		return
 	var tipo: StringName = {&"mare": &"bomba_mare", &"terra": &"bomba_terra"}.get(e.nome, &"bomba_nave")
-	lancia(tipo, Vector3(e.pos.x, 0.0, e.pos.z) if tipo == &"bomba_mare" else e.pos, Vector3.UP, clampf(e.forza, 0.35, 2.2))
+	lancia(tipo, Vector3(e.pos.x, 0.0, e.pos.z) if tipo == &"bomba_mare" else e.pos, Vector3.UP, clampf(e.forza, 0.35, 2.2),
+		Vector3.ZERO, colore_granata(e.da) if tipo == &"bomba_mare" else Color.WHITE)
+
+
+## le granate delle navi giapponesi portavano un colorante, uno per nave, per riconoscere i propri tiri: la colonna d'acqua è rosa, verde,
+## gialla, rossa o viola. Quale nave avesse quale colore non è documentato: qui decide il suo numero
+func colore_granata(chi: int) -> Color:
+	var m: Mezzo = viste[chi].mezzo if viste.has(chi) else null
+	return GRANATE[chi % GRANATE.size()] if m is Nave and m.squadra == Mezzo.GIAPPONE else Color.WHITE
 
 
 # un siluro è arrivato allo scafo. forza 0 = un tonfo e basta: quelli del 1942 spesso non scoppiavano
@@ -345,6 +381,20 @@ func _siluro(e: Evento) -> void:
 		scoppi.colpetto(&"mare", fuori, 2.2, Vector3.UP, Vector3.ZERO, 0.0)
 	else:
 		lancia(&"siluro", fuori, Vector3.UP, clampf(e.forza, 0.7, 1.4))
+
+
+# il fumo dei razzi: esce finché il motore spinge, poi resta dov'è e si disfa
+func _razzi() -> void:
+	for chi: int in _fumano.keys():
+		var suo: Ordigno = (viste[chi] as VistaMezzo).mezzo as Ordigno if viste.has(chi) else null
+		if suo == null or suo.spinta <= 0.0:
+			nastri.stacca(chi * 8 + 5, &"razzo")
+			_fumano.erase(chi)
+	for chi: int in viste:
+		var o: Ordigno = viste[chi].mezzo as Ordigno
+		if o != null and o.spinta > 0.0:
+			nastri.punto(chi * 8 + 5, &"razzo", o.pos - o.avanti())
+			_fumano[chi] = true
 
 
 # le scie dei siluri finiscono quando il siluro non c'è più; i periscopi tagliano l'acqua finché la nave è viva e sotto

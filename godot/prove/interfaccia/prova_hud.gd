@@ -56,6 +56,7 @@ func _radio(frase: String) -> void:
 func _accendi(b: Banco) -> void:
 	var io: Aereo = b.partita.giocatore
 	io.menomazioni.portanza_dx = 0.4
+	io.pos.y = 40.0
 	io.vel.y = -30.0
 	for frase: String in RADIO:
 		b.ui.evento(_frase(frase))
@@ -119,7 +120,7 @@ func prova_disposizione_nei_formati_e_nelle_lingue() -> void:
 				_accendi(b)
 				await fotogrammi(1)   # disegna davvero: un errore in un _draw si vede solo così
 				# senza tocco restano i fissi e la spia del carico
-				var attesi: int = 13 if Banco.FORMATI[formato][2] == 1 else 10
+				var attesi: int = 14 if Banco.FORMATI[formato][2] == 1 else 11     # con la guida («che cosa fare adesso»)
 				uguale(b.hud.elementi().size(), attesi, "%s %s: elementi accesi" % [formato, lingua])
 				for giro: String in ["", " ingranditi"]:
 					for d: String in _difetti(b, formato):
@@ -297,7 +298,7 @@ func prova_allarmi_e_radio() -> void:
 	guasti.fuoco = 0.0
 	b.passi()
 	uguale(b.hud.spia.allarme, "", "spenta la fiamma, spenta la spia")
-	b.partita.giocatore.pos.y = 100.0
+	b.partita.giocatore.pos.y = 40.0
 	b.partita.giocatore.vel.y = -30.0
 	b.passi()
 	uguale(b.hud.spia.allarme, "PULL UP", "quota bassa in picchiata")

@@ -1,214 +1,25 @@
 {
  "id": "p38",
  "nome": "Lockheed P-38J Lightning",
- "rifinisci": {
-  "posa": {
-   "muso": "+y",
-   "apertura": 15.85
-  },
-  "via": [],
-  "morbido": {
-   "giri": 3,
-   "spigolo": 40,
-   "ombra": 40,
-   "fermo": true
-  },
-  "tesa": {
-   "onda": 0.6,
-   "curva": 13,
-   "fino": 0.02
-  },
-  "tappa": [
-   {
-    "giro": [
-     -0.2,
-     0.6
-    ],
-    "entro": 0.9,
-    "sporge": 0.003,
-    "dritti": true,
-    "attorno": 0.1,
-    "dischi": [
-     [
-      0.28,
-      -4.4,
-      0.12
-     ],
-     [
-      -0.28,
-      -4.4,
-      0.12
-     ],
-     [
-      0.28,
-      -0.72,
-      0.12
-     ],
-     [
-      -0.28,
-      -0.72,
-      0.12
-     ]
-    ],
-    "spesso": 0.12
-   },
-   {
-    "giro": [
-     -0.15,
-     0.6,
-     2.39
-    ],
-    "entro": 1.0,
-    "sporge": 0.003,
-    "dritti": true,
-    "attorno": 0.07,
-    "dischi": [
-     [
-      0.33,
-      -2.2,
-      0.12
-     ],
-     [
-      -0.33,
-      -2.2,
-      0.12
-     ],
-     [
-      0.44,
-      0.8,
-      0.12
-     ],
-     [
-      -0.44,
-      0.8,
-      0.12
-     ]
-    ],
-    "spesso": 0.12
-   }
-  ],
-  "innesti": [
-   {
-    "file": "f6f-hellcat.glb",
-    "origine": {
-     "muso": "-x",
-     "apertura": 13.06,
-     "beccheggio": 9.7,
-     "centro": [
-      0,
-      -0.35,
-      -2.0
-     ]
-    },
-    "pezzi": [
-     {
-      "cilindro": [
-       0.007,
-       0.055,
-       2.2
-      ],
-      "z": [
-       -3.0,
-       -2.6
-      ],
-      "pala": [
-       200,
-       0.3,
-       0.27
-      ],
-      "angoli": [
-       90,
-       210,
-       330
-      ]
-     }
-    ],
-    "facce": 20000,
-    "scala": 0.872,
-    "sposta": [
-     2.383,
-     -0.048,
-     -1.995
-    ]
-   },
-   {
-    "file": "f6f-hellcat.glb",
-    "origine": {
-     "muso": "-x",
-     "apertura": 13.06,
-     "beccheggio": 9.7,
-     "centro": [
-      0,
-      -0.35,
-      -2.0
-     ]
-    },
-    "pezzi": [
-     {
-      "cilindro": [
-       0.007,
-       0.055,
-       2.2
-      ],
-      "z": [
-       -3.0,
-       -2.6
-      ],
-      "pala": [
-       200,
-       0.3,
-       0.27
-      ],
-      "angoli": [
-       90,
-       210,
-       330
-      ]
-     }
-    ],
-    "facce": 20000,
-    "scala": 0.872,
-    "sposta": [
-     2.383,
-     -0.048,
-     -1.995
-    ],
-    "specchio": true
-   }
-  ],
-  "stazioni": [
-   {
-    "asse": "z",
-    "punti": [
-     [
-      -5.97,
-      -5.765
-     ],
-     [
-      5.97,
-      5.765
-     ]
-    ]
-   }
-  ]
- },
  "origine": {
-  "file": "giocatore-p38.glb",
-  "ramo": "main, app-sorgenti/aurora-squadron/pacifico/src/modelli/ (passa prima da rifinisci.py)",
-  "muso": "+y",
+  "file": "lockheed-p-38-lightning_aperto.glb",
+  "pagina": "https://sketchfab.com/3d-models/da49677724f04f71a5c02d08af382b56",
+  "muso": "-y",
   "apertura": 15.85,
   "beccheggio": 0,
   "centro": [
    0,
-   0,
-   -1.555
-  ],
-  "ombra": 40
+   2.044,
+   -1.98
+  ]
  },
  "misure_vere": {
   "apertura": 15.85,
   "lunghezza": 11.53
  },
+ "vernici": [
+  "paint"
+ ],
  "colori": {
   "taglio": {
    "colore": [
@@ -220,324 +31,1287 @@
   },
   "vano": {
    "colore": [
-    0.25,
-    0.28,
-    0.27
+    0.1,
+    0.13,
+    0.07
    ],
-   "ruvido": 0.6
+   "ruvido": 0.7
   },
   "sotto": {
    "colore": [
-    0.105,
-    0.1,
-    0.045
+    0.2,
+    0.22,
+    0.23
    ],
    "ruvido": 0.6
   }
  },
- "elica": {
-  "opposte": true,
-  "centro": [
-   2.383,
-   0,
-   -2.66
-  ],
-  "raggio": 1.79,
-  "taglio": 1.81,
-  "z": -2.54,
-  "pale": 3,
-  "verso": 1,
-  "specchio": true
- },
- "carrello": {},
- "superfici": {
-  "Alettone_dx": {
-   "tratti": [
-    {
-     "a": [
-      4.962,
-      0,
-      0.585
-     ],
-     "b": [
-      7.15,
-      0,
-      0.47
-     ],
-     "a_dietro": [
-      4.962,
-      0,
-      1.35
-     ],
-     "b_dietro": [
-      7.15,
-      0,
-      1.0
-     ]
-    }
+ "pezzi": [
+  {
+   "nodo": "via",
+   "nota": "serbatoi e attacchi: l'aereo è senza carichi",
+   "materiale": "Palette.*001",
+   "scatola": [
+    [
+     0.85,
+     1.7
+    ],
+    [
+     -1.444,
+     -0.114
+    ],
+    [
+     -1.37,
+     1.98
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "nota": "stelle appoggiate sull'ala",
+   "materiale": "Palette.*001",
+   "facce": [
+    200,
+    4400
+   ],
+   "scatola": [
+    [
+     4.5,
+     6.6
+    ],
+    [
+     -0.094,
+     0.406
+    ],
+    [
+     -0.27,
+     0.83
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "nota": "stelle sulle travi",
+   "materiale": "Palette.*001",
+   "scatola": [
+    [
+     2.68,
+     2.88
+    ],
+    [
+     -0.684,
+     -0.044
+    ],
+    [
+     1.73,
+     2.93
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "nota": "lettere",
+   "materiale": "Palette.*001",
+   "facce": [
+    200,
+    300
+   ],
+   "scatola": [
+    [
+     2.86,
+     3.05
+    ],
+    [
+     -0.644,
+     -0.044
+    ],
+    [
+     3.08,
+     3.58
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "materiale": "Palette.*001",
+   "facce": [
+    50,
+    110
+   ],
+   "scatola": [
+    [
+     2.48,
+     2.7
+    ],
+    [
+     -0.664,
+     -0.144
+    ],
+    [
+     4.48,
+     5.03
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "nota": "triangoli e numeri sulle derive",
+   "materiale": "Palette.*001",
+   "scatola": [
+    [
+     2.44,
+     2.54
+    ],
+    [
+     -0.344,
+     0.926
+    ],
+    [
+     6.26,
+     7.68
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "nota": "scritte e segni di vittoria sulla gondola",
+   "materiale": "Palette.*001",
+   "scatola": [
+    [
+     0.44,
+     0.52
+    ],
+    [
+     -0.304,
+     0.206
+    ],
+    [
+     -1.07,
+     -0.64
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "nota": "occhi dipinti sul muso",
+   "materiale": "Palette.*001",
+   "facce": [
+    1000,
+    1400
+   ],
+   "scatola": [
+    [
+     0.16,
+     0.32
+    ],
+    [
+     0.056,
+     0.286
+    ],
+    [
+     -3.28,
+     -3.0
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "nota": "dischi bianchi dietro il cruscotto",
+   "materiale": "Palette.*001",
+   "facce": [
+    64,
+    64
+   ],
+   "scatola": [
+    [
+     -0.23,
+     0.23
+    ],
+    [
+     0.056,
+     0.316
+    ],
+    [
+     -0.98,
+     -0.9
+    ]
    ]
   },
-  "Flap_dx": {
-   "tratti": [
-    {
-     "a": [
-      0.74,
-      0,
-      0.7
-     ],
-     "b": [
-      1.72,
-      0,
-      0.69
-     ],
-     "a_dietro": [
-      0.74,
-      0,
-      1.8
-     ],
-     "b_dietro": [
-      1.72,
-      0,
-      1.75
-     ]
-    },
-    {
-     "a": [
-      3.0,
-      0,
-      0.69
-     ],
-     "b": [
-      4.975,
-      0,
-      0.585
-     ],
-     "a_dietro": [
-      3.0,
-      0,
-      1.65
-     ],
-     "b_dietro": [
-      4.975,
-      0,
-      1.35
-     ]
-    }
+  {
+   "nodo": "via",
+   "nota": "scritte sulle ruote",
+   "materiale": "Palette.*001",
+   "facce": [
+    12,
+    32
+   ],
+   "scatola": [
+    [
+     2.55,
+     2.59
+    ],
+    [
+     -1.724,
+     -1.564
+    ],
+    [
+     0.41,
+     0.66
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "nota": "fianchi della cabina, che bucavano la gondola: li fa la fodera",
+   "materiale": "Palette.*001",
+   "facce": [
+    12,
+    12
+   ],
+   "scatola": [
+    [
+     0.32,
+     0.36
+    ],
+    [
+     -0.384,
+     0.406
+    ],
+    [
+     -1.08,
+     0.82
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "nota": "seconda barra: il P-38 ha il volantino",
+   "materiale": "Palette.*001",
+   "facce": [
+    40,
+    108
+   ],
+   "scatola": [
+    [
+     -0.03,
+     0.03
+    ],
+    [
+     -0.264,
+     0.336
+    ],
+    [
+     -0.52,
+     -0.43
+    ]
    ]
   },
-  "Equilibratore": {
-   "tratti": [
-    {
-     "a": [
-      -2.28,
-      0,
-      6.644
-     ],
-     "b": [
-      2.28,
-      0,
-      6.644
-     ],
-     "a_dietro": [
-      -2.28,
-      0,
-      7.4
-     ],
-     "b_dietro": [
-      2.28,
-      0,
-      7.4
-     ],
-     "mezza_altezza": 0.15
-    }
+  {
+   "gruppo": "vetro",
+   "nodo": "Vetro",
+   "materiale": "Palette.*002",
+   "scatola": [
+    [
+     -0.4,
+     0.4
+    ],
+    [
+     0.106,
+     0.806
+    ],
+    [
+     -1.17,
+     1.43
+    ]
    ]
   },
-  "Timone": {
-   "asse": "y",
-   "gemello": true,
-   "tratti": [
-    {
-     "a": [
-      2.43,
-      0.13,
-      6.82
-     ],
-     "b": [
-      2.43,
-      1.18,
-      6.82
-     ],
-     "a_dietro": [
-      2.43,
-      0.13,
-      7.6
-     ],
-     "b_dietro": [
-      2.43,
-      1.18,
-      7.6
-     ],
-     "mezza_altezza": 0.1,
-     "raggio": [
-      0.05,
-      0.04
-     ]
-    },
-    {
-     "a": [
-      2.43,
-      -0.75,
-      6.82
-     ],
-     "b": [
-      2.43,
-      -0.13,
-      6.82
-     ],
-     "a_dietro": [
-      2.43,
-      -0.75,
-      7.6
-     ],
-     "b_dietro": [
-      2.43,
-      -0.13,
-      7.6
-     ],
-     "mezza_altezza": 0.1,
-     "raggio": [
-      0.05,
-      0.04
-     ]
-    }
+  {
+   "gruppo": "pale",
+   "nodo": "Elica",
+   "lati": "2",
+   "facce": [
+    2200,
+    2400
+   ],
+   "colore": "#1C1D1E",
+   "ruvido": 0.5,
+   "vernice": true,
+   "ribalta": 2.432,
+   "nota": "nell'originale girano verso la gondola: sul P-38 vero le pale vanno in fuori passando in alto",
+   "scatola": [
+    [
+     0.85,
+     4.05
+    ],
+    [
+     -1.794,
+     1.006
+    ],
+    [
+     -2.47,
+     -2.0
+    ]
+   ]
+  },
+  {
+   "gruppo": "ogive",
+   "nodo": "Elica",
+   "lati": "2",
+   "facce": [
+    3600,
+    3800
+   ],
+   "colore": "#2E6A43",
+   "ruvido": 0.45,
+   "vernice": true,
+   "scatola": [
+    [
+     2.05,
+     2.82
+    ],
+    [
+     -0.394,
+     0.386
+    ],
+    [
+     -2.74,
+     -1.9
+    ]
+   ]
+  },
+  {
+   "gruppo": "equilibratore",
+   "nodo": "Equilibratore",
+   "materiale": "paint",
+   "facce": [
+    2300,
+    2500
+   ],
+   "scatola": [
+    [
+     -2.4,
+     2.4
+    ],
+    [
+     -0.444,
+     -0.244
+    ],
+    [
+     6.48,
+     7.14
+    ]
+   ]
+  },
+  {
+   "gruppo": "timoni",
+   "nodo": "Timone",
+   "lati": "2",
+   "materiale": "paint",
+   "facce": [
+    4200,
+    4450
+   ],
+   "scatola": [
+    [
+     2.3,
+     2.55
+    ],
+    [
+     -1.264,
+     1.016
+    ],
+    [
+     6.86,
+     7.78
+    ]
+   ]
+  },
+  {
+   "gruppo": "alettoni",
+   "nodo": "Alettone",
+   "lati": "dx",
+   "materiale": "paint",
+   "facce": [
+    1900,
+    2100
+   ],
+   "scatola": [
+    [
+     4.5,
+     7.3
+    ],
+    [
+     -0.094,
+     0.406
+    ],
+    [
+     0.43,
+     1.28
+    ]
+   ]
+  },
+  {
+   "gruppo": "flap",
+   "nodo": "Flap",
+   "lati": "dx",
+   "materiale": "paint",
+   "facce": [
+    1200,
+    1300
+   ],
+   "scatola": [
+    [
+     0.45,
+     4.65
+    ],
+    [
+     -0.394,
+     0.156
+    ],
+    [
+     0.68,
+     1.95
+    ]
+   ]
+  },
+  {
+   "gruppo": "portelli",
+   "nodo": "Portello",
+   "lati": "dx",
+   "facce": [
+    12,
+    40
+   ],
+   "nota": "portelli, puntone e vano scuro: a carrello su spariscono, la pelle sotto è intera",
+   "scatola": [
+    [
+     2.2,
+     2.65
+    ],
+    [
+     -1.184,
+     -0.684
+    ],
+    [
+     0.08,
+     1.73
+    ]
+   ]
+  },
+  {
+   "gruppo": "portelli",
+   "nodo": "Portello_muso",
+   "materiale": "Palette",
+   "facce": [
+    12,
+    40
+   ],
+   "scatola": [
+    [
+     -0.18,
+     0.18
+    ],
+    [
+     -1.144,
+     -0.624
+    ],
+    [
+     -2.72,
+     -1.37
+    ]
+   ]
+  },
+  {
+   "gruppo": "carrello",
+   "nodo": "Carrello",
+   "lati": "dx",
+   "materiale": "Palette",
+   "facce": [
+    24,
+    2240
+   ],
+   "scatola": [
+    [
+     2.1,
+     2.62
+    ],
+    [
+     -2.064,
+     -0.644
+    ],
+    [
+     0.03,
+     1.03
+    ]
+   ]
+  },
+  {
+   "gruppo": "carrello_muso",
+   "nodo": "Carrello_muso",
+   "materiale": "Palette",
+   "facce": [
+    24,
+    2240
+   ],
+   "scatola": [
+    [
+     -0.2,
+     0.2
+    ],
+    [
+     -2.064,
+     -0.624
+    ],
+    [
+     -2.94,
+     -2.12
+    ]
+   ]
+  },
+  {
+   "gruppo": "gondola",
+   "materiale": "gondola",
+   "facce": [
+    25000,
+    27000
+   ],
+   "scatola": [
+    [
+     -0.52,
+     0.52
+    ],
+    [
+     -1.044,
+     0.476
+    ],
+    [
+     -3.82,
+     1.98
+    ]
+   ]
+  },
+  {
+   "gruppo": "travi",
+   "materiale": "booms",
+   "facce": [
+    26000,
+    27000
+   ],
+   "scatola": [
+    [
+     -3,
+     3
+    ],
+    [
+     -0.944,
+     0.426
+    ],
+    [
+     -2.07,
+     7.48
+    ]
+   ]
+  },
+  {
+   "gruppo": "carene",
+   "materiale": "booms",
+   "facce": [
+    3900,
+    4100
+   ],
+   "scatola": [
+    [
+     -2.75,
+     2.75
+    ],
+    [
+     -0.044,
+     0.406
+    ],
+    [
+     -0.42,
+     2.03
+    ]
+   ]
+  },
+  {
+   "gruppo": "radiatori",
+   "materiale": "booms",
+   "facce": [
+    36,
+    420
+   ],
+   "scatola": [
+    [
+     -3.05,
+     3.05
+    ],
+    [
+     -0.694,
+     -0.074
+    ],
+    [
+     1.53,
+     4.23
+    ]
+   ]
+  },
+  {
+   "gruppo": "derive",
+   "materiale": "booms",
+   "facce": [
+    3700,
+    3800
+   ],
+   "scatola": [
+    [
+     -2.56,
+     2.56
+    ],
+    [
+     -1.164,
+     0.996
+    ],
+    [
+     6.13,
+     7.18
+    ]
+   ]
+  },
+  {
+   "gruppo": "ali",
+   "materiale": "wing",
+   "facce": [
+    4400,
+    6400
+   ],
+   "scatola": [
+    [
+     -7.95,
+     7.95
+    ],
+    [
+     -0.394,
+     0.476
+    ],
+    [
+     -0.92,
+     2.0
+    ]
+   ]
+  },
+  {
+   "gruppo": "coda",
+   "materiale": "wing",
+   "facce": [
+    5800,
+    6200
+   ],
+   "scatola": [
+    [
+     -3.35,
+     3.35
+    ],
+    [
+     -0.444,
+     -0.214
+    ],
+    [
+     5.93,
+     7.14
+    ]
+   ]
+  },
+  {
+   "gruppo": "prese",
+   "facce": [
+    252,
+    252
+   ],
+   "nota": "bordi delle prese d'aria sotto le eliche",
+   "scatola": [
+    [
+     -2.8,
+     2.8
+    ],
+    [
+     -0.684,
+     -0.194
+    ],
+    [
+     -1.99,
+     -1.46
+    ]
+   ]
+  },
+  {
+   "gruppo": "telai",
+   "facce": [
+    588,
+    588
+   ],
+   "colore": "#55513b",
+   "ruvido": 0.6,
+   "vernice": true,
+   "scatola": [
+    [
+     -0.36,
+     0.36
+    ],
+    [
+     0.136,
+     0.796
+    ],
+    [
+     -1.14,
+     1.4
+    ]
+   ]
+  },
+  {
+   "gruppo": "archi",
+   "facce": [
+    252,
+    252
+   ],
+   "colore": "#55513b",
+   "ruvido": 0.6,
+   "vernice": true,
+   "specchio": "sx",
+   "nota": "a destra l'arco del parabrezza era storto",
+   "scatola": [
+    [
+     -0.36,
+     0.36
+    ],
+    [
+     0.136,
+     0.796
+    ],
+    [
+     -1.14,
+     1.4
+    ]
+   ]
+  },
+  {
+   "gruppo": "telai",
+   "facce": [
+    72,
+    72
+   ],
+   "colore": "#55513b",
+   "ruvido": 0.6,
+   "vernice": true,
+   "scatola": [
+    [
+     -0.25,
+     0.25
+    ],
+    [
+     0.396,
+     0.776
+    ],
+    [
+     -1.14,
+     0.33
+    ]
+   ]
+  },
+  {
+   "gruppo": "pavimento",
+   "facce": [
+    12,
+    12
+   ],
+   "colore": "#4C553B",
+   "ruvido": 0.8,
+   "scala": [
+    1.05,
+    1,
+    1
+   ],
+   "scatola": [
+    [
+     -0.35,
+     0.35
+    ],
+    [
+     -0.394,
+     -0.164
+    ],
+    [
+     -1.09,
+     0.78
+    ]
+   ]
+  },
+  {
+   "gruppo": "mirino",
+   "scatola": [
+    [
+     -0.05,
+     0.05
+    ],
+    [
+     0.386,
+     0.576
+    ],
+    [
+     -0.89,
+     -0.72
+    ]
+   ]
+  },
+  {
+   "gruppo": "palpebra",
+   "facce": [
+    108,
+    108
+   ],
+   "scala": [
+    0.86,
+    1,
+    1
+   ],
+   "nota": "usciva dai vetri d'angolo",
+   "scatola": [
+    [
+     -0.33,
+     0.33
+    ],
+    [
+     0.356,
+     0.436
+    ],
+    [
+     -1.02,
+     -0.82
+    ]
+   ]
+  },
+  {
+   "gruppo": "cabina",
+   "scatola": [
+    [
+     -0.33,
+     0.33
+    ],
+    [
+     -0.294,
+     0.606
+    ],
+    [
+     -1.04,
+     0.55
+    ]
+   ]
+  },
+  {
+   "gruppo": "armi",
+   "materiale": "Palette",
+   "scatola": [
+    [
+     -0.28,
+     0.28
+    ],
+    [
+     0.096,
+     0.356
+    ],
+    [
+     -3.72,
+     -2.82
+    ]
+   ]
+  },
+  {
+   "gruppo": "sfogo",
+   "nota": "lo sportellino dietro il turbocompressore stava sospeso sopra la trave",
+   "sposta": [0, -0.055, -0.03],
+   "scatola": [[-2.65, 2.65], [0.2, 0.34], [1.58, 1.7]]
+  },
+  {
+   "gruppo": "turbo",
+   "scatola": [
+    [
+     -2.65,
+     2.65
+    ],
+    [
+     0.176,
+     0.336
+    ],
+    [
+     1.18,
+     1.7
+    ]
+   ]
+  },
+  {
+   "gruppo": "luci",
+   "scatola": [
+    [
+     -7.95,
+     7.95
+    ],
+    [
+     0.356,
+     0.486
+    ],
+    [
+     0.11,
+     0.24
+    ]
+   ]
+  },
+  {
+   "gruppo": "particolari",
+   "scatola": [
+    [
+     -7.95,
+     7.95
+    ],
+    [
+     -0.744,
+     0.556
+    ],
+    [
+     -1.02,
+     4.28
+    ]
    ]
   }
+ ],
+ "elica": {
+  "centro": [
+   2.432,
+   0.0,
+   -2.18
+  ],
+  "raggio": 1.762,
+  "pale": 3,
+  "verso": 1,
+  "specchio": true,
+  "opposte": true
+ },
+ "superfici": {},
+ "carrello": {
+  "Carrello_dx": {
+   "perno": [
+    2.3,
+    -0.704,
+    0.53
+   ],
+   "gamba": [
+    0.1,
+    -0.9,
+    0
+   ],
+   "chiuso": {
+    "piega": -92
+   },
+   "sparisce": true
+  },
+  "Carrello_muso": {
+   "perno": [
+    0,
+    -0.744,
+    -2.22
+   ],
+   "gamba": [
+    0,
+    -0.97,
+    -0.32
+   ],
+   "chiuso": {
+    "piega": -75
+   },
+   "sparisce": true
+  },
+  "Portello_dx": {
+   "perno": [
+    2.43,
+    -0.844,
+    0.88
+   ],
+   "chiuso": {
+    "piega": 0
+   },
+   "sparisce": true
+  },
+  "Portello_muso": {
+   "perno": [
+    0,
+    -0.844,
+    -2.12
+   ],
+   "chiuso": {
+    "piega": 0
+   },
+   "sparisce": true
+  }
+ },
+ "nascoste": [
+  {
+   "gruppo": "gondola",
+   "tutte": true,
+   "nota": "l'abitacolo: nell'originale la pelle della gondola faceva da pavimento all'altezza delle spalle",
+   "scatola": [
+    [
+     -0.33,
+     0.33
+    ],
+    [
+     -0.294,
+     0.556
+    ],
+    [
+     -1.065,
+     0.54
+    ]
+   ],
+   "pianta": [
+    [
+     -0.22,
+     -1.065
+    ],
+    [
+     0.22,
+     -1.065
+    ],
+    [
+     0.283,
+     -0.97
+    ],
+    [
+     0.316,
+     -0.82
+    ],
+    [
+     0.321,
+     -0.62
+    ],
+    [
+     0.318,
+     -0.22
+    ],
+    [
+     0.299,
+     0.18
+    ],
+    [
+     0.268,
+     0.54
+    ],
+    [
+     -0.268,
+     0.54
+    ],
+    [
+     -0.299,
+     0.18
+    ],
+    [
+     -0.318,
+     -0.22
+    ],
+    [
+     -0.321,
+     -0.62
+    ],
+    [
+     -0.316,
+     -0.82
+    ],
+    [
+     -0.283,
+     -0.97
+    ]
+   ]
+  },
+  {
+   "gruppo": "ali",
+   "tutte": true,
+   "nota": "il centro dell'ala passava in mezzo al pilota",
+   "scatola": [
+    [
+     -0.46,
+     0.46
+    ],
+    [
+     -0.444,
+     0.356
+    ],
+    [
+     -0.97,
+     0.54
+    ]
+   ],
+   "pianta": [
+    [
+     -0.45,
+     -0.97
+    ],
+    [
+     0.45,
+     -0.97
+    ],
+    [
+     0.44,
+     -0.22
+    ],
+    [
+     0.41,
+     0.18
+    ],
+    [
+     0.34,
+     0.54
+    ],
+    [
+     -0.34,
+     0.54
+    ],
+    [
+     -0.41,
+     0.18
+    ],
+    [
+     -0.44,
+     -0.22
+    ]
+   ]
+  }
+ ],
+ "fodera": [
+  {
+   "gruppo": "gondola",
+   "scatola": [
+    [
+     0,
+     0.53
+    ],
+    [
+     -1.144,
+     0.556
+    ],
+    [
+     -3.92,
+     2.08
+    ]
+   ],
+   "colore": "#5A6546",
+   "dentro": 0.014,
+   "triangoli": 2600
+  },
+  {
+   "nota": "dietro l'ogiva: nella fessura si vedeva il cielo",
+   "gruppo": "travi",
+   "scatola": [
+    [
+     1.9,
+     3.0
+    ],
+    [
+     -0.844,
+     0.456
+    ],
+    [
+     -2.12,
+     -1.32
+    ]
+   ],
+   "colore": "#22251F",
+   "dentro": 0.012,
+   "triangoli": 400
+  }
+ ],
+ "cruscotto": {
+  "disegno": "usa",
+  "scatola": [
+   [
+    -0.31,
+    0.31
+   ],
+   [
+    -0.014,
+    0.376
+   ],
+   [
+    -0.96,
+    -0.84
+   ]
+  ],
+  "alto": 0.361,
+  "largo": 0.7
  },
  "triangoli": {
-  "Corpo": 38000,
-  "Elica": 3000,
-  "Alettone_dx": 900,
-  "Flap_dx": 1500,
-  "Equilibratore": 1200,
-  "Timone": 1000,
-  "lontano": 2700
+  "sfogo": 40,
+  "gondola": 7200,
+  "travi": 9600,
+  "carene": 1500,
+  "radiatori": 1200,
+  "derive": 1500,
+  "timoni": 1300,
+  "ali": 5200,
+  "coda": 1300,
+  "alettoni": 600,
+  "flap": 700,
+  "equilibratore": 700,
+  "pale": 1500,
+  "ogive": 900,
+  "prese": 1000,
+  "telai": 800,
+  "archi": 756,
+  "pavimento": 12,
+  "mirino": 120,
+  "cabina": 900,
+  "palpebra": 108,
+  "armi": 1500,
+  "turbo": 350,
+  "luci": 144,
+  "particolari": 900,
+  "portelli": 150,
+  "carrello": 1500,
+  "carrello_muso": 1300,
+  "vetro": 1500,
+  "lontano": 2800
  },
+ "lontano": [
+  "gondola",
+  "travi",
+  "carene",
+  "radiatori",
+  "derive",
+  "timoni",
+  "ali",
+  "coda",
+  "alettoni",
+  "flap",
+  "equilibratore"
+ ],
  "texture": 4096,
- "ruvido": 0.55,
+ "ruvido": 0.6,
  "normali_esatte": true,
  "livrea": {
   "nome": "80° Fighter Squadron «Headhunters», Nuova Guinea 1944",
   "classi": {
-   "oliva": "#4c534e",
-   "grigio": "#747778",
-   "chiaro": "#8f9290",
-   "scuro": "#2b2f2a",
-   "terra": "#78775d",
-   "giallo": "#c9a640",
-   "verde": "#2f6b45",
-   "bianco": "#d5d8d5",
-   "blu": "#2b3c96",
-   "rosso": "#b03a30"
+   "oliva": "#55513b",
+   "grigio": "#7f8488"
   },
-  "cancella": {
-   "classi": [
-    "giallo",
-    "verde",
-    "bianco",
-    "blu",
-    "rosso"
-   ],
-   "zone": [
-    {
-     "x": [
-      0.2,
-      0.75
-     ],
-     "y": [
-      -0.6,
-      0.42
-     ],
-     "z": [
-      -4.15,
-      -2.25
-     ],
-     "liscia": true
-    },
-    {
-     "x": [
-      1.65,
-      3.1
-     ],
-     "y": [
-      -0.55,
-      0.17
-     ],
-     "z": [
-      1.3,
-      2.56
-     ],
-     "liscia": true
-    },
-    {
-     "x": [
-      2.25,
-      2.65
-     ],
-     "y": [
-      0.03,
-      1.0
-     ],
-     "z": [
-      6.0,
-      6.95
-     ],
-     "liscia": true
-    },
-    {
-     "x": [
-      2.0,
-      2.8
-     ],
-     "y": [
-      0.98,
-      1.4
-     ],
-     "z": [
-      5.9,
-      7.4
-     ],
-     "liscia": true
-    },
-    {
-     "x": [
-      0.7,
-      4.2
-     ],
-     "y": [
-      -1.7,
-      1.9
-     ],
-     "z": [
-      -3.1,
-      -2.5
-     ],
-     "liscia": true
-    },
-    {
-     "x": [
-      3.1,
-      7.7
-     ],
-     "z": [
-      -0.7,
-      1.4
-     ],
-     "pari": 0.8,
-     "piana": 0.3,
-     "sfuma": 0.1
-    }
-   ]
-  },
+  "forza": 0.0,
+  "macchie": 0.14,
   "zone": [
    {
     "colore": "#55513b"
@@ -552,39 +1326,41 @@
     "onda": 0.03
    },
    {
+    "nota": "fianchi bassi della gondola",
     "colore": "#7f8488",
     "x": [
      0,
-     1.0
-    ],
-    "y": [
-     -1.1,
-     -0.42
-    ],
-    "z": [
-     -4.3,
-     1.8
-    ],
-    "onda": 0.05,
-    "sfuma": 0.07,
-    "su": [
-     -1.1,
-     0.4
-    ]
-   },
-   {
-    "colore": "#7f8488",
-    "x": [
-     1.6,
-     3.2
+     0.55
     ],
     "y": [
      -1.1,
      -0.4
     ],
     "z": [
-     -2.6,
-     6.2
+     -3.8,
+     2
+    ],
+    "onda": 0.05,
+    "sfuma": 0.07,
+    "su": [
+     -1.1,
+     0.4
+    ]
+   },
+   {
+    "nota": "fianchi bassi delle travi",
+    "colore": "#7f8488",
+    "x": [
+     1.85,
+     3.1
+    ],
+    "y": [
+     -1.1,
+     -0.4
+    ],
+    "z": [
+     -2.2,
+     3.2
     ],
     "onda": 0.05,
     "sfuma": 0.07,
@@ -596,34 +1372,58 @@
    {
     "colore": "#7f8488",
     "x": [
+     1.85,
+     3.1
+    ],
+    "y": [
+     -1.1,
+     -0.36
+    ],
+    "z": [
+     3.2,
+     6.2
+    ],
+    "onda": 0.03,
+    "sfuma": 0.05,
+    "su": [
+     -1.1,
+     0.3
+    ]
+   },
+   {
+    "nota": "parte bassa delle derive",
+    "colore": "#7f8488",
+    "x": [
      2.2,
      2.7
     ],
     "y": [
-     -1.0,
-     -0.14
+     -1.4,
+     -0.46
     ],
     "z": [
      5.9,
-     7.5
+     7.9
     ],
     "onda": 0.04,
     "sfuma": 0.05
    },
    {
+    "nota": "punte delle derive bianche e verdi",
     "colore": "#D9D8D0",
     "x": [
      2.2,
      2.7
     ],
     "y": [
-     0.98,
+     0.72,
      1.4
     ],
     "z": [
      5.9,
-     7.5
-    ]
+     7.9
+    ],
+    "sfuma": 0.004
    },
    {
     "colore": "#2E6A43",
@@ -632,157 +1432,354 @@
      2.7
     ],
     "y": [
-     1.03,
+     0.78,
      1.4
     ],
     "z": [
      5.9,
-     7.5
-    ]
+     7.9
+    ],
+    "sfuma": 0.004
    },
    {
-    "colore": "#17191b",
-    "x": [
-     0.64,
-     4.3
-    ],
+    "nota": "eliche nere, punte gialle",
+    "colore": "#1C1D1E",
     "raggio": [
      0,
-     2.0,
-     2.383,
-     0.33
+     1.9,
+     2.432,
+     0.36
     ],
     "z": [
-     -2.95,
-     -2.5
-    ]
+     -2.45,
+     -1.95
+    ],
+    "sfuma": 0.004
    },
    {
-    "colore": "#D9A520",
-    "x": [
-     0.64,
-     4.3
-    ],
+    "colore": "#C9A02E",
     "raggio": [
      0,
-     2.0,
-     2.383,
-     1.62
+     1.9,
+     2.432,
+     1.66
     ],
     "z": [
-     -2.95,
-     -2.4
-    ]
+     -2.45,
+     -1.95
+    ],
+    "sfuma": 0.004
    },
    {
-    "colore": "#D9D8D0",
+    "colore": "#2E6A43",
     "raggio": [
      0,
-     0.345,
-     2.383
+     0.322,
+     2.432
     ],
     "z": [
-     -2.9,
-     -2.6
-    ]
+     -2.8,
+     -2.1
+    ],
+    "sfuma": 0.004
    },
    {
     "colore": "#2E6A43",
     "raggio": [
      0,
      0.36,
-     2.383
+     2.432
+    ],
+    "z": [
+     -2.1,
+     -2.02
+    ],
+    "sfuma": 0.004
+   },
+   {
+    "nota": "ogive verdi con l'orlo bianco",
+    "colore": "#D9D8D0",
+    "raggio": [
+     0,
+     0.36,
+     2.432
+    ],
+    "z": [
+     -2.02,
+     -1.9
+    ],
+    "sfuma": 0.004
+   },
+   {
+    "nota": "montanti del tettuccio: fuori verde oliva, dentro verde interni",
+    "colore": "#55513b",
+    "x": [
+     0,
+     0.37
+    ],
+    "y": [
+     0.2,
+     0.82
+    ],
+    "z": [
+     -1.15,
+     1.42
+    ],
+    "sfuma": 0.004
+   },
+   {
+    "colore": "#4C553B",
+    "x": [
+     0,
+     0.37
+    ],
+    "y": [
+     0.2,
+     0.82
+    ],
+    "z": [
+     -1.15,
+     1.42
+    ],
+    "sfuma": 0.004,
+    "dentro": 0.3
+   },
+   {
+    "nota": "antiriflesso davanti alla cabina",
+    "colore": "#33342A",
+    "su": [
+     0.5,
+     2
+    ],
+    "sfuma_su": 0.08,
+    "x": [
+     0,
+     0.26
+    ],
+    "y": [
+     0.1,
+     0.6
     ],
     "z": [
      -3.3,
-     -2.71
+     -1.0
+    ],
+    "sfuma": 0.015
+   }
+  ],
+  "corda": [
+   {
+    "x": [
+     0.5,
+     2.6,
+     7.5
+    ],
+    "davanti": [
+     -0.83,
+     -0.62,
+     -0.15
+    ],
+    "dietro": [
+     1.89,
+     1.554,
+     0.771
+    ]
+   },
+   {
+    "x": [
+     0,
+     2.3,
+     3.2
+    ],
+    "davanti": [
+     5.96,
+     5.96,
+     6.1
+    ],
+    "dietro": [
+     7.1,
+     7.1,
+     6.95
     ]
    }
   ],
   "linee": [
    {
-    "asse": "z",
+    "asse": "corda",
     "linee": [
-     -3.9,
-     -3.37,
-     -3.03,
-     -2.6
+     0.13,
+     0.38,
+     0.6
     ],
     "dove": {
      "x": [
-      0.2,
-      0.75
+      0.55,
+      7.6
      ],
      "y": [
-      -0.6,
-      0.42
-     ]
-    }
-   },
-   {
-    "asse": "y",
-    "linee": [
-     0.1
-    ],
-    "dove": {
-     "x": [
-      0.2,
-      0.75
+      -0.4,
+      0.5
      ],
      "z": [
-      -4.1,
-      -2.25
+      -0.9,
+      2
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     0.95,
+     1.5,
+     3.35,
+     4.0,
+     4.6,
+     5.3,
+     6.0,
+     6.7,
+     7.25
+    ],
+    "dove": {
+     "x": [
+      0.55,
+      7.7
+     ],
+     "y": [
+      -0.4,
+      0.5
+     ],
+     "z": [
+      -0.8,
+      1.9
      ]
     }
    },
    {
     "asse": "z",
     "linee": [
-     1.4,
-     1.9,
-     2.4
+     -3.35,
+     -2.75,
+     -2.1,
+     -1.45,
+     0.7,
+     1.35
     ],
     "dove": {
      "x": [
-      1.65,
-      3.1
+      0,
+      0.52
      ],
      "y": [
-      -0.55,
-      0.17
+      -1.1,
+      0.6
+     ],
+     "z": [
+      -3.7,
+      1.9
      ]
     }
    },
    {
     "asse": "y",
+    "linee": [
+     -0.62,
+     -0.1,
+     0.16
+    ],
+    "dove": {
+     "x": [
+      0.12,
+      0.52
+     ],
+     "z": [
+      -3.6,
+      1.4
+     ]
+    }
+   },
+   {
+    "asse": "z",
+    "linee": [
+     -1.45,
+     -0.8,
+     -0.1,
+     0.8,
+     1.6,
+     2.55,
+     4.0,
+     4.8,
+     5.6
+    ],
+    "dove": {
+     "x": [
+      1.9,
+      3.0
+     ],
+     "y": [
+      -1,
+      0.5
+     ],
+     "z": [
+      -2,
+      6.3
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     -0.5,
+     0.05
+    ],
+    "dove": {
+     "x": [
+      2,
+      3.0
+     ],
+     "z": [
+      -1.9,
+      2.6
+     ]
+    }
+   },
+   {
+    "asse": "x",
     "linee": [
      0.45,
-     0.98
+     0.95,
+     1.45,
+     1.95
     ],
     "dove": {
      "x": [
-      2.25,
-      2.65
+      0,
+      2.3
+     ],
+     "y": [
+      -0.5,
+      -0.2
      ],
      "z": [
-      6.0,
-      6.8
+      5.9,
+      7.2
      ]
     }
    },
    {
-    "asse": "z",
+    "asse": "y",
     "linee": [
-     6.35
+     -0.8,
+     0.2,
+     0.55
     ],
     "dove": {
      "x": [
-      2.25,
-      2.65
+      2.3,
+      2.6
      ],
-     "y": [
-      0.05,
-      1.1
+     "z": [
+      6.1,
+      7.7
      ]
     }
    }
@@ -792,35 +1789,31 @@
     "forma": "stella_barre",
     "lato": "sopra",
     "centro": [
-     -5.95,
-     0.32
+     -5.75,
+     0.42
     ],
-    "misura": 1.7
+    "misura": 1.9
    },
    {
     "forma": "stella_barre",
     "lato": "sotto",
     "centro": [
-     5.95,
-     0.32
+     5.75,
+     0.42
     ],
-    "misura": 1.7
+    "misura": 1.9
    },
    {
     "forma": "stella_barre",
     "lato": "fianchi",
     "centro": [
-     1.93,
-     -0.16
+     2.27,
+     -0.36
     ],
-    "misura": 1.15,
+    "misura": 0.82,
     "solo": {
-     "y": [
-      -0.7,
-      0.3
-     ],
      "x": [
-      2.3,
+      2.44,
       3.2
      ]
     }
@@ -831,11 +1824,17 @@
     "colore": "#D9B036",
     "lato": "fianchi",
     "centro": [
-     -3.72,
-     -0.1
+     -2.95,
+     -0.2
     ],
     "misura": 0.46,
-    "grassetto": 0.02
+    "grassetto": 0.02,
+    "solo": {
+     "x": [
+      0,
+      0.55
+     ]
+    }
    },
    {
     "forma": "testo",
@@ -843,194 +1842,270 @@
     "colore": "#D9B036",
     "lato": "fianchi",
     "centro": [
-     6.42,
-     0.55
+     6.95,
+     0.28
     ],
-    "misura": 0.62,
-    "grassetto": 0.02
+    "misura": 0.6,
+    "grassetto": 0.02,
+    "solo": {
+     "x": [
+      2.44,
+      2.6
+     ]
+    }
+   }
+  ]
+ },
+ "usura": {
+  "metallo": "#9A9C9B",
+  "scaglie": 0.4,
+  "metallico": 0.5,
+  "fumo": [
+   {
+    "da": [
+     2.43,
+     0.32,
+     1.45
+    ],
+    "lungo": 3.2,
+    "largo": 0.17,
+    "forza": 0.6,
+    "scende": 0.25
    }
   ],
-  "tieni": [
+  "consumo": [
    {
-    "y": [
-     0.44,
-     1.0
-    ],
-    "x": [
-     0,
-     0.52
-    ],
-    "z": [
-     -1.68,
-     0.66
-    ],
-    "sfuma": 0.03
-   }
-  ],
-  "sopra": [
-   {
-    "classi": [
-     "scuro"
-    ],
-    "colore": "#1b252c",
-    "lucido": 0.12,
-    "forza": 0.35,
-    "y": [
-     0.46,
-     1.0
-    ],
-    "x": [
-     0,
-     0.52
-    ],
-    "z": [
-     -1.66,
-     0.64
-    ]
+    "dove": {
+     "su": [
+      -0.2,
+      2
+     ],
+     "x": [
+      0.5,
+      7.7
+     ],
+     "z": [
+      -0.95,
+      -0.35
+     ],
+     "y": [
+      -0.4,
+      0.5
+     ]
+    },
+    "quanto": 0.17
    },
    {
-    "colore": "#23262a",
-    "forza": 0.6,
-    "y": [
-     0.05,
-     0.6
-    ],
-    "x": [
-     0,
-     0.35
-    ],
-    "z": [
-     -4.3,
-     -3.55
-    ],
-    "su": [
-     0.2,
-     1.1
-    ]
+    "dove": {
+     "su": [
+      0.3,
+      2
+     ],
+     "x": [
+      0.5,
+      1.9
+     ],
+     "z": [
+      -0.8,
+      1.9
+     ],
+     "y": [
+      -0.4,
+      0.4
+     ]
+    },
+    "quanto": 0.2
+   },
+   {
+    "dove": {
+     "x": [
+      1.85,
+      3.1
+     ],
+     "y": [
+      -1,
+      0.5
+     ],
+     "z": [
+      -2.1,
+      0.2
+     ]
+    },
+    "quanto": 0.14
+   },
+   {
+    "dove": {
+     "x": [
+      0,
+      0.55
+     ],
+     "y": [
+      -1,
+      0.6
+     ],
+     "z": [
+      -3.8,
+      1.5
+     ]
+    },
+    "quanto": 0.1
    }
-  ],
-  "forza": 0.9,
-  "macchie": 0.12,
-  "tagli": {
-   "taglio": "#55513b",
-   "sotto": "#7f8488",
-   "vano": "#6d7f6a"
-  }
+  ]
  },
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "https://www.meshy.ai/posts/01a0bbcc-32b3-73cf-aae4-08d6e99ccc67 «Twin Boom Lightning», Community di Meshy; copia «giocatore-p38.glb» del gioco web. Pale delle eliche dall'F6F Hellcat di Davide («f6f-hellcat.glb», ramo claude/meshy-grezzi-1812)",
-   "autore": "rtbill2770 (Community di Meshy); pale: Davide Tornese, con Meshy",
+   "origine": "https://sketchfab.com/3d-models/da49677724f04f71a5c02d08af382b56 «Lockheed P-38 Lightning — 44-53232»",
+   "autore": "mgg8 (Sketchfab)",
    "licenza": "cc0",
-   "modifiche": "In Blender 5.3 con strumenti/modelli/rifinisci.py e prepara_aereo.py e la ricetta p38.json: pelle lisciata, lunghezza vera, vani del carrello chiusi, pale delle eliche, superfici mobili sui perni, versione da lontano.",
-   "prova_licenza": "Modelli pubblicati nella Community di Meshy: CC0 1.0 (pagina del modello e Condizioni d'uso di Meshy, 4/12/2026, punto 3.3); autore confermato da titolo e numero di triangoli uguali al file sul Mac"
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta p38.json: messo in linea di volo, tolti serbatoi, stelle, lettere, triangoli, occhi e scritte appoggiati, abitacolo aperto nella pelle della gondola, strumenti sul cruscotto, arco del parabrezza raddrizzato, eliche contrapposte, parti mobili sui perni, carrello che ruota, meno triangoli, versione da lontano."
   },
   {
    "file": "*.webp",
-   "origine": "Pannelli e dettagli dall'originale di Meshy; tinte, stelle e lettere disegnate dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
-   "autore": "rtbill2770 (Community di Meshy)",
+   "origine": "Colori degli interni, dei vetri e dell'elica dall'originale; vernici, giunti e insegne disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "mgg8 (Sketchfab)",
    "licenza": "cc0",
-   "prova_licenza": "Modelli pubblicati nella Community di Meshy: CC0 1.0 (pagina del modello e Condizioni d'uso di Meshy, 4/12/2026, punto 3.3); autore confermato da titolo e numero di triangoli uguali al file sul Mac"
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
   }
  ],
  "scheda": {
-  "versione": 1,
+  "versione": 2,
   "dal": "1942-11-01",
   "al": "1945-12-31",
   "licenza": "cc0",
-  "tettuccio": "opaco",
+  "tettuccio": "trasparente",
+  "due_derive": true,
+  "eliche_opposte": true,
   "uso": "giocatore, gregari e nemici: caccia pesante dell'Esercito, Nuova Guinea e Filippine",
   "lontano_da": 400,
-  "elica_raggio": 1.75,
   "mozzo": 0.35,
+  "elica_raggio": 1.762,
   "elica_pale": 3,
   "punti": {
+   "occhi": [
+    [
+     0,
+     0.486,
+     0.0
+    ]
+   ],
    "bocche": [
     [
-     0.06,
+     0.11,
+     0.306,
+     -3.32
+    ],
+    [
+     -0.11,
+     0.306,
+     -3.32
+    ],
+    [
+     0.235,
+     0.171,
+     -3.2
+    ],
+    [
+     -0.235,
+     0.171,
+     -3.2
+    ],
+    [
      0,
-     -4.11
-    ],
-    [
-     -0.06,
-     0,
-     -4.11
-    ],
-    [
-     0.13,
-     -0.1,
-     -4.11
-    ],
-    [
-     -0.13,
-     -0.1,
-     -4.11
-    ],
-    [
-     0,
-     -0.18,
-     -4.11
+     0.203,
+     -3.69
     ]
    ],
    "scarichi": [
     [
-     2.4,
-     0.4,
-     1.15
+     2.43,
+     0.306,
+     1.43
     ],
     [
-     -2.4,
-     0.4,
-     1.15
+     -2.43,
+     0.306,
+     1.43
     ]
    ],
    "luci": [
     [
-     7.85,
-     0.49,
-     0.28
+     7.89,
+     0.421,
+     0.18
     ],
     [
-     -7.85,
-     0.49,
-     0.28
+     -7.89,
+     0.421,
+     0.18
     ],
     [
-     0,
-     0.08,
-     7.2
+     2.44,
+     -0.044,
+     7.73
+    ]
+   ],
+   "serbatoi": [
+    [
+     1.4,
+     -0.08,
+     0.1
+    ],
+    [
+     -1.4,
+     -0.08,
+     0.1
     ]
    ],
    "carichi": [
     [
-     1.2,
-     -0.35,
-     0.2
+     1.3,
+     -0.3,
+     0.1
     ],
     [
-     -1.2,
-     -0.35,
-     0.2
+     -1.3,
+     -0.3,
+     0.1
     ]
    ],
-   "dorso": [[0.4, 2.22, 0.63]],
-   "ala": [[5.15, 1.01, 0.98]],
+   "dorso": [
+    [
+     0.4,
+     2.05,
+     1.1
+    ]
+   ],
+   "ala": [
+    [
+     5.15,
+     0.9,
+     1.45
+    ]
+   ],
    "muso": [
     [
-     0.3,
-     0.95,
-     -1.9
+     0.4,
+     1.11,
+     -1.45
     ]
    ],
-   "coda": [[0.0, 2.07, 7.09]]
+   "coda": [
+    [
+     0.79,
+     1.73,
+     6.91
+    ]
+   ]
   },
   "da_rifare": [
-   "Il tettuccio è opaco: il pilota non si vede.",
-   "Il carrello non c'è: per un decollo o un atterraggio serve un modello migliore.",
+   "La cellula è di un J o L (mento grosso sotto le eliche): i G del 1943 in Nuova Guinea avevano le prese d'aria più piccole.",
    "La lettera K sul muso e sulle derive è di fantasia [DA VERIFICARE]; le ogive e le punte verdi sono quelle dell'80° squadrone.",
-   "Le due eliche hanno le pale contrapposte, ma in volo girano dalla stessa parte: serve un verso per elica in vista_aereo.gd."
+   "I vani delle ruote non sono scavati: a carrello giù si vede il fondo scuro fra i portelli."
   ],
-  "carrello": "non modellato: vola sempre con le ruote dentro"
+  "fonti": {
+   "misure": "Apertura 15,85 m, lunghezza 11,53 m (P-38J)"
+  }
  }
 }
