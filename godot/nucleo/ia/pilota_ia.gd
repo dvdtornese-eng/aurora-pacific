@@ -44,6 +44,7 @@ var dietro: Aereo = null           ## chi gioca, mentre lo sta inseguendo (Inseg
 var dietro_fino: float = 0.0       ## s: se lo perde di muso, fin qui l'inseguimento vale ancora
 var colpito_da: int = -1           ## chi lo ha colpito per ultimo
 var colpito_a: float = -100.0      ## e quando (s del pilota)
+var schiva_fino: float = -1.0      ## fin qui si scansa chi va per il suo compito (Compiti._schiva) o si difende chi rientra
 var figura: int = -1               ## a che punto è delle figure di chi è inseguito (Manovre.DANZA)
 var quota_figure: float = NAN      ## m: la quota a cui sono cominciate; le figure restano in quella fascia
 var figure_basse: bool = false    ## chi va per la sua rotta o gira in cerchio fa le figure quasi in piano (Inseguimento)

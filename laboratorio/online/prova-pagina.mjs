@@ -58,8 +58,17 @@ for (const motore of MOTORI) {
       await pronta();
       await p.fill('[data-t="op3-m1.briefing"]', 'Prima frase.\nSeconda frase.');
       await p.press('[data-t="op3-m1.briefing"]', 'Tab');
+      // una frase alla radio e un filmato con una ripresa scelta: il controllo nel browser li legge
+      await p.click('#radio summary');
+      await p.click('#frase');
+      await p.fill('[data-frase=studio_1]', 'Eccoli.'); await p.press('[data-frase=studio_1]', 'Tab');
+      await p.click('#filmato summary');
+      await p.selectOption('[data-filmato=scelta]', 'mio');
       await p.click('#salva');
       await p.waitForFunction(() => window.lab.s.file === 'bozze/1' && window.pronto);
+      await p.click('#prova');
+      await p.waitForFunction(() => window.lab.s.gioco && !window.lab.s.gioco.attesa, null, { timeout: 120000 });
+      assert.deepEqual(await p.evaluate(() => window.lab.s.gioco.errori), []);
       await p.click('#pubblica');
       await p.waitForFunction(() => document.querySelector('#messaggio').textContent.startsWith('Pubblicata'), null, { timeout: 120000 });
       await p.click('#gioca');
@@ -67,6 +76,7 @@ for (const motore of MOTORI) {
       const bozza = await p.evaluate(() => JSON.parse(localStorage.getItem('aurora_bozza')));
       assert.deepEqual(bozza.testi, { 'op3-m1.briefing': ['Prima frase.', 'Seconda frase.'] });
       assert.equal(bozza.base, 'op3-m1');
+      assert.deepEqual([bozza.radio['op3-m1.radio.studio_1'].testo, bozza.apertura.inquadrature.length], ['Eccoli.', 2]);
       await p.goto(base + STUDIO);
       await pronta();
       assert.equal(await p.inputValue('[data-t="op3-m1.briefing"]'), 'Prima frase.\nSeconda frase.');

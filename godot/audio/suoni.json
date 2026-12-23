@@ -5,6 +5,7 @@
  "kill_cam_mondo_db": -9.0,
  "radio_abbassa_db": -16.0,
  "radio_motori_db": -10,
+ "motori_sotto_i_miei_spari_db": -4,
  "voce_db": 2.0,
 
  "radio": {
@@ -38,11 +39,11 @@
  },
 
  "suoni": {
-  "mia_mg50": { "file": ["mg50_mia"], "bus": "Armi", "db": -8, "priorita": 92, "anello": true, "_cadenza": "12,5 colpi/s [DA VERIFICARE]" },
+  "mia_mg50": { "file": ["mg50_mia"], "bus": "Armi", "db": -2, "priorita": 92, "anello": true, "_cadenza": "8 colpi/s, come le botte che si vedono" },
   "mia_mg50_coda": { "file": ["mg50_coda"], "bus": "Armi", "db": -8, "priorita": 80, "insieme": 2 },
-  "mia_mg77": { "file": ["mg77_mia"], "bus": "Armi", "db": -7.5, "priorita": 92, "anello": true, "_cadenza": "15 colpi/s [DA VERIFICARE]" },
+  "mia_mg77": { "file": ["mg77_mia"], "bus": "Armi", "db": -2.5, "priorita": 92, "anello": true, "_cadenza": "10 colpi/s, come le botte che si vedono" },
   "mia_mg77_coda": { "file": ["mg77_coda"], "bus": "Armi", "db": -7.5, "priorita": 80, "insieme": 2 },
-  "mia_cannone20": { "file": ["cannone20_mia"], "bus": "Armi", "db": -4.5, "priorita": 93, "anello": true, "_cadenza": "8 colpi/s [DA VERIFICARE]" },
+  "mia_cannone20": { "file": ["cannone20_mia"], "bus": "Armi", "db": 0, "priorita": 93, "anello": true, "_cadenza": "6 colpi/s, come le botte che si vedono" },
   "mia_cannone20_coda": { "file": ["cannone20_coda"], "bus": "Armi", "db": -4.5, "priorita": 80, "insieme": 2 },
   "mg50": { "file": ["mg50"], "bus": "Armi", "db": -6.8, "unit": 60, "max": 2500, "priorita": 55, "anello": true, "insieme": 4 },
   "mg50_coda": { "file": ["mg50_coda"], "bus": "Armi", "db": -7.8, "unit": 60, "max": 2500, "priorita": 40, "insieme": 3 },

@@ -197,7 +197,11 @@ func prova_raffica_un_anello_non_cento_colpi() -> void:
 		d.fotogramma(DT)
 		chiavi[_quante(&"mia_mg50")] = true
 	uguale(chiavi.keys(), [1], "per un secondo di fuoco un solo anello, sempre acceso")
+	var motori: AudioEffectAmplify = BusAudio.effetto(&"Motori", "abbassa") as AudioEffectAmplify
+	verifica(motori.volume_db <= -3.0, "mentre spari il motore si fa indietro, e il «pom» si stacca (%.1f dB)" % motori.volume_db)
 	_avanti(0.3)
+	_avanti(0.5)
+	vicino(motori.volume_db, 0.0, 0.1, "poi il motore torna pieno")
 	uguale(_quante(&"mia_mg50"), 0, "lasciato il grilletto si ferma")
 	uguale(_quante(&"mia_mg50_coda"), 1, "con la sua coda")
 	uguale(d.raffiche.arma(&"type99_20", Mezzo.GIAPPONE), &"cannone20", "il 20 mm ha il suo")
