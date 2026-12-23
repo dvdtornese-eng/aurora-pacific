@@ -7,7 +7,7 @@
  "ambiente": { "mappa": "truk", "data": "1944-02-18", "fuso": 12, "lat": 7.42, "lon": 151.78, "ora": 5.1, "livello": 0.2, "foschia": 0.1, "vento": [0, 0, 0] },
  "area": { "centro": [18800, -4500], "raggio_m": 13500, "tetto_m": 2500, "richiamo": "op7-s2.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 2 },
- "ripiego_modelli": { "mercantile": "trasporto", "cisterna": "trasporto" },
+ "ripiego_modelli": {"mercantile": "trasporto"},
 
  "punti": {
   "largo": [26500, 0, -8200]
@@ -31,7 +31,7 @@
   { "id": "a", "tipo": "mercantile", "classe": "trasporto", "parte": "giappone", "pos": [23500, 0, -11270], "rotta": 75, "nodi": 8, "resiste": 1, "compito": { "tipo": "naviga", "schiva_m": 0 } },
   { "id": "b", "tipo": "mercantile", "classe": "trasporto", "parte": "giappone", "pos": [20260, 0, -7100], "rotta": 195, "nodi": 0, "resiste": 1, "compito": { "tipo": "naviga", "schiva_m": 0 } },
   { "id": "c", "tipo": "mercantile", "classe": "trasporto", "parte": "giappone", "pos": [18700, 0, -3900], "rotta": 195, "nodi": 0, "resiste": 1, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "d", "tipo": "cisterna", "classe": "trasporto", "parte": "giappone", "pos": [16300, 0, -760], "rotta": 215, "nodi": 0, "resiste": 4, "compito": { "tipo": "naviga", "schiva_m": 0 } },
+  { "id": "d", "tipo": "petroliera", "classe": "trasporto", "parte": "giappone", "pos": [16300, 0, -760], "rotta": 215, "nodi": 0, "resiste": 4, "compito": { "tipo": "naviga", "schiva_m": 0 } },
   { "id": "bruciata", "tipo": "mercantile", "classe": "trasporto", "parte": "giappone", "pos": [18400, 0, -3380], "rotta": 300, "nodi": 0, "resiste": 4, "compito": { "tipo": "naviga", "schiva_m": 0 } }
  ],
 
@@ -53,7 +53,7 @@
    "segna": [
     { "cosa": "a", "fino": "via_a", "col_carico": true },
     { "cosa": "a", "dopo": "via_a", "attesa_s": 9, "fino": "passato", "col_carico": true },
-    { "cosa": "isolotto", "dopo": "passato", "attesa_s": 4, "fino": "via_isolotto", "col_carico": true },
+    { "cosa": "isolotto", "dopo": "passato", "attesa_s": 4, "fino": "via_isolotto" },
     { "cosa": "b", "dopo": "oltre_isolotto", "fino": "via_b", "col_carico": true },
     { "cosa": "b", "dopo": "via_b", "attesa_s": 9, "fino": "oltre_b", "col_carico": true },
     { "cosa": "c", "dopo": "oltre_b", "attesa_s": 5, "fino": "via_c", "col_carico": true },
@@ -80,7 +80,7 @@
      { "tipo": "dopo", "innesco": "finite", "secondi": 2 },
      { "tipo": "dopo", "innesco": "basta", "secondi": 0 } ] } ] } },
   { "id": "quale", "genere": "dinamico", "testo": "op7-s2.obiettivo.quale",
-   "segna": [ { "cosa": "isolotto", "fino": "via_isolotto", "col_carico": true } ],
+   "segna": [ { "cosa": "isolotto", "fino": "via_isolotto" } ],
    "quando": { "tipo": "dopo", "innesco": "altra_eco", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "e_un_isolotto", "secondi": 0 },
    "fallisce": { "tipo": "bersagli", "elenco": ["isolotto"], "in_piedi": { "al_massimo": 0 } } }

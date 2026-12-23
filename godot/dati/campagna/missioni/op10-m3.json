@@ -111,7 +111,7 @@
   {"id": "silenzio", "se": {"tipo": "dopo", "innesco": "si_rovescia", "secondi": 11}, "allora": [{"tipo": "radio", "battuta": "op10-m3.radio.silenzio"}]},
   {"id": "finita", "se": {"tipo": "dopo", "innesco": "silenzio", "secondi": 8}, "allora": [{"tipo": "fase", "id": "finita"}]}
  ],
- "ripiego_modelli": {"yahagi": "nagara", "fuyuzuki": "fubuki", "yukikaze": "fubuki", "isokaze": "fubuki"},
+ "ripiego_modelli": {"yahagi": "agano", "fuyuzuki": "akizuki", "yukikaze": "fubuki", "isokaze": "fubuki"},
  "storici": [
   {"campo": "ambiente.ora", "fatto": "Verso le 14:05 il capo dell'attacco della Yorktown staccò sei Avenger per l'ultimo attacco alla Yamato", "fonti": ["F47", "F18"]},
   {"campo": "inneschi.concesso", "fatto": "La profondità dei siluri fu cambiata in volo da 10 a 20 piedi (circa 3 e 6 metri), per passare sotto la corazza", "fonti": ["F18", "F47"]},

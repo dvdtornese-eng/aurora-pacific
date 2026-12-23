@@ -37,7 +37,7 @@
 | sud | cacciatorpediniere | 10100, 3000 | 80 | 22 |
 | ovest | cacciatorpediniere | 7500, 2000 | 80 | 22 |
 
-Finché manca il modello giusto: .
+Finché manca il modello giusto: `reno` usa `atlanta`.
 
 ## Come va, secondo per secondo
 

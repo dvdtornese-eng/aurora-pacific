@@ -149,7 +149,7 @@ def togli(chiave):
 
 
 def fai():
-    chiavi = da_registrare()
+    chiavi = da_registrare() if a.kokoro else []   # senza --kokoro: solo ciò che segue le voci (sottotitoli, font, import, cottura)
     godot = [os.environ.get('GODOT_BIN', 'godot'), '--headless', '--path', RADICE]
     if chiavi:
         # un processo per nucleo, ognuno con le sue battute: le lunghe per prime, così finiscono insieme
@@ -161,7 +161,7 @@ def fai():
     subprocess.run([sys.executable, '-I', QUI / 'voci.py', '--csv', RADICE / 'lingue/voci.csv'], check=True)
     if a.caratteri: subprocess.run([sys.executable, '-I', RADICE / 'strumenti/interfaccia/font_giapponese.py', a.caratteri], check=True)
     subprocess.run([*godot, '--import'], check=True, capture_output=True)
-    if chiavi: subprocess.run([*godot, '-s', 'res://strumenti/personaggi/cuoci_battute.gd', '--', *{c[3:] for c in chiavi}], check=True)
+    if chiavi or not a.kokoro: subprocess.run([*godot, '-s', 'res://strumenti/personaggi/cuoci_battute.gd', '--', *{c[3:] for c in chiavi}], check=True)   # senza chiavi le cuoce tutte
     print(f'{len(chiavi)} registrate. Restano: prova.sh personaggi, prova.sh lingue, prova.sh sottotitoli, e ascoltarle.')
 
 

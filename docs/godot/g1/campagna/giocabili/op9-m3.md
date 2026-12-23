@@ -36,7 +36,7 @@
 | wakatsuki | cacciatorpediniere | 13300, 11500 | 290 | 24 |
 | ise | corazzata | 12000, 7700 | 290 | 24 |
 
-Finché manca il modello giusto: `akizuki` usa `fubuki`, `oyodo` usa `nagara`, `ise` usa `haruna`.
+Finché manca il modello giusto: .
 
 ## Come va, secondo per secondo
 

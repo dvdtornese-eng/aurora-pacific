@@ -34,7 +34,7 @@
 | aikoku | trasporto | 13400, 7700 | 330 | 0 |
 | mercantile | trasporto | 12700, 8900 | 300 | 0 |
 
-Finché manca il modello giusto: `fumizuki` usa `fubuki`, `aikokumaru` usa `trasporto`, `mercantile` usa `trasporto`.
+Finché manca il modello giusto: `fumizuki` usa `mutsuki`, `aikokumaru` usa `trasporto`, `mercantile` usa `trasporto`.
 
 ## Come va, secondo per secondo
 

@@ -114,10 +114,10 @@ func _disegna_segni() -> void:
 		var a: Vector2 = dove(rotta[i])
 		var b: Vector2 = dove(rotta[i + 1])
 		if i < rotta_fatta:
-			_segni.draw_line(a, b, Color(TemaUI.ROSSO.darkened(0.25), 0.85), 2.0 * punto, true)
+			_segni.draw_line(a, b, Color(TemaUI.AMBRA, 0.90), 2.5 * punto, true)
 		else:
-			_segni.draw_dashed_line(a, b, Color(TemaUI.ROSSO.darkened(0.25), 0.55), 1.5 * punto, 6.0 * punto, true, true)
-	var font: Font = TemaUI.testo()
+			_segni.draw_dashed_line(a, b, Color(TemaUI.AMBRA, 0.55), 1.8 * punto, 6.0 * punto, true, true)
+	var font: Font = TemaUI.note()
 	var corpo: int = int(11.0 * punto)
 	var presi: Array[Rect2] = occupati.duplicate()
 	var bordo: Rect2 = Rect2(Vector2.ZERO, size).grow(-4.0 * punto)

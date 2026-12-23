@@ -7,7 +7,7 @@
  "ambiente": {"mappa": "mare", "data": "1944-10-25", "fuso": 9, "lat": 20.4, "lon": 126.5, "ora": 8.35, "livello": 0.12, "foschia": 0.08, "vento": [-3, 0, -1], "fumi": [{"pos": [10500, -500], "brucia": "grande"}]},
  "area": {"centro": [9000, 9000], "raggio_m": 19000, "tetto_m": 5500, "richiamo": "op9-m3.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "ripiego_modelli": {"akizuki": "fubuki", "oyodo": "nagara", "ise": "haruna"},
+ "ripiego_modelli": {},
  "punti": {"a_sud": [5500, 400, 21500], "a_nord": [13000, 2500, -3000]},
  "giocatore": {"tipo": "f6f", "parte": "usa", "ruolo": "caccia", "carico": "bombe_500_100_100", "pos": [5300, 2800, 14300], "rotta": 35, "velocita": 112, "manetta": 0.8},
  "gruppi": [
@@ -45,7 +45,7 @@
   {"id": "wakatsuki_100", "parte": "giappone", "nave": "wakatsuki", "arma": "cannone_navale_127", "portata_m": 3500, "efficacia": 0.1}
  ],
  "obiettivi": [
-  {"id": "ponte", "genere": "principale", "testo": "op9-m3.obiettivo.ponte", "segna": [{"cosa": "zuiho", "fino": "zeri"}, {"cosa": "zero_a", "dopo": "zeri", "fino": "prima_lui"}, {"cosa": "zuiho", "dopo": "si_scende", "fino": "fuori_uso"}], "poi": [{"cosa": "a_sud", "dopo": "fuori_uso", "casa": true}], "riesce": {"tipo": "dopo", "innesco": "fuori_uso", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "tardi", "secondi": 3}},
+  {"id": "ponte", "genere": "principale", "testo": "op9-m3.obiettivo.ponte", "segna": [{"cosa": "zuiho", "fino": "zeri"}, {"cosa": "zero_a", "dopo": "zeri", "fino": "prima_lui"}, {"cosa": "zuiho", "dopo": "tutto_qui", "fino": "prima_lui"}, {"cosa": "zuiho", "dopo": "si_scende", "fino": "fuori_uso"}], "poi": [{"cosa": "a_sud", "dopo": "fuori_uso", "casa": true}], "riesce": {"tipo": "dopo", "innesco": "fuori_uso", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "tardi", "secondi": 3}},
   {"id": "zittisci", "genere": "dinamico", "testo": "op9-m3.obiettivo.zittisci", "segna": ["akizuki"], "quando": {"tipo": "dopo", "innesco": "prima_lui", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "varco", "secondi": 0}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "senza_varco", "secondi": 0}, {"tipo": "dopo", "innesco": "fuori_uso", "secondi": 0}]}},
   {"id": "apri", "genere": "dinamico", "testo": "op9-m3.obiettivo.apri", "segna": ["zuiho"], "quando": {"tipo": "dopo", "innesco": "apri_tu", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "aperta", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "tardi", "secondi": 0}},
   {"id": "copri", "genere": "dinamico", "testo": "op9-m3.obiettivo.copri", "segna": ["zero_b", "zero_c"], "quando": {"tipo": "dopo", "innesco": "dal_sole", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "vanno_via", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "persi", "secondi": 0}}

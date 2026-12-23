@@ -41,7 +41,7 @@ func _ready() -> void:
 	add_child(_titolo)
 	add_child(tasto_chiudi)
 	tasto_chiudi.name = "Chiudi"
-	tasto_chiudi.text = "×"
+	tasto_chiudi.accessibility_name = "Chiudi"
 	tasto_chiudi.pressed.connect(chiudi)
 	get_viewport().size_changed.connect(impagina)
 	Input.joy_connection_changed.connect(func(_quale: int, _si: bool) -> void:   # i tasti hanno i nomi del controller in mano
@@ -113,6 +113,7 @@ func impagina() -> void:
 	_carta.position = carta.position
 	_carta.size = carta.size
 	_carta.add_theme_stylebox_override("panel", KitMenu.carta(p, 0.96))
+	KitMenu.luce(_carta, 0.05, 0.12, 0.24)
 
 	# le linguette: di lato in colonna a sinistra, in piedi a coppie (quattro sui tablet)
 	if _barra != null:
@@ -160,13 +161,12 @@ func impagina() -> void:
 		x_titolo = _barra.position.x + largo_barra + 18.0 * p
 		var su: float = carta.position.y + alto_testa + 4.0 * p
 		_area_corpo = Rect2(x_titolo - 6.0 * p, su, carta.end.x - x_titolo + 6.0 * p - bordo, carta.end.y - su - bordo)
-	KitMenu.carattere(tasto_chiudi, TemaUI.testo(), 20.0 * p)
-	KitMenu.vesti(tasto_chiudi, p)
+	KitMenu.icona(tasto_chiudi, "chiudi", p, 18.0, "nudo")
 	tasto_chiudi.size = Vector2(48.0, 48.0) * p
 	tasto_chiudi.position = Vector2(carta.end.x - 52.0 * p, carta.position.y + 3.0 * p)
 	_titolo.position = Vector2(x_titolo, carta.position.y + 4.0 * p)
 	var largo_titolo: float = tasto_chiudi.position.x - x_titolo - 8.0 * p
-	KitMenu.adatta(_titolo, Traduzioni.t("SETTINGS"), TemaUI.titoli(), 24.0, largo_titolo, p)
+	KitMenu.adatta(_titolo, Traduzioni.t("SETTINGS"), TemaUI.voci(), 24.0, largo_titolo, p)
 	_titolo.size = Vector2(largo_titolo, 48.0 * p)
 	_riempi()
 	if not fuoco_nome.is_empty():

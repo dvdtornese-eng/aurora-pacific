@@ -32,6 +32,7 @@ var _secondi: float = 0.0
 var _resoconto: Dictionary = {}
 var _prossima: StringName = &""
 var _libero: bool = false                 ## un volo libero (Modi): niente missione dopo, si rifà
+var _infinita: Dictionary = {}            ## battaglia infinita: {punti, grado, episodi, persi}; vuoto = non è quel volo
 var _ondate: int = -1                     ## sopravvivenza: quante ne ha vinte; -1 = non è quel volo
 var _cima: VBoxContainer = VBoxContainer.new()     # esito e stelle
 var _colonna: VBoxContainer = VBoxContainer.new()  # di lato: cima e cartoncino
@@ -87,7 +88,7 @@ func _costruisci() -> void:
 	testa.name = "TestaFoglio"
 	_foglio_dentro.add_child(testa)
 	tasto_chiudi.name = "Chiudi"
-	tasto_chiudi.text = "×"
+	tasto_chiudi.accessibility_name = "Chiudi"
 	tasto_chiudi.pressed.connect(chiudi_dettagli)
 
 
@@ -115,6 +116,10 @@ func imposta_esito(p: Partita) -> void:
 	rapporto = Archivio.fine_missione(dati)
 	if id == "sopravvivenza":
 		_conta_le_ondate(p)
+	elif id == "atollo":
+		_infinita = _resoconto.get("infinita", {"punti": 0, "episodi": 0})
+		if rapporto.get("contato", false):
+			rapporto["primato"] = Archivio.fine_infinita(_infinita)
 	# con la campagna tutta aperta si va avanti anche senza aver vinto (Davide, 22/12: «in modo che posso scegliere tutti i quadri»)
 	_prossima = StatoCampagna.dopo(StringName(id)) if vinta or not StatoCampagna.graduale else &""
 	if _prossima == StringName(id) or _libero:
@@ -271,7 +276,7 @@ func _riempi_foglio() -> void:
 		var totale: HBoxContainer = HBoxContainer.new()
 		totale.add_child(RigheMenu.titoletto(Traduzioni.t("SCORE"), _p))
 		var quanti: Label = KitMenu.etichetta(str(int(rapporto["punti"])), TemaUI.AMBRA)
-		KitMenu.carattere(quanti, TemaUI.titoli(), 24.0 * _corpo * _p)
+		KitMenu.carattere(quanti, TemaUI.voci(), 24.0 * _corpo * _p)
 		totale.add_child(quanti)
 		c.add_child(totale)
 		for r: Array in rapporto["righe"]:
@@ -285,6 +290,9 @@ func _voci() -> Array[Array]:
 	if _ondate >= 0:
 		voci.append(["WAVES", str(_ondate)])
 		voci.append(["POINTS", str(int(rapporto.get("punti_ondate", 0)))])
+	if not _infinita.is_empty():
+		voci.append(["POINTS", TemaUI.migliaia(int(_infinita["punti"]))])
+		voci.append(["OBJECTIVES", str(int(_infinita["episodi"]))])
 	var sganciate: int = int(_resoconto.get("sganciate", 0))
 	if sganciate > 0:
 		voci.append(["ON TARGET", "%d / %d" % [int(_resoconto.get("a_bersaglio", 0)), sganciate]])
@@ -305,7 +313,7 @@ func _conteggi() -> HBoxContainer:
 	h.name = "Conteggi"
 	h.add_theme_constant_override("separation", int(6.0 * _p))
 	var voci: Array[Array] = _voci()
-	for via: String in ["HITS", "TIME", "ENEMIES DOWN"] if _ondate >= 0 else ["HITS", "ENEMIES DOWN"]:
+	for via: String in ["HITS", "SHIPS SUNK", "ON TARGET", "TIME"] if not _infinita.is_empty() else (["HITS", "TIME", "ENEMIES DOWN"] if _ondate >= 0 else ["HITS", "ENEMIES DOWN"]):
 		if voci.size() > 3:
 			voci = voci.filter(func(v: Array) -> bool: return v[0] != via)
 	for v: Array in voci:
@@ -313,7 +321,7 @@ func _conteggi() -> HBoxContainer:
 		pila.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pila.add_theme_constant_override("separation", 0)
 		var numero: Label = KitMenu.etichetta(v[1])
-		KitMenu.carattere(numero, TemaUI.titoli(), 26.0 * _corpo * _p)
+		KitMenu.carattere(numero, TemaUI.voci(), 26.0 * _corpo * _p)
 		var nome: Label = RigheMenu.testo(Traduzioni.t(v[0]).to_upper(), _p, 13.0 * _corpo)
 		for l: Label in [numero, nome]:
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -369,14 +377,16 @@ func _riempi_cima(largo: float) -> void:
 	var scritta: String = "MISSION COMPLETE" if vinta else ("MISSION ABORTED" if _abbandono else "MISSION FAILED")
 	if _ondate >= 0 and not vinta:
 		scritta = "SURVIVAL OVER"              # prima o poi finisce sempre: non è una missione fallita
-	var colore: Color = TemaUI.AMBRA if vinta or _ondate >= 0 else (TemaUI.SPENTO if _abbandono else TemaUI.ROSSO)
+	if not _infinita.is_empty():
+		scritta = "BATTLE OVER"                # la finisce chi gioca, o una caduta: né vinta né persa
+	var colore: Color = TemaUI.AMBRA if vinta or _ondate >= 0 or not _infinita.is_empty() else (TemaUI.SPENTO if _abbandono else TemaUI.ROSSO)
 	# su un telefono corto in piedi le tre stelle su due righe arriverebbero al casco: il titolo si fa più piccolo
 	var corto: bool = _piedi and get_viewport().get_visible_rect().size.y < 700.0 * _p
-	_titolo_adatto(_titolo, Traduzioni.t(scritta), 24.0 if corto else 30.0 * _corpo, largo)
+	_titolo_adatto(_titolo, Traduzioni.t(scritta), 24.0 if corto else 30.0 * _corpo, largo, TemaUI.titoli())
 	_titolo.add_theme_color_override("font_color", colore)
 	var fine: String = TestiMissione.testo("%s.fine.%s" % [id, "vittoria" if vinta else ("abbattuto" if _abbattuto else "sconfitta")])
 	_sotto.text = TestiMissione.testo(id + ".titolo") if _abbandono or fine.is_empty() else fine
-	KitMenu.carattere(_sotto, TemaUI.testo(), 14.0 * _corpo * _p)
+	KitMenu.carattere(_sotto, TemaUI.note(), 14.0 * _corpo * _p)
 	for l: Label in [_titolo, _sotto]:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if _piedi else HORIZONTAL_ALIGNMENT_LEFT
@@ -385,6 +395,8 @@ func _riempi_cima(largo: float) -> void:
 	var prese: Array = rapporto.get("stelle", [0, 0, 0]) if vinta else [0, 0, 0]
 	if _ondate >= 0:                           # si prendono strada facendo: chi alla fine cade le tiene
 		prese = ModoSopravvivenza.stelle(_ondate)
+	elif not _infinita.is_empty():
+		prese = ModoAtollo.stelle(int(_infinita["episodi"]))
 	elif _libero and vinta:                    # non restano nella carriera: valgono per questo volo
 		prese = _resoconto.get("stelle", prese)
 	var stelle: Array = missione.get("stelle", [])
@@ -530,8 +542,8 @@ func _sistema_testa(area: Rect2) -> void:
 
 
 func _vesti_foglio(area: Rect2) -> void:
-	var s: StyleBoxFlat = KitMenu.stile(Color(TemaUI.NOTTE, 0.97), Color(TemaUI.OTTONE, 0.7), _p, 0.0, 12.0 * _p)
-	s.border_width_top = int(3.0 * _p)
+	var s: StyleBoxFlat = KitMenu.carta(_p, 0.97)
+	KitMenu.luce(foglio, 0.06, 0.14, 0.30)
 	s.set_content_margin_all(12.0 * _p)
 	foglio.add_theme_stylebox_override("panel", s)
 	_foglio_dentro.add_theme_constant_override("separation", int(8.0 * _p))
@@ -544,8 +556,7 @@ func _vesti_foglio(area: Rect2) -> void:
 	titolo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	testa.add_child(titolo)
 	testa.add_child(tasto_chiudi)
-	KitMenu.vesti(tasto_chiudi, _p)
-	KitMenu.carattere(tasto_chiudi, TemaUI.titoli(), 24.0 * _p)
+	KitMenu.icona(tasto_chiudi, "chiudi", _p, 20.0, "targa")
 	tasto_chiudi.custom_minimum_size = Vector2(46.0, 46.0) * _p
 	var largo: float = minf(area.size.x, 600.0 * _p)
 	_posa(foglio, Rect2(area.get_center().x - largo * 0.5, area.position.y, largo, area.size.y))

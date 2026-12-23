@@ -88,6 +88,19 @@ static func fine_sopravvivenza(esito: Dictionary) -> Dictionary:
 	return primati
 
 
+## una battaglia infinita, dopo fine_missione: {punti, episodi}. Vero se è il primato
+static func fine_infinita(esito: Dictionary) -> bool:
+	var c: Dictionary = conto().leggi_carriera()
+	var primato: bool = RegoleCarriera.infinita(c, esito)
+	conto().scrivi_carriera(c)
+	return primato
+
+
+## {partite, record, episodi}: quanto si è fatto finora nella battaglia infinita
+static func infinita() -> Dictionary:
+	return (conto().leggi_carriera().get(DocumentoCarriera.CHIAVE, {}) as Dictionary).get("infinita", {"partite": 0, "record": 0, "episodi": 0})
+
+
 ## {partite, record, onda}: quanto si è resistito finora
 static func sopravvivenza() -> Dictionary:
 	return conto().leggi_carriera()["sopravvivenza"]

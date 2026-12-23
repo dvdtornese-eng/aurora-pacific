@@ -8,7 +8,7 @@
   "fumi": [{"pos": [-7500, 19000], "tipo": "corazzata_in_porto", "brucia": "nero"}, {"pos": [-3200, 21000], "tipo": "corazzata_in_porto", "brucia": "nero"}, {"pos": [900, 19500], "tipo": "corazzata_in_porto", "brucia": "nero"}]},
  "area": {"centro": [0, 1500], "raggio_m": 17500, "tetto_m": 3000, "richiamo": "op3-s1.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "ripiego_modelli": {"kirishima": "haruna", "tone": "mogami", "chikuma": "mogami"},
+ "ripiego_modelli": {"kirishima": "haruna", "chikuma": "tone"},
  "punti": {
   "casa": [9500, 880, 13500],
   "largo": [500, 1500, -11000]

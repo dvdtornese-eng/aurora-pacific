@@ -51,14 +51,15 @@ const SALITA_MAX: float = 8.0          ## s
 const SALE: float = 0.13               ## seno della salita
 
 ## il muso fuori dall'acqua
-const RESTA_SU: float = 14.0           ## m che restano sotto a richiamata finita: meno dei 28 di chi porta un siluro
 const RICHIAMA: float = 0.85           ## rad/s: quanto gira in su un aereo col muso tirato, con prudenza
 const PENSA: float = 0.2               ## s
 
 var fase: Fase = Fase.VOLO
 var pista: Ponte = null                ## dove sta andando, o dove sta
 var verso: float = 1.0                 ## −1 = la pista si prende dall'altro capo
-var richiama: bool = false             ## sta tirando su lui, adesso: lo può leggere chi avvisa
+var assiste: bool = false              ## il cuscino sul suolo è in funzione: l'HUD avvisa solo quando lo dice lui
+var _alzato: bool = false              ## il muso l'ha alzato il cuscino, non chi gioca
+var stretto: bool = false              ## l'urto è vicino: picchiata da cui si esce a stento, o un muro davanti
 var passo: float = 0.0                 ## m/s che vuole tenere avvicinandosi, 0 = lascia fare al motore (Battaglia lo dà a VoloArcade.accanto)
 var _corsia: float = 0.0               ## x che tiene nella corsa
 var _da: float = 0.0                   ## s, da quando è in questa fase
@@ -401,18 +402,52 @@ static func _terreno(b: Battaglia, io: Aereo) -> float:
 	return alto
 
 
-## se richiamando adesso si arriverebbe appena sopra il suolo, si richiama adesso. Vale per chi gioca a dito e nella fase di prova
+## Si vola raso quanto si vuole (Davide, 22/12): l'aiuto non tira su di colpo, accompagna. Più si è vicini al suolo o al mare, meno in fretta
+## si può scendere; davanti a una collina il muso sale quanto basta. Non spinge mai in giù. Vale per chi gioca a dito e nella fase di prova.
+const PAVIMENTO: float = 4.0            ## m sul suolo o sul mare: più giù non lascia andare
+const PAVIMENTO_ALA: float = 5.0        ## m in più in piena virata: l'ala bassa non deve entrare in acqua
+const MORBIDO: float = 1.4              ## 1/s: di quanti m/s si può scendere per ogni metro che resta (a 10 m dal pavimento, 14 m/s)
+const GUARDA: Array[float] = [0.3, 0.6, 1.0, 1.5, 2.2]   ## s davanti: colline e scogliere
+const MANO: float = 3.5                 ## quanta barra per ogni unità di seno della traiettoria che manca
+const PICCHIATA: float = 0.25           ## seno: più ripidi di così si è in picchiata, e la richiamata si fa per tempo e a tutta barra
+const MARGINE_TUFFO: float = 5.0        ## m in più per una picchiata: il muso ha il suo peso e risponde un attimo dopo
+const MURO: float = 0.45                ## seno di salita richiesto oltre il quale l'urto è vicino: si avvisa
+const RIPIANA_SOTTO: float = 25.0       ## m dal pavimento: entro qui, tirato su da lui, a barra ferma torna in piano
+
 func tieni_su(b: Battaglia, io: Aereo, m: ComandiVolo) -> void:
-	richiama = false
+	assiste = false
+	stretto = false
 	if not io.modello is VoloArcade or io.a_terra or fase == Fase.FINALE or fase == Fase.SALITA:
 		return
-	var libera: float = io.pos.y - _terreno(b, io)
-	var giu: float = clampf(-io.vel.y / maxf(io.tas, 1.0), 0.0, 1.0)
-	var serve: float = io.tas / RICHIAMA * (1.0 - sqrt(1.0 - giu * giu)) + io.tas * giu * PENSA
-	if libera - serve > RESTA_SU:
-		return
-	richiama = true
+	assiste = true
+	var tas: float = maxf(io.tas, 20.0)
+	var qui: float = b.mondo.quota_suolo(io.pos.x, io.pos.z)
+	var basso: float = qui + PAVIMENTO + PAVIMENTO_ALA * absf((io.modello as VoloArcade).rol)
+	var deve: float = -MORBIDO * (io.pos.y - basso)            # la velocità verticale più bassa che si può avere, m/s
+	for s: float in GUARDA:
+		var la: float = b.mondo.quota_suolo(io.pos.x + io.vel.x * s, io.pos.z + io.vel.z * s)
+		if la > qui + 1.0:
+			deve = maxf(deve, (la + PAVIMENTO - io.pos.y) / s)
+	var barra: float = clampf(MANO * (deve - io.vel.y) / tas, -1.0, 1.0)
+	# in picchiata la dolcezza non basta: si calcola quanta quota serve a uscirne e si tira quando è ora
+	var giu: float = clampf(-io.vel.y / tas, 0.0, 1.0)
+	if giu > PICCHIATA:
+		var serve: float = tas / RICHIAMA * (1.0 - sqrt(1.0 - giu * giu)) + tas * giu * PENSA
+		if io.pos.y - maxf(qui, b.mondo.quota_suolo(io.pos.x + io.vel.x * 0.6, io.pos.z + io.vel.z * 0.6)) - serve < PAVIMENTO + MARGINE_TUFFO:
+			barra = 1.0
+			stretto = true
+	if deve / tas > MURO:
+		stretto = true
 	var volo: Quaternion = io.assetto_volo if io.assetto_volo.length_squared() > 0.5 else io.assetto
-	var dritto: float = 1.0 if (volo * Vector3.UP).y > -0.1 else -1.0      # a rovescio, tirare vuol dire andare giù
-	m.beccheggio = dritto if giu > 0.03 or libera < RESTA_SU * 0.6 else maxf(m.beccheggio, 0.0)
-	m.rollio *= 0.4
+	if (volo * Vector3.UP).y <= -0.1:                          # a rovescio, tirare vuol dire andare giù
+		if barra > 0.0:
+			m.beccheggio = minf(m.beccheggio, -barra)
+		return
+	if m.beccheggio > 0.1:
+		_alzato = false                                        # sta tirando chi gioca: da qui comanda lui
+	if barra > m.beccheggio:
+		m.beccheggio = barra
+		_alzato = _alzato or barra > 0.0
+	elif _alzato and m.beccheggio > -0.1 and io.vel.y > 0.5 and io.pos.y - basso < RIPIANA_SOTTO:
+		# a barra ferma il muso che ha alzato lui torna in piano: se no si continua a salire, come rimbalzati
+		m.beccheggio = maxf(-MANO * io.vel.y / tas, -0.5)
