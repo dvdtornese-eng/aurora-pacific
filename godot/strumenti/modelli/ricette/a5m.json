@@ -1113,6 +1113,18 @@
   "carrello": "fisso, con le ruote carenate",
   "controfigura": "Nakajima Ki-27",
   "punti": {
+   "carichi": [
+    [
+     1.7,
+     -0.55,
+     0.2
+    ],
+    [
+     -1.7,
+     -0.55,
+     0.2
+    ]
+   ],
    "occhi": [
     [
      0,

@@ -1,7 +1,8 @@
 extends "res://interfaccia/hud/pezzo.gd"
 ## I segni sulla scena: collimatore, punto d'anticipo, riquadri dei nemici con distanza e quota, segnetti, amici, frecce ai
-## bordi per chi è fuori vista, e il segno ambra su chi è l'obiettivo o sul posto dove andare. La sagoma dice che cos'è (cerchio aereo, quadrato
-## nave, rombo a terra), il colore chi è (blu nostro, rosso nemico, ambra bersaglio), la barretta quanto gli resta. Si ricalcolano a ogni fotogramma dalla partita: di un
+## bordi per chi è fuori vista, e il posto dove andare. La forma dice da che parte sta (rombo avversario, quadrato amico, per aerei,
+## navi e mezzi a terra; Davide, 23/12), il colore lo conferma (rosso nemico, giallo il nemico che la missione dice di colpire, blu
+## nostro), la barretta quanto gli resta; il cerchio ambra è chi non si sa ancora chi sia. Si ricalcolano a ogni fotogramma: di un
 ## mezzo che sparisce non resta niente. Pochi segni:
 ## - riquadro intero solo al bersaglio scelto, a chi ti attacca e all'obiettivo: mai più di quattro;
 ## - distanza e quota accanto ai riquadri, su una targhetta scura (si legge sulle nuvole come sul mare); dove i riquadri sono
@@ -18,6 +19,7 @@ extends "res://interfaccia/hud/pezzo.gd"
 const PORTATA_MIRA: float = 1500.0     ## fin qui il nemico principale ha l'anticipo
 const CONO: float = 0.7                ## rad dal muso entro cui si sceglie il principale
 const RAGGIO_MIRA: float = 6.0 + 2.6   ## m: entro questo scarto i colpi prendono un caccia
+const ALFA_AMICO: float = 0.85          ## quanto resta pieno, almeno, il quadrato di un amico
 const TONO_AGGANCIO: float = 0.18       ## quanto il mirino va verso il rosso quando l'aiuto al tiro ha agganciato
 const QUANTE_FRECCE: int = 3
 const SOPRA_CHI_NON_SI_SA: float = 11.0  ## punti fra un aereo da riconoscere e il suo segno
@@ -51,7 +53,9 @@ const MUTO_S: float = 2.0              ## s senza un segno da seguire prima che 
 
 static var SENZA_ARMI: Armi.Arma = Armi.Arma.new()   ## chi non ha armi fisse ha comunque un mirino
 
-enum Forma { AEREO, NAVE, TERRA }      ## cerchio, quadrato, rombo: che cos'è, anche per chi non distingue i colori
+enum Genere { AEREO, NAVE, TERRA }      ## che cos'è: decide solo fin dove si traguarda
+enum Forma { CERCHIO, ROMBO, QUADRATO }  ## rombo avversario, quadrato amico (Davide, 23/12); cerchio: non si sa ancora chi sia
+const ROMBO_LARGO: float = 1.15          ## il rombo, a pari raggio, sembra più piccolo del quadrato
 enum Specie { RIQUADRO, PUNTO, AMICO, FRECCIA, MIRA, ANTICIPO, OBIETTIVO, OBIETTIVO_FUORI, LUOGO }
 
 
@@ -67,7 +71,7 @@ class Segno extends RefCounted:
 	var scritta: bool = false
 	var dove: Vector2 = Vector2.ZERO   ## dove sta la scritta rispetto al segno
 	var nave: bool = false
-	var forma: int = Forma.AEREO
+	var forma: int = Forma.CERCHIO
 	var vita: float = -1.0             ## 0..1 quanto le resta; -1 = senza barra
 	var grande: bool = false           ## un amico che si sta traguardando: sagoma intera e non il segnetto
 	var alta: float = 27.0             ## della scritta: distanza e quota, o solo la distanza per ciò che sta fermo sul mare o a terra
@@ -89,6 +93,7 @@ var cloche: Vector2 = Vector2.ZERO
 var obiettivi: PackedInt32Array = []   ## id dei mezzi da segnare
 var luoghi: PackedVector3Array = []    ## posti dove andare, in metri del mondo
 var riserva: Dictionary = {}           ## { id, pos } da indicare se da un po' non c'è niente da seguire (Obiettivi.riserva)
+var rifornimento: Dictionary = {}      ## { id, pos } della casa dove fare benzina: c'è solo in riserva, e si indica sempre
 var muto: float = 0.0                  ## s da quando sullo schermo non c'è un segno da seguire
 var difesi: PackedInt32Array = []      ## installazioni da difendere
 var suolo_m: float = 0.0               ## terreno scritto nella missione (vedi `suolo_sotto`)
@@ -132,8 +137,15 @@ static func vita(m: Mezzo) -> float:
 	return clampf(1.0 - preso, 0.0, 1.0)
 
 
-static func forma(m: Mezzo) -> int:
-	return Forma.AEREO if m is Aereo else (Forma.NAVE if m is Nave else Forma.TERRA)
+static func genere(m: Mezzo) -> int:
+	return Genere.AEREO if m is Aereo else (Genere.NAVE if m is Nave else Genere.TERRA)
+
+
+## la forma dice da che parte sta, per aerei, navi e mezzi a terra, anche a chi non distingue i colori
+static func forma(m: Mezzo, io: Mezzo) -> int:
+	if m.visto_come == &"ignoto":
+		return Forma.CERCHIO
+	return Forma.ROMBO if m.pare_nemico(io) else Forma.QUADRATO
 
 
 ## chi sta su un ponte di volo non ha un segno suo: basta quello della nave, se no la copre a chi appontando la guarda
@@ -151,7 +163,7 @@ func _traguardato(partita: Partita, io: Aereo, muso: Vector3) -> Mezzo:
 				continue
 			var v: Vector3 = m.pos - io.pos
 			var d: float = v.length()
-			if d < 1.0 or d > SGUARDO_M[forma(m)]:
+			if d < 1.0 or d > SGUARDO_M[genere(m)]:
 				continue
 			var a: float = muso.angle_to(v / d)
 			if a < scarto:
@@ -202,7 +214,7 @@ func _segno(specie: int, id: int, p: Vector2) -> Segno:
 	s.p = p
 	s.scritta = false
 	s.nave = false
-	s.forma = Forma.AEREO
+	s.forma = Forma.CERCHIO
 	s.vita = -1.0
 	s.grande = false
 	s.acceso = false
@@ -221,6 +233,7 @@ func a_segno(abbattuto: bool) -> void:
 func azzera() -> void:
 	muto = 0.0
 	riserva = {}
+	rifornimento = {}
 	quanti = 0
 	_colpo = 0.0
 	bersaglio = -1
@@ -273,6 +286,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	var migliore: float = INF
 	var colore_nemico: Color = TemaUI.nemico()     # una lettura delle impostazioni, non una a mezzo
 	var colore_amico: Color = TemaUI.amico()
+	var colore_bersaglio: Color = TemaUI.bersaglio()
 	var tutti: Array = []          # [distanza, mezzo, posizione in scena]
 	# chi sta nella presa del mirino: i colpi vanno a lui, quindi il bersaglio è lui
 	preso = (partita as Battaglia).presa.chi if partita is Battaglia and io.vivo else -1
@@ -360,7 +374,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 			if nemico and intero:
 				s = _segno(Specie.RIQUADRO, m.id, s2)
 				s.lato = _lato(camera, p, s2, m)
-				s.colore = AMBRA if mio_obiettivo else colore_nemico
+				s.colore = colore_bersaglio if mio_obiettivo else colore_nemico
 				s.quota = m.pos.y - suolo_sotto(partita, m.pos, suolo_m)
 				s.scarto = m.pos.y - io.pos.y
 				# addosso a chi si insegue niente scritte: restano la sagoma, più leggera, e la sua barra
@@ -375,7 +389,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 				s = _segno(Specie.PUNTO, m.id, s2 + Vector2.UP * (mezza + 9.0) if pochi else s2)
 				s.grande = m == guardato
 				s.lato = _lato(camera, p, s2, m) if s.grande else 10.0
-				s.colore = AMBRA if mio_obiettivo else colore_nemico
+				s.colore = colore_bersaglio if mio_obiettivo else colore_nemico
 				s.alfa = 1.0 if mio_obiettivo or s.grande else (0.4 if lasciati.has(m.id) else sfuma(d))
 			elif m.visto_come == &"ignoto":                  # sopra e non addosso: è proprio lui che si deve guardare per capire chi è
 				ignoti.append(m.pos)
@@ -391,8 +405,8 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 				s.grande = m == guardato
 				s.lato = _lato(camera, p, s2, m) if s.grande else maxf(6.0, mezza)
 				s.colore = colore_amico
-				s.alfa = 1.0 if s.grande else sfuma(d)
-			s.forma = forma(m)
+				s.alfa = 1.0 if s.grande else maxf(ALFA_AMICO, sfuma(d))      # il blu sul blu del cielo e del mare non deve svanire
+			s.forma = forma(m, io)
 			s.vita = vita(m)
 			s.nave = m is Nave
 			s.alta = 27.0 if m is Aereo and not pochi else 14.0
@@ -420,7 +434,9 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	_obiettivi(io, camera, dentro, occhio, di_missione, interi, riquadri, principale, ignoti)
 	muto = 0.0 if _c_e_da_seguire(lasciati) else muto + delta
 	if muto > MUTO_S and riserva.has("pos"):
-		_di_riserva(io, camera, dentro, occhio, riquadri)
+		_di_riserva(riserva, io, camera, dentro, occhio, riquadri)
+	if rifornimento.has("pos"):
+		_di_riserva(rifornimento, io, camera, dentro, occhio, riquadri)
 	_attenua()
 	# collimatore e anticipo: prima delle scritte, che se possono gli stanno fuori
 	var reticolo: Rect2 = Rect2()
@@ -502,10 +518,10 @@ func _obiettivi(io: Aereo, camera: Camera3D, dentro: Rect2, occhio: Transform3D,
 			var s: Segno = _segno(Specie.OBIETTIVO, m.id, s2)
 			s.lato = _lato(camera, p, s2, m)
 			s.dist = voce[0]
-			s.forma = forma(m)
+			s.forma = forma(m, io)
 			s.vita = vita(m)
 			s.nave = m is Nave
-			s.colore = AMBRA if m.pare_nemico(io) else TemaUI.amico()
+			s.colore = TemaUI.bersaglio() if m.pare_nemico(io) else (AMBRA if m.visto_come == &"ignoto" else TemaUI.amico())
 		elif not si_vede.has(m.pare_nemico(io)):
 			_fuori_vista(m.id, voce[0], _verso(occhio, p), dentro, angoli)
 	for i: int in luoghi.size():
@@ -533,19 +549,19 @@ func _c_e_da_seguire(lasciati: Dictionary[int, bool]) -> bool:
 
 
 ## un segno solo, con la distanza: il posto o l'aereo a cui andare
-func _di_riserva(io: Aereo, camera: Camera3D, dentro: Rect2, occhio: Transform3D, riquadri: Array[Segno]) -> void:
-	var p: Vector3 = Mondo.in_scena(riserva["pos"])
-	var d: float = io.pos.distance_to(riserva["pos"])
+func _di_riserva(chi: Dictionary, io: Aereo, camera: Camera3D, dentro: Rect2, occhio: Transform3D, riquadri: Array[Segno]) -> void:
+	var p: Vector3 = Mondo.in_scena(chi["pos"])
+	var d: float = io.pos.distance_to(chi["pos"])
 	var s2: Vector2 = _schermo(camera, p) if not camera.is_position_behind(p) else Vector2.INF
 	if s2.is_finite() and dentro.has_point(s2):
-		var s: Segno = _segno(Specie.LUOGO, riserva["id"], s2)
+		var s: Segno = _segno(Specie.LUOGO, chi["id"], s2)
 		s.lato = LATO_LUOGO
 		s.dist = d
 		s.colore = AMBRA
 		s.alta = 14.0
 		riquadri.append(s)
 	else:
-		_fuori_vista(riserva["id"], d, _verso(occhio, p), dentro, PackedFloat32Array())
+		_fuori_vista(chi["id"], d, _verso(occhio, p), dentro, PackedFloat32Array())
 
 
 ## in quel posto c'è uno sconosciuto che ha già il suo segno (il posto si rilegge qualche volta al secondo: basta che sia vicino)
@@ -850,8 +866,8 @@ func cataloga() -> void:
 		for w: float in [FILO, FILO_FORTE, FILO_SCORTA]:
 			anello_figura(r, w)
 			anello_figura(r, w + 1.4)
-			_rombo_figura(r, w)
-			_rombo_figura(r, w + 1.4)
+			_rombo_figura(r * ROMBO_LARGO, w)
+			_rombo_figura(r * ROMBO_LARGO, w + 1.4)
 	anello_figura(24.0, 1.4)
 	anello_figura(24.0, 3.0)
 	tondo_figura(2.9)
@@ -871,18 +887,23 @@ static func _raggio(r: float) -> float:
 	return meglio
 
 
-## cerchio aereo, quadrato nave, rombo a terra: un filo scuro sotto e il colore sopra, si legge sul cielo come sul mare
+## quanto sale sopra il centro la sagoma di raggio `r`: la barra sta subito sopra
+static func _cima(come: int, r: float) -> float:
+	return r * ROMBO_LARGO if come == Forma.ROMBO else r
+
+
+## rombo avversario, quadrato amico, cerchio chi non si sa: un filo scuro sotto e il colore sopra, si legge sul cielo come sul mare
 func _sagoma(p: Vector2, come: int, r: float, col: Color, spesso: float) -> void:
 	var sotto: Color = Color(SCURO, 0.5 * col.a)
 	match come:
-		Forma.NAVE:
-			var q: float = r * 0.86
+		Forma.QUADRATO:
+			var q: float = r
 			var riquadro: Rect2 = Rect2(p - Vector2(q, q), Vector2(q, q) * 2.0)
 			cornice(riquadro, sotto, spesso + 1.4)
 			cornice(riquadro, col, spesso)
-		Forma.TERRA:
-			timbro(_rombo_figura(r, spesso + 1.4), p, sotto)
-			timbro(_rombo_figura(r, spesso), p, col)
+		Forma.ROMBO:
+			timbro(_rombo_figura(r * ROMBO_LARGO, spesso + 1.4), p, sotto)
+			timbro(_rombo_figura(r * ROMBO_LARGO, spesso), p, col)
 		_:
 			cerchio_vuoto(p, r, sotto, spesso + 1.4)
 			cerchio_vuoto(p, r, col, spesso)
@@ -929,7 +950,7 @@ func _doppio(a: Vector2, b: Vector2, col: Color, spesso: float) -> void:
 	tratto(a, b, col, spesso)
 
 
-## l'obiettivo è un nemico che ha già la sua sagoma (ambra): non se ne disegna una seconda
+## l'obiettivo è un nemico che ha già la sua sagoma (gialla): non se ne disegna una seconda
 func _nemico_segnato(id: int) -> bool:
 	for i: int in quanti:
 		if segni[i].specie == Specie.RIQUADRO and segni[i].id == id:
@@ -959,20 +980,20 @@ func _draw() -> void:
 			Specie.RIQUADRO:
 				var r: float = _raggio(s.lato / 2.0)
 				_sagoma(p, s.forma, r, tinta, FILO_FORTE if s.id == bersaglio else FILO)
-				_barra_vita(p, r, s.vita, s.alfa, clampf(r * 2.0, 18.0, 34.0))
+				_barra_vita(p, _cima(s.forma, r), s.vita, s.alfa, clampf(r * 2.0, 18.0, 34.0))
 				if s.scritta and s.alfa_scritta > 0.0:
 					_etichetta(s, p + s.dove, s.alfa_scritta)
 			Specie.PUNTO:
 				var r: float = _raggio(s.lato / 2.0) if s.grande else RAGGI[0]
 				_sagoma(p, s.forma, r, tinta, FILO)
 				if s.grande or s.vita < 0.999:           # da lontano la barra compare solo se è già stato colpito
-					_barra_vita(p, r, s.vita, s.alfa, clampf(r * 2.0, 14.0, 34.0))
+					_barra_vita(p, _cima(s.forma, r), s.vita, s.alfa, clampf(r * 2.0, 14.0, 34.0))
 			Specie.OBIETTIVO:
-				# un bersaglio nemico ha già la sua sagoma ambra; chi si scorta ne ha una blu col tratto più forte
+				# un bersaglio nemico ha già la sua sagoma gialla; chi si scorta ha il quadrato blu col tratto più forte
 				if not _nemico_segnato(s.id):
 					var r: float = _raggio(s.lato / 2.0)
 					_sagoma(p, s.forma, r, tinta, FILO_SCORTA)
-					_barra_vita(p, r, s.vita, s.alfa, clampf(r * 2.0, 18.0, 34.0))
+					_barra_vita(p, _cima(s.forma, r), s.vita, s.alfa, clampf(r * 2.0, 18.0, 34.0))
 			Specie.LUOGO:
 				cerchio_vuoto(p, 9.0, Color(SCURO, 0.55 * s.alfa), FILO + 1.4)
 				cerchio_vuoto(p, 9.0, Color(AMBRA, s.alfa), FILO)
@@ -988,12 +1009,12 @@ func _draw() -> void:
 				if s.grande:
 					var r: float = _raggio(s.lato / 2.0)
 					_sagoma(p, s.forma, r, tinta, FILO)
-					_barra_vita(p, r, s.vita, s.alfa, clampf(r * 2.0, 18.0, 34.0))
+					_barra_vita(p, _cima(s.forma, r), s.vita, s.alfa, clampf(r * 2.0, 18.0, 34.0))
 				else:
 					var sopra: Vector2 = p + Vector2(0, -s.lato / 2.0 - 7.0)
 					_sagoma(sopra, s.forma, RAGGI[0], tinta, FILO)
 					if s.vita < 0.999:
-						_barra_vita(sopra, RAGGI[0], s.vita, s.alfa, 14.0)
+						_barra_vita(sopra, _cima(s.forma, RAGGI[0]), s.vita, s.alfa, 14.0)
 			Specie.FRECCIA:
 				girato(_figura(&"freccia"), p, s.angolo, s.colore, s.lato)
 			Specie.MIRA:
