@@ -378,6 +378,7 @@ func prova_schermi_ridisegnati_sulla_rotta() -> void:
 	var c: Camera3D = m[1]
 	var sagome: Node = m[2]
 	var viste: Array = _contorni()["viste"]
+	Mondo.vento = Vector2(-5.4, 7.2)          # il vento di partenza: una prova di prima lascia il suo e le nuvole si spostano (il tetto vale su questa rotta)
 	for misura: Vector2 in [Vector2(844, 390), Vector2(390, 844)]:
 		c.get_window().size = Vector2i(misura)
 		var somma: float = 0.0
