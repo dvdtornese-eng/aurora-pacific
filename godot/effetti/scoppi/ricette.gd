@@ -256,12 +256,12 @@ const COLPETTI: Dictionary[StringName, Dictionary] = {
 	]},
 	# ogni tanto, insieme al lampo: la lamiera che si strappa, con un velo di fumo (Effetti, `STRAPPO`)
 	&"strappo": {"strati": [
-		{"disegno": "b", "primo": 0.25, "n": 1, "vita": [0.35, 0.50], "r0": [0.35, 0.50], "r1": [1.0, 1.4], "vel": [1.0, 4.0], "eredita": 0.72, "attrito": 1.8, "compare": 0.05, "sparisce": 0.1, "tinta": Color("#a9a49d"), "opacita": 0.28, "lontano": 16.0, "angolo": [-3.1, 3.1]},
+		{"disegno": "b", "primo": 0.25, "n": 1, "vita": [0.35, 0.50], "r0": [0.35, 0.50], "r1": [1.0, 1.4], "vel": [1.0, 4.0], "eredita": 0.72, "attrito": 1.8, "compare": 0.05, "sparisce": 0.1, "tinta": Color("#a9a49d"), "opacita": 0.2, "lontano": 16.0, "angolo": [-3.1, 3.1]},
 		{"disegno": SCHEGGE, "n": 1, "vita": [0.6, 0.9], "r0": [0.40, 0.55], "r1": [0.8, 1.1], "vel": [4.0, 10.0], "cono": 70.0, "eredita": 0.86, "attrito": 0.9, "spinta": -9.8, "cresce": 0.8, "compare": 0.01, "sparisce": 0.7, "pelle": true, "lontano": 6.0, "tinta": Color("#9aa0a2"), "angolo": [-3.1, 3.1], "giro": [-7.0, 7.0], "fino_a": 250.0},
 	]},
 	# un 20 mm che scoppia sulla lamiera
 	&"granata": {"strati": [
-		{"disegno": "b", "primo": 0.25, "n": 2, "vita": [0.7, 1.2], "r0": [0.8, 1.2], "r1": [2.4, 3.6], "posto": 0.35, "vel": [1.0, 5.0], "eredita": 0.74, "attrito": 1.6, "compare": 0.05, "sparisce": 0.1, "tinta": Color("#6f6962"), "opacita": 0.6, "lontano": 16.0, "angolo": [-3.1, 3.1]},
+		{"disegno": "b", "primo": 0.25, "n": 2, "vita": [0.7, 1.2], "r0": [0.8, 1.2], "r1": [2.4, 3.6], "posto": 0.35, "vel": [1.0, 5.0], "eredita": 0.74, "attrito": 1.6, "compare": 0.05, "sparisce": 0.1, "tinta": Color("#6f6962"), "opacita": 0.42, "lontano": 16.0, "angolo": [-3.1, 3.1]},
 		{"disegno": SCHEGGE, "n": 2, "vita": [0.8, 1.4], "r0": [0.50, 0.70], "r1": [1.0, 1.3], "vel": [6.0, 16.0], "cono": 90.0, "eredita": 0.84, "attrito": 0.9, "spinta": -9.8, "cresce": 0.8, "compare": 0.01, "sparisce": 0.7, "pelle": true, "lontano": 6.0, "tinta": Color("#9aa0a2"), "angolo": [-3.1, 3.1], "giro": [-8.0, 8.0], "fino_a": 600.0},
 		{"disegno": LAMPO, "n": 1, "vita": [0.10, 0.14], "r0": [1.6, 2.1], "r1": [2.3, 3.0], "eredita": 1.0, "attrito": 0.0, "emissione": 1.9, "giorno": 0.0, "sparisce": 0.5, "tinta": Color(1.0, 0.84, 0.55), "angolo": [-3.1, 3.1]},
 		{"disegno": SCINTILLA, "forma": "scintilla", "n": 11, "vita": [0.25, 0.75], "r0": [0.035, 0.06], "r1": [0.01, 0.02], "vel": [16.0, 52.0], "cono": 90.0, "eredita": 0.92, "attrito": 1.6, "spinta": -9.8, "posa": 0.022, "emissione": 1.9, "spegne": 1.0, "giorno": 0.0, "sparisce": 0.5, "tinta": Color(1.0, 0.66, 0.3), "fino_a": 1200.0},

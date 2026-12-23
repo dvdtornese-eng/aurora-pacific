@@ -362,6 +362,18 @@ func prova_la_palla_di_fuoco_spenta_sfuma() -> void:
 			verifica(Color(strato["tinta"]).get_luminance() > 0.26, "e la fuliggine non è nera")
 
 
+## Davide, 23/12: «il fumo dei proiettili mi piace ma fallo meno evidente, così si vede dove va il colpo e come colpisce»
+func prova_il_fumo_degli_spari_non_copre_il_bersaglio() -> void:
+	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
+	verifica(Traccianti.FILO <= 0.6, "il filo dietro il colpo dura poco (%.2f s)" % Traccianti.FILO)
+	verifica(codice.contains("q.w * 0.32 *"), "ed è tenue")
+	verifica(codice.contains("smoothstep(0.0, 0.14, q.z)"), "con il davanti del colpo libero")
+	verifica(codice.contains("float a = 0.20 *"), "lo sbuffo alla canna è tenue")
+	for strato: Dictionary in RicetteScoppi.COLPETTI[&"granata"]["strati"] + RicetteScoppi.COLPETTI[&"strappo"]["strati"]:
+		if str(strato["disegno"]) == "b":
+			verifica(float(strato["opacita"]) <= 0.45, "il fumo di un colpo a segno lascia vedere l'aereo (%.2f)" % strato["opacita"])
+
+
 ## Davide, 16/12: niente puntini né nuvolette in fila. Gli sbuffi dietro un aereo compaiono solo quando si toccano fra loro
 func prova_il_fumo_degli_aerei_non_e_a_palline() -> void:
 	var strati: Array = RicetteScoppi.AEREI["strati"]
