@@ -9,6 +9,8 @@ extends Node
 ##       diario dice da che fotogramma tagliare)
 ##       [--salta] (tocca per saltare l'apertura) [--fermo] (non tocca niente) [--computer] (schermo del Mac, senza pollici) [--sottotitoli] [--lingua=it]
 ##       un volo libero (--missione=dogfight, libera, sopravvivenza) vuole anche [--aereo=f4u] [--carico=bombe]
+##       [--posto=BOMB_SIGHT|TOP_GUN] (sui grandi aerei: si sta lì e l'aereo lo porta il copilota)
+##       [--rapporto] (dopo la fine aspetta che compaia il rapporto e lo fotografa; senza rapporto esce con 1)
 
 const Mano := preload("res://prove/giocate/mano.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
@@ -36,6 +38,7 @@ var _urti: int = 0
 var _scarti: PackedFloat32Array = []   ## punti fra mirino e pallino, a tiro
 var _urto: float = -99.0
 var _primo: Dictionary[String, float] = {}
+var _al_posto: int = 0                 ## il posto di chi gioca sui grandi aerei, per scrivere quando cambia
 var _tetto: float = 420.0
 var _dopo: float = 0.0
 var _ultima: Battaglia = null          ## la battaglia di questa partita: a missione finita la scena passa da sola alla ripresa e al rapporto
@@ -85,6 +88,7 @@ func _ready() -> void:
 	_principale.seme = _opzioni.get("seme", "1").to_int()
 	_mano = Mano.new(_principale.seme)
 	_mano.bravura = _opzioni.get("bravura", "0.5").to_float()
+	_mano.posto_voluto = _opzioni.get("posto", "").replace("_", " ")
 	Sessione.evento.connect(_evento)
 	Sessione.passo_fatto.connect(func() -> void: _misure.passo(Sessione.partita as Battaglia))
 	await get_tree().process_frame
@@ -171,6 +175,10 @@ func _annota(b: Battaglia, delta: float) -> void:
 	if b.storia.esito == &"":              # a battaglia decisa si può anche solo guardare il mare
 		_misure.guida(&"a terra" if b.secondo.fase in [Secondo.Fase.A_TERRA, Secondo.Fase.CORSA] else g, _t())      # al rifornimento non c'è niente da seguire
 	_guarda_vuoto(b, g == &"filmato")
+	if b.postazioni.attivo != _al_posto:
+		_al_posto = b.postazioni.attivo
+		var p: Postazioni.Posto = b.postazioni.posto()
+		_dice("POSTO", "%s · quota %d m · %d km/h" % [p.nome if p != null else &"pilota", roundi(b.giocatore.pos.y), roundi(b.giocatore.tas * 3.6)])
 	_guarda_morte(b)
 	if g in [&"anticipo", &"riquadro"]:
 		_prima("bersaglio a tiro d'occhio")
@@ -283,6 +291,26 @@ func _evento(e: Evento) -> void:
 
 
 ## accende il disegno per tre fotogrammi, scatta e torna a correre
+## la partita si chiude col rapporto: si aspetta che compaia davvero (al più 40 s di gioco), si fotografa
+func _al_rapporto() -> bool:
+	_mano.lascia()
+	get_tree().paused = false
+	_disegna(true)
+	for i: int in 1200:
+		if _principale.scena == &"debriefing":
+			break
+		await get_tree().process_frame
+	if _principale.scena != &"debriefing":
+		return false
+	for i: int in 45:
+		await get_tree().process_frame
+	_dice("RAPPORTO", "compare")
+	_occupato = false
+	await _scatta(&"rapporto")
+	_occupato = true
+	return true
+
+
 func _scatta(perche: StringName) -> void:
 	if not _opzioni.has("foto") or DisplayServer.get_name() == "headless":
 		return
@@ -328,6 +356,9 @@ func _chiudi(b: Battaglia) -> void:
 	var male: PackedStringArray = _misure.mancate(_opzioni.get("pretendi", ""), _t())
 	for r2: String in male:
 		_dice("SOGLIA", r2)
+	if _opzioni.has("rapporto") and not await _al_rapporto():
+		male.append("il rapporto non compare")
+		_dice("SOGLIA", male[-1])
 	if _opzioni.has("foto"):
 		var f: FileAccess = FileAccess.open(_opzioni["foto"].path_join("%s-diario.txt" % _opzioni.get("nome", _opzioni.get("missione", "volo"))), FileAccess.WRITE)
 		f.store_string("\n".join(_righe) + "\n")
