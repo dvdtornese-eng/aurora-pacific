@@ -31,8 +31,8 @@
   {"id": "amici", "tipo": "f4u", "parte": "usa", "ruolo": "caccia", "quanti": 4, "formazione": "finger_four", "esperienza": "normale", "in_attesa": true, "obbedisce": false, "pos": [9000, 2600, 25000], "rotta": 350, "velocita": 140, "compito": {"tipo": "rotta", "punti": [[6500, 2400, 9500], [3500, 2400, 6500]], "poi": "gira"}}
  ],
  "navi": [
-  {"id": "hadley", "tipo": "hadley", "classe": "cacciatorpediniere", "parte": "usa", "pos": [6500, 0, 15500], "rotta": 80, "nodi": 24, "resiste": 4, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "evans", "tipo": "evans", "classe": "cacciatorpediniere", "parte": "usa", "pos": [7100, 0, 12700], "rotta": 80, "nodi": 24, "resiste": 4, "compito": {"tipo": "naviga", "schiva_m": 0}}
+  {"id": "hadley", "tipo": "hadley", "classe": "cacciatorpediniere", "parte": "usa", "pos": [6500, 0, 15500], "rotta": 80, "nodi": 24, "resiste": 4, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "evans", "tipo": "evans", "classe": "cacciatorpediniere", "parte": "usa", "pos": [7100, 0, 12700], "rotta": 80, "nodi": 24, "resiste": 4, "compito": {"tipo": "naviga", "schiva_m": 900}}
  ],
  "bersagli": [],
  "contraerea": [

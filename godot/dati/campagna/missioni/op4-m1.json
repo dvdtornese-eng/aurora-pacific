@@ -55,11 +55,11 @@
 
  "navi": [
   { "id": "enterprise", "tipo": "enterprise", "classe": "portaerei", "parte": "usa", "pos": [0, 0, 0], "rotta": 80, "nodi": 30, "compito": { "tipo": "naviga", "schiva_m": 900 } },
-  { "id": "northcarolina", "tipo": "ncarolina", "classe": "corazzata", "parte": "usa", "pos": [-1873, 0, -1311], "rotta": 80, "nodi": 27, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "portland", "tipo": "portland", "classe": "incrociatore", "parte": "usa", "pos": [1186, 0, 1390], "rotta": 80, "nodi": 27, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "atlanta", "tipo": "atlanta", "classe": "incrociatore", "parte": "usa", "pos": [1498, 0, -1049], "rotta": 80, "nodi": 27, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "grayson", "tipo": "grayson", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-1350, 0, 946], "rotta": 80, "nodi": 27, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "balch", "tipo": "balch", "classe": "cacciatorpediniere", "parte": "usa", "pos": [2180, 0, 150], "rotta": 80, "nodi": 27, "compito": { "tipo": "naviga", "schiva_m": 0 } }
+  { "id": "northcarolina", "tipo": "ncarolina", "classe": "corazzata", "parte": "usa", "pos": [-1873, 0, -1311], "rotta": 80, "nodi": 27, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "portland", "tipo": "portland", "classe": "incrociatore", "parte": "usa", "pos": [1186, 0, 1390], "rotta": 80, "nodi": 27, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "atlanta", "tipo": "atlanta", "classe": "incrociatore", "parte": "usa", "pos": [1498, 0, -1049], "rotta": 80, "nodi": 27, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "grayson", "tipo": "grayson", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-1350, 0, 946], "rotta": 80, "nodi": 27, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "balch", "tipo": "balch", "classe": "cacciatorpediniere", "parte": "usa", "pos": [2180, 0, 150], "rotta": 80, "nodi": 27, "compito": { "tipo": "naviga", "schiva_m": 900 } }
  ],
 
  "bersagli": [],
@@ -70,7 +70,11 @@
   { "id": "fuoco_portland", "parte": "usa", "nave": "portland", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.06 },
   { "id": "fuoco_atlanta", "parte": "usa", "nave": "atlanta", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.08 },
   { "id": "mitragliere_enterprise", "parte": "usa", "nave": "enterprise", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.15 },
-  { "id": "mitragliere_grayson", "parte": "usa", "nave": "grayson", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.12 }
+  { "id": "mitragliere_grayson", "parte": "usa", "nave": "grayson", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.12 },
+  {"id": "bordo_leggere_northcarolina", "parte": "usa", "nave": "northcarolina", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_leggere_portland", "parte": "usa", "nave": "portland", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_leggere_atlanta", "parte": "usa", "nave": "atlanta", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_cannoni_balch", "parte": "usa", "nave": "balch", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.06}
  ],
 
  "obiettivi": [
@@ -164,7 +168,7 @@
   { "id": "bomba_2", "se": { "tipo": "tutte", "di": [
     { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "enterprise", "almeno": 2 },
     { "tipo": "dopo", "innesco": "bomba_1", "secondi": 3 } ] }, "allora": [
-   { "tipo": "contraerea", "stato": "ferma", "elenco": ["mitragliere_enterprise"] },
+   { "tipo": "contraerea", "stato": "ferma", "elenco": ["mitragliere_enterprise", "bordo_leggere_northcarolina", "bordo_leggere_portland", "bordo_leggere_atlanta", "bordo_cannoni_balch"] },
    { "tipo": "radio", "battuta": "op4-m1.radio.bomba_2", "urgente": true } ] },
   { "id": "bomba_3", "se": { "tipo": "tutte", "di": [
     { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "enterprise", "almeno": 3 },

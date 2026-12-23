@@ -371,7 +371,30 @@ def colpo_vero(x, vicino, durata, smorza):
     return sfuma(y, 0.0005, 0.02)
 
 
-def raffica(colpi, al_secondo, quanti, peso, seme):
+def colpo_pom(g, altezza, veri, lungo=1.0):
+    """un «pom» (Davide, 23/12 sera): un colpo di petto che scende di tono, con armoniche per l'altoparlante del
+    telefono, il soffio corto dello sparo, un colpo vero registrato sotto, e poi silenzio fino al colpo dopo"""
+    n = int(SR * 0.13 * lungo)
+    t = np.arange(n) / SR
+    st = altezza * g.uniform(0.975, 1.025)      # nessun colpo è identico al precedente
+
+    def rumore(alti, bassi, smorza):
+        r = filtro(g.standard_normal(n), alti=alti, bassi=bassi, ordine=2)
+        return r / np.abs(r).max() * np.exp(-t / smorza)
+
+    fase = 2 * np.pi * np.cumsum((175 + 250 * np.exp(-t / 0.015)) * st) / SR
+    corpo = np.sin(fase) + 0.55 * np.sin(2 * fase + 0.6) * np.exp(-t / 0.018) + 0.3 * np.sin(3 * fase) * np.exp(-t / 0.012)
+    corpo *= (1 - np.exp(-t / 0.0015)) * np.exp(-t / (0.027 * lungo))
+    corpo = np.tanh(corpo * 2.8) / np.tanh(2.8)
+    y = (corpo * 0.9 + rumore(170 * st, 750 * st, 0.014 * lungo) * 0.7 + rumore(550 * st, 1600 * st, 0.008) * 0.7
+         + rumore(1400, 4500, 0.0035) * 0.4 + rumore(220 * st, 1100 * st, 0.036 * lungo) * 0.35)
+    v = filtro(np.pad(veri[g.integers(len(veri))], (0, n))[:n], alti=150, bassi=2800, ordine=2) * np.exp(-t / (0.030 * lungo))
+    y += v / np.abs(v).max() * 0.8
+    y = sfuma(y, 0.0006, 0.02)
+    return y / np.abs(y).max()
+
+
+def raffica(colpi, al_secondo, quanti, seme):
     """`quanti` colpi alla cadenza esatta, messi in cerchio: l'anello non ha né inizio né fine"""
     g = np.random.default_rng(seme)
     n = int(round(quanti / al_secondo * SR))
@@ -380,10 +403,9 @@ def raffica(colpi, al_secondo, quanti, peso, seme):
     for k in range(quanti):
         j = int(g.integers(len(colpi) - 1))      # mai due volte di fila lo stesso colpo
         prima = j + (j >= prima >= 0)
-        c = colpi[prima] * g.uniform(0.85, 1.0)
+        c = colpi[prima] * g.uniform(0.9, 1.0)
         i = int(round(k * SR / al_secondo))
         np.add.at(y, (i + np.arange(len(c))) % n, c)
-        np.add.at(y, (i + int(0.004 * SR) + np.arange(len(peso))) % n, peso)
     return y
 
 
@@ -400,33 +422,31 @@ def coda(vera):
 
 
 MG50 = 'armi/mg50_raffica__r12-10'
-MG50_B = 'armi/mg50_raffica__gunauto-50-cal'
-MG50_FINE = 'armi/mg50_raffica__gunauto-large'
-CANNONE = 'armi/cannone20_sostituto__r12-33'      # NON è un 20 mm dichiarato: artiglieria automatica (dichiarato)
 
 
 def armi():
-    """una sola famiglia (Davide, 23/12: «gli spari devono assomigliarsi con piccole differenze»): tutte le armi automatiche
-    nascono dagli stessi colpi della .50; cambiano altezza, cadenza e peso"""
+    """una sola famiglia (Davide, 23/12: «gli spari devono assomigliarsi con piccole differenze», e la sera «pom pom
+    pom»): lo stesso colpo per tutte le armi automatiche; cambiano altezza, cadenza e durata. Le cadenze sono quelle
+    che si devono sentire, a colpi staccati, non quelle vere dell'arma"""
     usate.clear()
-    colpi = [colpo_vero(orig(MG50), t, 0.13, 0.03) * 0.63 for t in (2.14, 3.008, 4.24, 5.108, 6.281, 7.503, 8.431, 11.404)]
-    colpi += [colpo_vero(orig(MG50_B), 3.078, 0.13, 0.03) * 0.63]      # (quello a 2,06 s si porta dietro il colpo dopo)
-    botta = sfuma(picco(filtro(orig(CANNONE, 0.77, 0.9), bassi=260), -13), 0.002, 0.04)
-    fine = pezzo(orig(MG50_FINE), 6.70, 7.9)
+    veri = [colpo_vero(orig(MG50), t, 0.11, 0.02) for t in (2.14, 3.008, 4.24, 5.108, 6.281, 7.503)]
     sorgenti = list(usate)
-    # nome, altezza, colpi al secondo (le cadenze vere sono [DA VERIFICARE]), colpi nell'anello, peso della botta
-    for nome, altezza, al_secondo, quanti, seme, peso in (
-            ('mg50', 1.0, 12.5, 20, 1, 1.0), ('mg77', 1.13, 15.0, 30, 2, 0.55), ('cannone20', 0.87, 8.0, 16, 3, 1.25)):
-        suoi = [tono(c, altezza) for c in colpi]
-        grave = tono(botta, altezza) * peso
+    nota = 'colpo sintetizzato in prepara_suoni.py, con sotto un colpo registrato'
+    # nome, altezza, colpi al secondo, colpi nell'anello, durata del colpo, seme
+    for nome, altezza, al_secondo, quanti, lungo, seme in (
+            ('mg50', 1.0, 8, 16, 1.0, 1), ('mg77', 1.16, 10, 20, 0.85, 2), ('cannone20', 0.96, 6, 12, 1.2, 3)):
+        g = np.random.default_rng(seme)
+        colpi = [colpo_pom(g, altezza, veri, lungo) for _ in range(6)]
+        giro = raffica(colpi, al_secondo, quanti, seme)
         usate[:] = sorgenti
-        scrivi(nome, picco(raffica(suoi, al_secondo, quanti, grave, seme), -3), gira=True)
+        scrivi(nome, picco(giro, -3), nota=nota, gira=True)
         usate[:] = sorgenti
-        scrivi(nome + '_coda', picco(coda(sfuma(alza(fine, altezza), 0.004, 0.15)), -5))
-        # la stessa raffica, dal posto di chi spara: più densa e più avanti. Oltre 2,5 i colpi si impastano fra loro
+        # la coda: un ultimo colpo un poco più lungo, e il suo ritorno dall'aria
+        scrivi(nome + '_coda', picco(coda(np.pad(colpo_pom(g, altezza, veri, lungo * 1.8), (0, SR // 4))), -5), nota=nota)
+        # la stessa raffica, dal posto di chi spara: più avanti dove l'orecchio è attento, senza riempire i vuoti
         usate[:] = sorgenti
-        mie = in_primo_piano(picco(raffica(suoi, al_secondo, quanti, grave, seme), 0), 2.5, ((900, 3, 2.5), (2500, 2, 1.5)), 70)
-        scrivi(nome + '_mia', picco(mie, -1.6), gira=True)
+        mie = in_primo_piano(picco(giro, 0), 1.7, ((650, 6, 1.6), (1800, 6, 1.8)), 150)
+        scrivi(nome + '_mia', picco(mie, -1.6), nota=nota, gira=True)
 
 
 # ---------------------------------------------------------------- colpi a segno e scoppi
@@ -441,6 +461,35 @@ def strati_insieme(*coppie):
     for x, db in coppie:
         y[:len(x)] += picco(x, db)
     return y
+
+
+def gomme():
+    """Davide, 16/12: «gomme che stridono». La gomma ferma prende di colpo la velocità della pista: rumore con tre risonanze che
+    trema perché la gomma salta, una nota a sega che scende, le due ruote a pochi millisecondi (la ricetta di audio/terra.js del gioco web)"""
+    def risonanza(x, f0, q):
+        f = np.fft.rfftfreq(len(x), 1 / SR)
+        return np.fft.irfft(np.fft.rfft(x) / np.sqrt(1 + ((f - f0) / (f0 / (2 * q))) ** 2), len(x))
+
+    def inviluppo(t, dur, attacco=0.006):
+        return np.minimum(t / attacco, 1) * np.exp(-np.maximum(t - attacco - dur * 0.35, 0) / (dur * 0.3))
+
+    for nome, seme, dur, r in (('stridio1', 1612, 0.34, 0.97), ('stridio2', 1613, 0.42, 1.04)):
+        g = np.random.default_rng(seme)
+        y = np.zeros(int(SR * (dur * 2.2 + 0.05)))
+        for dt, k in ((0.0, 1.0), (g.uniform(0.012, 0.042), 0.85)):
+            n = len(y) - int(dt * SR)
+            t = np.arange(n) / SR
+            rumore = g.uniform(-1, 1, n)
+            trema = 1 + 0.35 * np.sign(np.sin(2 * np.pi * g.uniform(38, 58) * t))
+            v = np.zeros(n)
+            for f0, q, lungo, forte in ((1120, 14, 1.0, 1.0), (1980, 16, 0.85, 0.55), (3200, 10, 0.6, 0.3), (650, 1.2, 0.7, 0.45)):
+                b = risonanza(rumore, f0 * r, q)
+                v += forte * b / np.sqrt(np.mean(b ** 2)) * inviluppo(t, dur * lungo)
+            fase = np.cumsum(r * (860 - 160 * np.minimum(t / dur, 1)) / SR)
+            nota = risonanza(2 * (fase % 1) - 1, 1700, 2.5)
+            v = v * trema * 0.3 + nota * inviluppo(t, dur, 0.01) * 0.35
+            y[len(y) - n:] += k * v
+        colpo(nome, y, -4, 0.002, 0.05)
 
 
 def urti():
@@ -730,7 +779,7 @@ def musica():
     scrivi('radio_honolulu', rms(honolulu(), -19), SR, 1, gira=True)
 
 
-PASSI = (motori, armi, urti, scoppi, aerei_e_navi, ambiente, sintetici, a_segno, musica)
+PASSI = (motori, armi, gomme, urti, scoppi, aerei_e_navi, ambiente, sintetici, a_segno, musica)
 
 
 def main():

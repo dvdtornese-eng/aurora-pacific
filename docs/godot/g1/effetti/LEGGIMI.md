@@ -107,8 +107,10 @@ Misurato il 22/12 in Chrome: al massimo 24 chiamate di disegno per tutta la scen
 - Un colpo di mitragliatrice vive 2,2 secondi nel nucleo, ma la sua **luce** 0,8-1,2 (`brucia` in `Traccianti.TIPI`), poi arrossa, sfarfalla, cala più in
   fretta (`CEDE`) e si spegne. La contraerea brucia 6-9 secondi. Dietro resta 0,75 secondi un filo di fumo (`FILO`) che si torce e si dirada.
 - `FILO`, `CEDE` e `G` sono scritti sia in `traccianti.gd` sia nello shader: la prova si ferma se non sono uguali.
-- Chi gioca vede i suoi colpi due volte più fitti: ogni colpo del nucleo sono quattro colpi veri, e da qui ne parte un secondo a metà dell'intervallo
-  (`gemello`). È solo disegno: si ferma dove si ferma il colpo del nucleo.
+- 23/12, Davide: «spara molto velocemente, non riesco a capire; grossi, dei triangoloni». Si vede una botta per volta (`Effetti.COLPI_VISTI`: .50 8 al
+  secondo, .30 e 7,7 10, 20 mm 6; a coppie se sparano le due ali), con una vampa per tracciante. Il suono deve tenere lo stesso ritmo. La contraerea no.
+- I traccianti degli aerei si disegnano al 65% della velocità sulla stessa strada (`LENTO`): si fermano dove si ferma il colpo del nucleo, i danni non
+  cambiano. Sono fili lunghi (mai meno di sette mezze larghezze, mai larghi più del 6 per mille dello schermo per lato).
 - Un centro (`_centro`) è un lampo breve e quattro scintille (`lamiera`), e basta: una raffica buona sono venti centri al secondo, e con fumo e
   pezzetti a ogni colpo l'aereo inseguito spariva (Davide, 22/12: «mi piace lo sparo, però meno fumi, meno cose»). Il velo di fumo e i pezzetti
   (`strappo`) e lo scoppio di granata si vedono al massimo ogni 0,7 secondi per aereo (`STRAPPO`); schizza via un colpo su dieci (`RIMBALZI`).
@@ -135,6 +137,15 @@ Visti nei fotogrammi del video (22/12, sera):
   (`sparisce` 0,36) e il posto lo prende il fumo morbido, acceso da sotto (`sotto`, `cala`). Foto: `scoppio-in-mare`, che si giudica col colore «poco nero».
 - **La contraerea appena nata** era una stella: nel filmato `flak` i disegni dal secondo al nono hanno le punte. `primo` negativo vuol dire «prima il
   lampo, poi salta fin lì». Foto: `flak-nasce`, `porto-contraerea`.
+
+## Scoppi grossi (23/12, Davide: «effetti da Call of Duty»)
+
+- Bomba sulla nave: palla di fuoco grossa e colonna di fumo che nasce per 8 secondi dallo stesso punto (`bomba_nave` in `scoppi/ricette.gd`).
+  Se il fumo nasce tutto insieme diventa una palla che vola via. Bomba a terra, in acqua e siluro: getti e zolle più alti e larghi.
+- Un posto tiene `Scoppi.PARTICELLE` particelle: quelle in più spariscono senza avvisi (lo controlla `prova_effetti`).
+- Nessun disegno nuovo: il peso su iPhone non cambia.
+- «Fumo scuro» nella prova colori (`prove/effetti/foto.gd`): soglia portata da 95 a 110 perché col cielo di oggi il sole lo schiarisce;
+  le sole scie degli aerei in fiamme sono un po' più scure.
 
 ## OpenGL (telefoni Android vecchi, simulatore di iPhone)
 Provato con OpenGL ES 3.2 senza `GL_OES_texture_float_linear`: fori, bruciature e braci si aggiornano. Regola: un'immagine che si riscrive in partita è a

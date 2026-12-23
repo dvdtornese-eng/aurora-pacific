@@ -393,8 +393,7 @@ func _punti_tondi() -> PackedVector3Array:
 	var r: float = 1.0
 	for q: Vector3 in _punti_larghi():
 		r = maxf(r, Vector2(q.x - c.x, q.z - c.z).length())
-	if _aspetto() < 1.0:
-		r *= 0.84   # in piedi l'aereo resta grande: di muso le punte delle ali possono uscire un filo
+	r *= 0.84 if _aspetto() < 1.0 else 0.74   # l'aereo resta grande: girandolo, le punte delle ali possono uscire un filo
 	var b: AABB = _ingombro()
 	var p: PackedVector3Array = PackedVector3Array()
 	for i: int in 24:
@@ -509,15 +508,14 @@ func _stretta(c: Vector3, b: Basis, r: Rect2) -> Vector3:
 	return adatta(_punti_stretti(c, b), c, b, r, tan(deg_to_rad(_campo(false)) * 0.5), _aspetto(), 0.0, lungo * 1.05)
 
 
-## ciò che nella vista vicina deve stare nel riquadro. In piedi il cilindro è un po' più stretto, perché l'aereo resti
+## ciò che nella vista vicina deve stare nel riquadro. Il cilindro è un po' più stretto dell'aereo, perché resti
 ## grande: in più ci sono i suoi punti come si vedono dall'angolo di partenza, da lì sta tutto intero
 func _punti_stretti(c: Vector3, b: Basis) -> PackedVector3Array:
 	var punti: PackedVector3Array = _punti_tondi()
-	if _aspetto() < 1.0:
-		# girati quanto la camera: così la distanza non cambia mentre si gira
-		var insieme: Basis = Basis(Vector3.UP, atan2(b.z.x, b.z.z) - GIRO_EROE)
-		for q: Vector3 in _punti_larghi():
-			punti.append(c + insieme * (q - c))
+	# girati quanto la camera: così la distanza non cambia mentre si gira
+	var insieme: Basis = Basis(Vector3.UP, atan2(b.z.x, b.z.z) - GIRO_EROE)
+	for q: Vector3 in _punti_larghi():
+		punti.append(c + insieme * (q - c))
 	return punti
 
 

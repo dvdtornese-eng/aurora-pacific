@@ -1,7 +1,7 @@
 // Prova la pagina costruita (pubblica.mjs) come su tornil.it, con un sito finto: stessa CSP, API studio.* in memoria.
 //   node laboratorio/online/prova-pagina.mjs <cartella costruita> [chromium webkit]
 // Su iPhone e iPad: si apre, si riscrive il briefing, si salva la copia, «Pubblica», «Gioca» apre il gioco con la bozza,
-// «‹ Gioco» torna al gioco di sempre.
+// «‹ Gioco» torna al gioco di sempre. Poi lo stesso con lo scenario di Midway.
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -58,8 +58,17 @@ for (const motore of MOTORI) {
       await pronta();
       await p.fill('[data-t="op3-m1.briefing"]', 'Prima frase.\nSeconda frase.');
       await p.press('[data-t="op3-m1.briefing"]', 'Tab');
+      // una frase alla radio e un filmato con una ripresa scelta: il controllo nel browser li legge
+      await p.click('#radio summary');
+      await p.click('#frase');
+      await p.fill('[data-frase=studio_1]', 'Eccoli.'); await p.press('[data-frase=studio_1]', 'Tab');
+      await p.click('#filmato summary');
+      await p.selectOption('[data-filmato=scelta]', 'mio');
       await p.click('#salva');
       await p.waitForFunction(() => window.lab.s.file === 'bozze/1' && window.pronto);
+      await p.click('#prova');
+      await p.waitForFunction(() => window.lab.s.gioco && !window.lab.s.gioco.attesa, null, { timeout: 120000 });
+      assert.deepEqual(await p.evaluate(() => window.lab.s.gioco.errori), []);
       await p.click('#pubblica');
       await p.waitForFunction(() => document.querySelector('#messaggio').textContent.startsWith('Pubblicata'), null, { timeout: 120000 });
       await p.click('#gioca');
@@ -67,9 +76,25 @@ for (const motore of MOTORI) {
       const bozza = await p.evaluate(() => JSON.parse(localStorage.getItem('aurora_bozza')));
       assert.deepEqual(bozza.testi, { 'op3-m1.briefing': ['Prima frase.', 'Seconda frase.'] });
       assert.equal(bozza.base, 'op3-m1');
+      assert.deepEqual([bozza.radio['op3-m1.radio.studio_1'].testo, bozza.apertura.inquadrature.length], ['Eccoli.', 2]);
       await p.goto(base + STUDIO);
       await pronta();
       assert.equal(await p.inputValue('[data-t="op3-m1.briefing"]'), 'Prima frase.\nSeconda frase.');
+      // lo scenario della battaglia aperta: copia, «Pubblica», «Gioca»
+      await p.selectOption('#file', 'modi/midway.json');
+      await pronta();
+      await p.click('#salva');
+      await p.waitForFunction(() => window.lab.s.file === 'bozze/2' && window.pronto);
+      await p.click('#pubblica');
+      await p.waitForFunction(() => document.querySelector('#messaggio').textContent.startsWith('Pubblicata'), null, { timeout: 120000 });
+      await p.click('#gioca');
+      await p.waitForURL(`${base}${GIOCO}?bozza=1`);
+      const scenario = await p.evaluate(() => JSON.parse(localStorage.getItem('aurora_bozza')));
+      assert.equal(scenario.base, 'midway');
+      assert.ok(scenario.scenario.flotte.length && scenario.missione, 'la bozza dello scenario è incompleta');
+      await p.goto(base + STUDIO);
+      await pronta();
+      assert.equal(await p.evaluate(() => window.lab.s.doc.flotte.length), scenario.scenario.flotte.length, 'lo scenario salvato non si riapre');
       await p.click('#al-gioco');
       await p.waitForURL(base + GIOCO);
       assert.deepEqual(errori, []);

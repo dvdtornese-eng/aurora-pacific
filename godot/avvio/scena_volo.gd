@@ -107,9 +107,27 @@ func _partita_iniziata(p: Partita) -> void:
 	_orologio(p, 0.0)
 	if p.giocatore != null:
 		Mondo.metti_origine(p.giocatore.pos)
+	var isole := pezzi.get(&"isole") as Isole
+	if isole != null:
+		isole.lascia_liberi(ingombri(p))
 	_allinea()
 	if p.giocatore != null:
 		regia.inquadra(viste[p.giocatore.id])
+
+
+## dove a terra la missione posa qualcosa (bersagli, contraerea): lì non crescono alberi. Cerchi (x, z, raggio)
+static func ingombri(p: Partita) -> Array[Vector3]:
+	var cerchi: Array[Vector3] = []
+	# senza nominare Battaglia e le sue classi: questo script lo legge già la partenza, e si porterebbe dietro tutta la battaglia
+	var installazioni: Variant = p.get("installazioni")
+	if installazioni == null:
+		return cerchi
+	for x: Variant in (installazioni as Dictionary).values():
+		cerchi.append(Vector3(x.pos.x, x.pos.z, x.raggio * 0.8 + 6.0))
+	for x: Variant in p.get("batterie"):
+		if x.a_bordo == null:
+			cerchi.append(Vector3(x.pos.x, x.pos.z, 14.0))
+	return cerchi
 
 
 ## l'ora del mondo è quella della partita: i mezzi si disegnano fra il penultimo e l'ultimo passo, e così anche il resto

@@ -413,6 +413,12 @@ func prova_la_mia_barra_della_salute() -> void:
 
 ## sui grandi aerei c'è il tasto del posto (pilota, torrette, traguardo): mai sopra carta e quadranti, nemmeno ingranditi, e con la sua
 ## scritta intera in ogni lingua. Il 23/12 su iPhone di lato copriva il quadrante della quota, e «DESSOUS» e «ZIELGERÄT» non ci stavano
+## come nel gioco sui grandi aerei: il tasto del posto acceso e quello del bersaglio scostato per fargli spazio
+func _col_posto(b: Banco) -> void:
+	b.hud._mostra(b.hud.pulsanti[&"posto"], true)
+	b.hud.disponi()                   # il bersaglio si scosta da solo quando il posto è acceso
+
+
 func prova_il_tasto_del_posto_non_copre_niente() -> void:
 	for lato: String in ["destra", "sinistra"]:
 		Impostazioni.scrivi("comandi/disposizione_tocco", lato)
@@ -423,7 +429,7 @@ func prova_il_tasto_del_posto_non_copre_niente() -> void:
 			var posto: Pezzo = b.hud.pulsanti[&"posto"]
 			verifica(posto.corpo >= 11, "la scritta non scende sotto gli 11 punti (%d)" % posto.corpo)
 			_accendi(b)
-			b.hud._mostra(posto, true)
+			_col_posto(b)
 			for tipo: StringName in [&"b25", &"b26", &"b29", &"pb4y", &"g4m"]:      # quelli che hanno il tasto
 				for d: String in _pulsanti_sull_aereo(b, tipo):
 					verifica(not d.begins_with("posto"), "%s %s: %s" % [formato, lato, d])
@@ -432,7 +438,7 @@ func prova_il_tasto_del_posto_non_copre_niente() -> void:
 				for giro: String in ["", " ingranditi"]:
 					_accendi(b)
 					for nome: String in ["GUNS"] + b.hud.NOMI_POSTI.values():
-						b.hud._mostra(posto, true)
+						_col_posto(b)
 						posto.metti_testo(nome)
 						for d: String in _difetti(b, formato):
 							if d.contains("Posto"):

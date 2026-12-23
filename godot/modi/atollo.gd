@@ -14,6 +14,9 @@ const MITRAGLIERE: Dictionary[String, String] = {"usa": "mitragliere_127", "giap
 const RUOLI: Dictionary[String, String] = {"bombarda": "bombardiere", "picchiata": "picchiatore", "silura": "silurante", "mitraglia": "caccia"}
 const SCHIERATI: Dictionary[String, String] = {"bombarda": "vic", "picchiata": "vic", "silura": "siluranti_linea", "mitraglia": "sezione"}
 
+## lo scenario cambiato nello studio (Bozza): finché c'è, la battaglia aperta con quel nome si fa con quello
+static var mio: Dictionary = {}
+
 
 ## lo scenario di quel giorno («AAAA-MM-GG»)
 static func scenario_di(data: String, elenco: Dictionary = {}) -> String:
@@ -28,6 +31,8 @@ static func scenario_di(data: String, elenco: Dictionary = {}) -> String:
 
 
 static func scenario(nome: String) -> Dictionary:
+	if not mio.is_empty() and mio["id"] == nome:
+		return mio.duplicate(true)
 	var d: Dictionary = _leggi(nome)
 	return _sopra(scenario(d["da"]), d) if d.has("da") else d
 
@@ -110,10 +115,13 @@ static func _flotte(q: Dictionary, navi: Array, cannoni: Array) -> Array:
 			navi.append({"id": x["id"], "tipo": x["tipo"], "classe": classe, "parte": f["parte"], "pos": p.map(func(n: float) -> float: return roundf(n)), "rotta": f["rotta"],
 				"nodi": 0 if f["compito"] == "sbarca" else f["nodi"], "resiste": x["resiste"],
 				"compito": {"tipo": "naviga", "schiva_m": 0 if classe in ["trasporto", "petroliera"] else (2500 if classe == "portaerei" else 900)}})
-			if classe in ["portaerei", "corazzata"]:
-				cannoni.append({"id": "mitragliere_" + x["id"], "parte": f["parte"], "nave": x["id"], "arma": MITRAGLIERE[f["parte"]], "portata_m": 1800, "efficacia": 0.05})
-			elif classe in ["incrociatore", "cacciatorpediniere"]:
-				cannoni.append({"id": "cannoni_" + x["id"], "parte": f["parte"], "nave": x["id"], "arma": "cannone_navale_127", "portata_m": 4200, "efficacia": 0.04})
+			# armate per tipo: portaerei, corazzate e incrociatori hanno pesanti e leggere; i cacciatorpediniere americani i 127 (tirano anche
+			# in alto), quelli giapponesi solo le mitragliere [DA VERIFICARE]. Affondata la nave, il suo fuoco finisce (Batteria)
+			var grande: bool = classe in ["portaerei", "corazzata", "incrociatore"]
+			if grande or (classe == "cacciatorpediniere" and f["parte"] == "giappone"):
+				cannoni.append({"id": "mitragliere_" + x["id"], "parte": f["parte"], "nave": x["id"], "arma": MITRAGLIERE[f["parte"]], "portata_m": 1800, "efficacia": 0.02, "respiro": 2})
+			if grande or (classe == "cacciatorpediniere" and f["parte"] == "usa"):
+				cannoni.append({"id": "cannoni_" + x["id"], "parte": f["parte"], "nave": x["id"], "arma": "cannone_navale_127", "portata_m": 4200, "efficacia": 0.015})
 		voci.append(f.merged({"id": "flotta_" + f["id"], "cosa": "nave", "navi": f["navi"].map(func(x: Dictionary) -> String: return x["id"]),
 			"posti": f["navi"].map(func(x: Dictionary) -> Array: return x["posto"])}, true))
 	return voci

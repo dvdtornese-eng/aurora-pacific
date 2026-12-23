@@ -740,6 +740,27 @@
    "ruvido": 0.8,
    "dentro": 0.03,
    "triangoli": 2000
+  },
+  {
+   "gruppo": "fusoliera",
+   "scatola": [
+    [
+     0,
+     0.75
+    ],
+    [
+     -0.85,
+     0.95
+    ],
+    [
+     -2.3,
+     -0.8
+    ]
+   ],
+   "colore": "#262B27",
+   "ruvido": 0.8,
+   "dentro": 0.02,
+   "triangoli": 1200
   }
  ],
  "triangoli": {
