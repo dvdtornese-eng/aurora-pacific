@@ -174,7 +174,26 @@ func prova_colpi_e_fiamme_cadono_sul_modello() -> void:
 func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
 	verifica(Effetti.tremito(5.0, 26.0) > 0.85 and Effetti.tremito(25.0, 26.0) >= 0.75, "colpito: tremito pieno")
 	verifica(Effetti.tremito(40.0, 26.0) < 0.6 and Effetti.tremito(40.0, 26.0) > Effetti.tremito(70.0, 26.0), "sfiorato: meno, e sempre meno con la distanza")
-	uguale(Effetti.tremito(120.0, 26.0), 0.0, "lontano: niente")
+	uguale(Effetti.tremito(200.0, 26.0), 0.0, "lontano: niente")
+	# Davide, 23/12: sotto le armi di una nave lo schermo trema, di più da vicino; se sparano altrove no
+	var lui := Vector3(0.0, 100.0, -400.0)
+	var vicino_: float = Effetti.sotto_tiro(Vector3.ZERO, lui.normalized(), lui)
+	var lontano: float = Effetti.sotto_tiro(Vector3.ZERO, lui.normalized(), lui * 2.0)
+	verifica(vicino_ >= 0.7 and lontano > 0.45 and vicino_ > lontano, "sotto tiro a 400 m più che a 800 (%.2f e %.2f)" % [vicino_, lontano])
+	uguale(Effetti.sotto_tiro(Vector3.ZERO, Vector3.RIGHT, lui), 0.0, "le canne puntate altrove: niente")
+	uguale(Effetti.sotto_tiro(Vector3.ZERO, lui.normalized(), lui * 4.0), 0.0, "da oltre un chilometro: niente")
+	# la batteria di una nave non ha un modello suo: il lampo si vede lo stesso, nel posto dell'evento
+	var fx: Effetti = _effetti()
+	var colpo: Evento = _evento(Evento.Tipo.SPARO, 900, 1.0, &"tipo96")
+	colpo.pos = POSTO
+	colpo.verso = Vector3.UP
+	fx.evento(colpo)
+	uguale(fx.traccianti._vampa_n, 1, "un lampo anche senza modello")
+	# (senza schermo il disegno non tiene i numeri: si guarda ciò che resta nello script)
+	vicino(fx.traccianti._vampa_fino[0], Mondo.tempo + Traccianti.DURATA_VAMPA_NAVE, 0.001, "dura abbastanza da vederlo")
+	verifica(fx.traccianti._accese.is_empty(), "e resta sul ponte, non segue nessun muso")
+	verifica((load("res://effetti/traccianti/traccianti.gdshader") as Shader).code.contains("classe > 1.1) gr = max("), "da lontano resta grande qualche punto")
+	fx.queue_free()
 	var e: Effetti = _effetti()
 	var a: Aereo = _aereo(1, &"f4f")
 	e.aerei.giocatore = 1
@@ -395,7 +414,11 @@ func prova_gli_spari_si_contano() -> void:
 	for arma: StringName in Effetti.COLPI_VISTI:
 		verifica(Effetti.COLPI_VISTI[arma] <= 10.0, "%s: l'occhio li conta" % arma)
 	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
-	verifica(codice.contains("dt_ * 0.0062") and codice.contains("rh * 7.0"), "i traccianti restano fili lunghi, non triangoli grossi")
+	verifica(codice.contains("dt_ * piccolo * 1.35") and codice.contains("rh * 7.0"), "i traccianti restano fili sottili e lunghi, non triangoli grossi")
+	for t: Dictionary in Traccianti.TIPI:
+		verifica(float(t["lungo"]) >= 35.0, "%s: una scia lunga come nel vecchio gioco, non uno stecchino (%.0f m)" % [t["nome"], t["lungo"]])
+		var corpo: Vector3 = t["cuore"]
+		verifica(corpo.x <= 1.0 and corpo.y >= 0.55, "%s: giallo, non arancio" % t["nome"])
 
 
 ## Davide, 22/12: «rimangono come degli aghi che poi volano nel cielo all'infinito». Un colpo di mitragliatrice vive 2,2 secondi, la sua luce no
