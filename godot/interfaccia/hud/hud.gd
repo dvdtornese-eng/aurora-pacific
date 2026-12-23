@@ -1,6 +1,6 @@
 class_name HudVolo
 extends Control
-## L'HUD di volo: strumenti, contatori, carta, radio, spie, pulsanti a tocco e segni sulla scena. Niente cartelli.
+## L'HUD di volo: strumenti, contatori, la salute di chi gioca, carta, radio, spie, pulsanti a tocco e segni sulla scena. Niente cartelli.
 ## Legge Sessione.partita e basta. Tutte le misure in punti dello schermo (per `k` = unità per punto); l'area sicura
 ## tiene tutto lontano da tacca e barra Home. Ridisegna solo ciò che cambia, e prende forme e lettere da un'immagine
 ## sola (`TelaHud`): così costa poche chiamate di disegno.
@@ -10,6 +10,7 @@ const Pulsante := preload("res://interfaccia/hud/pulsante.gd")
 const Leva := preload("res://interfaccia/hud/leva.gd")
 const Strumento := preload("res://interfaccia/hud/strumento.gd")
 const Contatori := preload("res://interfaccia/hud/contatori.gd")
+const Vita := preload("res://interfaccia/hud/vita.gd")
 const PezzoDanni := preload("res://interfaccia/hud/danni.gd")
 const Minimappa := preload("res://interfaccia/hud/minimappa.gd")
 const Radio := preload("res://interfaccia/hud/radio.gd")
@@ -54,6 +55,7 @@ var kmh: Strumento
 var motore: Strumento
 var quota: Strumento
 var contatori: Contatori
+var vita: Vita
 var danni: PezzoDanni
 var carta: Minimappa
 var radio: Radio
@@ -119,6 +121,8 @@ func _ready() -> void:
 	contatori = _nuovo(Contatori, "Contatori") as Contatori
 	danni = _nuovo(PezzoDanni, "Danni") as PezzoDanni
 	danni.visible = false
+	vita = _nuovo(Vita, "Vita") as Vita
+	vita.visible = false
 	carta = _nuovo(Minimappa, "Carta") as Minimappa
 	guida = _nuovo(Guida, "Guida") as Guida
 	radio = _nuovo(Radio, "Radio") as Radio
@@ -252,13 +256,22 @@ func disponi() -> void:
 		if grande:
 			largo_r = area.size.x
 			sotto = angolo.y + lato + 8.0
+	# la salute di chi gioca: in basso al centro, sotto l'aereo; sul telefono in piedi lì ci sono i pollici: sotto l'obiettivo
+	if stretto:
+		_posto(vita, Rect2(sx, alto_a + contatori.altezza() + 4.0, largo_c, Vita.ALTA), mancino)
+		sotto = maxf(sotto, alto_a + contatori.altezza() + Vita.ALTA + 10.0)
+		if grande:
+			sotto = maxf(sotto, angolo.y + lato + 8.0)
+	else:
+		var largo_v: float = 180.0 if telefono else 230.0
+		_posto(vita, Rect2(dim.x / 2.0 - largo_v / 2.0, giu - Vita.ALTA, largo_v, Vita.ALTA))
 	_sotto = sotto
 	_largo_colonna = largo_r
 	_colonna_specchiata = mancino
 	_posto(radio_rotta, Rect2(sx, sotto, 44, 44), mancino)
 
 	# gli allarmi stanno in basso, lontani dall'aereo; in piedi lì c'è il pollice: vanno nella colonna di lato, sotto la radio
-	_posto(spia, Rect2(dim.x / 2.0 - 80.0, giu - (34.0 if a_tocco else 60.0), 160, 26))
+	_posto(spia, Rect2(dim.x / 2.0 - 80.0, giu - (37.0 if a_tocco else 60.0), 160, 22.0 if a_tocco else 26.0))
 	_colonna()
 	_sporco = true
 	_disegna_tela()
@@ -483,6 +496,7 @@ func aggiorna(delta: float) -> void:
 	var quadro: Array = obiettivi.quadro(p, _dati, rimasto == 0)
 	_guida(p, rimasto == 0, str(quadro[1]) if quadro.size() > 1 else "", delta)
 	_contatori(p, io, rimasto, quadro)
+	_salute(p, io, delta)
 	_strumenti(p, io)
 	_pulsanti_di_volo(io, vola, rimasto)
 	_muovi_strumento(delta)
@@ -539,9 +553,8 @@ func _guida(p: Partita, senza_carico: bool, in_alto: String, delta: float) -> vo
 
 func _contatori(p: Partita, io: Aereo, rimasto: int, quadro: Array) -> void:
 	var alto: float = contatori.altezza()
-	var salute: float = opzionale(io, &"salute") if io != null else -1.0
 	var munizioni: float = opzionale(io, &"munizioni") if io != null else -1.0
-	contatori.metti(quadro, int(p.secondi()), salute, munizioni)
+	contatori.metti(quadro, int(p.secondi()), munizioni)
 	var senza_fine: Infinita = (p as Battaglia).infinita if p is Battaglia else null
 	if senza_fine != null:                 # gli obiettivi si riaprono sempre: al posto dei rombi ci sono i punti
 		contatori.metti_punti(senza_fine.punti, senza_fine.molt, senza_fine.appena_fatti(p.secondi(), Contatori.NUOVI_S))
@@ -561,6 +574,13 @@ func _contatori(p: Partita, io: Aereo, rimasto: int, quadro: Array) -> void:
 	for v: float in parti:
 		rotto = rotto or v < 0.999
 	_mostra(danni, rotto)
+
+
+func _salute(p: Partita, io: Aereo, delta: float) -> void:
+	var salute: float = opzionale(io, &"salute") if io != null else -1.0
+	var presi: int = (io.danni as Danni).colpi_presi if io != null and io.danni is Danni else 0
+	vita.metti(salute, presi, p.secondi(), delta)
+	_mostra(vita, salute >= 0.0)
 
 
 func _strumenti(p: Partita, io: Aereo) -> void:
