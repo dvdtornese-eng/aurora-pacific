@@ -43,7 +43,7 @@ Per giudicare: foto prima/dopo dallo stesso punto, su iPhone di lato e in piedi.
 **Da fare**
 1. Nemico più grande: quando gli si è in coda entro circa 250 m e si spara, campo da 60° a circa 50° in mezzo secondo, e ritorno. La mira non deve spostarsi.
 2. Favorire il passaggio ravvicinato e il nemico che scorre nel quadro, invece di tenerlo fermo al centro.
-3. Inclinazione dell'orizzonte e tremolio sparando **vanno contro le regole di Davide**: non cambiarli senza la sua risposta (chiesta nel thread dei video).
+3. Scelto da Davide con una scheda il 23/12: **«Prova leggera, solo nel duello»**. L'orizzonte si inclina al massimo di 15° con la virata e la camera trema appena mentre si spara, da giudicare giocando. Vale solo nel duello: altrove restano le regole di `regia.gd`. Valori di partenza proposti: un quarto della bancata, con tetto 15° e passaggio morbido; tremolio circa 0,2 % dell'altezza dello schermo (l'aereo resta intero; da dietro trema il mondo, non l'aereo).
 
 ## 3. Suoni di guerra e spari (a «Migliorare suoni e musica in volo»)
 
