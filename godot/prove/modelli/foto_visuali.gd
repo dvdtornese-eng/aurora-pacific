@@ -3,6 +3,7 @@ extends Node3D
 ## sguardi in giro dalla cabina, la camera libera tutt'intorno. Serve a cercare i difetti dei modelli, non è una prova.
 ##   SCENA=res://prove/modelli/foto_visuali.tscn strumenti/mondo/scatta.sh --res 1300x600 --profilo=web --tipi=sbd,a6m --foto=CARTELLA
 ##   --libere=nome:giro:alzata:distanza;…   altre foto girando attorno all'aereo
+##   --vano   portelli delle bombe aperti    --carico=bombe_500_x4   il carico appeso (Ordigno.CARICHI)
 ##   --solo=cabina,ala   solo le foto con quei nomi    --livrea=…   --carrello   ruote fuori   --flap=1    --mare=no   solo il cielo: dal cloud cinque volte più svelto
 
 ## nome, vista, sguardo (gradi: destra, alto), distanza della camera libera
@@ -58,6 +59,12 @@ func _un_aereo(tipo: StringName, profilo: ProfiloGrafico, regia: Regia, solo: Pa
 	a.giri = 0.8
 	a.comandi.carrello = _opzioni.has("carrello")
 	a.comandi.flap = float(_opzioni.get("flap", "0"))
+	if _opzioni.has("carico"):
+		a.portati.assign(Ordigno.CARICHI[StringName(_opzioni["carico"])])
+		a.appeso = a.portati[0]
+		a.carico_rimasto = a.portati.size()
+	if _opzioni.has("vano"):
+		a.vano_s = 999.0
 	Mondo.metti_origine(a.pos)
 	var palco: Node3D = Node3D.new()
 	add_child(palco)

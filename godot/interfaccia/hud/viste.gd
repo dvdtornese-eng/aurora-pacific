@@ -1,7 +1,8 @@
 extends "res://interfaccia/hud/pezzo.gd"
 ## I segni delle due viste della regia. Niente parole.
 ## - Guardando dove cade la bomba: un cerchio con quattro tacche sul punto, e una riga sottile dalla bomba fino a lì.
-## - Guardando il nemico: quattro angoli attorno a lui, così si sa quale si sta guardando anche in mezzo agli altri.
+## - Guardando il nemico: quattro angoli attorno a lui, così si sa quale si sta guardando anche in mezzo agli altri. Se lo ha scelto
+##   chi gioca, gli angoli gli restano addosso anche dopo.
 
 const SCURO: Color = Color(0.02, 0.04, 0.05)
 const RAGGIO: float = 12.0
@@ -26,9 +27,9 @@ func aggiorna(camera: Camera3D) -> void:
 			if v != null and not regia.bomba.vicina:
 				_bomba = _sullo_schermo(camera, v.global_position)
 		var lui: VistaMezzo = regia.viste.get(regia.bersaglio.chi)
-		if lui != null and regia.bersaglio.quanto > 0.0:
+		if lui != null and (regia.bersaglio.quanto > 0.0 or (regia.bersaglio.scelto and not regia.bomba.attiva)):
 			_lui = _sullo_schermo(camera, lui.global_position)
-			_forza = regia.bersaglio.quanto
+			_forza = 1.0 if regia.bersaglio.scelto else regia.bersaglio.quanto
 	if c_era or _punto.is_finite() or _lui.is_finite():
 		queue_redraw()
 

@@ -19,6 +19,7 @@ var a_tutti: bool = false           ## la contraerea nel panico: spara a chiunqu
 var a_bordo: Nave = null
 var scarto: Vector3 = Vector3.ZERO  ## posto sulla nave
 var accesa: bool = false
+var respiro: float = 1.0            ## quanto è lunga la pausa fra due raffiche (campo «respiro» nei dati): con molti pezzi, ognuno tira meno
 
 var _attesa: float = 0.0
 var _raffica: int = 0
@@ -90,7 +91,7 @@ func _cannone(a: Aereo, b: Battaglia, t: float) -> void:
 func _mitraglia(a: Aereo, b: Battaglia) -> void:
 	var w: Armi.Arma = b.armi.arma(MITRAGLIERE[arma])
 	_raffica += 1
-	_attesa = 0.075 if _raffica % 18 != 0 else b.caso.tra(1.0, 2.2)
+	_attesa = 0.075 if _raffica % 18 != 0 else b.caso.tra(1.0, 2.2) * respiro
 	var bocca: Vector3 = pos + Vector3(0.0, 1.6, 0.0)
 	# «efficacia» zero = fuoco di scena: le traccianti passano sopra al bersaglio. Se no, un colpo di fortuna decideva al posto di chi gioca
 	var mira: Vector3 = a.pos + (Vector3.UP * SOPRA_M if efficacia <= 0.0 else Vector3.ZERO)

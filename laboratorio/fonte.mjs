@@ -22,8 +22,8 @@ export async function salva(file, contenuto, nuovo) {
   if (!r.ok) throw new Error(await r.text());
   return file;
 }
-export async function controlla(doc, base) {
-  const r = await fetch('/controlla', { method: 'POST', body: JSON.stringify({ doc, base }) });
+export async function controlla(doc, base, come) {
+  const r = await fetch('/controlla', { method: 'POST', body: JSON.stringify({ doc, base, come }) });
   if (!r.ok) throw new Error('il controllo non ha risposto');
   return r.json();
 }

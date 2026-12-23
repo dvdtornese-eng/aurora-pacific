@@ -9,6 +9,7 @@ var record: Dictionary = {}          # nome → il punteggio più alto mandato
 var richieste: Array[Dictionary] = []   # { percorso, intestazioni (nomi minuscoli), corpo }
 var muto: bool = false               # riceve e non risponde
 var cookie_dati: Array[String] = []  # i valori dei cookie di sessione creati
+var studio: Array[Dictionary] = []   # le missioni pubblicate nello studio: { capo (ciò che va nell'elenco), documento }
 
 var _ascolto: TCPServer = TCPServer.new()
 var _aperte: Array[Array] = []       # [StreamPeerTCP, PackedByteArray]
@@ -126,6 +127,15 @@ func _rispondi(p: StreamPeerTCP, r: Dictionary) -> void:
 		_json(p, 200, {"ok": true}, ["Set-Cookie: S=deleted; Max-Age=0; path=/"])
 	elif sessione.get("utente", "") == "":
 		_json(p, 401, {"ok": false})
+	elif percorso.contains("azione=studio.pubblicate"):
+		_json(p, 200, {"ok": true, "missioni": studio.map(func(m: Dictionary) -> Dictionary: return m["capo"])})
+	elif percorso.contains("azione=studio.pubblicata"):
+		var chiesta: int = int(percorso.get_slice("id=", 1))
+		var trovate: Array[Dictionary] = studio.filter(func(m: Dictionary) -> bool: return m["capo"]["id"] == chiesta)
+		if trovate.is_empty():
+			_json(p, 404, {"ok": false})
+		else:
+			_json(p, 200, {"ok": true, "documento": trovate[0]["documento"], "versione": 1})
 	elif percorso.contains("azione=giochi.salvataggio"):
 		var s: Dictionary = carriere.get(sessione["utente"], {"dati": null, "giro": 0})
 		_json(p, 200, {"ok": true, "dati": s["dati"], "giro": s["giro"]})
