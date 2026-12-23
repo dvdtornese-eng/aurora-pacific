@@ -20,6 +20,7 @@
 | Gruppo | Quanti e che cosa | Partenza (x, z, oppure avanti, destra, su) | Quota | Rotta | Velocità m/s | Compito |
 |---|---|---|---|---|---|---|
 | giocatore | 1 f4f | -900, 1200 | 600 | 60 | 95 | il giocatore |
+| osservatori | 2 b5n | -2600, -7600 | 650 | 130 | 72 | rotta |
 | due | 1 f4f | +55, +40, +6 da giocatore |  |  |  | segui giocatore |
 | amico | 1 sbd | 4300, -5200 | 420 | 218 | 66 | rotta |
 | affamato | 1 sbd | 6200, -2600 | 430 | 265 | 70 | rotta |
@@ -68,6 +69,7 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 1:51 |  | io: «Quello piccolo è nostro, muove le ali. Quello grosso dov'è?» |
 | 1:57 |  | nave: «Due miglia. Ormai dovresti vederlo.» |
 | 2:06 |  | io: «Grosso. Grosso davvero. E tondi rossi sulle ali. Questo non è dei nostri.» |
+| 2:06 | entra osservatori |  |
 | 2:06 | riconosciuto idro |  |
 | 2:06 | riconosciuto affamato |  |
 | 2:06 | comincia la fase attacco |  |
