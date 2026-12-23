@@ -34,7 +34,9 @@ const MIRA_LEVA: float = 0.55
 const ORDINI: Array[String] = ["COVER", "ATTACK", "FORM UP", "MY TARGET", "BREAK", "GO HOME"]
 ## pulsanti a tocco che restano premuti; gli altri valgono una lettura sola
 const TENUTI: Array[StringName] = [&"fuoco", &"turbo", &"bersaglio"]
-const TOCCO_BREVE_MS: float = 250.0
+const TOCCO_BREVE_MS: float = 300.0       ## sull'occhio: meno di così è un tocco (la stessa soglia dell'occhiata, VistaBersaglio.BREVE_S)
+const ATTESA_ORDINE_MS: float = 450.0     ## l'ordine parte dopo, se non arriva il secondo tocco (che cambia nemico)
+const OCCHIATA_MS: float = 1800.0         ## finché l'occhiata è aperta un altro tocco cambia nemico (VistaBersaglio.OCCHIATA_S)
 
 ## azione -> [tasti fisici], azione -> [pulsanti del controller]
 const TASTI: Dictionary[StringName, Array] = {
@@ -102,8 +104,11 @@ var _schivata_verso: float = 1.0
 var _sgancio: bool = false
 var _ordine: bool = false
 var _gregario: bool = false               ## l'ordine chiesto dal telefono: ai gregari «attacca», e di nuovo «coprimi»
-var con_gregario: bool = false             ## un gregario ascolta (lo dice l'HUD): sul tasto con l'occhio il tocco breve dà l'ordine
+var con_gregario: bool = false             ## un gregario ascolta (lo dice l'HUD): un tocco solo sull'occhio dà anche l'ordine
 var _bersaglio_t: float = 0.0              ## ms, quando si è premuto il tasto con l'occhio
+var _tocco_occhio_t: float = -100000.0     ## ms, l'ultimo tocco breve sull'occhio
+var _secondo_tocco: bool = false           ## quello di adesso cambia nemico: non dà ordini
+var _ordine_fra: float = -1.0              ## ms, quando parte l'ordine toccato; -1 nessuno
 var _cambia_posto: bool = false
 var _posto_di_partenza: bool = true     ## la missione può far cominciare da un posto: si chiede una volta sola
 var _da_girare: Vector2 = Vector2.ZERO      ## rad ancora da dare alla mira (dito e mouse): x a destra, y in su
@@ -164,9 +169,7 @@ func guarda_dietro() -> bool:
 
 ## finché è vero si guarda il nemico agganciato (il tasto con l'occhio; Y o Tab sulla tastiera)
 func guarda_bersaglio() -> bool:
-	# con un gregario si aspetta di sapere che non è un tocco breve: la vista non deve scattare a ogni ordine
-	var dito: bool = tenuto(&"bersaglio") and (not con_gregario or _adesso() - _bersaglio_t >= TOCCO_BREVE_MS)
-	return dito or _ha(&"vola_bersaglio")
+	return tenuto(&"bersaglio") or _ha(&"vola_bersaglio")
 
 
 ## vero se lì c'è un tasto del volo: toccare altrove, mentre si guarda la bomba che cade, riporta all'aereo
@@ -333,10 +336,22 @@ func _premi(nome: StringName) -> void:
 		_sgancio = true
 	elif nome == &"bersaglio":
 		_bersaglio_t = _adesso()
+		_secondo_tocco = _bersaglio_t - _tocco_occhio_t < OCCHIATA_MS
+		if _secondo_tocco:
+			_ordine_fra = -1.0              # era un doppio tocco: l'ordine del primo non parte
 	elif nome == &"posto":
 		_cambia_posto = true
 	premuto_cambiato.emit(nome, true)
 	_vibra_tocco()
+
+
+## il tasto con l'occhio: tenuto guarda; un tocco solo guarda e, col gregario in ascolto, gli dà l'ordine; due tocchi cambiano
+## nemico e basta (un tasto in più per l'ordine non ci sta)
+func _lascia_occhio(annullato: bool) -> void:
+	var breve: bool = not annullato and _adesso() - _bersaglio_t < TOCCO_BREVE_MS
+	_tocco_occhio_t = _bersaglio_t if breve else -100000.0
+	if breve and con_gregario and not _secondo_tocco:
+		_ordine_fra = _adesso() + ATTESA_ORDINE_MS
 
 
 func _premi_gregario() -> void:
@@ -390,9 +405,8 @@ func _dito_su(dito: int, annullato: bool) -> void:
 		stick_visibile = false
 		stick_cambiato.emit(false, stick_origine, Vector2.ZERO)
 	elif nome != &"" and nome != &"leva" and nome != &"mira" and not _dita.values().has(nome):
-		# il tasto con l'occhio: tenuto guarda, toccato e lasciato dà l'ordine al gregario (un tasto in più non ci sta)
-		if nome == &"bersaglio" and con_gregario and not annullato and _adesso() - _bersaglio_t < TOCCO_BREVE_MS:
-			_premi_gregario()
+		if nome == &"bersaglio":
+			_lascia_occhio(annullato)
 		premuto_cambiato.emit(nome, false)
 
 
@@ -443,6 +457,8 @@ func rilascia() -> void:
 	_sgancio = false
 	_ordine = false
 	_gregario = false
+	_ordine_fra = -1.0
+	_tocco_occhio_t = -100000.0
 	_cambia_posto = false
 	_da_girare = Vector2.ZERO
 	_dito_mira.clear()
@@ -562,6 +578,9 @@ func leggi(c: ComandiVolo, passo: int) -> void:
 		_ordine = false
 		ordine_n = (ordine_n + 1) % ORDINI.size()
 		c.ordine = ordine_n + 1
+	if _ordine_fra >= 0.0 and _adesso() >= _ordine_fra:
+		_ordine_fra = -1.0
+		_premi_gregario()
 	if _gregario:
 		_gregario = false
 		c.ordine = Ordini.TASTO            # attacca o copri lo decide la battaglia, guardando che cosa sta facendo il gregario

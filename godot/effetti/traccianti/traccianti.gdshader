@@ -21,6 +21,7 @@ uniform vec4 alone[8];    // rgb dell'alone, a: esposizione della foto (s)
 uniform sampler2D minuti : source_color, repeat_disable, filter_linear_mipmap;
 
 const float G = 9.8;      // come la simulazione (REGOLE.caduta)
+const float LENTO = 0.65;  // i traccianti degli aerei si guardano rallentati, sulla loro stessa strada (Traccianti.LENTO)
 const float FILO = 0.6;   // secondi che il fumo resta visibile dopo il passaggio (Traccianti.FILO)
 const float CEDE = 16.0;  // quanto (m) cala in più mentre finisce di bruciare: vedi Traccianti.CEDE
 
@@ -45,7 +46,7 @@ void vertex() {
 	float nato = altro.x, classe = altro.y, grande = altro.z;
 	int tipo = int(floor(dati.z));
 	float seme = fract(dati.z);
-	float eta = tempo_mondo - nato;
+	float eta = (tempo_mondo - nato) * (classe < 0.5 && tipo < 5 ? LENTO : 1.0);     // i primi cinque tipi sono armi di bordo degli aerei
 	float capo = VERTEX.x, lato_v = VERTEX.y;   // capo: 0 = coda (o bocca), 1 = testa; lato: -1, 0, 1
 	float px1 = 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);   // metri per pixel a un metro
 	bool vivo = eta >= 0.0 && dati.x > 0.0 && (classe < 0.5 || VERTEX.z > 0.5);
@@ -105,12 +106,12 @@ void vertex() {
 				if (h.z > VICINO) h = mix(t, h, (VICINO - t.z) / (h.z - t.z));
 				float dt_ = length(t), dh = length(h);
 				float vero = cuore[tipo].a * (1.0 + 0.35 * buio);
-				// mai sotto 1,3 pixel di luce (quadro di 3,4), né sotto il 4 per mille dello schermo: chi spara li vede da dietro, e su un telefono a
-				// grandezza vera non ne riconosceva uno. Da lontano più tenue, invece. Da vicino non più grande di una certa parte dello schermo
-				float piccolo = px1 * max(1.7, 0.0042 * VIEWPORT_SIZE.y);
-				float rt = clamp(vero, dt_ * piccolo, max(dt_ * piccolo, dt_ * 0.011));
-				float rh = clamp(vero, dh * piccolo, max(dh * piccolo, dh * 0.011));
-				float forza = mix(0.72, 1.0, clamp(vero / max(dh * piccolo, 1e-4), 0.0, 1.0));
+				// un filo di luce: mezzo quadro mai sotto il 3,4 per mille dello schermo (su un telefono sparirebbe), mai sopra il 6 per mille
+				// (Davide, 23/12: «grossi, dei triangoloni»; prima arrivava all'11). Da lontano più tenue
+				float piccolo = px1 * max(1.8, 0.0034 * VIEWPORT_SIZE.y);
+				float rt = clamp(vero, dt_ * piccolo, max(dt_ * piccolo, dt_ * 0.0062));
+				float rh = clamp(vero, dh * piccolo, max(dh * piccolo, dh * 0.0062));
+				float forza = mix(0.92, 1.0, clamp(vero / max(dh * piccolo, 1e-4), 0.0, 1.0));
 				vec3 asse = h - t;
 				vec3 m = normalize(-(h + t) * 0.5);
 				vec3 lato = cross(asse, m);
@@ -118,10 +119,9 @@ void vertex() {
 				lato = n > 1e-4 ? lato / n : vec3(1.0, 0.0, 0.0);
 				vec3 avanti = normalize(cross(m, lato));
 				float l = max(dot(asse, avanti), 0.0);
-				// lontano la riga diventa più corta che larga e pare una fila di puntini: resta una goccia lunga almeno due volte e mezzo la testa.
-				// Di più no: con un minimo del 2,2% del quadro, visti da dietro, erano aghi tutti uguali
+				// vista da dietro la riga si accorcia fino a diventare una goccia a punta (il «triangolo»): resta lunga almeno sette volte la sua mezza larghezza
 				float scorcio = smoothstep(0.0, 0.015, l / max(length(asse), 1e-3));
-				float corta = max(rh * 2.5 * scorcio - l, 0.0);
+				float corta = max(rh * 7.0 * scorcio - l, 0.0) * smoothstep(alone[tipo].a, alone[tipo].a * 2.0, eta);     // appena uscito non si allunga: bucherebbe l'ala
 				l += corta;
 				t -= avanti * corta;
 				float r = capo > 0.5 ? rh : rt;
@@ -231,17 +231,17 @@ void fragment() {
 		float d = length(vec2(oltre, q.y));
 		// lungo la scia: la testa è piena, la coda si spegne (se si guarda di punta è un punto tutto acceso)
 		float disteso = smoothstep(0.6, 3.0, l / max(misure.y, 1e-4));
-		float forte = mix(1.0, mix(0.06, 1.0, pow(k, 1.6)), disteso);
-		float stretto = mix(1.0, 0.45 + 0.55 * k, disteso);      // la coda è anche più sottile
+		float forte = mix(1.0, mix(0.30, 1.0, k), disteso);
+		float stretto = mix(1.0, 0.82 + 0.18 * k, disteso);      // larga quasi uguale dalla coda alla testa: una riga, non un cono
 		float ds = d / stretto;
-		float nucleo = exp(-ds * ds / 0.05);
+		float nucleo = exp(-ds * ds / 0.14);
 		float bagliore = exp(-ds * ds / 0.36) * (1.0 - smoothstep(0.8, 1.0, d));
-		float palla = exp(-dot(vec2((s - l) / misure.y, q.y), vec2((s - l) / misure.y, q.y)) / 0.11);   // la brace in testa
+		float palla = exp(-dot(vec2((s - l) / misure.y, q.y), vec2((s - l) / misure.y, q.y)) / 0.11);   // la brace in testa, appena
 		vec3 caldo = mix(cuore[tipo].rgb, alone[tipo].rgb * vec3(1.1, 0.75, 0.6), max(misure.z, (1.0 - k) * (1.0 - k) * 0.8 * disteso));     // la coda è già brace
-		luce = caldo * (nucleo * forte * 1.15 + palla * 0.35)
+		luce = caldo * (nucleo * forte * 1.15 + palla * 0.1)
 				+ alone[tipo].rgb * bagliore * (1.0 - nucleo * 0.85) * forte * (1.0 + 0.5 * buio);
 		// di giorno il colore copre un poco il cielo (se no una luce che somma diventa bianca); di notte somma e basta
-		copre = clamp(nucleo * 0.95 + bagliore * 0.8, 0.0, 1.0) * forte * mix(1.0, 0.35, buio);
+		copre = clamp(nucleo * 1.3 + bagliore * 0.8, 0.0, 1.0) * sqrt(forte) * mix(1.0, 0.35, buio);
 		luce *= q.w * misure.w;
 		copre *= q.w * misure.w;
 		luce = mix(luce, aria.rgb * copre, aria.a * 0.6);
