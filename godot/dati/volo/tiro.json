@@ -1,5 +1,11 @@
 {
  "nota": "Armi e armamenti. Posizioni delle bocche da src/aerei/*.js (dove ci sono; le terze e quarte canne sono stimate [DA VERIFICARE]), torrette da src/sim/mitraglieri.js (scelte di gioco). Colpi a bordo F4U da dati/storici.json (ACP_F4U1D); gli altri colpi a bordo e i dati balistici [DA VERIFICARE]. danno e p_incendio valgono per UN colpo vero; un colpo del gioco ne rappresenta veri_per_colpo. resistenza = k in 1/m (dv/ds = -k v) a quota zero.",
  "convergenza_m": 250,
- "profili": {"arcade": {"letalita": 1.8}, "realistica": {"letalita": 1.0}}
+ "profili": {"arcade": {"letalita": 1.8}, "realistica": {"letalita": 1.0}},
+ "giocatore": {
+  "nota": "Quanto fanno male i colpi di chi gioca. «presa»: con l'aiuto al tiro; «senza_presa»: «Realistico» senza dito; «plurimotore»: in più, sugli aerei con due o più motori (i bombardieri veri)",
+  "presa": {"facile": 0.48, "medio": 0.38, "difficile": 0.38},
+  "senza_presa": {"facile": 2.6, "medio": 1.8, "difficile": 1.0},
+  "plurimotore": 0.7
+ }
 }
