@@ -4,7 +4,8 @@ extends Node3D
 ## proiettori cercano chi attacca e, se lo trovano, lo illuminano. Di giorno non fa niente e non costa niente.
 ##   fuochi    chi ha un fuoco acceso: EffettiTerra, EffettiNavi, EffettiAerei (ognuno sa dire i suoi con `luci(l)`)
 ##   sparato() il giocatore ha appena sparato: finché spara, le vampe tengono accesa di arancio la sua ala
-##   LuciNavi  le navi che si accendono per chi torna («illumina»)
+##   LuciNavi  le navi che si accendono per chi torna («illumina», `ambiente.luci`)
+##   LuciPiste le piste di terra, con `ambiente.luci`
 ## Una luce sola e ferma, non una per colpo: a dieci lampi al secondo starebbe male chi è fotosensibile.
 
 const BUIO: float = 0.05                 ## sotto, è giorno
@@ -13,6 +14,7 @@ const SCARICHI_FINO_A: float = 2600.0    ## m
 var luci: LuciNotte = LuciNotte.new()
 var proiettori: Proiettori = Proiettori.new()
 var navi: LuciNavi = LuciNavi.new()
+var piste: LuciPiste = LuciPiste.new()
 var lampi: LuciLampo
 var fuochi: Array[Node3D] = []
 var viste: Dictionary[int, VistaMezzo] = {}
@@ -53,6 +55,7 @@ func imposta_camera(c: Camera3D) -> void:
 func svuota() -> void:
 	proiettori.svuota()
 	navi.svuota()
+	piste.piste.clear()
 	luci.comincia()
 	luci.finisci()
 	_sparato = -10.0
@@ -73,6 +76,7 @@ func fotogramma() -> void:
 	if Mondo.buio() > BUIO and _camera != null and _camera.is_inside_tree():
 		var occhio: Vector3 = Mondo.in_simulazione(_camera.global_position)
 		_fasci(occhio)
+		piste.fotogramma(occhio, luci)
 		navi.fotogramma(viste, occhio, luci)
 		for f: Node3D in fuochi:
 			f.call(&"luci", luci)

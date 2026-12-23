@@ -1,21 +1,33 @@
 class_name VeicoliVisti
 extends Node3D
-## Carri e jeep degli agenti, tutti insieme: un MultiMesh per modello. Legge i mezzi a terra della partita e non decide niente.
+## Carri, jeep e mezzi da sbarco degli agenti, tutti insieme: un MultiMesh per modello e uno per le scie sull'acqua. Legge i mezzi della
+## partita e non decide niente.
 
 const POSTI: int = 24          ## per modello
+const SCIA := Vector2(13.0, 110.0)          ## m, larga e lunga
+const IN_CORSA: float = 2.0    ## m/s: sotto non lascia scia
 
 var _mm: Dictionary[StringName, MultiMesh] = {}
+var _scie: MultiMesh
+var _prova: MultiMesh                  ## la scia della schermata d'attesa
+var _prova_resta: int = 0
 var _niente: Transform3D = Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
 
 
 func _process(_delta: float) -> void:
+	if _prova_resta > 0:
+		_prova_resta -= 1
+		if _prova_resta == 0:
+			_prova.visible_instance_count = 0
 	var p: Partita = Sessione.partita
 	if p == null:
-		visible = false
+		position = Vector3.ZERO
+		visible = _prova_resta > 0          # alla schermata d'attesa non c'è ancora una partita
 		return
 	visible = true
 	position = -Mondo.origine              # il mondo si sposta attorno a chi gioca
 	var quanti: Dictionary[StringName, int] = {}
+	var scie: int = 0
 	for m: Mezzo in p.altri:
 		if not m.tipo in TipiAgenti.LEGGERI:
 			continue
@@ -23,26 +35,64 @@ func _process(_delta: float) -> void:
 		var n: int = quanti.get(m.tipo, 0)
 		if mm == null or n >= POSTI:
 			continue
-		var base: Basis = Basis(m.assetto).scaled(Vector3.ONE * BattagliaSfondo.GRANDI_A_TERRA)
+		var base: Basis = Basis(m.assetto).scaled(Vector3.ONE * ModelliLeggeri.GRANDI_A_TERRA)
 		if not m.vivo:                      # il relitto resta storto e più basso
 			base = base.rotated(base.z.normalized(), 0.4).scaled(Vector3(1.0, 0.7, 1.0))
 		mm.set_instance_transform(n, Transform3D(base, m.pos))
 		quanti[m.tipo] = n + 1
+		if m.tipo == TipiAgenti.DA_SBARCO and m.vivo and m.vel.length() > IN_CORSA and scie < POSTI:
+			_scia(scie, m)
+			scie += 1
 	for tipo: StringName in _mm:
 		_mm[tipo].visible_instance_count = quanti.get(tipo, 0)
+	if _scie != null:
+		_scie.visible_instance_count = scie
+
+
+func _scia(i: int, m: Mezzo) -> void:
+	if _scie == null:
+		_scie = _nuove_scie(POSTI)
+	var via: Vector3 = Vector3(m.vel.x, 0.0, m.vel.z).normalized()
+	var base: Basis = Basis(Vector3(-via.z, 0.0, via.x), Vector3.UP, -via) * Basis.from_scale(Vector3(SCIA.x, 1.0, SCIA.y))
+	_scie.set_instance_transform(i, Transform3D(base, Vector3(m.pos.x, 0.8, m.pos.z) + via * 6.0))
+
+
+## alla schermata d'attesa: una scia per pochi fotogrammi, perché il suo programma grafico non nasca a metà battaglia
+func mostra(dove: Vector3) -> void:
+	if _prova == null:
+		_prova = _nuove_scie(1)
+	_prova.set_instance_transform(0, Transform3D(Basis.from_scale(Vector3(SCIA.x, 1.0, SCIA.y)), Vector3(dove.x, 0.8, dove.z)))
+	_prova.visible_instance_count = 1
+	_prova_resta = 6
+
+
+func _nuove_scie(quante: int) -> MultiMesh:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = ModelliLeggeri.quadro_scia(ModelliLeggeri.SCIA)
+	mm.instance_count = quante
+	for n: int in quante:
+		mm.set_instance_custom_data(n, Color(n * 7.31, 0.0, 0.0, 0.0))
+	_nodo(mm)
+	return mm
 
 
 func _di(tipo: StringName) -> MultiMesh:
 	if _mm.has(tipo):
 		return _mm[tipo]
-	var mm: MultiMesh = BattagliaSfondo.multimesh(String(tipo), POSTI)
+	var mm: MultiMesh = ModelliLeggeri.multimesh(String(tipo), POSTI)
 	if mm == null:
 		return null
+	_nodo(mm)
+	_mm[tipo] = mm
+	return mm
+
+
+func _nodo(mm: MultiMesh) -> void:
 	var n := MultiMeshInstance3D.new()
 	n.multimesh = mm
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.custom_aabb = AABB(Vector3(-60000.0, -500.0, -60000.0), Vector3(120000.0, 12000.0, 120000.0))
 	add_child(n)
 	mm.visible_instance_count = 0
-	_mm[tipo] = mm
-	return mm

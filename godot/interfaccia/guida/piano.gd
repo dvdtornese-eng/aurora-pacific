@@ -12,6 +12,7 @@ const PAROLE: Dictionary[StringName, String] = {
 	&"decolla": "TAKE OFF NOW", &"raggiungi": "MOVE IN", &"abbatti": "SHOOT THEM DOWN", &"nave": "HIT THE SHIPS",
 	&"bombarda": "BOMB THE TARGET", &"mitraglia": "STRAFE THE TARGET", &"proteggi": "COVER THEM", &"vai": "FLY THERE",
 	&"casa": "HEAD HOME", &"atterra": "LAND NOW", &"segui": "FOLLOW LEAD", &"esegui": "LISTEN UP",
+	&"libero": "FREE HUNT",
 }
 const LONTANO_M: float = 3000.0      ## m: se il primo bersaglio è più lontano di così, la prima tappa è arrivarci
 const TAPPE_MASSIME: int = 4         ## su un telefono di più non si leggono
@@ -23,6 +24,10 @@ static func tappe(m: Dictionary) -> Array[Dictionary]:
 	if decollo(m):
 		v.append(_tappa(&"decolla"))
 	var principali: Array = (m.get("obiettivi", []) as Array).filter(func(o: Dictionary) -> bool: return o.get("genere", "") == "principale")
+	for o: Dictionary in principali:
+		if o.get("in_attesa", false):             # la Battaglia aperta non ha tappe: le cose da fare arrivano mentre si vola
+			v.append(_tappa(&"libero", str(o.get("testo", ""))))
+			return v
 	var casa: bool = rientra(m)
 	for i: int in principali.size():
 		var o: Dictionary = principali[i]

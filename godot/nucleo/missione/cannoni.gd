@@ -1,8 +1,9 @@
 class_name Cannoni
 extends RefCounted
 ## I cannoni di bordo che tirano su un'altra nave (azione «cannoneggia», formato 20): la vampa sulla torre che guarda il bersaglio
-## (SALVA_NAVE) e, dopo il volo delle granate, una fila di colonne d'acqua attorno a lui (SCOPPIO_BOMBA «mare»). Da soli non fanno
-## danno: quando un colpo va a segno lo dice la missione con «colpisci», così chi gioca non perde una nave per caso.
+## (SALVA_NAVE) e, dopo il volo delle granate, una fila di colonne d'acqua attorno a lui (SCOPPIO_BOMBA «mare»). In una missione
+## scritta non fanno danno: quando un colpo va a segno lo dice lei con «colpisci», così chi gioca non perde una nave per caso. Fanno danno
+## da soli quelli delle navi che si comandano da sé (`tira_danno`, lo mette Flotta).
 
 const VEL_GRANATA: float = 480.0       ## m/s, media di un tiro teso a queste distanze [DA VERIFICARE]
 const LARGA: float = 60.0              ## m fra una colonna e l'altra della stessa salva [scelta di gioco]
@@ -32,6 +33,11 @@ static func passo(b: Battaglia, n: Nave) -> void:
 		e.forza = _pezzi(n)[3]
 		n.granate_quando.remove_at(0)
 		n.granate_dove.remove_at(0)
+	if n.a_segno_su >= 0 and t >= n.a_segno_a:
+		var presa: Nave = b.mezzo(n.a_segno_su) as Nave
+		n.a_segno_su = -1
+		if presa != null and presa.vivo and not presa.affonda:
+			b.colpisci(presa.nome, n.id)
 	if n.tira_a < 0 or not (t >= n.tira_quando or n.tira_da_prima) or not n.vivo or n.affonda:
 		return
 	var a: Nave = null
@@ -78,6 +84,9 @@ static func _salva(b: Battaglia, n: Nave, a: Nave, t: float) -> void:
 	e.vel = n.vel
 	e.forza = p[2]
 	_cade(b, n, a, t, volo)
+	if n.tira_danno > 0.0 and n.a_segno_su < 0 and b.caso.numero() < n.tira_danno * clampf(n.tira_bene / lontano, 0.3, 1.5):
+		n.a_segno_su = a.id
+		n.a_segno_a = t + volo
 
 
 ## fra `volo` secondi, una fila di colonne d'acqua attorno ad `a`
