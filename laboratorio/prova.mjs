@@ -1,0 +1,262 @@
+// Prove del laboratorio: node laboratorio/prova.mjs [--pagina]   (--pagina prova anche la pagina vera con Playwright)
+import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, cpSync, symlinkSync, rmSync, readdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import assert from 'node:assert/strict';
+import { riscrivi, uguale } from './json.mjs';
+import { leggi, controlla, genereFile, distanza } from './modello.mjs';
+import { elenco, risorse, servi, catalogo } from './lab.mjs';
+import { STRUMENTI, scelte, aggiungi, nuovoAttacco, compitoNuovo, COMPITI } from './strumenti.mjs';
+import { IMPOSTAZIONI } from './regole.mjs';
+import { controllaGioco } from './gioco.mjs';
+import { controllaMissione, leggi as dellaCampagna } from '../godot/strumenti/campagna/missione.mjs';
+
+const DATI = join(dirname(fileURLToPath(import.meta.url)), '..', 'godot', 'dati');
+let fatte = 0;
+const prova = async (nome, f) => { try { await f(); fatte++; } catch (e) { if (process.env.TRACCIA) console.error(e.stack); console.error(`✗ ${nome}\n  ${e.message}`); process.exitCode = 1; } };
+const tutti = elenco().file.filter(f => !f.startsWith('bozze/'));
+
+await prova('salvare senza cambiare non tocca un solo carattere', () => {
+  for (const f of tutti) { const t = readFileSync(join(DATI, f), 'utf8'); assert.equal(riscrivi(t, JSON.parse(t)), t, f); }
+});
+
+await prova('spostare un oggetto cambia il file e si rilegge dove lo si è messo', () => {
+  for (const f of tutti) {
+    const t = readFileSync(join(DATI, f), 'utf8'), d = JSON.parse(t);
+    for (const genere of ['nave', 'edificio', 'aereo', 'cannone']) {
+      const o = leggi(d).oggetti.find(x => x.genere === genere && !x.legato);
+      if (!o) continue;
+      const [x, z] = o.pos();
+      o.sposta(x + 300, z - 200);
+      const t2 = riscrivi(t, d), d2 = JSON.parse(t2);
+      assert.ok(uguale(d, d2), `${f}: riscritto male`);
+      const o2 = leggi(d2).oggetti.find(x2 => x2.genere === genere && x2.nome === o.nome);
+      assert.ok(distanza(o2.pos(), [x + 300, z - 200]) < 2, `${f} ${o.nome}: finito a ${o2.pos()}`);
+    }
+  }
+});
+
+await prova('aggiungere e togliere una voce lascia le altre com\'erano scritte', () => {
+  const t = '{\n  "a": [\n    {"id": "uno", "n": 1.0},\n    {"id": "due",  "n": 2}\n  ],\n  "b": 1.50\n}\n', d = JSON.parse(t);
+  d.a.splice(0, 0, { id: 'zero', n: 0 });
+  assert.equal(riscrivi(t, d), '{\n  "a": [\n    {"id": "zero", "n": 0},\n    {"id": "uno", "n": 1.0},\n    {"id": "due",  "n": 2}\n  ],\n  "b": 1.50\n}\n');
+  d.a.splice(1, 1); d.b = 2;
+  assert.equal(riscrivi(t, d), '{\n  "a": [\n    {"id": "zero", "n": 0},\n    {"id": "due",  "n": 2}\n  ],\n  "b": 2\n}\n');
+});
+
+await prova('nelle missioni e negli scenari di oggi non ci sono errori', () => {
+  for (const f of tutti) {
+    const d = JSON.parse(readFileSync(join(DATI, f), 'utf8'));
+    assert.deepEqual(controlla(d, risorse(d)).filter(a => a.grado === 'errore'), [], f);
+  }
+});
+
+await prova('i controlli vedono gli sbagli', () => {
+  const d = {
+    ambiente: { mappa: 'midway' }, punti: {},
+    flotte: [{ id: 'a', parte: 'usa', inizio: [2000, -300], punto: [2000, -300], rotta: 0, navi: [{ id: 'x', tipo: 'arca', posto: [0, 0] }] },
+      { id: 'b', parte: 'giappone', inizio: [5000, -3000], punto: [5000, -3000], rotta: 0, navi: [] }],
+    a_terra: [{ id: 'm', punto: 'non_c_e' }],
+    ondate: { giappone: { giro: [{ id: 'w', tipo: 'ufo', da: ['x'], bersagli: ['nessuno'] }] } },
+  };
+  const testi = controlla(d, risorse(d)).map(a => a.testo).join('\n');
+  for (const atteso of [/«arca»/, /sulla terraferma/, /«non_c_e»/, /«ufo»/, /che è del nemico/, /«nessuno» non esiste/, /troppo vicine|giro passa/])
+    assert.match(testi, atteso);
+});
+
+// la barra: ogni strumento, in ogni parte e con ogni scelta, scrive qualcosa che i controlli accettano
+const cat = catalogo(tutti);
+const vuoto = () => ({ id: 'prova', ambiente: { mappa: 'midway' }, punti: {}, flotte: [], edifici: [] });
+const terra = [1850, -400], mare = { usa: [10000, -11500], giappone: [-10500, -10500] };
+const dove = (strumento, parte) => ['aeroporto', 'edificio', 'cannone', 'terra'].includes(strumento) ? terra : mare[parte];
+const senzaErrori = (d, che) => assert.deepEqual(controlla(d, risorse(d)).filter(a => a.grado === 'errore'), [], che);
+
+await prova('ogni strumento della barra mette qualcosa di valido in uno scenario nuovo', () => {
+  const d = vuoto(), ctx = { cat, mappa: risorse(d).mappa };
+  for (const parte of ['usa', 'giappone']) {
+    for (const composizione of ['portaerei', 'corazzate', 'incrociatori', 'convoglio'])
+      assert.ok(aggiungi(d, 'flotta', { parte, composizione, compito: composizione === 'convoglio' ? 'sbarca' : 'pattuglia' }, mare[parte], ctx).dati.navi.length >= 3, `flotta ${composizione} ${parte} senza navi`);
+    for (const s of STRUMENTI.filter(x => !['sposta', 'cancella', 'bombardieri', 'flotta'].includes(x.id))) {
+      const liste = scelte(d, s.id, parte, cat);
+      assert.ok(liste.every(l => l.valori.length), `${s.id} ${parte}: scelta vuota`);
+      // ogni voce di ogni tendina almeno una volta
+      for (let i = 0; i < Math.max(1, ...liste.map(l => l.valori.length)); i++) {
+        const o = { parte, ...Object.fromEntries(liste.map(l => [l.nome, l.valori[i % l.valori.length][0]])) };
+        const r = aggiungi(d, s.id, o, dove(s.id, parte), ctx);
+        assert.ok(r.dati, `${s.id} ${parte}: ${r.no}`);
+      }
+    }
+  }
+  const nemico = { usa: 'giappone', giappone: 'usa' };
+  for (const parte of ['usa', 'giappone']) {
+    const navi = p => d.flotte.filter(f => f.parte === p).flatMap(f => f.navi);
+    const da = [navi(parte).find(n => n.classe === 'portaerei').id];
+    for (const compito of COMPITI.ondata) {
+      const bersagli = compito === 'mitraglia' ? [d.edifici.find(e => e.parte === nemico[parte]).id] : [navi(nemico[parte])[0].id];
+      const r = nuovoAttacco(d, { parte, compito, tipo: scelte(d, 'bombardieri', parte, cat)[0].valori[0][0], quanti: '3' }, da, bersagli, ctx);
+      assert.ok(r.dati, r.no);
+    }
+  }
+  assert.equal(d.ondate.usa.giro.length, 4);
+  senzaErrori(d, 'scenario costruito con la barra');
+});
+
+await prova('gli strumenti valgono anche per le missioni', () => {
+  const t = readFileSync(join(DATI, 'campagna/missioni/op3-m1.json'), 'utf8'), d = JSON.parse(t), ctx = { cat, mappa: risorse(d).mappa };
+  for (const s of STRUMENTI.filter(x => !x.solo && !['sposta', 'cancella', 'bombardieri'].includes(x.id))) {
+    const o = { parte: 'giappone', ...Object.fromEntries(scelte(d, s.id, 'giappone', cat).map(l => [l.nome, l.valori[0][0]])) };
+    assert.ok(aggiungi(d, s.id, o, dove(s.id, 'giappone'), ctx).dati, s.id);
+  }
+  const bersaglio = d.bersagli.find(e => e.parte === 'usa').id;
+  for (const compito of COMPITI.ondata) assert.ok(nuovoAttacco(d, { parte: 'giappone', compito, tipo: 'b5n', quanti: '3', pos: mare.giappone }, [], [bersaglio], ctx).dati);
+  for (const tipo of COMPITI.gruppo) assert.equal(compitoNuovo(structuredClone(d), tipo, { bersagli: [bersaglio] }).tipo, tipo);
+  senzaErrori(d, 'missione con le aggiunte');
+  assert.ok(uguale(JSON.parse(riscrivi(t, d)), d), 'riscritta male');
+});
+
+const missioneDi = id => JSON.parse(readFileSync(join(DATI, `campagna/missioni/${id}.json`)));
+
+await prova('ciò che la barra aggiunge a una missione è leggibile dal gioco, in tutte le missioni', () => {
+  const camp = dellaCampagna('campagna.json'), male = [];
+  for (const f of tutti.filter(f => f.startsWith('campagna/'))) {
+    const d = JSON.parse(readFileSync(join(DATI, f))), id = d.id, ctx = { cat, mappa: risorse(d).mappa };
+    const scheda = camp.operazioni.flatMap(o => o.missioni).find(x => x.id === id), oper = camp.operazioni.find(o => o.missioni.includes(scheda));
+    const g = d.giocatore, p = [(g.pos?.[0] ?? 0) + 1500, (g.pos?.[2] ?? 0) + 1500];
+    for (const strumento of ['nave', 'edificio', 'aeroporto', 'cannone', 'caccia', 'punto', 'bombardieri']) for (const parte of ['usa', 'giappone']) {
+      const o = { parte, ...Object.fromEntries(scelte(d, strumento, parte, cat).map(l => [l.nome, l.valori[0]?.[0]])) };
+      if (strumento !== 'bombardieri') { aggiungi(d, strumento, o, p, ctx); continue; }
+      const bersagli = [...(d.navi || []), ...(d.bersagli || [])].filter(n => n.parte !== parte).slice(0, 2).map(n => n.id);
+      const da = (d.navi || []).filter(n => n.parte === parte && n.classe === 'portaerei').slice(0, 1).map(n => n.id);
+      nuovoAttacco(d, { ...o, quanti: '3', pos: p }, da, bersagli, ctx);
+    }
+    male.push(...controllaMissione(d, dellaCampagna(`testi/${id}.json`), scheda, oper).slice(0, 2));
+  }
+  assert.deepEqual(male.slice(0, 5), []);
+});
+
+await prova('ogni impostazione si scrive, si rilegge e il gioco la accetta', () => {
+  for (const id of ['op3-m1', 'op1-s1', 'op5-m1', 'op7-s2']) {
+    const origine = missioneDi(id);
+    for (const [chiave, v] of [['ora', 21.5], ['tempo', 2.5], ['foschia', .7], ['vento_nodi', 20], ['vento_da', 90], ['bravura', 'asso'], ['quanti', 2], ['quanti', .5], ['attacchi', 4], ['contraerea', 2]]) {
+      const d = structuredClone(origine), i = IMPOSTAZIONI.find(x => x.id === chiave);
+      if (i.se && !i.se(d)) continue;
+      i.metti(d, v, origine);
+      assert.equal(i.leggi(d, origine), v, `${id}: ${chiave} scritto ${v}, riletto ${i.leggi(d, origine)}`);
+      assert.deepEqual(controllaGioco(d, id).errori, [], `${id}: ${chiave}=${v}`);
+    }
+  }
+});
+
+await prova('la prova automatica dice chi vince, e un errore si legge in chiaro', () => {
+  const d = missioneDi('op3-m1'), r = controllaGioco(d, 'op3-m1');
+  assert.deepEqual([r.errori, r.avvisi], [[], []]);
+  assert.ok(r.partite.some(t => t.startsWith('Un giocatore medio: vittoria')), r.partite.join(' · '));
+  d.gruppi[0].esperienza = 'mago';
+  assert.match(controllaGioco(d, 'op3-m1').errori.join(), /esperienza/);
+});
+
+await prova('senza ciò che serve lo strumento lo dice e non scrive niente', () => {
+  const d = vuoto(), ctx = { cat, mappa: null }, prima = JSON.stringify(d);
+  assert.match(aggiungi(d, 'terra', { parte: 'usa', cosa: 'sbarco' }, terra, ctx).no, /convoglio/);
+  assert.match(aggiungi(d, 'caccia', { parte: 'usa', tipo: 'f4f' }, terra, ctx).no, /portaerei/);
+  assert.match(nuovoAttacco(d, { parte: 'usa', compito: 'silura', tipo: 'tbf' }, [], [], ctx).no, /bersaglio/);
+  assert.equal(JSON.stringify(d), prima);
+});
+
+if (process.argv.includes('--pagina')) await prova('la pagina: trascinare, copiare, cambiare, provare, mettere oggetti', async () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'lab-'));
+  for (const d of ['mappe', 'aerei', 'mezzi']) try { symlinkSync(join(DATI, d), join(tmp, d)); } catch { /* non serve */ }
+  mkdirSync(join(tmp, 'campagna'));
+  cpSync(join(DATI, 'campagna', 'missioni'), join(tmp, 'campagna', 'missioni'), { recursive: true });
+  mkdirSync(join(tmp, 'modi'));
+  writeFileSync(join(tmp, 'modi', '_prova.json'), '{"id": "_prova", "ambiente": {"mappa": "midway"}, "punti": {}, "flotte": [], "edifici": []}\n');
+  const tmpBozze = join(tmp, 'bozze');
+  const s = await servi(0, tmp, {}, tmpBozze);
+  const base = `http://127.0.0.1:${s.address().port}`;
+  const pw = await import(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright/index.js');
+  const b = await (pw.chromium || pw.default.chromium).launch();
+  try {
+    const file = 'campagna/missioni/op1-m1.json', prima = readFileSync(join(tmp, file), 'utf8');
+    for (const misura of [{ width: 1400, height: 900 }, { width: 390, height: 844 }]) {
+      rmSync(tmpBozze, { recursive: true, force: true });
+      const p = await b.newPage({ viewport: misura, hasTouch: misura.width < 500 }), errori = [];
+      p.on('pageerror', e => errori.push(e.message));
+      p.on('console', m => m.type() === 'error' && errori.push(m.text()));
+      // l'elenco vero più il file di prova, che sta solo nella cartella temporanea
+      await p.route('**/api/elenco', async r => { const j = await (await r.fetch()).json(); j.file.push('modi/_prova.json'); await r.fulfill({ json: j }); });
+      await p.goto(`${base}/laboratorio/index.html?file=${file}`);
+      await p.waitForFunction(() => window.pronto);
+      const dove = () => p.evaluate(() => {
+        const { s, vista } = window.lab, o = s.oggetti.find(o => o.dati.id === 'hangar_1'), [x, z] = o.pos(), r = document.querySelector('#carta').getBoundingClientRect();
+        vista.cx = x; vista.cz = z; vista.k = .3;
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2, pos: [x, z] };
+      });
+      const a = await dove();
+      await p.mouse.move(a.x, a.y); await p.mouse.down(); await p.mouse.move(a.x + 60, a.y, { steps: 5 }); await p.mouse.up();
+      await p.click('#annulla');
+      assert.deepEqual((await dove()).pos, a.pos, 'annulla non riporta indietro');
+      const c = await dove();
+      await p.mouse.move(c.x, c.y); await p.mouse.down(); await p.mouse.move(c.x + 60, c.y, { steps: 5 }); await p.mouse.up();
+      // l'originale non si scrive: «Salva come copia» fa una bozza accanto
+      assert.equal(await p.textContent('#salva'), 'Salva come copia');
+      await p.click('#salva');
+      await p.waitForFunction(() => window.lab.s.file.startsWith('bozze/') && window.pronto);
+      assert.equal(readFileSync(join(tmp, file), 'utf8'), prima, 'la missione originale è cambiata');
+      const leggiBozza = () => JSON.parse(readFileSync(join(tmpBozze, 'op1-m1-1.json')));
+      const bozza = leggiBozza(), origine = JSON.parse(prima);
+      assert.equal(bozza.base, 'op1-m1');
+      const spostati = origine.bersagli.filter((x, i) => JSON.stringify(x) !== JSON.stringify(bozza.missione.bersagli[i])).map(x => x.id);
+      assert.deepEqual(spostati, ['hangar_1']);
+      assert.deepEqual({ ...bozza.missione, bersagli: 0 }, { ...origine, bersagli: 0 }, 'nella copia è cambiato altro');
+      // le impostazioni della missione, il controllo del gioco e il salvataggio della copia
+      await p.selectOption('[data-i=tempo]', '2.5');
+      await p.fill('[data-i=ora]', '18.5'); await p.press('[data-i=ora]', 'Tab');
+      await p.fill('#titolo', 'Prova al tramonto'); await p.press('#titolo', 'Tab');
+      await p.click('#salva');
+      await p.waitForFunction(() => window.lab.s.gioco?.partite?.length, null, { timeout: 60000 });
+      const salvata = leggiBozza();
+      assert.deepEqual([salvata.titolo, salvata.missione.ambiente.livello, salvata.missione.ambiente.ora], ['Prova al tramonto', 2.5, 18.5]);
+      assert.deepEqual(await p.evaluate(() => window.lab.s.gioco.errori), []);
+      assert.ok(await p.isVisible('#avvisi .partita'), 'l\'esito della prova non si vede');
+      await p.screenshot({ path: join(tmpdir(), `lab-bozza-${misura.width}.png`) });
+      // la barra: una nave, un'ondata scelta sulla carta, poi la gomma
+      await p.selectOption('#file', 'modi/_prova.json');
+      await p.waitForFunction(() => window.lab.s.file === 'modi/_prova.json' && window.pronto);
+      // due fotogrammi d'attesa: la carta si rimisura dopo che barra e scelte hanno preso posto
+      const su = (x, z) => p.evaluate(async ([x, z]) => { for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame); const { vista } = window.lab, r = document.querySelector('#carta').getBoundingClientRect();
+        return [r.x + r.width / 2 + (x - vista.cx) * vista.k, r.y + r.height / 2 + (z - vista.cz) * vista.k]; }, [x, z]);
+      const tocca = async (x, z) => { const q = await su(x, z); await p.mouse.click(...q); };
+      const centra = () => p.evaluate(() => { Object.assign(window.lab.vista, { cx: 0, cz: -10000, k: document.querySelector('#carta').clientWidth / 30000 }); });
+      const conta = () => p.evaluate(() => { const d = window.lab.s.doc; return [d.flotte.length, d.flotte.flatMap(f => f.navi).length, d.ondate?.usa?.giro.length || 0]; });
+      await p.click('#barra [data-s=flotta]'); await centra();
+      await tocca(9000, -10000);
+      await p.click('#opzioni .parte.giappone'); await centra();
+      await tocca(-9000, -10000);
+      assert.deepEqual(await conta(), [2, 8, 0]);
+      await p.click('#barra [data-s=bombardieri]'); await p.click('#opzioni .parte.usa'); await centra();
+      const [nostra, loro] = await p.evaluate(() => ['usa', 'giappone'].map(q => { const o = window.lab.s.oggetti.find(o => o.genere === 'nave' && o.parte === q && o.classe === 'portaerei'); return [o.dati.id, o.pos()]; }));
+      await tocca(...nostra[1]); await tocca(...loro[1]);
+      await p.click('#opzioni .crea');
+      assert.deepEqual(await conta(), [2, 8, 1]);
+      assert.deepEqual(await p.evaluate(() => { const w = window.lab.s.doc.ondate.usa.giro[0]; return [w.da, w.bersagli]; }), [[nostra[0]], [loro[0]]]);
+      await p.screenshot({ path: join(tmpdir(), `lab-barra-${misura.width}.png`) });
+      await p.click('#barra [data-s=cancella]'); await centra();
+      await tocca(...loro[1]);
+      assert.deepEqual(await conta(), [2, 7, 1]);
+      await p.click('#annulla');
+      assert.deepEqual(await conta(), [2, 8, 1]);
+      assert.deepEqual(errori, []);
+      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'la pagina esce di lato');
+      await p.screenshot({ path: join(tmpdir(), `lab-${misura.width}.png`) });
+      await p.close();
+    }
+    const scrivi = (f, origin) => fetch(`${base}/salva?file=${f}`, { method: 'PUT', body: JSON.stringify({ studio: 1, titolo: 'x', base: 'op1-m1', missione: JSON.parse(prima) }), headers: { origin } });
+    assert.equal((await scrivi('bozze/x.json', 'http://altro.sito')).status, 403);
+    assert.equal((await scrivi(file, base)).status, 403, 'la pagina può scrivere sopra una missione del gioco');
+    assert.equal((await scrivi('bozze/../x.json', base)).status, 403);
+    assert.equal((await fetch(`${base}/godot/dati/../../CLAUDE.md`)).status, 404);
+  } finally { await b.close(); s.close(); rmSync(tmp, { recursive: true, force: true }); }
+});
+
+console.log(`${fatte} prove passate${process.exitCode ? ', qualcuna no' : ''}`);

@@ -41,7 +41,7 @@
 | akizuki | cacciatorpediniere | 1300, -300 | 0 | 20 |
 | hatsuzuki | cacciatorpediniere | -1100, 900 | 0 | 20 |
 
-Finché manca il modello giusto: `zuikaku` usa `shokaku`, `chitose` usa `shoho`, `zuiho` usa `shoho`, `chiyoda` usa `shoho`, `ise` usa `haruna`, `oyodo` usa `nagara`, `akizuki` usa `fubuki`, `hatsuzuki` usa `fubuki`.
+Finché manca il modello giusto: `zuikaku` usa `shokaku`, `chitose` usa `shoho`, `zuiho` usa `shoho`, `chiyoda` usa `shoho`, `hatsuzuki` usa `akizuki`.
 
 ## Come va, secondo per secondo
 

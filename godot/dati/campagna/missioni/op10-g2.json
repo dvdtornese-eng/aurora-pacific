@@ -120,7 +120,7 @@
   {"id": "lampada", "se": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "via_f", "secondi": 6}, {"tipo": "dopo", "innesco": "oltre", "secondi": 6}, {"tipo": "dopo", "innesco": "basta", "secondi": 6}]}, "allora": [{"tipo": "fase", "id": "casa"}, {"tipo": "contraerea", "stato": "ferma"}, {"tipo": "riconosci", "gruppo": "sette"}, {"tipo": "radio", "battuta": "op10-g2.radio.lampada"}]},
   {"id": "torna_sotto", "se": {"tipo": "tutte", "di": [{"tipo": "tempo", "secondi": 48}, {"tipo": "non", "di": {"tipo": "tempo", "secondi": 262}}, {"tipo": "distanza", "a": "giocatore", "b": "yamato", "sopra_m": 4800}]}, "ripete_ogni_s": 40, "volte": 2, "allora": [{"tipo": "radio", "battuta": "op10-g2.radio.torna_sotto", "da": "due"}]}
  ],
- "ripiego_modelli": {"yahagi": "nagara", "isokaze": "fubuki", "hamakaze": "fubuki", "yukikaze": "fubuki", "kasumi": "fubuki", "hatsushimo": "fubuki", "fuyuzuki": "fubuki", "suzutsuki": "fubuki", "asashimo": "fubuki"},
+ "ripiego_modelli": {"yahagi": "agano", "isokaze": "fubuki", "hamakaze": "fubuki", "yukikaze": "fubuki", "kasumi": "fubuki", "hatsushimo": "fubuki", "fuyuzuki": "akizuki", "suzutsuki": "akizuki", "asashimo": "fubuki"},
  "storici": [
   {"campo": "ambiente.data", "fatto": "La mattina del 7 aprile 1945 gli Zero coprirono la squadra fino alle 10:00, poi se ne andarono", "fonti": ["F17", "F41"]},
   {"campo": "navi", "fatto": "Le navi erano in cerchio intorno alla Yamato, con la Yahagi 1500 metri davanti", "fonti": ["F38"]},

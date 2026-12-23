@@ -373,12 +373,29 @@ func _area_poligono(p: PackedVector2Array) -> float:
 ## il conto degli schermi ridisegnati: il vertice di sagoma.gdshader rifatto punto per punto (poligono della forma, viste,
 ## allungamento dall'alto, foglio davanti), tagliato dall'inquadratura. A 844x390 e 390x844, in dodici punti della rotta
 func prova_schermi_ridisegnati_sulla_rotta() -> void:
+	var viste: Array = _contorni()["viste"]
+	var com_era: Vector2 = Mondo.vento
+	for vento: Vector2 in _venti():
+		_schermi_col_vento(viste, vento)
+	Mondo.vento = com_era                     # le prove dopo ritrovano il loro cielo
+	_ripristina()
+
+
+## il vento di partenza e otto direzioni a tre forze: il cielo si dispone e si sposta col vento, e il caso peggiore cambia con lui
+func _venti() -> Array[Vector2]:
+	var venti: Array[Vector2] = [Vector2(-5.4, 7.2)]
+	for forza: float in [3.0, 6.0, 9.0]:
+		for k: int in 8:
+			venti.append((Vector2.from_angle(k * TAU / 8.0) * forza).snappedf(0.01))
+	return venti
+
+
+func _schermi_col_vento(viste: Array, vento: Vector2) -> void:
+	Mondo.vento = vento
 	var m: Array = _monta_con_camera()
 	var nuvole: Nuvole = m[0]
 	var c: Camera3D = m[1]
 	var sagome: Node = m[2]
-	var viste: Array = _contorni()["viste"]
-	Mondo.vento = Vector2(-5.4, 7.2)          # il vento di partenza: una prova di prima lascia il suo e le nuvole si spostano (il tetto vale su questa rotta)
 	for misura: Vector2 in [Vector2(844, 390), Vector2(390, 844)]:
 		c.get_window().size = Vector2i(misura)
 		var somma: float = 0.0
@@ -398,12 +415,13 @@ func prova_schermi_ridisegnati_sulla_rotta() -> void:
 			peggio = maxf(peggio, r.x)
 			fogli += int(r.y)
 			riga += " %d:%.2f" % [int(p[0]), r.x]
-		nota("%dx%d: %.2f schermi in media, %.2f al peggio, fogli davanti %d in 12 punti |%s" % [
-			int(misura.x), int(misura.y), somma / ROTTA.size(), peggio, fogli, riga])
+		nota("vento %s, %dx%d: %.2f schermi in media, %.2f al peggio, fogli davanti %d in 12 punti |%s" % [
+			vento, int(misura.x), int(misura.y), somma / ROTTA.size(), peggio, fogli, riga])
 		verifica(somma / ROTTA.size() <= 1.2, "in media al più 1,2 schermi ridisegnati (%.2f)" % (somma / ROTTA.size()))
 		verifica(peggio <= 2.0, "nel caso peggiore al più 2 (%.2f)" % peggio)
 	c.get_window().size = Vector2i(1280, 720)
-	_ripristina()
+	nuvole.free()
+	c.free()
 
 
 ## x = schermi ridisegnati dai cartelli a schermo, y = quanti fogli davanti si disegnano
@@ -515,7 +533,7 @@ func _schermi(nuvole: Nuvole, c: Camera3D, sagome: Node, viste: Array, misura: V
 			var w: Vector3 = rel + dc + Vector3(agg.x, 0.0, agg.y)
 			poli.append(Vector3(w.dot(c.global_basis.x), w.dot(c.global_basis.y), w.dot(-c.global_basis.z)))
 		var area: float = _a_schermo(poli, tx, ty)
-		var doppia: bool = distanza < 2.0 * raggio and raggio >= 520.0
+		var doppia: bool = distanza < 2.0 * raggio and raggio >= 520.0 and float(v[4]) > 0.01
 		davanti += 1 if doppia and area > 0.0 else 0
 		tot += area * (2.0 if doppia else 1.0)
 	return Vector2(tot, davanti)
@@ -745,46 +763,59 @@ func prova_l_ombra_cade_sotto_le_nuvole() -> void:
 
 ## la continuità sui telefoni: in volo a 120 m/s con virate, nessuna nuvola ben visibile compare, sparisce o cambia di colpo
 func prova_in_volo_le_nuvole_non_scattano() -> void:
-	var m: Array = _monta_con_camera()
-	var c: Camera3D = m[1]
-	var sagome: Node = m[2]
 	var scatti: int = 0
 	var peggio: float = 0.0
 	var guardate: int = 0
-	for volo: Array in [[Vector3(-4000.0, 900.0, 3000.0), 0.0], [Vector3(9000.0, 1800.0, -5000.0), 2.0], [Vector3(-12000.0, 60.0, 12000.0), 4.0]]:
-		Mondo.imposta(10.0, 0.3)
-		Mondo.tempo = 30.0
-		var qui: Vector3 = volo[0]
-		var rotta: float = volo[1]
-		var prima: Dictionary[Vector2i, float] = {}
-		for k: int in 600:
-			rotta += deg_to_rad(15.0 / 30.0) if k > 200 else 0.0
-			var verso := Vector3(sin(rotta), 0.0, -cos(rotta))
-			qui += verso * 120.0 / 30.0
-			Mondo.tempo += 1.0 / 30.0
-			_punta(c, qui, verso)
-			sagome.call(&"_aggiorna")
-			var adesso: Dictionary[Vector2i, float] = {}
-			var spinta: Vector2 = Mondo.vento * Mondo.tempo
-			var voci: Array = sagome.call(&"voci")
-			for v: Array in voci:
-				var p: Vector3 = v[0]
-				adesso[Vector2i(roundi(p.x), roundi(p.z))] = v[3]
-			if k > 0:
-				# le nuvole ben in vista: dentro l'inquadratura e alte almeno un cinquantesimo dello schermo
+	var viste: Array = _contorni()["viste"]
+	var costo: float = 0.0
+	var com_era: Vector2 = Mondo.vento
+	# il vento di partenza e i due in cui il tetto morde di più: lì si vede se qualcosa scatta
+	for vento: Vector2 in [Vector2(-5.4, 7.2), Vector2(0.0, 3.0), Vector2(6.36, -6.36)]:
+		Mondo.vento = vento
+		var m: Array = _monta_con_camera()
+		var c: Camera3D = m[1]
+		var sagome: Node = m[2]
+		for volo: Array in [[Vector3(-4000.0, 900.0, 3000.0), 0.0], [Vector3(9000.0, 1800.0, -5000.0), 2.0], [Vector3(-12000.0, 60.0, 12000.0), 4.0]]:
+			Mondo.imposta(10.0, 0.3)
+			Mondo.tempo = 30.0
+			var qui: Vector3 = volo[0]
+			var rotta: float = volo[1]
+			var prima: Dictionary[Vector2i, float] = {}
+			for k: int in 600:
+				rotta += deg_to_rad(15.0 / 30.0) if k > 200 else 0.0
+				var verso := Vector3(sin(rotta), 0.0, -cos(rotta))
+				qui += verso * 120.0 / 30.0
+				Mondo.tempo += 1.0 / 30.0
+				_punta(c, qui, verso)
+				sagome.call(&"_aggiorna")
+				if k % 5 == 0:
+					costo = maxf(costo, _schermi(m[0], c, sagome, viste, c.get_viewport().get_visible_rect().size).x)
+				var adesso: Dictionary[Vector2i, float] = {}
+				var spinta: Vector2 = Mondo.vento * Mondo.tempo
+				var voci: Array = sagome.call(&"voci")
 				for v: Array in voci:
 					var p: Vector3 = v[0]
-					var d := Vector3(p.x + spinta.x - qui.x, p.y - qui.y, p.z + spinta.y - qui.z)
-					var fondo: float = d.dot(verso)
-					var mezza: float = float(v[1]) * 0.35 / maxf(d.length(), 1.0)
-					if fondo <= 0.0 or d.length() > 25000.0 or mezza < 0.025 or absf(d.dot(c.global_basis.x)) > fondo * 0.9 or absf(d.y) > fondo * 0.5:
-						continue
-					guardate += 1
-					var salto: float = absf(float(v[3]) - float(prima.get(Vector2i(roundi(p.x), roundi(p.z)), 0.0)))
-					peggio = maxf(peggio, salto)
-					scatti += 1 if salto > 0.2 else 0
-			prima = adesso
+					adesso[Vector2i(roundi(p.x), roundi(p.z))] = v[3]
+				if k > 0:
+					# le nuvole ben in vista: dentro l'inquadratura e alte almeno un cinquantesimo dello schermo
+					for v: Array in voci:
+						var p: Vector3 = v[0]
+						var d := Vector3(p.x + spinta.x - qui.x, p.y - qui.y, p.z + spinta.y - qui.z)
+						var fondo: float = d.dot(verso)
+						var mezza: float = float(v[1]) * 0.35 / maxf(d.length(), 1.0)
+						if fondo <= 0.0 or d.length() > 25000.0 or mezza < 0.025 or absf(d.dot(c.global_basis.x)) > fondo * 0.9 or absf(d.y) > fondo * 0.5:
+							continue
+						guardate += 1
+						var salto: float = absf(float(v[3]) - float(prima.get(Vector2i(roundi(p.x), roundi(p.z)), 0.0)))
+						peggio = maxf(peggio, salto)
+						scatti += 1 if salto > 0.2 else 0
+				prima = adesso
+		(m[0] as Node).free()
+		c.free()
+	Mondo.vento = com_era
 	nota("nuvole in vista seguite per %d fotogrammi-nuvola: %d scatti di opacità oltre 0,2 (il peggiore %.2f)" % [guardate, scatti, peggio])
+	nota("in volo, al peggio %.2f schermi ridisegnati (col secondo foglio)" % costo)
+	verifica(costo <= 2.0, "anche mentre le opacità cambiano per gradi si resta sotto il tetto (%.2f)" % costo)
 	verifica(guardate > 3000, "si seguono abbastanza nuvole (%d)" % guardate)
 	verifica(scatti == 0, "nessuna nuvola ben visibile compare o sparisce di colpo (%d)" % scatti)
 	_ripristina()

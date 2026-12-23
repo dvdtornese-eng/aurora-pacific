@@ -793,10 +793,10 @@ func prova_c_e_sempre_dove_andare() -> void:
 		uguale(_quanti(b, Segni.Specie.OBIETTIVO_FUORI, lontano.id), 1, "%s: la freccia verso chi c'è, anche lontano" % formato)
 		lontano.pos = io.pos + Vector3(0, 0, -4800)
 		b.passi(3)
-		uguale(_quanti(b, Segni.Specie.LUOGO, lontano.id), 1, "%s: davanti al muso, il segno sta su di lui" % formato)
+		uguale(_quanti(b, Segni.Specie.RIQUADRO, lontano.id), 1, "%s: davanti al muso, lo si traguarda e ha la sua sagoma" % formato)
 		lontano.visto_come = &"ignoto"
 		b.passi(3)
-		uguale(conta.call(b), 0, "%s: chi non si sa chi sia non lo indica nessuno" % formato)
+		uguale(_quanti(b, Segni.Specie.LUOGO) + _quanti(b, Segni.Specie.OBIETTIVO_FUORI) + _quanti(b, Segni.Specie.FRECCIA), 0, "%s: chi non si sa chi sia non lo indica nessuno" % formato)
 		lontano.visto_come = &""
 		p.aggiungi(&"a6m", Mezzo.GIAPPONE, io.pos + Vector3(0, 0, 1500), 110.0)
 		b.passi(3)
