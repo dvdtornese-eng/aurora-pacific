@@ -87,8 +87,9 @@ if (fs.existsSync(FILM)) {
   fs.mkdirSync(path.join(IN, 'presentazione'));
   for (const verso of ['orizzontale', 'verticale']) {
     presentazione[verso] = {};
-    for (const [che, tipo, tetto] of [['video', 'mp4', 6e6], ['foto', 'webp', 120e3]]) {
-      const b = fs.readFileSync(path.join(FILM, `${verso}.${tipo}`)), n = `presentazione/${verso}-${impronta(b)}.${tipo}`;
+    // «leggero» è lo stesso video in HEVC, per chi lo apre (iPhone, iPad, Mac): si vede uguale e pesa il 40% in meno
+    for (const [che, coda, tipo, tetto] of [['video', '', 'mp4', 6e6], ['leggero', '-hevc', 'mp4', 4e6], ['foto', '', 'webp', 120e3]]) {
+      const b = fs.readFileSync(path.join(FILM, `${verso}${coda}.${tipo}`)), n = `presentazione/${verso}-${impronta(b)}.${tipo}`;
       if (b.length > tetto) { console.error(`${verso}.${tipo} pesa ${b.length} byte, il tetto è ${tetto}: si scarica insieme al gioco`); process.exit(1); }
       fs.writeFileSync(path.join(IN, n), b);
       presentazione[verso][che] = n;
