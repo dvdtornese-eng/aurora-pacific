@@ -155,8 +155,8 @@ func _quanto_regge(tipo: String, ruolo: String, difficolta: String, seme: int) -
 ## op1-m4, 22/12: con la presa un bombardiere cadeva prima di averlo inseguito.
 ## 23/12, Davide: «bastano 2 o 3 colpi», prima ancora non cadevano mai: la via di mezzo sta fra questi limiti
 func prova_un_bombardiere_non_cade_subito() -> void:
-	for d: String in ["medio", "difficile"]:                  # misurati circa 5 s il bombardiere e 3,5 s il caccia
-		for x: Array in [["g4m", "bombardiere", 4.5, 9.0], ["a6m", "caccia", 2.5, 6.0]]:
+	for d: String in ["medio", "difficile"]:                  # misurati circa 3,5 s il bombardiere e 3,5 s il caccia
+		for x: Array in [["g4m", "bombardiere", 3.0, 7.0], ["a6m", "caccia", 2.5, 6.0]]:
 			var t: float = 0.0
 			for seme: int in [1, 2, 3]:
 				t += _quanto_regge(x[0], x[1], d, seme) / 3.0

@@ -296,8 +296,8 @@ func _metti_gruppo(d: Dictionary) -> void:
 			colpi.fattori[a.id] = COMPAGNI
 			if g.nome in _preziosi:
 				(a.danni as Danni).sconto = REGGONO
-		elif (a.danni as Danni).motori.size() > 1:
-			colpi.duri[a.id] = float(armi.giocatore["plurimotore"])
+		elif g.ruolo != &"caccia":
+			colpi.duri[a.id] = float(armi.giocatore["bombardiere"])
 		g.membri.append(a)
 		g.sq.aggiungi(a)
 	g.sq.vel_min = VoloLontano.scheda(StringName(d["tipo"]))[5]

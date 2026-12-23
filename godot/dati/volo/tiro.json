@@ -3,9 +3,9 @@
  "convergenza_m": 250,
  "profili": {"arcade": {"letalita": 1.8}, "realistica": {"letalita": 1.0}},
  "giocatore": {
-  "nota": "Quanto fanno male i colpi di chi gioca. «presa»: con l'aiuto al tiro; «senza_presa»: «Realistico» senza dito; «plurimotore»: in più, sugli aerei con due o più motori (i bombardieri veri)",
+  "nota": "Quanto fanno male i colpi di chi gioca. «presa»: con l'aiuto al tiro; «senza_presa»: «Realistico» senza dito; «bombardiere»: in più, su chi non è un caccia (1 = come un caccia)",
   "presa": {"facile": 0.48, "medio": 0.38, "difficile": 0.38},
   "senza_presa": {"facile": 2.6, "medio": 1.8, "difficile": 1.0},
-  "plurimotore": 0.7
+  "bombardiere": 1.0
  }
 }
