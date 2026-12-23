@@ -25,7 +25,7 @@ const NON_SI_VEDE: float = -1.0e12
 ## La simulazione ne conta di più e i danni restano quelli: si disegna una botta per volta (vampa e tracciante, a coppie se sparano le due ali)
 ## e il suono tiene lo stesso ritmo. La contraerea si vede tutta.
 const COLPI_VISTI: Dictionary[StringName, float] = {&"usa_50": 8.0, &"usa_30": 10.0, &"giappone_77": 10.0, &"giappone_20": 6.0, &"usa_20": 6.0}
-const DA_MOSTRARE: Array[StringName] = [&"scie", &"feriti", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce", &"veicoli"]
+const DA_MOSTRARE: Array[StringName] = [&"scie", &"feriti", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce", &"veicoli", &"fari"]
 
 var armi: ArmiViste = ArmiViste.new()
 var scoppi: Scoppi = Scoppi.new()
@@ -212,7 +212,7 @@ func mostra(cosa: StringName, dove: Vector3) -> void:
 			chiazze.prendi_onde(scie.materiale)
 			scie.corre(-1, sul_mare, Vector3.RIGHT * 20.0)
 			scie.fotogramma()
-		&"notte":
+		&"notte", &"fari":                       # «fari» si prepara sempre: su Safari le luci nascevano in volo anche in una partita di giorno
 			notte.luci.comincia()
 			notte.luci.alone(dove, 6.0, 1.0, LuciNotte.LAMPADA)
 			notte.luci.finisci()

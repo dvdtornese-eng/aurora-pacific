@@ -270,6 +270,51 @@ func _sorgenti(cartella: String) -> PackedStringArray:
 	return r
 
 
+## 23/12, G3 (30 fotogrammi su iPhone): anche quando succede tutto insieme gli effetti hanno un tetto. Dodici aerei che bruciano e
+## perdono pezzi e tre ondate di ogni evento: sul telefono restano entro le chiamate di disegno e le particelle scritte qui
+const TETTO_CHIAMATE: int = 45
+const TETTO_PEZZI: int = 3500
+
+
+func prova_il_peggio_sta_nel_tetto() -> void:
+	var e: Effetti = _effetti("web")
+	for id: int in range(1, 13):
+		_aereo(id, &"f6f" if id % 2 == 0 else &"a6m")
+	var chiamate: int = 0
+	var pezzi: int = 0
+	for ondata: int in 3:
+		for t: int in Evento.Tipo.values():
+			for chi: int in [1, 2, 3, -1]:
+				e.evento(_evento(t as Evento.Tipo, chi, 1.0, [&"m2_50", &"mare", &"aereo"][ondata]))
+		for id: int in range(1, 13):
+			e.evento(_evento(Evento.Tipo.INCENDIO, id, 1.0, &"motore"))
+		for i: int in 12:
+			_passa(e, 0.1)
+			var conto: Vector2i = _conta_disegni(e)
+			chiamate = maxi(chiamate, conto.x)
+			pezzi = maxi(pezzi, conto.y)
+	nota("il peggio: %d chiamate di disegno, %d pezzi" % [chiamate, pezzi])
+	verifica(chiamate > 5 and chiamate <= TETTO_CHIAMATE, "%d chiamate di disegno (tetto %d)" % [chiamate, TETTO_CHIAMATE])
+	verifica(pezzi > 100 and pezzi <= TETTO_PEZZI, "%d particelle e tratti (tetto %d)" % [pezzi, TETTO_PEZZI])
+
+
+# quanti disegni accesi ci sono sotto un nodo, e quante copie disegnano in tutto
+func _conta_disegni(n: Node) -> Vector2i:
+	var r: Vector2i = Vector2i.ZERO
+	if n is Node3D and not (n as Node3D).visible:
+		return r
+	if n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh != null:
+		var m: MultiMesh = (n as MultiMeshInstance3D).multimesh
+		var quanti: int = m.instance_count if m.visible_instance_count < 0 else m.visible_instance_count
+		if quanti > 0:
+			r += Vector2i(1, quanti)
+	elif n is MeshInstance3D and (n as MeshInstance3D).mesh != null and (n as MeshInstance3D).mesh.get_surface_count() > 0:
+		r += Vector2i(1, 1)
+	for figlio: Node in n.get_children():
+		r += _conta_disegni(figlio)
+	return r
+
+
 ## 22/12: il fumo di un bimotore usciva sempre dal primo motore, anche se era l'altro a essere colpito
 func prova_il_fumo_esce_dal_motore_colpito() -> void:
 	var fx: Effetti = _effetti()
