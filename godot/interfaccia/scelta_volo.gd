@@ -8,10 +8,10 @@ const MODALITA: Array[StringName] = [&"campagna", &"atollo", &"scuola", &"dogfig
 const CARICHI: Array[StringName] = [&"pulito", &"bombe"]
 ## la frase inglese di ogni carico (è anche la chiave di traduzione)
 const NOMI_CARICHI: Dictionary[StringName, String] = {&"pulito": "CLEAN", &"bombe": "BOMBS"}
-const NOMI_MODALITA: Dictionary[StringName, String] = {&"campagna": "CAMPAIGN", &"atollo": "ENDLESS BATTLE", &"scuola": "FLIGHT SCHOOL", &"dogfight": "DOGFIGHT", &"sopravvivenza": "SURVIVAL", &"libera": "OPEN BATTLE", &"giorno": "DAILY CHALLENGE"}
+const NOMI_MODALITA: Dictionary[StringName, String] = {&"campagna": "CAMPAIGN", &"atollo": "OPEN BATTLE", &"scuola": "FLIGHT SCHOOL", &"dogfight": "DOGFIGHT", &"sopravvivenza": "SURVIVAL", &"libera": "OPEN BATTLE", &"giorno": "DAILY CHALLENGE"}
 ## che cosa si fa in un volo libero (chiavi di traduzione). Una riga sola: su un iPhone di lato i voli devono starci tutti
 const SPIEGA: Dictionary[StringName, String] = {
-	&"atollo": "Everything at once, forever.",
+	&"atollo": "The whole battle: go where you like.",
 	&"scuola": "Ten easy steps, three minutes.",
 	&"dogfight": "Three waves and an ace.",
 	&"sopravvivenza": "Keep your carrier afloat.",
@@ -29,9 +29,10 @@ static var missione_campagna: StringName = &""   ## l'ultima scelta in campagna,
 static var _pronte: Array[StringName] = []
 
 
-## un volo libero si vola con l'aereo dell'hangar. Quelli senza ancora i dati di volo lasciano il posto al caccia della loro parte
+## un volo libero si vola con l'aereo dell'hangar. Quelli senza ancora i dati di volo, o non ancora propri (officina),
+## lasciano il posto al caccia della loro parte
 static func aereo_libero(id: StringName) -> StringName:
-	if FileAccess.file_exists("res://dati/aerei/%s.json" % id):
+	if FileAccess.file_exists("res://dati/aerei/%s.json" % id) and RegoleOfficina.posseduto(Archivio.officina(), String(id)):
 		return id
 	return &"a6m" if ScritturaModi.parte_di(id) == "giappone" else StringName(Modi.RISERVA)
 

@@ -60,11 +60,6 @@ func basso_apposta() -> bool:
 	return false
 
 
-## con l'aiuto sul suolo in funzione: 1 se l'urto è vicino, 0 se no. -1 se l'aiuto non c'è e chi avvisa giudica da sé
-func suolo_stretto() -> int:
-	return -1
-
-
 ## dove l'aria porterebbe una bomba col paracadutino lasciata in `da` a velocità `v`: la legge il mirino di caduta
 func deriva_di_sgancio(_da: Vector3, _v: Vector3) -> Vector3:
 	return mondo.vento
