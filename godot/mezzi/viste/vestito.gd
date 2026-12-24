@@ -68,7 +68,6 @@ static func _vesti(radice: Node, scheda: SchedaMezzo, livrea: String, telefono: 
 				var gira: float = mozzo_di(scheda) if String(n.name).begins_with("Elica") else 0.0
 				var pelle: ShaderMaterial = _vernice(base_immagini(scheda, nome), livrea, telefono, rilievo_mezzo, gira, al_chiuso) as ShaderMaterial
 				pelle.set_shader_parameter(&"lustro", 1.0 if scheda.categoria == &"aereo" else 0.0)
-				pelle.set_shader_parameter(&"strumenti", 1.0 if nome == "cruscotto" else 0.0)    # le lancette sul disegno
 				n.set_surface_override_material(i, pelle)
 
 

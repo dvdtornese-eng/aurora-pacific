@@ -8,7 +8,7 @@ const PARTENZA: StringName = &""
 ## ciò che menu e hangar non usano e ogni missione sì: mare, cielo, nuvole, scoppi, suoni di battaglia, piloti. Arriva mentre si guarda
 ## il menu (Pacchetti.anticipa): chi apre il gioco aspetta solo ciò che vede
 const VOLO: StringName = &"volo"
-const SOLO_IN_VOLO: Array[String] = ["oceano/", "nuvole/", "cielo/", "effetti/", "isole/", "personaggi/", "mezzi/ordigni/", "audio/suoni/", "mezzi/materiali/abitacolo_"]
+const SOLO_IN_VOLO: Array[String] = ["oceano/", "nuvole/", "cielo/", "effetti/", "isole/", "personaggi/", "mezzi/ordigni/", "audio/suoni/"]
 ## di quelle cartelle viaggia ciò che pesa; script, scene, shader e tabelle restano in partenza, perché il gioco li cita dappertutto
 const PESANTI: Array[String] = ["png", "webp", "jpg", "bin", "glb", "res", "ogg", "wav"]
 ## i suoni del menu

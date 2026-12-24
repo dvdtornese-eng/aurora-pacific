@@ -1,13 +1,14 @@
 """Il cruscotto comune degli aerei: una sola immagine 1024×1024 in mezzi/materiali/, sopra gli strumenti americani, sotto quelli giapponesi.
 
-  python disegna_cruscotto.py ../../mezzi/materiali/cruscotto_colore.webp
+  python disegna_cruscotto.py /percorso/douglas_tbd_devastator.glb ../../mezzi/materiali/cruscotto_colore.webp
 
-Tutti i quadranti sono disegnati qui (tacche, numeri, archi colorati) con il Noto Sans JP del gioco. Le lancette che si muovono in volo
-NON si disegnano: le mette lo shader (mezzi/materiali/abitacolo.gdshaderinc), che conosce gli stessi posti. Se si sposta un quadrante
-qui, si sposta anche là. Metà di sopra e metà di sotto sono pannelli 2:1; cruscotto.py li stende sugli aerei.
+I quadranti americani sono quelli del TBD Devastator di helijah (CC BY 4.0), fotografati di fronte e rimessi in fila; quelli giapponesi
+sono disegnati qui (tacche, numeri, lancette) con il Noto Sans JP del gioco. Metà di sopra e metà di sotto sono pannelli 2:1.
+cruscotto.py li stende sugli aerei: qui si cambia il disegno, lì il posto.
 """
 import math
 import sys
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -17,42 +18,58 @@ QUI = Path(__file__).resolve().parents[2]
 KANJI = QUI / 'interfaccia/tema/font/noto-sans-jp-700.woff2'
 FITTO = 4                                                # si disegna quattro volte più grande e si rimpicciolisce
 L, A = 1024, 512                                         # un pannello
-VERDE_ARCO, GIALLO_ARCO, ROSSO_ARCO = (60, 150, 66), (214, 168, 36), (184, 44, 30)
+PEZZI_TBD = [10, 11, 12, 14, 15, 16, 17, 19, 20, 21, 23, 26, 27]        # pannello e strumenti, «Object_<n>»
 
-# nome, scritta piccola, x, y, diametro, numeri, gradi di partenza, gradi di corsa, lancetta ferma (parte della corsa, None = si muove
-# in volo), archi colorati [(da, a, colore)] in parti della corsa
+# centro x, y e mezzo lato nella foto del TBD (2048 punti per 1,04 m)
+FOTO = {
+    'salita': (393, 317, 77), 'velocita': (591, 288, 88), 'quota': (808, 278, 86), 'bussola': (1024, 280, 86, 98), 'virata': (1457, 279, 87),
+    'giri': (1659, 323, 86), 'pressione': (1799, 485, 76), 'carrello': (266, 452, 55), 'magneti': (189, 591, 67), 'orizzonte': (1024, 633, 98),
+    'aria': (1516, 610, 80), 'benzina': (610, 840, 80),
+}
+# chi, x, y, diametro sul pannello
 AMERICANO = [
-    ('MAP', 'inHg', 108, 104, 112, ['10', '20', '30', '40', '50', '60'], 135, 270, None, [(.34, .62, VERDE_ARCO), (.84, .9, ROSSO_ARCO)]),
-    ('RPM', '×100', 234, 100, 118, ['0', '5', '10', '15', '20', '25', '30'], 135, 270, None, [(.5, .76, VERDE_ARCO), (.9, .93, ROSSO_ARCO)]),
-    ('KNOTS', '', 366, 98, 124, ['40', '80', '120', '160', '200', '240', '280', '320'], 120, 315, None, [(.12, .62, VERDE_ARCO), (.62, .82, GIALLO_ARCO)]),
-    ('bussola', 'NESW', 512, 104, 118, None, 0, 0, None, []),
-    ('ALT', '×100 FT', 658, 98, 124, ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], -90, 324, None, []),
-    ('virata', 'TURN', 790, 100, 118, None, 0, 0, None, []),
-    ('CLIMB', '1000 FPM', 916, 104, 112, ['4', '2', '0', '2', '4'], 30, 300, None, []),
-    ('CARB', '°C', 130, 240, 104, ['-30', '0', '30', '60'], 135, 270, .55, [(.45, .7, VERDE_ARCO), (.86, .9, ROSSO_ARCO)]),
-    ('MAG', '', 252, 246, 88, ['0', 'L', 'R', 'B'], 135, 270, 1.0, []),
-    ('orizzonte', '', 512, 252, 146, None, 0, 0, None, []),
-    ('FUEL L', 'GAL', 776, 246, 104, ['0', '20', '40', '60'], 135, 270, None, [(0, .1, ROSSO_ARCO)]),
-    ('FUEL R', 'GAL', 900, 240, 104, ['0', '20', '40', '60'], 135, 270, None, [(0, .1, ROSSO_ARCO)]),
-    ('OIL', 'PSI', 402, 236, 72, ['0', '100', '200'], 135, 270, .42, [(.3, .55, VERDE_ARCO)]),
+    ('pressione', 108, 104, 112), ('giri', 234, 100, 118), ('velocita', 366, 98, 124), ('bussola', 512, 104, 118), ('quota', 658, 98, 124),
+    ('virata', 790, 100, 118), ('salita', 916, 104, 112),
+    ('aria', 130, 240, 104), ('magneti', 252, 246, 88), ('orizzonte', 512, 252, 146), ('benzina', 776, 246, 104), ('benzina', 900, 240, 104),
+    ('carrello', 402, 236, 72),
 ]
+# nome, unità, x, y, diametro, da, a, numeri, gradi di partenza, gradi di corsa, lancetta (parte della corsa)
 GIAPPONESE = [
-    ('吸入圧力', 'mmHg', 108, 104, 112, ['-50', '-30', '-10', '+10', '+30', '+50'], 135, 270, None, [(.4, .66, VERDE_ARCO), (.86, .9, ROSSO_ARCO)]),
-    ('回転計', '×100', 234, 100, 118, ['0', '5', '10', '15', '20', '25', '30'], 135, 270, None, [(.5, .8, VERDE_ARCO)]),
-    ('速度計', 'ノット', 366, 98, 124, ['40', '80', '120', '160', '200', '240', '280', '320'], 120, 315, None, []),
-    ('bussola', '北東南西', 512, 106, 118, None, 0, 0, None, []),
-    ('高度計', '×100 米', 658, 98, 124, ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], -90, 324, None, []),
-    ('virata', '旋回計', 790, 100, 118, None, 0, 0, None, []),
-    ('昇降計', '米/秒', 916, 104, 112, ['20', '10', '0', '10', '20'], 30, 300, None, []),
-    ('油温計', '°C', 130, 238, 92, ['0', '40', '80', '120'], 135, 270, .55, [(.4, .75, VERDE_ARCO)]),
-    ('油圧計', 'kg', 240, 244, 92, ['0', '3', '6', '9', '12'], 135, 270, .6, []),
-    ('orizzonte', '水平儀', 512, 254, 146, None, 0, 0, None, []),
-    ('燃料計', '左', 790, 244, 92, ['0', '20', '40', '60'], 135, 270, None, [(0, .1, ROSSO_ARCO)]),
-    ('燃料計', '右', 898, 238, 92, ['0', '20', '40', '60'], 135, 270, None, [(0, .1, ROSSO_ARCO)]),
-    ('燃圧計', '', 374, 244, 84, ['0', '2', '4', '6'], 135, 270, .4, []),
-    ('気温', '°C', 650, 244, 84, ['0', '3', '6', '9'], 135, 270, .66, []),
+    ('吸入圧力', 'mmHg', 108, 104, 112, ['-50', '-30', '-10', '+10', '+30', '+50'], 135, 270, .55),
+    ('回転計', '×100', 234, 100, 118, ['0', '5', '10', '15', '20', '25', '30'], 135, 270, .72),
+    ('速度計', 'ノット', 366, 98, 124, ['40', '80', '120', '160', '200', '240', '280', '320'], 120, 315, .55),
+    ('高度計', '×100 米', 658, 98, 124, ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], -90, 324, .22),
+    ('旋回計', '', 790, 100, 118, None, 0, 0, 0), ('昇降計', '米/秒', 916, 104, 112, ['20', '10', '0', '10', '20'], 30, 300, .5),
+    ('油温計', '°C', 130, 238, 92, ['0', '40', '80', '120'], 135, 270, .55), ('油圧計', 'kg', 240, 244, 92, ['0', '3', '6', '9', '12'], 135, 270, .6),
+    ('羅針', '', 512, 106, 118, None, 0, 0, 0), ('水平儀', '', 512, 254, 146, None, 0, 0, 0),
+    ('燃料計', '左', 790, 244, 92, ['0', '20', '40', '60'], 135, 270, .8), ('燃料計', '右', 898, 238, 92, ['0', '20', '40', '60'], 135, 270, .78),
+    ('燃圧計', '', 374, 244, 84, ['0', '2', '4', '6'], 135, 270, .4), ('気温', '°C', 650, 244, 84, ['0', '3', '6', '9'], 135, 270, .66),
 ]
-AVORIO, ROSSO, VERDE = (232, 226, 200), (176, 44, 32), (70, 128, 62)
+AVORIO, ROSSO, VERDE = (226, 220, 196), (176, 44, 32), (70, 128, 62)
+
+
+def fotografa(originale, uscita):
+    """il pannello del TBD visto di fronte, senza prospettiva e con luce uguale dappertutto (Blender)"""
+    import bpy
+    from mathutils import Matrix
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=str(originale))
+    voluti = {f'Object_{n}' for n in PEZZI_TBD}
+    s = bpy.context.scene
+    for o in list(s.objects):
+        if o.type == 'MESH' and o.name not in voluti:
+            bpy.data.objects.remove(o)
+    s.render.engine = 'CYCLES'; s.cycles.samples = 64; s.cycles.use_denoising = False; s.cycles.max_bounces = 2
+    s.view_settings.view_transform = 'Standard'
+    w = bpy.data.worlds.new('luce'); s.world = w; w.use_nodes = True
+    w.node_tree.nodes['Background'].inputs[0].default_value = (1, 1, 1, 1)
+    c = bpy.data.objects.new('occhio', bpy.data.cameras.new('occhio')); s.collection.objects.link(c); s.camera = c
+    c.data.type = 'ORTHO'; c.data.ortho_scale = 1.04
+    # nel file il muso è verso -x di glTF: si guarda verso -x da dietro, con z di glTF che va a sinistra
+    muso = Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, .51), (0, 0, 0, 1)))
+    c.matrix_world = muso @ Matrix.Translation((0, 0, float(-1.6 if len(sys.argv) < 4 else sys.argv[3])))
+    s.render.resolution_x = 2048; s.render.resolution_y = 945; s.render.film_transparent = True
+    s.render.filepath = str(uscita); bpy.ops.render.render(write_still=True)
 
 
 def fondo(colore, seme):
@@ -110,61 +127,69 @@ def comandi(im, colore, scritte, carattere):
     im.paste(q, (0, 336), q)
 
 
-def quadrante(nome, unita, lato, numeri, da, corsa, dove, archi):
-    """uno strumento: ghiera in rilievo, fondo nero opaco, tacche e numeri avorio, archi colorati, il vetro"""
+def ritaglia(foto, voce, lato):
+    """uno strumento dalla foto, tondo (o quadro) e a misura"""
+    x, y, r = FOTO[voce][:3]
+    ry = FOTO[voce][3] if len(FOTO[voce]) > 3 else r
+    p = foto.crop((x - r, y - ry, x + r, y + ry)).convert('RGBA')
+    m = Image.new('L', p.size, 0); d = ImageDraw.Draw(m)
+    if voce in ('quota', 'bussola'):
+        d.rounded_rectangle([1, 1, p.width - 2, p.height - 2], 26, fill=255)
+    else:
+        d.ellipse([1, 1, p.width - 2, p.height - 2], fill=255)
+    p.putalpha(m)
+    return p.resize((lato, round(lato * ry / r)), Image.LANCZOS)
+
+
+def quadrante(nome, unita, lato, numeri, da, corsa, dove):
+    """uno strumento giapponese: ghiera, fondo nero, tacche e numeri avorio, lancetta"""
     s = FITTO; n = lato * s; c = n / 2
     im = Image.new('RGBA', (n, n), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.ellipse([0, 0, n - 1, n - 1], fill=(30, 31, 30, 255))                                   # la ghiera: luce in alto, ombra in basso
-    d.chord([n * .005, n * .005, n * .995, n * .995], 180, 360, fill=(104, 108, 102, 255))
-    d.ellipse([n * .03, n * .035, n * .97, n * .975], fill=(46, 48, 46, 255))
-    d.ellipse([n * .065, n * .065, n * .935, n * .935], fill=(8, 9, 10, 255))
+    d.ellipse([0, 0, n - 1, n - 1], fill=(52, 54, 52, 255)); d.ellipse([n * .02, n * .02, n * .98, n * .98], fill=(26, 27, 27, 255))
+    d.ellipse([n * .065, n * .065, n * .935, n * .935], fill=(10, 11, 12, 255))
     r = n * .43
     def a(g, k):
         g = math.radians(g); return c + math.cos(g) * r * k, c + math.sin(g) * r * k
     kanji = lambda q: ImageFont.truetype(str(KANJI), max(8, int(n * q)))
-    if nome == 'orizzonte':                                                                # sotto quello vivo: cielo, terra, sagoma
-        d.ellipse([c - r, c - r, c + r, c + r], fill=(60, 90, 118, 255)); d.chord([c - r, c - r, c + r, c + r], 0, 180, fill=(44, 32, 22, 255))
+    if nome == '水平儀':                                                                   # orizzonte: cielo grigio, terra nera, sagoma
+        d.ellipse([c - r, c - r, c + r, c + r], fill=(92, 102, 106, 255)); d.chord([c - r, c - r, c + r, c + r], 0, 180, fill=(30, 29, 26, 255))
         d.line([(c - r, c), (c + r, c)], fill=AVORIO + (255,), width=int(n * .012))
         for g in range(-150, -29, 30):
-            d.line([a(g, 1), a(g, .86)], fill=AVORIO + (255,), width=int(n * .016))
-        if unita:
-            d.text((c, c + r * .7), unita, font=kanji(.085), fill=AVORIO + (255,), anchor='mm')
-    elif nome == 'bussola':                                                                # la rosa: la lancetta segna la prua
-        for i in range(36):
-            g = i * 10
-            d.line([a(g, .98), a(g, .86 if i % 9 == 0 else .91)], fill=AVORIO + (255,), width=int(n * (.02 if i % 9 == 0 else .009)))
-        for i, t in enumerate(unita):
-            d.text(a(-90 + 90 * i, .62), t, font=kanji(.15), fill=(AVORIO if i else (228, 92, 60)) + (255,), anchor='mm')
-    elif nome == 'virata':                                                                 # virata e sbandamento: tacche e pallina
+            d.line([a(g, 1), a(g, .86)], fill=AVORIO + (255,), width=int(n * .014))
+        d.line([(c - r * .6, c + n * .012), (c - r * .18, c + n * .012), (c, c + r * .16), (c + r * .18, c + n * .012), (c + r * .6, c + n * .012)], fill=(224, 158, 48, 255), width=int(n * .022), joint='curve')
+        d.text((c, c + r * .62), nome, font=kanji(.09), fill=AVORIO + (255,), anchor='mm')
+    elif nome == '羅針':                                                                   # bussola: la rosa vista dalla finestrella
+        d.ellipse([c - r, c - r, c + r, c + r], fill=(34, 36, 35, 255))
+        d.rounded_rectangle([c - r * .8, c - r * .42, c + r * .8, c + r * .3], n * .03, fill=(8, 9, 9, 255), outline=(110, 112, 104, 255), width=int(n * .012))
+        for i, t in enumerate(('33', '北', '3')):
+            d.text((c + (i - 1) * r * .52, c - r * .14), t, font=kanji(.15), fill=AVORIO + (255,), anchor='mm')
+        for i in range(-7, 8):
+            d.line([(c + i * r * .1, c + r * .26), (c + i * r * .1, c + r * (.1 if i % 5 == 0 else .17))], fill=AVORIO + (255,), width=int(n * .01))
+        d.line([(c, c - r * .42), (c, c + r * .3)], fill=(200, 60, 40, 255), width=int(n * .012))
+        d.text((c, c + r * .62), nome, font=kanji(.1), fill=AVORIO + (255,), anchor='mm')
+    elif nome == '旋回計':                                                                 # virata e sbandamento: lancetta e pallina
         for g in (-120, -90, -60):
-            d.line([a(g, .97), a(g, .76)], fill=AVORIO + (255,), width=int(n * .03))
+            d.line([a(g, .95), a(g, .74)], fill=AVORIO + (255,), width=int(n * .03))
+        d.line([(c, c + r * .1), a(-90, .7)], fill=AVORIO + (255,), width=int(n * .03))
         d.arc([c - r * .8, c - r * 1.0, c + r * .8, c + r * .56], 52, 128, fill=AVORIO + (255,), width=int(n * .1))
         d.ellipse([c - n * .042, c + r * .56 - n * .092, c + n * .042, c + r * .56 - n * .008], fill=(10, 10, 10, 255))
-        d.text((c, c + r * .78), unita, font=kanji(.1), fill=AVORIO + (255,), anchor='mm')
+        d.text((c, c + r * .76), nome, font=kanji(.1), fill=AVORIO + (255,), anchor='mm')
     else:
         chiuso = corsa > 320
         passi = (len(numeri) if chiuso else len(numeri) - 1)
-        for da_q, a_q, colore in archi:
-            d.arc([c - r * .97, c - r * .97, c + r * .97, c + r * .97], da + corsa * da_q, da + corsa * a_q, fill=colore + (255,), width=int(n * .032))
         for i in range(passi * 5 + (0 if chiuso else 1)):
             g = da + (360 if chiuso else corsa) * i / (passi * 5)
-            d.line([a(g, .93), a(g, .77 if i % 5 == 0 else .85)], fill=AVORIO + (255,), width=int(n * (.022 if i % 5 == 0 else .01)))
+            d.line([a(g, 1), a(g, .84 if i % 5 == 0 else .92)], fill=AVORIO + (255,), width=int(n * (.018 if i % 5 == 0 else .009)))
         for i, t in enumerate(numeri):
-            d.text(a(da + (360 if chiuso else corsa) * i / passi, .58), t, font=kanji(.135 if len(numeri) < 8 else .108), fill=AVORIO + (255,), anchor='mm')
-        d.text((c, c + r * .27), nome, font=kanji(.068), fill=(170, 166, 148, 255), anchor='mm')
+            d.text(a(da + (360 if chiuso else corsa) * i / passi, .66), t, font=kanji(.115 if len(numeri) < 8 else .1), fill=AVORIO + (255,), anchor='mm')
+        d.text((c, c + r * .29), nome, font=kanji(.088), fill=AVORIO + (255,), anchor='mm')
         if unita:
-            d.text((c, c - r * .28), unita, font=kanji(.068), fill=(160, 158, 142, 255), anchor='mm')
-        if dove is not None:
-            g = da + corsa * dove
-            d.line([a(g + 180, .2), a(g, .78)], fill=(238, 234, 216, 255), width=int(n * .03))
-            d.ellipse([c - n * .05, c - n * .05, c + n * .05, c + n * .05], fill=(58, 60, 58, 255))
-    # il vetro: un riflesso tenue in alto a sinistra e uno più stretto in basso
-    v = Image.new('L', (n, n), 0); q = ImageDraw.Draw(v)
-    q.chord([n * .1, n * .1, n * .9, n * .9], 195, 285, fill=30)
-    q.arc([n * .1, n * .1, n * .9, n * .9], 30, 75, fill=60, width=int(n * .018))
-    bianco = Image.new('RGBA', (n, n), (255, 255, 255, 0)); bianco.putalpha(v.filter(ImageFilter.GaussianBlur(n * .014)))
-    bianco.putalpha(Image.fromarray(np.minimum(np.asarray(bianco.getchannel('A')), np.asarray(im.getchannel('A')))))
-    im.alpha_composite(bianco)
+            d.text((c, c - r * .3), unita, font=kanji(.075), fill=AVORIO + (255,), anchor='mm')
+        g = da + corsa * dove
+        d.line([a(g + 180, .2), a(g, .8)], fill=(238, 234, 216, 255), width=int(n * .026)); d.ellipse([c - n * .05, c - n * .05, c + n * .05, c + n * .05], fill=(58, 60, 58, 255))
+    # il vetro: un riflesso tenue in alto a sinistra
+    v = Image.new('L', (n, n), 0); ImageDraw.Draw(v).chord([n * .1, n * .1, n * .9, n * .9], 195, 285, fill=26)
+    im.paste((255, 255, 255, 255), (0, 0), v.filter(ImageFilter.GaussianBlur(n * .02)))
     return im.resize((lato, lato), Image.LANCZOS)
 
 
@@ -174,16 +199,22 @@ def posa(im, p, x, y):
 
 
 def main():
-    uscita = Path(sys.argv[1])
-    usa, giap = (44, 48, 46), (60, 76, 60)
+    originale, uscita = Path(sys.argv[1]), Path(sys.argv[2])
+    if originale.suffix == '.png':
+        foto = Image.open(originale)
+    else:
+        with tempfile.TemporaryDirectory() as t:
+            fotografa(originale, Path(t) / 'tbd.png'); foto = Image.open(Path(t) / 'tbd.png'); foto.load()
+    usa, giap = (58, 62, 60), (72, 88, 70)
     sopra, sotto = fondo(usa, 7), fondo(giap, 8)
-    for pannello, elenco in ((sopra, AMERICANO), (sotto, GIAPPONESE)):
-        for nome, unita, x, y, lato, numeri, da, corsa, dove, archi in elenco:
-            posa(pannello, quadrante(nome, unita, lato, numeri, da, corsa, dove, archi), x, y)
+    for voce, x, y, lato in AMERICANO:
+        posa(sopra, ritaglia(foto, voce, lato), x, y)
+    for nome, unita, x, y, lato, numeri, da, corsa, dove in GIAPPONESE:
+        posa(sotto, quadrante(nome, unita, lato, numeri, da, corsa, dove), x, y)
     comandi(sopra, usa, ('LIGHTS', 'ENGINE', 'GUNS', 'COWL FLAPS'), KANJI)
     comandi(sotto, giap, ('電灯', '発動機', '射撃', '燃料'), KANJI)
     tutto = Image.new('RGB', (L, A * 2)); tutto.paste(sopra, (0, 0)); tutto.paste(sotto, (0, A))
-    tutto.save(uscita, quality=92, method=6)
+    tutto.save(uscita, quality=88, method=6)
     print(uscita, tutto.size, uscita.stat().st_size // 1024, 'KB')
 
 

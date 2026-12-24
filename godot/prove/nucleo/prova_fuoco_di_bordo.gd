@@ -44,74 +44,14 @@ func prova_piu_vicino_piu_fuoco() -> void:
 	for x: Batteria in b.batterie:
 		x.accesa = true
 	var vicino: Vector2i = _ritmo(b, 600.0, 10.0)
-	verifica(vicino.x >= 600, "da vicino almeno 60 colpi al secondo (%d in 10 s)" % vicino.x)
-	verifica(vicino.x <= 3000, "mai più di 300 colpi al secondo (%d in 10 s)" % vicino.x)
+	verifica(vicino.x >= 350, "da vicino almeno 35 colpi al secondo anche da una nave sola (%d in 10 s)" % vicino.x)
+	verifica(vicino.x <= 910, "mai più di 90 colpi al secondo (%d in 10 s)" % vicino.x)
 	verifica(vicino.y >= 10, "da vicino almeno uno scoppio dei pezzi grossi al secondo (%d in 10 s)" % vicino.y)
 	verifica(b.fuoco_bordo.presi > 0, "da vicino qualche colpo lo prende: si sente e trema (%d)" % b.fuoco_bordo.presi)
 	var lontano: Vector2i = _ritmo(b, 3200.0, 10.0)
 	verifica(lontano.x > 0 and lontano.x < vicino.x * 0.6, "a più di 3 km si spara ancora, ma molto meno (%d contro %d)" % [lontano.x, vicino.x])
 	_ritmo(b, 60000.0, 1.0)
 	uguale(_ritmo(b, 60000.0, 5.0).x, 0, "fuori portata nessuno spara")
-
-
-## Davide, 24/12: «gli scoppi li devo vedere davanti a me». Nascono avanti, di lato alla rotta, mai nel mirino, e qualcuno vicino
-func prova_scoppi_davanti_a_chi_gioca() -> void:
-	var b: Battaglia = _partita(true)
-	for x: Batteria in b.batterie:
-		x.accesa = true
-	var nave: Nave = null
-	for n: Nave in b.navi:
-		if n.squadra != b.giocatore.squadra and n.classe != &"trasporto" and (nave == null or n.pos.x > nave.pos.x):
-			nave = n
-	b.giocatore.vel = Vector3(0.0, 0.0, -110.0)
-	var quanti: int = 0
-	var fuori: int = 0
-	var vicini: int = 0
-	for i: int in int(30.0 / Partita.DT):
-		b.giocatore.pos = nave.pos + Vector3(900.0, 250.0, 0.0)
-		b.eventi.clear()
-		b.fuoco_bordo.passo(Partita.DT, b)
-		b.passo_n += 1
-		for e: Evento in b.eventi:
-			if e.tipo != Evento.Tipo.SCOPPIO_FLAK:
-				continue
-			var d: Vector3 = e.pos - b.giocatore.pos
-			var gradi: float = rad_to_deg(d.angle_to(b.giocatore.vel))
-			quanti += 1
-			vicini += int(d.length() < 130.0)
-			fuori += int(-d.z < 50.0 or d.length() > 700.0 or gradi < 5.5 or gradi > 35.0 or absf(rad_to_deg(atan(d.x / -d.z))) > 30.5)
-	verifica(quanti >= 40 and quanti <= 110, "da vicino ci si vola in mezzo, senza muro di fumo (%d scoppi in 30 s)" % quanti)
-	verifica(fuori == 0, "tutti davanti, nella visuale e fuori dal mirino (%d fuori posto su %d)" % [fuori, quanti])
-	verifica(vicini >= 5, "qualcuno passa vicino e scuote (%d)" % vicini)
-
-
-## Davide, 24/12: «le navi sparano con tante mitragliatrici ciascuna, stessa cosa a terra». In mezzo secondo, da ogni nave che spara
-## partono colpi da molti punti diversi, lungo i due lati
-func prova_tante_canne_insieme() -> void:
-	var b: Battaglia = _partita(true)
-	for x: Batteria in b.batterie:
-		x.accesa = true
-	_ritmo(b, 600.0, 2.0)
-	var punti: Dictionary = {}          # chi → punti da cui è partito un colpo
-	var dritta: Dictionary = {}
-	for i: int in int(0.5 / Partita.DT):
-		_ritmo(b, 600.0, Partita.DT)
-		for e: Evento in b.eventi:
-			if e.tipo != Evento.Tipo.SPARO or e.forza <= 0.0:
-				continue
-			for n: Nave in b.navi:
-				var qui: Vector3 = n.assetto.inverse() * (e.pos - n.pos)
-				if absf(qui.x) <= n.larga() * 0.5 and absf(qui.z) <= n.lunga() * 0.5 and qui.y > 0.0 and qui.y < 60.0:
-					punti[n.id] = punti.get(n.id, {})
-					punti[n.id][qui.snapped(Vector3.ONE * 3.0)] = true
-					dritta[n.id] = dritta.get(n.id, 0) | (1 if qui.x > 0.0 else 2)
-	var tante: int = 0
-	var due_lati: int = 0
-	for id: int in punti:
-		tante += int((punti[id] as Dictionary).size() >= 6)
-		due_lati += int(dritta[id] == 3)
-	verifica(tante >= 2, "almeno due navi sparano ognuna con sei canne o più in mezzo secondo (%d)" % tante)
-	verifica(due_lati >= 2, "da tutti e due i lati (%d)" % due_lati)
 
 
 ## i colpi in più sono dritti sul bersaglio (con un poco di dispersione) e partono dal ponte delle navi
@@ -150,12 +90,3 @@ func prova_il_resto_della_partita_va_come_senza() -> void:
 			diversi.append("%d %s" % [a.id, con.gruppo_di(a.id)])
 	uguale(diversi, [] as Array[String], "aerei, rotte e colpi presi come senza")
 	uguale(con.esito, senza.esito, "stesso esito")
-
-
-## cabrando dritti il «di lato» si ricava dall'assetto: una volta dava un numero al posto di un vettore
-func prova_scoppio_in_verticale() -> void:
-	var b: Battaglia = _partita(true)
-	b.giocatore.assetto = Quaternion(Vector3.RIGHT, PI * 0.5)
-	b.giocatore.vel = Vector3(0.0, 110.0, 0.0)
-	var p: Vector3 = b.fuoco_bordo.davanti(b, b.giocatore)
-	verifica(p.y > b.giocatore.pos.y, "lo scoppio nasce davanti anche salendo in verticale")

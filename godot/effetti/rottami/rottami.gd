@@ -184,7 +184,7 @@ func _materiale(t: Tipo) -> ShaderMaterial:
 
 ## le texture e i numeri della vernice vera, più il rumore degli strappi
 static func copia_vernice(da: ShaderMaterial, a: ShaderMaterial) -> void:
-	for nome: StringName in [&"colore", &"orm", &"normali", &"rilievo", &"ruvidita_minima", &"lustro", &"strumenti"]:
+	for nome: StringName in [&"colore", &"orm", &"normali", &"rilievo", &"ruvidita_minima", &"lustro"]:
 		var valore: Variant = da.get_shader_parameter(nome) if da != null else null
 		if valore != null:
 			a.set_shader_parameter(nome, valore)

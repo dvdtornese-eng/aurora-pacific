@@ -19,7 +19,6 @@ var _freni: float = 0.0                   ## freni in picchiata: 0 chiusi, 1 ape
 var _anim: AnimationPlayer
 var _carrello: float = 0.0
 var _pilota: PilotaInCabina
-var _abitacolo: Abitacolo
 var _equipaggio: Array[PilotaInCabina] = []
 var _appesi: Array[Node3D] = []           ## bombe, razzi o siluri ancora attaccati
 var _quanti_appesi: int = 0
@@ -203,19 +202,6 @@ func pilota() -> PilotaInCabina:
 	return _pilota
 
 
-## si guarda dal posto di guida: la cabina prende i suoi particolari e gli strumenti si muovono. Lo chiama la regia a ogni fotogramma
-func abitacolo(si: bool) -> void:
-	if not si:
-		if _abitacolo != null:
-			_abitacolo.spegni()
-		return
-	if sagoma or scheda == null or not scheda.punti.has(&"occhi"):
-		return
-	if _abitacolo == null:
-		_abitacolo = Abitacolo.new(self)
-	_abitacolo.accendi(punto(&"occhi"))
-
-
 func passo_fatto() -> void:
 	super()
 	_volo_a = _volo_b
@@ -293,8 +279,6 @@ func _anima(delta: float) -> void:
 		_mostra_carrello()
 	if _pilota != null:
 		_pilota.segui(a, delta)
-	if _abitacolo != null:
-		_abitacolo.aggiorna(a, delta)
 	for p: PilotaInCabina in _equipaggio:
 		p.segui(a, delta)
 	if not _mobili.is_empty():

@@ -2,15 +2,10 @@
  "risorse": [
   {
    "file": "cruscotto_colore.webp",
-   "origine": "Quadranti, pannelli, comandi e scritte disegnati da strumenti/modelli/disegna_cruscotto.py (metà di sopra strumenti americani, metà di sotto giapponesi); nessuna immagine di altri",
-   "autore": "progetto Aurora Pacific",
-   "licenza": "propria"
-  },
-  {
-   "file": "abitacolo_disegno.webp",
-   "origine": "Fiancate, pavimento e mensole della cabina viste da dentro, disegnati da strumenti/modelli/disegna_abitacolo.py; nessuna immagine di altri",
-   "autore": "progetto Aurora Pacific",
-   "licenza": "propria"
+   "origine": "Metà di sopra: quadranti fotografati in Blender dal modello https://sketchfab.com/3d-models/douglas-tbd-devastator-5e8ae7e285d74f59b77fcbbd6a351f96 «Douglas TBD Devastator», CC BY 4.0, modificati. Pannelli, comandi e tutta la metà di sotto (strumenti giapponesi) disegnati da strumenti/modelli/disegna_cruscotto.py",
+   "autore": "helijah (Sketchfab) per i quadranti americani; il resto è del progetto",
+   "licenza": "cc-by-4.0",
+   "modifiche": "Quadranti ritagliati, rimessi in fila e ridimensionati."
   }
  ]
 }

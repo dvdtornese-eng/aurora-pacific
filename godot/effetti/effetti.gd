@@ -297,6 +297,7 @@ static func tremito(distanza: float, raggio: float) -> float:
 ## Davide, 23/12: «quando mi avvicino alle navi devo sentire le vibrazioni chiaramente». Le armi di una nave o di terra puntate su di lui fanno
 ## tremare lo schermo finché sparano, di più da vicino. Il cono è largo: mirano avanti a chi vola
 const SOTTO_TIRO: Vector2 = Vector2(250.0, 1100.0)    ## m: forte entro la prima distanza, niente oltre la seconda
+const VITA_TESA: float = 2.2                           ## quanto più lontano arrivano i colpi di navi e terra diretti a lui (come nel nucleo)
 const SOTTO_TIRO_VERSO: float = 0.96                  ## coseno: canne puntate entro 16 gradi da lui
 
 ## le canne sono puntate verso di lui
@@ -552,7 +553,7 @@ func _sparo(e: Evento) -> void:
 	elif v != null:
 		traccianti.vampa(v, locale, tipo, lampo)
 	var k: float = 0.0 if su_di_lui else a.resistenza * MondoSim.densita_relativa(e.pos.y)
-	traccianti.spara(_sul_mezzo(e, &"bocche"), e.vel + e.verso.normalized() * a.velocita, a.vita, tipo, e.chi, k, nato, e.chi == aerei.giocatore)
+	traccianti.spara(_sul_mezzo(e, &"bocche"), e.vel + e.verso.normalized() * a.velocita, a.vita * (VITA_TESA if su_di_lui else 1.0), tipo, e.chi, k, nato, e.chi == aerei.giocatore)
 
 
 func _pezzo(id: int) -> Mezzo:

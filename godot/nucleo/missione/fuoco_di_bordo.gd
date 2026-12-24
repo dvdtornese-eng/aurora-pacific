@@ -1,33 +1,28 @@
 class_name FuocoDiBordo
 extends RefCounted
 ## Davide, 23/12: «quando mi avvicino alle navi avversarie deve esserci tanta contraerea che mi spara», con colpi dritti e da molto
-## lontano; 24/12: «le navi sparano con tante mitragliatrici ciascuna, stessa cosa per cannoncini e mitragliatrici terrestri».
-## Oltre ai pezzi della missione (Batteria: sono loro che decidono la partita), ogni nave e ogni postazione di terra che ha aperto il
-## fuoco spara con molte canne insieme, sfalsate, più fitto quanto più chi gioca è vicino. Sono colpi che si vedono e si sentono:
-## partono dalle armi vere, qualcuno lo prende (scintille, lamiera, scossa), e i pezzi grossi di navi, terra e aeroporti scoppiano
-## davanti a lui, dentro la visuale («deve essere tutto scenico»): ci vola in mezzo. Non fanno danno e non toccano nient'altro. Così la
-## missione resta com'era e il telefono non simula centinaia di proiettili. Il caso è suo.
+## lontano. Oltre ai pezzi della missione (Batteria: sono loro che decidono la partita), le navi nemiche con un pezzo acceso e le
+## mitragliere di terra sparano addosso a chi gioca, più fitto quanto più è vicino. Sono colpi che si vedono e si sentono: partono dalle
+## armi vere, qualcuno lo prende (scintille, lamiera, scossa) e attorno scoppiano i pezzi grossi, ma non fanno danno e non toccano
+## nient'altro. Così la missione resta com'era e il telefono non simula centinaia di proiettili. Il caso è suo.
 
 const LEGGERE_M: float = 3600.0        ## m: da qui aprono mitragliere e cannoncini
 const PESANTI_M: float = 5500.0        ## m: da qui i pezzi grossi delle navi
 const VICINO_M: float = 700.0          ## m: più vicino di così il fuoco è al massimo
-const CANNE: int = 48                  ## postazioni che sparano insieme al massimo, navi e terra: le più vicine prima [scelta di gioco]
-const CANNE_TERRA: int = 5             ## attorno a ogni mitragliera di terra
-const POSTI: Dictionary[StringName, int] = {&"portaerei": 16, &"corazzata": 16, &"incrociatore": 12, &"cacciatorpediniere": 8, &"trasporto": 4,
-	&"petroliera": 4}
-const RAFFICA_COLPI: int = 3
-const CADENZA: float = 0.1             ## s fra due colpi della raffica
-const PAUSA_VICINO: float = 0.35       ## s fra due raffiche di una canna, da vicino
-const PAUSA_LONTANO: float = 1.0       ## s, al limite della portata
-const SCOPPI_VICINO: float = 0.42      ## s fra due scoppi davanti a lui, da vicino
-const SCOPPI_LONTANO: float = 1.6      ## s, al limite della portata dei pezzi grossi
-const DAVANTI_M: Vector2 = Vector2(55.0, 550.0)   ## quanto avanti a lui nascono: mai attaccati al muso
-const APPRESSO: float = 0.25           ## quota di scoppi vicini (entro 110 m): lo schermo trema
-const LIBERO_GRADI: float = 6.0        ## il mirino, i bersagli e i segni restano scoperti
-const VERTICALE_GRADI: float = 15.0    ## in piedi il telefono vede quasi solo questo di lato
-const LARGO_GRADI: float = 30.0        ## per traverso si vede anche più in là
-const A_SEGNO: float = 0.007           ## quota di colpi che lo prendono, da vicino
+const NAVI_INSIEME: int = 3            ## sparano le più vicine
+const TERRA_INSIEME: int = 6
+const AL_SECONDO: float = 90.0         ## colpi in più al secondo al massimo [scelta di gioco]
+const RAFFICA_COLPI: int = 6
+const CADENZA: float = 0.09            ## s fra due colpi della raffica
+const PAUSA_VICINO: float = 0.55       ## s fra due raffiche di una postazione, da vicino
+const PAUSA_LONTANO: float = 3.0       ## s, al limite della portata
+const SCOPPI_VICINO: float = 1.0       ## s fra due scoppi dei pezzi grossi di una nave, da vicino
+const SCOPPI_LONTANO: float = 2.6
+const ADDOSSO: float = 0.12            ## quota di scoppi proprio accanto: lo schermo trema forte
+const A_SEGNO: float = 0.02            ## quota di colpi che lo prendono, da vicino
 const GUARDA: int = 15                 ## passi fra due scelte di chi spara
+const POSTI: Dictionary[StringName, int] = {&"portaerei": 8, &"corazzata": 8, &"incrociatore": 6, &"cacciatorpediniere": 4, &"trasporto": 3,
+	&"petroliera": 2}
 const GROSSI: Array[StringName] = [&"portaerei", &"corazzata", &"incrociatore", &"cacciatorpediniere"]
 const ARMA: Dictionary[int, StringName] = {Mezzo.GIAPPONE: &"tipo99_2", Mezzo.USA: &"m2_50"}
 
@@ -37,16 +32,15 @@ var scoppiati: int = 0
 var presi: int = 0
 var caso: Caso = Caso.new()
 var spara: PackedInt32Array = PackedInt32Array()                ## indici in Battaglia.navi di chi spara adesso
-var quante: PackedInt32Array = PackedInt32Array()               ## e con quante canne
 var a_terra: PackedInt32Array = PackedInt32Array()              ## indici in Battaglia.batterie delle mitragliere di terra a tiro
-var canne_terra: PackedInt32Array = PackedInt32Array()
-var pesanti: PackedInt32Array = PackedInt32Array()              ## e dei pezzi grossi di terra e degli aeroporti
-var batteria: Dictionary[int, int] = {}                         ## nave → chi risulta sparare: il suo primo pezzo acceso, o la nave stessa
-var attesa: Dictionary[int, PackedFloat32Array] = {}            ## chi (nave o batteria) → per canna, s al prossimo colpo
-var restano: Dictionary[int, PackedInt32Array] = {}             ## chi → per canna, colpi ancora nella raffica
-var manca_scoppio: float = 0.3                                  ## s al prossimo colpo dei pezzi grossi
-## in viaggio: quando scoppiano (pezzi grossi); quando arriva, chi l'ha sparato e in che direzione (colpi a segno)
+var batteria: Dictionary[int, int] = {}                         ## nave → id del suo primo pezzo acceso: è lui «chi ha sparato»
+var attesa: Dictionary[int, PackedFloat32Array] = {}            ## chi (nave o batteria) → per postazione, s al prossimo colpo
+var restano: Dictionary[int, PackedInt32Array] = {}             ## chi → per postazione, colpi ancora nella raffica
+var grossi: Dictionary[int, float] = {}                         ## nave → s al prossimo scoppio
+var credito: float = 0.0
+## in viaggio: quando arriva e dove scoppia (pezzi grossi); quando arriva, chi l'ha sparato e in che direzione (colpi a segno)
 var _quando: PackedFloat64Array = PackedFloat64Array()
+var _dove: PackedVector3Array = PackedVector3Array()
 var _colpo_quando: PackedFloat64Array = PackedFloat64Array()
 var _colpo_da: PackedInt32Array = PackedInt32Array()
 var _colpo_verso: PackedVector3Array = PackedVector3Array()
@@ -66,20 +60,13 @@ func passo(dt: float, b: Battaglia) -> void:
 		return
 	if posmod(b.passo_n, GUARDA) == 0:
 		_scegli(b, io)
-	for i: int in spara.size():
-		if spara[i] < b.navi.size():
-			var n: Nave = b.navi[spara[i]]
-			var d: float = n.pos.distance_to(io.pos)
-			if batteria.has(n.id) and not n.affonda and d <= LEGGERE_M:
-				_canne(dt, b, n.id, batteria[n.id], n.squadra, quante[i], n, Vector3.ZERO, io, d, t)
-	for i: int in a_terra.size():
-		var k: int = a_terra[i]
+	credito = minf(credito + AL_SECONDO * dt, 4.0)
+	for k: int in spara:
+		if k < b.navi.size():
+			_nave(dt, b, b.navi[k], io, t)
+	for k: int in a_terra:
 		if k < b.batterie.size() and b.batterie[k].accesa and b.batterie[k].vivo:
-			var x: Batteria = b.batterie[k]
-			var d: float = x.pos.distance_to(io.pos)
-			if d <= LEGGERE_M and io.pos.y > x.pos.y:
-				_canne(dt, b, x.id, x.id, x.squadra, canne_terra[i], null, x.pos, io, d, t)
-	_grossi(dt, b, io, t)
+			_terra(dt, b, b.batterie[k], io, t)
 
 
 ## ciò che era in viaggio arriva
@@ -87,10 +74,9 @@ func _arrivi(b: Battaglia, io: Aereo, t: float) -> void:
 	var i: int = 0
 	while i < _quando.size():
 		if t >= _quando[i]:
-			if io.vivo:
-				b.evento(Evento.Tipo.SCOPPIO_FLAK, davanti(b, io)).forza = Batteria.RAGGIO_SCOPPIO
-				scoppiati += 1
+			b.evento(Evento.Tipo.SCOPPIO_FLAK, _dove[i]).forza = Batteria.RAGGIO_SCOPPIO
 			_quando.remove_at(i)
+			_dove.remove_at(i)
 		else:
 			i += 1
 	i = 0
@@ -111,58 +97,35 @@ func _arrivi(b: Battaglia, io: Aereo, t: float) -> void:
 			i += 1
 
 
-## chi è a tiro, i più vicini prima. Una nave con pezzi della missione spara finché ne ha uno acceso e in piedi; le altre navi di quella
-## flotta si uniscono quando la flotta ha aperto il fuoco. Le mitragliere di terra accese, ognuna con le sue canne attorno
+## chi è a tiro, i più vicini prima: navi nemiche a galla con un pezzo acceso, e mitragliere di terra
 func _scegli(b: Battaglia, io: Aereo) -> void:
 	batteria.clear()
-	pesanti.clear()
-	var armate: Dictionary[int, bool] = {}   # navi che nella missione hanno pezzi loro
-	var allarme: bool = false
-	var tiro: Array[Vector3] = []            # (distanza, indice, 0 nave o 1 terra)
+	var terra: Array[Vector2] = []           # (distanza, indice)
 	for k: int in b.batterie.size():
 		var x: Batteria = b.batterie[k]
-		if x.squadra == io.squadra:
+		if not x.accesa or not x.vivo:
 			continue
 		if x.a_bordo != null:
-			armate[x.a_bordo.id] = true
-			if x.accesa and x.vivo:
-				allarme = true
-				if not batteria.has(x.a_bordo.id):
-					batteria[x.a_bordo.id] = x.id
-		elif x.accesa and x.vivo:
-			var d: float = x.pos.distance_to(io.pos)
-			if not Batteria.MITRAGLIERE.has(x.arma):
-				if d < PESANTI_M:
-					pesanti.append(k)
-			elif d < LEGGERE_M:
-				tiro.append(Vector3(d, float(k), 1.0))
+			if not batteria.has(x.a_bordo.id):
+				batteria[x.a_bordo.id] = x.id
+		elif x.squadra != io.squadra and Batteria.MITRAGLIERE.has(x.arma) and x.pos.distance_to(io.pos) < LEGGERE_M:
+			terra.append(Vector2(x.pos.distance_to(io.pos), float(k)))
+	var vicine: Array[Vector2] = []
 	for k: int in b.navi.size():
 		var n: Nave = b.navi[k]
-		if n.squadra == io.squadra or not n.vivo or n.affonda:
+		if n.squadra == io.squadra or not n.vivo or n.affonda or not batteria.has(n.id):
 			continue
-		if allarme and not armate.has(n.id):
-			batteria[n.id] = n.id
-		if batteria.has(n.id) and n.pos.distance_to(io.pos) < PESANTI_M:
-			tiro.append(Vector3(n.pos.distance_to(io.pos), float(k), 0.0))
-	tiro.sort()
-	spara.clear()
-	quante.clear()
+		var d: float = n.pos.distance_to(io.pos)
+		if d < PESANTI_M:
+			vicine.append(Vector2(d, float(k)))
+	terra.sort()
+	vicine.sort()
 	a_terra.clear()
-	canne_terra.clear()
-	var libere: int = CANNE
-	for v: Vector3 in tiro:
-		if libere <= 0:
-			break
-		var k: int = int(v.y)
-		var sue: int = mini(libere, CANNE_TERRA if v.z > 0.5 else int(POSTI.get(b.navi[k].classe, 4)))
-		if v.z > 0.5:
-			a_terra.append(k)
-			canne_terra.append(sue)
-		else:
-			spara.append(k)
-			quante.append(sue)
-		if v.x <= LEGGERE_M:
-			libere -= sue
+	for j: int in mini(terra.size(), TERRA_INSIEME):
+		a_terra.append(int(terra[j].y))
+	spara.clear()
+	for j: int in mini(vicine.size(), NAVI_INSIEME):
+		spara.append(int(vicine[j].y))
 
 
 ## 0 da vicino, 1 al limite della portata delle mitragliere
@@ -170,39 +133,63 @@ static func _lontano(d: float) -> float:
 	return clampf((d - VICINO_M) / (LEGGERE_M - VICINO_M), 0.0, 1.0)
 
 
-## le raffiche di tutte le canne di `chi`, sfalsate: `n` è la nave (null a terra, dove stanno attorno a `qui`)
-func _canne(dt: float, b: Battaglia, chi: int, da: int, squadra: int, canne: int, n: Nave, qui: Vector3, io: Aereo, d: float, t: float) -> void:
-	var a: PackedFloat32Array = attesa.get(chi, PackedFloat32Array())
-	var r: PackedInt32Array = restano.get(chi, PackedInt32Array())
-	while a.size() < canne:
-		a.append(caso.tra(0.0, PAUSA_VICINO + CADENZA * RAFFICA_COLPI))
-		r.append(0)
+func _nave(dt: float, b: Battaglia, n: Nave, io: Aereo, t: float) -> void:
+	if not batteria.has(n.id) or n.affonda:
+		return
+	var d: float = n.pos.distance_to(io.pos)
+	if n.classe in GROSSI:
+		var manca: float = grossi.get(n.id, 0.3) - dt
+		if manca <= 0.0:
+			var quanto: float = clampf((d - VICINO_M) / (PESANTI_M - VICINO_M), 0.0, 1.0)
+			manca = lerpf(SCOPPI_VICINO, SCOPPI_LONTANO, quanto) * caso.tra(0.75, 1.3)
+			_grosso(b, n, io, t)
+		grossi[n.id] = manca
+	if d <= LEGGERE_M:
+		_postazioni(dt, b, n.id, batteria[n.id], n.squadra, POSTI.get(n.classe, 2), n, Vector3.ZERO, io, d, t)
+
+
+func _terra(dt: float, b: Battaglia, x: Batteria, io: Aereo, t: float) -> void:
+	var d: float = x.pos.distance_to(io.pos)
+	if d <= LEGGERE_M and io.pos.y > x.pos.y:
+		_postazioni(dt, b, x.id, x.id, x.squadra, 1, null, x.pos + Vector3(0.0, 1.6, 0.0), io, d, t)
+
+
+## le raffiche delle postazioni di `chi`: `n` è la nave (null per un pezzo a terra, che sta in `qui`)
+func _postazioni(dt: float, b: Battaglia, chi: int, da: int, squadra: int, posti: int, n: Nave, qui: Vector3, io: Aereo, d: float,
+		t: float) -> void:
+	if not attesa.has(chi):
+		var a0: PackedFloat32Array = PackedFloat32Array()
+		var r0: PackedInt32Array = PackedInt32Array()
+		r0.resize(posti)
+		for p: int in posti:
+			a0.append(caso.tra(0.0, 0.8))
+		attesa[chi] = a0
+		restano[chi] = r0
+	var a: PackedFloat32Array = attesa[chi]
+	var r: PackedInt32Array = restano[chi]
 	var lontano: float = _lontano(d)
-	for p: int in canne:
+	# da lontano sparano solo alcune postazioni
+	var attivi: int = maxi(1, int(ceil(float(posti) * lerpf(1.0, 0.35, lontano))))
+	for p: int in attivi:
 		a[p] -= dt
 		if a[p] > 0.0:
 			continue
 		if r[p] <= 0:
 			r[p] = RAFFICA_COLPI
-		_colpo(b, postazione(n, p, canne) if n != null else a_terra_in(qui, p, canne), da, squadra, io, lontano, t)
+		if credito >= 1.0:
+			credito -= 1.0
+			_colpo(b, postazione(n, p, posti) if n != null else qui, da, squadra, io, lontano, t)
 		r[p] -= 1
-		a[p] += CADENZA if r[p] > 0 else lerpf(PAUSA_VICINO, PAUSA_LONTANO, lontano) * caso.tra(0.7, 1.3)
+		a[p] = CADENZA if r[p] > 0 else lerpf(PAUSA_VICINO, PAUSA_LONTANO, lontano) * caso.tra(0.7, 1.3)
 	attesa[chi] = a
 	restano[chi] = r
 
 
-## la canna `p` di `canne`: lungo tutta la nave, alternate a dritta e a sinistra del ponte
-static func postazione(n: Nave, p: int, canne: int) -> Vector3:
-	var lungo: float = lerpf(-0.42, 0.42, (float(p) + 0.5) / float(canne)) * n.lunga()
+## la postazione `p` di `posti`: lungo i bordi del ponte, a dritta e a sinistra
+static func postazione(n: Nave, p: int, posti: int) -> Vector3:
+	var lungo: float = lerpf(-0.38, 0.38, (float(p) + 0.5) / float(posti)) * n.lunga()
 	var lato: float = n.larga() * (0.45 if p % 2 == 0 else -0.45)
 	return n.pos + n.assetto * Vector3(lato, n.ponte() + 1.5, lungo)
-
-
-## a terra: in cerchio attorno alla mitragliera della missione, a pochi metri
-static func a_terra_in(qui: Vector3, p: int, canne: int) -> Vector3:
-	var giro: float = TAU * float(p) / float(canne)
-	var largo: float = 4.0 + 3.0 * float(p % 2)
-	return qui + Vector3(Numeri.coseno(giro) * largo, 1.6, Numeri.sen(giro) * largo)
 
 
 ## verso dove tirare un colpo dritto perché incontri chi vola a velocità costante
@@ -228,52 +215,18 @@ func _colpo(b: Battaglia, bocca: Vector3, da: int, squadra: int, io: Aereo, lont
 		_colpo_verso.append(dritto)
 
 
-## i pezzi grossi (navi, terra, aeroporti) che lo tengono sotto tiro: la vampa parte da uno di loro, lo scoppio arriva dopo il volo
-func _grossi(dt: float, b: Battaglia, io: Aereo, t: float) -> void:
-	manca_scoppio -= dt
-	if manca_scoppio > 0.0:
-		return
-	var bocche: PackedVector3Array = PackedVector3Array()
-	var chi: PackedInt32Array = PackedInt32Array()
-	for k: int in spara:
-		var n: Nave = b.navi[k] if k < b.navi.size() else null
-		if n != null and n.classe in GROSSI and not n.affonda and batteria.has(n.id):
-			bocche.append(postazione(n, int(caso.tra(0.0, 1.99)), 3))
-			chi.append(batteria[n.id])
-	for k: int in pesanti:
-		if k < b.batterie.size() and b.batterie[k].accesa and b.batterie[k].vivo:
-			bocche.append(b.batterie[k].pos + Vector3(0.0, 2.0, 0.0))
-			chi.append(b.batterie[k].id)
-	if bocche.is_empty():
-		manca_scoppio = 0.3
-		return
-	var vicino: float = INF
-	for bocca: Vector3 in bocche:
-		vicino = minf(vicino, bocca.distance_to(io.pos))
-	var quanto: float = clampf((vicino - VICINO_M) / (PESANTI_M - VICINO_M), 0.0, 1.0)
-	manca_scoppio = lerpf(SCOPPI_VICINO, SCOPPI_LONTANO, quanto) * caso.tra(0.6, 1.4)
-	var i: int = mini(int(caso.numero() * float(bocche.size())), bocche.size() - 1)
-	_quando.append(t + clampf(bocche[i].distance_to(io.pos) / Batteria.VEL_GRANATA, 0.2, 6.0))
-	var e: Evento = b.evento(Evento.Tipo.SPARO, bocche[i], chi[i])
+## un colpo dei pezzi grossi: scoppia attorno a dove chi gioca sarà
+func _grosso(b: Battaglia, n: Nave, io: Aereo, t: float) -> void:
+	var bocca: Vector3 = postazione(n, int(caso.tra(0.0, 1.99)), 3)
+	var volo: float = (io.pos - bocca).length() / Batteria.VEL_GRANATA
+	var punto: Vector3 = io.pos + io.vel * volo
+	var lontano: float = caso.tra(12.0, 30.0) if caso.numero() < ADDOSSO else caso.tra(40.0, 140.0)
+	var via: Vector3 = Vector3(caso.tra(-1.0, 1.0), caso.tra(-0.6, 0.6), caso.tra(-1.0, 1.0))
+	via = via.normalized() if via.length_squared() > 0.01 else Vector3.UP
+	scoppiati += 1
+	_quando.append(t + volo)
+	_dove.append(punto + via * lontano)
+	var e: Evento = b.evento(Evento.Tipo.SPARO, bocca, batteria[n.id])
 	e.nome = &"cannone_navale_127"
-	e.verso = (io.pos - bocche[i]).normalized()
+	e.verso = (punto - bocca).normalized()
 	e.forza = 0.0
-
-
-## dove scoppia: avanti a chi gioca, di lato alla rotta e mai in mezzo al mirino, così ci vola in mezzo
-func davanti(b: Battaglia, io: Aereo) -> Vector3:
-	var f: Vector3 = io.vel.normalized() if io.vel.length_squared() > 1.0 else io.avanti()
-	var destra: Vector3 = f.cross(Vector3.UP)
-	destra = destra.normalized() if destra.length_squared() > 0.001 else io.destra()   # dritti in su o in giù
-	var su: Vector3 = destra.cross(f)
-	var presso: bool = caso.numero() < APPRESSO
-	var lontano: float = caso.tra(DAVANTI_M.x, 110.0) if presso else lerpf(110.0, DAVANTI_M.y, caso.numero() * caso.numero())
-	# angoli sullo schermo: quanto è di lato e quanto è in alto, mai dentro il cerchio libero del mirino
-	var lato: float = caso.tra(LIBERO_GRADI, VERTICALE_GRADI) if caso.numero() < 0.65 else caso.tra(VERTICALE_GRADI, LARGO_GRADI)
-	lato *= 1.0 if caso.numero() < 0.5 else -1.0
-	var alto: float = caso.tra(-5.0, 13.0)
-	var di_lato: float = lato * Numeri.GRADI       # tangente con seno e coseno di Numeri: nel nucleo niente matematica del sistema
-	var in_su: float = alto * Numeri.GRADI
-	var p: Vector3 = io.pos + (f + destra * (Numeri.sen(di_lato) / Numeri.coseno(di_lato)) + su * (Numeri.sen(in_su) / Numeri.coseno(in_su))) * lontano
-	p.y = maxf(p.y, maxf(b.mondo.quota_suolo(p.x, p.z), 0.0) + 12.0)
-	return p

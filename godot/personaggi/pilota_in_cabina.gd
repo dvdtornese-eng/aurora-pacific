@@ -18,7 +18,7 @@ const LONTANI: Dictionary[int, String] = {
 }
 ## dagli occhi al centro della testa, che è l'origine del modello
 const OCCHI_TESTA: Vector3 = Vector3(0.0, -0.01, 0.095)
-const SPANNA: float = 0.52                   ## m dalla camera: dalla cabina, più vicino di così del pilota non si disegna niente
+const SPANNA: float = 0.34                   ## m dalla camera: dalla cabina, più vicino di così del pilota non si disegna niente
 ## m: oltre non si disegna, se chi lo mette a sedere non dice dove finisce il vetro (il modello lontano dell'aereo è tutto chiuso)
 const VISTO_FINO_A: float = 160.0
 ## m: più in là basta la versione da lontano. Dove gli aerei perdono presto il dettaglio (telefono) la perde prima anche lui
@@ -184,7 +184,7 @@ func segui(a: Aereo, delta: float) -> void:
 	var collo: Quaternion = Quaternion.IDENTITY.slerp(dal_busto, 0.38)
 	_ossa.set_bone_pose_rotation(_osso[&"Collo"], collo)
 	_ossa.set_bone_pose_rotation(_osso[&"Testa"], collo.inverse() * dal_busto)
-	_ossa.set_bone_pose_scale(_osso[&"Testa"], Vector3.ONE)
+	_ossa.set_bone_pose_scale(_osso[&"Testa"], Vector3.ONE * (0.001 if in_soggettiva else 1.0))
 
 	var gas: float = 1.0 if c.emergenza else (0.0 if c.freno else c.manetta)
 	var fermo: float = 0.0 if mani_ferme else 1.0
@@ -310,8 +310,8 @@ func _monta(via: String) -> void:
 		m.custom_aabb = INGOMBRO
 
 
-## Dagli occhi del pilota non si disegna ciò che sta a meno di una spanna da loro: testa, casco, colletto, cuffie e cinghie (22/12,
-## visuali dalla cabina). L'osso della testa non si stringe: stirava il colletto in schegge davanti a chi guarda in basso (23/12)
+## Dagli occhi del pilota non si disegna ciò che sta a meno di una spanna da loro. Stringere l'osso della testa non basta: colletto, cuffie
+## e cinghie seguono anche le spalle, e restavano stirati davanti alla camera (22/12, visuali dalla cabina)
 func _vicino_agli_occhi(sparisce: bool) -> void:
 	for m: MeshInstance3D in _vicini:
 		for i: int in m.mesh.get_surface_count():
