@@ -41,7 +41,7 @@ const CRESCE: float = 0.16            ## s
 const PULSANTI: Dictionary[StringName, Array] = {
 	&"fuoco": ["FIRE", 96.0, 17, Color(1.0, 0.45, 0.3)],
 	&"turbo": ["BOOST", 72.0, 13, TemaUI.CREMA],
-	&"freno": ["BRAKE", 58.0, 12, TemaUI.CREMA],   ## col tocco il freno; senza, solo la spia dei freni di picchiata (col disegno)
+	&"freno": ["BRAKE", 48.0, 11, TemaUI.CREMA],   ## col tocco il freno; senza, solo la spia dei freni di picchiata (col disegno)
 	&"sgancio": ["", 62.0, 11, TemaUI.AMBRA],
 	&"posto": ["", 58.0, 11, TemaUI.CREMA],        ## solo sui grandi aerei: pilota, torrette, traguardo
 	&"bersaglio": ["", 50.0, 10, TemaUI.CREMA],    ## tenuto, guarda il nemico agganciato; con un gregario il tocco breve dà l'ordine
@@ -250,7 +250,7 @@ func disponi() -> void:
 	# restano come spie nell'angolo
 	var base: float = 0.0 if telefono else 24.0
 	var posti: Dictionary[StringName, Vector2] = {
-		&"fuoco": Vector2(0, 0), &"turbo": Vector2(108, 0), &"freno": Vector2(186, 4) if con_tocco else Vector2(78, 0),
+		&"fuoco": Vector2(0, 0), &"turbo": Vector2(108, 0), &"freno": Vector2(182, 4) if con_tocco else Vector2(78, 0),
 		&"sgancio": Vector2(104, 84) if con_tocco else Vector2(0, 0), &"posto": Vector2(19, 116),
 		&"bersaglio": Vector2(38, 100),     # appena sopra FIRE: lì il pollice arriva senza coprire l'aereo
 	}
