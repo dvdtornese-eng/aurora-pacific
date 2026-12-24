@@ -30,6 +30,7 @@ var _tremo: Vector2 = Vector2.ZERO
 
 
 func decidi(b: Battaglia) -> ComandiVolo:
+	mira_ferma(b)
 	var c: ComandiVolo = comandi
 	c.azzera()
 	var io: Aereo = b.giocatore
@@ -47,6 +48,33 @@ func decidi(b: Battaglia) -> ComandiVolo:
 	if ponte != &"":
 		return _apponta(b, io, c, Portaerei.di(b, ponte))
 	return _a_caccia(b, io, c, 220.0)
+
+
+const QUASI_SUL_MIRINO: float = 0.15     ## rad: oltre, il colpo va dove punta il muso
+
+## Il pilota finto è uno che mira bene. Fino al 23/12 ci pensava l'aiuto al tiro del gioco, che Davide ha tolto («mai»): per le prove, e
+## solo qui, i colpi appena usciti vanno sull'anticipo di chi è nel cerchio del mirino, se il muso è già quasi lì. Le prove di campagna
+## controllano che le missioni funzionino (gruppi, inneschi, esiti), non quanto è difficile mirare: quello lo giudica chi gioca.
+## Si chiama prima di ogni passo: i colpi sparati nel passo prima hanno ancora tutta la loro vita, non si sono mossi
+static var _dado: Caso = Caso.new(2412)
+
+
+static func mira_ferma(b: Battaglia) -> void:
+	var io: Aereo = b.giocatore
+	var lui: Aereo = b.presa.bersaglio
+	if lui == null or not io.vivo or b.postazioni.attivo > 0:
+		return
+	var bal: Balistica = b.colpi
+	for i: int in bal.quanti:
+		if bal.padrone[i] != io.id:
+			continue
+		var w: Armi.Arma = b.armi.elenco[bal.arma[i]]
+		if bal.vita[i] < w.vita - 0.001:
+			continue
+		# dalla sua bocca al punto d'anticipo, con la sua dispersione: come faceva il gioco
+		var anticipo: Vector3 = Armi.versore_di_tiro(bal.pos[i], lui.pos, lui.vel, io.vel, w, true)
+		if io.avanti().angle_to(anticipo) <= QUASI_SUL_MIRINO:
+			bal.vel[i] = io.vel + Armi.disperdi(anticipo, w.dispersione, _dado) * w.velocita
 
 
 ## l'aereo brucia, e la spia mostra la fiamma con le frecce in giù: chi gioca picchia finché non si spegne, se c'è posto sotto
