@@ -147,14 +147,13 @@ static func gruppo(nome: String, opzioni: Array, valore: Variant, azione: Callab
 
 
 ## un cursore da `da` a `a`; il valore si scrive accanto al nome come percentuale
-static func cursore(nome: String, valore: float, da: float, a: float, passo: float, azione: Callable, p: float, gradi: bool = false) -> VBoxContainer:
+static func cursore(nome: String, valore: float, da: float, a: float, passo: float, azione: Callable, p: float) -> VBoxContainer:
 	var v: VBoxContainer = VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	var testa: HBoxContainer = HBoxContainer.new()
 	v.add_child(testa)
 	testa.add_child(titoletto(nome, p))
-	var scritto: Callable = func(x: float) -> String: return "%d°" % roundi(x) if gradi else "%d%%" % roundi(x * 100.0)
-	var quanto: Label = KitMenu.etichetta(scritto.call(valore))
+	var quanto: Label = KitMenu.etichetta("%d%%" % roundi(valore * 100.0))
 	KitMenu.carattere(quanto, TemaUI.note(), 16.0 * p)
 	testa.add_child(quanto)
 	var s: HSlider = HSlider.new()
@@ -180,7 +179,7 @@ static func cursore(nome: String, valore: float, da: float, a: float, passo: flo
 	fuoco.draw_center = false
 	s.add_theme_stylebox_override("focus", fuoco)
 	s.value_changed.connect(func(x: float) -> void:
-		quanto.text = scritto.call(x)
+		quanto.text = "%d%%" % roundi(x * 100.0)
 		azione.call(x))
 	v.add_child(s)
 	return v

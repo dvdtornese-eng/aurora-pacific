@@ -121,6 +121,7 @@ func _fatto(b: Battaglia) -> void:
 		b.ripara(&"giocatore")
 		var dopo: Danni = io.danni as Danni
 		dopo.intoccabile = prima.intoccabile             # la riparazione rifà l'aereo, non le regole di questa partita
+		dopo.armamento.presa = prima.armamento.presa
 	if carico != &"" and io.carico_rimasto < io.portati.size():
 		b.carica(io, carico)
 	_radio(b, "rifornito")

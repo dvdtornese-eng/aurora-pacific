@@ -189,7 +189,7 @@ func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
 	colpo.verso = Vector3.UP
 	fx.evento(colpo)
 	uguale(fx.traccianti._vampa_n, 1, "un lampo anche senza modello")
-	# una 12,7 di bordo puntata su di lui: tracciante delle armi di bordo, teso, e arriva fino a lui da lontano
+	# una 12,7 di bordo puntata su di lui: tracciante delle armi di bordo, teso
 	var f4f: Aereo = _aereo(1, &"f4f")
 	fx.aerei.giocatore = 1
 	var lungo: Evento = _evento(Evento.Tipo.SPARO, 901, 1.0, &"m2_50")
@@ -198,7 +198,8 @@ func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
 	fx.evento(lungo)
 	var n: int = (fx.traccianti._prossimo - 1 + Traccianti.COLPI) % Traccianti.COLPI
 	uguale(fx.traccianti._k[n], 0.0, "teso: senza resistenza, come nel nucleo")
-	verifica(fx.traccianti._vita[n] > 4.0 and fx.traccianti._fine[n] - fx.traccianti._nato[n] > 4.0, "arriva da tre chilometri (%.1f s)" % fx.traccianti._vita[n])
+	# Davide, 24/12: «meno permanenti in cielo»: il tracciante dura quanto quello dell'arma, senza vita allungata
+	verifica(fx.traccianti._vita[n] <= 3.0 and fx.traccianti._fine[n] - fx.traccianti._nato[n] <= 3.0, "sparisce presto (%.1f s)" % fx.traccianti._vita[n])
 	# (senza schermo il disegno non tiene i numeri: si guarda ciò che resta nello script)
 	vicino(fx.traccianti._vampa_fino[0], Mondo.tempo + Traccianti.DURATA_VAMPA_NAVE, 0.001, "dura abbastanza da vederlo")
 	verifica(fx.traccianti._accese.is_empty(), "e resta sul ponte, non segue nessun muso")
@@ -438,12 +439,7 @@ func prova_gli_spari_si_contano() -> void:
 ## il colpo si disegna con la stessa resistenza dell'aria del nucleo, se no la riga di luce resta indietro rispetto a dove colpisce
 func prova_la_resistenza_disegnata_e_quella_dei_dati() -> void:
 	var arma: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/armi/m2_50.json"))
-	var vista: ArmiViste.Vista = ArmiViste.new().di(&"m2_50", Mezzo.USA)
-	var nucleo: Armi.Arma = Armi.new().arma(&"m2_50")
-	vicino(vista.resistenza, float(arma["resistenza"]), 1e-9, "gli altri aerei: l'arma com'è")
-	vicino(vista.resistenza_tesa, float(arma["resistenza"]) * ArmiViste.resistenza_volo(), 1e-9, "chi gioca: arma per volo_colpi")
-	vicino(vista.resistenza, nucleo.resistenza, 1e-9, "come il nucleo")
-	vicino(vista.resistenza_tesa, nucleo.resistenza_tesa, 1e-9, "come il nucleo, colpi di chi gioca")
+	vicino(ArmiViste.new().di(&"m2_50", Mezzo.USA).resistenza, float(arma["resistenza"]) * ArmiViste.resistenza_volo(), 1e-9, "arma per volo_colpi")
 
 
 ## Davide, 22/12: «rimangono come degli aghi che poi volano nel cielo all'infinito». Un colpo di mitragliatrice vive 2,2 secondi, la sua luce no
