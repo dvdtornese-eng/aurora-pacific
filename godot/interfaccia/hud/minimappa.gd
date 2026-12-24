@@ -1,11 +1,12 @@
 extends "res://interfaccia/hud/pezzo.gd"
 ## La carta tonda, muso in su, col terreno sotto (isole, bassi fondali, monti, piste; Davide, 23/12). Gli stessi segni che in volo: rombo
-## rosso agli avversari (giallo quelli da colpire), quadrato blu agli amici, più grandi le navi; un anello ambra chi non è ancora
+## rosso agli avversari (più grande quello da colpire), quadrato blu agli amici, più grandi le navi; un anello chiaro chi non è ancora
 ## riconosciuto. I contatti più lontani stanno sul bordo.
 ## Attorno, come sul cruscotto, stanno attaccati i tre quadranti: toccandola si ingrandiscono tutti insieme (`HudVolo.ingrandisci`).
 
 enum { NEMICO, AMICO, BERSAGLIO, IGNOTO }  ## di chi è un contatto; il genere (aereo, nave, a terra) sta in z / DI_CHI
 const DI_CHI: int = 4
+const A_COLPIRE: float = 1.45  ## quanto è più grande sulla carta il nemico che la missione dice di colpire
 const PORTATA: float = 4000.0            ## metri dal centro al bordo, carta piccola
 const PORTATA_GRANDE: float = 10000.0    ## ingrandita si vede più lontano: l'isola intera, non solo l'acqua sotto
 const Rilievo := preload("res://interfaccia/hud/rilievo.gdshader")
@@ -235,14 +236,14 @@ func _draw() -> void:
 	for capi: PackedVector2Array in piste:
 		_pista(c, r, capi[0], capi[1])
 	var s: float = _misura_segni()
-	var colori: Array[Color] = [TemaUI.nemico(), TemaUI.amico(), TemaUI.bersaglio()]
+	var colori: Array[Color] = [TemaUI.nemico(), TemaUI.amico(), TemaUI.nemico()]   # chi va colpito è rosso anche lui: lo dice la misura
 	for v: Vector3 in contatti:
 		var p: Vector2 = c + Vector2(v.x, -v.y).limit_length(0.92) * r
 		var chi: int = int(v.z) % DI_CHI
 		if chi == IGNOTO:
-			timbro(_ignoto(s), p, AMBRA)
+			timbro(_ignoto(s), p, CREMA)
 		else:
-			timbro(_contatto(chi == AMICO, _grande(int(v.z) / DI_CHI)), p, colori[chi])
+			timbro(_contatto(chi == AMICO, _grande(int(v.z) / DI_CHI) * (A_COLPIRE if chi == BERSAGLIO else 1.0)), p, colori[chi])
 	timbro(_punta(s * 1.5), c)
 	if ago >= 0.0:
 		girato(_ago(r), c, nord + 0.7)

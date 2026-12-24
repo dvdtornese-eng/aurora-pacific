@@ -681,6 +681,7 @@ func _comandi(c: ComandiVolo) -> void:
 	m.fuoco = c.fuoco
 	m.fuoco_cannone = c.fuoco_cannone or c.fuoco
 	m.automatico = c.automatico
+	m.manovra = c.manovra
 	postazioni.cambia(self, giocatore, c.postazione)
 	m.postazione = postazioni.attivo
 	if postazioni.attivo > 0:            # chi gioca è a una torretta o al traguardo: l'aereo lo porta il copilota
@@ -688,6 +689,7 @@ func _comandi(c: ComandiVolo) -> void:
 		m.fuoco = false
 		m.fuoco_cannone = false
 		m.freni_picchiata = false
+		m.manovra = false
 	elif c.automatico:
 		secondo.guida(self, giocatore, c, m)
 	if c.automatico or postazioni.attivo > 0:
