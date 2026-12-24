@@ -73,6 +73,7 @@ func prova_contraerea() -> void:
 		{"id": "fuoco", "se": {"tipo": "tempo", "secondi": 5}, "allora": [{"tipo": "contraerea", "stato": "fuoco"}]},
 		{"id": "tace", "se": {"tipo": "tempo", "secondi": 40}, "allora": [{"tipo": "contraerea", "stato": "tace", "elenco": ["b1", "b2"]}]}]})
 	m["giocatore"]["pos"] = [0, 1200, 0]
+	m["fuoco_di_bordo"] = false      # qui si guardano i pezzi che fanno danno; il fuoco che si vede da lontano è in prova_a_tiro
 	var b: Battaglia = _apri(m)
 	uguale(_quanti(_vola(b, 4.9), Evento.Tipo.SPARO), 0, "tace finché un innesco non la accende")
 	var e: Array[Evento] = _vola(b, 35.0)

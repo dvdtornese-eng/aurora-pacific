@@ -105,6 +105,10 @@ il gioco si fermava al primo aereo colpito.
 `--esporta CARTELLA` fa solo la pagina, `--pagina CARTELLA` prova solo quella: servono dove il browser gira su una macchina senza Godot.
 Misurato il 22/12 in Chrome: al massimo 24 chiamate di disegno per tutta la scena; un aereo che esplode ne aggiunge 2 o 3. Velocità su un iPhone vero: [DA VERIFICARE].
 
+## Lo sparo dal 24/12 (prevale sulle sezioni più vecchie)
+- Come nel vecchio gioco: linea sottile giallo chiaro, larga uguale da capo a coda, che segue il colpo; vampa piccola e schiacciata. Niente stelle, aloni rossi o foglio di figure (resta solo lo sbuffo di fumo).
+- Di giorno la linea **copre** il fondo invece di sommarsi (`copre` in `traccianti.gdshader`): sommata al blu del mare diventa grigia.
+
 ## Traccianti e colpi a segno (22/12, dopo la prova di Davide: «aghi che volano all'infinito», «i colpi li trapassano senza effetto»)
 - Un colpo di mitragliatrice vive 2,2 secondi nel nucleo, ma la sua **luce** 0,8-1,2 (`brucia` in `Traccianti.TIPI`), poi arrossa, sfarfalla, cala più in
   fretta (`CEDE`) e si spegne. La contraerea brucia 6-9 secondi. Dietro resta 0,75 secondi un filo di fumo (`FILO`) che si torce e si dirada.

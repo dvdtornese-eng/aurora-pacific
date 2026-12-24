@@ -485,9 +485,15 @@ func _azione(a: Dictionary, giro: int, b: Battaglia) -> void:
 		"ripresa":
 			b.ripresa_chiesta = true
 		"contraerea":
+			var fuoco: bool = a["stato"] == "fuoco"
 			for x: Batteria in b.batterie:
 				if not a.has("elenco") or String(x.nome) in (a["elenco"] as Array):
-					x.accesa = a["stato"] == "fuoco"
+					x.accesa = fuoco
+					x.fermata = not fuoco
+			if fuoco:
+				b.sorpresa = false          # l'allarme è suonato: da qui vale la distanza
+			if not a.has("elenco"):
+				b.tacete = not fuoco        # cessato allarme per tutti: tacciono anche le navi senza pezzi di missione
 		"ponte":
 			b.per_nave[StringName(a["nave"])].ponte_chiuso = a["stato"] == "chiuso"
 		"proteggi":

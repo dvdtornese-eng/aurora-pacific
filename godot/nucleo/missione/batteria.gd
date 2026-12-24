@@ -9,6 +9,11 @@ const VOLA_PER: float = 1.8         ## quante volte il tempo che ci metterebbe s
 const SOPRA_M: float = 160.0         ## m sopra il bersaglio: dove tira chi fa solo scena («efficacia» zero)
 const SALVA: float = 1.7            ## s fra una salva e la successiva della batteria [scelta di gioco]
 
+## Davide, 24/12: «le navi nemiche o i nemici da terra si devono attivare per tempo a distanze predefinite e devono essere coerenti». Le distanze
+## sono due e valgono in ogni missione. Le usa il fuoco che si vede (FuocoDiBordo); chi fa danno resta quello della missione (accesa, portata)
+const LEGGERE_M: float = 3600.0      ## m: mitragliere e cannoncini
+const PESANTI_M: float = 5500.0      ## m: i pezzi grossi
+
 ## le batterie che tirano proiettili veri, con l'arma di dati/armi che le rappresenta; le altre sono cannoni a tempo
 const MITRAGLIERE: Dictionary[StringName, StringName] = {&"mitragliere_127": &"m2_50", &"mitragliere_25": &"tipo99_2"}
 
@@ -19,6 +24,7 @@ var a_tutti: bool = false           ## la contraerea nel panico: spara a chiunqu
 var a_bordo: Nave = null
 var scarto: Vector3 = Vector3.ZERO  ## posto sulla nave
 var accesa: bool = false
+var fermata: bool = false           ## la missione le ha detto di tacere (cessato allarme): non si vede più sparare
 var respiro: float = 1.0            ## quanto è lunga la pausa fra due raffiche (campo «respiro» nei dati): con molti pezzi, ognuno tira meno
 
 var _attesa: float = 0.0

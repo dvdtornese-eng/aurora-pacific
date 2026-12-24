@@ -551,6 +551,7 @@ func prova_portelli_non_pendono() -> void:
 
 func prova_texture_secondo_il_dispositivo() -> void:
 	Pacchetti.usa(null)          # una pagina finta lasciata da un'altra prova cambia quale immagine c'è (23/12: rosso solo in un certo ordine)
+	Vestito.dimentica()         # e la vernice già fatta con quella pagina resta in memoria: a6m a 4096 sul telefono (24/12)
 	for id: String in _tutti():
 		var lati: Array[int] = []
 		for profilo: String in ["high", "mobile"]:
