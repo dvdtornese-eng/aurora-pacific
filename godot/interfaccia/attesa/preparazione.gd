@@ -509,6 +509,21 @@ func _monta(nome: StringName) -> void:
 	for m: StringName in [&"imposta_profilo", &"imposta_camera"]:
 		if n.has_method(m):
 			n.call(m, _profilo if m == &"imposta_profilo" else camera)
+	if nome == &"cielo":
+		accendi_ombre_aerei(n, RenderingServer.get_current_rendering_method())
+
+
+## le ombre degli aerei nascono solo a partita montata e si vedono col primo aereo basso: il loro programma si compilava lì,
+## a battaglia in corso (Safari, 23/12). Qui se ne disegna una, vuota; dove il sole fa le ombre vere non nasce niente
+static func accendi_ombre_aerei(cielo: Node, metodo: String) -> MultiMeshInstance3D:
+	if not cielo.has_method(&"prepara_ombre_aerei"):
+		return null
+	cielo.call(&"prepara_ombre_aerei", metodo)
+	var ombre := cielo.get_node_or_null(^"OmbreAerei") as MultiMeshInstance3D
+	if ombre != null:
+		ombre.multimesh.visible_instance_count = 1
+		ombre.visible = true
+	return ombre
 
 
 ## ciò che è già stato disegnato si nasconde: se no ogni passo ridisegna mare, isole e mezzi di tutti quelli prima, e aspetta loro.
