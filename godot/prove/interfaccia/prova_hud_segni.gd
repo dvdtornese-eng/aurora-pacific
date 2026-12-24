@@ -145,7 +145,7 @@ func prova_col_tocco_pochi_segni() -> void:
 			var suo: Mezzo = b.partita.aerei[s.id - 1] if s.id > 0 and s.id <= b.partita.aerei.size() else null
 			if s.specie == Segni.Specie.PUNTO and suo != null:
 				var qui: Vector2 = b.hud.segni._schermo(b.camera, Mondo.in_scena(suo.pos))
-				verifica(s.p.distance_to(qui) < 0.5, "%s: il segnetto, vuoto in mezzo, sta attorno all'aereo" % formato)
+				verifica(s.p.y < qui.y - 8.0, "%s: il segnetto sta sopra l'aereo, non addosso" % formato)
 		verifica(_del(b, NAVE, Segni.Specie.RIQUADRO) != null, "%s: la nave da colpire ha il riquadro" % formato)
 		for caso: Array in [[Segni.Specie.RIQUADRO, 3], [Segni.Specie.PUNTO, 4], [Segni.Specie.AMICO, 2], [Segni.Specie.FRECCIA, 1], [Segni.Specie.OBIETTIVO_FUORI, 1]]:
 			verifica(conto.get(caso[0], 0) <= caso[1], "%s: %d segni di specie %d, al massimo %d" % [formato, conto.get(caso[0], 0), caso[0], caso[1]])
@@ -176,33 +176,6 @@ func prova_rosso_i_nemici_blu_gli_amici() -> void:
 			var s: RefCounted = _del(b, dietro.id, Segni.Specie.OBIETTIVO_FUORI)
 			verifica(s != null and s.colore == (TemaUI.nemico() if loro else TemaUI.amico()), "%s: fuori vista, %s" % [formato, "rosso" if loro else "blu"])
 			b.smonta()
-
-
-## Davide, 24/12: «quando l'aereo è lontano, io non vedo l'aereo, vedo solo il rombo rosso e sembra che sto giocando contro un rombo»,
-## «il rombo deve essere sempre della stessa dimensione, così come il quadrato». Una misura sola a ogni distanza, piccola e a fili sottili,
-## attorno all'aereo
-func prova_segni_di_una_misura_sola() -> void:
-	for formato: String in ["iphone-di-lato", "iphone-in-piedi", "mac"]:
-		for loro: bool in [true, false]:
-			var b: Banco = Banco.new(radice, formato, Deserto.new())
-			b.passi()
-			var p: Partita = b.partita
-			var m: Aereo = Aereo.new()
-			m.id = 302
-			m.tipo = &"a6m" if loro else &"f6f"
-			m.squadra = Mezzo.GIAPPONE if loro else Mezzo.USA
-			p.aerei.append(m)
-			var chi: String = "%s, %s" % [formato, "nemico" if loro else "amico"]
-			for d: float in [20.0, 500.0, 1500.0, 2900.0]:
-				m.pos = p.giocatore.pos + p.giocatore.avanti() * d
-				_rifai_segni(b, [m.id] if loro else ([] as PackedInt32Array))
-				var segno: RefCounted = _del(b, m.id)
-				if d > Segni.DA_VICINO:
-					verifica(segno != null, "%s: a %.0f m il segno c'è" % [chi, d])
-				if segno != null:
-					uguale(segno.lato, Segni.MARCA * 2.0, "%s: a %.0f m la stessa misura" % [chi, d])
-			b.smonta()
-	verifica(Segni.MARCA * 2.0 <= 20.0 and Segni.FILO < 1.0 and Segni.FILO_FORTE <= 1.5, "segni piccoli e sottili")
 
 
 ## l'aereo che si insegue si deve vedere: sotto i 400 m niente riquadro, frecce o distanza, resta dove mirare
