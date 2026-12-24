@@ -324,3 +324,7 @@ Scaricati da Sketchfab con l'accesso di Davide. Tutti modificati con `godot/stru
 - Emblemi (`godot/interfaccia/emblemi/`): disegnati da noi.
 - Quote delle mappe (`godot/dati/mappe/`), dal mosaico Terrain Tiles: United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration.
 - Controllo completo di licenze e autori: `docs/godot/LICENZE-G9.md`.
+
+## Sparo del gioco Godot (24/12, `godot/effetti/fogli/sparo.webp`)
+
+Vampate, colpi e fumo ritagliati (`godot/strumenti/effetti/ritaglia-sparo.py`) dalla tavola di riferimento che Davide ha disegnato con Gemini (Google) e consegnato al progetto.
