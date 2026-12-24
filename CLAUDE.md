@@ -7,6 +7,13 @@ Repository pubblico (così le Actions sono gratis): **mai password, chiavi, toke
 `godot/strumenti/prova.sh`. Licenze: ogni risorsa nuova nel `RISORSE.json` della cartella e in `app-sorgenti/aurora-squadron/pacifico/CREDITS.md`.
 Testi dell'interfaccia in italiano semplice; font e librerie in locale (niente CDN); ciò che non è verificato si segna `[DA VERIFICARE]`.
 
+## Risparmiare token
+
+- File `.gd` oltre 15 KB: non leggerlo intero. Prima la mappa, `grep -nE '^(static )?func |^class |^signal ' FILE | cut -c1-90`, poi solo le righe che servono (Read con `offset` e `limit`).
+- Storia: `git log --oneline`. Differenze: prima `git diff --stat`, poi i soli file che servono.
+- Ricerche larghe: prima `grep -rl` o `grep -c`, poi il file giusto.
+- Prove e build: tutto in un file, se ne leggono solo gli errori (il codice di uscita si controlla sempre).
+
 ## Vecchio gioco web (congelato)
 
 Sta in `app-sorgenti/aurora-squadron/pacifico/`, resta online: solo correzioni gravi, seguendo il suo `CLAUDE.md`. Le due parti non si toccano.
