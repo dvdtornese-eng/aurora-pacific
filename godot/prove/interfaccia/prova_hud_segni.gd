@@ -399,8 +399,6 @@ func prova_niente_segni_sotto_i_pulsanti() -> void:
 ## Una freccia sotto il pollice che tiene la leva non la vede nessuno (foto di op2-m2, op2-m3 e op2-s1, 22/12)
 func prova_niente_frecce_sotto_il_pollice() -> void:
 	for formato: String in ["iphone-di-lato", "iphone-in-piedi", "ipad-in-piedi", "ipad-di-lato"]:
-		if not Banco.FORMATI.has(formato):
-			continue
 		var b: Banco = Banco.new(radice, formato, Tappeto.new())
 		b.passi(2)
 		var segni: Node = b.hud.segni
@@ -616,3 +614,32 @@ func prova_sulla_mappa_gli_stessi_segni() -> void:
 	attesi.sort()
 	uguale(conta.call(), attesi, "avversari rombo, amici quadrato, da colpire in giallo")
 	b.smonta()
+
+
+## battaglia aperta: ogni obiettivo ha la sua lettera, sopra il posto se si vede e sul bordo, con la punta verso di lui, se non si vede. Quella
+## scelta è piena, le altre più leggere; e chi non ha lettere (tutti gli altri voli) non vede niente di nuovo
+func prova_le_lettere_degli_obiettivi() -> void:
+	for formato: String in ["mac", "iphone-di-lato", "iphone-in-piedi"]:
+		var b: Banco = _schieramento(formato)
+		_rifai_segni(b, [NAVE])
+		for i: int in b.hud.segni.quanti:
+			verifica(b.hud.segni.segni[i].specie != Segni.Specie.FRONTE, "%s: senza obiettivi facoltativi nessuna lettera" % formato)
+		var io: Aereo = b.partita.giocatore
+		var fronti: Array[Dictionary] = [
+			{"id": "x", "lettera": "A", "pos": io.pos + io.avanti() * 2500.0, "nemico": true, "dist": 2500.0},
+			{"id": "y", "lettera": "B", "pos": io.pos - io.avanti() * 4000.0, "nemico": false, "dist": 4000.0}]
+		b.hud.segni.fronti = fronti
+		b.hud.segni.fronte = "x"
+		_rifai_segni(b, [NAVE])
+		var viste: Dictionary[String, RefCounted] = {}
+		for i: int in b.hud.segni.quanti:
+			var s: RefCounted = b.hud.segni.segni[i]
+			if s.specie == Segni.Specie.FRONTE:
+				viste[s.lettera] = s
+				verifica(b.hud.area.grow(1.0).has_point(s.p), "%s: la lettera %s sta nello schermo" % [formato, s.lettera])
+		uguale(viste.size(), 2, "%s: una lettera per obiettivo" % formato)
+		if viste.size() == 2:
+			verifica(viste["A"].scritta and not viste["B"].scritta, "%s: davanti sta sul posto, dietro sul bordo" % formato)
+			verifica(viste["A"].alfa > viste["B"].alfa, "%s: quella scelta si vede di più" % formato)
+			verifica(viste["A"].colore == TemaUI.nemico() and viste["B"].colore == TemaUI.amico(), "%s: rosso da attaccare, blu da difendere" % formato)
+		b.smonta()

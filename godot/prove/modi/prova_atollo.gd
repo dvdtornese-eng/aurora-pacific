@@ -150,19 +150,76 @@ func prova_portaerei_affondate_non_parte_nessuno() -> void:
 	var partite: int = 0
 	var usa: int = 0
 	var viste: Dictionary[Ondate.Volo, bool] = {}
-	for v: Ondate.Volo in b.infinita.ondate.voli:
-		viste[v] = true
 	while b.secondi() < 150.0:
 		var c: ComandiVolo = ComandiVolo.new()
 		b.tieni_dritto(c)
 		_passo(b, c)
 		for v: Ondate.Volo in b.infinita.ondate.voli:
-			if not viste.has(v):
+			if not viste.has(v) and v.partita_a > 5.0:      # chi era già per strada, o già a terra coi motori accesi, non conta
 				viste[v] = true
 				partite += int(v.parte == "giappone")
 				usa += int(v.parte == "usa")
 	uguale(partite, 0, "senza portaerei nessuna ondata giapponese")
 	verifica(usa >= 1, "le altre continuano (%d)" % usa)
+
+
+## 24/12: la battaglia è la scena finale di Midway, già cominciata. Le portaerei colpite bruciano con la colonna che si vede da lontano, le altre
+## no; per aria c'è già chi attacca, dalle due parti; e la bomba di chi gioca pesa: una sola basta per una nave già in fiamme
+func prova_comincia_in_piena_battaglia() -> void:
+	var b: Battaglia = _apri(5)
+	_passo(b, ComandiVolo.new())
+	var fuochi: int = 0
+	for e: Evento in b.eventi:
+		fuochi += int(e.tipo == Evento.Tipo.INCENDIO and e.forza > 0.0)
+	for chi: StringName in [&"akagi", &"kaga", &"soryu", &"yorktown"]:
+		var n: Nave = b.per_nave[chi]
+		verifica(n.vivo and not n.affonda and n.bombe > 0 and n.fumo_alto, "%s è a galla e brucia" % chi)
+	for chi: StringName in [&"hiryu", &"enterprise", &"hornet"]:
+		verifica(b.per_nave[chi].bombe == 0 and not b.per_nave[chi].fumo_alto, "%s è intera" % chi)
+	uguale(fuochi, 4 * Infinita.FUOCHI.size(), "ogni nave in fiamme ha i suoi fuochi")
+	for parte: String in ["usa", "giappone"]:
+		verifica(b.infinita.ondate.voli.any(func(v: Ondate.Volo) -> bool: return v.parte == parte and v.stato == &"in_volo"), "%s: un'ondata è già per strada" % parte)
+	b._nave_presa(b.per_nave[&"hiryu"], 1, b.per_nave[&"hiryu"].pos, b.giocatore.id)
+	for i: int in Infinita.OGNI:
+		_passo(b, ComandiVolo.new())
+	verifica(b.per_nave[&"hiryu"].fumo_alto and not b.per_nave[&"hiryu"].affonda, "una bomba di chi gioca: la Hiryu brucia e resta a galla")
+	b._nave_presa(b.per_nave[&"akagi"], 1, b.per_nave[&"akagi"].pos, b.giocatore.id)
+	verifica(b.per_nave[&"akagi"].affonda, "una bomba di chi gioca su una portaerei già in fiamme: affonda")
+	b.ripara(&"kaga")
+	verifica(not b.per_nave[&"kaga"].fumo_alto, "riparata, la Kaga non fuma più")
+
+
+## gli obiettivi sono facoltativi e stanno aperti insieme, uno per lettera, come in una partita a conquista: si va dove si vuole, e chi li
+## lascia perdere non perde niente e non sente la radio lamentarsi
+func prova_obiettivi_facoltativi() -> void:
+	for scelta: Dictionary in [{"aereo": "sbd", "carico": "bombe"}, {"aereo": "d3a", "carico": "bombe"}]:
+		var b: Battaglia = _apri(4, scelta, true)
+		var o := preload("res://interfaccia/hud/obiettivi.gd").new()
+		var insieme: int = 0
+		var lettere: Dictionary[String, bool] = {}
+		var doppie: int = 0
+		var senza_scelta: int = 0
+		while b.secondi() < 60.0 and b.storia.esito == &"":
+			var c: ComandiVolo = ComandiVolo.new()
+			b.tieni_dritto(c)
+			_passo(b, c)
+			if b.passo_n % 30 != 0:
+				continue
+			o.aggiorna(b)
+			o.guarda_fronti(b, b._dati, false)
+			insieme = maxi(insieme, o.fronti.size())
+			var ora: Dictionary[String, bool] = {}
+			for f: Dictionary in o.fronti:
+				doppie += int(ora.has(f["lettera"]))
+				ora[f["lettera"]] = true
+				lettere[f["lettera"]] = true
+			senza_scelta += int(not o.fronti.is_empty() and not o.fronti.any(func(f: Dictionary) -> bool: return f["id"] == o.scelto))
+		var di_chi: String = "Giappone" if scelta["aereo"] == "d3a" else "USA"
+		verifica(insieme >= 3, "%s: almeno tre obiettivi aperti insieme (%d: %s)" % [di_chi, insieme, b.infinita.aperti])
+		uguale(doppie, 0, "%s: ogni obiettivo ha la sua lettera" % di_chi)
+		uguale(senza_scelta, 0, "%s: ce n'è sempre uno scelto" % di_chi)
+		verifica(lettere.size() <= 4, "%s: lettere da A a D (%s)" % [di_chi, lettere.keys()])
+		uguale(b.infinita.persi, 0, "%s: chi vola per conto suo non perde niente" % di_chi)
 
 
 ## la riga in alto dice sempre la cosa da fare adesso, non quella di sfondo (23/12: con un'ondata in arrivo diceva «segui il capo, combatti finché vuoi»)
@@ -435,3 +492,22 @@ func prova_la_guerra_sulle_isole() -> void:
 	b.passo(c)
 	b.passo_n += 1
 	verifica(not preda.vivo and b.infinita.punti > prima, "chi gioca li colpisce, e valgono punti")
+
+
+## scelta la battaglia aperta, il menu propone il Dauntless con le bombe: una volta sola, poi vale l'aereo che si è scelto
+func prova_il_menu_propone_il_dauntless() -> void:
+	var prima: Array = [SceltaVolo.modalita, SceltaVolo.carico, SceltaVolo._proposto]
+	SceltaVolo._proposto = false
+	SceltaVolo.modalita = &"dogfight"
+	uguale(SceltaVolo.proposta(), &"", "negli altri voli non propone niente")
+	SceltaVolo.modalita = &"atollo"
+	SceltaVolo.carico = &"pulito"
+	uguale(SceltaVolo.proposta(), &"sbd", "la prima volta propone il Dauntless")
+	uguale(SceltaVolo.carico, &"bombe", "si parte con le bombe")
+	uguale(SceltaVolo.proposta(), &"", "la seconda resta l'aereo scelto")
+	uguale(SceltaVolo.aereo_libero(&"sbd"), &"sbd", "il Dauntless della battaglia lo vola chiunque")
+	SceltaVolo.modalita = &"dogfight"
+	verifica(SceltaVolo.aereo_libero(&"sbd") == &"sbd" or not RegoleOfficina.posseduto(Archivio.officina(), "sbd"), "negli altri voli valgono gli aerei propri")
+	SceltaVolo.modalita = prima[0]
+	SceltaVolo.carico = prima[1]
+	SceltaVolo._proposto = prima[2]

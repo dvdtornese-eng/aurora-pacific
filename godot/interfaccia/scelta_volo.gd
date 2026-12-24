@@ -31,10 +31,19 @@ static var _pronte: Array[StringName] = []
 static var _proposto: bool = false             ## l'aereo della battaglia aperta si propone una volta: poi vale quello che si è scelto
 
 
+## gli aerei propri, e nella battaglia aperta anche quello della battaglia (`aereo` dello scenario): lo presta la portaerei, come in campagna
+static func si_puo_volare(id: StringName) -> bool:
+	return RegoleOfficina.posseduto(Archivio.officina(), String(id)) or (modalita == &"atollo" and id != &"" and id == aereo_della_battaglia())
+
+
+static func aereo_della_battaglia() -> StringName:
+	return StringName(ModoAtollo.scenario(ModoAtollo.di_oggi()).get("aereo", ""))
+
+
 ## un volo libero si vola con l'aereo dell'hangar. Quelli senza ancora i dati di volo, o non ancora propri (officina),
 ## lasciano il posto al caccia della loro parte
 static func aereo_libero(id: StringName) -> StringName:
-	if FileAccess.file_exists("res://dati/aerei/%s.json" % id) and RegoleOfficina.posseduto(Archivio.officina(), String(id)):
+	if FileAccess.file_exists("res://dati/aerei/%s.json" % id) and si_puo_volare(id):
 		return id
 	return &"a6m" if ScritturaModi.parte_di(id) == "giappone" else StringName(Modi.RISERVA)
 
@@ -115,7 +124,7 @@ static func proposta() -> StringName:
 	if modalita != &"atollo":
 		return &""
 	carico = &"bombe"
-	var suo: StringName = StringName(ModoAtollo.scenario(ModoAtollo.di_oggi()).get("aereo", ""))
+	var suo: StringName = aereo_della_battaglia()
 	if _proposto or suo == &"" or aereo_libero(suo) != suo:
 		return &""
 	_proposto = true

@@ -370,7 +370,7 @@ func _aereo_cambiato() -> void:
 		SceltaVolo.livrea = _livrea_di(a)
 	casa.aggiorna(nome)
 	var nessuna: Array[Dictionary] = []
-	vista.bloccato = a != null and not RegoleOfficina.posseduto(Archivio.officina(), String(a.id))
+	vista.bloccato = a != null and not SceltaVolo.si_puo_volare(a.id)
 	vista.mostra(nome, a.livree if a != null else nessuna, _livrea_di(a), hangar.elenco.size())
 	_vesti_scritte()
 	if officina != null:
@@ -434,7 +434,7 @@ func _righe_officina(c: VBoxContainer, p: float) -> void:
 	if a == null:
 		return
 	OfficinaRighe.riempi(c, p, String(a.id), a.scheda, func() -> void:
-		vista.bloccato = not RegoleOfficina.posseduto(Archivio.officina(), String(a.id))
+		vista.bloccato = not SceltaVolo.si_puo_volare(a.id)
 		vista.mostra(a.scheda.nome, a.livree, _livrea_di(a), hangar.elenco.size())
 		if officina != null:
 			officina.aggiorna.call_deferred(), _vesti_scritte)
@@ -545,6 +545,7 @@ func _scegli_volo(modalita: StringName) -> void:
 	var suo: int = hangar.elenco.find(SceltaVolo.proposta())
 	if suo >= 0 and suo != hangar.voluto:
 		hangar.cambia(suo - hangar.voluto)
+	vista.bloccato = hangar.aereo != null and not SceltaVolo.si_puo_volare(hangar.aereo.id)      # l'aereo prestato lo è solo in quel volo
 	_scrivi_casa()
 	KitMenu.suono(&"conferma")
 	chiudi_sopra()
