@@ -26,7 +26,9 @@ func decidi(b: Battaglia) -> ComandiVolo:
 		"giu": comandi.beccheggio = -0.6
 		"turbo": comandi.emergenza = true
 		"schivata":
-			comandi.manovra = _da % 30 == 1     # una pressione del tasto EVADE
+			comandi.rollio = 1.0
+			comandi.beccheggio = 1.0 if _da > ComandiGiocatore.SCHIVATA_TIRA else 0.0
+			comandi.emergenza = true
 		"casa": _in_piano(b, io, comandi, b.luogo(&"pista"), 160.0)
 		_: super.decidi(b)
 	comandi.automatico = true

@@ -23,7 +23,7 @@ Aggiornato il 23/12/2026 pomeriggio, su main `edcb37b19` (regole 31, online). Le
 - **Si chiude quando:** le 80 missioni si finiscono (almeno 6 vittorie su 8 a mano media, 0 a mani ferme), con tre modi di volare e carriera che ricorda, più le richieste di Davide del 22/12.
 - **C'è:** 80 missioni online, 12 tipi, volo arcade, realistico e su misura, carriera. Almeno 60 missioni rigiocate col pilota finto.
 - **Manca, e chi lo fa** (aggiornato il 23/12 sera):
-  - nemici con un cervello proprio (carrello, manovre): online e provato il 24/12 (`prova_pilota_ia`, `prova_agenti_ia`, `prova_schiva`, `prova_carrello_nemici`), resta il giudizio di Davide: «Provare e rifinire le battaglie»;
+  - nemici con un cervello proprio (carrello, manovre): «Provare e rifinire le battaglie»;
   - esplosioni, fumo e acqua: «Rendere realistici esplosioni, fumo e acqua»;
   - nuovo bilanciamento di danni e aiuto al tiro: «Rendere appassionante l'inseguimento nel dogfight»;
   - spari (suono metallico da scegliere): «Migliorare suoni e musica in volo»;

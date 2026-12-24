@@ -29,26 +29,6 @@ func prova_ogni_missione_scritta_arriva_nel_menu() -> void:
 		verifica(manca.is_empty(), "%s resta fuori dal menu: manca %s" % [id, ", ".join(manca)])
 
 
-## una nave affondata non ha più un posto: «lontano da lei» non è mai vero, e l'obiettivo che lo aspetta non si chiude (op3-m3,
-## la Kaga colpita a fondo: missione senza fine). Si scrive «non (sotto_m)», che vale anche quando è andata giù.
-func prova_nessun_obiettivo_aspetta_di_essere_lontano_da_una_nave() -> void:
-	for id: StringName in Campagna.giocabili():
-		var m: Dictionary = Campagna.missione(id)
-		var navi: Array = (m.get("navi", []) as Array).map(func(n: Dictionary) -> String: return n["id"])
-		for x: Dictionary in _distanze([m["obiettivi"], m["esito"]]):
-			verifica(not x.has("sopra_m") or (x["a"] not in navi and x["b"] not in navi), "%s: «distanza sopra_m» da una nave in un obiettivo" % id)
-
-
-func _distanze(v: Variant) -> Array[Dictionary]:
-	var t: Array[Dictionary] = []
-	if v is Dictionary and (v as Dictionary).get("tipo") == "distanza":
-		t.append(v)
-	elif v is Dictionary or v is Array:
-		for x: Variant in (v.values() if v is Dictionary else v):
-			t.append_array(_distanze(x))
-	return t
-
-
 func prova_i_dati_letti_sono_una_copia() -> void:
 	var a: Dictionary = Campagna.missione(&"op3-m1")
 	(a["giocatore"] as Dictionary)["tipo"] = "cambiato"

@@ -25,7 +25,7 @@ func metti(sal: float, presi: int, tempo: float, delta: float) -> void:
 
 
 func colore() -> Color:
-	return TemaUI.amico()      # la salute nostra è blu, come gli amici (Davide, 24/12): quando è poca lampeggia
+	return TemaUI.VERDE if salute > 0.5 else (AMBRA if salute > BASSA else TemaUI.ROSSO)
 
 
 func _aeroplano() -> TelaHud.Figura:

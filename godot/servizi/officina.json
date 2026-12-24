@@ -24,7 +24,6 @@
   "j2m": {"prezzo": 8000, "operazione": 7},
   "f6f": {"prezzo": 9000, "dopo": "op7-m1"},
   "pb4y": {"prezzo": 9000, "operazione": 5},
-  "b17": {"prezzo": 10000, "operazione": 5},
   "p47": {"prezzo": 10000, "dopo": "op8-s1"},
   "b29": {"prezzo": 14000, "operazione": 9},
   "p51": {"prezzo": 14000, "dopo": "op10-m2"}

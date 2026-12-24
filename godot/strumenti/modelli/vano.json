@@ -6,6 +6,5 @@
  "pb4y": {"texel": [0.33105, 0.62793], "fondo": 1.5, "parte": "usa", "apre": 34, "asse": -0.55, "gonfia": 1.018, "vani": [{"z": [-0.4, 3.1], "mezza": 0.72}]},
  "tbf": {"texel": [0.28613, 0.13574], "fondo": 0.85, "parte": "usa", "apre": 100, "siluri": true, "appese": 0.66, "vani": [{"z": [-1.7, 2.4], "mezza": 0.4}]},
  "g4m": {"texel": [0.86035, 0.50684], "fondo": 0.85, "parte": "giappone", "apre": 100, "vani": [{"z": [-1.6, 1.7], "mezza": 0.34}]},
- "ki21": {"texel": [0.36621, 0.02246], "fondo": 0.95, "parte": "giappone", "apre": 100, "vani": [{"z": [-0.7, 2.1], "mezza": 0.42}]},
- "b17": {"fondo": 1.3, "parte": "usa", "apre": 100, "vani": [{"z": [-1.0, 1.7], "mezza": 0.42}]}
+ "ki21": {"texel": [0.36621, 0.02246], "fondo": 0.95, "parte": "giappone", "apre": 100, "vani": [{"z": [-0.7, 2.1], "mezza": 0.42}]}
 }

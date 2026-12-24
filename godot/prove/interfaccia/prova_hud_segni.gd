@@ -164,20 +164,6 @@ func prova_la_freccia_solo_se_non_si_vede_niente() -> void:
 		b.smonta()
 
 
-## Davide, 24/12: «il nemico ha i rombi rossi e la salute del nemico non la mettere verde, mettila rossa, mentre quella amica la metti
-## blu». Il colore del segno è anche quello della sua barra; fuori vista l'indicatore dell'obiettivo ha lo stesso colore
-func prova_rosso_i_nemici_blu_gli_amici() -> void:
-	for formato: String in ["iphone-di-lato", "mac"]:
-		for loro: bool in [true, false]:
-			var b: Banco = _schieramento(formato)
-			var dietro: Aereo = (b.partita as Schieramento).aggiungi(&"g4m" if loro else &"b17", Mezzo.GIAPPONE if loro else Mezzo.USA,
-				b.partita.giocatore.pos + Vector3(200, 0, 1500), 90.0)
-			_rifai_segni(b, [dietro.id])
-			var s: RefCounted = _del(b, dietro.id, Segni.Specie.OBIETTIVO_FUORI)
-			verifica(s != null and s.colore == (TemaUI.nemico() if loro else TemaUI.amico()), "%s: fuori vista, %s" % [formato, "rosso" if loro else "blu"])
-			b.smonta()
-
-
 ## l'aereo che si insegue si deve vedere: sotto i 400 m niente riquadro, frecce o distanza, resta dove mirare
 func prova_da_vicino_il_bersaglio_e_scoperto() -> void:
 	for formato: String in ["iphone-di-lato", "mac"]:
@@ -296,7 +282,7 @@ func prova_un_nemico_non_riconosciuto() -> void:
 	b.smonta()
 
 
-## chi non si sa di chi è ha un puntino chiaro e un anello chiaro sulla carta, che sia dei nostri o no: si scopre solo guardandolo
+## chi non si sa di chi è ha un puntino ambra e un anello ambra sulla carta, che sia dei nostri o no: si scopre solo guardandolo
 func prova_chi_non_si_sa_di_chi_e() -> void:
 	var b: Banco = _schieramento()
 	var p: Schieramento = b.partita as Schieramento
@@ -309,7 +295,7 @@ func prova_chi_non_si_sa_di_chi_e() -> void:
 		lui.visto_come = &"ignoto"
 		_rifai_segni(b, [])
 		var s: RefCounted = _del(b, lui.id)
-		verifica(s != null and s.specie == Segni.Specie.PUNTO and s.colore == Segni.CREMA, "un puntino chiaro, uguale per le due parti: né rosso né blu, né giallo")
+		verifica(s != null and s.specie == Segni.Specie.PUNTO and s.colore == Segni.AMBRA, "un puntino ambra, uguale per le due parti")
 		if s != null:
 			var qui: Vector2 = b.hud.segni._schermo(b.camera, Mondo.in_scena(lui.pos))
 			verifica(s.p.y < qui.y - 10.0 and absf(s.p.x - qui.x) < 1.0, "il segno sta sopra e non lo copre: %s, l'aereo %s" % [s.p, qui])
@@ -481,7 +467,7 @@ func prova_quota_sul_suolo_e_numeri_grandi_a_volo_radente() -> void:
 
 
 ## direttiva R12: qualunque cosa si traguardi ha il suo segno, anche lontana e anche se la missione non la nomina; forma e colore dicono
-## da che parte sta (Davide, 23/12: gli avversari hanno il rombo, gli amici il quadrato blu), la barretta quanto le resta
+## da che parte sta (Davide, 23/12: «gli avversari devono avere il rombo giallo o rosso, gli amici il quadrato blu»), la barretta quanto le resta
 func prova_cio_che_si_traguarda_ha_il_suo_segno() -> void:
 	for formato: String in ["iphone-di-lato", "iphone-in-piedi", "mac"]:
 		for loro: bool in [true, false]:
@@ -523,12 +509,12 @@ func prova_cio_che_si_traguarda_ha_il_suo_segno() -> void:
 					uguale(suo.colore, TemaUI.nemico() if loro else TemaUI.amico(), "%s: il colore dice chi è" % chi)
 					vicino(suo.vita, caso[3], 0.001, "%s: la barra" % chi)
 					verifica(suo.specie == Segni.Specie.RIQUADRO or suo.grande, "%s: sagoma intera" % chi)
-				if loro:        # lo stesso, quando la missione dice di colpirlo: ancora rosso, col secondo rombo
+				if loro:        # lo stesso, quando la missione dice di colpirlo: giallo
 					_rifai_segni(b, [m.id])
 					for i: int in b.hud.segni.quanti:
 						var t: RefCounted = b.hud.segni.segni[i]
 						if t.id == m.id:
-							uguale([t.forma, t.colore, t.da_colpire], [Segni.Forma.ROMBO, TemaUI.nemico(), true], "%s da colpire: doppio rombo rosso" % chi)
+							uguale([t.forma, t.colore], [Segni.Forma.ROMBO, TemaUI.bersaglio()], "%s da colpire: rombo giallo" % chi)
 				else:
 					_rifai_segni(b, [])
 				m.visto_come = &"ignoto"

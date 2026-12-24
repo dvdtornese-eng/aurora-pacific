@@ -15,7 +15,6 @@ var carrello: bool = false    ## true = giù
 var fuoco: bool = false       ## mitragliatrici
 var fuoco_cannone: bool = false
 var sgancio: bool = false     ## bomba, razzi o siluro: quale, lo dice il carico scelto
-var manovra: bool = false     ## la manovra evasiva, chiesta in questo passo (tonneau, Immelmann, scarto a turno, come nel gioco web)
 var ordine: int = 0           ## ordine ai gregari dato in questo passo, 0 = nessuno (Ordini.Ordine)
 ## sui grandi aerei: 0 = si pilota, 1.. = una torretta o il traguardo (Postazioni). Lì la barra muove la mira, l'aereo va da sé
 var postazione: int = 0
@@ -37,7 +36,6 @@ func azzera() -> void:
 	fuoco = false
 	fuoco_cannone = false
 	sgancio = false
-	manovra = false
 	ordine = 0
 	postazione = 0
 	automatico = false

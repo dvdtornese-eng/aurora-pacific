@@ -124,13 +124,8 @@ func prova_il_proiettore_cerca_trova_e_lascia() -> void:
 	verifica(e.notte.proiettori.fasci.is_empty(), "un aereo amico non accende niente")
 	amico.pos = POSTO + Vector3(0.0, 900.0, 60000.0)
 	var a: Aereo = _aereo(1, Mezzo.USA, Vector3(1500.0, 900.0, 3200.0))
-	_passa(e, 4.0)
-	verifica(e.notte.proiettori.fasci.is_empty(), "un nemico che si avvicina non basta: l'attacco non è iniziato")
-	e.evento(Evento.new(Evento.Tipo.SCOPPIO_BOMBA, POSTO + Vector3(200.0, 0.0, 100.0)))
-	_passa(e, 0.5)
-	verifica(e.notte.proiettori.fasci.is_empty(), "lo scoppio non è un interruttore: si corre alla lampada")
-	_passa(e, Proiettori.CORSA)
-	uguale(e.notte.proiettori.fasci.size(), 1, "ad attacco iniziato il proiettore si accende")
+	_passa(e, 0.1)
+	uguale(e.notte.proiettori.fasci.size(), 1, "un nemico a tre chilometri accende il proiettore")
 	var f: Proiettori.Fascio = e.notte.proiettori.fasci[2]
 	var trovato: float = -1.0
 	var peggio: float = 0.0
@@ -150,37 +145,6 @@ func prova_il_proiettore_cerca_trova_e_lascia() -> void:
 	n.affonda = true
 	_passa(e, 2.0)
 	verifica(e.notte.proiettori.fasci.is_empty(), "la nave che affonda non illumina più")
-
-
-## Davide, 24/12: di notte le lampade sono pochissime, una per isola o squadra navale, e tenui
-func prova_i_proiettori_sono_uno_per_gruppo_e_tenui() -> void:
-	var e: Effetti = _effetti(21.5)
-	for i: int in 4:
-		_nave(2 + i, Mezzo.GIAPPONE, Vector3(i * 700.0, 0.0, 0.0))          # una squadra
-	_nave(9, Mezzo.GIAPPONE, Vector3(0.0, 0.0, 9000.0))                     # un'altra, lontana
-	var a: Aereo = _aereo(1, Mezzo.USA, Vector3(600.0, 500.0, 900.0))      # addosso alla prima: l'attacco è in corso
-	_passa(e, Proiettori.CORSA + 1.0)
-	uguale(e.notte.proiettori.fasci.size(), 1, "quattro navi vicine accendono una lampada sola")
-	verifica(e.notte.proiettori.fasci.has(2), "e la tiene sempre la stessa, non quella più vicina a chi guarda")
-	a.pos = POSTO + Vector3(0.0, 500.0, 9500.0)
-	_passa(e, Proiettori.CORSA + 1.0)
-	verifica(e.notte.proiettori.fasci.has(9), "l'altra squadra accende la sua quando tocca a lei")
-	var fascio: float = 0.0
-	var lampada: float = 0.0
-	var dati: PackedFloat32Array = e.notte.luci._dati
-	for i: int in e.notte.luci.quante():
-		var o: int = i * LuciNotte.NUMERI
-		if int(dati[o + 2]) == 3:
-			fascio = maxf(fascio, dati[o + 10])
-		elif int(dati[o + 2]) == 0 and dati[o + 3] < 0.7:                  # la tinta fredda delle lampade, non quella dei fuochi
-			lampada = maxf(lampada, dati[o + 6])
-	verifica(fascio > 0.0 and fascio <= 0.3, "il fascio è leggero (%.2f)" % fascio)
-	verifica(lampada > 0.0 and lampada <= 22.0, "la lampada non vela lo schermo (raggio %.1f m)" % lampada)
-	a.pos = POSTO + Vector3(0.0, 500.0, 60000.0)
-	_passa(e, Proiettori.QUIETE + 2.0)
-	a.pos = POSTO + Vector3(600.0, 500.0, 3500.0)
-	_passa(e, 2.0)
-	verifica(e.notte.proiettori.fasci.is_empty(), "passato l'allarme, per riaccendere serve un altro attacco")
 
 
 ## a dieci colpi al secondo una luce per colpo sarebbe uno stroboscopio in faccia a chi gioca

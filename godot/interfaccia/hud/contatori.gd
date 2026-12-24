@@ -72,7 +72,7 @@ func _massimo() -> float:
 	return dim().x / (1.0 if solo_uno else 2.0) - 16.0
 
 
-## un rombo per obiettivo: vuoto se aperto, pieno con la spunta se riuscito, rosso con la croce se fallito. Niente giallo né verde
+## un rombo per obiettivo: vuoto se aperto, verde con la spunta se riuscito, rosso con la croce se fallito
 func _rombo(stato: int) -> TelaHud.Figura:
 	return figura("rombo|%d" % stato, Rect2(-8, -8, 16, 16), func(p: Control) -> void: _disegna_rombo(p, stato))
 
@@ -82,10 +82,10 @@ static func _disegna_rombo(p: Control, stato: int) -> void:
 	match stato:
 		0:
 			rombo.append(rombo[0])
-			p.call(&"spezzata", rombo, CREMA, 1.8)
-			p.call(&"disco", Vector2.ZERO, 1.6, CREMA)
+			p.call(&"spezzata", rombo, AMBRA, 1.8)
+			p.call(&"disco", Vector2.ZERO, 1.6, AMBRA)
 		1:
-			p.call(&"poli", rombo, CREMA, Color(0, 0, 0, 0.6))
+			p.call(&"poli", rombo, TemaUI.VERDE, Color(0, 0, 0, 0.6))
 			p.call(&"spezzata", PackedVector2Array([Vector2(-3, 0), Vector2(-0.8, 2.4), Vector2(3, -2.4)]), NOTTE, 1.6)
 		_:
 			p.call(&"poli", rombo, TemaUI.ROSSO, Color(0, 0, 0, 0.6))

@@ -119,7 +119,9 @@ func _riesce(azione: StringName, b: Banco, r: Regia, ingresso: Variant, tastiera
 		&"vola_fuoco": return b.passi().fuoco
 		&"vola_turbo": return b.passi().emergenza
 		&"vola_freno": return b.passi().freno
-		&"vola_schivata": return b.passi().manovra
+		&"vola_schivata":
+			var v: ComandiVolo = b.passi()
+			return v.emergenza and absf(v.rollio) > 0.9
 		&"vola_sgancio": return b.passi().sgancio
 		&"vola_carrello": return b.passi().carrello
 		&"vola_flap": return b.passi().flap > 0.0

@@ -4,9 +4,8 @@ extends RefCounted
 ## alle mitragliatrici (può sempre tornare ai comandi o andare al traguardo). Si vince respingendo le ondate con almeno un gregario in aria.
 
 ## i bombardieri di ogni parte che hanno torrette da occupare; con un altro aereo in hangar si vola quello di casa
-const AEREI: Dictionary[String, Array] = {"usa": ["pb4y", "b25", "b29", "b26", "b17"], "giappone": ["g4m", "g3m"]}
+const AEREI: Dictionary[String, Array] = {"usa": ["pb4y", "b25", "b29", "b26"], "giappone": ["g4m", "g3m"]}
 const CARICHI: Dictionary[String, String] = {"pb4y": "bombe_500_x4", "b25": "bombe_500_x4", "b29": "bombe_500_x4", "b26": "bombe_500_x4",
-	"b17": "bombe_500_x4",
 	"g4m": "bombe_250_250", "g3m": "bombe_250_250"}
 ## dove si va: l'isola, i suoi bersagli e la sua ora sono quelli di una missione della campagna, così qui non si inventa niente
 const BERSAGLI: Dictionary[String, Dictionary] = {
