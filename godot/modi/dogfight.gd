@@ -7,8 +7,9 @@ const ONDATE: Dictionary[String, Array] = {"facile": [2, 3, 4], "medio": [3, 4, 
 ## quanto sanno volare le tre ondate e il migliore di loro. Chi vola con lo Zero ha davanti aerei più veloci e corazzati: piloti più verdi
 const BRAVURE: Dictionary[String, Array] = {"usa": ["normale", "normale", "veterano", "asso"], "giappone": ["novellino", "novellino", "novellino", "veterano"]}
 const INCONTRI: Array[String] = ["testa", "alto", "sotto", "coda"]
-const DOVE: Dictionary[String, Array] = {"testa": [0.0, 3600.0, 120.0, 178.0], "alto": [12.0, 2300.0, -600.0, 80.0],
-	"sotto": [35.0, 3000.0, 700.0, 215.0], "coda": [0.0, 1500.0, -60.0, 0.0]}
+## [gradi, m, quota, rotta] del primo nemico: a un paio di chilometri, come nel gioco web
+const DOVE: Dictionary[String, Array] = {"testa": [0.0, 2200.0, 120.0, 178.0], "alto": [12.0, 1800.0, -600.0, 80.0],
+	"sotto": [35.0, 2000.0, 700.0, 215.0], "coda": [0.0, 1200.0, -60.0, 0.0]}
 const SVEGLI_A: float = 520.0        ## m: chi ci dava le spalle si accorge di noi
 const PAUSA: float = 5.0             ## s fra l'ultimo nemico che cade e i prossimi in arrivo
 const TROPPO: float = 100.0          ## s: se un'ondata non finisce, la prossima arriva lo stesso
@@ -58,11 +59,11 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	inneschi.append_array([
 		ScritturaModi.innesco("libero1", ScritturaModi.una([_finita(["ondata1"], TROPPO, "via"), {"tipo": "abbattuti", "gruppo": "ondata1", "almeno": quanti[0] - 1}]), []),
 		ScritturaModi.innesco("arriva2", ScritturaModi.passati("libero1", PAUSA), [ScritturaModi.radio("dogfight", "arrivano_" + da_dove[0], "gregario", true),
-			ScritturaModi.entra("ondata2", "giocatore", 3300.0, lato * caso.tra(35.0, 65.0), caso.tra(150.0, 450.0)), ScritturaModi.addosso(["ondata1", "ondata2"])]),
+			ScritturaModi.entra("ondata2", "giocatore", 2000.0, lato * caso.tra(35.0, 65.0), caso.tra(150.0, 450.0)), ScritturaModi.addosso(["ondata1", "ondata2"])]),
 		ScritturaModi.innesco("libero2", ScritturaModi.una([_finita(["ondata1", "ondata2"], TROPPO, "arriva2"), {"tipo": "abbattuti", "gruppo": "ondata2", "almeno": quanti[1] - 1}]), []),
 		ScritturaModi.innesco("arriva3", ScritturaModi.passati("libero2", PAUSA), [ScritturaModi.radio("dogfight", "ultimi_" + da_dove[1], "gregario", true),
-			ScritturaModi.entra("ondata3", "giocatore", 3400.0, -lato * caso.tra(25.0, 55.0), caso.tra(-200.0, 300.0)),
-			ScritturaModi.entra("asso", "giocatore", 3900.0, -lato * caso.tra(60.0, 80.0), 600.0), ScritturaModi.addosso(["ondata1", "ondata2", "ondata3"])]),
+			ScritturaModi.entra("ondata3", "giocatore", 2000.0, -lato * caso.tra(25.0, 55.0), caso.tra(-200.0, 300.0)),
+			ScritturaModi.entra("asso", "giocatore", 2400.0, -lato * caso.tra(60.0, 80.0), 600.0), ScritturaModi.addosso(["ondata1", "ondata2", "ondata3"])]),
 		ScritturaModi.innesco("asso_solo", ScritturaModi.tutte([ScritturaModi.passati("arriva3", 0.0), ScritturaModi.finiti(["ondata3"]), {"tipo": "vivi", "gruppo": "asso", "almeno": 1}]),
 			[ScritturaModi.radio("dogfight", "asso", "gregario"), ScritturaModi.in_ala()]),
 		ScritturaModi.innesco("tardi", ScritturaModi.tutte([{"tipo": "tempo", "secondi": SVELTO}, ScritturaModi.non(ScritturaModi.passati("pulito", 0.0))]), []),

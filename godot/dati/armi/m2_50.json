@@ -2,7 +2,7 @@
  "id": "m2_50",
  "nome": "Browning AN/M2 .50",
  "fonte": "[DA VERIFICARE] valori di letteratura non controllati su fonte primaria",
- "velocita": 890.0,
+ "velocita": 870.0,
  "massa": 0.046,
  "cadenza_vera": 800,
  "veri_per_colpo": 4,
