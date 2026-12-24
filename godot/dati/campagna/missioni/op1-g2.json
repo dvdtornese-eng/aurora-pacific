@@ -25,8 +25,7 @@
   {"id": "serbatoio", "tipo": "serbatoi_carburante", "parte": "usa", "pos": [-236, -19], "rotta": 0, "raggio_m": 50, "bombe_per_cadere": 1, "brucia": "nero"},
   {"id": "fusti", "tipo": "deposito_carburante", "parte": "usa", "pos": [-557, -97], "rotta": 0, "raggio_m": 60, "bombe_per_cadere": 2, "brucia": "nero"}
  ],
- "sorpresa_contraerea": true,
-  "contraerea": [
+ "contraerea": [
   {"id": "punta_sud", "parte": "usa", "pos": [1900, 1215], "arma": "flak_76", "portata_m": 5500, "efficacia": 0.3},
   {"id": "campo", "parte": "usa", "pos": [-85, 180], "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.18},
   {"id": "wilkes", "parte": "usa", "pos": [-3850, -2035], "arma": "flak_76", "portata_m": 4500, "efficacia": 0.3}

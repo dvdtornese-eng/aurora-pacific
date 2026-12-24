@@ -30,10 +30,6 @@ var fattori: Dictionary[int, float] = {}                 ## per chi spara: quant
 var chi_gioca: int = -1                                  ## id del giocatore quando ha la presa: solo per i suoi colpi vale `duri`
 var duri: Dictionary[int, float] = {}                    ## per chi è colpito da lui: quanto gli fanno; chi non c'è vale 1
 var duri_caccia: Dictionary[int, float] = {}             ## lo stesso per i caccia nemici: a parte, così di muso valgono le regole di prima
-## Davide, 24/12: «conta ciò che si vede»: un colpo di chi gioca che passa «appena accanto» a un aereo, entro tanti metri dalla sua sagoma, è a
-## segno (tiro.json «giocatore.margine_m»). Il colpo resta dritto dov'era: nessun aiuto al tiro. La distanza si misura di traverso alla strada del
-## colpo, che è quello che si vede sullo schermo quando il colpo arriva lì: non dipende dalla telecamera, e il replay resta identico
-var margine: float = 0.0
 ## Un bimotore è «duro» da dietro e di fianco, dove i colpi trovano solo lamiera. Di muso no: ci sono i vetri, i piloti e i motori, e muso contro
 ## muso si spara per due secondi e mezzo [scelta di gioco, op5-s1]. Chi ha un motore solo davanti ha quello: resta com'è (op10-m4)
 const DI_MUSO: float = 1.25
@@ -115,7 +111,7 @@ func _griglia(dt: float, aerei: Array[Aereo]) -> void:
 		var prima: Vector3 = a.pos - a.vel * dt
 		_prima[j] = prima
 		_inversi[j] = a.assetto.inverse()
-		var raggio: float = d.sagoma.raggio + margine
+		var raggio: float = d.sagoma.raggio
 		var x0: int = int(floorf((minf(prima.x, a.pos.x) - raggio) / CELLA))
 		var x1: int = int(floorf((maxf(prima.x, a.pos.x) + raggio) / CELLA))
 		var z0: int = int(floorf((minf(prima.z, a.pos.z) - raggio) / CELLA))
@@ -156,9 +152,6 @@ func passo(dt: float, aerei: Array[Aereo], mondo: MondoSim, eventi: Eventi, caso
 		var quale: int = -1
 		var entra: Vector3 = Vector3.ZERO
 		var verso: Vector3 = Vector3.ZERO
-		var largo: float = margine if peso[i] == 0.0 else 0.0      # solo i colpi di chi gioca (tesi) hanno il margine
-		var accanto: float = INF          # a che distanza dalla sagoma passa il più vicino dei colpi «appena accanto»
-		var chi_accanto: int = -1
 		var cx0: int = int(floorf(minf(p0.x, p1.x) / CELLA))
 		var cx1: int = int(floorf(maxf(p0.x, p1.x) / CELLA))
 		var cz0: int = int(floorf(minf(p0.z, p1.z) / CELLA))
@@ -183,8 +176,7 @@ func passo(dt: float, aerei: Array[Aereo], mondo: MondoSim, eventi: Eventi, caso
 					var u: float = clampf(-r0.dot(rd) / ll, 0.0, 1.0) if ll > 0.0 else 0.0
 					var d: Danni = a.danni as Danni
 					var sag: Sagome.Sagoma = d.sagoma
-					var sfera: float = sag.raggio + largo
-					if (r0 + rd * u).length_squared() > sfera * sfera:
+					if (r0 + rd * u).length_squared() > sag.raggio * sag.raggio:
 						continue
 					var q0: Vector3 = _inversi[j] * r0
 					var q1: Vector3 = _inversi[j] * (r0 + rd)
@@ -195,22 +187,6 @@ func passo(dt: float, aerei: Array[Aereo], mondo: MondoSim, eventi: Eventi, caso
 						quale = sag.ultima
 						entra = q0 + (q1 - q0) * t
 						verso = (q1 - q0).normalized()
-					elif t < 0.0 and largo > 0.0 and chi < 0 and sag.accanto(q0, q1, largo, d.parti_mancanti) and sag.distanza_accanto < accanto:
-						accanto = sag.distanza_accanto
-						chi_accanto = j
-
-		# nessun centro pieno in questo passo: vale il colpo «appena accanto»
-		if chi < 0 and chi_accanto >= 0:
-			chi = chi_accanto
-			var a2: Aereo = aerei[chi]
-			var d2: Danni = a2.danni as Danni
-			var r2: Vector3 = p0 - _prima[chi]
-			var q: Vector3 = _inversi[chi] * r2
-			var lungo: Vector3 = _inversi[chi] * (p1 - a2.pos - r2)
-			d2.sagoma.accanto(q, q + lungo, largo, d2.parti_mancanti)
-			quale = d2.sagoma.ultima
-			entra = d2.sagoma.entrata
-			verso = lungo.normalized()
 
 		var togli: bool = false
 		if chi >= 0:

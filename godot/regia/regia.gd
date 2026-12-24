@@ -42,10 +42,10 @@ const SOPRA_SUOLO: float = 2.0
 const SCOSSA_SCHERMO: float = 0.006
 const SCOSSA_CALA: float = 1.2
 const SCOSSA_ATTACCO: float = 8.0
-## la contraerea (Davide, 23/12: «devo vibrare un po' lo schermo»; 24/12: «eccessiva, quasi da impedire di giocare: leggera, per far capire che
-## sta succedendo»): un tremito secco a parte, piccolo e breve. La mira non si sposta: gira solo la camera, attorno all'aereo
-const COLPO_SCHERMO: float = 0.006           ## frazione dell'altezza dello schermo a colpo pieno (390 punti di iPhone: 2,3, come il vecchio gioco)
-const COLPO_DURA: float = 0.3                ## secondi
+## la contraerea (Davide, 23/12: «devo vibrare un po' lo schermo»): un tremito secco a parte, subito pieno e spento in mezzo secondo.
+## La mira non si sposta: gira solo la camera, attorno all'aereo
+const COLPO_SCHERMO: float = 0.022           ## frazione dell'altezza dello schermo a colpo pieno (390 punti di iPhone: quasi 9)
+const COLPO_DURA: float = 0.45               ## secondi
 const RIPOSO_RIPRESE: float = 40.0           ## secondi fra una ripresa di abbattimento e l'altra: di più stanca
 const LONTANO_RIPRESE: float = 1500.0
 

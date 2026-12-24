@@ -198,8 +198,7 @@ func _nel_cerchio(passi: Array) -> Battaglia:
 
 ## op9-g1: l'esca. Chi insegue «male» il ricognitore senza colpirlo lo vede tornare a casa a raccontarlo; senza nessuno la Zuikaku si ferma
 func prova_op9_g1_lo_racconta() -> void:
-	# semi 3-5: coi colpi di striscio a segno (24/12) i semi 1 e 2 si perdono; su otto semi se ne vincono 6, il minimo di una missione
-	var b: Battaglia = _si_vince_e_si_perde(&"op9-g1", 0.5, 3)
+	var b: Battaglia = _si_vince_e_si_perde(&"op9-g1", 0.5, 1)
 	for id: StringName in [&"addosso", &"ci_crede", &"racconta", &"se_ne_va", &"tutti", &"silenzio", &"visti", &"nessun_ponte", &"scelto"]:
 		verifica(b.storia.scattati.has(id), "op9-g1: si passa da «%s»" % id)
 	verifica(not b.storia.scattati.has(&"chi_glielo_dice"), "op9-g1: il ricognitore torna a casa")

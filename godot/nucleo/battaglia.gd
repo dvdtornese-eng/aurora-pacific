@@ -35,8 +35,6 @@ var installazioni: Dictionary[StringName, Installazione] = {}
 var per_nave: Dictionary[StringName, Nave] = {}   ## le navi con il loro nome nella missione; in `navi` stanno nell'ordine del file
 var ponti: Array[Ponte] = []                  ## dove si può stare con le ruote: i ponti delle portaerei, poi le piste della mappa
 var batterie: Array[Batteria] = []
-var sorpresa: bool = false                              ## «sorpresa_contraerea»: il nemico non sa ancora che arriviamo, si sveglia con la missione
-var tacete: bool = false                                ## la missione ha dato il cessato allarme a tutti
 var fuoco_bordo: FuocoDiBordo = FuocoDiBordo.new()     ## il fuoco fitto di navi e terra che si vede attorno a chi gioca
 var schiera: Schiera = Schiera.new()   ## gli agenti autonomi (nucleo/agenti/)
 var mare_mosso: float = 1.0                   ## 1 = calmo: quanto ballano le navi
@@ -129,7 +127,6 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	sagome = Sagome.new()
 	colpi = Balistica.new(armi)
 	colpi.letalita = armi.letalita("arcade")
-	colpi.margine = float(armi.giocatore.get("margine_m", 0.0))
 	difficolta = _dati.get("difficolta", "medio")
 	if not DANNO_GIOCATORE.has(difficolta):
 		difficolta = "medio"
@@ -170,7 +167,6 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 		_metti_batteria(x)
 	fuoco_bordo.prepara(seme_partita)
 	fuoco_bordo.spento = not _dati.get("fuoco_di_bordo", true)
-	sorpresa = _dati.get("sorpresa_contraerea", false)
 	schiera.prepara(self, _dati["agenti"] if _dati.has("agenti") else Contorno.agenti(self, _dati))
 	if _dati.has("infinita"):
 		infinita = Infinita.new()

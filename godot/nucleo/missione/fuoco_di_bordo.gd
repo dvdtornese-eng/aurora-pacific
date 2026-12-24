@@ -8,8 +8,8 @@ extends RefCounted
 ## davanti a lui, dentro la visuale («deve essere tutto scenico»): ci vola in mezzo. Non fanno danno e non toccano nient'altro. Così la
 ## missione resta com'era e il telefono non simula centinaia di proiettili. Il caso è suo.
 
-const LEGGERE_M: float = Batteria.LEGGERE_M      ## m: da qui aprono mitragliere e cannoncini
-const PESANTI_M: float = Batteria.PESANTI_M      ## m: da qui i pezzi grossi delle navi
+const LEGGERE_M: float = 3600.0        ## m: da qui aprono mitragliere e cannoncini
+const PESANTI_M: float = 5500.0        ## m: da qui i pezzi grossi delle navi
 const VICINO_M: float = 700.0          ## m: più vicino di così il fuoco è al massimo
 const CANNE: int = 48                  ## postazioni che sparano insieme al massimo, navi e terra: le più vicine prima [scelta di gioco]
 const CANNE_TERRA: int = 5             ## attorno a ogni mitragliera di terra
@@ -74,7 +74,7 @@ func passo(dt: float, b: Battaglia) -> void:
 				_canne(dt, b, n.id, batteria[n.id], n.squadra, quante[i], n, Vector3.ZERO, io, d, t)
 	for i: int in a_terra.size():
 		var k: int = a_terra[i]
-		if k < b.batterie.size() and apre(b, b.batterie[k]):
+		if k < b.batterie.size() and b.batterie[k].accesa and b.batterie[k].vivo:
 			var x: Batteria = b.batterie[k]
 			var d: float = x.pos.distance_to(io.pos)
 			if d <= LEGGERE_M and io.pos.y > x.pos.y:
@@ -111,18 +111,13 @@ func _arrivi(b: Battaglia, io: Aereo, t: float) -> void:
 			i += 1
 
 
-## questo pezzo si vede sparare? Davide, 24/12: basta che chi gioca sia a tiro, anche se la missione non l'ha ancora acceso (il danno resta
-## quello della missione). Tace nell'attacco a sorpresa finché non suona l'allarme, e dopo un cessato allarme
-static func apre(b: Battaglia, x: Batteria) -> bool:
-	return x.vivo and (x.accesa or (not x.fermata and not b.sorpresa))
-
-
-## chi è a tiro, i più vicini prima. Una nave con pezzi della missione spara finché ne ha uno in piedi; le altre navi da guerra o da carico
-## aprono appena lui è a portata. Le mitragliere di terra, ognuna con le sue canne attorno
+## chi è a tiro, i più vicini prima. Una nave con pezzi della missione spara finché ne ha uno acceso e in piedi; le altre navi di quella
+## flotta si uniscono quando la flotta ha aperto il fuoco. Le mitragliere di terra accese, ognuna con le sue canne attorno
 func _scegli(b: Battaglia, io: Aereo) -> void:
 	batteria.clear()
 	pesanti.clear()
 	var armate: Dictionary[int, bool] = {}   # navi che nella missione hanno pezzi loro
+	var allarme: bool = false
 	var tiro: Array[Vector3] = []            # (distanza, indice, 0 nave o 1 terra)
 	for k: int in b.batterie.size():
 		var x: Batteria = b.batterie[k]
@@ -130,10 +125,11 @@ func _scegli(b: Battaglia, io: Aereo) -> void:
 			continue
 		if x.a_bordo != null:
 			armate[x.a_bordo.id] = true
-			if apre(b, x):
+			if x.accesa and x.vivo:
+				allarme = true
 				if not batteria.has(x.a_bordo.id):
 					batteria[x.a_bordo.id] = x.id
-		elif apre(b, x):
+		elif x.accesa and x.vivo:
 			var d: float = x.pos.distance_to(io.pos)
 			if not Batteria.MITRAGLIERE.has(x.arma):
 				if d < PESANTI_M:
@@ -144,8 +140,7 @@ func _scegli(b: Battaglia, io: Aereo) -> void:
 		var n: Nave = b.navi[k]
 		if n.squadra == io.squadra or not n.vivo or n.affonda:
 			continue
-		# Davide, 24/12: chi è a portata spara. Le navi senza pezzi di missione non aspettano più l'allarme di un'altra
-		if not armate.has(n.id) and POSTI.has(n.classe) and not b.sorpresa and not b.tacete:
+		if allarme and not armate.has(n.id):
 			batteria[n.id] = n.id
 		if batteria.has(n.id) and n.pos.distance_to(io.pos) < PESANTI_M:
 			tiro.append(Vector3(n.pos.distance_to(io.pos), float(k), 0.0))
@@ -246,7 +241,7 @@ func _grossi(dt: float, b: Battaglia, io: Aereo, t: float) -> void:
 			bocche.append(postazione(n, int(caso.tra(0.0, 1.99)), 3))
 			chi.append(batteria[n.id])
 	for k: int in pesanti:
-		if k < b.batterie.size() and apre(b, b.batterie[k]):
+		if k < b.batterie.size() and b.batterie[k].accesa and b.batterie[k].vivo:
 			bocche.append(b.batterie[k].pos + Vector3(0.0, 2.0, 0.0))
 			chi.append(b.batterie[k].id)
 	if bocche.is_empty():

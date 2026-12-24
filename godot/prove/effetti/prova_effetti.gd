@@ -172,10 +172,6 @@ func prova_colpi_e_fiamme_cadono_sul_modello() -> void:
 
 ## Davide, 23/12: la contraerea fa tremare lo schermo, di più se colpisce, poco e solo da vicino se sfiora; la mira non si tocca
 func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
-	# Davide, 24/12: «la vibrazione è eccessiva, quasi da impedire di giocare»: a colpo pieno al massimo 3 punti sui 390 di un iPhone di lato
-	var regia: GDScript = load("res://regia/regia.gd")
-	verifica(regia.COLPO_SCHERMO * 390.0 <= 3.0 and regia.COLPO_SCHERMO * 390.0 >= 1.0, "si sente ma non disturba la mira (%.1f punti)" % (regia.COLPO_SCHERMO * 390.0))
-	verifica(regia.COLPO_DURA <= 0.35, "e finisce subito")
 	verifica(Effetti.tremito(5.0, 26.0) > 0.85 and Effetti.tremito(25.0, 26.0) >= 0.75, "colpito: tremito pieno")
 	verifica(Effetti.tremito(40.0, 26.0) < 0.6 and Effetti.tremito(40.0, 26.0) > Effetti.tremito(70.0, 26.0), "sfiorato: meno, e sempre meno con la distanza")
 	uguale(Effetti.tremito(200.0, 26.0), 0.0, "lontano: niente")
@@ -228,7 +224,7 @@ func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
 		scena.regia.aggiorna(1.0 / 30.0)
 		massimo = maxf(massimo, ferma.basis.z.angle_to(scena.regia.camera.global_transform.basis.z))
 	var punti: float = massimo / (2.0 * tan(deg_to_rad(scena.regia.camera.fov) * 0.5)) * 390.0
-	verifica(punti > 1.0 and punti < 3.5, "su un iPhone coricato si muove di %.1f punti: si sente, leggero (Davide 24/12)" % punti)
+	verifica(punti > 2.5 and punti < 9.0, "su un iPhone coricato si muove di %.1f punti: si sente e non dà fastidio" % punti)
 	for i: int in 90:                                     # anche il brontolio dello scoppio, più lento, si spegne
 		scena.regia.aggiorna(1.0 / 30.0)
 	verifica(ferma.basis.z.angle_to(scena.regia.camera.global_transform.basis.z) < 0.001, "e dopo tre secondi è di nuovo fermo")
@@ -241,7 +237,7 @@ func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
 		scena.regia.aggiorna(1.0 / 30.0)
 		massimo = maxf(massimo, ferma.basis.z.angle_to(scena.regia.camera.global_transform.basis.z))
 	punti = massimo / (2.0 * tan(deg_to_rad(scena.regia.camera.fov) * 0.5)) * 390.0
-	verifica(punti > 1.5 and punti < 3.5, "colpito dalla contraerea si muove di %.1f punti: si capisce e non disturba la mira" % punti)
+	verifica(punti > 3.5 and punti < 9.0, "colpito dalla contraerea si muove di %.1f punti: si deve vedere" % punti)
 	e._scena = null
 	scena.regia.free()
 	scena.free()
@@ -441,14 +437,14 @@ func prova_gli_spari_si_contano() -> void:
 	verifica(codice.contains("return da + vel * s;") and not codice.contains("t * t"), "dritta: nessuna caduta disegnata")
 	for t: Dictionary in Traccianti.TIPI:
 		var di_bordo: bool = String(t["nome"]).begins_with("contraerea")
-		verifica(float(t["lungo"]) <= (50.0 if di_bordo else 30.0), "%s: linea breve (%.0f m)" % [t["nome"], t["lungo"]])
+		verifica(float(t["lungo"]) <= (50.0 if di_bordo else 30.0), "%s: colpo e scia brevi (%.0f m)" % [t["nome"], t["lungo"]])
 
 
 ## Davide, 24/12: «allontanandosi dall'aereo non c'è prospettiva» e «più sottili». La riga si stringe con la distanza, e dove è più sottile
 ## di un punto si fa trasparente; vicino non passa mai il suo tetto. Una sola larghezza per riga: niente coni
 func prova_il_colpo_ha_la_prospettiva() -> void:
 	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
-	verifica(codice.contains("float vera = misura[tipo].x / (length(t + h) * 0.5 * px1);"), "la larghezza dipende dalla distanza, la stessa per tutta la riga")
+	verifica(codice.contains("float vera = misura[tipo].x * mix(1.0, 0.5, dopo) / (length(t + h) * 0.5 * px1);"), "la larghezza dipende dalla distanza, la stessa per tutta la riga")
 	verifica(codice.contains("float mezza = clamp(vera, minima, max(minima, PX_MAX * VIEWPORT_SIZE.y));"), "col suo tetto vicino alla camera")
 	for tipo: int in Traccianti.DI_BORDO_AEREI:
 		var vicino_: Vector2 = Traccianti.aspetto(tipo, 25.0, 780.0, 60.0)
@@ -460,22 +456,18 @@ func prova_il_colpo_ha_la_prospettiva() -> void:
 	verifica(Traccianti.aspetto(Traccianti.DI_BORDO_AEREI, 3000.0, 780.0, 60.0).y >= Traccianti.PIENA_BORDO - 1e-4, "la contraerea lontana si vede ancora")
 
 
-## Davide, 24/12: «più normale, più reale, meno luminoso, più giallino, più sottile», come nel vecchio gioco. Tutte le armi: giallo chiaro, niente
-## stelle né aloni rossi (il foglio con la tavola serve solo allo sbuffo di fumo), linea sottile, luce senza rinforzi
-func prova_lo_sparo_e_giallo_chiaro_e_sottile() -> void:
-	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
-	for nome: String in ["GIALLO_PUNTA", "GIALLO_CODA"]:
-		var c: PackedFloat64Array = codice.get_slice("const vec3 %s = vec3(" % nome, 1).get_slice(")", 0).split_floats(",")
-		verifica(c.size() == 3 and c[0] >= 0.95 and c[1] >= 0.78 and c[2] > 0.25 and c[2] < c[1] and c[1] <= c[0], "%s è un giallo chiaro, non rosso né arancio %s" % [nome, c])
-	uguale(codice.count("texture(foglio"), 1, "dal foglio si prende solo lo sbuffo di fumo: colpo e vampa sono disegnati sottili")
-	verifica(codice.find("texture(foglio") > codice.find("} else if (classe < 1.5) {", codice.find("void fragment()")), "né la linea né il bagliore usano le stelle della tavola")
-	verifica(Traccianti.PX_MAX <= 0.0026, "mai più larga di mezzo centesimo dello schermo")
-	for t: Dictionary in Traccianti.TIPI:
-		var di_bordo: bool = String(t["nome"]).begins_with("contraerea")
-		verifica(float(t["raggio"]) <= (0.18 if di_bordo else 0.1), "%s: sottile (%.3f m)" % [t["nome"], t["raggio"]])
-		verifica(float(t["vampa"]) <= (1.8 if di_bordo else 0.55), "%s: vampata piccola (%.2f m)" % [t["nome"], t["vampa"]])
-		if not di_bordo:                  # con lo scarto del seme (fino a 1,2) la riga è spenta entro mezzo secondo
-			verifica(float(t["brucia"]) * 1.2 <= 0.5, "%s: mezzo secondo dopo non resta nessuna riga (%.2f s)" % [t["nome"], t["brucia"]])
+## l'aspetto è la tavola di Davide: l'alone delle scie delle mitragliatrici è rosso, non giallo
+func prova_il_foglio_dello_sparo_e_rosso() -> void:
+	var im: Image = (load("res://effetti/fogli/sparo.webp") as Texture2D).get_image()
+	uguale(im.get_size(), Vector2i(512, 512), "il foglio")
+	for riga: int in 2:
+		var somma := Vector3.ZERO
+		for y: int in range(riga * 64, riga * 64 + 64):
+			for x: int in range(256, 512, 2):
+				var p: Color = im.get_pixel(x, y)
+				if p.a > 0.15:
+					somma += Vector3(p.r, p.g, p.b) * p.a
+		verifica(somma.x > somma.y * 1.35 and somma.x > somma.z * 1.6, "scia %d: rossa (%s)" % [riga, somma.normalized()])
 
 
 ## il colpo si disegna con la stessa resistenza dell'aria del nucleo, se no la riga di luce resta indietro rispetto a dove colpisce
@@ -496,8 +488,7 @@ func prova_i_traccianti_si_spengono() -> void:
 	for i: int in 40:
 		var id: int = e.traccianti.spara(POSTO, Vector3(0.0, 0.0, -900.0), 2.2, &"usa_50", 2)
 		durate.append(e.traccianti._vita[id % Traccianti.COLPI] / Traccianti.LENTO)      # secondi veri, da guardare
-	# 24/12: la riga dura quanto il disegno del colpo (non c'è più il puntino dopo), quindi mezzo secondo al massimo
-	verifica(durate.min() > 0.3 and durate.max() <= 0.5, "un .50 si disegna per meno di mezzo secondo (da %.2f a %.2f)" % [durate.min(), durate.max()])
+	verifica(durate.min() > 0.6 and durate.max() < 1.1, "un .50 si disegna meno di un secondo abbondante (da %.2f a %.2f)" % [durate.min(), durate.max()])
 	verifica(durate.max() - durate.min() > 0.1, "e non si spengono tutti insieme")
 	Mondo.tempo += 1.3
 	uguale(e.traccianti.in_volo(), 0, "dopo un secondo e tre decimi nel cielo non ne resta nessuno")
@@ -505,9 +496,12 @@ func prova_i_traccianti_si_spengono() -> void:
 	for t: Dictionary in Traccianti.TIPI:
 		var di_bordo: bool = String(t["nome"]).begins_with("contraerea")
 		verifica(float(t["brucia"]) / Traccianti.LENTO <= (2.5 if di_bordo else 1.0), "%s si spegne presto" % t["nome"])
+		# Davide, 24/12: la luce colorata è il tracciante, solo per un tratto breve vicino alla canna; poi resta il proiettile minuscolo
+		verifica(float(t["tratto"]) <= (250.0 if di_bordo else 160.0), "%s: tracciante solo vicino alla canna (%.0f m)" % [t["nome"], t["tratto"]])
 	# lo shader fa gli stessi conti di traccianti.gd: il numero scritto due volte deve essere lo stesso
 	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
-	for n: Array in [["LENTO", Traccianti.LENTO], ["PX_MIN", Traccianti.PX_MIN], ["PX_MAX", Traccianti.PX_MAX], ["PIENA_BORDO", Traccianti.PIENA_BORDO], ["PX_QUOTA", Traccianti.PX_QUOTA]]:
+	verifica(codice.contains("float dopo = smoothstep(corsa * 0.6, corsa, length(vel) * min(eta, fine));"), "passato il tratto la riga diventa il proiettile")
+	for n: Array in [["LENTO", Traccianti.LENTO], ["PX_MIN", Traccianti.PX_MIN], ["PX_MAX", Traccianti.PX_MAX], ["PIENA_BORDO", Traccianti.PIENA_BORDO], ["PALLOTTOLA", Traccianti.PALLOTTOLA], ["PX_QUOTA", Traccianti.PX_QUOTA]]:
 		vicino(codice.get_slice("const float %s = " % n[0], 1).to_float(), n[1], 1e-6, "%s è uguale nello shader" % n[0])
 
 

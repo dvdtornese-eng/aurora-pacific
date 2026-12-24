@@ -8,8 +8,6 @@
  },
  "giocatore": {
   "nota": "Quanto fanno male i colpi di chi gioca. I colpi non sono mai guidati. «presa»: quando c'è il cerchio del mirino (volo arcade o a dito); «senza_presa»: «Realistico» senza dito; in più col cerchio: «caccia» sui caccia nemici (più basso = reggono di più), «bombardiere» su chi non è un caccia",
-  "margine_m": 5.0,
-  "nota_margine": "Davide, 24/12: conta ciò che si vede. Un colpo di chi gioca che passa entro tanti metri dalla sagoma di un aereo è a segno (nel vecchio gioco bastava passare a 8 m dal centro di uno Zero, largo 11). È l'unico numero da toccare per renderlo più facile o più difficile: 0 = solo centri pieni",
   "presa": {"facile": 0.95, "medio": 0.65, "difficile": 0.65},
   "senza_presa": {"facile": 2.6, "medio": 1.8, "difficile": 1.0},
   "caccia": {"facile": 0.43, "medio": 0.5, "difficile": 0.5},

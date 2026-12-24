@@ -142,61 +142,6 @@ class Sagoma:
 		t += salto
 		return t / lun if t <= lun else -1.0
 
-	var distanza_accanto: float = 0.0     ## dopo `accanto`: a che distanza dalla sagoma è passato il colpo
-	var entrata: Vector3 = Vector3.ZERO   ## dopo `accanto`: il punto della lamiera da segnare colpito
-
-	## Il tratto q0->q1 non tocca l'aereo ma gli passa entro `margine` metri (Davide, 24/12: «sul nemico o appena accanto»). Vale una volta sola
-	## per passaggio, nel passo in cui il colpo è all'altezza del centro, e mai se la sua strada prende la sagoma piena più avanti o più
-	## indietro: quei colpi li decide `primo`, sulla parte giusta. Se vale, la parte più vicina è in `ultima` e il punto in `entrata`
-	func accanto(q0: Vector3, q1: Vector3, margine: float, mancanti: int = 0) -> bool:
-		var d: Vector3 = q1 - q0
-		var ll: float = d.length_squared()
-		if ll < 1.0e-6:
-			return false
-		var u: float = -q0.dot(d) / ll
-		if u < 0.0 or u >= 1.0:
-			return false
-		var lun: float = sqrt(ll)
-		var dir: Vector3 = d / lun
-		var da: Vector3 = q0 - dir * (raggio * 2.0)
-		var fino: Vector3 = q1 + dir * (raggio * 2.0)
-		var meglio: float = INF
-		var quale: int = -1
-		var scarto: Vector3 = Vector3.ZERO    # di quanto spostare la strada perché passi per il cuore di quella parte
-		for i: int in quante:
-			if (mancanti & (1 << i)) != 0:
-				continue
-			if taglia(i, da, fino) >= 0.0:
-				return false                  # centro pieno: non è un colpo «accanto»
-			var c: Vector3 = a[i]
-			if scatola[i] == 0:
-				c = _punto_vicino(q0, dir, a[i], b[i])
-			var p: Vector3 = q0 + dir * (c - q0).dot(dir)
-			var q: float = distanza(i, p)
-			if q <= margine and q < meglio:
-				meglio = q
-				quale = i
-				scarto = c - p
-		if quale < 0:
-			return false
-		var t: float = taglia(quale, da + scarto, fino + scarto)
-		if t < 0.0:
-			return false
-		distanza_accanto = meglio
-		ultima = quale
-		entrata = (da + scarto).lerp(fino + scarto, t)
-		return true
-
-	## il punto dell'asse pa->pb più vicino alla retta che passa da `o` con direzione `dir`
-	static func _punto_vicino(o: Vector3, dir: Vector3, pa: Vector3, pb: Vector3) -> Vector3:
-		var ba: Vector3 = pb - pa
-		var w: Vector3 = pa - o
-		var obliquo: float = dir.dot(ba)
-		var sotto: float = ba.dot(ba) - obliquo * obliquo
-		if sotto < 1.0e-6:
-			return (pa + pb) * 0.5
-		return pa + ba * clampf(-(ba.dot(w) - obliquo * dir.dot(w)) / sotto, 0.0, 1.0)
-
 	## normale uscente della parte i nel punto p (assi dell'aereo)
 	func normale(i: int, p: Vector3) -> Vector3:
 		if scatola[i] == 1:
