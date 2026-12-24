@@ -7,9 +7,9 @@ extends RefCounted
 const VICINA: float = 8.0                ## m dietro al baricentro che la camera vuole alla velocità di crociera (CHASE_ARENA del gioco web)
 const SOPRA: float = 2.8
 const MIRA: float = 30.0                 ## si guarda un punto a questi metri davanti al muso
-## dove sta l'aereo, dall'alto dello schermo (frazione): come nel gioco web, poco sopra il centro (Davide, 3/12: «deve stare più
-## al centro dell'inquadratura»; 24/12: l'esperienza di gioco è quella del gioco web)
-const ALTEZZA: float = 0.39
+## dove sta l'aereo, dall'alto dello schermo (frazione). Il gioco web lo teneva a 0,39 con l'orizzonte a un quarto: si vedeva
+## soprattutto mare e a 15 fps non si abbatteva più (strumenti/collaudi/giocata.mjs). Qui l'orizzonte sta a poco più di due quinti
+const ALTEZZA: float = 0.55
 const SEGUE: float = 10.5                ## quanto in fretta la camera raggiunge il suo punto, 1/s
 const SEGUE_SU: float = 6.0
 const LARGO_IN_PIEDI: float = 0.75       ## telefono in piedi: l'apertura alare non supera questa parte della larghezza
