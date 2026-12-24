@@ -76,6 +76,12 @@ func _init() -> void:
 	notte.fuochi = [terra, navi, aerei]
 
 
+## la vernice bucata degli aerei colpiti è di `danni`: prima che se ne vada, ognuno riprende la sua. Se no resta addosso a un aereo una vernice
+## che non c'è più, e Godot protesta («Parameter "material" is null», 24/12: capitava chiudendo la Battaglia aperta)
+func _exit_tree() -> void:
+	danni.svuota()
+
+
 func imposta_profilo(p: ProfiloGrafico) -> void:
 	aerei.imposta_profilo(p)
 	scoppi.imposta_profilo(p)
