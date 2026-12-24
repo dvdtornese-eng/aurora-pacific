@@ -15,6 +15,7 @@ var pos: PackedVector3Array = PackedVector3Array()
 var vel: PackedVector3Array = PackedVector3Array()
 var vita: PackedFloat32Array = PackedFloat32Array()
 var krho: PackedFloat32Array = PackedFloat32Array()     ## resistenza × densità alla quota di sparo
+var peso: PackedFloat32Array = PackedFloat32Array()     ## 1 = scende, 0 = va dritto (`teso`: i colpi di chi gioca)
 var arma: PackedInt32Array = PackedInt32Array()
 var padrone: PackedInt32Array = PackedInt32Array()
 var squadra: PackedInt32Array = PackedInt32Array()
@@ -56,6 +57,7 @@ func _init(le_armi: Armi = null) -> void:
 	vel.resize(CAPIENZA)
 	vita.resize(CAPIENZA)
 	krho.resize(CAPIENZA)
+	peso.resize(CAPIENZA)
 	arma.resize(CAPIENZA)
 	padrone.resize(CAPIENZA)
 	squadra.resize(CAPIENZA)
@@ -69,8 +71,9 @@ func _init(le_armi: Armi = null) -> void:
 	_prima.resize(MAX_AEREI)
 
 
-## `dura` = secondi di volo, per chi tira più lontano di un aereo (la contraerea). Squadra -1 = colpisce chiunque
-func lancia(p: Vector3, v: Vector3, id_arma: int, id_padrone: int, la_squadra: int, tracciante: bool, dura: float = 0.0) -> bool:
+## `dura` = secondi di volo, per chi tira più lontano di un aereo (la contraerea). Squadra -1 = colpisce chiunque.
+## `teso` = non scende e frena meno (Davide, 23/12: il tracciante non è un cono che ricade, e si colpisce da lontano)
+func lancia(p: Vector3, v: Vector3, id_arma: int, id_padrone: int, la_squadra: int, tracciante: bool, dura: float = 0.0, teso: bool = false) -> bool:
 	if quanti >= CAPIENZA:
 		persi += 1
 		return false
@@ -79,7 +82,8 @@ func lancia(p: Vector3, v: Vector3, id_arma: int, id_padrone: int, la_squadra: i
 	pos[i] = p
 	vel[i] = v
 	vita[i] = maxf(w.vita, dura)
-	krho[i] = w.resistenza * MondoSim.densita_relativa(p.y) if con_resistenza else 0.0
+	krho[i] = (w.resistenza_tesa if teso else w.resistenza) * MondoSim.densita_relativa(p.y) if con_resistenza else 0.0
+	peso[i] = 0.0 if teso else 1.0
 	arma[i] = id_arma
 	padrone[i] = id_padrone
 	squadra[i] = la_squadra
@@ -136,7 +140,7 @@ func passo(dt: float, aerei: Array[Aereo], mondo: MondoSim, eventi: Eventi, caso
 	while i < quanti:
 		var p0: Vector3 = pos[i]
 		var v0: Vector3 = vel[i]
-		var v: Vector3 = v0 + caduta
+		var v: Vector3 = v0 + caduta * peso[i]
 		var k: float = krho[i]
 		if k > 0.0:
 			v /= 1.0 + k * v.length() * dt
@@ -215,6 +219,7 @@ func passo(dt: float, aerei: Array[Aereo], mondo: MondoSim, eventi: Eventi, caso
 			vel[i] = vel[quanti]
 			vita[i] = vita[quanti]
 			krho[i] = krho[quanti]
+			peso[i] = peso[quanti]
 			arma[i] = arma[quanti]
 			padrone[i] = padrone[quanti]
 			squadra[i] = squadra[quanti]

@@ -1,0 +1,19 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/bf5fc68669524279aaa9c8f2ac75e3a6 «B-17G Flying Fortress - Mary Alice» («AI-assisted procedural Blender model», dice la pagina), file scaricato da https://airmuseums.co.uk/models/aircraft/boeing-b-17-flying-fortress.glb",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: «Free download under CC0 1.0 (public domain)», letta il 23/12/2026",
+   "modifiche": "In Blender con strumenti/modelli/monta_pezzi.py e la ricetta b17.json: tolta la torretta sotto il muso del G (il gioco vola il B-17E), via disegno sul muso, scritte e insegne dell'originale, verde oliva e grigio neutro con le stelle del 1942, quattro eliche, carrello, torrette e superfici sui perni, vano bombe, meno triangoli, versione da lontano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Rilievi e vetri dall'originale; vernici, stelle e matricola disegnate dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0, letta il 23/12/2026"
+  }
+ ]
+}

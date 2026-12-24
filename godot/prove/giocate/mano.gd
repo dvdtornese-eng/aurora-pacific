@@ -164,7 +164,7 @@ func _decidi(visto: Dictionary, _delta: float) -> Vector2:
 		guida = &"anticipo"
 		segue = a["id"]
 		errore = mira.distance_to(a["p"])
-		if errore < 26.0 and distanza > 0.0 and distanza < 550.0:
+		if errore * _stretti() < 26.0 and distanza > 0.0 and distanza < 550.0:
 			_tasto_voluto = &"fuoco"
 		elif distanza > 450.0:
 			_tasto_voluto = &"turbo"
@@ -185,11 +185,11 @@ func _decidi(visto: Dictionary, _delta: float) -> Vector2:
 		# un compagno da coprire: ci si mette accanto, non dentro
 		if specie == Segni.Specie.OBIETTIVO and r.is_empty() and distanza < 350.0 and not o["nave"]:
 			return _verso(o["p"] + Vector2(120.0 if o["p"].x < mira.x else -120.0, -60.0) - mira)
-		if visto["carico"] and r.get("nave", false) and distanza > 0.0 and distanza < 750.0 and errore < 40.0:
+		if visto["carico"] and r.get("nave", false) and distanza > 0.0 and distanza < 750.0 and errore * _stretti() < 40.0:
 			_tasto_voluto = &"sgancio"
 		elif distanza > 900.0:
 			_tasto_voluto = &"turbo"
-		elif distanza > 0.0 and distanza < 500.0 and errore < 26.0 and not r.is_empty():
+		elif distanza > 0.0 and distanza < 500.0 and errore * _stretti() < 26.0 and not r.is_empty():
 			_tasto_voluto = &"fuoco"
 		return _verso(o["p"] - mira)
 	# 3. una freccia al bordo: prima quella ambra
@@ -278,7 +278,14 @@ func _verso(scarto: Vector2) -> Vector2:
 	# la visuale è alta sempre gli stessi gradi: su un tablet, o col telefono in verticale, lo stesso angolo è il doppio dei punti o più. Chi
 	# gioca lo sa e muove il pollice uguale; senza questo la mano finta ondeggia e la partita sembra più difficile di quella vera
 	var schermo: float = minf(1.0, 390.0 / (hud.size.y / hud.k))
-	return ((scarto * 0.75 + svelta * 0.16) * schermo).limit_length(PIENO)
+	return ((scarto * 0.75 + svelta * 0.16) * schermo * _stretti()).limit_length(PIENO)
+
+
+## quanti punti «di quando il campo era di 60 gradi» vale un punto di adesso: col grandangolo lo stesso angolo occupa meno schermo, e chi
+## gioca il pollice lo muove secondo l'angolo, non secondo i punti (24/12: a 76 gradi la mano finta virava un quarto di meno)
+func _stretti() -> float:
+	var camera: Camera3D = hud.get_viewport().get_camera_3d()
+	return 1.0 if camera == null else tan(deg_to_rad(camera.fov) * 0.5) / tan(deg_to_rad(60.0) * 0.5)
 
 
 # ---------------------------------------------------------------- le mani

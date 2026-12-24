@@ -334,6 +334,7 @@ func spegni(id: int) -> void:
 
 
 func evento(e: Evento) -> void:
+	notte.proiettori.evento(e, viste)        # i proiettori si accendono solo ad attacco iniziato
 	match e.tipo:
 		Evento.Tipo.SPARO: _sparo(e)
 		Evento.Tipo.COLPO_AEREO:
@@ -579,7 +580,8 @@ func _sparo(e: Evento) -> void:
 	nato = _si_vede(e.chi, mazzo, tipo, nato)
 	if nato == NON_SI_VEDE:
 		return
-	var k: float = 0.0 if su_di_lui else a.resistenza * MondoSim.densita_relativa(e.pos.y)
+	# il filo va alla velocità del colpo della simulazione: quelli di chi gioca frenano meno
+	var k: float = 0.0 if su_di_lui else (a.resistenza_tesa if e.chi == aerei.giocatore else a.resistenza) * MondoSim.densita_relativa(e.pos.y)
 	if not canne.is_empty():
 		_raffica(e, v, a, tipo, canne, k, nato, lampo)
 		return
