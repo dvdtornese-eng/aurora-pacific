@@ -125,6 +125,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 22/12 | Gioco in Godot giocabile come web app su tornil.it, con l'icona che apre il nuovo | provata 23/12 | | dal Portale |
 | 22/12 | Bene su iPhone e tablet veri (G6 comprende Android) | da provare su apparecchi veri | | apparecchi veri |
 | 22/12 | Tastiera e controller PlayStation | provata (tasti e controller finti; mai controller vero) | Visuali | `prova_comandi`, `prova_comandi_tasti`, `prova_foto` |
+| 24/12 00:53 | «Sti rombi gialli metti tutto rosso»: nemico con rombi e barra della salute rossi, mai verde; amico blu, così non si confonde (supera il rombo giallo di R12) | da unire | Visuali | `prova_hud_segni`, `prova_hud`; foto iPhone |
 
 ## Campagna e battaglie
 | Data | Che cosa vuole | Stato | Chi | Si prova |
