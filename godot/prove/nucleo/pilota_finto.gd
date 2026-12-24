@@ -56,10 +56,10 @@ const QUASI_SUL_MIRINO: float = 0.15     ## rad: oltre, il colpo va dove punta i
 ## solo qui, i colpi appena usciti vanno sull'anticipo di chi è nel cerchio del mirino, se il muso è già quasi lì. Le prove di campagna
 ## controllano che le missioni funzionino (gruppi, inneschi, esiti), non quanto è difficile mirare: quello lo giudica chi gioca.
 ## Si chiama prima di ogni passo: i colpi sparati nel passo prima hanno ancora tutta la loro vita, non si sono mossi
-static var _dado: Caso = Caso.new(2412)
+var _dado: Caso = Caso.new(2412)      ## la dispersione di quei colpi: di ogni pilota, così ogni partita si ripete uguale
 
 
-static func mira_ferma(b: Battaglia) -> void:
+func mira_ferma(b: Battaglia) -> void:
 	var io: Aereo = b.giocatore
 	var lui: Aereo = b.presa.bersaglio
 	if lui == null or not io.vivo or b.postazioni.attivo > 0:
