@@ -28,7 +28,7 @@ const GRANDANGOLO_MAX: float = 82.0
 const IN_PIEDI_IN_PIU: float = 6.0
 const CAMPO_MISURA: float = 60.0
 ## di quanto le camere attaccate all'aereo guardano in basso, rad
-const GIU: Dictionary[Vista, float] = { Vista.CABINA: 0.05, Vista.DORSO: 0.07, Vista.ALA: 0.03, Vista.MUSO: 0.05, Vista.CODA: 0.07 }
+const GIU: Dictionary[Vista, float] = { Vista.CABINA: 0.09, Vista.DORSO: 0.07, Vista.ALA: 0.03, Vista.MUSO: 0.05, Vista.CODA: 0.07 }
 const PUNTO: Dictionary[Vista, StringName] = { Vista.CABINA: &"occhi", Vista.DORSO: &"dorso", Vista.ALA: &"ala", Vista.MUSO: &"muso", Vista.CODA: &"coda" }
 const VICINO_ATTACCATA: float = 0.05
 ## alla torretta e al traguardo di puntamento: col telefono in piedi il campo è più largo, se no di lato non si vede niente
@@ -133,6 +133,7 @@ static func ha_cabina(v: VistaMezzo) -> bool:
 ## dagli occhi del pilota la sua testa non si vede: se no nuca e colletto passano davanti alla camera
 func _soggettiva(si: bool) -> void:
 	if is_instance_valid(soggetto) and soggetto is VistaAereo:
+		(soggetto as VistaAereo).abitacolo(si)
 		var p: PilotaInCabina = (soggetto as VistaAereo).pilota()
 		if p != null:
 			p.in_soggettiva = si
