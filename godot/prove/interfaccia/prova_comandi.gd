@@ -176,6 +176,17 @@ func prova_piu_dita_insieme() -> void:
 	b.smonta()
 
 
+## Davide, 24/12: il freno sul telefono, come nel gioco web
+func prova_freno_col_dito() -> void:
+	var b: Banco = Banco.new(radice)
+	var freno: Vector2 = b.centro(b.hud.pulsanti[&"freno"])
+	b.dito(0, freno, true)
+	verifica(b.passi().freno and b.passi(10).freno, "finché lo si tiene l'aereo frena")
+	b.dito(0, freno, false)
+	verifica(not b.passi().freno, "alzato il dito smette")
+	b.smonta()
+
+
 ## il difetto del gioco di oggi: col pollice sullo stick il doppio tocco non schivava
 func prova_schivata_col_pollice_sullo_stick() -> void:
 	var b: Banco = Banco.new(radice)

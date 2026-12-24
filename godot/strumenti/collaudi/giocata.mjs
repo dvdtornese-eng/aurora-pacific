@@ -13,7 +13,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { godot, progetto, importa, inParallelo, lancia, errori } from './comune.mjs';
 
-const op = { progetto: 'gioco', missioni: 'op1-m1,op1-m4', fps: '30,15', pretendi: 'tasti:4,muto:45,vuoto:90', fino: '180' };
+const op = { progetto: 'gioco', missioni: 'op1-m1,op1-m4', fps: '30,15', pretendi: 'tasti:5,muto:45,vuoto:90', fino: '180' };
+// tasti: cinque dal 24/12, quando Davide ha voluto il freno sul telefono
 const IN_PIU = { 'op1-m4': 'primo:60,sorpassi:40' };     // soglie che valgono solo lì
 for (let i = 2; i < process.argv.length; i += 2) op[process.argv[i].slice(2)] = process.argv[i + 1];
 

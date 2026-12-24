@@ -33,7 +33,7 @@ const MIRA_LEVA: float = 0.55
 ## ordini ai gregari nel giro del gioco di oggi; ComandiVolo.ordine = posto in elenco + 1
 const ORDINI: Array[String] = ["COVER", "ATTACK", "FORM UP", "MY TARGET", "BREAK", "GO HOME"]
 ## pulsanti a tocco che restano premuti; gli altri valgono una lettura sola
-const TENUTI: Array[StringName] = [&"fuoco", &"turbo", &"bersaglio"]
+const TENUTI: Array[StringName] = [&"fuoco", &"turbo", &"freno", &"bersaglio"]
 const TOCCO_BREVE_MS: float = 300.0       ## sull'occhio: meno di così è un tocco (la stessa soglia dell'occhiata, VistaBersaglio.BREVE_S)
 const ATTESA_ORDINE_MS: float = 450.0     ## l'ordine parte dopo, se non arriva il secondo tocco (che cambia nemico)
 ## guardarsi attorno senza dito: si tiene il tasto della visuale (V, R3) e si muovono le frecce o la levetta destra
@@ -602,6 +602,7 @@ func leggi(c: ComandiVolo, passo: int) -> void:
 		if turbo:
 			freni_aperti = false
 		freno = freni_aperti   # quando ComandiVolo avrà il campo: c.freni_picchiata = freni_aperti
+	freno = freno or tenuto(&"freno")     # il tasto a tocco frena finché lo si tiene, su ogni aereo
 
 	# la tastiera vince sugli assi
 	var kx: int = int(_ha(&"vola_destra")) - int(_ha(&"vola_sinistra"))
