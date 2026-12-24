@@ -10,7 +10,7 @@ const DISEGNO: String = "res://mezzi/materiali/abitacolo_disegno.webp"
 const SCATOLA: AABB = AABB(Vector3(-0.85, -1.4, -1.25), Vector3(1.7, 1.9, 2.25))
 const NODI: float = 1.94384
 ## cabine larghe, coi due piloti affiancati e il muso lungo davanti: il disegno arriva più in là
-const LARGHE: Array[String] = ["b25", "g3m", "g4m"]
+const LARGHE: Array[String] = ["b17", "b25", "g3m", "g4m", "ki21", "pb4y"]
 const GRANDE: float = 1.7
 ## gli shader che sanno vestire la cabina: la vernice e le due pelli ferite
 const DIPINTI: Array[String] = ["res://mezzi/materiali/vernice.gdshader", "res://effetti/danni/ferita.gdshader", "res://effetti/rottami/monco.gdshader"]
