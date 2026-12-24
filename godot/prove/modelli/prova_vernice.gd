@@ -77,16 +77,18 @@ func _conta(testo: String, riga: String, dati: Array) -> Variant:
 	return e.execute(dati)
 
 
-## 23/12 sera, Davide: «ho sbagliato a dirti del bagliore metallico sulle ali, non va bene, toglilo». Vernice naturale:
-## niente lampi, strisce o lamiera a specchio, né in volo né in hangar. Resta il tetto che evita le ali bianche col sole basso
-func prova_niente_bagliori_metallici_sugli_aerei() -> void:
+## 22/12 e 23/12, Davide: «maggiore lucentezza degli aerei con dei piccoli segni di riflesso del sole sulle carlinghe»
+func prova_gli_aerei_hanno_il_lampo_del_sole() -> void:
 	var testo: String = FileAccess.get_file_as_string(INCLUSO)
-	for via: String in ["browser_lampi", "LUSTRO_", "asse * dot(h, asse)", "riflessa *= mix"]:
-		verifica(not testo.contains(via), "nella vernice del browser è tornato il riflesso metallico (%s)" % via)
-	verifica(not FileAccess.get_file_as_string(Vestito.VERNICE.resource_path).contains("SALA_RIFLESSI"), "in hangar è tornato il riflesso sulla lamiera")
-	verifica(not DirAccess.dir_exists_absolute("res://mezzi/lampo") and not FileAccess.get_file_as_string("res://mezzi/viste/vista_aereo.gd").contains("LampoSole"), "è tornato il lampo in virata")
-	verifica(testo.contains("TETTO_SOLE_VERNICE") and testo.contains("uniform float lustro"), "manca il tetto allo specchio del sole: le ali tornano bianche")
-	verifica(FileAccess.get_file_as_string("res://effetti/rottami/rottami.gd").contains("&\"lustro\""), "un aereo colpito perde il tetto allo specchio del sole")
+	# visto da dietro il punto a specchio vero non cade sulla fusoliera: serve la striscia lungo l'asse, coi suoi lampi
+	verifica(testo.contains("uniform float lustro") and testo.contains("h - asse * dot(h, asse)"), "nel browser manca il riflesso che scorre sulla carlinga")
+	# 23/12: la parte larga sbiancava ali e coda. Schiarisce in proporzione e poco; il resto lo guarda controlla_insegne.tscn (serve lo schermo)
+	var tetto: float = RegEx.create_from_string("TETTO_VELO = ([0-9.]+)").search(testo).get_string(1).to_float()
+	verifica(tetto <= 0.2 and testo.contains("luce *= 1.0 + lampi.x * quanto"), "il velo largo deve restare leggero, sennò le insegne spariscono (%.2f)" % tetto)
+	verifica(testo.contains("smoothstep(0.0, 0.25, nl)") and testo.contains("(1.0 - buio)"), "in ombra e di notte la carlinga non deve luccicare")
+	verifica(FileAccess.get_file_as_string("res://mezzi/materiali/vetro.gdshader").contains("pow(verso_sole, 60.0)"), "sul vetro manca l'alone del sole")
+	verifica(Vestito._al_chiuso(Vestito.VERNICE).code.contains("#if 1\n	SALA_RIFLESSI"), "in hangar il riflesso della sala non si accende")
+	verifica(FileAccess.get_file_as_string("res://effetti/rottami/rottami.gd").contains("&\"lustro\""), "un aereo colpito o fatto a pezzi perde il lampo (e una nave lo prende)")
 	for tipo: StringName in [&"p51", &"a6m", &"b29"]:
 		var a: Aereo = Aereo.new()
 		a.tipo = tipo
@@ -100,8 +102,8 @@ func prova_niente_bagliori_metallici_sugli_aerei() -> void:
 				var m: ShaderMaterial = mi.get_surface_override_material(i) as ShaderMaterial
 				if m != null and m.get_shader_parameter(&"lustro") != null:
 					quante += 1
-					uguale(float(m.get_shader_parameter(&"lustro")), 1.0, "%s: il tetto allo specchio del sole" % tipo)
-		verifica(quante > 0, "%s: nessun materiale di aereo" % tipo)
+					uguale(float(m.get_shader_parameter(&"lustro")), 1.0, "%s: il lampo sulla lamiera" % tipo)
+		verifica(quante > 0, "%s: nessun materiale con il lampo" % tipo)
 		v.free()
 
 
