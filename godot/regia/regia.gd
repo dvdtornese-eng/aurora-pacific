@@ -18,11 +18,15 @@ enum Vista { INSEGUI, CABINA, DORSO, ALA, MUSO, CODA, PASSAGGIO, INDIETRO, LIBER
 
 const GIRO: Array[Vista] = [Vista.INSEGUI, Vista.CABINA, Vista.DORSO, Vista.ALA, Vista.MUSO, Vista.CODA, Vista.PASSAGGIO]
 const FOV: Dictionary[Vista, float] = {
-	Vista.INSEGUI: 70.0, Vista.CABINA: 62.0, Vista.DORSO: 66.0, Vista.ALA: 70.0, Vista.MUSO: 70.0, Vista.CODA: 62.0,
+	Vista.INSEGUI: 76.0, Vista.CABINA: 62.0, Vista.DORSO: 66.0, Vista.ALA: 70.0, Vista.MUSO: 70.0, Vista.CODA: 62.0,
 	Vista.PASSAGGIO: 60.0, Vista.INDIETRO: 62.0, Vista.LIBERA: 50.0,
 }
-## da dietro col telefono in piedi (Davide, 24/12: più grandangolo, com'era nel gioco web: là in piedi erano 76 gradi)
-const FOV_INSEGUI_IN_PIEDI: float = 76.0
+## da dietro il campo lo sceglie chi gioca (Impostazioni «volo/grandangolo», Davide 24/12), fra questi due e mai stretto; col telefono
+## in piedi ce n'è di più. `CAMPO_MISURA` è quello a cui si misura quanto è grande il proprio aereo: allargando, la camera gli si avvicina
+const GRANDANGOLO_MIN: float = 72.0
+const GRANDANGOLO_MAX: float = 82.0
+const IN_PIEDI_IN_PIU: float = 6.0
+const CAMPO_MISURA: float = 60.0
 ## di quanto le camere attaccate all'aereo guardano in basso, rad
 const GIU: Dictionary[Vista, float] = { Vista.CABINA: 0.05, Vista.DORSO: 0.07, Vista.ALA: 0.03, Vista.MUSO: 0.05, Vista.CODA: 0.07 }
 const PUNTO: Dictionary[Vista, StringName] = { Vista.CABINA: &"occhi", Vista.DORSO: &"dorso", Vista.ALA: &"ala", Vista.MUSO: &"muso", Vista.CODA: &"coda" }
@@ -251,7 +255,7 @@ func _camera_scelta(delta: float) -> Vector3:
 	_mira_posto = Vector3.ZERO
 	var v: Vista = Vista.INDIETRO if _indietro else vista
 	_soggettiva(v == Vista.CABINA)
-	camera.fov = campo_di(v, get_viewport().get_visible_rect().size)
+	camera.fov = campo_di(v, get_viewport().get_visible_rect().size, Impostazioni.leggi("volo/grandangolo"))
 	camera.near = VICINO_ATTACCATA if PUNTO.has(v) else VICINO
 	if v != Vista.INSEGUI:
 		_piega = 0.0
@@ -329,9 +333,11 @@ func _sopra_del_volo(t: Transform3D, delta: float) -> Vector3:
 	return Inquadratura.sopra_del_volo(_su, -t.basis.z, t.basis.y, delta)
 
 
-## il campo di una vista su uno schermo di questa forma
-static func campo_di(v: Vista, schermo: Vector2) -> float:
-	return FOV_INSEGUI_IN_PIEDI if v == Vista.INSEGUI and schermo.x < schermo.y else FOV[v]
+## il campo di una vista su uno schermo di questa forma; `scelto` è il grandangolo di chi gioca e vale solo da dietro
+static func campo_di(v: Vista, schermo: Vector2, scelto: float = FOV[Vista.INSEGUI]) -> float:
+	if v != Vista.INSEGUI:
+		return FOV[v]
+	return clampf(scelto, GRANDANGOLO_MIN, GRANDANGOLO_MAX) + (IN_PIEDI_IN_PIU if schermo.x < schermo.y else 0.0)
 
 
 ## da dietro, con un attimo di ritardo
@@ -341,7 +347,7 @@ func _da_dietro(t: Transform3D, delta: float) -> void:
 	var schermo: Vector2 = get_viewport().get_visible_rect().size
 	var per: Vector3 = Vector3(schermo.x, schermo.y, soggetto.get_instance_id())
 	if per != _k_per:
-		_allontana = Inquadratura.per_velocita(soggetto.misure(), camera.fov, schermo / TemaUI.punto(get_viewport()), soggetto.centro())
+		_allontana = Inquadratura.per_velocita(soggetto.misure(), CAMPO_MISURA, schermo / TemaUI.punto(get_viewport()), soggetto.centro())
 		_k_per = per
 	_k = Inquadratura.quanto_a(_allontana, vel)
 	var lontana: float = Inquadratura.distanza(vel) * _k
@@ -356,7 +362,12 @@ func _da_dietro(t: Transform3D, delta: float) -> void:
 		_pos = Inquadratura.insegui(_pos, _voluta, voluta, Inquadratura.SEGUE, delta)
 	_voluta = voluta
 	_pos.y = maxf(_pos.y, _suolo(_pos) + SOPRA_SUOLO)
-	var posto: Vector3 = _pos
+	# più largo il campo, un po' più vicina la camera: stessa molla e stesso angolo, il proprio aereo resta grande quasi come prima
+	var vicina: float = Inquadratura.arretra(CAMPO_MISURA, camera.fov)
+	var posto: Vector3 = t.origin + (_pos - t.origin) * vicina
+	posto.y = maxf(posto.y, _suolo(posto) + SOPRA_SUOLO)
+	lontana *= vicina
+	su *= vicina
 	var giu: float = Inquadratura.giu(lontana, su, tan(deg_to_rad(camera.fov) * 0.5))
 	var mira: Vector3 = t.origin + avanti * Inquadratura.MIRA - _su * (tan(giu) * (lontana + Inquadratura.MIRA) - su)
 	if sguardo != Vector2.ZERO:      # il dito libero (o V e le frecce): la camera gira attorno all'aereo, poi torna dietro da sé

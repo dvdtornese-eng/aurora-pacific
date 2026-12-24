@@ -31,6 +31,12 @@ const PUNTI_TELEFONO: float = 500.0      ## sotto questa altezza (in punti, non 
 const PUNTI_LATI: float = 209.0
 
 
+## di quante volte arretrare (meno di 1: avvicinare) la camera quando il campo passa da `da` a `a` gradi. Si recupera solo metà
+## dell'allargamento: tutto lo ingrandirebbe la coda, a due passi dalla camera, fin sotto i pulsanti; niente lo farebbe piccolo
+static func arretra(da: float, a: float) -> float:
+	return sqrt(tan(deg_to_rad(da) * 0.5) / tan(deg_to_rad(a) * 0.5))
+
+
 ## di quanto si inclina la camera, rad (+ = come l'ala destra giù). `ala` è l'altezza del vettore dell'ala destra: continua
 ## anche a testa in giù, dove la camera torna dritta invece di saltare da un lato all'altro
 static func piega(ala_y: float) -> float:
