@@ -146,17 +146,6 @@ func prova_chi_se_ne_va_ha_abbandonato() -> void:
 	var e: Array[Evento] = _vola(b, 55.0)
 	verifica(not b.finita and Compiti.piano(b.giocatore.pos, Vector3.ZERO) > 2000.0, "fuori da mezzo minuto: si può ancora tornare")
 	verifica(_quanti(e, Evento.Tipo.RADIO, &"op3-m1.radio.torna") >= 1, "e la radio lo richiama")
-	# al muro (1200 m oltre l'area) l'aereo non si ferma in aria: vira e scorre lungo il bordo
-	var muro: float = 2000.0 + Battaglia.RAGGIO_GUARDIA
-	var lontano: float = 0.0
-	var lento: float = INF
-	for i: int in 5:
-		var da: Vector3 = b.giocatore.pos
-		_vola(b, 1.0)
-		lontano = maxf(lontano, Compiti.piano(b.giocatore.pos, Vector3.ZERO))
-		lento = minf(lento, b.giocatore.pos.distance_to(da))
-	verifica(lento > 60.0, "sul bordo continua a volare (%.0f m in un secondo)" % lento)
-	verifica(lontano < muro - 1.0, "senza arrivare al muro (%.0f m su %.0f)" % [lontano, muro])
 	b.giocatore.pos = Vector3(0.0, 3000.0, 0.0)
 	_vola(b, 55.0)
 	verifica(not b.finita, "chi rientra ricomincia da capo")

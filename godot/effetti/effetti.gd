@@ -552,8 +552,7 @@ func _sparo(e: Evento) -> void:
 		traccianti.vampa_fissa(e.pos, e.verso, tipo, lampo)
 	elif v != null:
 		traccianti.vampa(v, locale, tipo, lampo)
-	# il filo va alla velocità del colpo della simulazione: quelli di chi gioca frenano meno
-	var k: float = 0.0 if su_di_lui else (a.resistenza_tesa if e.chi == aerei.giocatore else a.resistenza) * MondoSim.densita_relativa(e.pos.y)
+	var k: float = 0.0 if su_di_lui else a.resistenza * MondoSim.densita_relativa(e.pos.y)
 	traccianti.spara(_sul_mezzo(e, &"bocche"), e.vel + e.verso.normalized() * a.velocita, a.vita * (VITA_TESA if su_di_lui else 1.0), tipo, e.chi, k, nato, e.chi == aerei.giocatore)
 
 

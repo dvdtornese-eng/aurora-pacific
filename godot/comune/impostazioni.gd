@@ -10,7 +10,6 @@ const PARTENZA: Dictionary[String, Variant] = {
 	"grafica/pixel_3d_trovati": {},     ## per profilo: quanti pixel del 3D regge questo dispositivo (Risoluzione); non è una scelta di chi gioca
 	"volo/profilo": "arcade",           ## arcade, realistica, personalizzata
 	"volo/aiuti": {},                   ## solo per «personalizzata»: chiavi in dati/volo/
-	"volo/grandangolo": 76.0,           ## campo della camera da dietro, gradi (col telefono in piedi 6 di più): solo dal lato largo (Davide, 24/12)
 	"gioco/lingua": "auto",             ## auto, en, it, es, fr, de, ja, pt
 	"gioco/difficolta": "medio",        ## facile, medio, difficile
 	"gioco/riprese": true,              ## le riprese al rallentatore quando si abbatte qualcuno
