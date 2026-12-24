@@ -56,13 +56,14 @@ const QUASI_SUL_MIRINO: float = 0.15     ## rad: oltre, il colpo va dove punta i
 ## solo qui, i colpi appena usciti vanno sull'anticipo di chi è nel cerchio del mirino, se il muso è già quasi lì. Le prove di campagna
 ## controllano che le missioni funzionino (gruppi, inneschi, esiti), non quanto è difficile mirare: quello lo giudica chi gioca.
 ## Si chiama prima di ogni passo: i colpi sparati nel passo prima hanno ancora tutta la loro vita, non si sono mossi
-var _dado: Caso = Caso.new(2412)      ## la dispersione di quei colpi: di ogni pilota, così ogni partita si ripete uguale
+## `mira_precisa` si spegne nelle prove che rigiocano la partita dai soli comandi: questa correzione non è un comando e non si rifarebbe
+var mira_precisa: bool = true
 
 
 func mira_ferma(b: Battaglia) -> void:
 	var io: Aereo = b.giocatore
 	var lui: Aereo = b.presa.bersaglio
-	if lui == null or not io.vivo or b.postazioni.attivo > 0:
+	if not mira_precisa or lui == null or not io.vivo or b.postazioni.attivo > 0:
 		return
 	var bal: Balistica = b.colpi
 	for i: int in bal.quanti:
@@ -71,10 +72,10 @@ func mira_ferma(b: Battaglia) -> void:
 		var w: Armi.Arma = b.armi.elenco[bal.arma[i]]
 		if bal.vita[i] < w.vita - 0.001:
 			continue
-		# dalla sua bocca al punto d'anticipo, con la sua dispersione: come faceva il gioco
+		# dalla sua bocca dritto al punto d'anticipo (senza dadi: così ogni partita di prova si ripete uguale)
 		var anticipo: Vector3 = Armi.versore_di_tiro(bal.pos[i], lui.pos, lui.vel, io.vel, w, true)
 		if io.avanti().angle_to(anticipo) <= QUASI_SUL_MIRINO:
-			bal.vel[i] = io.vel + Armi.disperdi(anticipo, w.dispersione, _dado) * w.velocita
+			bal.vel[i] = io.vel + anticipo * w.velocita
 
 
 ## l'aereo brucia, e la spia mostra la fiamma con le frecce in giù: chi gioca picchia finché non si spegne, se c'è posto sotto

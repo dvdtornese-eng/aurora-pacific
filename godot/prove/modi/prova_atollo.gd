@@ -240,6 +240,7 @@ func prova_navi_e_basi_tornano() -> void:
 func prova_un_ritratto_riparte_uguale() -> void:
 	var b: Battaglia = _apri(4)
 	var chi: PilotaFinto = PilotaFinto.new()
+	chi.mira_precisa = false
 	while b.secondi() < 70.0:
 		_passo(b, chi.decidi(b))
 	var r: Battaglia = b.istantanea() as Battaglia

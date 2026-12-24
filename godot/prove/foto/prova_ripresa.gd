@@ -6,6 +6,9 @@ const AL_MASSIMO: int = 60 * 420
 class Pilota extends SorgenteComandi:
 	var chi: PilotaFinto = PilotaFinto.new()
 
+	func _init() -> void:
+		chi.mira_precisa = false          # la ripresa rifà la partita dai soli comandi
+
 	func leggi(c: ComandiVolo, _passo: int) -> void:
 		var suoi: ComandiVolo = chi.decidi(Sessione.partita as Battaglia)
 		for campo: Dictionary in c.get_property_list():
