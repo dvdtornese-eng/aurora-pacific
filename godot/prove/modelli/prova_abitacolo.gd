@@ -115,3 +115,41 @@ func _monta(id: String) -> VistaAereo:
 	radice.add_child(v)
 	v.prepara(a, load("res://profili/mobile.tres") as ProfiloGrafico)
 	return v
+
+
+## visto nel browser il 24/12: una variabile con lo stesso nome di un valore «instance» o «global» in Godot passa le prove, ma nello
+## shader per WebGL il motore ci mette il valore al posto del nome e la pelle ferita non compila più (era «riga»)
+func prova_nessuna_variabile_copre_un_valore_del_motore() -> void:
+	var dichiara: RegEx = RegEx.create_from_string("(?m)^(?:instance|global)\\s+uniform\\s+\\w+\\s+(\\w+)")
+	var quanti: int = 0
+	for percorso: String in _shader("res://"):
+		var testo: String = _con_i_pezzi(percorso, {})
+		for m: RegExMatch in dichiara.search_all(testo):
+			var nome: String = m.get_string(1)
+			var locale: RegEx = RegEx.create_from_string("(?m)^(?![^\\n]*uniform)[^\\n/]*\\b(?:float|int|uint|bool|[iub]?vec[234]|mat[234])\\s+%s\\b" % nome)
+			var trovata: RegExMatch = locale.search(testo)
+			quanti += 1
+			verifica(trovata == null, "%s: «%s» è anche una variabile (%s)" % [percorso, nome, trovata.get_string().strip_edges() if trovata != null else ""])
+	verifica(quanti > 20, "gli shader da guardare non ci sono più")
+
+
+func _shader(cartella: String) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for f: String in DirAccess.get_files_at(cartella):
+		if f.get_extension() == "gdshader":
+			out.append(cartella.path_join(f))
+	for d: String in DirAccess.get_directories_at(cartella):
+		if not d.begins_with("."):
+			out.append_array(_shader(cartella.path_join(d)))
+	return out
+
+
+func _con_i_pezzi(percorso: String, visti: Dictionary) -> String:
+	if visti.has(percorso):
+		return ""
+	visti[percorso] = true
+	var testo: String = FileAccess.get_file_as_string(percorso)
+	for m: RegExMatch in RegEx.create_from_string("#include\\s+\"([^\"]+)\"").search_all(testo):
+		var pezzo: String = m.get_string(1)
+		testo += "\n" + _con_i_pezzi(pezzo if pezzo.begins_with("res://") else percorso.get_base_dir().path_join(pezzo), visti)
+	return testo

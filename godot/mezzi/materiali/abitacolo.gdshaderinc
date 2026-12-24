@@ -139,9 +139,9 @@ float ab_cabina(vec3 normale, inout vec3 col, inout float ruvido, inout float me
 	} else {
 		// paratie davanti e dietro: lamiera con le file di rivetti
 		vec2 g = fract(vec2(p.x * 9.0, p.y * 30.0)) - 0.5;
-		float riga = step(0.8, ab_grana(vec3(0.0, floor(p.y * 30.0) * 7.31, 0.5)));
-		float punto = smoothstep(0.2, 0.12, length(g * vec2(0.55, 1.0))) * riga;
-		float ombra_punto = smoothstep(0.24, 0.14, length((g + vec2(0.0, 0.14)) * vec2(0.55, 1.0))) * riga;
+		float fila = step(0.8, ab_grana(vec3(0.0, floor(p.y * 30.0) * 7.31, 0.5)));
+		float punto = smoothstep(0.2, 0.12, length(g * vec2(0.55, 1.0))) * fila;
+		float ombra_punto = smoothstep(0.24, 0.14, length((g + vec2(0.0, 0.14)) * vec2(0.55, 1.0))) * fila;
 		col *= 1.0 - 0.45 * ombra_punto;
 		col += punto * 0.05;
 	}
@@ -195,8 +195,8 @@ void ab_orizzonte(vec2 p, vec2 centro, float d, float rollio, float beccheggio, 
 	dentro = mix(dentro, vec3(0.82, 0.80, 0.68), smoothstep(px * 2.0, px * 0.5, abs(quota)));
 	for (int i = -2; i <= 2; i++) {                                // le tacche del beccheggio
 		if (i != 0) {
-			float riga = smoothstep(px * 1.4, px * 0.4, abs(quota - float(i) * r * 0.24)) * step(abs(g.x), r * (abs(i) == 1 ? 0.2 : 0.32));
-			dentro = mix(dentro, vec3(0.7, 0.69, 0.6), riga);
+			float tacca = smoothstep(px * 1.4, px * 0.4, abs(quota - float(i) * r * 0.24)) * step(abs(g.x), r * (abs(i) == 1 ? 0.2 : 0.32));
+			dentro = mix(dentro, vec3(0.7, 0.69, 0.6), tacca);
 		}
 	}
 	// l'aeroplanino fermo
