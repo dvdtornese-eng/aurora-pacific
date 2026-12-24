@@ -1210,6 +1210,8 @@ const RESISTE_AL_GIOCATORE: Dictionary[StringName, int] = {&"cacciatorpediniere"
 func _nave_presa(n: Nave, quante: int, dove: Vector3, chi: int) -> void:
 	if n.resiste <= 0 and chi == giocatore.id and n.squadra != giocatore.squadra:
 		n.resiste = n.bombe + RESISTE_AL_GIOCATORE.get(n.classe, 6)
+	if chi == giocatore.id:                  # nella battaglia aperta una bomba di chi gioca decide: ne vale più d'una [scelta di gioco]
+		quante *= int((_dati.get("regole", {}) as Dictionary).get("bombe_giocatore", 1))
 	var giu: bool = n.colpita(quante, passo_n)
 	evento(Evento.Tipo.NAVE_COLPITA, dove, n.id, chi).forza = n.integrita
 	var e: Evento = evento(Evento.Tipo.INCENDIO, dove, n.id, chi)
