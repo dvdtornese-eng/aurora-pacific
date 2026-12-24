@@ -48,7 +48,7 @@ var sagome: Sagome = null
 var difficolta: String = "medio"
 var inizio_giocatore: Vector3 = Vector3.ZERO
 var verso_iniziale: Vector3 = Vector3.FORWARD
-var presa: Presa = Presa.new()                ## chi il giocatore ha nel mirino: i suoi colpi vanno lì (l'HUD legge presa.chi)
+var presa: Presa = Presa.new()                ## chi il giocatore ha nel cerchio del mirino (l'HUD legge presa.chi); i colpi non li tocca
 var si_scortano: Array[StringName] = []       ## i gruppi amici che, persi loro, fanno perdere la missione: chi resta indietro lo aspettano
 var _condannati: Dictionary[int, bool] = {}    ## quelli che la missione fa cadere: per loro la protezione del gruppo non vale più
 var _preziosi: Array[StringName] = []         ## fase di prova: i gruppi amici che, persi loro, fanno perdere la missione
@@ -241,7 +241,6 @@ func _metti_giocatore(d: Dictionary) -> void:
 	dn.sconto = DANNO_GIOCATORE[difficolta]
 	dn.pilota_tenace = true
 	dn.intoccabile = _dati.get("senza_danni", false)
-	dn.armamento.presa = presa
 	dn.cede_sotto = 0.999 if volo_fisico != null else 0.0
 	var dotazione: Dictionary = d.get("dotazione", {})
 	Dotazione.monta(dotazione, giocatore, armi)
@@ -724,7 +723,7 @@ func _quanto_fa_male(con_la_presa: bool) -> float:
 
 ## chi c'è nel cerchio del mirino, adesso che tutti si sono mossi; e lo sparo di chi gioca a dito
 func _mirino(c: ComandiVolo) -> void:
-	if postazioni.attivo > 0:            # alla torretta: niente presa del muso, spara la mano sulle canne di quel posto
+	if postazioni.attivo > 0:            # alla torretta il cerchio del muso non serve: spara la mano sulle canne di quel posto
 		presa.chi = -1
 		presa.bersaglio = null
 		colpi.fattori[giocatore.id] = _quanto_fa_male(true)
@@ -1063,7 +1062,6 @@ func ripara(chi: StringName) -> void:
 			dopo.pilota_tenace = prima.pilota_tenace
 			dopo.cede_sotto = prima.cede_sotto
 			dopo.intoccabile = prima.intoccabile
-			dopo.armamento.presa = prima.armamento.presa
 			if a.giocatore:
 				var sconto: float = dopo.sconto
 				Dotazione.monta((_dati.get("giocatore", {}) as Dictionary).get("dotazione", {}), a, armi)

@@ -20,7 +20,6 @@ const PORTATA_MIRA: float = 1500.0     ## fin qui il nemico principale ha l'anti
 const CONO: float = 0.7                ## rad dal muso entro cui si sceglie il principale
 const RAGGIO_MIRA: float = 6.0 + 2.6   ## m: entro questo scarto i colpi prendono un caccia
 const ALFA_AMICO: float = 0.85          ## quanto resta pieno, almeno, il quadrato di un amico
-const TONO_AGGANCIO: float = 0.18       ## quanto il mirino va verso il rosso quando l'aiuto al tiro ha agganciato
 const QUANTE_FRECCE: int = 3
 const SOPRA_CHI_NON_SI_SA: float = 11.0  ## punti fra un aereo da riconoscere e il suo segno
 const PORTATA_SEGNI: float = 3000.0    ## oltre, solo bersaglio e obiettivo
@@ -330,7 +329,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 			var a: Aereo = Ordini.vicino(b, chi)
 			mio = a.id
 			sua_preda = Ordini.preda(b, b.gruppi[b.gruppo_di(a.id)])
-	# chi sta nella presa del mirino: i colpi vanno a lui, quindi il bersaglio è lui (dalla torretta, chi tiene il mitragliere)
+	# chi sta nel cerchio del mirino è il bersaglio (dalla torretta, chi tiene il mitragliere)
 	preso = -1
 	if partita is Battaglia and io.vivo:
 		var b: Battaglia = partita
@@ -847,12 +846,10 @@ func _mira(partita: Partita, io: Aereo, principale: Mezzo, camera: Camera3D, sce
 	var centro: Vector3 = qui + muso * _dist_mira
 	if camera.is_position_behind(centro):
 		return Rect2()
-	# rosso solo col muso davvero sull'anticipo; l'aiuto al tiro agganciato cambia il tono di un filo (Davide, 23/12)
+	# rosso solo col muso davvero sull'anticipo
 	_colore_mira = AMBRA if principale != null and voluta < 600.0 else CREMA
 	if dentro:
 		_colore_mira = TemaUI.ROSSO
-	elif principale != null and principale.id == preso:
-		_colore_mira = _colore_mira.lerp(TemaUI.ROSSO, TONO_AGGANCIO)
 	var m: Segno = _segno(Specie.MIRA, -1, _schermo(camera, centro))
 	m.acceso = dentro
 	m.colore = _colore_mira
@@ -863,8 +860,8 @@ func _mira(partita: Partita, io: Aereo, principale: Mezzo, camera: Camera3D, sce
 	return Rect2(m.p, Vector2.ZERO).grow(28.0)
 
 
-## alla torretta il mirino sta dove puntano le canne, al centro della vista; chi è nel tiro aiutato lo accende, e il puntino dice dove
-## vanno i colpi. Al traguardo di puntamento non c'è: lì vale il cerchio di caduta (`Caduta`)
+## alla torretta il mirino sta dove puntano le canne, al centro della vista; chi è nel mirino lo accende, e il puntino dice dove
+## mirare per prenderlo. Al traguardo di puntamento non c'è: lì vale il cerchio di caduta (`Caduta`)
 func _mira_torretta(b: Battaglia, io: Aereo, camera: Camera3D, scena: ScenaVolo) -> Rect2:
 	var posto: Postazioni.Posto = b.postazioni.posto()
 	if posto == null or posto.torretta < 0 or not io.vivo:

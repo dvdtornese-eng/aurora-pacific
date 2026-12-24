@@ -1,7 +1,7 @@
 class_name Armi
 extends RefCounted
 ## Le armi (dati/armi/<id>.json), l'armamento di ogni tipo di aereo (dati/aerei/<id>.json), lo sparo (cadenza, convergenza, dispersione, munizioni),
-## i mitraglieri (come src/sim/mitraglieri.js) e la mira assistita del gioco di oggi, che è un'opzione a parte.
+## i mitraglieri (come src/sim/mitraglieri.js) I colpi escono sempre dove puntano le canne: nessun aiuto al tiro (Davide, 24/12).
 
 const CARTELLA: String = "res://dati/armi/"
 const PATH_TIRO: String = "res://dati/volo/tiro.json"
@@ -77,7 +77,6 @@ class Armamento:
 	var lati_fuori: int = 0
 	var torrette_fuori: int = 0       ## bit per torretta
 	var torrette_occupate: int = 0    ## bit per torretta: quella di chi gioca spara con lui (Postazioni), non da sé
-	var presa: Presa = null           ## solo il giocatore: chi ha nel mirino, e quindi dove vanno i colpi
 
 	func colpi_rimasti() -> int:
 		var n: int = 0
@@ -281,11 +280,7 @@ func spara(a: Aereo, bal: Balistica, eventi: Eventi, dt: float, caso: Caso) -> v
 			g.colpi = maxi(0, g.colpi - w.veri_per_colpo)
 			g.contatore += 1
 			var da: Vector3 = a.pos + a.assetto * bocca
-			var versore: Vector3 = Vector3.ZERO
-			if m.presa != null and m.presa.bersaglio != null:
-				versore = disperdi(m.presa.versore(a, da, w), w.dispersione + m.presa.sparge, caso)
-			else:
-				versore = a.assetto * disperdi(m._versori[k][c], w.dispersione, caso)
+			var versore: Vector3 = a.assetto * disperdi(m._versori[k][c], w.dispersione, caso)
 			_lancia(a, bal, eventi, w, da, versore, g.contatore)
 		g.accumulo = minf(g.accumulo, 2.0)
 
@@ -394,31 +389,3 @@ static func versore_di_tiro(m: Vector3, t: Vector3, vt: Vector3, va: Vector3, w:
 	if not teso:
 		meta.y += 0.5 * Numeri.G * tempo
 	return meta.normalized()
-
-
-## La mira assistita del gioco di oggi (nemici.js, inMira), come OPZIONE: il nemico nel cono davanti al muso (coseno 0,985,
-## 750 m), col punto d'anticipo. Non muove l'aereo e non tocca la balistica: serve al mirino e al fuoco automatico
-## (che spara sotto i 650 m). Ritorna la distanza, 0 se non c'è nessuno; punto_mira è dove mirare.
-var punto_mira: Vector3 = Vector3.ZERO
-var bersaglio_in_mira: int = -1
-func in_mira(a: Aereo, aerei: Array[Aereo], vel_colpo: float = 870.0) -> float:
-	var muso: Vector3 = a.avanti()
-	var meglio: float = 0.985
-	var distanza: float = 0.0
-	bersaglio_in_mira = -1
-	for z: Aereo in aerei:
-		if z.squadra == a.squadra or not z.vivo:
-			continue
-		var r: Vector3 = z.pos - a.pos
-		var dist: float = r.length()
-		if dist > 750.0 or dist < 1.0:
-			continue
-		r += z.vel * (dist / (vel_colpo + a.tas))
-		var lun: float = r.length()
-		var c: float = r.dot(muso) / lun
-		if c > meglio:
-			meglio = c
-			distanza = lun
-			punto_mira = a.pos + r
-			bersaglio_in_mira = z.id
-	return distanza

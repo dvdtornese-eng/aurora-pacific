@@ -115,9 +115,11 @@ func prova_origine_e_scossa_non_si_vedono() -> void:
 	Mondo.metti_origine(Vector3.ZERO)
 
 
-## 23/12, Davide coi video di riferimento: in coda a un nemico, sparando, lo si vede più grande; il proprio aereo e il mirino
-## restano dove sono, e finita la raffica si torna come prima
-func prova_in_coda_il_nemico_e_piu_grande() -> void:
+## Davide, 24/12: più grandangolo, per una cosa più da cinema. Il campo è quello largo del gioco web e non si stringe mai, nemmeno
+## sparando in coda a un nemico
+func prova_il_campo_e_largo_e_fermo() -> void:
+	uguale(Regia.campo_di(Regia.Vista.INSEGUI, Vector2(844, 390)), 70.0, "telefono di lato e schermi larghi")
+	uguale(Regia.campo_di(Regia.Vista.INSEGUI, Vector2(390, 844)), 76.0, "telefono in piedi")
 	var s: ScenaVolo = _scena()
 	_avanza(s, 30)
 	var p: Partita = Sessione.partita
@@ -125,28 +127,11 @@ func prova_in_coda_il_nemico_e_piu_grande() -> void:
 	lui.squadra = Mezzo.GIAPPONE
 	lui.pos = p.giocatore.pos + p.giocatore.avanti() * 150.0
 	_avanza(s, 30)
-	vicino(s.regia.camera.fov, 60.0, 0.01, "senza sparare il campo è quello di sempre")
-	var prima: Array = _tre_punti(s, lui.id)
+	var largo: float = Regia.campo_di(Regia.Vista.INSEGUI, radice.get_viewport().get_visible_rect().size)
+	vicino(s.regia.camera.fov, largo, 0.01, "in volo il campo è quello largo")
 	p.giocatore.comandi.fuoco = true
 	_avanza(s, 60)
-	vicino(s.regia.camera.fov, Inquadratura.CAMPO_CODA, 0.01, "sparando in coda il campo si stringe")
-	var dopo: Array = _tre_punti(s, lui.id)
-	vicino(dopo[0][0], prima[0][0], 0.01, "il proprio aereo non si sposta sullo schermo")
-	vicino(dopo[0][1] / prima[0][1], 1.0, 0.02, "e resta grande uguale")
-	vicino(dopo[1][0], prima[1][0], 0.01, "il mirino non si sposta")
-	verifica(dopo[2][1] / prima[2][1] > 1.15, "il nemico è più grande (%.2f volte)" % (dopo[2][1] / prima[2][1]))
-	p.giocatore.comandi.fuoco = false
-	_avanza(s, 40)
-	vicino(s.regia.camera.fov, Inquadratura.CAMPO_CODA, 0.01, "fra una raffica e l'altra resta stretto")
-	_avanza(s, 90)
-	vicino(s.regia.camera.fov, 60.0, 0.01, "poi torna come prima")
-	# di muso o troppo lontano non è un inseguimento
-	var io: Vector3 = Vector3.ZERO
-	var av: Vector3 = Vector3.FORWARD
-	verifica(Inquadratura.in_coda(io, av, av * 200.0, av), "di spalle a 200 m è in coda")
-	verifica(not Inquadratura.in_coda(io, av, av * 200.0, -av), "di muso no")
-	verifica(not Inquadratura.in_coda(io, av, av * 400.0, av), "a 400 m no")
-	verifica(not Inquadratura.in_coda(io, av, Vector3(120.0, 0.0, -120.0), av), "di fianco no")
+	vicino(s.regia.camera.fov, largo, 0.01, "sparando in coda non si stringe")
 	Sessione.chiudi()
 	Mondo.metti_origine(Vector3.ZERO)
 

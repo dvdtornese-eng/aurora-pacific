@@ -355,7 +355,6 @@ func prova_armi_e_mitraglieri() -> void:
 	nota("mitragliere di coda su chi sta fermo a 300 m: %d a segno su %d in 20 s" % [bal.urti, munizioni])
 	verifica(bal.urti < munizioni * 0.4, "un uomo che brandeggia una mitragliatrice non è un cecchino: %d a segno su %d" % [bal.urti, munizioni])
 	verifica(bal.urti > 0, "nessun colpo di coda a segno")
-	verifica(armi.in_mira(z, lista) > 0.0 and armi.bersaglio_in_mira == b17.id, "mira assistita: non vede chi ha davanti")
 
 
 ## ogni bombardiere armato si difende da chi gli sta in coda (il Nell non aveva armi nei dati: nessuno se ne era accorto)
