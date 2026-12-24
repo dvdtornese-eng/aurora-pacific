@@ -15,6 +15,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 - 18/12: semaforo, uno solo pubblica alla volta.
 - 22/12: le decisioni si chiedono con domande a risposta multipla. In ogni aggiornamento: gate, cosa manca, prossima azione (e quanto ci vuole). Solo lavoro che chiude il gate; non perdersi nei dettagli: fargli vedere qualcosa e dirige lui.
 - 22/12: Opus per unione e scelte difficili, Sonnet per il resto, Haiku per le prove.
+- 24/12 01:04: «la priorità la devi dare alle cose che ti chiedo io poi torni ai gate». Giri piccoli, uno appena il pezzo è pronto; il resto dopo. Lo sparo nuovo va online solo dopo il suo sì al video.
 
 **Prodotto**
 - 17/12: ogni modifica provata su Mac, iPhone e tablet (gioca da iPhone); ogni difetto corretto ha un controllo.
@@ -45,13 +46,18 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 18/12 | Duello senza atterraggio, colpi infiniti, senza razzi né bombe | provata 23/12 | | `prova_dotazione` |
 | 22/12 | I colpi devono colpire; spari con fisica e particelle | provata (gli piacciono) | | `prova_combattimento` |
 | 22/12, 23/12 | Colpo a segno: segno sul mirino, poco fumo (deve vedere dove colpisce) | fumo provato 23/12 (online; in missione vera il bersaglio colpito resta ben visibile) | Effetti | foto in duello |
-| 23/12 | Aiuto al tiro un po' più debole e meno vistoso | da provare (online il 23/12, insieme al nuovo inseguimento) | Interfaccia | `giocata.mjs` prima e dopo |
-| 23/12 | Il nemico non deve cadere con 2 o 3 colpi né restare su per un quarto d'ora: la via di mezzo, insieme all'aiuto al tiro | da unire | Inseguimento | `prova_un_bombardiere_non_cade_subito`, `giocata.mjs`; suo giudizio |
-| 23/12 | Dai video di riferimento: nel duello il nemico più grande quando lo si insegue e gli si spara; orizzonte inclinato fino a 15° e tremolio minimo mentre si spara, solo nel duello (scheda «Prova leggera, solo nel duello») | da unire | Inseguimento | `prova_regia`; da giudicare giocando |
+| 23/12 | Aiuto al tiro un po' più debole e meno vistoso | superata il 24/12: l'aiuto al tiro è tolto del tutto | Interfaccia | `giocata.mjs` prima e dopo |
+| 23/12 | Il nemico non deve cadere con 2 o 3 colpi né restare su per un quarto d'ora: la via di mezzo, insieme all'aiuto al tiro | da provare (online dal 23/12) | Inseguimento | `prova_un_bombardiere_non_cade_subito`, `giocata.mjs`; suo giudizio |
+| 23/12 | Dai video di riferimento: nel duello il nemico più grande quando lo si insegue e gli si spara; orizzonte inclinato fino a 15° e tremolio minimo mentre si spara, solo nel duello (scheda «Prova leggera, solo nel duello») | da provare (online dal 23/12) | Inseguimento | `prova_regia`; da giudicare giocando |
+| 23/12 | Gli spari devono andare dritti fino a una distanza giocabile, senza caduta visibile, e arrivare molto più lontano | da unire (tolto dal giro: le missioni non si vincevano più) | Inseguimento; aspetto: Effetti; navi e contraerea: Battaglie | `prova_caduta_e_tempo`; suo giudizio |
+| 24/12 | Niente aiuto al tiro, mai: i colpi vanno dove punta il muso (resta lo sparo automatico sul telefono, che non tocca la mira) | da unire (tolto dal giro: le missioni non si vincevano più) | Inseguimento | `prova_nessun_colpo_e_piegato`, `prova_alla_torretta_nessun_colpo_e_piegato` |
+| 24/12 | Più grandangolo nella camera di chi gioca, per una cosa più da cinema | da unire (tolto dal giro: le missioni non si vincevano più) | Inseguimento | `prova_il_campo_e_largo_e_si_regola`; suo giudizio |
+| 24/12 | Ancora più grandangolo nella vista da dietro, e un cursore per regolarlo (poco, sempre dal lato largo) | da unire (tolto dal giro: le missioni non si vincevano più) | Inseguimento | `prova_il_campo_e_largo_e_si_regola`; suo giudizio |
+| 24/12 | Per la sensazione di gioco il riferimento è il gioco web di prima (three.js), solo per la giocabilità, che era più da «web» | aperta | Giocare al nuovo gioco su tornil.it | confronto col vecchio; suo giudizio |
 | 23/12 | Contraerea solo da terra, navi e aeroporti dove è stata messa; tattica militare realistica | provata 23/12 (online) | Contraerea | `prova_contraerea_vera`, `prova_contraerea_campagna` |
 | 23/12 | Tanta contraerea dalle navi nemiche quando mi avvicino (mitragliere, cannoncini, pezzi pesanti), più fitta più sono vicino; in campagna e in battaglia aperta | da provare (colpi e scoppi in più da navi e terra, si vedono e scuotono, senza danno) | Battaglie | `prova_fuoco_di_bordo` |
 | 23/12 | Il proiettile è minuscolo e si vede solo il tracciante, una linea breve che sparisce; colpi dritti e portata molto più lunga, per il mio aereo, le navi e terra | navi e terra: da provare (il fuoco in più è teso e lungo; i pezzi della missione restano com’erano); disegno ed aereo: in corso | Battaglie (navi e terra), Effetti (disegno) | `prova_fuoco_di_bordo` |
-| 18/12 | Nemici con un cervello proprio (carrello, manovre): anche siluranti e picchiatori si scansano sotto tiro, i caccia che rientrano si difendono (23/12) | provata 23/12 (online) | Battaglie | `prova_agenti_ia`, `prova_pilota_ia`, `prova_schiva` |
+| 18/12 | Nemici con un cervello proprio (carrello, manovre): anche siluranti e picchiatori si scansano sotto tiro, i caccia che rientrano si difendono (23/12) | provata 23/12 (online) | Battaglie | `prova_agenti_ia`, `prova_pilota_ia`, `prova_schiva`, `prova_carrello_nemici` |
 | 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | da provare (online il 23/12: in ogni missione tranne 3; sul telefono un tocco sull'occhio dà ATTACCA/COPRI, due cambiano nemico) | Webapp | `prova_gregari`; foto |
 | 16/12 | Se volo giapponese: gregari giapponesi e nemici americani, e viceversa | provata 23/12 | | prove dei modi |
 | 17/12, 18/12 | Niente compenetrazioni: né aerei tra loro né navi tra loro | provata 23/12 (aerei; navi su tutte le missioni e l'atollo) | Battaglie | `prova_formazioni`, `prova_navi_scansano`, `prova_navi_campagna` |
@@ -75,7 +81,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 22/12, 23/12 | Modelli e texture degli aerei rifiniti (la richiesta di carlinghe lucide, riflessi e bagliore in virata è annullata) | da provare | Modelli | foto da vicino |
 | 23/12 sera | «Ho sbagliato a dirti del bagliore metallico sulle ali, non va bene, toglilo»: via lampi e riflessi metallici da tutti gli aerei, vicini e lontani, hangar compreso; vernice naturale | da provare: tolti, il tetto contro le ali bianche resta | Modelli | `prova_niente_bagliori_metallici_sugli_aerei`; foto |
 | 17/12 | Solo navi e portaerei d'epoca, ogni nave il suo modello | in corso: epoca provata 23/12; otto classi ora riconoscibili (torri, fumaioli, alberi), da provare; restano il «445» sui caccia classe Fletcher e Porter, Aoba e Takao ancora vicine al modello di partenza | Modelli | `prova_navi`, `prova_navi_diverse` |
-| 16/12 | Aggiungere gli aerei della sua cartella | in corso: in hangar 27 aerei, ci sono tutti quelli di guerra; manca il B-17 (parcheggiato); Shinden e T-28 non hanno combattuto | Modelli | elenco cartella contro hangar |
+| 16/12 | Aggiungere gli aerei della sua cartella | in corso: in hangar 28 aerei, ci sono tutti quelli di guerra; il B-17 (23/12, modello CC0 di mgg8, senza la torretta sotto il muso) è montato e pilotabile, da pubblicare; Shinden e T-28 non hanno combattuto | Modelli | elenco cartella contro hangar; `prove/modelli/prova_b17.gd` |
 | 16/12 | Bombe e razzi allineati sotto le ali; proporzioni pilota e aereo | provata 23/12 | | foto in hangar |
 | 18/12 | Cabine senza buchi né vuoti sotto la cloche | provata 23/12 (foto col profilo web, corretti i pavimenti di D3A e TBD); restano brutte le mani nell'F4F e spoglie le cabine dei bimotori | Modelli | `prova_visuali`, `prova_sotto_il_cruscotto_niente_cielo` |
 | 16/12, 22/12 | Pilota e persone più umani (mani, viso, texture), anche chi spiega le missioni | da provare | Personaggi | `prova_personaggi`; foto |
@@ -125,6 +131,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 22/12 | Gioco in Godot giocabile come web app su tornil.it, con l'icona che apre il nuovo | provata 23/12 | | dal Portale |
 | 22/12 | Bene su iPhone e tablet veri (G6 comprende Android) | da provare su apparecchi veri | | apparecchi veri |
 | 22/12 | Tastiera e controller PlayStation | provata (tasti e controller finti; mai controller vero) | Visuali | `prova_comandi`, `prova_comandi_tasti`, `prova_foto` |
+| 24/12 00:53 | «Sti rombi gialli metti tutto rosso»: nemico con rombi e barra della salute rossi, mai verde; amico blu, così non si confonde (supera il rombo giallo di R12) | da provare (col giro del 24/12) | Visuali | `prova_hud_segni`, `prova_hud`; foto iPhone |
 
 ## Campagna e battaglie
 | Data | Che cosa vuole | Stato | Chi | Si prova |
@@ -164,5 +171,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 18/12 | Rimettere una per una, fatte bene, le funzioni tolte | da provare | Recupero | confronto col vecchio |
 | 22/12 | Guida di metodo per un altro gioco 3D | provata (consegnata: `guida-gioco-3d/`) | | |
 | 22/12, 23/12 | Compattare memoria, contesto e istruzioni sparse; nessuna richiesta persa | in corso | Riordino | questo registro |
-| 23/12 | Vecchio gioco web: togliere i 23 mp3 Pixabay e il modello M71 e usare materiale libero (scheda, 20:49) | da unire | Licenze | `controlla-licenze`, `prova-dispositivi` |
+| 23/12 | Vecchio gioco web: togliere i 23 mp3 Pixabay e il modello M71 e usare materiale libero (scheda, 20:49) | da provare (col giro del 24/12) | Licenze | `controlla-licenze`, `prova-dispositivi` |
+| 24/12 | Esperienza e sensazione di gioco come il vecchio gioco three.js, solo per la giocabilità. Manovre evasive di una volta (doppio tocco, E, tasto destro, X del controller: tonneau, Immelmann, scarto). Stick e virate erano già identici | da provare (col giro del 24/12) | Giocare su tornil (comandi), Dogfight (telecamera, tiro) | `prova_battaglia`, `prova_comandi`, `prova_scuola` |
 | 23/12 | Da iPhone si scarica troppo (60 MB per partire, 111 per la battaglia aperta): rilevare telefono e rete lenta e dare una versione più leggera. Scelto «tutte e due»: immagini ridotte per tutto tranne il proprio aereo, e si parte coi modelli semplici mentre quelli pieni arrivano | peso online col giro 44c64d47, apertura da unire; poi da provare su iPhone vero | Peso | tetti di `impacchetta.mjs`; `prova-pagina`; `prova_pacchetti`; `prova-missioni` anche «@telefono». Battaglia aperta: al decollo 19 MB oltre ai 29 del volo (scendono nel menu), in tutto 93 invece di 126; l'etichetta «circa 82» era stata detta prima di misurare. Apertura (23/12 sera): su Safari 21,4 MB prima, 19,1 dopo (video HEVC); il volto del pilota scende in volo nelle battaglie libere (−4,9 MB al decollo). G9 (15 s) si raggiunge solo da circa 15 Mbit in su: il resto è motore e gioco base |
+| 24/12 | Di notte troppe luci abbaglianti: proiettori accesi solo ad attacco iniziato, pochissimi (uno per zona, isola o gruppo navale), leggeri e sfumati; foto prima e dopo | da provare (col giro del 24/12) | Build e collaudi | `prova_notte_pioggia` |

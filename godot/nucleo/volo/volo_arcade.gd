@@ -292,7 +292,7 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 		tasti |= TURBO
 	if c.freno:
 		tasti |= FRENO
-	if manovra_chiesta:
+	if manovra_chiesta or c.manovra:
 		tasti |= MANOVRA
 	_ala_sx = clampf(1.0 - m.portanza_sx, 0.0, 1.0)
 	_ala_dx = clampf(1.0 - m.portanza_dx, 0.0, 1.0)

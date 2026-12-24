@@ -403,7 +403,7 @@ func prova_la_mia_barra_della_salute() -> void:
 		b.smonta()
 	var p: Banco = Banco.new(radice, "iphone-di-lato", Piena.new())
 	p.passi()
-	for caso: Array in [[0.9, TemaUI.VERDE], [0.4, TemaUI.AMBRA], [0.1, TemaUI.ROSSO]]:
+	for caso: Array in [[0.9, TemaUI.amico()], [0.4, TemaUI.amico()], [0.1, TemaUI.amico()]]:    # blu come gli amici, mai verde
 		p.partita.giocatore.salute = caso[0]
 		p.passi()
 		vicino(p.hud.vita.salute, caso[0], 0.001, "salute")
