@@ -4,10 +4,12 @@ extends Node3D
 ## RicetteScoppi.LUNGHE stanno in un disegno solo, quindi una chiamata sola, che siano uno o dodici.
 ##   accendi(chi, pos, scala, gia_da)   gia_da = secondi che brucia già: a missione iniziata la colonna è già alta
 ##   spegni(chi)                        non nasce più niente, quello che c'è finisce la sua vita
+##   sposta(chi, pos)                   chi brucia si muove (una nave): la colonna gli va dietro
 ##   acceso(chi), quanti(), svuota(), imposta_profilo(p), imposta_camera(c), fotogramma()
 ## Posizioni in coordinate VERE. Le righe si scrivono una volta: poi lavora solo lo shader.
 
 const RIORDINA: float = 3.0              ## s: ogni quanto si guarda se è cambiato chi sta dietro e chi davanti
+const SEGUE: float = 6.0                 ## m: di quanto si deve muovere chi brucia perché la colonna gli vada dietro
 
 class Esemplare:
 	var pos: Vector3
@@ -71,6 +73,21 @@ func accendi(chi: int, pos: Vector3, scala: float = 1.0, gia_da: float = 0.0) ->
 	e.nato = Mondo.tempo
 	e.righe = scoppi.righe(_nome, pos, scala, gia_da)
 	_accesi[chi] = e
+	_scrivi()
+
+
+## chi brucia si è mosso (una nave): tutta la colonna lo segue, a piccoli passi che da lontano non si vedono
+func sposta(chi: int, pos: Vector3) -> void:
+	if not acceso(chi):
+		return
+	var e: Esemplare = _accesi[chi]
+	var di: Vector3 = pos - e.pos
+	if Vector2(di.x, di.z).length_squared() < SEGUE * SEGUE:
+		return
+	e.pos = pos
+	for i: int in _righe:
+		e.righe[i * Scoppi.NUMERI] += di.x
+		e.righe[i * Scoppi.NUMERI + 8] += di.z
 	_scrivi()
 
 

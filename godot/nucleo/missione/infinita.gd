@@ -5,8 +5,11 @@ extends RefCounted
 ##  - ondate e ronde: chi parte dai ponti e dalle piste, e quando (Ondate); le navi le comanda Flotta, i carri Schiera;
 ##  - strati: il compagno di chi gioca; caduto, dopo una pausa ne arriva un altro;
 ##  - bersagli a terra: distrutti, tornano dove nessuno guarda;
-##  - episodi: ogni pista (difesa, attacco) ne tiene aperto uno per volta, scelto fra ciò che sta succedendo davvero lì vicino: non fa
-##    comparire nessuno. Il suo obiettivo si apre con lo stesso nome fra gli obiettivi della missione, e così segni, radio e guida lo mostrano;
+##  - episodi: ogni pista (nella battaglia aperta sono i fronti: portaerei, scorta, difesa, terra) ne tiene aperto uno per volta, scelto fra ciò
+##    che sta succedendo davvero lì vicino: non fa comparire nessuno. Il suo obiettivo si apre con lo stesso nome fra gli obiettivi della
+##    missione, e così segni, radio e guida lo mostrano. Con `facoltativi` chi gioca ne fa quanti ne vuole: quello a cui non ha badato si
+##    chiude in silenzio, e se ne va lontano il fronte gli propone qualcosa di più vicino;
+##  - navi con `presa`: all'inizio bruciano già, la battaglia era cominciata prima;
 ##  - nessun momento vuoto: se attorno a chi gioca non c'è un nemico per qualche secondo, dal ponte nemico più vicino qualcuno viene a cercarlo;
 ##  - equilibrio: chi sta perdendo riceve di più. I punti si contano qui.
 ## Lo stato sta tutto nei campi con un tipo: un ritratto della partita (Copia) riparte identico. `dati` viene dalla missione e non si tocca.
@@ -27,8 +30,14 @@ const MOLT_MAX: int = 5
 const PUNTI: Dictionary[String, int] = {"caccia": 100, "altri": 150, "nave": 800, "portaerei": 2500, "terra": 250, "mezzo": 120, "perso": -300}
 const ESPERTI: Array[String] = ["novellino", "novellino", "normale", "normale", "veterano", "veterano", "asso", "asso", "asso"]
 const ULTIMI: int = 2                  ## episodi che non si ripescano subito
+const CI_PROVA_M: float = 3500.0       ## m: più vicino di così chi gioca se ne sta occupando
+const CI_PROVAVA_S: float = 30.0
+const TROPPO_IN_LA: float = 6000.0     ## m: un obiettivo facoltativo così lontano, a cui non si bada da un po', cede il posto a uno più vicino
+const NON_CI_BADA_S: float = 40.0
+const FUOCHI: Array[float] = [-0.3, 0.05, 0.32]   ## dove brucia chi è già stato preso: parti della lunghezza, da prua a poppa
+const GRANDE: int = 6              ## bombe che ci vogliono: da qui in su una nave mezza distrutta fa la colonna di fumo
 const FINE_MAX: int = 6
-const LONTANO_EPISODIO: float = 12000.0   ## m: più in là non si chiede di andare
+const LONTANO_EPISODIO: float = 14000.0   ## m: più in là non si chiede di andare
 const VEL_GIOCATORE: float = 150.0        ## m/s: per dire se si arriva in tempo
 const SUL_POSTO: float = 1500.0           ## m
 const FRA_TROPPO: float = 150.0           ## s: un'ondata così lontana si dirà più avanti
@@ -46,6 +55,8 @@ var prossimo: Dictionary[String, float] = {}    ## pista → quando si pesca
 var libero_da: Dictionary[String, float] = {}   ## gruppo o bersaglio → da quando non c'è più
 var giro: Dictionary[String, int] = {}          ## episodio → quante volte è già uscito
 var ultimi: Array[String] = []
+var provato: Dictionary[String, float] = {}     ## pista → l'ultima volta che chi gioca era lì, o quando si è aperto
+var cominciata: bool = false
 var ondate: Ondate = Ondate.new()
 var fine: Array[String] = []                    ## le ultime cose riuscite, per lo schermo: «chiave|punti|secondi»
 
@@ -72,6 +83,10 @@ func passo(b: Battaglia) -> void:
 	if b.passo_n % OGNI != 0 or not b.giocatore.vivo or b.storia.esito != &"":
 		return
 	var t: float = b.secondi()
+	if not cominciata:
+		cominciata = true
+		_gia_prese(b)
+	_fumi(b)
 	if molt > 1 and t - _colpo > MOLT_S:
 		molt -= 1
 		_colpo = t
@@ -104,6 +119,28 @@ func appena_fatti(ora: float, s: float) -> int:
 		if ora - f.get_slice("|", 2).to_float() < s:
 			n += f.get_slice("|", 1).to_int()
 	return n
+
+
+## la battaglia era già cominciata: certe navi hanno già preso le loro bombe e bruciano
+func _gia_prese(b: Battaglia) -> void:
+	for d: Dictionary in b._dati["navi"]:
+		if not d.has("presa"):
+			continue
+		var n: Nave = b.per_nave[StringName(d["id"])]
+		n.bombe = d["presa"]
+		n.integrita = 1.0 - float(n.bombe) / n.resiste
+		for k: float in FUOCHI:
+			var e: Evento = b.evento(Evento.Tipo.INCENDIO, n.pos + n.assetto * Vector3(0.0, n.ponte(), n.lunga() * k), n.id)
+			e.nome = &"ponte"
+			e.forza = 1.0
+
+
+# una nave grande ridotta male fa una colonna nera che si vede da lontano: così si sa dov'è la battaglia. Riparata, smette (Nave.riparata)
+func _fumi(b: Battaglia) -> void:
+	for chi: StringName in b.per_nave:
+		var n: Nave = b.per_nave[chi]
+		if n.resiste >= GRANDE and n.bombe * 2 >= n.resiste:
+			n.fumo_alto = true
 
 
 # ---- chi c'è sempre ----
@@ -231,7 +268,11 @@ func _episodi(b: Battaglia, t: float) -> void:
 			continue
 		var e: Dictionary = episodio(aperti[pista])
 		var stato: StringName = b.storia.stati.get(e["id"], &"")
+		if _lontano(b, e) < CI_PROVA_M:
+			provato[pista] = t
 		if stato != &"riuscito" and stato != &"fallito":
+			if _facoltativi() and t - provato[pista] > NON_CI_BADA_S:
+				_piu_vicino(b, pista, e, t)
 			continue
 		aperti.erase(pista)
 		prossimo[pista] = t + caso.tra(RESPIRO.x, RESPIRO.y)
@@ -244,10 +285,29 @@ func _episodi(b: Battaglia, t: float) -> void:
 			for chi: String in e.get("ripara", []):
 				if b.in_piedi(StringName(chi)):
 					b.ripara(StringName(chi))
-		else:
+		elif not _facoltativi() or t - provato[pista] < CI_PROVAVA_S:
 			persi += 1
 			vantaggio = maxi(vantaggio - 1, -3)
 			parla(b, e.get("male", []), t)
+
+
+func _facoltativi() -> bool:
+	return dati.get("facoltativi", false)
+
+
+## quello aperto è lontano e nessuno ci bada: se sullo stesso fronte c'è di meglio lì attorno si passa a quello, senza dirlo
+func _piu_vicino(b: Battaglia, pista: String, e: Dictionary, t: float) -> void:
+	var lontano: float = _lontano(b, e)
+	provato[pista] = t                             # la prossima occhiata fra un altro po'
+	if lontano < TROPPO_IN_LA:
+		return
+	for x: Dictionary in _buoni(b, pista, t, false):
+		if x["id"] != e["id"] and not x.has("gruppo") and _lontano(b, x) < lontano * 0.5:
+			b.storia.stati.erase(e["id"])
+			b.storia.scattati.erase(e["id"])
+			aperti.erase(pista)
+			_apri(b, x, t)
+			return
 
 
 func episodio(id: String) -> Dictionary:
@@ -260,17 +320,13 @@ func episodio(id: String) -> Dictionary:
 ## fra ciò che sta succedendo si sceglie più facilmente quello vicino: chi gioca si trova sempre qualcosa da fare lì attorno
 func _pesca(b: Battaglia, pista: String, t: float) -> void:
 	var somma: float = 0.0
-	var buoni: Array[Dictionary] = []
+	var buoni: Array[Dictionary] = _buoni(b, pista, t, true)
 	var pesi: PackedFloat64Array = []
-	for e: Dictionary in dati["episodi"]:
-		if e["pista"] != pista or grado < int(e.get("dal_grado", 1)) or ultimi.has(e["id"]) or not _si_puo(b, e):
-			continue
-		var lontano: float = _lontano(b, e)
-		var fra: float = _fra(b, e)
-		if lontano > LONTANO_EPISODIO or fra > FRA_TROPPO or t < float(e.get("dal_s", 0.0)):
-			continue
-		buoni.append(e)
-		pesi.append(float(e["peso"]) / (1.0 + lontano / 3000.0) / (1.0 + fra / 40.0))      # e prima ciò che succede prima
+	for e: Dictionary in buoni:
+		if e.get("subito", false) and not giro.has(e["id"]):      # il primo che si chiede, appena aperti gli occhi
+			_apri(b, e, t)
+			return
+		pesi.append(float(e["peso"]) / (1.0 + _lontano(b, e) / 3000.0) / (1.0 + _fra(b, e) / 40.0))      # e prima ciò che succede prima
 		somma += pesi[-1]
 	if buoni.is_empty():
 		prossimo[pista] = t + 2.0
@@ -285,11 +341,24 @@ func _pesca(b: Battaglia, pista: String, t: float) -> void:
 			return
 
 
+## gli episodi di quella pista che si possono aprire adesso; `nuovi`: non quelli appena fatti
+func _buoni(b: Battaglia, pista: String, t: float, nuovi: bool) -> Array[Dictionary]:
+	var r: Array[Dictionary] = []
+	for e: Dictionary in dati["episodi"]:
+		if e["pista"] == pista and grado >= int(e.get("dal_grado", 1)) and t >= float(e.get("dal_s", 0.0)) and not (nuovi and ultimi.has(e["id"])) \
+				and _si_puo(b, e) and _lontano(b, e) <= LONTANO_EPISODIO and _fra(b, e) <= FRA_TROPPO:
+			r.append(e)
+	return r
+
+
 ## m fra chi gioca e il posto di cui parla l'episodio
 func _lontano(b: Battaglia, e: Dictionary) -> float:
 	if not e.has("dove"):
 		return 0.0
-	var p: Vector3 = b.luogo(StringName(e["dove"]))
+	var dove: String = e["dove"]
+	if e.get("dove_va", false) and ondate.in_corso(StringName(e["ondata"])):       # affondata la prima, l'ondata va su un'altra
+		dove = ondate.ultimo[StringName(e["ondata"])].bersagli[0]
+	var p: Vector3 = b.luogo(StringName(dove))
 	return Compiti.piano(p, b.giocatore.pos) if not is_inf(p.x) else INF
 
 
@@ -332,13 +401,18 @@ func _apri(b: Battaglia, e: Dictionary, t: float) -> void:
 		prossimo[e["pista"]] = t + 1.0
 		return
 	aperti[e["pista"]] = id
+	provato[e["pista"]] = t
 	giro[id] = giro.get(id, 0) + 1
 	ultimi.append(id)
-	if ultimi.size() > ULTIMI:
+	if ultimi.size() > maxi(ULTIMI, (dati["piste"] as Dictionary).size()):
 		ultimi.remove_at(0)
 	b.storia.stati.erase(id)
 	b.storia.scattati[id] = t                      # le condizioni «dopo» del suo obiettivo contano da qui
-	parla(b, e.get("via", []), t, true)
+	var lo_dice: bool = not e.get("subito", false) or giro[id] > 1      # il primo lo ha già detto la radio alla partenza
+	if _facoltativi():                                # di ciò che succede lontano parla la lettera sullo schermo, non la radio
+		lo_dice = lo_dice and _lontano(b, e) < CI_PROVA_M * 1.5
+	if lo_dice:
+		parla(b, e.get("via", []), t, not _facoltativi())
 
 
 # ---- cose a terra (le navi si comandano e tornano da sole: nucleo/agenti/flotta.gd) ----

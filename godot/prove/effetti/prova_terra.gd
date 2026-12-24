@@ -80,6 +80,27 @@ func prova_dodici_colonne_in_una_chiamata() -> void:
 		uguale(e.terra.colonne.quanti(), EffettiTerra.COLONNE, "%s: il tetto delle colonne tiene" % profilo)
 
 
+## la colonna di una nave in fiamme le va dietro tutta intera: resta la stessa forma, solo più in là
+func prova_la_colonna_segue_la_nave() -> void:
+	var e: Effetti = _effetti()
+	var c: Colonne = e.terra.colonne
+	c.accendi(7, POSTO, EffettiTerra.COLONNA_NAVE, EffettiTerra.GIA_DA)
+	var prima: PackedFloat32Array = c._accesi[7].righe.duplicate()
+	c.sposta(7, POSTO + Vector3(Colonne.SEGUE * 0.5, 0.0, 0.0))
+	verifica(c._accesi[7].righe == prima, "un passo piccolo non riscrive niente")
+	c.sposta(7, POSTO + Vector3(40.0, 0.0, -25.0))
+	var fuori: int = 0
+	for i: int in c._righe:
+		var o: int = i * Scoppi.NUMERI
+		fuori += int(absf(c._accesi[7].righe[o] - prima[o] - 40.0) > 0.1 or absf(c._accesi[7].righe[o + 8] - prima[o + 8] + 25.0) > 0.1
+			or c._accesi[7].righe[o + 4] != prima[o + 4])
+	uguale(fuori, 0, "ogni sbuffo si è spostato quanto la nave")
+	c.spegni(7)
+	c.sposta(7, POSTO)
+	verifica(not c.acceso(7), "spenta, resta dov'è e si dirada")
+	e.queue_free()
+
+
 ## una colonna è una massa sola: a qualunque grandezza ogni sbuffo tocca il successivo, quando si vedono
 func prova_le_colonne_non_si_spezzano() -> void:
 	var e: Effetti = _effetti()
