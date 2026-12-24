@@ -53,6 +53,8 @@ const ARENA_CX: float = -2000.0
 const ARENA_CZ: float = -700.0
 const ARENA_RAGGIO: float = 2200.0
 const ARENA_RIENTRO: float = 550.0
+const BORDO_DA: float = 500.0       ## m prima del muro dell'area da cui l'aereo comincia a virare
+const BORDO_PIENO: float = 200.0    ## in quanti metri la virata diventa piena
 const ARENA_MURO: float = 900.0
 const ARENA_TETTO: float = 1800.0
 
@@ -139,7 +141,7 @@ var secco: bool = false
 # ---- condizioni del volo ----
 var arena: bool = false          ## true = dentro l'arena del Dogfight
 var muri: bool = true            ## i confini della mappa del gioco web (muro, rilievi, tetto). La Battaglia li toglie e mette i suoi
-var raggio_area: float = 0.0     ## m, senza muri: oltre, l'aereo resta sul bordo (0 = nessun limite)
+var raggio_area: float = 0.0     ## m, senza muri: oltre non si va; prima di arrivarci l'aereo vira e scorre lungo il bordo (0 = nessun limite)
 var centro_x: float = 0.0
 var centro_z: float = 0.0
 var tetto: float = TETTO         ## m, senza muri
@@ -292,7 +294,7 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 		tasti |= TURBO
 	if c.freno:
 		tasti |= FRENO
-	if manovra_chiesta:
+	if manovra_chiesta or c.manovra:
 		tasti |= MANOVRA
 	_ala_sx = clampf(1.0 - m.portanza_sx, 0.0, 1.0)
 	_ala_dx = clampf(1.0 - m.portanza_dx, 0.0, 1.0)
@@ -376,7 +378,7 @@ func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> vo
 	var sbilancio: float = _ala_dx - _ala_sx
 	var agile: float = clampf(1.0 + AGILITA * (_croc - vel) / _croc, AGILE_MIN, AGILE_MAX) * (1.0 - 0.22 * danno_ala)
 	var beccheggio: float = sy * _beccheggio * agile
-	var sxv: float = _rientro_arena(sx, fx, fz, uy) if arena else sx
+	var sxv: float = _rientro_arena(sx, fx, fz, uy) if arena else (sx if muri else _rientro_bordo(sx, fx, fz, uy))
 	var rotta: float = -sxv * _virata * agile
 	var fermo: bool = absf(sx) < 0.15 and absf(sy) < 0.15
 	if rol_auto == 0 and fermo and manovra == 0 and uy < -0.4:
@@ -576,6 +578,42 @@ func _rientro_arena(sx: float, f_x: float, f_z: float, u_y: float) -> float:
 	var croce: float = nz * tx - nx * tz
 	var avanti_c: float = nx * tx + nz * tz
 	var lato: float = (1.0 if croce >= 0.0 else -1.0) if avanti_c < 0.0 else clampf(croce * 2.5, -1.0, 1.0)
+	if u_y < 0.0:
+		lato = -lato
+	return sx + (-lato - sx) * forza
+
+
+## il muro dell'area non deve fermare l'aereo (restava fermo in aria, con la telecamera addosso: collaudo del 23/12). Prima di
+## arrivarci lo fa virare di fianco, e lui scorre lungo il bordo finché chi gioca non torna verso il centro. Se sta già virando,
+## si vira dalla sua parte; verso l'interno il comando resta tutto suo. Chi resta fuori ha comunque abbandonato (Battaglia)
+func _rientro_bordo(sx: float, f_x: float, f_z: float, u_y: float) -> float:
+	rientro = 0.0
+	var ex: float = px - centro_x
+	var ez: float = pz - centro_z
+	var d: float = sqrt(ex * ex + ez * ez)
+	if raggio_area <= 0.0 or d <= raggio_area - BORDO_DA:
+		return sx
+	var lf: float = sqrt(f_x * f_x + f_z * f_z)
+	if lf <= 0.25:
+		return sx
+	var nx: float = f_x / lf
+	var nz: float = f_z / lf
+	var ox: float = ex / d
+	var oz: float = ez / d
+	var forza: float = clampf((d - (raggio_area - BORDO_DA)) / BORDO_PIENO, 0.0, 1.0) * clampf((nx * ox + nz * oz + 0.1) * 4.0, 0.0, 1.0) \
+			* clampf((lf - 0.25) / 0.25, 0.0, 1.0)
+	rientro = forza
+	if forza <= 0.0:
+		return sx
+	var lato: float
+	if absf(sx) >= 0.2:
+		lato = -signf(sx)                              # dalla parte dove sta già virando
+	else:
+		# la tangente dalla parte dove già guarda, un poco rivolta dentro
+		var verso: float = 1.0 if nz * ox - nx * oz >= 0.0 else -1.0
+		var tx: float = -oz * verso - ox * 0.3
+		var tz: float = ox * verso - oz * 0.3
+		lato = clampf((nz * tx - nx * tz) * 2.5, -1.0, 1.0)
 	if u_y < 0.0:
 		lato = -lato
 	return sx + (-lato - sx) * forza

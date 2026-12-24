@@ -35,6 +35,8 @@ var installazioni: Dictionary[StringName, Installazione] = {}
 var per_nave: Dictionary[StringName, Nave] = {}   ## le navi con il loro nome nella missione; in `navi` stanno nell'ordine del file
 var ponti: Array[Ponte] = []                  ## dove si può stare con le ruote: i ponti delle portaerei, poi le piste della mappa
 var batterie: Array[Batteria] = []
+var sorpresa: bool = false                              ## «sorpresa_contraerea»: il nemico non sa ancora che arriviamo, si sveglia con la missione
+var tacete: bool = false                                ## la missione ha dato il cessato allarme a tutti
 var fuoco_bordo: FuocoDiBordo = FuocoDiBordo.new()     ## il fuoco fitto di navi e terra che si vede attorno a chi gioca
 var schiera: Schiera = Schiera.new()   ## gli agenti autonomi (nucleo/agenti/)
 var mare_mosso: float = 1.0                   ## 1 = calmo: quanto ballano le navi
@@ -49,7 +51,7 @@ var sagome: Sagome = null
 var difficolta: String = "medio"
 var inizio_giocatore: Vector3 = Vector3.ZERO
 var verso_iniziale: Vector3 = Vector3.FORWARD
-var presa: Presa = Presa.new()                ## chi il giocatore ha nel mirino: i suoi colpi vanno lì (l'HUD legge presa.chi)
+var presa: Presa = Presa.new()                ## chi il giocatore ha nel cerchio del mirino (l'HUD legge presa.chi); i colpi non li tocca
 var si_scortano: Array[StringName] = []       ## i gruppi amici che, persi loro, fanno perdere la missione: chi resta indietro lo aspettano
 var _condannati: Dictionary[int, bool] = {}    ## quelli che la missione fa cadere: per loro la protezione del gruppo non vale più
 var _preziosi: Array[StringName] = []         ## fase di prova: i gruppi amici che, persi loro, fanno perdere la missione
@@ -127,6 +129,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	sagome = Sagome.new()
 	colpi = Balistica.new(armi)
 	colpi.letalita = armi.letalita("arcade")
+	colpi.margine = float(armi.giocatore.get("margine_m", 0.0))
 	difficolta = _dati.get("difficolta", "medio")
 	if not DANNO_GIOCATORE.has(difficolta):
 		difficolta = "medio"
@@ -167,6 +170,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 		_metti_batteria(x)
 	fuoco_bordo.prepara(seme_partita)
 	fuoco_bordo.spento = not _dati.get("fuoco_di_bordo", true)
+	sorpresa = _dati.get("sorpresa_contraerea", false)
 	schiera.prepara(self, _dati["agenti"] if _dati.has("agenti") else Contorno.agenti(self, _dati))
 	if _dati.has("infinita"):
 		infinita = Infinita.new()
@@ -244,7 +248,6 @@ func _metti_giocatore(d: Dictionary) -> void:
 	dn.sconto = DANNO_GIOCATORE[difficolta]
 	dn.pilota_tenace = true
 	dn.intoccabile = _dati.get("senza_danni", false)
-	dn.armamento.presa = presa
 	dn.cede_sotto = 0.999 if volo_fisico != null else 0.0
 	var dotazione: Dictionary = d.get("dotazione", {})
 	Dotazione.monta(dotazione, giocatore, armi)
@@ -681,6 +684,7 @@ func _comandi(c: ComandiVolo) -> void:
 	m.fuoco = c.fuoco
 	m.fuoco_cannone = c.fuoco_cannone or c.fuoco
 	m.automatico = c.automatico
+	m.manovra = c.manovra
 	postazioni.cambia(self, giocatore, c.postazione)
 	m.postazione = postazioni.attivo
 	if postazioni.attivo > 0:            # chi gioca è a una torretta o al traguardo: l'aereo lo porta il copilota
@@ -688,6 +692,7 @@ func _comandi(c: ComandiVolo) -> void:
 		m.fuoco = false
 		m.fuoco_cannone = false
 		m.freni_picchiata = false
+		m.manovra = false
 	elif c.automatico:
 		secondo.guida(self, giocatore, c, m)
 	if c.automatico or postazioni.attivo > 0:
@@ -728,7 +733,7 @@ func _quanto_fa_male(con_la_presa: bool) -> float:
 
 ## chi c'è nel cerchio del mirino, adesso che tutti si sono mossi; e lo sparo di chi gioca a dito
 func _mirino(c: ComandiVolo) -> void:
-	if postazioni.attivo > 0:            # alla torretta: niente presa del muso, spara la mano sulle canne di quel posto
+	if postazioni.attivo > 0:            # alla torretta il cerchio del muso non serve: spara la mano sulle canne di quel posto
 		presa.chi = -1
 		presa.bersaglio = null
 		colpi.fattori[giocatore.id] = _quanto_fa_male(true)
@@ -1067,7 +1072,6 @@ func ripara(chi: StringName) -> void:
 			dopo.pilota_tenace = prima.pilota_tenace
 			dopo.cede_sotto = prima.cede_sotto
 			dopo.intoccabile = prima.intoccabile
-			dopo.armamento.presa = prima.armamento.presa
 			if a.giocatore:
 				var sconto: float = dopo.sconto
 				Dotazione.monta((_dati.get("giocatore", {}) as Dictionary).get("dotazione", {}), a, armi)

@@ -24,7 +24,7 @@ const NON_SI_VEDE: float = -1.0e12
 ## Colpi che si VEDONO al secondo, per aereo e per arma (Davide, 23/12: «l'aereo spara molto velocemente, non riesco a capire che sta succedendo»).
 ## La simulazione ne conta di più e i danni restano quelli: si disegna una botta per volta (vampa e tracciante, a coppie se sparano le due ali)
 ## e il suono tiene lo stesso ritmo. La contraerea si vede tutta.
-const COLPI_VISTI: Dictionary[StringName, float] = {&"usa_50": 8.0, &"usa_30": 10.0, &"giappone_77": 10.0, &"giappone_20": 6.0, &"usa_20": 6.0}
+const COLPI_VISTI: Dictionary[StringName, float] = {&"usa_50": 10.0, &"usa_30": 10.0, &"giappone_77": 10.0, &"giappone_20": 6.0, &"usa_20": 6.0}
 const DA_MOSTRARE: Array[StringName] = [&"scie", &"feriti", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce", &"veicoli", &"fari"]
 
 var armi: ArmiViste = ArmiViste.new()
@@ -55,7 +55,7 @@ var _siluri: Dictionary[int, bool] = {}            ## quelli che corrono e di cu
 var _fumano: Dictionary[int, bool] = {}       ## i razzi col motore acceso
 var _strappi: Dictionary[int, float] = {}             ## chi è colpito -> quando gli si è visto l'ultimo strappo
 var _batterie: Array[Batteria] = []                   ## le contraeree della partita: è la loro lista, non si tocca
-var _botte: Dictionary[Vector2i, Array] = {}        ## per (aereo, arma): [ora della prossima botta, lati già disegnati in questa, quando è nata]
+var _botte: Dictionary[Vector2i, float] = {}        ## per (aereo, mazzo di canne): quando può partire la prossima raffica disegnata
 var _primo_passo: int = -1                         ## il primo passo di simulazione di questo fotogramma
 
 
@@ -297,7 +297,6 @@ static func tremito(distanza: float, raggio: float) -> float:
 ## Davide, 23/12: «quando mi avvicino alle navi devo sentire le vibrazioni chiaramente». Le armi di una nave o di terra puntate su di lui fanno
 ## tremare lo schermo finché sparano, di più da vicino. Il cono è largo: mirano avanti a chi vola
 const SOTTO_TIRO: Vector2 = Vector2(250.0, 1100.0)    ## m: forte entro la prima distanza, niente oltre la seconda
-const VITA_TESA: float = 2.2                           ## quanto più lontano arrivano i colpi di navi e terra diretti a lui (come nel nucleo)
 const SOTTO_TIRO_VERSO: float = 0.96                  ## coseno: canne puntate entro 16 gradi da lui
 
 ## le canne sono puntate verso di lui
@@ -335,6 +334,7 @@ func spegni(id: int) -> void:
 
 
 func evento(e: Evento) -> void:
+	notte.proiettori.evento(e, viste)        # i proiettori si accendono solo ad attacco iniziato
 	match e.tipo:
 		Evento.Tipo.SPARO: _sparo(e)
 		Evento.Tipo.COLPO_AEREO:
@@ -498,23 +498,54 @@ func _centro(e: Evento, dove: Vector3, scala: float) -> void:
 		traccianti.spara(dove, e.vel + (e.verso.normalized() * 0.6 + via).normalized() * 190.0, 0.55, a.tipo, -2, 0.004)
 
 
-## Quando nasce il tracciante di questo colpo, o NON_SI_VEDE: al più COLPI_VISTI botte al secondo, e nella botta un colpo per lato.
-## Il compagno dell'altra ala arriva un attimo dopo ma nasce insieme al primo: la coppia si vede come un colpo solo
-func _si_vede(chi: int, arma: StringName, lato: int, ora: float) -> float:
+## Quando parte la raffica di questo colpo, o NON_SI_VEDE: al più COLPI_VISTI raffiche al secondo per mazzo di canne
+func _si_vede(chi: int, mazzo: int, arma: StringName, ora: float) -> float:
 	var ritmo: float = COLPI_VISTI.get(arma, 0.0)
 	if ritmo <= 0.0:
 		return ora
 	var passo: float = 1.0 / ritmo
-	var chiave := Vector2i(chi, arma.hash())
-	var botta: Array = _botte.get(chiave, [])
-	var prossima: float = botta[0] if not botta.is_empty() else -1.0e12
-	if ora >= prossima - 0.002 or ora < prossima - passo - 0.002:      # botta nuova (o il tempo è tornato indietro)
-		_botte[chiave] = [(prossima if ora >= prossima - 0.002 and ora - prossima < passo else ora) + passo, lato, ora]
-		return ora
-	if int(botta[1]) & lato == 0 and ora - float(botta[2]) < passo * 0.6:
-		botta[1] = int(botta[1]) | lato
-		return float(botta[2])
-	return NON_SI_VEDE
+	var chiave := Vector2i(chi, mazzo)
+	var prossima: float = _botte.get(chiave, -1.0e12)
+	if ora < prossima - 0.002 and ora >= prossima - passo - 0.002:      # fuori da questa finestra il tempo è tornato indietro
+		return NON_SI_VEDE
+	_botte[chiave] = (prossima if ora >= prossima - 0.002 and ora - prossima < passo else ora) + passo
+	return ora
+
+
+## Le bocche di tutte le canne di quest'arma, come le ha il nucleo: sparano insieme, ognuna dalla sua (Davide, 24/12).
+## Vuoto per torrette, navi e terra, e se il colpo (`locale`) non viene da una di queste bocche
+func _canne(v: VistaMezzo, arma: StringName, locale: Vector3) -> PackedVector3Array:
+	var tutte := PackedVector3Array()
+	if v == null or not v.mezzo is Aereo:
+		return tutte
+	var d: Danni = (v.mezzo as Aereo).danni as Danni
+	if d == null or d.armamento == null:
+		return tutte
+	var sue: bool = false
+	for g: Armi.Gruppo in d.armamento.gruppi:
+		if g.arma.chiave != arma:
+			continue
+		for b: Vector3 in g.bocche:
+			var q: Vector3 = SulModello.punto(v, b, &"bocche")
+			sue = sue or Vector2(q.x - locale.x, q.y - locale.y).length() < 0.4
+			if (d.armamento.lati_fuori & (4 if absf(b.x) < 0.5 else (2 if b.x > 0.0 else 1))) == 0:
+				tutte.append(b)
+	if not sue:
+		tutte.clear()
+	return tutte
+
+
+## Una raffica: ogni canna la sua vampa e il suo colpo, un filo sfalsate, convergenti come quelle vere. Danno e cadenza non cambiano
+func _raffica(e: Evento, v: VistaMezzo, a: ArmiViste.Vista, tipo: StringName, canne: PackedVector3Array, k: float, nato: float, lampo: float) -> void:
+	var convergenza: float = ((v.mezzo as Aereo).danni as Danni).armamento.convergenza
+	var segno: Vector3 = e.pos + e.verso.normalized() * convergenza
+	for i: int in canne.size():
+		var dopo: float = fposmod(float(e.passo) * 0.37 + float(i) * 0.6180339887, 1.0) * 0.05
+		var bocca: Vector3 = SulModello.punto(v, canne[i], &"bocche")
+		traccianti.vampa(v, bocca, tipo, lampo + dopo)
+		var verso: Vector3 = (segno - (v.mezzo.pos + v.mezzo.assetto * canne[i])).normalized()
+		# quando parte, la canna si è spostata con l'aereo
+		traccianti.spara(Mondo.in_simulazione(v.global_transform * bocca) + e.vel * dopo, e.vel + verso * a.velocita, a.vita, tipo, e.chi, k, nato + dopo)
 
 
 func _sparo(e: Evento) -> void:
@@ -542,17 +573,23 @@ func _sparo(e: Evento) -> void:
 		_primo_passo = e.passo
 	# due passi di simulazione nello stesso fotogramma: il secondo colpo parte un sessantesimo dopo, non insieme al primo
 	var nato: float = Mondo.tempo + float(e.passo - _primo_passo) * Partita.DT
-	var lato: int = 4 if absf(locale.x) < 0.05 else (1 if locale.x < 0.0 else 2)
 	var lampo: float = nato - Mondo.tempo
-	nato = _si_vede(e.chi, tipo, lato, nato)
+	var canne: PackedVector3Array = PackedVector3Array() if di_bordo else _canne(v, e.nome, locale)
+	# le canne di un'arma fanno una raffica insieme; una torretta fa la sua, per posto
+	var mazzo: int = hash(e.nome) if not canne.is_empty() else hash([e.nome, locale.snappedf(0.5)])
+	nato = _si_vede(e.chi, mazzo, tipo, nato)
 	if nato == NON_SI_VEDE:
+		return
+	# il filo va alla velocità del colpo della simulazione: quelli di chi gioca frenano meno
+	var k: float = 0.0 if su_di_lui else (a.resistenza_tesa if e.chi == aerei.giocatore else a.resistenza) * MondoSim.densita_relativa(e.pos.y)
+	if not canne.is_empty():
+		_raffica(e, v, a, tipo, canne, k, nato, lampo)
 		return
 	if di_bordo:
 		traccianti.vampa_fissa(e.pos, e.verso, tipo, lampo)
 	elif v != null:
 		traccianti.vampa(v, locale, tipo, lampo)
-	var k: float = 0.0 if su_di_lui else a.resistenza * MondoSim.densita_relativa(e.pos.y)
-	traccianti.spara(_sul_mezzo(e, &"bocche"), e.vel + e.verso.normalized() * a.velocita, a.vita * (VITA_TESA if su_di_lui else 1.0), tipo, e.chi, k, nato, e.chi == aerei.giocatore)
+	traccianti.spara(_sul_mezzo(e, &"bocche"), e.vel + e.verso.normalized() * a.velocita, a.vita, tipo, e.chi, k, nato)
 
 
 func _pezzo(id: int) -> Mezzo:

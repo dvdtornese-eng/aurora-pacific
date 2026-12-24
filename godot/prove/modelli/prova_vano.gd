@@ -2,7 +2,7 @@ extends Prova
 ## I portelli del vano bombe (strumenti/modelli/vano.py): sono la pancia vera tagliata, si aprono in giù coi loro perni, dentro c'è il
 ## vano con le bombe appese. Prima del 23/12 erano chiusi per sempre e le bombe stavano appese fuori, sotto la pancia.
 
-const COL_VANO: Array[StringName] = [&"b25", &"b26", &"b29", &"pb4y", &"tbf", &"g4m", &"ki21"]
+const COL_VANO: Array[StringName] = [&"b17", &"b25", &"b26", &"b29", &"pb4y", &"tbf", &"g4m", &"ki21"]
 
 
 func _con(tipo: StringName, carico: StringName) -> VistaAereo:
@@ -64,7 +64,7 @@ func _scatola(p: PackedVector3Array) -> AABB:
 
 ## le bombe stanno DENTRO: sopra la pancia a portelli chiusi, fra le pareti del vano
 func prova_le_bombe_stanno_dentro() -> void:
-	for d: Array in [[&"b25", &"bombe_500_x4"], [&"b26", &"bombe_500_x4"], [&"b29", &"bombe_500_x4"], [&"pb4y", &"bombe_500_x4"],
+	for d: Array in [[&"b17", &"bombe_500_x4"], [&"b25", &"bombe_500_x4"], [&"b26", &"bombe_500_x4"], [&"b29", &"bombe_500_x4"], [&"pb4y", &"bombe_500_x4"],
 			[&"g4m", &"bombe_250_250"], [&"ki21", &"bombe_250_250"], [&"tbf", &"siluro_mk13"]]:
 		var v: VistaAereo = _con(d[0], d[1])
 		_apri(v, 1.0)

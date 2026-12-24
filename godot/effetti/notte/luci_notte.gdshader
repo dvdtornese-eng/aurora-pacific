@@ -76,7 +76,7 @@ void vertex() {
 			lume = da;
 			// chi ci sta dentro non vede il fascio: vede la lampada che abbaglia (è il suo alone) e l'aereo illuminato
 			float quota = clamp(-dot(da, asse), 0.0, lunga);
-			forza *= smoothstep(1.5, 4.5, length(da + asse * quota) / (raggio + quota * FASCIO));
+			forza *= smoothstep(2.0, 9.0, length(da + asse * quota) / (raggio + quota * FASCIO));
 		}
 		vec3 lato = cross(asse, normalize(-qui));
 		float fianco = length(lato);
@@ -158,7 +158,8 @@ void fragment() {
 		float r = raggio + max(s, 0.0) * FASCIO;
 		float lontano = abs(dot(lume, n)) / max(length(n), 1e-3);
 		float polvere = 0.75 + 0.5 * grana(vec2(s * 0.011 - tempo_mondo * 0.35, cosa.w * 40.0));
-		luce *= exp(-2.2 * lontano * lontano / (r * r)) * pow(raggio / r, 0.72) / max(length(n), 0.25) * polvere;
+		// bordi sfumati; guardato quasi di punta il fascio non si somma in un velo
+		luce *= exp(-1.3 * lontano * lontano / (r * r)) * pow(raggio / r, 0.72) / max(length(n), 0.6) * polvere;
 		luce *= smoothstep(-1.0, 1.0, s) * (1.0 - smoothstep(0.55, 1.0, s / lunga)) * smoothstep(-r, r, t);
 	}
 	luce = min(luce, vec3(2.0));

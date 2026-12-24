@@ -300,14 +300,22 @@ func _misura(c: Dictionary, b: Battaglia) -> void:
 		_durate[k] = 0.0
 
 
-## che cosa sta facendo chi gioca. La schivata è quella del doppio tocco: tutta l'ala giù e si tira, a tutta forza. «su» e «giu» guardano il
+## sta schivando: una manovra evasiva del volo arcade in corso, o (col realistico) la sfuggita di lato scritta sui comandi
+static func schiva(io: Aereo) -> bool:
+	if io.modello is VoloArcade:
+		return (io.modello as VoloArcade).manovra != 0
+	var c: ComandiVolo = io.comandi
+	return c.emergenza and absf(c.rollio) > 0.95 and c.beccheggio > 0.95
+
+
+## che cosa sta facendo chi gioca. La schivata è il tasto EVADE o il doppio tocco (`schiva`). «su» e «giu» guardano il
 ## muso, non la quota: chi tiene il dito fermo fa il giro della morte e la quota giusta non la passa mai
 static func _fa(quale: StringName, io: Aereo) -> bool:
 	var c: ComandiVolo = io.comandi
 	match quale:
 		&"su": return io.avanti().y > MUSO
 		&"giu": return io.avanti().y < -MUSO
-		&"schivata": return c.emergenza and absf(c.rollio) > 0.95 and c.beccheggio > 0.95
+		&"schivata": return schiva(io)
 	return c.emergenza
 
 
@@ -477,9 +485,15 @@ func _azione(a: Dictionary, giro: int, b: Battaglia) -> void:
 		"ripresa":
 			b.ripresa_chiesta = true
 		"contraerea":
+			var fuoco: bool = a["stato"] == "fuoco"
 			for x: Batteria in b.batterie:
 				if not a.has("elenco") or String(x.nome) in (a["elenco"] as Array):
-					x.accesa = a["stato"] == "fuoco"
+					x.accesa = fuoco
+					x.fermata = not fuoco
+			if fuoco:
+				b.sorpresa = false          # l'allarme è suonato: da qui vale la distanza
+			if not a.has("elenco"):
+				b.tacete = not fuoco        # cessato allarme per tutti: tacciono anche le navi senza pezzi di missione
 		"ponte":
 			b.per_nave[StringName(a["nave"])].ponte_chiuso = a["stato"] == "chiuso"
 		"proteggi":
