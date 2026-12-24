@@ -139,6 +139,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 22/12 | Tastiera e controller PlayStation | provata (tasti e controller finti; mai controller vero) | Visuali | `prova_comandi`, `prova_comandi_tasti`, `prova_foto` |
 | 24/12 00:53 | «Sti rombi gialli metti tutto rosso»: nemico con rombi e barra della salute rossi, mai verde; amico blu, così non si confonde (supera il rombo giallo di R12) | da provare (col giro del 24/12) | Visuali | `prova_hud_segni`, `prova_hud`; foto iPhone |
 | 24/12 12:52 | Rombi dei nemici e quadrati degli amici più sottili e più sfocati, sempre della stessa misura vicino o lontano: si deve vedere l'aereo, non solo il rombo (banco di prova: Battaglia aperta di Midway) | online, da provare | Visuali | `prova_hud_segni`; foto iPhone |
+| 24/12 12:52 | Da lontano si deve vedere l'aereo avversario: oltre 300 m il modello si disegna più grande (caccia fino a 1,9 volte) e più scuro contro il cielo, solo nel disegno (colpi a segno invariati) | online, da provare | Visuali | `prove/modelli/prova_lontani` |
 
 ## Campagna e battaglie
 | Data | Che cosa vuole | Stato | Chi | Si prova |
