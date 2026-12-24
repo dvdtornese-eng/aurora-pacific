@@ -115,9 +115,18 @@ func prova_origine_e_scossa_non_si_vedono() -> void:
 	Mondo.metti_origine(Vector3.ZERO)
 
 
-## 23/12, Davide coi video di riferimento: in coda a un nemico, sparando, lo si vede più grande; il proprio aereo e il mirino
-## restano dove sono, e finita la raffica si torna come prima
-func prova_in_coda_il_nemico_e_piu_grande() -> void:
+## Davide, 24/12: più grandangolo, per una cosa più da cinema, e chi gioca lo regola nelle Impostazioni, sempre dal lato largo. Il campo
+## non si stringe mai, nemmeno sparando in coda a un nemico, e il proprio aereo resta grande quasi uguale: si vede più mondo attorno
+func prova_il_campo_e_largo_e_si_regola() -> void:
+	uguale(Regia.campo_di(Regia.Vista.INSEGUI, Vector2(844, 390)), 76.0, "telefono di lato e schermi larghi")
+	uguale(Regia.campo_di(Regia.Vista.INSEGUI, Vector2(390, 844)), 82.0, "telefono in piedi")
+	uguale(Regia.campo_di(Regia.Vista.INSEGUI, Vector2(844, 390), 40.0), Regia.GRANDANGOLO_MIN, "non si torna a una visuale stretta")
+	uguale(Regia.campo_di(Regia.Vista.INSEGUI, Vector2(844, 390), 120.0), Regia.GRANDANGOLO_MAX, "né oltre il massimo")
+	uguale(Regia.campo_di(Regia.Vista.CABINA, Vector2(844, 390), 80.0), Regia.FOV[Regia.Vista.CABINA], "vale solo da dietro")
+	var salvava: bool = Impostazioni.salva_su_disco
+	Impostazioni.salva_su_disco = false
+	var prima_scelta: float = Impostazioni.leggi("volo/grandangolo")
+	Impostazioni.scrivi("volo/grandangolo", 76.0)
 	var s: ScenaVolo = _scena()
 	_avanza(s, 30)
 	var p: Partita = Sessione.partita
@@ -125,28 +134,21 @@ func prova_in_coda_il_nemico_e_piu_grande() -> void:
 	lui.squadra = Mezzo.GIAPPONE
 	lui.pos = p.giocatore.pos + p.giocatore.avanti() * 150.0
 	_avanza(s, 30)
-	vicino(s.regia.camera.fov, 60.0, 0.01, "senza sparare il campo è quello di sempre")
+	var schermo: Vector2 = radice.get_viewport().get_visible_rect().size
+	vicino(s.regia.camera.fov, Regia.campo_di(Regia.Vista.INSEGUI, schermo, 76.0), 0.01, "in volo il campo è quello scelto")
 	var prima: Array = _tre_punti(s, lui.id)
 	p.giocatore.comandi.fuoco = true
 	_avanza(s, 60)
-	vicino(s.regia.camera.fov, Inquadratura.CAMPO_CODA, 0.01, "sparando in coda il campo si stringe")
-	var dopo: Array = _tre_punti(s, lui.id)
-	vicino(dopo[0][0], prima[0][0], 0.01, "il proprio aereo non si sposta sullo schermo")
-	vicino(dopo[0][1] / prima[0][1], 1.0, 0.02, "e resta grande uguale")
-	vicino(dopo[1][0], prima[1][0], 0.01, "il mirino non si sposta")
-	verifica(dopo[2][1] / prima[2][1] > 1.15, "il nemico è più grande (%.2f volte)" % (dopo[2][1] / prima[2][1]))
+	vicino(s.regia.camera.fov, Regia.campo_di(Regia.Vista.INSEGUI, schermo, 76.0), 0.01, "sparando in coda non si stringe")
 	p.giocatore.comandi.fuoco = false
-	_avanza(s, 40)
-	vicino(s.regia.camera.fov, Inquadratura.CAMPO_CODA, 0.01, "fra una raffica e l'altra resta stretto")
-	_avanza(s, 90)
-	vicino(s.regia.camera.fov, 60.0, 0.01, "poi torna come prima")
-	# di muso o troppo lontano non è un inseguimento
-	var io: Vector3 = Vector3.ZERO
-	var av: Vector3 = Vector3.FORWARD
-	verifica(Inquadratura.in_coda(io, av, av * 200.0, av), "di spalle a 200 m è in coda")
-	verifica(not Inquadratura.in_coda(io, av, av * 200.0, -av), "di muso no")
-	verifica(not Inquadratura.in_coda(io, av, av * 400.0, av), "a 400 m no")
-	verifica(not Inquadratura.in_coda(io, av, Vector3(120.0, 0.0, -120.0), av), "di fianco no")
+	Impostazioni.scrivi("volo/grandangolo", 82.0)
+	_avanza(s, 60)
+	vicino(s.regia.camera.fov, Regia.campo_di(Regia.Vista.INSEGUI, schermo, 82.0), 0.01, "il cursore allarga subito")
+	var dopo: Array = _tre_punti(s, lui.id)
+	vicino(dopo[0][1] / prima[0][1], 0.94, 0.06, "il proprio aereo resta grande quasi uguale")
+	verifica(dopo[2][1] < prima[2][1], "e il nemico, col mondo, si allontana")
+	Impostazioni.scrivi("volo/grandangolo", prima_scelta)
+	Impostazioni.salva_su_disco = salvava
 	Sessione.chiudi()
 	Mondo.metti_origine(Vector3.ZERO)
 

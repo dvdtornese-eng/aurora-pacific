@@ -7,11 +7,10 @@ extends RefCounted
 
 const GIRO: float = 3.0                 ## rad/s di torretta col comando a fondo
 const ALZO_MAX: float = 1.45
-const PORTATA: float = 700.0            ## m: fin qui il tiro aiutato tiene un aereo
+const PORTATA: float = 700.0            ## m: fin qui un aereo sta nel mirino della torretta
 const GUARDA_A: float = 1500.0          ## m: entrando, la torretta si volta verso il nemico più vicino entro qui
 ## rad: quanto vicino al bersaglio basta mirare perché i colpi ci vadano (col suo anticipo)
 const CONO: Dictionary[String, float] = {"facile": 0.12, "medio": 0.085, "difficile": 0.05}
-const DISPERSIONE_PRESA: float = 0.006
 const ALZARSI_DA: float = 60.0          ## m sul suolo, oppure
 const ALZARSI_A: float = 65.0           ## m/s: sotto tutti e due (decollo, richiamata) il posto di pilotaggio non si lascia
 
@@ -29,7 +28,7 @@ var posti: Array[Posto] = []
 var attivo: int = 0                     ## 0 = al posto di pilotaggio, 1.. = posti[attivo - 1]
 var mira_lato: float = 0.0              ## rad dalla prua, + = a destra
 var mira_alzo: float = 0.0              ## rad dall'orizzonte, + = in su
-var preso: int = -1                     ## id di chi sta nel tiro aiutato
+var preso: int = -1                     ## id di chi sta nel mirino: lo accende e fa partire lo sparo automatico
 var sparando: bool = false              ## le canne di quel posto stanno sparando
 var copilota: Copilota = Copilota.new()
 var _di: int = -1                       ## di quale aereo sono i posti
@@ -121,7 +120,7 @@ func verso_bersaglio(io: Aereo, quota: float) -> Vector3:
 	return (avanti * Ordigno.tempo_di_caduta(quota, io.vel.y) + Vector3.DOWN * quota).normalized()
 
 
-## un passo alla torretta: la barra la gira, il tiro aiutato tiene chi c'è vicino al mirino, le canne sparano
+## un passo alla torretta: la barra la gira, le canne sparano dove puntano (nessun aiuto al tiro: Davide, 24/12)
 func tiro(b: Battaglia, io: Aereo, c: ComandiVolo) -> void:
 	var p: Posto = posto()
 	preso = -1
@@ -144,7 +143,6 @@ func tiro(b: Battaglia, io: Aereo, c: ComandiVolo) -> void:
 	if (d.armamento.torrette_fuori & (1 << p.torretta)) == 0:
 		t.verso = dove
 	var bocca: Vector3 = io.pos + io.assetto * t.pos + dove * 1.2
-	var anticipo: Vector3 = dove
 	var meglio: float = INF
 	var cono: float = CONO[b.difficolta]
 	for z: Aereo in b.aerei:
@@ -154,12 +152,11 @@ func tiro(b: Battaglia, io: Aereo, c: ComandiVolo) -> void:
 		var dist: float = r.length()
 		if dist > PORTATA or dist < 2.0:
 			continue
-		var la: Vector3 = Armi.versore_di_tiro(bocca, z.pos, z.vel, io.vel, t.arma)
+		var la: Vector3 = Armi.versore_di_tiro(bocca, z.pos, z.vel, io.vel, t.arma, true)
 		# vale mirare l'aereo o il suo anticipo; da vicino l'aereo è grande e basta meno
 		var vicino: float = maxf(dove.dot(r / dist), dove.dot(la))
 		if vicino > Numeri.coseno(cono + 8.0 / dist) and 1.0 - vicino < meglio and la.dot(asse) >= p.coseno:
 			meglio = 1.0 - vicino
-			anticipo = la
 			preso = z.id
 	_attesa -= Partita.DT
 	var premuto: bool = c.fuoco or (c.fuoco_automatico and preso >= 0)
@@ -174,8 +171,7 @@ func tiro(b: Battaglia, io: Aereo, c: ComandiVolo) -> void:
 		_colpi += 1
 		var canna: float = 0.0 if t.canne < 2 else (0.22 if (_colpi & 1) == 1 else -0.22)
 		var lato: Vector3 = dove.cross(Vector3.UP).normalized()
-		var sparge: float = w.dispersione + (DISPERSIONE_PRESA if preso >= 0 else 0.0)
-		b.armi.colpo_di_torretta(io, b.colpi, b.coda_eventi(), w, bocca + lato * canna, Armi.disperdi(anticipo, sparge, b.caso), _colpi)
+		b.armi.colpo_di_torretta(io, b.colpi, b.coda_eventi(), w, bocca + lato * canna, Armi.disperdi(dove, w.dispersione, b.caso), _colpi)
 
 
 func _punta_entrando(b: Battaglia, io: Aereo, p: Posto) -> void:
