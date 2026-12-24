@@ -300,14 +300,22 @@ func _misura(c: Dictionary, b: Battaglia) -> void:
 		_durate[k] = 0.0
 
 
-## che cosa sta facendo chi gioca. La schivata è quella del doppio tocco: tutta l'ala giù e si tira, a tutta forza. «su» e «giu» guardano il
+## sta schivando: una manovra evasiva del volo arcade in corso, o (col realistico) la sfuggita di lato scritta sui comandi
+static func schiva(io: Aereo) -> bool:
+	if io.modello is VoloArcade:
+		return (io.modello as VoloArcade).manovra != 0
+	var c: ComandiVolo = io.comandi
+	return c.emergenza and absf(c.rollio) > 0.95 and c.beccheggio > 0.95
+
+
+## che cosa sta facendo chi gioca. La schivata è il tasto EVADE o il doppio tocco (`schiva`). «su» e «giu» guardano il
 ## muso, non la quota: chi tiene il dito fermo fa il giro della morte e la quota giusta non la passa mai
 static func _fa(quale: StringName, io: Aereo) -> bool:
 	var c: ComandiVolo = io.comandi
 	match quale:
 		&"su": return io.avanti().y > MUSO
 		&"giu": return io.avanti().y < -MUSO
-		&"schivata": return c.emergenza and absf(c.rollio) > 0.95 and c.beccheggio > 0.95
+		&"schivata": return schiva(io)
 	return c.emergenza
 
 
