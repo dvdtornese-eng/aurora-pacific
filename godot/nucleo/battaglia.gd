@@ -35,6 +35,7 @@ var installazioni: Dictionary[StringName, Installazione] = {}
 var per_nave: Dictionary[StringName, Nave] = {}   ## le navi con il loro nome nella missione; in `navi` stanno nell'ordine del file
 var ponti: Array[Ponte] = []                  ## dove si può stare con le ruote: i ponti delle portaerei, poi le piste della mappa
 var batterie: Array[Batteria] = []
+var fuoco_bordo: FuocoDiBordo = FuocoDiBordo.new()     ## il fuoco fitto di navi e terra che si vede attorno a chi gioca
 var schiera: Schiera = Schiera.new()   ## gli agenti autonomi (nucleo/agenti/)
 var mare_mosso: float = 1.0                   ## 1 = calmo: quanto ballano le navi
 var ordigni: Array[Ordigno] = []
@@ -164,6 +165,8 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 		_metti_installazione(x)
 	for x: Dictionary in _dati.get("contraerea", []):
 		_metti_batteria(x)
+	fuoco_bordo.prepara(seme_partita)
+	fuoco_bordo.spento = not _dati.get("fuoco_di_bordo", true)
 	schiera.prepara(self, _dati["agenti"] if _dati.has("agenti") else Contorno.agenti(self, _dati))
 	if _dati.has("infinita"):
 		infinita = Infinita.new()
@@ -639,6 +642,7 @@ func passo(c: ComandiVolo) -> void:
 	benzina.passo(self, DT)
 	for x: Batteria in batterie:
 		x.passo(DT, self)
+	fuoco_bordo.passo(DT, self)
 	_danni()
 	_vani()
 	_traduci()

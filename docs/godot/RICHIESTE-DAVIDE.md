@@ -54,7 +54,8 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 24/12 | Ancora più grandangolo nella vista da dietro, e un cursore per regolarlo (poco, sempre dal lato largo) | da unire (cursore 72-82 nelle Impostazioni, scheda Volo) | Inseguimento | `prova_il_campo_e_largo_e_si_regola`; suo giudizio |
 | 24/12 | Per la sensazione di gioco il riferimento è il gioco web di prima (three.js), solo per la giocabilità, che era più da «web» | aperta | Giocare al nuovo gioco su tornil.it | confronto col vecchio; suo giudizio |
 | 23/12 | Contraerea solo da terra, navi e aeroporti dove è stata messa; tattica militare realistica | provata 23/12 (online) | Contraerea | `prova_contraerea_vera`, `prova_contraerea_campagna` |
-| 23/12 | Tanta contraerea dalle navi nemiche quando mi avvicino (mitragliere, cannoncini, pezzi pesanti), più fitta più sono vicino; in campagna e in battaglia aperta | in corso | Battaglie | `prova_fuoco_di_bordo` |
+| 23/12 | Tanta contraerea dalle navi nemiche quando mi avvicino (mitragliere, cannoncini, pezzi pesanti), più fitta più sono vicino; in campagna e in battaglia aperta | da provare (colpi e scoppi in più da navi e terra, si vedono e scuotono, senza danno) | Battaglie | `prova_fuoco_di_bordo` |
+| 23/12 | Il proiettile è minuscolo e si vede solo il tracciante, una linea breve che sparisce; colpi dritti e portata molto più lunga, per il mio aereo, le navi e terra | navi e terra: da provare (il fuoco in più è teso e lungo; i pezzi della missione restano com’erano); disegno ed aereo: in corso | Battaglie (navi e terra), Effetti (disegno) | `prova_fuoco_di_bordo` |
 | 18/12 | Nemici con un cervello proprio (carrello, manovre): anche siluranti e picchiatori si scansano sotto tiro, i caccia che rientrano si difendono (23/12) | provata 23/12 (online) | Battaglie | `prova_agenti_ia`, `prova_pilota_ia`, `prova_schiva` |
 | 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | da provare (online il 23/12: in ogni missione tranne 3; sul telefono un tocco sull'occhio dà ATTACCA/COPRI, due cambiano nemico) | Webapp | `prova_gregari`; foto |
 | 16/12 | Se volo giapponese: gregari giapponesi e nemici americani, e viceversa | provata 23/12 | | prove dei modi |
@@ -76,7 +77,8 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 ## Aerei e modelli
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
-| 22/12, 23/12 | Carlinghe di metallo lucide con piccoli riflessi del sole; in virata un minimo bagliore di sole veloce e percettibile; modelli e texture rifiniti | da provare | Modelli | virata col sole alto; sole davanti in op1-m4; `prova_lampo`, `controlla_insegne` |
+| 22/12, 23/12 | Modelli e texture degli aerei rifiniti (la richiesta di carlinghe lucide, riflessi e bagliore in virata è annullata) | da provare | Modelli | foto da vicino |
+| 23/12 sera | «Ho sbagliato a dirti del bagliore metallico sulle ali, non va bene, toglilo»: via lampi e riflessi metallici da tutti gli aerei, vicini e lontani, hangar compreso; vernice naturale | da provare: tolti, il tetto contro le ali bianche resta | Modelli | `prova_niente_bagliori_metallici_sugli_aerei`; foto |
 | 17/12 | Solo navi e portaerei d'epoca, ogni nave il suo modello | in corso: epoca provata 23/12; otto classi ora riconoscibili (torri, fumaioli, alberi), da provare; restano il «445» sui caccia classe Fletcher e Porter, Aoba e Takao ancora vicine al modello di partenza | Modelli | `prova_navi`, `prova_navi_diverse` |
 | 16/12 | Aggiungere gli aerei della sua cartella | in corso: in hangar 27 aerei, ci sono tutti quelli di guerra; manca il B-17 (parcheggiato); Shinden e T-28 non hanno combattuto | Modelli | elenco cartella contro hangar |
 | 16/12 | Bombe e razzi allineati sotto le ali; proporzioni pilota e aereo | provata 23/12 | | foto in hangar |
