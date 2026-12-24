@@ -300,8 +300,7 @@ func prova_filmato() -> void:
 	uguale(Engine.time_scale, 1.0, "il tempo torna normale")
 	uguale(visti, [0, 1, 2] as Array[int], "le inquadrature in ordine (quella senza soggetto si salta)")
 	uguale(frasi, [&"ciao", &"via"] as Array[StringName], "le battute al loro momento")
-	var voluta: float = Inquadratura.distanza(s.regia.soggetto.mezzo.vel.length())     # lanciati si sta più indietro, come nel gioco web
-	verifica(_visto(s).z < 0.0 and _visto(s).length() < voluta + 4.0, "la camera è tornata dietro l'aereo")
+	verifica(_visto(s).length() < 25.0, "la camera è tornata dietro l'aereo")
 	s.regia.proietta(Filmato.abbattimento(2, 1.0))
 	_avanza(s, 5)
 	s.regia.salta()

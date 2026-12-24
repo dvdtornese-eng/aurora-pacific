@@ -7,9 +7,8 @@ const ONDATE: Dictionary[String, Array] = {"facile": [2, 3, 4], "medio": [3, 4, 
 ## quanto sanno volare le tre ondate e il migliore di loro. Chi vola con lo Zero ha davanti aerei più veloci e corazzati: piloti più verdi
 const BRAVURE: Dictionary[String, Array] = {"usa": ["normale", "normale", "veterano", "asso"], "giappone": ["novellino", "novellino", "novellino", "veterano"]}
 const INCONTRI: Array[String] = ["testa", "alto", "sotto", "coda"]
-## [gradi, m, quota, rotta] del primo nemico: a un paio di chilometri, come nel gioco web
-const DOVE: Dictionary[String, Array] = {"testa": [0.0, 2200.0, 120.0, 178.0], "alto": [12.0, 1800.0, -600.0, 80.0],
-	"sotto": [35.0, 2000.0, 700.0, 215.0], "coda": [0.0, 1200.0, -60.0, 0.0]}
+const DOVE: Dictionary[String, Array] = {"testa": [0.0, 3600.0, 120.0, 178.0], "alto": [12.0, 2300.0, -600.0, 80.0],
+	"sotto": [35.0, 3000.0, 700.0, 215.0], "coda": [0.0, 1500.0, -60.0, 0.0]}
 const SVEGLI_A: float = 520.0        ## m: chi ci dava le spalle si accorge di noi
 const PAUSA: float = 5.0             ## s fra l'ultimo nemico che cade e i prossimi in arrivo
 const TROPPO: float = 100.0          ## s: se un'ondata non finisce, la prossima arriva lo stesso
