@@ -39,9 +39,7 @@ const _CAMPO: Array[float] = [-0.1, -0.45, -0.7, -0.8]
 const _CODA: Array[float] = [0.03, 0.10, 0.28, 0.45]
 const _VISTA: Array[float] = [0.45, 0.7, 0.9, 0.97]
 const _ERRORE: Array[float] = [0.055, 0.028, 0.013, 0.008]
-const _PORTATA: Array[float] = [430.0, 480.0, 575.0, 620.0]     ## gioco web: 480 m, novellino ×0,9, veterano ×1,2, asso ×1,3
-const _RAFFICA: Array[float] = [0.4, 0.5, 0.5, 0.5]             ## s: raffiche corte e pause lunghe, come nel gioco web
-const _PAUSA: Array[float] = [2.4, 1.8, 0.55, 0.55]
+const _PORTATA: Array[float] = [600.0, 450.0, 400.0, 350.0]
 const _COMPENSO: Array[float] = [0.25, 0.65, 0.9, 1.0]
 
 
@@ -88,8 +86,8 @@ static func crea(tipo: StringName, liv: int, caso: Caso) -> ProfiliIA:
 	p.p_vista = _VISTA[e]
 	p.vista = 3500.0 + 500.0 * e
 	p.errore_mira = _ERRORE[e] * (1.35 - 0.7 * p.precisione)
-	p.portata = _PORTATA[e]
-	p.t_raffica = _RAFFICA[e]
-	p.t_pausa = _PAUSA[e]
+	p.portata = _PORTATA[e] * (1.2 - 0.4 * p.disciplina)
+	p.t_raffica = 1.8 - 0.6 * p.disciplina
+	p.t_pausa = 0.2 + 0.25 * p.disciplina
 	p.compenso = _COMPENSO[e]
 	return p

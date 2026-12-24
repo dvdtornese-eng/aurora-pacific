@@ -46,7 +46,7 @@ static func piega(ala_y: float) -> float:
 ## quanto sta indietro la camera in volo dritto a una certa velocità, m: quella voluta (cresce un poco con la velocità) più quanto
 ## la molla resta indietro. In turbo l'aereo si allontana e frenando viene incontro, come nel gioco web (lontanaChase)
 static func distanza(vel: float) -> float:
-	return maxf(6.0, VICINA + (vel - CROCIERA) * 0.035) + vel / SEGUE
+	return maxf(10.0, maxf(6.0, VICINA + (vel - CROCIERA) * 0.035) + vel / SEGUE)     # sotto i 10 m l'aereo finisce sopra i tasti
 
 
 static func larghezza_sicura(schermo: Vector2) -> float:
