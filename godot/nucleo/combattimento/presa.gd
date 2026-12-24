@@ -55,7 +55,7 @@ func guarda(io: Aereo, aerei: Array[Aereo], cono: float, w: Armi.Arma) -> void:
 			chi = a.id
 			bersaglio = a
 			distanza = d
-			aiuto = 1.0 - smoothstep(SFUMA, 1.0, quanto)
+			aiuto = si_spegne(quanto)
 
 
 ## da dove puntava la canna (`v`) un poco verso il punto d'anticipo del nemico nel cerchio
@@ -63,6 +63,12 @@ func corretto(io: Aereo, bocca: Vector3, v: Vector3, w: Armi.Arma) -> Vector3:
 	if bersaglio == null or aiuto <= 0.0:
 		return v
 	return gira(v, Armi.versore_di_tiro(bocca, bersaglio.pos, bersaglio.vel, io.vel, w, true), quota * aiuto, piega)
+
+
+## quanto aiuto resta a `quanto` raggi dal centro del cerchio: tutto fino a SFUMA, poi si spegne piano fino al bordo (1)
+static func si_spegne(quanto: float) -> float:
+	var t: float = clampf((quanto - SFUMA) / (1.0 - SFUMA), 0.0, 1.0)
+	return 1.0 - t * t * (3.0 - 2.0 * t)
 
 
 ## `v` girato verso `meta` di `parte` dell'angolo fra i due, mai più di `massimo` rad

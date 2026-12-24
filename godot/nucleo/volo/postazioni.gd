@@ -160,7 +160,7 @@ func tiro(b: Battaglia, io: Aereo, c: ComandiVolo) -> void:
 		if vicino > Numeri.coseno(cono + 8.0 / dist) and 1.0 - vicino < meglio and la.dot(asse) >= p.coseno:
 			meglio = 1.0 - vicino
 			tiro_a_lui = la
-			aiuto = 1.0 - smoothstep(Presa.SFUMA, 1.0, minf((dove - la).length(), (dove - r / dist).length()) / (cono + 8.0 / dist))
+			aiuto = Presa.si_spegne(minf((dove - la).length(), (dove - r / dist).length()) / (cono + 8.0 / dist))
 			preso = z.id
 	_attesa -= Partita.DT
 	var premuto: bool = c.fuoco or (c.fuoco_automatico and preso >= 0)
