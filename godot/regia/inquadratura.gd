@@ -4,16 +4,17 @@ extends RefCounted
 ## già giudicate da Davide: l'aereo sta INTERO nel rettangolo sicuro dello schermo, su ogni forma di schermo.
 ## Riferimento dell'aereo: x destra, y alto, −z muso, origine nel baricentro.
 
-const LONTANA: float = 16.0              ## metri dietro al baricentro alla velocità di crociera
-const SOPRA: float = 2.7
+const VICINA: float = 8.0                ## m dietro al baricentro che la camera vuole alla velocità di crociera (CHASE_ARENA del gioco web)
+const SOPRA: float = 2.8
 const MIRA: float = 30.0                 ## si guarda un punto a questi metri davanti al muso
-## dove sta l'aereo, dall'alto dello schermo (frazione). Il gioco web lo teneva a 0,39 con l'orizzonte a un quarto: si vedeva
-## soprattutto mare. Qui l'orizzonte sta a poco più di due quinti e il nemico davanti ha il cielo dietro
-const ALTEZZA: float = 0.55
+## dove sta l'aereo, dall'alto dello schermo (frazione): come nel gioco web, poco sopra il centro (Davide, 3/12: «deve stare più
+## al centro dell'inquadratura»; 24/12: l'esperienza di gioco è quella del gioco web)
+const ALTEZZA: float = 0.39
 const SEGUE: float = 10.5                ## quanto in fretta la camera raggiunge il suo punto, 1/s
 const SEGUE_SU: float = 6.0
 const LARGO_IN_PIEDI: float = 0.75       ## telefono in piedi: l'apertura alare non supera questa parte della larghezza
 const CROCIERA: float = 82.0
+const PIU_LONTANA: float = 19.5           ## m: più indietro, dentro una nuvola, spariscono i bombardieri e il loro pilota non li vede
 ## 23/12, Davide coi video di riferimento: in coda a un nemico, mentre gli si spara, lo si vede più grande
 const CODA_M: float = 250.0              ## m: quanto vicino dev'essere
 const CODA_CONO: float = 0.26            ## rad (15 gradi): quanto davanti al muso
@@ -57,9 +58,11 @@ static func arretra(largo: float, stretto: float) -> float:
 	return tan(deg_to_rad(largo) * 0.5) / tan(deg_to_rad(stretto) * 0.5)
 
 
-## quanto sta indietro la camera in volo dritto a una certa velocità, m
+## quanto sta indietro la camera in volo dritto a una certa velocità, m: quella voluta (cresce un poco con la velocità) più quanto
+## la molla resta indietro. In turbo l'aereo si allontana e frenando viene incontro, come nel gioco web (lontanaChase), ma non
+## oltre PIU_LONTANA
 static func distanza(vel: float) -> float:
-	return maxf(10.0, LONTANA + (vel - CROCIERA) * (0.13 if vel < CROCIERA else 0.03))
+	return clampf(maxf(6.0, VICINA + (vel - CROCIERA) * 0.035) + vel / SEGUE, 10.0, PIU_LONTANA)     # sotto i 10 m finisce sopra i tasti
 
 
 static func larghezza_sicura(schermo: Vector2) -> float:
