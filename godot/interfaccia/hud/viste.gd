@@ -55,6 +55,6 @@ func _draw() -> void:
 		var r: float = lerpf(34.0, 20.0, _forza)            # gli angoli si stringono su di lui
 		for verso: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
 			var a: Vector2 = _lui + verso * r
-			for giro: Array in [[Color(SCURO, 0.6 * _forza), 3.8], [col, 2.0]]:
+			for giro: Array in [[Color(SCURO, 0.25 * _forza), 3.0], [Color(col, 0.28 * _forza), 2.2], [Color(col, 0.85 * _forza), 1.1]]:
 				tratto(a, a - Vector2(verso.x * 8.0, 0.0), giro[0], giro[1])
 				tratto(a, a - Vector2(0.0, verso.y * 8.0), giro[0], giro[1])
