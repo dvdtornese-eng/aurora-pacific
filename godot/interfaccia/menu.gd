@@ -542,6 +542,9 @@ func _torna_in_sala() -> void:
 ## un volo libero è già scelto così; in campagna manca la missione, e si va alla carta
 func _scegli_volo(modalita: StringName) -> void:
 	SceltaVolo.scegli(modalita)
+	var suo: int = hangar.elenco.find(SceltaVolo.proposta())
+	if suo >= 0 and suo != hangar.voluto:
+		hangar.cambia(suo - hangar.voluto)
 	_scrivi_casa()
 	KitMenu.suono(&"conferma")
 	chiudi_sopra()

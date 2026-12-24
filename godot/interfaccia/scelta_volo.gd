@@ -28,6 +28,7 @@ static var livrea: StringName = &""            ## id di una livrea della scheda;
 static var carico: StringName = &"pulito"
 static var missione_campagna: StringName = &""   ## l'ultima scelta in campagna, anche mentre si fa altro; vuota = la prossima da volare
 static var _pronte: Array[StringName] = []
+static var _proposto: bool = false             ## l'aereo della battaglia aperta si propone una volta: poi vale quello che si è scelto
 
 
 ## un volo libero si vola con l'aereo dell'hangar. Quelli senza ancora i dati di volo, o non ancora propri (officina),
@@ -106,6 +107,19 @@ static func scegli(nuova_modalita: StringName, id_missione: StringName = &"") ->
 		missione_campagna = missione
 	if not carico_previsto():
 		carico = &"pulito"
+
+
+## scelta la battaglia aperta si parte con le bombe, e la prima volta con l'aereo di quella battaglia (`aereo` dello scenario): è da lì che si
+## affonda una portaerei. Torna l'aereo da portare in sala, vuoto se resta quello che c'è. Dall'hangar si cambia tutto
+static func proposta() -> StringName:
+	if modalita != &"atollo":
+		return &""
+	carico = &"bombe"
+	var suo: StringName = StringName(ModoAtollo.scenario(ModoAtollo.di_oggi()).get("aereo", ""))
+	if _proposto or suo == &"" or aereo_libero(suo) != suo:
+		return &""
+	_proposto = true
+	return suo
 
 
 ## razzi e bombe: solo nelle missioni d'attacco della campagna, nella battaglia libera e in quella infinita, mai nel dogfight

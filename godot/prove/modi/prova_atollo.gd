@@ -8,8 +8,11 @@ const OGNI_S: float = 90.0             ## s fra un'ondata e l'altra della stessa
 const RICORDATI_MAX: int = 70          ## mezzi che la partita tiene a mente: chi è caduto e sostituito deve uscirne
 
 
-func _apri(seme: int, scelte: Dictionary = {}) -> Battaglia:
+## `da_midway`: si parte sopra l'isola, lontano dalle flotte, per guardare che cosa succede dove chi gioca non c'è
+func _apri(seme: int, scelte: Dictionary = {}, da_midway: bool = false) -> Battaglia:
 	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f6f", "seme": seme}.merged(scelte, true))
+	if da_midway:
+		(m["giocatore"] as Dictionary).merge({"pos": [-1500, 480, 700], "rotta": 318}, true)
 	m["difficolta"] = "medio"
 	m["senza_danni"] = true
 	var b: Battaglia = Battaglia.new()
@@ -137,7 +140,7 @@ func prova_ogni_gruppo_ha_il_suo_compito() -> void:
 
 ## guasto voluto: senza ponti a galla quella parte non manda più nessuno, finché le portaerei non tornano
 func prova_portaerei_affondate_non_parte_nessuno() -> void:
-	var b: Battaglia = _apri(3)
+	var b: Battaglia = _apri(3, {}, true)
 	_passo(b, ComandiVolo.new())
 	for n: Nave in b.navi:
 		if n.classe == &"portaerei" and n.squadra == Mezzo.GIAPPONE:
@@ -149,7 +152,7 @@ func prova_portaerei_affondate_non_parte_nessuno() -> void:
 	var viste: Dictionary[Ondate.Volo, bool] = {}
 	for v: Ondate.Volo in b.infinita.ondate.voli:
 		viste[v] = true
-	while b.secondi() < 100.0:
+	while b.secondi() < 150.0:
 		var c: ComandiVolo = ComandiVolo.new()
 		b.tieni_dritto(c)
 		_passo(b, c)
@@ -208,7 +211,7 @@ func prova_che_cosa_si_vede() -> void:
 
 ## una nave affondata e una cosa distrutta tornano con lo stesso nome, un id nuovo e i loro cannoni, e il loro obiettivo ricomincia a valere
 func prova_navi_e_basi_tornano() -> void:
-	var b: Battaglia = _apri(3)
+	var b: Battaglia = _apri(3, {}, true)
 	_passo(b, ComandiVolo.new())
 	var prima: Nave = b.per_nave[&"argentina"]
 	var mitragliere: Batteria = null
@@ -234,7 +237,7 @@ func prova_navi_e_basi_tornano() -> void:
 	verifica(b.per_nave[&"argentina"].id != prima.id, "ed è un'altra nave")
 	verifica(not b.navi.has(prima) and b.navi.size() <= quante, "quella affondata non resta in elenco")
 	verifica(b.installazioni[&"hangar"] != hangar and b.installazioni[&"hangar"].vivo and not b.altri.has(hangar), "l'hangar è stato ricostruito")
-	verifica(mitragliere.vivo and mitragliere.a_bordo == b.per_nave[&"arashio"], "i cannoni sono sulla nave nuova")
+	verifica(mitragliere.vivo and mitragliere.a_bordo == b.per_nave[&"arashio"], "i cannoni sono sulla nave nuova (%s, a bordo %s, nave viva %s, %.0f s)" % [mitragliere.vivo, mitragliere.a_bordo == b.per_nave[&"arashio"], b.per_nave[&"arashio"].vivo, b.secondi()])
 
 
 ## la giocata migliore rifà la partita da un ritratto: deve venire uguale anche qui, con chi muore e torna
@@ -269,11 +272,14 @@ func prova_lo_scenario_cambia_con_la_data() -> void:
 
 ## Davide, 23/12: la variante di Natale, che si accende e si spegne per data. Le stesse flotte di Midway, di sera, con le luci e la posta
 func prova_natale_si_accende_e_si_spegne() -> void:
+	var feste: Dictionary = {"di_sempre": "midway", "occasioni": [{"scenario": "natale", "dal": "12-08", "al": "01-06"}]}
 	for v: Array in [["2026-12-07", "midway"], ["2026-12-08", "natale"], ["2026-12-25", "natale"], ["2027-01-06", "natale"], ["2027-01-07", "midway"]]:
-		ModoAtollo.giorno = v[0]
-		uguale(ModoAtollo.di_oggi(), v[1], "il %s" % v[0])
-		uguale(SceltaVolo.spiega(&"atollo") != SceltaVolo.SPIEGA[&"atollo"], v[1] == "natale", "il %s il menu lo dice" % v[0])
-		uguale(Modi.missione(&"atollo", {"aereo": "f6f", "seme": 1})["scelte"]["scenario"], v[1], "e il %s si gioca quello" % v[0])
+		uguale(ModoAtollo.scenario_di(v[0], feste), v[1], "il %s" % v[0])
+	# Davide, 24/12: la battaglia aperta è quella del film «Midway». Finché non dice altro il Natale resta spento, anche a Natale
+	ModoAtollo.giorno = "2026-12-25"
+	uguale(ModoAtollo.di_oggi(), "midway", "anche il 25 dicembre si gioca Midway")
+	uguale(SceltaVolo.spiega(&"atollo"), SceltaVolo.SPIEGA[&"atollo"], "e il menu non parla di Natale")
+	uguale(ModoAtollo._leggi("natale")["testi"].has("menu"), true, "quando si riaccende, il menu lo dice")
 	ModoAtollo.giorno = "2026-06-04"
 	var qui: Dictionary = ModoAtollo.scenario("midway")
 	var festa: Dictionary = ModoAtollo.scenario("natale")
