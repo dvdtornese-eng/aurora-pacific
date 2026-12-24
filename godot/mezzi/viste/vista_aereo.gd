@@ -11,6 +11,16 @@ const FLAP: float = deg_to_rad(40.0)
 const FRENO_GIU: float = deg_to_rad(42.0)
 const FRENO_SU: float = deg_to_rad(37.5)
 const FRENO_LENTO: float = 2.5            ## 1/s: i martinetti ci mettono un paio di secondi
+## da lontano un aereo è un puntino: si disegna un po' più grande, fra questi metri dalla camera (Davide, 24/12: «io devo vedere
+## l'aereo avversario»). Solo il disegno: la mezza apertura disegnata non supera quella vera più `GRANDE_PIU_M`, così un caccia
+## lontano arriva a 1,9 volte e un bombardiere, che già si vede, molto meno
+const GRANDE_DA: float = 300.0
+const GRANDE_A: float = 900.0
+const GRANDE_PIU_M: float = 5.0
+## e si fa scuro, come una sagoma contro il cielo: chiaro com'è sul cielo chiaro sparisce, anche ingrandito
+const SCURO_PIENO: float = 0.75           ## quanto copre al più la tinta scura
+const SCURO_PASSI: int = 8                ## a gradini: pochi materiali, buoni per tutti gli aerei
+static var _scuri: Array[StandardMaterial3D] = []
 
 var _parti: Dictionary[StringName, Node3D] = {}
 var _riposo: Dictionary[StringName, Basis] = {}
@@ -23,6 +33,9 @@ var _abitacolo: Abitacolo
 var _equipaggio: Array[PilotaInCabina] = []
 var _appesi: Array[Node3D] = []           ## bombe, razzi o siluri ancora attaccati
 var _quanti_appesi: int = 0
+var _grande: float = 1.0                  ## quanto è ingrandito il modello da lontano
+var _nodo_lontano: Node3D = null
+var _gradino: int = 0                     ## quanto è scurito, 0..SCURO_PASSI
 var _quale_appeso: StringName = &""
 var _carico: Array[StringName] = []       ## quello di quando si sono appesi: ricaricando può cambiare
 const VANO_APRE: float = 1.4             ## s perché i portelli del vano si aprano (o si chiudano)
@@ -37,6 +50,50 @@ var _volo_a: Quaternion
 var _volo_b: Quaternion
 var _volo: Quaternion = Quaternion(0.0, 0.0, 0.0, 0.0)
 var _mobili: Array[Mobile] = []           ## le torrette e le canne che girano
+
+
+## quante volte si disegna un aereo a `d` m dalla camera, con `apertura` m di ali
+static func quanto_grande(d: float, apertura: float) -> float:
+	var massimo: float = 1.0 + GRANDE_PIU_M / maxf(apertura / 2.0, 1.0)
+	return lerpf(1.0, massimo, smoothstep(GRANDE_DA, GRANDE_A, d))
+
+
+## la tinta scura del gradino `g` (da 1): senza luce e senza foschia, così il contrasto resta
+static func scuro(g: int) -> StandardMaterial3D:
+	if _scuri.is_empty():
+		for i: int in SCURO_PASSI + 1:
+			var m: StandardMaterial3D = StandardMaterial3D.new()
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.disable_fog = true
+			m.albedo_color = Color(0.05, 0.07, 0.1, SCURO_PIENO * i / SCURO_PASSI)
+			_scuri.append(m)
+	return _scuri[g]
+
+
+## più grande e più scuro, secondo i metri dalla camera. Solo il modello da lontano: il nodo dell'aereo, e con lui fumo e scie, resta vero
+func da_lontano(d: float) -> void:
+	# la sagoma provvisoria lascia il posto al modello intero: il nodo va ritrovato
+	if _nodo_lontano == null or not is_instance_valid(_nodo_lontano) or not _nodo_lontano.is_inside_tree():
+		_nodo_lontano = find_child("Lontano", true, false) as Node3D
+		_grande = 1.0
+		_gradino = 0
+	if _nodo_lontano == null:
+		return
+	var quanto: float = quanto_grande(d, misure().x)
+	if absf(quanto - _grande) > 0.005 or (quanto == 1.0 and _grande != 1.0):
+		_grande = quanto
+		_nodo_lontano.scale = Vector3.ONE * quanto
+	var g: int = roundi(smoothstep(GRANDE_DA, GRANDE_A, d) * SCURO_PASSI)
+	if g != _gradino:
+		var coi_suoi_colori: bool = _gradino == 0
+		_gradino = g
+		for n: Node in _nodo_lontano.find_children("*", "MeshInstance3D", true, false):
+			var pezzo: MeshInstance3D = n as MeshInstance3D
+			# sopra il modello possono esserci le scritte (ScritteAereo): si mettono da parte e tornano da vicino
+			if coi_suoi_colori:
+				pezzo.set_meta(&"sotto_lo_scuro", pezzo.material_overlay)
+			pezzo.material_overlay = pezzo.get_meta(&"sotto_lo_scuro", null) if g == 0 else scuro(g)
 
 
 ## Una postazione che gira: i nodi Torretta_i e Canne_i del modello (strumenti/modelli/torrette.py), nell'ordine di
