@@ -9,7 +9,6 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 
 #include "res://comune/aria.gdshaderinc"
 #include "res://mezzi/materiali/browser.gdshaderinc"
-#include "res://mezzi/materiali/sala.gdshaderinc"
 
 uniform sampler2D colore : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D orm : hint_default_white, filter_linear_mipmap_anisotropic, repeat_disable;   // R occlusione, G ruvidità, B metallo
@@ -35,9 +34,6 @@ void fragment() {
 	METALLIC = m.b;
 	NORMAL_MAP = texture(normali, UV).rgb;
 	NORMAL_MAP_DEPTH = rilievo;
-#ifdef AL_CHIUSO
-	SALA_RIFLESSI
-#endif
 #ifdef NEL_BROWSER
 	BROWSER_RIEMPI(rilievo)
 #else
