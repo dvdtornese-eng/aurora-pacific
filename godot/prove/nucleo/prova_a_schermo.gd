@@ -1,6 +1,6 @@
 extends Prova
 ## Davide, 24/12: «conta ciò che si vede»: se il colpo passa sul nemico o appena accanto è a segno, almeno facile quanto nel vecchio gioco
-## web (lì bastava passare a 8 metri dal centro di uno Zero). Il colpo resta dritto: nessun aiuto al tiro.
+## web (lì bastava passare a 8 metri dal centro di uno Zero). Dalle 12:52 ci pensano in due: il margine e l'aiuto minimo al tiro (Presa).
 
 const DT: float = 1.0 / 60.0
 
@@ -38,19 +38,19 @@ func _a_segno(x: float, y: float, margine: float, teso: bool = true) -> bool:
 
 func prova_appena_accanto_e_a_segno() -> void:
 	var margine: float = float(armi.giocatore.get("margine_m", 0.0))
-	verifica(margine >= 4.0 and margine <= 8.0, "il margine sta in tiro.json, un numero solo (%.1f m)" % margine)
-	verifica(not _a_segno(0.0, 4.0, 0.0), "senza margine quattro metri sopra la fusoliera è un colpo mancato")
-	verifica(_a_segno(0.0, 4.0, margine), "col margine è a segno")
-	verifica(_a_segno(9.0, 0.0, margine), "anche appena oltre la punta dell'ala")
+	verifica(margine >= 2.0 and margine <= 5.0, "il margine sta in tiro.json (%.1f m)" % margine)
+	verifica(not _a_segno(0.0, 3.0, 0.0), "senza margine tre metri sopra la fusoliera è un colpo mancato")
+	verifica(_a_segno(0.0, 3.0, margine), "col margine è a segno")
+	verifica(_a_segno(7.0, 0.0, margine), "anche appena oltre la punta dell'ala")
 	verifica(not _a_segno(0.0, 11.0, margine), "undici metri sopra non è «appena accanto»")
 	verifica(not _a_segno(16.0, 0.0, margine), "né sedici di lato")
-	verifica(not _a_segno(0.0, 4.0, margine, false), "i colpi degli altri (non tesi) non hanno il margine")
+	verifica(not _a_segno(0.0, 3.0, margine, false), "i colpi degli altri (non tesi) non hanno il margine")
 
 
 ## il segno si vede sull'aereo, non nel cielo accanto: il punto dell'evento sta sulla sagoma
 func prova_il_segno_sta_sulla_lamiera() -> void:
 	var ev := Eventi.new()
-	var esito: Array = _colpo(0.0, 4.0, float(armi.giocatore["margine_m"]), true, ev)
+	var esito: Array = _colpo(0.0, 3.0, float(armi.giocatore["margine_m"]), true, ev)
 	var a: Aereo = esito[1]
 	var trovato: bool = false
 	for i: int in ev.quanti():
@@ -81,14 +81,24 @@ func prova_il_centro_pieno_non_cambia() -> void:
 	verifica(pieni >= 5, "abbastanza centri pieni provati (%d)" % pieni)
 
 
-## nel vecchio gioco il bersaglio di uno Zero era un disco di 8 m di raggio (201 m²): qui non deve essere più piccolo
+## nel vecchio gioco il bersaglio di uno Zero era un disco di 8 m di raggio (201 m²): qui, a 300 metri e col nemico nel cerchio, margine e
+## aiuto insieme non devono farne uno più piccolo, né uno così grande da colpire a caso
 func prova_facile_almeno_quanto_il_vecchio_gioco() -> void:
 	var margine: float = float(armi.giocatore["margine_m"])
+	var aiuto: Dictionary = armi.giocatore["aiuto"]
+	var piega: float = deg_to_rad(aiuto["gradi"])
+	var lui: Vector3 = Vector3.FORWARD
 	var area: float = 0.0
-	for i: int in range(-14, 14):
-		for j: int in range(-10, 10):
-			if _a_segno(i + 0.5, j + 0.5, margine):
+	for i: int in range(-24, 24):
+		for j: int in range(-24, 24):
+			var fuori: Vector2 = Vector2(i + 0.5, j + 0.5)
+			var quanto: float = fuori.length() / 300.0 / (Presa.CONO["medio"] * Presa.A_DITO)
+			if quanto < 1.0:                      # dentro il cerchio la canna gira di una parte dell'errore
+				var canna: Vector3 = Vector3(fuori.x, fuori.y, -300.0).normalized()
+				var v: Vector3 = Presa.gira(canna, lui, float(aiuto["quota"]) * (1.0 - smoothstep(Presa.SFUMA, 1.0, quanto)), piega)
+				fuori = Vector2(v.x, v.y) / -v.z * 300.0
+			if absf(fuori.x) < 14.0 and absf(fuori.y) < 14.0 and _a_segno(fuori.x, fuori.y, margine):
 				area += 1.0
-	nota("bersaglio da dietro: %.0f m² (vecchio gioco 201)" % area)
+	nota("bersaglio da dietro a 300 m: %.0f m² (vecchio gioco 201)" % area)
 	verifica(area >= 201.0, "da dietro lo Zero si prende almeno quanto nel vecchio gioco (%.0f m²)" % area)
-	verifica(area <= 320.0, "ma non si colpisce a caso (%.0f m²)" % area)
+	verifica(area <= 900.0, "ma non si colpisce a caso (%.0f m²)" % area)

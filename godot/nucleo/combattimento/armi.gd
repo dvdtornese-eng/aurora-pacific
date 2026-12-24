@@ -1,7 +1,7 @@
 class_name Armi
 extends RefCounted
 ## Le armi (dati/armi/<id>.json), l'armamento di ogni tipo di aereo (dati/aerei/<id>.json), lo sparo (cadenza, convergenza, dispersione, munizioni),
-## i mitraglieri (come src/sim/mitraglieri.js) I colpi escono sempre dove puntano le canne: nessun aiuto al tiro (Davide, 24/12).
+## i mitraglieri (come src/sim/mitraglieri.js). I colpi escono dove puntano le canne; quelli di chi gioca, un poco girati verso il nemico nel cerchio (Presa).
 
 const CARTELLA: String = "res://dati/armi/"
 const PATH_TIRO: String = "res://dati/volo/tiro.json"
@@ -77,6 +77,7 @@ class Armamento:
 	var lati_fuori: int = 0
 	var torrette_fuori: int = 0       ## bit per torretta
 	var torrette_occupate: int = 0    ## bit per torretta: quella di chi gioca spara con lui (Postazioni), non da sé
+	var presa: Presa = null           ## solo il giocatore: chi ha nel cerchio, e quanto i colpi girano verso di lui
 
 	func colpi_rimasti() -> int:
 		var n: int = 0
@@ -280,7 +281,11 @@ func spara(a: Aereo, bal: Balistica, eventi: Eventi, dt: float, caso: Caso) -> v
 			g.colpi = maxi(0, g.colpi - w.veri_per_colpo)
 			g.contatore += 1
 			var da: Vector3 = a.pos + a.assetto * bocca
-			var versore: Vector3 = a.assetto * disperdi(m._versori[k][c], w.dispersione, caso)
+			var versore: Vector3 = Vector3.ZERO
+			if m.presa != null:             # si gira la canna, poi il colpo si sparge come sempre: se no andrebbero tutti nello stesso punto
+				versore = disperdi(m.presa.corretto(a, da, a.assetto * m._versori[k][c], w), w.dispersione, caso)
+			else:
+				versore = a.assetto * disperdi(m._versori[k][c], w.dispersione, caso)
 			_lancia(a, bal, eventi, w, da, versore, g.contatore)
 		g.accumulo = minf(g.accumulo, 2.0)
 

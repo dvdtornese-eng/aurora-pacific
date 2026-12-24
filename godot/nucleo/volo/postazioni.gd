@@ -120,7 +120,7 @@ func verso_bersaglio(io: Aereo, quota: float) -> Vector3:
 	return (avanti * Ordigno.tempo_di_caduta(quota, io.vel.y) + Vector3.DOWN * quota).normalized()
 
 
-## un passo alla torretta: la barra la gira, le canne sparano dove puntano (nessun aiuto al tiro: Davide, 24/12)
+## un passo alla torretta: la barra la gira, le canne sparano dove puntano, appena girate verso chi sta nel mirino come quelle sulle ali
 func tiro(b: Battaglia, io: Aereo, c: ComandiVolo) -> void:
 	var p: Posto = posto()
 	preso = -1
@@ -144,6 +144,8 @@ func tiro(b: Battaglia, io: Aereo, c: ComandiVolo) -> void:
 		t.verso = dove
 	var bocca: Vector3 = io.pos + io.assetto * t.pos + dove * 1.2
 	var meglio: float = INF
+	var tiro_a_lui: Vector3 = dove
+	var aiuto: float = 0.0
 	var cono: float = CONO[b.difficolta]
 	for z: Aereo in b.aerei:
 		if z.squadra == io.squadra or not z.vivo or z.a_terra or not z.pare_nemico(io):
@@ -157,6 +159,8 @@ func tiro(b: Battaglia, io: Aereo, c: ComandiVolo) -> void:
 		var vicino: float = maxf(dove.dot(r / dist), dove.dot(la))
 		if vicino > Numeri.coseno(cono + 8.0 / dist) and 1.0 - vicino < meglio and la.dot(asse) >= p.coseno:
 			meglio = 1.0 - vicino
+			tiro_a_lui = la
+			aiuto = Presa.si_spegne(minf((dove - la).length(), (dove - r / dist).length()) / (cono + 8.0 / dist))
 			preso = z.id
 	_attesa -= Partita.DT
 	var premuto: bool = c.fuoco or (c.fuoco_automatico and preso >= 0)
@@ -171,7 +175,8 @@ func tiro(b: Battaglia, io: Aereo, c: ComandiVolo) -> void:
 		_colpi += 1
 		var canna: float = 0.0 if t.canne < 2 else (0.22 if (_colpi & 1) == 1 else -0.22)
 		var lato: Vector3 = dove.cross(Vector3.UP).normalized()
-		b.armi.colpo_di_torretta(io, b.colpi, b.coda_eventi(), w, bocca + lato * canna, Armi.disperdi(dove, w.dispersione, b.caso), _colpi)
+		var versore: Vector3 = Armi.disperdi(Presa.gira(dove, tiro_a_lui, b.presa.quota * aiuto, b.presa.piega), w.dispersione, b.caso)
+		b.armi.colpo_di_torretta(io, b.colpi, b.coda_eventi(), w, bocca + lato * canna, versore, _colpi)
 
 
 func _punta_entrando(b: Battaglia, io: Aereo, p: Posto) -> void:
