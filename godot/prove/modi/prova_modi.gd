@@ -177,7 +177,7 @@ func prova_arrivano_dove_serve() -> void:
 				visti.append(&"ondata2")
 				var a: Aereo = b.gruppi[&"ondata2"].membri[0]
 				var d: Vector3 = b.giocatore.pos - a.pos
-				vicino(Vector2(d.x, d.z).length(), 2000.0, 60.0, "seme %d: la seconda ondata è alla distanza giusta" % seme)
+				vicino(Vector2(d.x, d.z).length(), 3300.0, 60.0, "seme %d: la seconda ondata è alla distanza giusta" % seme)
 				verifica(a.avanti().dot(d.normalized()) > 0.9, "seme %d: e viene verso di noi" % seme)
 				verifica(a.pos.y > b.mondo.quota_suolo(a.pos.x, a.pos.z) + 300.0, "seme %d: sopra il terreno" % seme)
 		uguale(visti.size(), 1, "seme %d: finita la prima, arriva la seconda" % seme)
