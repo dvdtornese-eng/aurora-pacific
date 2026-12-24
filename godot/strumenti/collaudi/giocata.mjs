@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 // Il gioco si gioca bene? Una mano finta con due pollici fa le prime missioni, senza schermo e coi comandi della webapp, e le soglie dicono di no
 // quando tornano i difetti che Davide ha trovato alla prima prova (22/12): colpi che non vanno a segno, nemico sorpassato subito, troppi pulsanti, voli a vuoto.
+// Dal 24/12 Davide ha tolto l'aiuto al tiro («mai»): i colpi vanno dove punta il muso, e quanti ne vanno a segno dipende dalla mira di chi gioca.
+// Per questo non si pretende più `segno` (le soglie di prima misuravano l'aiuto); contro i caccia che scartano (op1-m1) non si pretendono più
+// nemmeno `primo` e `sorpassi`, che venivano dagli abbattimenti fatti dall'aiuto. Restano dove reggono (op1-m4); i numeri si stampano sempre.
+// L'inseguimento ha la sua prova a parte (prove/nucleo/prova_a_dito.gd, `prova_si_insegue`).
 // La partita è di prove/giocate (gioca.gd; che cosa misura: misure.gd). Qui si lanciano tutte insieme: mezzo minuto.
 //   node godot/strumenti/collaudi/giocata.mjs [--progetto gioco] [--missioni op1-m1,op1-m4] [--fps 30,15] [--pretendi segno:20,…] [--fino 180]
 // Esce con 0 se le soglie sono rispettate, 1 se una salta, 2 se non ha potuto giocare.
@@ -9,7 +13,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { godot, progetto, importa, inParallelo, lancia, errori } from './comune.mjs';
 
-const op = { progetto: 'gioco', missioni: 'op1-m1,op1-m4', fps: '30,15', pretendi: 'segno:20,primo:60,sorpassi:40,tasti:4,muto:45,vuoto:90', fino: '180' };
+const op = { progetto: 'gioco', missioni: 'op1-m1,op1-m4', fps: '30,15', pretendi: 'tasti:4,muto:45,vuoto:90', fino: '180' };
+const IN_PIU = { 'op1-m4': 'primo:60,sorpassi:40' };     // soglie che valgono solo lì
 for (let i = 2; i < process.argv.length; i += 2) op[process.argv[i].slice(2)] = process.argv[i + 1];
 
 try {
@@ -21,7 +26,7 @@ try {
     const gioca = async (seme) => {
       const casa = fs.mkdtempSync(path.join(os.tmpdir(), 'giocata-'));   // salvataggi propri: le partite non si leggono la carriera a vicenda
       const r = await lancia([g, '--headless', '--path', via, '--rendering-method', 'gl_compatibility', '--audio-driver', 'Dummy', '--fixed-fps', fps,
-        'res://prove/giocate/gioca.tscn', '--', '--profilo=web', `--missione=${missione}`, `--seme=${seme}`, '--bravura=0.5', '--tocco=1.5', `--fino=${op.fino}`, `--pretendi=${op.pretendi}`],
+        'res://prove/giocate/gioca.tscn', '--', '--profilo=web', `--missione=${missione}`, `--seme=${seme}`, '--bravura=0.5', '--tocco=1.5', `--fino=${op.fino}`, `--pretendi=${[op.pretendi, IN_PIU[missione]].filter(Boolean).join(',')}`],
       { env: { ...process.env, XDG_DATA_HOME: casa }, limite: 400000 });
       fs.rmSync(casa, { recursive: true, force: true });
       return r;

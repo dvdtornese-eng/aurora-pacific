@@ -18,7 +18,11 @@ const PASSO_ACC: float = 10.0          ## m/s²: quanto in fretta chi è insegui
 ## vel. minima, vel. limite in picchiata, accelerazione massima m/s², costo dei g, vel. da cui i comandi si induriscono,
 ## bancata massima rad, pedaliera rad/s. [DA VERIFICARE]
 const SCHEDE: Dictionary = {
+<<<<<<< HEAD
 	&"a6m": [0.72, 1.25, 1.6, 92.0, 118.0, 45.0, 140.0, 3.0, 0.70, 105.0, 3.141592653589793, 0.3],
+=======
+	&"a6m": [0.62, 1.45, 1.6, 90.0, 112.0, 45.0, 140.0, 3.0, 0.70, 105.0, 3.141592653589793, 0.3],
+>>>>>>> origin/claude/project-thread-atdnau
 	&"a5m": [0.68, 1.45, 1.8, 82.0, 106.0, 38.0, 135.0, 2.8, 0.65, 105.0, 3.141592653589793, 0.3],
 	&"ki43": [0.63, 1.45, 1.8, 92.0, 116.0, 44.0, 145.0, 3.1, 0.70, 110.0, 3.141592653589793, 0.3],
 	&"j2m": [0.45, 1.40, 2.0, 105.0, 138.0, 52.0, 175.0, 3.5, 0.85, 155.0, 3.141592653589793, 0.3],

@@ -537,9 +537,9 @@ class Deserto extends "res://prove/interfaccia/finta_volo.gd":
 		super.prepara(dati, s)
 
 
-## Davide, 23/12: «l'aiuto al tiro che vedo palesemente che si attiva, calibralo leggermente meglio». Il mirino si fa rosso solo col
-## muso davvero sull'anticipo; l'aggancio dell'aiuto da solo cambia il tono di un filo
-func prova_l_aiuto_al_tiro_non_accende_il_mirino() -> void:
+## Davide, 24/12: nessun aiuto al tiro. Il mirino si fa rosso solo col muso davvero sull'anticipo; avere un nemico nel cerchio
+## non lo cambia
+func prova_il_mirino_si_accende_solo_sull_anticipo() -> void:
 	var b: Banco = Banco.new(radice, "iphone-di-lato")
 	b.passi()
 	var segni: Node = b.hud.segni
@@ -558,9 +558,8 @@ func prova_l_aiuto_al_tiro_non_accende_il_mirino() -> void:
 		segni.preso = lui.id if agganciato else -1
 		segni._mira(b.partita, io, lui, b.camera, null, qui, accanto, 1.0 / 60.0)
 		colori.append(segni._colore_mira)
-	verifica(colori[1] != TemaUI.ROSSO, "agganciato ma col muso di lato: non è rosso")
-	var passo: float = absf(colori[1].r - colori[0].r) + absf(colori[1].g - colori[0].g) + absf(colori[1].b - colori[0].b)
-	verifica(passo > 0.01 and passo < 0.25, "agganciato cambia appena il tono (%.2f)" % passo)
+	verifica(colori[1] != TemaUI.ROSSO, "nel cerchio ma col muso di lato: non è rosso")
+	uguale(colori[1], colori[0], "avere il nemico nel cerchio non cambia il mirino")
 	segni._mira(b.partita, io, lui, b.camera, null, qui, sul_punto, 1.0 / 60.0)
 	uguale(segni._colore_mira, TemaUI.ROSSO, "col muso sull'anticipo è rosso")
 	b.smonta()

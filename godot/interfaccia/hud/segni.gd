@@ -20,7 +20,6 @@ const PORTATA_MIRA: float = 1500.0     ## fin qui il nemico principale ha l'anti
 const CONO: float = 0.7                ## rad dal muso entro cui si sceglie il principale
 const RAGGIO_MIRA: float = 6.0 + 2.6   ## m: entro questo scarto i colpi prendono un caccia
 const ALFA_AMICO: float = 0.85          ## quanto resta pieno, almeno, il quadrato di un amico
-const TONO_AGGANCIO: float = 0.18       ## quanto il mirino va verso il rosso quando l'aiuto al tiro ha agganciato
 const QUANTE_FRECCE: int = 3
 const SOPRA_CHI_NON_SI_SA: float = 11.0  ## punti fra un aereo da riconoscere e il suo segno
 const PORTATA_SEGNI: float = 3000.0    ## oltre, solo bersaglio e obiettivo
@@ -330,7 +329,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 			var a: Aereo = Ordini.vicino(b, chi)
 			mio = a.id
 			sua_preda = Ordini.preda(b, b.gruppi[b.gruppo_di(a.id)])
-	# chi sta nella presa del mirino: i colpi vanno a lui, quindi il bersaglio è lui (dalla torretta, chi tiene il mitragliere)
+	# chi sta nel cerchio del mirino è il bersaglio (dalla torretta, chi tiene il mitragliere)
 	preso = -1
 	if partita is Battaglia and io.vivo:
 		var b: Battaglia = partita
@@ -819,7 +818,7 @@ static func gruppo_che_conta(io: Aereo) -> Armi.Gruppo:
 static func punto_di_tiro(io: Aereo, qui: Vector3, p: Vector3, vel: Vector3) -> Vector3:
 	var g: Armi.Gruppo = gruppo_che_conta(io)
 	var arma: Armi.Arma = g.arma if g != null else SENZA_ARMI
-	var freno: float = arma.resistenza * MondoSim.densita_relativa(io.pos.y)
+	var freno: float = arma.resistenza_tesa * MondoSim.densita_relativa(io.pos.y)
 	var meta: Vector3 = p - qui
 	var tiro: Vector3 = meta
 	for giro: int in 5:
@@ -828,13 +827,8 @@ static func punto_di_tiro(io: Aereo, qui: Vector3, p: Vector3, vel: Vector3) -> 
 		var parte: float = spinta + sqrt(maxf(1.0, arma.velocita * arma.velocita - io.vel.length_squared() + spinta * spinta))
 		var t: float = minf((exp(freno * meta.length()) - 1.0) / (freno * parte), arma.vita)
 		tiro = verso * parte - io.vel
-		meta = p + vel * t - qui + Vector3(0.0, 0.5 * Numeri.G * t * t, 0.0)
-	# le canne guardano un filo più su del muso, per la caduta alla convergenza: quel filo non lo deve aggiungere chi mira
-	var alzo: float = 0.0
-	if g != null:
-		var lontano: float = (io.danni as Danni).armamento.convergenza
-		alzo = 0.5 * Numeri.G * lontano * pow((1.0 + 0.5 * arma.resistenza * lontano) / arma.velocita, 2.0)
-	return qui + (tiro.normalized() - io.assetto * Vector3.UP * alzo) * qui.distance_to(p)
+		meta = p + vel * t - qui
+	return qui + tiro.normalized() * qui.distance_to(p)
 
 
 func _mira(partita: Partita, io: Aereo, principale: Mezzo, camera: Camera3D, scena: ScenaVolo, qui: Vector3, muso: Vector3, delta: float) -> Rect2:
@@ -852,12 +846,10 @@ func _mira(partita: Partita, io: Aereo, principale: Mezzo, camera: Camera3D, sce
 	var centro: Vector3 = qui + muso * _dist_mira
 	if camera.is_position_behind(centro):
 		return Rect2()
-	# rosso solo col muso davvero sull'anticipo; l'aiuto al tiro agganciato cambia il tono di un filo (Davide, 23/12)
+	# rosso solo col muso davvero sull'anticipo
 	_colore_mira = AMBRA if principale != null and voluta < 600.0 else CREMA
 	if dentro:
 		_colore_mira = TemaUI.ROSSO
-	elif principale != null and principale.id == preso:
-		_colore_mira = _colore_mira.lerp(TemaUI.ROSSO, TONO_AGGANCIO)
 	var m: Segno = _segno(Specie.MIRA, -1, _schermo(camera, centro))
 	m.acceso = dentro
 	m.colore = _colore_mira
@@ -868,8 +860,8 @@ func _mira(partita: Partita, io: Aereo, principale: Mezzo, camera: Camera3D, sce
 	return Rect2(m.p, Vector2.ZERO).grow(28.0)
 
 
-## alla torretta il mirino sta dove puntano le canne, al centro della vista; chi è nel tiro aiutato lo accende, e il puntino dice dove
-## vanno i colpi. Al traguardo di puntamento non c'è: lì vale il cerchio di caduta (`Caduta`)
+## alla torretta il mirino sta dove puntano le canne, al centro della vista; chi è nel mirino lo accende, e il puntino dice dove
+## mirare per prenderlo. Al traguardo di puntamento non c'è: lì vale il cerchio di caduta (`Caduta`)
 func _mira_torretta(b: Battaglia, io: Aereo, camera: Camera3D, scena: ScenaVolo) -> Rect2:
 	var posto: Postazioni.Posto = b.postazioni.posto()
 	if posto == null or posto.torretta < 0 or not io.vivo:
@@ -887,7 +879,7 @@ func _mira_torretta(b: Battaglia, io: Aereo, camera: Camera3D, scena: ScenaVolo)
 			continue
 		bersaglio = a.id
 		var qui: Vector3 = _in_scena(a, scena)
-		var la: Vector3 = Armi.versore_di_tiro(io.pos + io.assetto * t.pos, a.pos, a.vel, io.vel, t.arma)
+		var la: Vector3 = Armi.versore_di_tiro(io.pos + io.assetto * t.pos, a.pos, a.vel, io.vel, t.arma, true)
 		var punto: Vector3 = camera.global_position + la * camera.global_position.distance_to(qui)
 		if not camera.is_position_behind(punto):
 			var s: Segno = _segno(Specie.ANTICIPO, a.id, _schermo(camera, punto))
