@@ -4,16 +4,22 @@ extends RefCounted
 ## già giudicate da Davide: l'aereo sta INTERO nel rettangolo sicuro dello schermo, su ogni forma di schermo.
 ## Riferimento dell'aereo: x destra, y alto, −z muso, origine nel baricentro.
 
-const LONTANA: float = 16.0              ## metri dietro al baricentro alla velocità di crociera
-const SOPRA: float = 2.7
+const VICINA: float = 8.0                ## m dietro al baricentro che la camera vuole alla velocità di crociera (CHASE_ARENA del gioco web)
+const SOPRA: float = 2.8
 const MIRA: float = 30.0                 ## si guarda un punto a questi metri davanti al muso
 ## dove sta l'aereo, dall'alto dello schermo (frazione). Il gioco web lo teneva a 0,39 con l'orizzonte a un quarto: si vedeva
-## soprattutto mare. Qui l'orizzonte sta a poco più di due quinti e il nemico davanti ha il cielo dietro
+## soprattutto mare e a 15 fps non si abbatteva più (strumenti/collaudi/giocata.mjs). Qui l'orizzonte sta a poco più di due quinti
 const ALTEZZA: float = 0.55
 const SEGUE: float = 10.5                ## quanto in fretta la camera raggiunge il suo punto, 1/s
 const SEGUE_SU: float = 6.0
 const LARGO_IN_PIEDI: float = 0.75       ## telefono in piedi: l'apertura alare non supera questa parte della larghezza
 const CROCIERA: float = 82.0
+const PIU_LONTANA: float = 19.5           ## m: più indietro, dentro una nuvola, spariscono i bombardieri e il loro pilota non li vede
+## 23/12, Davide: «Prova leggera, solo nel duello». L'orizzonte si inclina con la virata e la camera trema appena sparando
+const PIEGA_QUOTA: float = 0.25          ## quanta parte della bancata prende la camera
+const PIEGA_MAX: float = 0.2618          ## rad (15 gradi)
+const PIEGA_SEGUE: float = 3.5           ## 1/s: quanto in fretta ci arriva
+const TREMOLIO_FUOCO: float = 0.002      ## frazione dell'altezza dello schermo
 
 # rettangolo sicuro, in frazioni dello schermo (telefono di lato: pulsanti e minimappa occupano circa 190 punti per lato)
 const LARG_ALTEZZE: float = 1.1
@@ -26,9 +32,23 @@ const PUNTI_TELEFONO: float = 500.0      ## sotto questa altezza (in punti, non 
 const PUNTI_LATI: float = 209.0
 
 
-## quanto sta indietro la camera in volo dritto a una certa velocità, m
+## di quante volte arretrare (meno di 1: avvicinare) la camera quando il campo passa da `da` a `a` gradi. Si recupera solo metà
+## dell'allargamento: tutto lo ingrandirebbe la coda, a due passi dalla camera, fin sotto i pulsanti; niente lo farebbe piccolo
+static func arretra(da: float, a: float) -> float:
+	return sqrt(tan(deg_to_rad(da) * 0.5) / tan(deg_to_rad(a) * 0.5))
+
+
+## di quanto si inclina la camera, rad (+ = come l'ala destra giù). `ala` è l'altezza del vettore dell'ala destra: continua
+## anche a testa in giù, dove la camera torna dritta invece di saltare da un lato all'altro
+static func piega(ala_y: float) -> float:
+	return clampf(asin(clampf(-ala_y, -1.0, 1.0)) * PIEGA_QUOTA, -PIEGA_MAX, PIEGA_MAX)
+
+
+## quanto sta indietro la camera in volo dritto a una certa velocità, m: quella voluta (cresce un poco con la velocità) più quanto
+## la molla resta indietro. In turbo l'aereo si allontana e frenando viene incontro, come nel gioco web (lontanaChase), ma non
+## oltre PIU_LONTANA
 static func distanza(vel: float) -> float:
-	return maxf(10.0, LONTANA + (vel - CROCIERA) * (0.13 if vel < CROCIERA else 0.03))
+	return clampf(maxf(6.0, VICINA + (vel - CROCIERA) * 0.035) + vel / SEGUE, 10.0, PIU_LONTANA)     # sotto i 10 m finisce sopra i tasti
 
 
 static func larghezza_sicura(schermo: Vector2) -> float:

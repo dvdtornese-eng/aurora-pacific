@@ -128,11 +128,13 @@
 	// nomi e niente invii. La schermata la vede l'amministratore (lo dice il gioco) o chi ha aperto il gioco con ?misure=1 (?misure=0 toglie).
 	const MISURE = 'aurora-pacific-3d-misure', PERMESSE = MISURE + '-si';
 	const conto = () => ({ n: 0, ms: 0, peggio: 0, blocchi: 0, isto: {} });
-	const vuote = () => ({ versione: config.versione, da: Date.now(), volo: conto(), menu: conto(), aperture: [], volte: 1, cadute: 0, wasm: 0, js: 0 });
+	const vuote = () => ({ versione: config.versione, da: Date.now(), volo: conto(), menu: conto(), aperture: [], volte: 1, cadute: 0, wasm: 0, js: 0, scala: 0, scalaMin: 0 });
 	let misure = leggi(MISURE), alMenu = false, prima = 0, foglioMisure = null;
 	if (misure && misure.versione === config.versione) misure.volte++; else misure = vuote();
 	const permetti = (si) => { try { if (si) localStorage.setItem(PERMESSE, '1'); else localStorage.removeItem(PERMESSE); } catch (e) { /* senza memoria non si ricorda */ } };
 	if (domanda.has('misure')) permetti(domanda.get('misure') !== '0');
+	// quanta risoluzione sta usando il disegno 3D (lo dice il gioco: scende da sola se i fotogrammi non arrivano)
+	const scalaDisegno = (s) => { misure.scala = s; misure.scalaMin = misure.scalaMin ? Math.min(misure.scalaMin, s) : s; };
 	const salvaMisure = () => {
 		misure.wasm = Math.max(misure.wasm, punto().mega);
 		if (performance.memory) misure.js = Math.max(misure.js, Math.round(performance.memory.usedJSHeapSize / 1e6));
@@ -173,6 +175,7 @@
 			['Volo misurato', Math.floor(m.volo.ms / 60000) + ' min ' + Math.floor(m.volo.ms / 1000) % 60 + ' s'],
 			['Apertura fino al menu', a.length ? 'ultima ' + a[a.length - 1] + ' s · la più lunga ' + Math.max(...a) + ' s' : 'non ancora'],
 			['In volo', fotogrammi(m.volo)],
+			['Nitidezza del disegno', m.scala ? 'adesso ' + Math.round(100 * m.scala) + '% · la più bassa ' + Math.round(100 * m.scalaMin) + '%' : 'non ancora'],
 			['Blocchi in volo', m.volo.n ? 'il più lungo ' + Math.round(m.volo.peggio) + ' ms · ' + m.volo.blocchi + ' oltre un decimo di secondo' : 'non ancora'],
 			['Nel menu', fotogrammi(m.menu)],
 			['Memoria del gioco', 'al massimo ' + mb(m.wasm) + (m.js ? ' · pagina ' + mb(m.js) : '')],
@@ -201,7 +204,17 @@
 	// di un tocco; se il telefono risparmia batteria o dati resta la prima immagine, e va bene lo stesso. Resta l'immagine anche con la rete
 	// lenta: i 6 MB del video scenderebbero insieme al gioco e lo farebbero aspettare di più (Davide, 23/12: «c'è pochissima banda»)
 	const video = elemento('presentazione'), tastoAudio = elemento('audio'), inPiedi = matchMedia('(orientation: portrait)');
-	let coiVideo = false;
+	let coiVideo = false, soloH264 = false;
+	// la copia HEVC, se il browser la sa aprire (iPhone, iPad, Mac): stessa immagine, meno byte. Se poi non parte si passa all'altra
+	const quale = (v) => v.leggero && !soloH264 && video.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0, mp4a.40.2"') ? v.leggero : v.video;
+	const solito = () => {
+		if (!coiVideo || soloH264 || !video.getAttribute('src')) return;
+		soloH264 = true;
+		video.src = config.presentazione[inPiedi.matches ? 'verticale' : 'orizzontale'].video;
+		video.play().catch(() => {});
+	};
+	video.addEventListener('error', solito);
+	video.addEventListener('loadedmetadata', () => { if (!video.videoWidth) solito(); });      // suono senza immagine: non è partito
 	function mettiVideo() {
 		const v = config.presentazione && config.presentazione[inPiedi.matches ? 'verticale' : 'orizzontale'];
 		if (!v || attesa.classList.contains('guasto')) return;
@@ -214,7 +227,7 @@
 		reteRegge().then((regge) => {
 			// intanto il gioco può essere già pronto, o il telefono girato dall'altra parte
 			if (!regge || !coiVideo || v !== config.presentazione[inPiedi.matches ? 'verticale' : 'orizzontale']) return;
-			video.src = v.video;
+			video.src = quale(v);
 			if (da) video.addEventListener('loadedmetadata', () => { video.currentTime = Math.min(da, video.duration || da); }, { once: true });   // girato il telefono si continua da lì
 			video.play().then(() => { tastoAudio.hidden = false; }, () => { /* risparmio energetico: parte al primo tocco */ });
 		});
@@ -403,6 +416,7 @@
 		misureVisibili: () => { try { return !!localStorage.getItem(PERMESSE); } catch (e) { return false; } },
 		permettiMisure: () => permetti(true),
 		misure: () => mostraMisure(),
+		scala: scalaDisegno,
 		densita: () => window.devicePixelRatio || 1,
 		/** spazio di tacca, angoli e barra Home, in punti CSS */
 		margini() {

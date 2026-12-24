@@ -22,6 +22,8 @@
 | giocatore | 1 tbf | 27600, -12550 | 130 | 246 | 88 | il giocatore |
 | capo | 1 tbf | +420, +150, +25 da giocatore |  |  | 96 | rotta |
 | tre | 1 tbf | +130, +330, +45 da giocatore |  |  | 96 | segui capo |
+| quarto | 2 tbf | 27000, -2600 | 130 | 268 | 92 | bombarda rada_5, rada_4 |
+| quinto | 2 tbf | 15800, 5200 | 150 | 350 | 92 | bombarda rada_7, rada_6 |
 
 | Nave | Classe | Partenza (x, z) | Rotta | Nodi |
 |---|---|---|---|---|
@@ -33,6 +35,10 @@
 | c | trasporto | 18700, -3900 | 195 | 0 |
 | d | trasporto | 16300, -760 | 215 | 0 |
 | bruciata | trasporto | 18400, -3380 | 300 | 0 |
+| rada_4 | trasporto | 22700, -900 | 200 | 0 |
+| rada_5 | trasporto | 24400, -2700 | 170 | 0 |
+| rada_6 | trasporto | 14900, -5600 | 215 | 0 |
+| rada_7 | trasporto | 14400, -2500 | 190 | 0 |
 
 Finché manca il modello giusto: `mercantile` usa `trasporto`.
 
@@ -60,6 +66,10 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 0:44 | nuovo obiettivo: quale |  |
 | 0:44 |  | mitragliere: «Presa! Brucia! Adesso ci si vede. Anche noi.» |
 | 0:48 |  | radar: «Resta l'altra eco. Grande uguale, ferma. Mi servono i tuoi occhi.» |
+| 0:50 | nave colpita rada_5 (quarto) |  |
+| 0:50 | bersaglio perso: rada_5 |  |
+| 0:50 | nave colpita rada_4 (quarto) |  |
+| 0:50 | bersaglio perso: rada_4 |  |
 | 0:55 |  | mitragliere: «Guarda l'acqua che ha intorno, prima di sganciare.» |
 | 1:02 |  | radar: «Allora? Che cos'è?» |
 | 1:13 | comincia la fase laguna |  |
@@ -79,6 +89,9 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 1:48 |  | capo: «La mia brucia. Guardate che cosa c'è davanti al fuoco.» |
 | 1:53 |  | mitragliere: «Acqua. La prossima volta aspetta un attimo di più.» |
 | 1:57 |  | tre: «Su Moen si sono svegliati! Mirano alle fiamme dei nostri scarichi!» |
+| 1:57 | nave colpita rada_7 (quinto) |  |
+| 1:57 | bersaglio perso: rada_7 |  |
+| 1:57 | nave colpita rada_6 (quinto) |  |
 | 2:10 |  | mitragliere: «Una sagoma nera contro il fuoco. Alberi. Un fumaiolo.» |
 | 2:23 |  | mitragliere: «Bomba fuori!» |
 | 2:24 | il giocatore sgancia su c |  |

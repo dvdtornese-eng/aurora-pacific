@@ -1,5 +1,5 @@
 {
- "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = la pista di Wake, 19,2825 N 166,6367 E. Tempi e distanze sono accorciati: quello che durò più di un'ora sta in cinque minuti. Tutti i numeri sono scelte di gioco da tarare, tranne quelli elencati in «storici».",
+ "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = la pista di Wake, 19,2825 N 166,6367 E. Tempi e distanze sono accorciati: quello che durò più di un'ora sta in cinque minuti. Tutti i numeri sono scelte di gioco da tarare, tranne quelli elencati in «storici». Dal 23/12 c'è il resto della forza d'invasione (Tatsuta, Mutsuki, Mochizuki, Oite, Kinryu Maru) [DA VERIFICARE su fonte].",
  "id": "op1-m2",
  "formato": 2,
  "durata_prevista_s": [205, 400],
@@ -7,7 +7,7 @@
  "ambiente": { "mappa": "wake", "data": "1941-12-11", "fuso": 11, "lat": 19.2825, "lon": 166.6367, "ora": 7.0, "livello": 0.4, "foschia": 0.2, "vento": [-4, 0, 3] },
  "area": { "centro": [-5000, 5500], "raggio_m": 14000, "tetto_m": 4500, "richiamo": "op1-m2.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 0 },
- "ripiego_modelli": {"tenryu": "nagara", "kisaragi": "mutsuki", "hayate": "mutsuki", "yayoi": "mutsuki", "kongomaru": "trasporto"},
+ "ripiego_modelli": {"tatsuta": "nagara", "mochizuki": "mutsuki", "oite": "mutsuki", "kinryumaru": "trasporto", "tenryu": "nagara", "kisaragi": "mutsuki", "hayate": "mutsuki", "yayoi": "mutsuki", "kongomaru": "trasporto"},
 
  "punti": {
   "pista": [0, 300, 0],
@@ -39,7 +39,12 @@
   { "id": "tenryu", "tipo": "tenryu", "classe": "incrociatore", "parte": "giappone", "pos": [-8800, 0, 8500], "rotta": 220, "nodi": 18, "compito": { "tipo": "naviga", "schiva_m": 1500 } },
   { "id": "trasporto", "tipo": "kongomaru", "classe": "trasporto", "parte": "giappone", "pos": [-8300, 0, 9300], "rotta": 220, "nodi": 18, "compito": { "tipo": "naviga", "schiva_m": 0 } },
   { "id": "yubari", "tipo": "yubari", "classe": "incrociatore", "parte": "giappone", "pos": [-7000, 0, 8700], "rotta": 220, "nodi": 18, "compito": { "tipo": "naviga", "schiva_m": 1500 } },
-  { "id": "yayoi", "tipo": "yayoi", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-9300, 0, 11300], "rotta": 220, "nodi": 18, "compito": { "tipo": "naviga", "schiva_m": 900 } }
+  { "id": "yayoi", "tipo": "yayoi", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-9300, 0, 11300], "rotta": 220, "nodi": 18, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  {"id": "tatsuta", "tipo": "tatsuta", "classe": "incrociatore", "parte": "giappone", "pos": [-10400, 0, 10200], "rotta": 220, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 1500}},
+  {"id": "mutsuki", "tipo": "mutsuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-6100, 0, 10100], "rotta": 220, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "mochizuki", "tipo": "mochizuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-11500, 0, 8200], "rotta": 220, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "oite", "tipo": "oite", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-7700, 0, 11200], "rotta": 220, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "kinryumaru", "tipo": "kinryumaru", "classe": "trasporto", "parte": "giappone", "pos": [-9600, 0, 10300], "rotta": 220, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 0}}
  ],
 
  "bersagli": [],
@@ -52,7 +57,12 @@
   {"id": "bordo_leggere_hayate", "parte": "giappone", "nave": "hayate", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.08, "respiro": 2},
   {"id": "bordo_leggere_kisaragi", "parte": "giappone", "nave": "kisaragi", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.08, "respiro": 2},
   {"id": "bordo_cannoni_tenryu", "parte": "giappone", "nave": "tenryu", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.06},
-  {"id": "bordo_leggere_yubari", "parte": "giappone", "nave": "yubari", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.08, "respiro": 2}
+  {"id": "bordo_leggere_yubari", "parte": "giappone", "nave": "yubari", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_cannoni_tatsuta", "parte": "giappone", "nave": "tatsuta", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.06},
+  {"id": "bordo_leggere_tatsuta", "parte": "giappone", "nave": "tatsuta", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_leggere_mutsuki", "parte": "giappone", "nave": "mutsuki", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_leggere_mochizuki", "parte": "giappone", "nave": "mochizuki", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_leggere_oite", "parte": "giappone", "nave": "oite", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.08, "respiro": 2}
  ],
 
  "obiettivi": [

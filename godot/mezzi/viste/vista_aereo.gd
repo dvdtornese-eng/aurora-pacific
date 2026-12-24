@@ -18,8 +18,8 @@ var _angoli: Vector4 = Vector4.ZERO       ## rollio, beccheggio, imbardata, flap
 var _freni: float = 0.0                   ## freni in picchiata: 0 chiusi, 1 aperti
 var _anim: AnimationPlayer
 var _carrello: float = 0.0
-var _lampo: LampoSole
 var _pilota: PilotaInCabina
+var _abitacolo: Abitacolo
 var _equipaggio: Array[PilotaInCabina] = []
 var _appesi: Array[Node3D] = []           ## bombe, razzi o siluri ancora attaccati
 var _quanti_appesi: int = 0
@@ -85,9 +85,6 @@ func _montato() -> void:
 	_volo_a = (mezzo as Aereo).assetto_volo
 	_volo_b = _volo_a
 	_mostra_carrello()
-	if scheda != null:
-		_lampo = LampoSole.new(scheda, self)      # prima dei piloti e dei carichi: cerca i punti sul solo aereo
-		add_child(_lampo)
 	_appendi()
 	if scheda != null and scheda.punti.has(&"occhi"):
 		_pilota = PilotaInCabina.per_squadra(mezzo.squadra)
@@ -206,6 +203,19 @@ func pilota() -> PilotaInCabina:
 	return _pilota
 
 
+## si guarda dal posto di guida: la cabina prende i suoi particolari e gli strumenti si muovono. Lo chiama la regia a ogni fotogramma
+func abitacolo(si: bool) -> void:
+	if not si:
+		if _abitacolo != null:
+			_abitacolo.spegni()
+		return
+	if sagoma or scheda == null or not scheda.punti.has(&"occhi"):
+		return
+	if _abitacolo == null:
+		_abitacolo = Abitacolo.new(self)
+	_abitacolo.accendi(punto(&"occhi"))
+
+
 func passo_fatto() -> void:
 	super()
 	_volo_a = _volo_b
@@ -252,8 +262,6 @@ func disegna(f: float, delta: float) -> void:
 	super(f, delta)
 	if _volo_a.length_squared() > 0.5 and _volo_b.length_squared() > 0.5:
 		_volo = _volo_a.slerp(_volo_b, f)
-	if _lampo != null:
-		_lampo.passo(delta, mezzo.vel.length())
 
 
 func assetto_volo() -> Quaternion:
@@ -285,6 +293,8 @@ func _anima(delta: float) -> void:
 		_mostra_carrello()
 	if _pilota != null:
 		_pilota.segui(a, delta)
+	if _abitacolo != null:
+		_abitacolo.aggiorna(a, delta)
 	for p: PilotaInCabina in _equipaggio:
 		p.segui(a, delta)
 	if not _mobili.is_empty():

@@ -48,7 +48,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	var telefono: bool = p.leggero()
 	_posti = 64 if telefono else 128
 	luci.imposta_posti(_posti * (ADDOBBATE if navi.filo > 0 else 1))
-	proiettori.massimo = 5 if telefono else 10
+	proiettori.massimo = 2 if telefono else 4
 
 
 ## che cosa si accende in questa partita
@@ -101,14 +101,14 @@ func fotogramma() -> void:
 func _fasci(occhio: Vector3) -> void:
 	proiettori.fotogramma(viste, occhio)
 	for f: Proiettori.Fascio in proiettori.fasci.values():
-		luci.fascio(f.pos, f.verso * Proiettori.LUNGO, 1.1, 0.95 * f.forza)
-		# la lampada: un punto finché guarda altrove, abbaglia quando punta chi guarda
+		luci.fascio(f.pos, f.verso * Proiettori.LUNGO, Proiettori.LARGO, Proiettori.CHIARO * f.forza)
+		# la lampada: un punto tenue; puntata verso chi guarda si allarga appena, senza velare lo schermo
 		var a_me: Vector3 = occhio - f.pos
 		var dritto: float = pow(maxf(f.verso.dot(a_me.normalized()), 0.0), 400.0)
-		luci.alone(f.pos, 7.0 + minf(a_me.length() * 0.10, 260.0) * dritto, (0.9 + 0.8 * dritto) * f.forza, LuciNotte.LAMPADA)
+		luci.alone(f.pos, 4.0 + minf(a_me.length() * 0.012, 16.0) * dritto, (0.4 + 0.2 * dritto) * f.forza, LuciNotte.LAMPADA)
 		if f.preso and f.preda == giocatore and viste.has(giocatore):
 			_abbaglio.visible = LuciLampo.vere
-			_abbaglio.light_energy = 2.6 * f.forza * Mondo.buio()
+			_abbaglio.light_energy = 0.6 * f.forza * Mondo.buio()
 			_abbaglio.global_position = Mondo.in_scena(viste[giocatore].mezzo.pos - f.verso * 13.0)
 
 

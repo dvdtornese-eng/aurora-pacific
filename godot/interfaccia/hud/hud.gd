@@ -36,12 +36,12 @@ const INGRANDITA: float = 1.6         ## quanto cresce la carta toccata, coi suo
 const INGRANDITA_COMPUTER: float = 1.5
 const CRESCE: float = 0.16            ## s
 ## nome -> [chiave, diametro, corpo, colore]. Col tocco sono pochi (Davide, 22/12: «pochi pulsanti, molto divertimento»): sparo,
-## turbo, uno solo per i gregari, e lo sgancio solo se c'è qualcosa da sganciare; carrello, flap e freni li muove il volo da sé,
-## la schivata è un doppio tocco
+## turbo, freno (suo sì del 24/12, come nel gioco web), uno solo per i gregari, e lo sgancio solo se c'è qualcosa da sganciare;
+## carrello e flap li muove il volo da sé, la schivata è un doppio tocco
 const PULSANTI: Dictionary[StringName, Array] = {
 	&"fuoco": ["FIRE", 96.0, 17, Color(1.0, 0.45, 0.3)],
 	&"turbo": ["BOOST", 72.0, 13, TemaUI.CREMA],
-	&"freno": ["", 62.0, 12, TemaUI.CREMA],        ## solo la spia dei freni di picchiata, per chi vola senza tocco
+	&"freno": ["BRAKE", 48.0, 11, TemaUI.CREMA],   ## col tocco il freno; senza, solo la spia dei freni di picchiata (col disegno)
 	&"sgancio": ["", 62.0, 11, TemaUI.AMBRA],
 	&"posto": ["", 58.0, 11, TemaUI.CREMA],        ## solo sui grandi aerei: pilota, torrette, traguardo
 	&"bersaglio": ["", 50.0, 10, TemaUI.CREMA],    ## tenuto, guarda il nemico agganciato; con un gregario il tocco breve dà l'ordine
@@ -250,7 +250,7 @@ func disponi() -> void:
 	# restano come spie nell'angolo
 	var base: float = 0.0 if telefono else 24.0
 	var posti: Dictionary[StringName, Vector2] = {
-		&"fuoco": Vector2(0, 0), &"turbo": Vector2(108, 0), &"freno": Vector2(78, 0),
+		&"fuoco": Vector2(0, 0), &"turbo": Vector2(108, 0), &"freno": Vector2(182, 4) if con_tocco else Vector2(78, 0),
 		&"sgancio": Vector2(104, 84) if con_tocco else Vector2(0, 0), &"posto": Vector2(19, 116),
 		&"bersaglio": Vector2(38, 100),     # appena sopra FIRE: lì il pollice arriva senza coprire l'aereo
 	}
@@ -683,7 +683,7 @@ func _pulsanti_di_volo(io: Aereo, vola: bool, rimasto: int) -> void:
 		comandi.con_gregario = gregari
 	# sotto l'occhio c'è scritto che cosa farà il gregario se si tocca il tasto
 	pulsanti[&"bersaglio"].metti_testo(("COVER" if Ordini.attacca_per_me(b) else "ATTACK") if gregari else "")
-	var cambiabile: bool = si and b != null and b.postazioni.quanti() > 0 and not io.a_terra
+	var cambiabile: bool = si and b != null and b.postazioni.quanti() > 0 and b.postazioni.si_puo_alzare(b, io)
 	_mostra(pulsanti[&"posto"], cambiabile)
 	if cambiabile:
 		pulsanti[&"posto"].metti_testo(NOMI_POSTI.get(posto.nome, "GUNS") if posto != null else "GUNS")
@@ -693,11 +693,14 @@ func _pulsanti_di_volo(io: Aereo, vola: bool, rimasto: int) -> void:
 	if si:
 		# si accende anche quando spara da sé
 		pulsanti[&"fuoco"].metti_a_segno(io.comandi.fuoco if posto == null else b.postazioni.sparando)
-	# i freni di picchiata hanno uno stato: chi vola con tastiera o controller deve vederlo
-	var freni: bool = vola and not con_tocco and posto == null and comandi != null and ComandiGiocatore.ha_freni_picchiata(io)
+	# col tocco il freno c'è sempre (nel volo realistico si rallenta con la leva del motore, che sta al suo posto); senza tocco
+	# serve solo la spia dei freni di picchiata, che hanno uno stato
+	var picchiatori: bool = comandi != null and ComandiGiocatore.ha_freni_picchiata(io)
+	var freni: bool = vola and posto == null and (not io.modello is VoloFisico if con_tocco else picchiatori)
 	_mostra(pulsanti[&"freno"], freni)
 	if freni:
-		pulsanti[&"freno"].metti_icona(&"freni", comandi.freni_aperti)
+		pulsanti[&"freno"].metti_testo("BRAKE" if con_tocco else "")
+		pulsanti[&"freno"].metti_icona(&"" if con_tocco else &"freni", not con_tocco and comandi.freni_aperti)
 	# la manetta la sente solo il volo realistico: nell'arcade era un comando che non faceva niente (22/12)
 	var fisico: bool = si and posto == null and io.modello is VoloFisico
 	_mostra(leva, fisico)

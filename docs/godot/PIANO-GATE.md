@@ -23,7 +23,7 @@ Aggiornato il 23/12/2026 pomeriggio, su main `edcb37b19` (regole 31, online). Le
 - **Si chiude quando:** le 80 missioni si finiscono (almeno 6 vittorie su 8 a mano media, 0 a mani ferme), con tre modi di volare e carriera che ricorda, più le richieste di Davide del 22/12.
 - **C'è:** 80 missioni online, 12 tipi, volo arcade, realistico e su misura, carriera. Almeno 60 missioni rigiocate col pilota finto.
 - **Manca, e chi lo fa** (aggiornato il 23/12 sera):
-  - nemici con un cervello proprio (carrello, manovre): «Provare e rifinire le battaglie»;
+  - nemici con un cervello proprio (carrello, manovre): online e provato il 24/12 (`prova_pilota_ia`, `prova_agenti_ia`, `prova_schiva`, `prova_carrello_nemici`), resta il giudizio di Davide: «Provare e rifinire le battaglie»;
   - esplosioni, fumo e acqua: «Rendere realistici esplosioni, fumo e acqua»;
   - nuovo bilanciamento di danni e aiuto al tiro: «Rendere appassionante l'inseguimento nel dogfight»;
   - spari (suono metallico da scegliere): «Migliorare suoni e musica in volo»;
@@ -47,8 +47,9 @@ Scelta del pilota, traccianti, rifornimento a terra e posto di mitragliere sono 
 
 ## G6 web app su iPhone, iPad e Android: provato in parte
 - **Si chiude quando:** la **sola web app** gira bene su iPhone, iPad e Android veri (Davide, 22/12).
-- **C'è:** tocco, tacca, profilo del browser; Chromium e WebKit nei formati iPhone e iPad; Android in piedi e di lato (Chromium) in ogni giro. Prova lunga di 15 minuti in volo (23/12, Chromium in formato iPhone, scheda grafica finta): 0 ricariche, 0 chiusure, 0 errori; dopo il minuto 3 la pagina cresce di 22 MB e la scheda grafica di 92 MB, a gradini.
-- **Manca:** apparecchi veri (iPhone, iPad, Android) [DA VERIFICARE]; la prova lunga in WebKit e Safari, e una di 30 minuti per vedere se i gradini si fermano (workflow «Prova lunga», solo a mano).
+- **C'è:** tocco, tacca, profilo del browser; Chromium e WebKit nei formati iPhone e iPad; Android in piedi e di lato (Chromium) in ogni giro. Prova lunga di 30 minuti in volo (23/12): Safari su Mac, 0 ricariche, pagina +15 MB e grafica ferma; Chromium in formato iPhone (scheda grafica finta) sale di 122-148 MB e poi si ferma quasi del tutto; WebKit nel cloud (grafica finta dentro la pagina) +203 MB, sopra la soglia di 150, ancora in lieve salita a fine prova. Buffer, immagini, vertici e programmi accesi restano stabili: la salita segue i programmi grafici preparati durante il volo, non è una perdita del gioco.
+- **Programmi grafici in volo** (23/12, battaglia aperta): ne nascevano 4 (calotta del paracadute, figura lontana del paracadutista, ombre degli aerei), che ora si preparano all'attesa. Ricontrollo in Chromium, 10 minuti: 0. Ombre degli aerei in Safari vero [DA VERIFICARE]. Tetto: 2 (tetti.json «web», prova lunga).
+- **Manca:** apparecchi veri (iPhone, iPad, Android) [DA VERIFICARE]; un errore di Safari visto una volta all'inizio del volo («ArrayBuffer has been detached», forse l'audio del motore mentre cresce la memoria) [DA VERIFICARE]: ora le prove ne scrivono il punto.
 - **Chi:** «Preparare build e collaudi automatici in Godot».
 
 ## G7 Mac, Windows e Steam: rimandato, ma il progetto resta predisposto (Davide, 22/12)

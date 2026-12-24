@@ -300,6 +300,7 @@ func _prepara_navi(q: Dictionary) -> void:
 		n.rotta_ordinata = n.rotta
 		n.nodi = d.get("nodi", 0.0)
 		n.nodi_ordinati = n.nodi
+		n.illuminata = d.get("illuminata", false)
 		n.pos = _v(q.get("centro", [0, 0, 0])) + _v(d["pos"])
 		Navigazione.posa(n, 0.0, _mare.mare_mosso)
 		var v := VistaNave.new()

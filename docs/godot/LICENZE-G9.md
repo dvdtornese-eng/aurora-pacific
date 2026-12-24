@@ -5,11 +5,11 @@ Il repository è pubblico: entra solo ciò che si può ripubblicare.
 **Controllato:** le voci di tutti i `godot/**/RISORSE.json`, i file senza voce, voci, musica, caratteri e il resto del repository.
 **Non controllato [DA VERIFICARE]:** le pagine di origine (Sketchfab, archive.org, freesound, incompetech, Meshy): la rete dell'ambiente le blocca, quindi licenze e autori sono quelli scritti quando i file sono entrati.
 
-## 1. Non si può ripubblicare: decide Davide
-Solo nel vecchio gioco web (`app-sorgenti/aurora-squadron/pacifico/`), che resta online. Il gioco Godot non li usa.
-- 23 mp3 Pixabay (`src/musica/` senza i `kevin-macleod-*`, `src/audio/fogli/`): la licenza vieta di distribuire i file da soli.
-- `src/modelli/terra-m71.glb` (Sketchfab Standard): vietato renderlo scaricabile. Lo usano `src/grafica/flotta.js` e `basi.js`; il ricambio è `terra-flak.glb` (CC BY 4.0).
-- Toglierli dai file non li toglie dalla storia di git.
+## 1. File che non si potevano ripubblicare: tolti il 23/12 (scelta di Davide)
+Stavano solo nel vecchio gioco web: 23 mp3 Pixabay (17 di musica e 6 fogli di suoni) e `terra-m71.glb` (Sketchfab Standard).
+- Al loro posto: musica di volo e del trailer di Kevin MacLeod (CC BY 4.0), suoni CC0 (USC, Freesound) e una voce Qwen3-TTS (Apache 2.0) per il «mayday», contraerea col modello `terra-flak.glb` rimpicciolito.
+- `strumenti/controlla-licenze.mjs`, in `npm run build`, ferma la pubblicazione se uno torna, anche con un altro nome.
+- Restano nella storia di git: per toglierli anche da lì servirebbe riscriverla (non fatto).
 
 ## 2. Origine non provata: modelli scaricati da Meshy, autore mai trovato
 Se vengono dalla Community sono CC0, ma il repository non lo dimostra. Per chiuderli: ritrovare la pagina o rifarli con Meshy.

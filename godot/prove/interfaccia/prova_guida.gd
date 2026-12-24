@@ -118,6 +118,19 @@ func prova_il_taccuino_si_chiude_da_se_o_con_un_tocco() -> void:
 		f.free()
 
 
+## sul Mac non c'è niente da toccare: il taccuino dice di fare clic (Davide, 23/12: collaudo)
+func prova_il_taccuino_dice_tocca_solo_dove_si_tocca() -> void:
+	for caso: Array in [["iphone-di-lato", 1, "TAP TO FLY"], ["mac", 0, "CLICK TO FLY"]]:
+		var b: BancoVolo = BancoVolo.new(radice, caso[0], null, caso[1])
+		Sessione.inizia(FintaVolo.new(), Campagna.missione(&"op3-m1"), 1, b.comandi)
+		b.ui.fotogramma(1.0 / 60.0)
+		verifica(b.ui.foglio != null, "%s: il taccuino si apre" % caso[0])
+		if b.ui.foglio != null:
+			uguale(b.ui.foglio._tocca.text, Traduzioni.t(caso[2]), "%s: la scritta giusta" % caso[0])
+			b.ui.foglio.chiudi()
+		b.smonta()
+
+
 ## in volo: compare da solo alla partenza col gioco fermo, si riapre toccando il riquadro in alto, e sta anche in pausa
 func prova_il_taccuino_in_volo() -> void:
 	var b: BancoVolo = BancoVolo.new(radice, "iphone-di-lato")
