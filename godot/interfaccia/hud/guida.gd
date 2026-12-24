@@ -16,7 +16,6 @@ const MARGINE: float = 9.0
 const MOSTRA_S: float = 7.0          ## s: quanto resta la frase dopo che l'obiettivo cambia
 const ESITO_S: float = 2.4
 const LAMPO_S: float = 0.5           ## s: la riga si accende quando la parola cambia
-const LETTERA: float = 23.0          ## lo spazio della lettera dell'obiettivo davanti alla parola
 const CASELLA: float = 17.0          ## lo spazio della casella accanto all'appunto
 
 var passo: Dictionary = {}           ## vedi `PassoVolo.ora`
@@ -68,9 +67,7 @@ func metti(nuovo: Dictionary, stati: Dictionary, delta: float, dati: Dictionary 
 	var era: bool = visible
 	for id: String in stati:
 		var come: int = stati[id]
-		if come < 0 and dati.has("infinita"):          # facoltativo: se è andata male non è una colpa
-			pass
-		elif _stati.get(id, 0) == 0 and come != 0 and _stati.has(id):
+		if _stati.get(id, 0) == 0 and come != 0 and _stati.has(id):
 			riuscito = come > 0
 			esito_s = ESITO_S
 			_fatto = ""
@@ -92,7 +89,7 @@ func metti(nuovo: Dictionary, stati: Dictionary, delta: float, dati: Dictionary 
 	esito_s = maxf(0.0, esito_s - delta)
 	_lampo_s = maxf(0.0, _lampo_s - delta)
 	visible = not passo.is_empty() or esito_s > 0.0
-	var ora: String = "%s|%s|%s|%s|%s|%s|%d" % [_lettera(), _riga(), _destra(), _frase(), esito_s > 0.0, _lampo_s > 0.0, roundi(dim().x)]
+	var ora: String = "%s|%s|%s|%s|%s|%d" % [_riga(), _destra(), _frase(), esito_s > 0.0, _lampo_s > 0.0, roundi(dim().x)]
 	if ora != _detto:
 		_detto = ora
 		queue_redraw()
@@ -105,14 +102,7 @@ func metti(nuovo: Dictionary, stati: Dictionary, delta: float, dati: Dictionary 
 func _riga() -> String:
 	if esito_s > 0.0:
 		return Traduzioni.t("DONE!" if riuscito else "MISSED")
-	if passo.is_empty():
-		return ""
-	return Traduzioni.t(PianoVolo.PAROLE[passo["azione"]])
-
-
-## battaglia aperta: la lettera dell'obiettivo, la stessa del suo segno in volo
-func _lettera() -> String:
-	return str(passo.get("lettera", "")) if esito_s <= 0.0 else ""
+	return Traduzioni.t(PianoVolo.PAROLE[passo["azione"]]) if not passo.is_empty() else ""
 
 
 func _destra() -> String:
@@ -167,7 +157,7 @@ func testi_stretti() -> PackedStringArray:
 
 func _posto_parola() -> float:
 	var d: String = _destra()
-	var intero: float = dim().x - MARGINE * 2.0 - (18.0 if esito_s > 0.0 else 0.0) - (LETTERA if _lettera() != "" else 0.0)
+	var intero: float = dim().x - MARGINE * 2.0 - (18.0 if esito_s > 0.0 else 0.0)
 	return intero - (largo(d, CORPO, TemaUI.voci()) + 8.0 if d != "" and not _a_capo() else 0.0)
 
 
@@ -176,7 +166,7 @@ func _a_capo() -> bool:
 	var d: String = _destra()
 	if d == "":
 		return false
-	var resta: float = dim().x - MARGINE * 2.0 - largo(d, CORPO, TemaUI.voci()) - 8.0 - (LETTERA if _lettera() != "" else 0.0)
+	var resta: float = dim().x - MARGINE * 2.0 - largo(d, CORPO, TemaUI.voci()) - 8.0
 	return corpo_per(_riga(), TemaUI.voci(), CORPO, resta) < 0
 
 
@@ -201,10 +191,6 @@ func _draw() -> void:
 			linea(Vector2(x + 1, 10), Vector2(x + 11, 20), tinta, 2.6)
 			linea(Vector2(x + 11, 10), Vector2(x + 1, 20), tinta, 2.6)
 		x += 18.0
-	if _lettera() != "":
-		rett(Rect2(x, ALTA / 2.0 - 8.0, 16.0, 16.0), Color(TemaUI.amico() if passo.get("amico", false) else TemaUI.nemico(), 0.9))
-		_a_sinistra(_lettera(), Vector2(x + (16.0 - largo(_lettera(), 13, TemaUI.voci())) / 2.0, ALTA / 2.0), CREMA, 16.0)
-		x += LETTERA
 	_a_sinistra(_riga(), Vector2(x, ALTA / 2.0), tinta.lightened(0.15), _posto_parola())
 	var destra: String = _destra()
 	var capo: bool = _a_capo()

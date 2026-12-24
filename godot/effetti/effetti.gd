@@ -25,7 +25,6 @@ const NON_SI_VEDE: float = -1.0e12
 ## La simulazione ne conta di più e i danni restano quelli: si disegna una botta per volta (vampa e tracciante, a coppie se sparano le due ali)
 ## e il suono tiene lo stesso ritmo. La contraerea si vede tutta.
 const COLPI_VISTI: Dictionary[StringName, float] = {&"usa_50": 10.0, &"usa_30": 10.0, &"giappone_77": 10.0, &"giappone_20": 6.0, &"usa_20": 6.0}
-const CORTINA_DA_M: float = 700.0        ## oltre questi metri da chi guarda uno scoppio contraereo è un punto della cortina
 const DA_MOSTRARE: Array[StringName] = [&"scie", &"feriti", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce", &"veicoli", &"fari"]
 
 var armi: ArmiViste = ArmiViste.new()
@@ -357,12 +356,7 @@ func evento(e: Evento) -> void:
 			traccianti.a_segno(e.da, e.pos)
 			scoppi.colpetto(&"terra", e.pos, 1.0, Vector3.UP, Vector3.ZERO, e.pos.y)
 		Evento.Tipo.SCOPPIO_FLAK:
-			# Davide, 24/12: da lontano la cortina si deve vedere tutta. Un effetto intero occupa un posto (14 sul telefono): con dieci scoppi
-			# al secondo i lontani sparivano appena nati
-			if scoppi.distanza(e.pos) > CORTINA_DA_M:
-				scoppi.cortina(e.pos, clampf(e.forza / 26.0, 0.6, 1.2))
-			else:
-				lancia(&"flak", e.pos, Vector3.UP, clampf(e.forza / 15.0, 0.75, 1.8))
+			lancia(&"flak", e.pos, Vector3.UP, clampf(e.forza / 15.0, 0.75, 1.8))
 			_sotto_la_contraerea(e)
 		Evento.Tipo.PERDITA:
 			if _aereo(e.chi):

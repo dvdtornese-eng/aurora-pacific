@@ -100,10 +100,6 @@ func _guarda() -> Dictionary:
 		var s: Segni.Segno = hud.segni.segni[i]
 		if s.specie == Segni.Specie.MIRA:
 			v["mira"] = s.p
-		elif s.specie == Segni.Specie.FRONTE:             # battaglia aperta: fra le lettere segue quella accesa, come la freccia dell'obiettivo
-			if s.alfa > 0.9:
-				v["segni"].append({"specie": Segni.Specie.LUOGO if s.scritta else Segni.Specie.OBIETTIVO_FUORI, "id": s.id,
-					"p": s.p + Vector2(0.0, Segni.SOPRA_FRONTE), "dist": s.dist, "acceso": false, "angolo": s.angolo, "nave": false})
 		elif s.alfa > 0.15:
 			v["segni"].append({"specie": s.specie, "id": s.id, "p": s.p, "dist": s.dist, "acceso": s.acceso, "angolo": s.angolo, "nave": s.nave})
 	v["traguardo"] = hud.pulsanti[&"posto"].visible and hud.pulsanti[&"posto"].testo == "BOMB SIGHT"

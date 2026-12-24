@@ -16,8 +16,6 @@ const OGNI_S: float = 0.25
 const RISERVA_M: float = 6000.0        ## m: senza un obiettivo aperto, un nemico più lontano di così si lascia dire alla radio
 const RESTA_LUI: float = 0.6           ## la riserva passa a un altro solo se è molto più vicino, se no la freccia salta
 const SOPRA_CASA: float = 1500.0       ## m: più vicino di così alla pista non serve una freccia che la indichi
-const DIETRO_PESA: float = 0.6         ## battaglia aperta: a pari distanza, un obiettivo alle spalle vale come se fosse più del doppio più lontano
-const RESTA_FRONTE: float = 0.72       ## e quello di cui si parla lascia il posto solo a uno decisamente più a portata
 const DA_CARICO: Array[StringName] = [&"c47"]    ## chi porta uomini e casse: nella missione ha il ruolo «bombardiere», a schermo è un trasporto
 
 var stati: Dictionary[String, int] = {}   ## in ordine di comparsa: 0 aperto, 1 riuscito, -1 fallito
@@ -27,9 +25,6 @@ var _minaccia: Dictionary[int, float] = {}  ## chi attacca chi si scorta, e fino
 var _da_guardare: PackedInt32Array = []   ## l'ultimo elenco guardato, che cosa ne è uscito, e quando
 var _guardati: PackedInt32Array = []
 var _guardato_a: float = -1.0
-var fronti: Array[Dictionary] = []     ## battaglia aperta: gli obiettivi facoltativi aperti, { id, lettera, pos, nemico, dist }
-var scelto: String = ""                ## e quello verso cui sta andando chi gioca: di lui parlano segni, guida e riquadro
-var _fronti_a: float = -1.0
 var _riserva: int = -1                 ## chi indicava la freccia di riserva l'ultima volta
 
 
@@ -40,9 +35,6 @@ func azzera() -> void:
 	_minaccia.clear()
 	_guardato_a = -1.0
 	_riserva = -1
-	fronti.clear()
-	scelto = ""
-	_fronti_a = -1.0
 
 
 ## la partita sa a che punto sono gli obiettivi anche quando si riprende da metà e gli eventi non si ripetono
@@ -51,10 +43,6 @@ func aggiorna(p: Partita) -> void:
 		var veri: Dictionary[String, StringName] = (p as Battaglia).storia.stati
 		for id: String in veri:
 			stati[id] = {&"aperto": 0, &"riuscito": 1, &"fallito": -1}[veri[id]]
-		if (p as Battaglia).infinita != null:          # un obiettivo facoltativo si può chiudere in silenzio
-			for id: String in stati.keys():
-				if not veri.has(id):
-					stati.erase(id)
 
 
 func evento(e: Evento, io: int) -> void:
@@ -67,50 +55,6 @@ func evento(e: Evento, io: int) -> void:
 		Evento.Tipo.NAVE_COLPITA, Evento.Tipo.SILURO_A_SEGNO:
 			if e.da == io and e.chi >= 0:
 				_colpite[e.chi] = true
-
-
-## la battaglia aperta ha più obiettivi aperti insieme e nessuno è obbligatorio: ognuno ha una lettera (la pista su cui sta) e un posto. Quello di
-## cui si parla lo sceglie chi gioca andandoci: il più vicino, contando di più ciò che ha davanti
-func guarda_fronti(p: Partita, dati: Dictionary, senza_carico: bool) -> void:
-	var regia: Infinita = (p as Battaglia).infinita if p is Battaglia else null
-	if regia == null or p.giocatore == null or not (dati.get("infinita", {}) as Dictionary).get("facoltativi", false):
-		return
-	var ora: float = p.secondi()
-	if ora >= _fronti_a and ora < _fronti_a + OGNI_S and stati.get(scelto, 1) == 0:
-		return
-	_fronti_a = ora
-	fronti.clear()
-	var io: Aereo = p.giocatore
-	var migliore: float = INF
-	var nuovo: String = ""
-	var piste: Array = (regia.dati["piste"] as Dictionary).keys()
-	for pista: String in regia.aperti:
-		var id: String = regia.aperti[pista]
-		if stati.get(id, 1) != 0:
-			continue
-		var cose: Dictionary = di(p, dati, id, senza_carico)
-		var dove: Vector3 = Vector3.INF
-		var nemico: bool = true
-		for m: Mezzo in cose["mezzi"]:
-			if not dove.is_finite() or io.pos.distance_squared_to(m.pos) < io.pos.distance_squared_to(dove):
-				dove = m.pos
-				nemico = m.pare_nemico(io)
-		if not dove.is_finite() and not (cose["posti"] as PackedVector3Array).is_empty():
-			dove = cose["posti"][0]
-		if not dove.is_finite():
-			continue
-		var d: float = io.pos.distance_to(dove)
-		fronti.append({"id": id, "lettera": char(65 + piste.find(pista)), "pos": dove, "nemico": nemico, "dist": d})
-		var voto: float = d * (1.0 + DIETRO_PESA * (1.0 - io.avanti().dot((dove - io.pos) / maxf(d, 1.0)))) * (RESTA_FRONTE if id == scelto else 1.0)
-		if voto < migliore:
-			migliore = voto
-			nuovo = id
-	scelto = nuovo
-
-
-## vero se quell'obiettivo è aperto ma adesso chi gioca sta andando altrove
-func _altrove(id: String) -> bool:
-	return scelto != "" and id != scelto
 
 
 ## i mezzi e i posti di un obiettivo solo ("" = i segni che la missione tiene fuori dagli obiettivi): per la guida, che dice che cosa
@@ -319,7 +263,7 @@ func quadro(p: Partita, dati: Dictionary, senza_carico: bool) -> Array:
 	var tutti: Array = dati.get("obiettivi", [])
 	var da_venire: bool = tutti.all(func(o: Dictionary) -> bool: return o["genere"] != "principale" or not stati.has(o["id"]))
 	for o: Dictionary in tutti:
-		if stati.get(o["id"], 1) != 0 or (o["genere"] != "principale" and not da_venire) or _altrove(o["id"]):
+		if stati.get(o["id"], 1) != 0 or (o["genere"] != "principale" and not da_venire):
 			continue
 		# `conta`: chi si scorta, quando i segni ambra stanno su chi lo attacca (op5-m2)
 		var elenco: Array = _valide(p, o["conta"], senza_carico) if o.has("conta") else _voci(p, dati, o, senza_carico)
@@ -368,7 +312,7 @@ static func _nome_degli_aerei(di: Array[Aereo]) -> String:
 func _aperti(p: Partita, dati: Dictionary, senza_carico: bool) -> Array[Array]:
 	var v: Array[Array] = [_valide(p, dati.get("segna", []), senza_carico)]
 	for id: String in stati:
-		if stati[id] == 0 and not _altrove(id):
+		if stati[id] == 0:
 			var scritto: Dictionary = {"id": id}
 			for o: Dictionary in dati.get("obiettivi", []):
 				if o["id"] == id:

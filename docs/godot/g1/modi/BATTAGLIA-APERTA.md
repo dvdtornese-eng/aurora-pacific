@@ -14,29 +14,10 @@ Nel codice restano i nomi di prima: modo `atollo`, chiave `infinita` della missi
 | Flotte e sbarchi che agiscono da soli | `godot/nucleo/agenti/` (`Flotta`, `Sbarchi`, `RotteMare`), `docs/godot/agenti/AGENTI.md` |
 | Chi esce e chi torna senza farsi vedere | `godot/nucleo/missione/riserve.gd` (`Riserve`) |
 
-## La scena finale di Midway (24/12, richiesta di Davide)
-La battaglia è già cominciata quando si apre il volo: Akagi, Kaga e Soryu bruciano con una colonna di fumo che si vede da lontano, la Hiryu è intera
-e fa ancora partire i suoi, la Yorktown brucia dalla parte americana, e per aria ci sono già ondate delle due parti. Il menu propone il Dauntless
-con le bombe, prestato a chi non ce l'ha: si parte alti, a 2440 m, a sette chilometri dalla flotta. La posizione delle navi viene dalla storia, non
-dal film; del film non c'è nessuna immagine, frase o musica. Che le portaerei colpite tornino intere dopo un po' è [scelta di gioco].
-Gli obiettivi sono facoltativi e stanno aperti insieme, uno per pista, con una lettera (A-D): si va dove si vuole. Uno finito se ne apre un altro
-dopo qualche secondo, uno lontano e ignorato lascia il posto a uno più vicino, in silenzio. Non si perde niente a lasciarli stare.
-
-| Chiave | Contenuto |
-|---|---|
-| `aereo` | l'aereo che il menu propone la prima volta, e che in questa battaglia può volare chiunque (`SceltaVolo.proposta`, `si_puo_volare`) |
-| `fronti` | le piste degli obiettivi, con i secondi a cui si aprono la prima volta; l'ordine dà la lettera (`portaerei` = A). `episodi[].pista` ne nomina una |
-| `bombe_giocatore` | per quanto si moltiplica una bomba di chi gioca contro una nave (4: una basta per una portaerei già in fiamme, due per una intera) |
-| `flotte[].navi[].presa` | bombe già prese all'inizio: la nave brucia; da metà di `resiste` in su (navi da 6 bombe o più) fa la colonna (`Nave.fumo_alto`, `EffettiTerra`) |
-| `episodi[].subito` | è il primo della sua pista, e la radio non lo annuncia |
-| `episodi[].frasi` | le frasi di un altro obiettivo, per non riscriverle |
-
 **Un'altra occasione**: un file accanto a `midway.json` con `"da": "midway"` e le sole chiavi che cambiano, più una riga in `occasioni`. Nessun codice.
 Le tabelle si fondono, il resto si sostituisce; un elenco con `+` davanti al nome (`"+giro"`) si aggiunge in fondo a quello di partenza.
 
-## Natale (`natale.json`, spento dal 24/12)
-Non si accende più da solo, perché la battaglia aperta è quella del film. Per riaccenderlo si rimette la sua riga in `occasioni` di `scenari.json`
-(dall'8 dicembre al 6 gennaio); si prova sempre con `--scenario=natale`.
+## Natale (`natale.json`, dall'8 dicembre al 6 gennaio)
 Le stesse flotte e gli stessi compiti, la sera del 24 dicembre 1942: tramonto, crepuscolo o notte di luna (`cieli`, a sorte). Navi con un filo di luci
 colorate da prua all'albero a poppa, ponti e piste a colori (`addobbi`), un Avenger che porta la posta dalla portaerei all'isola e ci atterra davvero:
 gli americani lo scortano, i giapponesi lo cercano. Il menu cambia la riga sotto il nome. Niente da scaricare in più. Che a Natale del 1942 ci fossero quelle
@@ -60,7 +41,7 @@ Posizioni in metri `[x, z]` (x est, z sud), quote in `[x, quota, z]`, rotte in g
 | `giro[]` con `atterra` | un trasporto, uno per volta: parte da un ponte, passa per `punti[]`, si posa su `pista` e rulla a `posto` (metri oltre il centro, metri a destra). `insidia` = chi viene a cercarlo quando tocca a chi gioca scortarlo, `peso` = quanto spesso si chiede. Una pista che nessun'altra ondata usa. Mentre scende, la sua scorta smette di seguirlo e gli gira sopra |
 | `ronde[]` | i caccia sopra una flotta o un'isola: `da[], dove, raggio_m, quanti, pausa_s` |
 | `cacciatori`, `assi` | chi viene a cercare chi gioca |
-| `episodi{parte}` | gli obiettivi: `che` (`affonda`, `distruggi_edifici`, `distruggi_squadra`, `difendi_squadra`), `su[]`, `pista` (una di `fronti`), `peso, punti, entro_s`, `carico: true` = solo con le bombe. Fermare le ondate loro e scortare le nostre nascono da sole da `ondate` |
+| `episodi{parte}` | gli obiettivi: `che` (`affonda`, `distruggi_edifici`, `distruggi_squadra`, `difendi_squadra`), `su[]`, `pista` (`difesa` o `attacco`), `peso, punti, entro_s`, `carico: true` = solo con le bombe. Fermare le ondate loro e scortare le nostre nascono da sole da `ondate` |
 | `piste`, `tetto_aerei`, `quota_caccia_m` | di chi è ogni pista, quanti aerei insieme, fin dove salgono i caccia |
 
 ## Regole

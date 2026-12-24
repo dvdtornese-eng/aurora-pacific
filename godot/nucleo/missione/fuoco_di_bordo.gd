@@ -19,9 +19,8 @@ const RAFFICA_COLPI: int = 3
 const CADENZA: float = 0.1             ## s fra due colpi della raffica
 const PAUSA_VICINO: float = 0.35       ## s fra due raffiche di una canna, da vicino
 const PAUSA_LONTANO: float = 1.0       ## s, al limite della portata
-const SCOPPI_PEZZO_VICINO: float = 0.55     ## scoppi al secondo davanti a lui per ogni nave o cannone che lo tiene sotto tiro, da vicino
-const SCOPPI_PEZZO_LONTANO: float = 0.2     ## lo stesso al limite della portata dei pezzi grossi
-const SCOPPI_MASSIMI: float = 3.5           ## al secondo, con quante navi e cannoni si vuole: oltre coprono tutto [scelta di gioco]
+const SCOPPI_VICINO: float = 0.42      ## s fra due scoppi davanti a lui, da vicino
+const SCOPPI_LONTANO: float = 1.6      ## s, al limite della portata dei pezzi grossi
 const DAVANTI_M: Vector2 = Vector2(55.0, 550.0)   ## quanto avanti a lui nascono: mai attaccati al muso
 const APPRESSO: float = 0.25           ## quota di scoppi vicini (entro 110 m): lo schermo trema
 const LIBERO_GRADI: float = 6.0        ## il mirino, i bersagli e i segni restano scoperti
@@ -253,12 +252,11 @@ func _grossi(dt: float, b: Battaglia, io: Aereo, t: float) -> void:
 	if bocche.is_empty():
 		manca_scoppio = 0.3
 		return
-	# Davide, 24/12: più navi e postazioni gli sparano, più scoppi vede
-	var al_secondo: float = 0.0
+	var vicino: float = INF
 	for bocca: Vector3 in bocche:
-		var quanto: float = clampf((bocca.distance_to(io.pos) - VICINO_M) / (PESANTI_M - VICINO_M), 0.0, 1.0)
-		al_secondo += lerpf(SCOPPI_PEZZO_VICINO, SCOPPI_PEZZO_LONTANO, quanto)
-	manca_scoppio = caso.tra(0.7, 1.3) / minf(al_secondo, SCOPPI_MASSIMI)
+		vicino = minf(vicino, bocca.distance_to(io.pos))
+	var quanto: float = clampf((vicino - VICINO_M) / (PESANTI_M - VICINO_M), 0.0, 1.0)
+	manca_scoppio = lerpf(SCOPPI_VICINO, SCOPPI_LONTANO, quanto) * caso.tra(0.6, 1.4)
 	var i: int = mini(int(caso.numero() * float(bocche.size())), bocche.size() - 1)
 	_quando.append(t + clampf(bocche[i].distance_to(io.pos) / Batteria.VEL_GRANATA, 0.2, 6.0))
 	var e: Evento = b.evento(Evento.Tipo.SPARO, bocche[i], chi[i])

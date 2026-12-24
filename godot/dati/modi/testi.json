@@ -1368,15 +1368,6 @@
    "ja": "空母 %s を沈める",
    "pt": "Afunde o porta-aviões %s"
   },
-  "obiettivo.affonda_nave": {
-   "en": "Sink the %s",
-   "it": "Affonda la %s",
-   "es": "Hunde el %s",
-   "fr": "Coule le %s",
-   "de": "Versenk die %s",
-   "ja": "%s を沈める",
-   "pt": "Afunde o %s"
-  },
   "obiettivo.copri_sbarco": {
    "en": "Cover the landing until four tanks are ashore",
    "it": "Proteggi lo sbarco: quattro carri a terra",
@@ -1406,23 +1397,23 @@
   },
   "radio.via_usa": {
    "voce": "gregario",
-   "en": "There they are, right below us! One carrier is still untouched. Dive on it!",
-   "it": "Eccole, sono sotto di noi! Una portaerei è ancora intera. Giù in picchiata!",
-   "es": "¡Ahí están, justo debajo! Un portaaviones sigue intacto. ¡En picado!",
-   "fr": "Les voilà, juste en dessous ! Un porte-avions est encore intact. En piqué !",
-   "de": "Da sind sie, genau unter uns! Ein Träger ist noch heil. Im Sturzflug drauf!",
-   "ja": "いたぞ、真下だ！無傷の空母が一隻残っている。急降下だ！",
-   "pt": "Lá estão eles, bem abaixo! Um porta-aviões ainda está inteiro. Mergulhe!"
+   "en": "They're coming for Midway. Bombers ahead, their carriers far to the north-west.",
+   "it": "Vengono per Midway. Bombardieri davanti a noi, le loro portaerei lontane a nord ovest.",
+   "es": "Vienen a por Midway. Bombarderos delante, sus portaaviones lejos al noroeste.",
+   "fr": "Ils viennent pour Midway. Bombardiers devant, leurs porte-avions loin au nord-ouest.",
+   "de": "Sie wollen Midway. Bomber voraus, ihre Träger weit im Nordwesten.",
+   "ja": "敵の狙いはミッドウェーだ。前方に爆撃機、空母は北西の彼方だ。",
+   "pt": "Eles vêm por Midway. Bombardeiros à frente, os porta-aviões longe a noroeste."
   },
   "radio.via_giappone": {
    "voce": "gregario",
-   "en": "Dive bombers above the fleet! Keep them off Hiryu, she's all we have left!",
-   "it": "Picchiatori sopra la flotta! Teneteli lontani dalla Hiryu, ci resta solo lei!",
-   "es": "¡Bombarderos en picado sobre la flota! ¡Alejadlos del Hiryu, es lo único que nos queda!",
-   "fr": "Des bombardiers en piqué au-dessus de la flotte ! Protégez le Hiryu, il ne nous reste que lui !",
-   "de": "Sturzbomber über der Flotte! Haltet sie von der Hiryu fern, sie ist alles, was uns bleibt!",
-   "ja": "艦隊上空に急降下爆撃機！飛龍を守れ、残るは飛龍だけだ！",
-   "pt": "Bombardeiros de mergulho sobre a frota! Protejam o Hiryu, é só o que nos resta!"
+   "en": "Our bombers are on their way to Midway. Stay with them.",
+   "it": "I nostri bombardieri vanno su Midway. Restiamo con loro.",
+   "es": "Nuestros bombarderos van hacia Midway. Quédate con ellos.",
+   "fr": "Nos bombardiers vont sur Midway. Restons avec eux.",
+   "de": "Unsere Bomber fliegen nach Midway. Bleib bei ihnen.",
+   "ja": "味方爆撃機がミッドウェーへ向かう。離れるな。",
+   "pt": "Nossos bombardeiros vão para Midway. Fique com eles."
   },
   "radio.ferma_bombarda_1": {
    "voce": "gregario",
@@ -1643,26 +1634,6 @@
    "de": "Der Träger schickt noch Flugzeuge. Versenk ihn.",
    "ja": "あの空母はまだ飛行機を出している。沈めろ。",
    "pt": "Esse porta-aviões ainda manda aviões. Afunde-o."
-  },
-  "radio.affonda_nave_1": {
-   "voce": "gregario",
-   "en": "That ship is filling the sky with flak. Sink it.",
-   "it": "Quella nave riempie il cielo di contraerea. Affondala.",
-   "es": "Ese barco llena el cielo de fuego antiaéreo. Húndelo.",
-   "fr": "Ce navire remplit le ciel de flak. Coule-le.",
-   "de": "Das Schiff füllt den Himmel mit Flak. Versenk es.",
-   "ja": "あの艦の対空砲火が空を埋めている。沈めろ。",
-   "pt": "Aquele navio enche o céu de fogo antiaéreo. Afunde-o."
-  },
-  "radio.affonda_nave_2": {
-   "voce": "gregario",
-   "en": "Big target, heavy flak. Come down on it steep.",
-   "it": "Bersaglio grosso, tanta contraerea. Scendici sopra in picchiata.",
-   "es": "Blanco grande, mucho fuego antiaéreo. Cae sobre él en picado.",
-   "fr": "Grosse cible, grosse flak. Tombe dessus en piqué.",
-   "de": "Großes Ziel, schwere Flak. Stürz dich steil drauf.",
-   "ja": "大きな目標だ、対空砲火も激しい。急角度で突っ込め。",
-   "pt": "Alvo grande, muito fogo antiaéreo. Desça sobre ele em mergulho."
   },
   "radio.copri_sbarco_1": {
    "voce": "gregario",

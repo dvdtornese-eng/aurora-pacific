@@ -66,7 +66,6 @@ var resiste: int = 0               ## bombe che la affondano; 0 = non affonda
 var bombe: int = 0                 ## prese finora
 var avanzo: float = 0.0            ## la parte di colpo in più che gli ordigni migliori stanno accumulando (Battaglia._quante)
 var razzi: int = 0                 ## razzi presi finora: pochi alla volta non bastano (Battaglia.RAZZI_PER_BOMBA)
-var fumo_alto: bool = false        ## brucia da un pezzo: la sua colonna nera si vede da venti chilometri (la accende Infinita, la disegna Terra)
 var esplode: bool = false          ## porta benzina o munizioni: quando affonda salta in aria
 var affonda_come: StringName = &"" ## di_lato, di_prua, esplosa, sotto (un sommergibile: scende e basta)
 var affonda_da: int = 0            ## passo in cui ha cominciato
@@ -172,7 +171,6 @@ func riparata() -> void:
 	if not affonda:
 		bombe = 0
 		integrita = 1.0
-		fumo_alto = false
 
 
 ## tante bombe a segno. Vero se la fanno affondare adesso

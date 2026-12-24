@@ -246,17 +246,6 @@ const LUNGHE: Dictionary[StringName, Dictionary] = {
 	]},
 }
 
-## gli scoppi contraerei visti da lontano (Davide, 24/12: «la cortina di esplosioni sopra le navi, per capire dove stanno gli aerei»): uno per
-## evento, tutti in un disegno solo, ad anello (scoppi.gd, `cortina`). Da vicino c'è l'effetto intero «flak». Raggi grandi: a 5 km si devono
-## ancora contare
-const CORTINA: Dictionary = {"fogli": [&"flak", &"fumo"], "strati": [
-	{"disegno": "b", "primo": 0.3, "n": 1, "ritardo": [0.04, 0.12], "vita": [7.0, 10.0], "r0": [16.0, 20.0], "r1": [30.0, 40.0], "attrito": 1.0, "spinta": 0.1, "vento": 1.0,
-		"compare": 0.02, "sparisce": 0.4, "tinta": Color("#232127"), "tinta2": Color("#3c3940"), "opacita": 0.93, "senza_aria": 0.55, "angolo": [-3.1, 3.1], "giro": [-0.08, 0.08]},
-	{"disegno": "a", "primo": -0.30, "n": 1, "vita": [2.0, 2.6], "r0": [12.0, 14.0], "r1": [24.0, 30.0], "cresce": 0.3, "attrito": 1.0, "vento": 1.0, "compare": 0.0, "sparisce": 0.15,
-		"tinta": Color("#35323a"), "emissione": 1.05, "senza_aria": 0.55, "angolo": [-3.1, 3.1]},
-	{"disegno": BAGLIORE, "n": 1, "vita": [0.35, 0.5], "r0": [46.0, 54.0], "r1": [28.0, 34.0], "emissione": 2.6, "giorno": 0.0, "sparisce": 0.2, "tinta": Color(1.0, 0.72, 0.36)},
-]}
-
 ## colpi e schizzi piccoli: tanti insieme, tutti in un disegno solo (scoppi.gd, `colpetto`)
 const COLPETTI: Dictionary[StringName, Dictionary] = {
 	# un proiettile sulla lamiera: un lampo secco e poche scintille, e basta. Una raffica buona sono venti centri al secondo: con fumo e

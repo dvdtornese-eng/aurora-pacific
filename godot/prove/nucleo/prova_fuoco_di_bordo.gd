@@ -57,29 +57,6 @@ func prova_piu_vicino_piu_fuoco() -> void:
 	uguale(_ritmo(b, 60000.0, 5.0).x, 0, "fuori portata nessuno spara")
 
 
-## Davide, 24/12: «se ci sono più navi o più postazioni che ti sparano devono essere di più»
-func prova_piu_navi_piu_scoppi() -> void:
-	var tante: Battaglia = _partita(true)
-	var una: Battaglia = _partita(true)
-	for b: Battaglia in [tante, una]:
-		for x: Batteria in b.batterie:
-			x.accesa = true
-	var grosse: Array[Nave] = []
-	for n: Nave in una.navi:
-		if n.squadra != una.giocatore.squadra and n.classe in FuocoDiBordo.GROSSI:
-			grosse.append(n)
-	verifica(grosse.size() >= 3, "la missione ha almeno tre navi da guerra (%d)" % grosse.size())
-	for n: Nave in grosse.slice(1):
-		n.vivo = false
-	for x: Batteria in una.batterie:
-		if x.a_bordo == null and not Batteria.MITRAGLIERE.has(x.arma):
-			x.vivo = false
-	var con_tante: int = _ritmo(tante, 900.0, 30.0).y
-	var con_una: int = _ritmo(una, 900.0, 30.0).y
-	verifica(con_una >= 8 and con_una <= 24, "una nave sola: uno scoppio ogni due secondi circa (%d in 30 s)" % con_una)
-	verifica(con_tante >= con_una * 2 and con_tante <= 120, "con più navi almeno il doppio, ma mai un muro (%d contro %d)" % [con_tante, con_una])
-
-
 ## Davide, 24/12: «gli scoppi li devo vedere davanti a me». Nascono avanti, di lato alla rotta, mai nel mirino, e qualcuno vicino
 func prova_scoppi_davanti_a_chi_gioca() -> void:
 	var b: Battaglia = _partita(true)

@@ -5,8 +5,7 @@ extends Node3D
 ## cade li calcola lo shader da `tempo_mondo`. Solo le vampe si riscrivono, per restare sulla canna dell'aereo.
 ## Le posizioni sono in coordinate VERE (quelle della simulazione): lo shader toglie `origine`.
 ##
-## Aspetto (Davide, 24/12 12:52: la prima versione, quella del 22/12): niente linee di luce. Ogni colpo lascia nell'aria una scia sottile di
-## fumo che si allarga e si scioglie; il proiettile è un puntino chiaro; la vampa è un soffio. Uguale per aerei, navi e armi a terra.
+## Aspetto (Davide, 24/12: come nel vecchio gioco web): una linea sottile giallo chiaro che segue il colpo per poco, per tutte le armi.
 ##
 ##   spara(da, vel, vita, tipo, chi, k, nato) -> id   vel = velocità vera del colpo (con quella dell'aereo), k = resistenza (1/m)
 ##   ferma(id, tempo)                      il colpo ha toccato a quell'ora del mondo: la testa si ferma, la coda la raggiunge
@@ -15,20 +14,22 @@ extends Node3D
 ##   svuota(), imposta_profilo(p)
 ## Qui si disegna e basta: chi colpisce chi e quando lo decide la simulazione.
 
-## Per tipo. raggio e lungo: metà larghezza e lunghezza del proiettile che si vede in testa (m); scia: metà larghezza del fumo che lascia (m, da
-## fresco è un quinto, poi si apre); resta: secondi in cui il fumo si scioglie; vampa: grandezza del soffio di luce alla bocca (m);
-## brucia: secondi in cui il colpo si disegna. Dopo l'ultima raffica di un aereo in un secondo il cielo è pulito.
+## Per tipo. raggio: metà larghezza della linea, in metri (l'alone attorno è largo alcune volte tanto); lungo: lunghezza della linea (m);
+## vampa: grandezza del bagliore alla bocca (m); brucia: secondi in cui il colpo si disegna.
+## Le armi degli aerei bruciano 0,4 s (0,48 con lo scarto del seme): mezzo secondo dopo l'ultima raffica in cielo non resta nessuna riga (Davide, 24/12).
+## L'aspetto è quello del vecchio gioco (app-sorgenti/aurora-squadron/pacifico/src/grafica/traccianti.js), che per Davide (24/12) annulla la
+## tavola e il «più rossi»: linee sottili, giallo chiaro, poco luminose; vampata piccola e breve; niente stelle né aloni rossi.
 ## tenuto in memoria con lo script: liberato alla chiusura della scena, il programma della scheda si rifà in volo
 const SHADER: Shader = preload("res://effetti/traccianti/traccianti.gdshader")
 const TIPI: Array[Dictionary] = [
-	{"nome": &"usa_50", "raggio": 0.05, "lungo": 7.0, "scia": 0.42, "resta": 0.75, "vampa": 0.24, "brucia": 0.50},
-	{"nome": &"usa_30", "raggio": 0.04, "lungo": 6.0, "scia": 0.32, "resta": 0.65, "vampa": 0.20, "brucia": 0.45},
+	{"nome": &"usa_50", "raggio": 0.075, "lungo": 30.0, "vampa": 0.28, "brucia": 0.40},
+	{"nome": &"usa_30", "raggio": 0.06, "lungo": 26.0, "vampa": 0.24, "brucia": 0.40},
 	# [DA VERIFICARE] misure dei 7,7 e dei 20 mm giapponesi, dei 20 americani, dei 40 e dei 25 di bordo
-	{"nome": &"giappone_77", "raggio": 0.04, "lungo": 6.0, "scia": 0.32, "resta": 0.65, "vampa": 0.20, "brucia": 0.45},
-	{"nome": &"giappone_20", "raggio": 0.06, "lungo": 7.0, "scia": 0.45, "resta": 0.80, "vampa": 0.34, "brucia": 0.50},
-	{"nome": &"usa_20", "raggio": 0.06, "lungo": 7.0, "scia": 0.45, "resta": 0.80, "vampa": 0.32, "brucia": 0.50},
-	{"nome": &"contraerea_40", "raggio": 0.12, "lungo": 12.0, "scia": 0.75, "resta": 1.20, "vampa": 1.30, "brucia": 2.50},
-	{"nome": &"contraerea_25", "raggio": 0.08, "lungo": 10.0, "scia": 0.55, "resta": 1.00, "vampa": 0.90, "brucia": 2.20},
+	{"nome": &"giappone_77", "raggio": 0.06, "lungo": 26.0, "vampa": 0.24, "brucia": 0.40},
+	{"nome": &"giappone_20", "raggio": 0.085, "lungo": 30.0, "vampa": 0.40, "brucia": 0.40},
+	{"nome": &"usa_20", "raggio": 0.085, "lungo": 30.0, "vampa": 0.38, "brucia": 0.40},
+	{"nome": &"contraerea_40", "raggio": 0.17, "lungo": 45.0, "vampa": 1.8, "brucia": 2.50},
+	{"nome": &"contraerea_25", "raggio": 0.11, "lungo": 38.0, "vampa": 1.2, "brucia": 2.20},
 ]
 
 const VAMPE: int = 192          # posti dell'anello delle vampe
@@ -39,8 +40,6 @@ const DURATA_VAMPA_NAVE: float = 0.09      ## le bocche di bordo lampeggiano pi�
 const MAI: float = 1.0e6        # «fermato dopo» di chi non ha toccato niente
 const G: float = 9.8
 const LENTO: float = 1.0                ## velocità a cui si guardano i colpi degli aerei: 1 = quella vera, come nel vecchio gioco (Davide, 24/12)
-const SBUFFO: float = 1.8               ## quanto è più grande lo sbuffo di fumo della sua vampa: più fumo che lampo (Davide, 24/12)
-const TRATTI: int = 5                   ## di quanti pezzi è fatta la scia
 const DI_BORDO_AEREI: int = 5           ## i primi di TIPI: gli altri sono contraerea, che si vede alla sua velocità
 # la prospettiva della riga, gli stessi numeri dello shader
 const PX_MIN: float = 0.9
@@ -87,7 +86,7 @@ func _init() -> void:
 	var misure := PackedVector4Array()
 	for r: Dictionary in TIPI:
 		_brucia.append(r["brucia"])
-		misure.append(Vector4(r["raggio"], r["lungo"], r["scia"], r["resta"]))
+		misure.append(Vector4(r["raggio"], r["lungo"], 0.0, 0.0))
 	_materiale.set_shader_parameter(&"misura", misure)
 	_materiale.set_shader_parameter(&"foglio", load("res://effetti/fogli/sparo.webp"))
 	_id.resize(COLPI)
@@ -247,14 +246,14 @@ func _accendi(dove: Vector3, avanti: Vector3, t: int, fra: float, dura: float, c
 	var grande: float = TIPI[t]["vampa"]
 	_vampa_fino[k] = nata + dura
 	_scrivi(k, dove, avanti, Vector3(dura, MAI, float(t) + seme * 0.99), Vector3(nata, classe, grande))
-	# lo sbuffo di fumo sottile. Solo per i lampi di adesso: lo sbuffo resta nell'aria dov'è nato. Quelle di
-	# navi e terra ne fanno uno ogni tre: sparano a decine al secondo e il ponte sparirebbe
-	if fra <= 0.07 and (classe <= 1.0 or _vampa_n % 3 == 0):
+	# lo sbuffo di fumo sottile, non a ogni lampo. Solo per i lampi di adesso: lo sbuffo resta nell'aria dov'è nato. Le armi di bordo ne
+	# fanno uno ogni quattro: sparano a decine al secondo e il ponte sparirebbe
+	if fra <= 0.07 and _vampa_n % (2 if classe <= 1.0 else 4) == 0:
 		var j: int = VAMPE + _sbuffo_n % SBUFFI
 		_sbuffo_n += 1
-		var vita: float = 0.45 + 0.35 * fposmod(seme * 5.3, 1.0)
+		var vita: float = 0.35 + 0.3 * fposmod(seme * 5.3, 1.0)
 		_scrivi(j, dove + avanti * (grande * 0.5), avanti * 22.0, Vector3(vita, MAI, float(t) + fposmod(seme * 3.1, 1.0) * 0.99),
-				Vector3(Mondo.tempo, 2.0, grande * SBUFFO))
+				Vector3(Mondo.tempo, 2.0, grande))
 	return k
 
 
@@ -314,20 +313,12 @@ func segui_vampe() -> void:
 
 
 func _crea_disegno() -> void:
-	# prima la scia di fumo (z = 0: x lungo la strada, y di traverso), poi il quadro del proiettile (z = 1), che le sta sopra: x = capo (0, 1),
-	# y = traverso (-1, 0, 1). Vampe e sbuffi usano solo il secondo
+	# un quadro di sei punti: x = capo (0, 1), y = traverso (-1, 0, 1)
 	var v := PackedVector3Array()
-	var lati := PackedInt32Array()
-	for i: int in TRATTI + 1:
-		v.append(Vector3(float(i) / TRATTI, -1.0, 0.0))
-		v.append(Vector3(float(i) / TRATTI, 1.0, 0.0))
-		if i < TRATTI:
-			lati.append_array([i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3])
-	for x: int in [0, 3, 1, 1, 3, 4, 1, 4, 2, 2, 4, 5]:
-		lati.append(v.size() + x)
+	var lati := PackedInt32Array([0, 3, 1, 1, 3, 4, 1, 4, 2, 2, 4, 5])
 	for i: int in 2:
 		for j: int in 3:
-			v.append(Vector3(i, j - 1, 1.0))
+			v.append(Vector3(i, j - 1, 0.0))
 	var dati_rete: Array = []
 	dati_rete.resize(Mesh.ARRAY_MAX)
 	dati_rete[Mesh.ARRAY_VERTEX] = v

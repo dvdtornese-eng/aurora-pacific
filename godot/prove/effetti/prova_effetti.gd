@@ -441,7 +441,7 @@ func prova_gli_spari_si_contano() -> void:
 	verifica(codice.contains("return da + vel * s;") and not codice.contains("t * t"), "dritta: nessuna caduta disegnata")
 	for t: Dictionary in Traccianti.TIPI:
 		var di_bordo: bool = String(t["nome"]).begins_with("contraerea")
-		verifica(float(t["lungo"]) <= (12.0 if di_bordo else 8.0), "%s: un puntino, non una riga (%.0f m)" % [t["nome"], t["lungo"]])
+		verifica(float(t["lungo"]) <= (50.0 if di_bordo else 30.0), "%s: linea breve (%.0f m)" % [t["nome"], t["lungo"]])
 
 
 ## Davide, 24/12: «allontanandosi dall'aereo non c'è prospettiva» e «più sottili». La riga si stringe con la distanza, e dove è più sottile
@@ -460,30 +460,22 @@ func prova_il_colpo_ha_la_prospettiva() -> void:
 	verifica(Traccianti.aspetto(Traccianti.DI_BORDO_AEREI, 3000.0, 780.0, 60.0).y >= Traccianti.PIENA_BORDO - 1e-4, "la contraerea lontana si vede ancora")
 
 
-## Davide, 24/12 (12:52): «non sul tracciante, sulla luce, ma sulla scia del sibilo del proiettile», «più fumo e movimento d'aria che flash», via
-## «le linee gialle». Annulla il giallo chiaro del mattino: di un colpo si vede il fumo che lascia, la luce è bianca e piccola
-func prova_lo_sparo_e_aria_e_fumo_non_una_linea_gialla() -> void:
+## Davide, 24/12: «più normale, più reale, meno luminoso, più giallino, più sottile», come nel vecchio gioco. Tutte le armi: giallo chiaro, niente
+## stelle né aloni rossi (il foglio con la tavola serve solo allo sbuffo di fumo), linea sottile, luce senza rinforzi
+func prova_lo_sparo_e_giallo_chiaro_e_sottile() -> void:
 	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
-	verifica(not codice.contains("GIALLO"), "nessun giallo nello shader dei colpi")
-	for nome: String in ["LUCE_PUNTA", "LUCE_CODA"]:
+	for nome: String in ["GIALLO_PUNTA", "GIALLO_CODA"]:
 		var c: PackedFloat64Array = codice.get_slice("const vec3 %s = vec3(" % nome, 1).get_slice(")", 0).split_floats(",")
-		verifica(c.size() == 3 and c[0] >= 0.95 and c[1] >= 0.85 and c[2] >= 0.65, "%s è un bianco caldo, non giallo %s" % [nome, c])
-	uguale(codice.count("texture(foglio"), 1, "dal foglio si prende solo lo sbuffo di fumo")
-	verifica(codice.contains("c * a * clamp(tinta.r * 1.5, tinta.g, 0.8)") and codice.contains("c * a * clamp(tinta.r * 2.0, 0.14, 1.0)"),
-			"proiettile e vampa seguono la luce dell'ora: all'alba, com'è a Midway, non sono mattoncini bianchi")
-	verifica(codice.contains("classe < 0.5 && VERTEX.z < 0.5") and codice.contains("if (classe > 2.5) {"), "ogni colpo ha la sua scia")
-	var piena: float = codice.get_slice("const float SCIA_PIENA = ", 1).to_float()
-	verifica(piena >= 0.5 and piena <= 0.8, "si vede, ma il bersaglio si legge attraverso (%.2f)" % piena)
-	var rete: PackedVector3Array = _effetti().traccianti._mm.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	uguale(rete.size(), (Traccianti.TRATTI + 1) * 2 + 6, "nel disegno c'è la striscia della scia")
+		verifica(c.size() == 3 and c[0] >= 0.95 and c[1] >= 0.78 and c[2] > 0.25 and c[2] < c[1] and c[1] <= c[0], "%s è un giallo chiaro, non rosso né arancio %s" % [nome, c])
+	uguale(codice.count("texture(foglio"), 1, "dal foglio si prende solo lo sbuffo di fumo: colpo e vampa sono disegnati sottili")
+	verifica(codice.find("texture(foglio") > codice.find("} else if (classe < 1.5) {", codice.find("void fragment()")), "né la linea né il bagliore usano le stelle della tavola")
+	verifica(Traccianti.PX_MAX <= 0.0026, "mai più larga di mezzo centesimo dello schermo")
 	for t: Dictionary in Traccianti.TIPI:
 		var di_bordo: bool = String(t["nome"]).begins_with("contraerea")
-		verifica(float(t["scia"]) >= float(t["raggio"]) * 4.0, "%s: conta il fumo, non la luce" % t["nome"])
-		verifica(float(t["raggio"]) <= (0.12 if di_bordo else 0.06), "%s: sottile (%.3f m)" % [t["nome"], t["raggio"]])
-		verifica(float(t["vampa"]) <= (1.3 if di_bordo else 0.35), "%s: vampa delicata (%.2f m)" % [t["nome"], t["vampa"]])
-		if not di_bordo:                  # con gli scarti del seme
-			var tutto: float = float(t["brucia"]) * 1.2 + float(t["resta"]) * 1.15
-			verifica(tutto <= 1.6 and float(t["resta"]) >= 0.5, "%s: la scia si scioglie presto (%.2f s in tutto)" % [t["nome"], tutto])
+		verifica(float(t["raggio"]) <= (0.18 if di_bordo else 0.1), "%s: sottile (%.3f m)" % [t["nome"], t["raggio"]])
+		verifica(float(t["vampa"]) <= (1.8 if di_bordo else 0.55), "%s: vampata piccola (%.2f m)" % [t["nome"], t["vampa"]])
+		if not di_bordo:                  # con lo scarto del seme (fino a 1,2) la riga è spenta entro mezzo secondo
+			verifica(float(t["brucia"]) * 1.2 <= 0.5, "%s: mezzo secondo dopo non resta nessuna riga (%.2f s)" % [t["nome"], t["brucia"]])
 
 
 ## il colpo si disegna con la stessa resistenza dell'aria del nucleo, se no la riga di luce resta indietro rispetto a dove colpisce
@@ -504,7 +496,8 @@ func prova_i_traccianti_si_spengono() -> void:
 	for i: int in 40:
 		var id: int = e.traccianti.spara(POSTO, Vector3(0.0, 0.0, -900.0), 2.2, &"usa_50", 2)
 		durate.append(e.traccianti._vita[id % Traccianti.COLPI] / Traccianti.LENTO)      # secondi veri, da guardare
-	verifica(durate.min() > 0.3 and durate.max() <= 0.601, "un .50 si disegna per poco più di mezzo secondo (da %.2f a %.2f)" % [durate.min(), durate.max()])
+	# 24/12: la riga dura quanto il disegno del colpo (non c'è più il puntino dopo), quindi mezzo secondo al massimo
+	verifica(durate.min() > 0.3 and durate.max() <= 0.5, "un .50 si disegna per meno di mezzo secondo (da %.2f a %.2f)" % [durate.min(), durate.max()])
 	verifica(durate.max() - durate.min() > 0.1, "e non si spengono tutti insieme")
 	Mondo.tempo += 1.3
 	uguale(e.traccianti.in_volo(), 0, "dopo un secondo e tre decimi nel cielo non ne resta nessuno")
@@ -606,7 +599,7 @@ func prova_la_palla_di_fuoco_spenta_sfuma() -> void:
 ## Davide, 23/12: «il fumo dei proiettili mi piace ma fallo meno evidente, così si vede dove va il colpo e come colpisce»
 func prova_il_fumo_degli_spari_non_copre_il_bersaglio() -> void:
 	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
-	verifica(codice.contains("float forte = tipo >= 3 ? 0.7 : 0.55;") and codice.contains("cosa.z = forte * (1.0 - f) * (1.0 - f)"), "lo sbuffo alla canna è leggero")
+	verifica(codice.contains("float forte = tipo == 3 || tipo >= 4 ? 0.6 : 0.4;") and codice.contains("cosa.z = forte * (1.0 - f) * (1.0 - f)"), "lo sbuffo alla canna è leggero")
 	for strato: Dictionary in RicetteScoppi.COLPETTI[&"granata"]["strati"] + RicetteScoppi.COLPETTI[&"strappo"]["strati"]:
 		if str(strato["disegno"]) == "b":
 			verifica(float(strato["opacita"]) <= 0.45, "il fumo di un colpo a segno lascia vedere l'aereo (%.2f)" % strato["opacita"])
