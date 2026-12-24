@@ -474,6 +474,8 @@ func prova_lo_sparo_e_giallo_chiaro_e_sottile() -> void:
 		var di_bordo: bool = String(t["nome"]).begins_with("contraerea")
 		verifica(float(t["raggio"]) <= (0.18 if di_bordo else 0.1), "%s: sottile (%.3f m)" % [t["nome"], t["raggio"]])
 		verifica(float(t["vampa"]) <= (1.8 if di_bordo else 0.55), "%s: vampata piccola (%.2f m)" % [t["nome"], t["vampa"]])
+		if not di_bordo:                  # con lo scarto del seme (fino a 1,2) la riga è spenta entro mezzo secondo
+			verifica(float(t["brucia"]) * 1.2 <= 0.5, "%s: mezzo secondo dopo non resta nessuna riga (%.2f s)" % [t["nome"], t["brucia"]])
 
 
 ## il colpo si disegna con la stessa resistenza dell'aria del nucleo, se no la riga di luce resta indietro rispetto a dove colpisce
@@ -494,7 +496,8 @@ func prova_i_traccianti_si_spengono() -> void:
 	for i: int in 40:
 		var id: int = e.traccianti.spara(POSTO, Vector3(0.0, 0.0, -900.0), 2.2, &"usa_50", 2)
 		durate.append(e.traccianti._vita[id % Traccianti.COLPI] / Traccianti.LENTO)      # secondi veri, da guardare
-	verifica(durate.min() > 0.6 and durate.max() < 1.1, "un .50 si disegna meno di un secondo abbondante (da %.2f a %.2f)" % [durate.min(), durate.max()])
+	# 24/12: la riga dura quanto il disegno del colpo (non c'è più il puntino dopo), quindi mezzo secondo al massimo
+	verifica(durate.min() > 0.3 and durate.max() <= 0.5, "un .50 si disegna per meno di mezzo secondo (da %.2f a %.2f)" % [durate.min(), durate.max()])
 	verifica(durate.max() - durate.min() > 0.1, "e non si spengono tutti insieme")
 	Mondo.tempo += 1.3
 	uguale(e.traccianti.in_volo(), 0, "dopo un secondo e tre decimi nel cielo non ne resta nessuno")

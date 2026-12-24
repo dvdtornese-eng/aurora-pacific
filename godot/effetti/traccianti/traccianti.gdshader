@@ -22,14 +22,14 @@ uniform sampler2D foglio : source_color, repeat_disable, filter_linear_mipmap;  
 const float LENTO = 1.0;         // velocità a cui si guardano i colpi degli aerei, sulla loro strada (Traccianti.LENTO): 1 come nel vecchio gioco
 // la prospettiva della riga (Davide, 24/12): è larga in metri, quindi allontanandosi si stringe; vicino non passa mai PX_MAX,
 // lontano non scende sotto PX_MIN ma diventa trasparente. Gli stessi numeri stanno in traccianti.gd (aspetto)
-const float PX_MIN = 0.8;        // mezza larghezza minima della linea, in punti
+const float PX_MIN = 0.9;        // mezza larghezza minima della linea, in punti
 const float PX_QUOTA = 0.0013;   // e mai sotto questa parte dell'altezza dello schermo
 const float PX_MAX = 0.0025;     // massima, in parti dell'altezza dello schermo
 const float FASCIA = 2.4;        // il quadro comprende l'alone: è tante volte più largo del cuore
 const float PIENA_BORDO = 0.75;  // la contraerea che viene incontro non scende sotto questa forza: si deve vedere chi spara
 // i due gialli del colpo (colori come si vedono, sRGB): punta giallo chiaro, alone e coda giallo chiaro
-const vec3 GIALLO_PUNTA = vec3(1.0, 0.92, 0.56);
-const vec3 GIALLO_CODA = vec3(1.0, 0.79, 0.28);
+const vec3 GIALLO_PUNTA = vec3(1.0, 0.86, 0.40);
+const vec3 GIALLO_CODA = vec3(1.0, 0.78, 0.26);
 
 varying vec2 uv_foglio;
 varying flat vec4 cosa;    // x: classe, y: nella vampa 1 se si vede di fianco, z: forza, w: livello di dettaglio (sbuffo)
@@ -181,12 +181,12 @@ void fragment() {
 		float d = 1.0 - quadro.x;      // 0 la punta, 1 la coda
 		float lungo = max(1.0 - pow(max(d, 0.0), 2.0), 0.0) * (1.0 - smoothstep(0.93, 1.0, quadro.x));   // piena quasi tutta, sfuma in coda: una linea, non un cono
 		float q = abs(quadro.y) * FASCIA;      // in mezze larghezze: larga uguale da capo a coda (mai un cono), sfuma solo la luce
-		float cuore = 1.0 - smoothstep(0.35, 1.15, q);
+		float cuore = 1.0 - smoothstep(0.45, 1.15, q);
 		float alone = exp(-q * q * 0.5) * 0.12;
-		float a = clamp((cuore + alone * (1.0 - cuore)) * lungo * cosa.z * 1.6, 0.0, 1.0);
+		float a = clamp((cuore + alone * (1.0 - cuore)) * lungo * cosa.z * 2.0, 0.0, 1.0);
 		vec3 c = da_foto(mix(GIALLO_CODA, GIALLO_PUNTA, cuore * smoothstep(0.15, 0.85, quadro.x)));
 		// di giorno copre il fondo invece di sommarsi: il giallo sommato al blu del mare diventerebbe grigio
-		luce = c * a * (0.85 + 0.45 * buio);
+		luce = c * a * (0.74 + 0.56 * buio);
 		copre = a * mix(1.0, 0.6, buio);
 		luce = mix(luce, aria.rgb * copre, aria.a * 0.5);
 	} else if (classe < 1.5) {

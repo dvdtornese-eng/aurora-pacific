@@ -74,7 +74,7 @@ func passo(dt: float, b: Battaglia) -> void:
 				_canne(dt, b, n.id, batteria[n.id], n.squadra, quante[i], n, Vector3.ZERO, io, d, t)
 	for i: int in a_terra.size():
 		var k: int = a_terra[i]
-		if k < b.batterie.size() and b.batterie[k].accesa and b.batterie[k].vivo:
+		if k < b.batterie.size() and apre(b, b.batterie[k]):
 			var x: Batteria = b.batterie[k]
 			var d: float = x.pos.distance_to(io.pos)
 			if d <= LEGGERE_M and io.pos.y > x.pos.y:
@@ -111,8 +111,14 @@ func _arrivi(b: Battaglia, io: Aereo, t: float) -> void:
 			i += 1
 
 
-## chi è a tiro, i più vicini prima. Una nave con pezzi della missione spara finché ne ha uno acceso e in piedi (si accendono da soli quando
-## chi gioca arriva a tiro, Batteria.passo); le altre navi da guerra o da carico aprono appena lui è a portata. Le mitragliere di terra accese, ognuna con le sue canne attorno
+## questo pezzo si vede sparare? Davide, 24/12: basta che chi gioca sia a tiro, anche se la missione non l'ha ancora acceso (il danno resta
+## quello della missione). Tace nell'attacco a sorpresa finché non suona l'allarme, e dopo un cessato allarme
+static func apre(b: Battaglia, x: Batteria) -> bool:
+	return x.vivo and (x.accesa or (not x.fermata and not b.sorpresa))
+
+
+## chi è a tiro, i più vicini prima. Una nave con pezzi della missione spara finché ne ha uno in piedi; le altre navi da guerra o da carico
+## aprono appena lui è a portata. Le mitragliere di terra, ognuna con le sue canne attorno
 func _scegli(b: Battaglia, io: Aereo) -> void:
 	batteria.clear()
 	pesanti.clear()
@@ -124,10 +130,10 @@ func _scegli(b: Battaglia, io: Aereo) -> void:
 			continue
 		if x.a_bordo != null:
 			armate[x.a_bordo.id] = true
-			if x.accesa and x.vivo:
+			if apre(b, x):
 				if not batteria.has(x.a_bordo.id):
 					batteria[x.a_bordo.id] = x.id
-		elif x.accesa and x.vivo:
+		elif apre(b, x):
 			var d: float = x.pos.distance_to(io.pos)
 			if not Batteria.MITRAGLIERE.has(x.arma):
 				if d < PESANTI_M:
@@ -240,7 +246,7 @@ func _grossi(dt: float, b: Battaglia, io: Aereo, t: float) -> void:
 			bocche.append(postazione(n, int(caso.tra(0.0, 1.99)), 3))
 			chi.append(batteria[n.id])
 	for k: int in pesanti:
-		if k < b.batterie.size() and b.batterie[k].accesa and b.batterie[k].vivo:
+		if k < b.batterie.size() and apre(b, b.batterie[k]):
 			bocche.append(b.batterie[k].pos + Vector3(0.0, 2.0, 0.0))
 			chi.append(b.batterie[k].id)
 	if bocche.is_empty():

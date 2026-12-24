@@ -16,17 +16,18 @@ extends Node3D
 
 ## Per tipo. raggio: metà larghezza della linea, in metri (l'alone attorno è largo alcune volte tanto); lungo: lunghezza della linea (m);
 ## vampa: grandezza del bagliore alla bocca (m); brucia: secondi in cui il colpo si disegna.
+## Le armi degli aerei bruciano 0,4 s (0,48 con lo scarto del seme): mezzo secondo dopo l'ultima raffica in cielo non resta nessuna riga (Davide, 24/12).
 ## L'aspetto è quello del vecchio gioco (app-sorgenti/aurora-squadron/pacifico/src/grafica/traccianti.js), che per Davide (24/12) annulla la
 ## tavola e il «più rossi»: linee sottili, giallo chiaro, poco luminose; vampata piccola e breve; niente stelle né aloni rossi.
 ## tenuto in memoria con lo script: liberato alla chiusura della scena, il programma della scheda si rifà in volo
 const SHADER: Shader = preload("res://effetti/traccianti/traccianti.gdshader")
 const TIPI: Array[Dictionary] = [
-	{"nome": &"usa_50", "raggio": 0.075, "lungo": 30.0, "vampa": 0.28, "brucia": 0.90},
-	{"nome": &"usa_30", "raggio": 0.06, "lungo": 26.0, "vampa": 0.24, "brucia": 0.85},
+	{"nome": &"usa_50", "raggio": 0.075, "lungo": 30.0, "vampa": 0.28, "brucia": 0.40},
+	{"nome": &"usa_30", "raggio": 0.06, "lungo": 26.0, "vampa": 0.24, "brucia": 0.40},
 	# [DA VERIFICARE] misure dei 7,7 e dei 20 mm giapponesi, dei 20 americani, dei 40 e dei 25 di bordo
-	{"nome": &"giappone_77", "raggio": 0.06, "lungo": 26.0, "vampa": 0.24, "brucia": 0.85},
-	{"nome": &"giappone_20", "raggio": 0.085, "lungo": 30.0, "vampa": 0.40, "brucia": 0.90},
-	{"nome": &"usa_20", "raggio": 0.085, "lungo": 30.0, "vampa": 0.38, "brucia": 0.90},
+	{"nome": &"giappone_77", "raggio": 0.06, "lungo": 26.0, "vampa": 0.24, "brucia": 0.40},
+	{"nome": &"giappone_20", "raggio": 0.085, "lungo": 30.0, "vampa": 0.40, "brucia": 0.40},
+	{"nome": &"usa_20", "raggio": 0.085, "lungo": 30.0, "vampa": 0.38, "brucia": 0.40},
 	{"nome": &"contraerea_40", "raggio": 0.17, "lungo": 45.0, "vampa": 1.8, "brucia": 2.50},
 	{"nome": &"contraerea_25", "raggio": 0.11, "lungo": 38.0, "vampa": 1.2, "brucia": 2.20},
 ]
@@ -41,7 +42,7 @@ const G: float = 9.8
 const LENTO: float = 1.0                ## velocità a cui si guardano i colpi degli aerei: 1 = quella vera, come nel vecchio gioco (Davide, 24/12)
 const DI_BORDO_AEREI: int = 5           ## i primi di TIPI: gli altri sono contraerea, che si vede alla sua velocità
 # la prospettiva della riga, gli stessi numeri dello shader
-const PX_MIN: float = 0.8
+const PX_MIN: float = 0.9
 const PX_QUOTA: float = 0.0013
 const PX_MAX: float = 0.0025
 const PIENA_BORDO: float = 0.75
