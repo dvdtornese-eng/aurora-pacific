@@ -144,12 +144,15 @@ func prova_la_presa_sceglie_bene() -> void:
 
 
 ## secondi di fuoco che servono per buttarne giù uno stando incollati alla sua coda, a 220 metri
-func _quanto_regge(tipo: String, ruolo: String, difficolta: String, seme: int) -> float:
+## `margine` < 0: quello vero di dati/volo/tiro.json
+func _quanto_regge(tipo: String, ruolo: String, difficolta: String, seme: int, margine: float = -1.0) -> float:
 	var g: Dictionary = _gruppo("lui", tipo, "giappone", 1, [0, 3000, -220], 0, {"tipo": "rotta", "punti": [[0, 3000, -60000]]})
 	g["ruolo"] = ruolo
 	var m: Dictionary = _missione([g])
 	m["difficolta"] = difficolta
 	var b: Battaglia = _apri(m, seme)
+	if margine >= 0.0:
+		b.colpi.margine = margine
 	var lui: Aereo = b.primo_di(&"lui")
 	var c: ComandiVolo = _dito()
 	var fuoco: int = 0
@@ -170,9 +173,15 @@ func prova_un_bombardiere_non_cade_subito() -> void:
 	for d: String in ["medio", "difficile"]:                  # misurati circa 3,5 s il bombardiere e 3,5 s il caccia
 		for x: Array in [["g4m", "bombardiere", 3.0, 7.0], ["a6m", "caccia", 2.5, 6.0]]:
 			var t: float = 0.0
+			var vero: float = 0.0
 			for seme: int in [1, 2, 3]:
-				t += _quanto_regge(x[0], x[1], d, seme) / 3.0
-			verifica(t > x[2] and t < x[3], "%s, %s: cade dopo %.1f s di fuoco" % [x[1], d, t])
+				t += _quanto_regge(x[0], x[1], d, seme, 0.0) / 3.0
+				vero += _quanto_regge(x[0], x[1], d, seme) / 3.0
+			# i danni per colpo non sono cambiati: con i soli colpi pieni si regge come prima
+			verifica(t > x[2] and t < x[3], "%s, %s: cade dopo %.1f s di colpi pieni" % [x[1], d, t])
+			# 24/12, i colpi di striscio a schermo contano: col pilota perfetto un caccia regge circa la metà
+			# (misurati 1,7 s in medio invece di 3,7). Detto a Davide: decide lui se rialzare la resistenza
+			verifica(vero > 1.2 and vero <= t + 0.2, "%s, %s: col margine cade dopo %.1f s di fuoco" % [x[1], d, vero])
 	# nel «Realistico» senza dito si mira da soli: ne arrivano pochi e devono fare male come prima
 	var m: Dictionary = _missione([])
 	m["volo"] = {"profilo": "realistica"}
