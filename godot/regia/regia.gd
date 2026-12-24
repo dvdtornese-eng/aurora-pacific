@@ -18,9 +18,15 @@ enum Vista { INSEGUI, CABINA, DORSO, ALA, MUSO, CODA, PASSAGGIO, INDIETRO, LIBER
 
 const GIRO: Array[Vista] = [Vista.INSEGUI, Vista.CABINA, Vista.DORSO, Vista.ALA, Vista.MUSO, Vista.CODA, Vista.PASSAGGIO]
 const FOV: Dictionary[Vista, float] = {
-	Vista.INSEGUI: 60.0, Vista.CABINA: 62.0, Vista.DORSO: 66.0, Vista.ALA: 70.0, Vista.MUSO: 70.0, Vista.CODA: 62.0,
+	Vista.INSEGUI: 76.0, Vista.CABINA: 62.0, Vista.DORSO: 66.0, Vista.ALA: 70.0, Vista.MUSO: 70.0, Vista.CODA: 62.0,
 	Vista.PASSAGGIO: 60.0, Vista.INDIETRO: 62.0, Vista.LIBERA: 50.0,
 }
+## da dietro il campo lo sceglie chi gioca (Impostazioni «volo/grandangolo», Davide 24/12), fra questi due e mai stretto; col telefono
+## in piedi ce n'è di più. `CAMPO_MISURA` è quello a cui si misura quanto è grande il proprio aereo: allargando, la camera gli si avvicina
+const GRANDANGOLO_MIN: float = 72.0
+const GRANDANGOLO_MAX: float = 82.0
+const IN_PIEDI_IN_PIU: float = 6.0
+const CAMPO_MISURA: float = 60.0
 ## di quanto le camere attaccate all'aereo guardano in basso, rad
 const GIU: Dictionary[Vista, float] = { Vista.CABINA: 0.09, Vista.DORSO: 0.07, Vista.ALA: 0.03, Vista.MUSO: 0.05, Vista.CODA: 0.07 }
 const PUNTO: Dictionary[Vista, StringName] = { Vista.CABINA: &"occhi", Vista.DORSO: &"dorso", Vista.ALA: &"ala", Vista.MUSO: &"muso", Vista.CODA: &"coda" }
@@ -61,8 +67,6 @@ var _voluta: Vector3                         ## dove dovrebbe stare la camera da
 var _pos: Vector3
 var _pronta: bool = false
 var _k: float = 1.0
-var _stretta: float = 0.0                     ## 0 = campo di sempre, 1 = stretto sul nemico in coda
-var _stretta_fino: float = -INF
 var _piega: float = 0.0                       ## rad, inclinazione della camera nel duello
 var _raffica: float = 0.0                     ## 0..1, quanto si sta sparando: per il tremolio del duello
 var _allontana: PackedFloat32Array           ## _k a ogni velocità, per lo schermo e il soggetto di _k_per
@@ -252,11 +256,9 @@ func _camera_scelta(delta: float) -> Vector3:
 	_mira_posto = Vector3.ZERO
 	var v: Vista = Vista.INDIETRO if _indietro else vista
 	_soggettiva(v == Vista.CABINA)
-	camera.fov = FOV[v]
+	camera.fov = campo_di(v, get_viewport().get_visible_rect().size, Impostazioni.leggi("volo/grandangolo"))
 	camera.near = VICINO_ATTACCATA if PUNTO.has(v) else VICINO
 	if v != Vista.INSEGUI:
-		_stretta = 0.0
-		_stretta_fino = -INF
 		_piega = 0.0
 		_raffica = 0.0
 	var centro: Vector3 = Vector3.INF
@@ -332,6 +334,13 @@ func _sopra_del_volo(t: Transform3D, delta: float) -> Vector3:
 	return Inquadratura.sopra_del_volo(_su, -t.basis.z, t.basis.y, delta)
 
 
+## il campo di una vista su uno schermo di questa forma; `scelto` è il grandangolo di chi gioca e vale solo da dietro
+static func campo_di(v: Vista, schermo: Vector2, scelto: float = FOV[Vista.INSEGUI]) -> float:
+	if v != Vista.INSEGUI:
+		return FOV[v]
+	return clampf(scelto, GRANDANGOLO_MIN, GRANDANGOLO_MAX) + (IN_PIEDI_IN_PIU if schermo.x < schermo.y else 0.0)
+
+
 ## da dietro, con un attimo di ritardo
 func _da_dietro(t: Transform3D, delta: float) -> void:
 	var avanti: Vector3 = -t.basis.z
@@ -339,7 +348,7 @@ func _da_dietro(t: Transform3D, delta: float) -> void:
 	var schermo: Vector2 = get_viewport().get_visible_rect().size
 	var per: Vector3 = Vector3(schermo.x, schermo.y, soggetto.get_instance_id())
 	if per != _k_per:
-		_allontana = Inquadratura.per_velocita(soggetto.misure(), camera.fov, schermo / TemaUI.punto(get_viewport()), soggetto.centro())
+		_allontana = Inquadratura.per_velocita(soggetto.misure(), CAMPO_MISURA, schermo / TemaUI.punto(get_viewport()), soggetto.centro())
 		_k_per = per
 	_k = Inquadratura.quanto_a(_allontana, vel)
 	var lontana: float = Inquadratura.distanza(vel) * _k
@@ -354,14 +363,14 @@ func _da_dietro(t: Transform3D, delta: float) -> void:
 		_pos = Inquadratura.insegui(_pos, _voluta, voluta, Inquadratura.SEGUE, delta)
 	_voluta = voluta
 	_pos.y = maxf(_pos.y, _suolo(_pos) + SOPRA_SUOLO)
-	# in coda a un nemico, sparando: campo più stretto e camera più indietro, della stessa misura
-	_stringi(delta)
-	camera.fov = lerpf(FOV[Vista.INSEGUI], Inquadratura.CAMPO_CODA, smoothstep(0.0, 1.0, _stretta))
-	var indietro: float = lontana * Inquadratura.arretra(FOV[Vista.INSEGUI], camera.fov)
-	var posto: Vector3 = _pos - avanti * (indietro - lontana)
+	# più largo il campo, un po' più vicina la camera: stessa molla e stesso angolo, il proprio aereo resta grande quasi come prima
+	var vicina: float = Inquadratura.arretra(CAMPO_MISURA, camera.fov)
+	var posto: Vector3 = t.origin + (_pos - t.origin) * vicina
 	posto.y = maxf(posto.y, _suolo(posto) + SOPRA_SUOLO)
-	var giu: float = Inquadratura.giu(indietro, su, tan(deg_to_rad(camera.fov) * 0.5))
-	var mira: Vector3 = t.origin + avanti * Inquadratura.MIRA - _su * (tan(giu) * (indietro + Inquadratura.MIRA) - su)
+	lontana *= vicina
+	su *= vicina
+	var giu: float = Inquadratura.giu(lontana, su, tan(deg_to_rad(camera.fov) * 0.5))
+	var mira: Vector3 = t.origin + avanti * Inquadratura.MIRA - _su * (tan(giu) * (lontana + Inquadratura.MIRA) - su)
 	if sguardo != Vector2.ZERO:      # il dito libero (o V e le frecce): la camera gira attorno all'aereo, poi torna dietro da sé
 		var giro: Basis = Basis(_su, -sguardo.x) * Basis(avanti.cross(_su).normalized(), sguardo.y)
 		posto = t.origin + giro * (posto - t.origin)
@@ -394,27 +403,6 @@ func _nel_duello() -> bool:
 
 
 ## quanto stringere: si va verso il campo stretto finché si spara a un nemico in coda, e un secondo oltre
-func _stringi(delta: float) -> void:
-	if _in_coda_sparando():
-		_stretta_fino = _tempo + Inquadratura.CODA_TIENE_S
-	var vuole: float = 1.0 if _tempo < _stretta_fino else 0.0
-	_stretta = move_toward(_stretta, vuole, delta / Inquadratura.CODA_ENTRA_S)
-
-
-func _in_coda_sparando() -> bool:
-	var p: Partita = Sessione.partita
-	if p == null or p.giocatore == null or soggetto.mezzo != p.giocatore or Sessione.in_ripresa():
-		return false
-	var io: Aereo = p.giocatore
-	if not io.vivo or not io.comandi.fuoco:
-		return false
-	for v: VistaMezzo in viste.values():
-		var a: Aereo = v.mezzo as Aereo
-		if a != null and a.vivo and not a.a_terra and a.squadra != io.squadra and Inquadratura.in_coda(io.pos, io.avanti(), a.pos, a.avanti()):
-			return true
-	return false
-
-
 ## davanti e sopra il muso, lo sguardo oltre la coda
 func _guarda_coda(t: Transform3D) -> void:
 	var avanti: Vector3 = -t.basis.z
