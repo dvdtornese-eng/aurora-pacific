@@ -275,14 +275,5 @@ func _process(delta: float) -> void:
 		for v: VistaMezzo in viste.values():
 			v.disegna(f, delta)
 		regia.aggiorna(delta)
-		_ingrandisci_i_lontani(p)
 	for n: Node in pezzi.values():
 		_chiama(n, &"fotogramma", delta)
-
-
-## gli aerei lontani, a camera ferma al suo posto, si disegnano un po' più grandi (`VistaAereo.da_lontano`)
-func _ingrandisci_i_lontani(p: Partita) -> void:
-	var occhio: Vector3 = regia.camera.global_position
-	for v: VistaMezzo in viste.values():
-		if v is VistaAereo and v.mezzo != p.giocatore:
-			(v as VistaAereo).da_lontano(occhio.distance_to(v.global_position))

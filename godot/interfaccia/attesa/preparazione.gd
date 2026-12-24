@@ -556,11 +556,6 @@ func _mezzo(m: Mezzo) -> void:
 	v.prepara(m, _profilo)
 	v.disegna(0.0, 0.0)
 	_mezzi[m.id] = v
-	if m is Aereo:      # la tinta degli aerei lontani (VistaAereo.da_lontano) si prepara qui, non al primo nemico che si vede
-		var quadro: MeshInstance3D = MeshInstance3D.new()
-		quadro.mesh = QuadMesh.new()
-		quadro.material_overlay = VistaAereo.scuro(1)
-		v.add_child(quadro)
 
 
 ## il pilota da vicino ha le ossa e un materiale suo: gli aerei qui sopra sono troppo lontani per mostrarlo. Uno accanto e uno oltre lo stacco
