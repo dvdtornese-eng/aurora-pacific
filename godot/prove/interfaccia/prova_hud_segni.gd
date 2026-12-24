@@ -551,7 +551,7 @@ class Deserto extends "res://prove/interfaccia/finta_volo.gd":
 		super.prepara(dati, s)
 
 
-## Davide, 24/12: nessun aiuto al tiro. Il mirino si fa rosso solo col muso davvero sull'anticipo; avere un nemico nel cerchio
+## Davide, 24/12: il mirino non promette più di ciò che fa l'aiuto minimo. Si fa rosso solo col muso davvero sull'anticipo; avere un nemico nel cerchio
 ## non lo cambia
 func prova_il_mirino_si_accende_solo_sull_anticipo() -> void:
 	var b: Banco = Banco.new(radice, "iphone-di-lato")

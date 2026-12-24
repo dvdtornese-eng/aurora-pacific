@@ -31,7 +31,7 @@ var chi_gioca: int = -1                                  ## id del giocatore qua
 var duri: Dictionary[int, float] = {}                    ## per chi è colpito da lui: quanto gli fanno; chi non c'è vale 1
 var duri_caccia: Dictionary[int, float] = {}             ## lo stesso per i caccia nemici: a parte, così di muso valgono le regole di prima
 ## Davide, 24/12: «conta ciò che si vede»: un colpo di chi gioca che passa «appena accanto» a un aereo, entro tanti metri dalla sua sagoma, è a
-## segno (tiro.json «giocatore.margine_m»). Il colpo resta dritto dov'era: nessun aiuto al tiro. La distanza si misura di traverso alla strada del
+## segno (tiro.json «giocatore.margine_m»). Il colpo resta dritto dov'era. La distanza si misura di traverso alla strada del
 ## colpo, che è quello che si vede sullo schermo quando il colpo arriva lì: non dipende dalla telecamera, e il replay resta identico
 var margine: float = 0.0
 ## Un bimotore è «duro» da dietro e di fianco, dove i colpi trovano solo lamiera. Di muso no: ci sono i vetri, i piloti e i motori, e muso contro

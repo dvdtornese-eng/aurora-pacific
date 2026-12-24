@@ -1,7 +1,8 @@
 class_name Presa
 extends RefCounted
 ## Il cerchio del mirino: dice chi ha davanti chi gioca, per l'HUD, per la camera sul bersaglio e per lo sparo automatico.
-## NON tocca i colpi: escono dove puntano le canne (Davide, 24/12: «non prevedere aiuto al tiro mai»). Chi vuole colpire mira da sé.
+## Aiuta i colpi «un minimo» (Davide, 24/12 12:52: l'aiuto torna, meno di com'era): escono dalle canne girati di una parte dell'errore verso
+## il punto d'anticipo, mai oltre pochi gradi, e niente sul bordo del cerchio. Quanto, sta in dati/volo/tiro.json. Non muove mai l'aereo.
 
 const PORTATA: float = 1100.0          ## m: oltre nessuno sta nel cerchio
 const LARGO: float = 13.0              ## m: da vicino il cerchio non è mai più stretto dell'aereo che c'è dentro
@@ -16,10 +17,14 @@ const SPARA_DA: float = 750.0          ## m
 const SPARA_A_TERRA: float = 900.0     ## m: navi e bersagli a terra
 const STRETTO: float = 0.045           ## rad: a terra il muso deve essere più preciso
 const RAFFICA: int = 16                ## passi: una volta cominciata, la raffica dura almeno così
+const SFUMA: float = 0.4               ## parte del cerchio in cui l'aiuto è pieno; da lì al bordo si spegne piano, senza scatti
 
 var chi: int = -1                      ## id dell'aereo nel cerchio, -1 = nessuno. Lo legge anche l'HUD: è il suo bersaglio
 var distanza: float = 0.0
 var bersaglio: Aereo = null
+var aiuto: float = 0.0                 ## 0..1: pieno col nemico al centro del cerchio, niente sul bordo
+var quota: float = 0.0                 ## che parte dell'errore si corregge (tiro.json «giocatore.aiuto»)
+var piega: float = 0.0                 ## rad: più di così un colpo non gira mai
 var _spara_fino: int = -1
 
 
@@ -28,6 +33,7 @@ func guarda(io: Aereo, aerei: Array[Aereo], cono: float, w: Armi.Arma) -> void:
 	var prima: int = chi
 	chi = -1
 	bersaglio = null
+	aiuto = 0.0
 	if w == null or not io.vivo or io.a_terra or cono <= 0.0:
 		return
 	var muso: Vector3 = io.avanti()
@@ -49,6 +55,21 @@ func guarda(io: Aereo, aerei: Array[Aereo], cono: float, w: Armi.Arma) -> void:
 			chi = a.id
 			bersaglio = a
 			distanza = d
+			aiuto = 1.0 - smoothstep(SFUMA, 1.0, quanto)
+
+
+## da dove puntava la canna (`v`) un poco verso il punto d'anticipo del nemico nel cerchio
+func corretto(io: Aereo, bocca: Vector3, v: Vector3, w: Armi.Arma) -> Vector3:
+	if bersaglio == null or aiuto <= 0.0:
+		return v
+	return gira(v, Armi.versore_di_tiro(bocca, bersaglio.pos, bersaglio.vel, io.vel, w, true), quota * aiuto, piega)
+
+
+## `v` girato verso `meta` di `parte` dell'angolo fra i due, mai più di `massimo` rad
+static func gira(v: Vector3, meta: Vector3, parte: float, massimo: float) -> Vector3:
+	var fuori: Vector3 = meta - v * meta.dot(v)
+	var l: float = fuori.length()
+	return v if l < 1e-6 else (v + fuori * (minf(l * parte, massimo) / l)).normalized()
 
 
 ## quanto il muso è lontano dalla strada fra l'aereo e il suo punto d'anticipo, rad

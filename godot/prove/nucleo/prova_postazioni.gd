@@ -175,8 +175,8 @@ func prova_chi_mira_vicino_al_nemico_lo_prende() -> void:
 	verifica(e.any(func(x: Evento) -> bool: return x.tipo == Evento.Tipo.COLPO_AEREO and x.da == b.giocatore.id), "e lo colpisce")
 
 
-## Davide, 24/12: nessun aiuto al tiro, nemmeno alla torretta. Col nemico nel mirino ma di lato, i colpi escono dove puntano le canne
-func prova_alla_torretta_nessun_colpo_e_piegato() -> void:
+## Davide, 24/12 12:52: un aiuto minimo, come per le armi sulle ali. Col nemico nel mirino ma di lato i colpi girano appena verso di lui
+func prova_alla_torretta_l_aiuto_e_un_minimo() -> void:
 	var b: Battaglia = _b25([_zero([30, 830, 380], 0)])
 	_passi(b, 2, ComandiVolo.new())
 	var n: int = _indice(b, &"coda")
@@ -198,7 +198,7 @@ func prova_alla_torretta_nessun_colpo_e_piegato() -> void:
 				fuori = maxf(fuori, x.verso.angle_to(b.postazioni.direzione(io)))
 	uguale(b.postazioni.preso, z.id, "il nemico è nel mirino, di lato")
 	verifica(colpi > 3, "la torretta spara (%d)" % colpi)
-	verifica(fuori < 0.02, "e ogni colpo esce dove puntano le canne (%.3f rad)" % fuori)
+	verifica(fuori > 0.01 and fuori < 0.02 + b.presa.piega, "e i colpi girano poco, mai oltre il massimo (%.3f rad)" % fuori)
 
 
 func prova_dal_traguardo_si_sgancia() -> void:
