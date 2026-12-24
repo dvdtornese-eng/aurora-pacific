@@ -91,6 +91,9 @@ func _ready() -> void:
 		await RenderingServer.frame_post_draw
 		var im: Image = get_viewport().get_texture().get_image()
 		im.convert(Image.FORMAT_RGB8)
+		if _opzioni.has("fotogrammi"):             # --fotogrammi=DIR: un file per istante, per farne un video
+			DirAccess.make_dir_recursive_absolute(_opzioni["fotogrammi"])
+			im.save_png("%s/%04d.png" % [_opzioni["fotogrammi"], foto.size()])
 		foto.append(im)
 		print("MISURA %.2f s: chiamate %d, triangoli %d, scoppi vivi %d, traccianti in volo %d, aerei che fumano %d" % [t,
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
