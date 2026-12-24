@@ -225,6 +225,31 @@ func prova_raffica_un_anello_non_cento_colpi() -> void:
 	verifica(d.raffiche.in_corso.is_empty(), "nessuna raffica appesa")
 
 
+## Davide, 24/12: «la scia del sibilo del proiettile che andava in aria». I miei colpi se ne vanno con un soffio ogni tanto (non uno per colpo:
+## la raffica resta staccata); di quelli altrui si sente solo chi passa vicino
+func prova_il_proiettile_sibila() -> void:
+	_monta()
+	var io: int = p.giocatore.id
+	var soffi: int = 0
+	var prima: int = 0
+	var insieme: int = 0
+	for passo: int in 120:
+		if passo % 5 == 0:
+			_evento(Evento.Tipo.SPARO, 2.0, io, &"m2_127")
+		d.fotogramma(DT)
+		var ora: int = _quante(&"sibilo_mio")
+		insieme = maxi(insieme, ora)
+		soffi += maxi(ora - prima, 0)
+		prima = ora
+	verifica(soffi >= 1 and insieme <= 2, "sparando si sente l'aria, mai più di due soffi insieme (%d, %d)" % [soffi, insieme])
+	uguale(_quante(&"sibilo_vicino"), 0, "e non quella degli altri")
+	var qui := Vector3(0.0, 500.0, 0.0)
+	verifica(RafficheAudio.passa_vicino(qui + Vector3(10.0, 0.0, -600.0), Vector3(0.0, 0.0, 1.0), qui, 30.0, 1500.0), "un colpo che mi sfiora")
+	verifica(not RafficheAudio.passa_vicino(qui + Vector3(10.0, 0.0, -600.0), Vector3(0.0, 0.0, -1.0), qui, 30.0, 1500.0), "uno che va dall'altra parte no")
+	verifica(not RafficheAudio.passa_vicino(qui + Vector3(90.0, 0.0, -600.0), Vector3(0.0, 0.0, 1.0), qui, 30.0, 1500.0), "uno largo novanta metri no")
+	verifica(not RafficheAudio.passa_vicino(qui + Vector3(0.0, 0.0, -3000.0), Vector3(0.0, 0.0, 1.0), qui, 30.0, 1500.0), "uno da tre chilometri no")
+
+
 func prova_motori_per_famiglia() -> void:
 	_monta()
 	var di: Callable = func(tipo: StringName, squadra: int) -> StringName:

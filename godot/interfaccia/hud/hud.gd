@@ -538,6 +538,9 @@ func aggiorna(delta: float) -> void:
 	var vola: bool = io != null and io.vivo and not p.finita
 	var rimasto: int = int(opzionale(io, &"carico_rimasto")) if io != null else -1
 	obiettivi.aggiorna(p)
+	obiettivi.guarda_fronti(p, _dati, rimasto == 0)
+	segni.fronti = obiettivi.fronti
+	segni.fronte = obiettivi.scelto
 	segni.obiettivi = obiettivi.segnati(p, _dati, rimasto == 0)
 	segni.luoghi = obiettivi.luoghi(p, _dati, rimasto == 0)
 	segni.difesi = obiettivi.difesi(p, _dati)

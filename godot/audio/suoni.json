@@ -45,6 +45,8 @@
   "mia_mg77_coda": { "file": ["mg77_coda"], "bus": "Armi", "db": -7.5, "priorita": 80, "insieme": 2 },
   "mia_cannone20": { "file": ["cannone20_mia"], "bus": "Armi", "db": -0.5, "priorita": 93, "anello": true, "_cadenza": "6 colpi/s, come le botte che si vedono" },
   "mia_cannone20_coda": { "file": ["cannone20_coda"], "bus": "Armi", "db": -4.5, "priorita": 80, "insieme": 2 },
+  "sibilo_mio": { "file": ["sibilo_via1", "sibilo_via2", "sibilo_via3"], "bus": "Armi", "db": -11, "db_var": 1.5, "tono_var": 0.1, "priorita": 60, "insieme": 2, "pausa": 0.24, "pausa_var": 0.16 },
+  "sibilo_vicino": { "file": ["sibilo_vicino1", "sibilo_vicino2", "sibilo_vicino3"], "bus": "Armi", "db": -10, "db_var": 2, "tono_var": 0.14, "priorita": 58, "insieme": 2, "pausa": 0.35, "pausa_var": 0.4 },
   "mg50": { "file": ["mg50"], "bus": "Armi", "db": -6.8, "unit": 60, "max": 2500, "priorita": 55, "anello": true, "insieme": 4 },
   "mg50_coda": { "file": ["mg50_coda"], "bus": "Armi", "db": -7.8, "unit": 60, "max": 2500, "priorita": 40, "insieme": 3 },
   "mg77": { "file": ["mg77"], "bus": "Armi", "db": -5.8, "unit": 60, "max": 2500, "priorita": 55, "anello": true, "insieme": 4 },
@@ -164,6 +166,7 @@
       "cannone_contraereo": { "lontano": ["cannone_contraereo_lontano"], "da_metri": 900 }
     },
   "tenuta": 0.16,
+  "sibilo": { "mio": "sibilo_mio", "vicino": "sibilo_vicino", "passa_entro_m": 30, "da_meno_di_m": 1500 },
   "riconosci": [["hispano", "cannone20"], ["ho103", "mg50"], ["an_30", "mg77"], ["20", "cannone20"], ["99", "cannone20"], ["cannon", "cannone20"], ["77", "mg77"], ["97", "mg77"], ["127", "mg50"], ["50", "mg50"], ["m2", "mg50"]],
   "per_squadra": ["mg77", "mg50"]
  },
