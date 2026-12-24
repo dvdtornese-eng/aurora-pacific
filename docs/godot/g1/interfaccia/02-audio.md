@@ -264,6 +264,8 @@ stato messo nulla), **l'avviamento** (nessuna missione parte da fermo e l'evento
 originali ci sono: G04-23 e G04-26), gomme e carrello (mancano gli eventi). Da ascoltare su un iPhone vero.
 
 ### Ascolto lungo e ascolto dal browser (23/12)
+- **Il sibilo** (Davide, 24/12): `sibilo_mio` quando chi gioca spara, un soffio ogni 0,24-0,4 s sotto la raffica; `sibilo_vicino` quando un colpo altrui passa a meno di 30 m
+  (`armi.sibilo` in `suoni.json`, `RafficheAudio.passa_vicino`). Sintetizzati (`sibili()` in `prepara_suoni.py`), senza sorgenti. Prova: `prova_il_proiettile_sibila`.
 - `prove/interfaccia/prova_audio_lunga.gd`: 150 s di battaglia vera. Nessun suono riparte a raffica, il proprio motore non tace,
   sirene e colpi a segno si sentono. La prova chiude i colpi singoli quando finirebbero nel gioco (corre più in fretta del tempo vero).
 - `node strumenti/interfaccia/web/prova-web.mjs --giro=suoni`: registra dall'uscita del browser, in formato iPhone, menu, hangar,
