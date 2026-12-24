@@ -264,7 +264,7 @@ func _grossi(dt: float, b: Battaglia, io: Aereo, t: float) -> void:
 func davanti(b: Battaglia, io: Aereo) -> Vector3:
 	var f: Vector3 = io.vel.normalized() if io.vel.length_squared() > 1.0 else io.avanti()
 	var destra: Vector3 = f.cross(Vector3.UP)
-	destra = destra.normalized() if destra.length_squared() > 0.001 else io.assetto.x
+	destra = destra.normalized() if destra.length_squared() > 0.001 else io.destra()   # dritti in su o in giù
 	var su: Vector3 = destra.cross(f)
 	var presso: bool = caso.numero() < APPRESSO
 	var lontano: float = caso.tra(DAVANTI_M.x, 110.0) if presso else lerpf(110.0, DAVANTI_M.y, caso.numero() * caso.numero())

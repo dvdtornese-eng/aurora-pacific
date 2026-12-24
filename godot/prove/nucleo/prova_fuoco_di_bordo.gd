@@ -150,3 +150,12 @@ func prova_il_resto_della_partita_va_come_senza() -> void:
 			diversi.append("%d %s" % [a.id, con.gruppo_di(a.id)])
 	uguale(diversi, [] as Array[String], "aerei, rotte e colpi presi come senza")
 	uguale(con.esito, senza.esito, "stesso esito")
+
+
+## cabrando dritti il «di lato» si ricava dall'assetto: una volta dava un numero al posto di un vettore
+func prova_scoppio_in_verticale() -> void:
+	var b: Battaglia = _partita(true)
+	b.giocatore.assetto = Quaternion(Vector3.RIGHT, PI * 0.5)
+	b.giocatore.vel = Vector3(0.0, 110.0, 0.0)
+	var p: Vector3 = b.fuoco_bordo.davanti(b, b.giocatore)
+	verifica(p.y > b.giocatore.pos.y, "lo scoppio nasce davanti anche salendo in verticale")
