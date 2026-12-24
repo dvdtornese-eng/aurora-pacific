@@ -8,8 +8,8 @@ extends RefCounted
 ## davanti a lui, dentro la visuale («deve essere tutto scenico»): ci vola in mezzo. Non fanno danno e non toccano nient'altro. Così la
 ## missione resta com'era e il telefono non simula centinaia di proiettili. Il caso è suo.
 
-const LEGGERE_M: float = 3600.0        ## m: da qui aprono mitragliere e cannoncini
-const PESANTI_M: float = 5500.0        ## m: da qui i pezzi grossi delle navi
+const LEGGERE_M: float = Batteria.LEGGERE_M      ## m: da qui aprono mitragliere e cannoncini
+const PESANTI_M: float = Batteria.PESANTI_M      ## m: da qui i pezzi grossi delle navi
 const VICINO_M: float = 700.0          ## m: più vicino di così il fuoco è al massimo
 const CANNE: int = 48                  ## postazioni che sparano insieme al massimo, navi e terra: le più vicine prima [scelta di gioco]
 const CANNE_TERRA: int = 5             ## attorno a ogni mitragliera di terra
@@ -111,13 +111,12 @@ func _arrivi(b: Battaglia, io: Aereo, t: float) -> void:
 			i += 1
 
 
-## chi è a tiro, i più vicini prima. Una nave con pezzi della missione spara finché ne ha uno acceso e in piedi; le altre navi di quella
-## flotta si uniscono quando la flotta ha aperto il fuoco. Le mitragliere di terra accese, ognuna con le sue canne attorno
+## chi è a tiro, i più vicini prima. Una nave con pezzi della missione spara finché ne ha uno acceso e in piedi (si accendono da soli quando
+## chi gioca arriva a tiro, Batteria.passo); le altre navi da guerra o da carico aprono appena lui è a portata. Le mitragliere di terra accese, ognuna con le sue canne attorno
 func _scegli(b: Battaglia, io: Aereo) -> void:
 	batteria.clear()
 	pesanti.clear()
 	var armate: Dictionary[int, bool] = {}   # navi che nella missione hanno pezzi loro
-	var allarme: bool = false
 	var tiro: Array[Vector3] = []            # (distanza, indice, 0 nave o 1 terra)
 	for k: int in b.batterie.size():
 		var x: Batteria = b.batterie[k]
@@ -126,7 +125,6 @@ func _scegli(b: Battaglia, io: Aereo) -> void:
 		if x.a_bordo != null:
 			armate[x.a_bordo.id] = true
 			if x.accesa and x.vivo:
-				allarme = true
 				if not batteria.has(x.a_bordo.id):
 					batteria[x.a_bordo.id] = x.id
 		elif x.accesa and x.vivo:
@@ -140,7 +138,8 @@ func _scegli(b: Battaglia, io: Aereo) -> void:
 		var n: Nave = b.navi[k]
 		if n.squadra == io.squadra or not n.vivo or n.affonda:
 			continue
-		if allarme and not armate.has(n.id):
+		# Davide, 24/12: chi è a portata spara. Le navi senza pezzi di missione non aspettano più l'allarme di un'altra
+		if not armate.has(n.id) and POSTI.has(n.classe) and not b.sorpresa and not b.tacete:
 			batteria[n.id] = n.id
 		if batteria.has(n.id) and n.pos.distance_to(io.pos) < PESANTI_M:
 			tiro.append(Vector3(n.pos.distance_to(io.pos), float(k), 0.0))

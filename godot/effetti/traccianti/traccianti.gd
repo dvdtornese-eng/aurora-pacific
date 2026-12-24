@@ -5,8 +5,7 @@ extends Node3D
 ## cade li calcola lo shader da `tempo_mondo`. Solo le vampe si riscrivono, per restare sulla canna dell'aereo.
 ## Le posizioni sono in coordinate VERE (quelle della simulazione): lo shader toglie `origine`.
 ##
-## La luce colorata (il tracciante) si vede solo per i primi `tratto` metri dalla canna; poi resta il proiettile, un puntino, fino a `brucia`
-## secondi (Davide, 24/12: «traccia breve e poi sparisce, rimane solo il proietto minuscolo»).
+## Aspetto (Davide, 24/12: come nel vecchio gioco web): una linea sottile giallo chiaro che segue il colpo per poco, per tutte le armi.
 ##
 ##   spara(da, vel, vita, tipo, chi, k, nato) -> id   vel = velocità vera del colpo (con quella dell'aereo), k = resistenza (1/m)
 ##   ferma(id, tempo)                      il colpo ha toccato a quell'ora del mondo: la testa si ferma, la coda la raggiunge
@@ -15,23 +14,21 @@ extends Node3D
 ##   svuota(), imposta_profilo(p)
 ## Qui si disegna e basta: chi colpisce chi e quando lo decide la simulazione.
 
-## Per tipo. raggio: metà larghezza della punta del colpo, in metri (l'alone attorno è largo alcune volte tanto); lungo: lunghezza di colpo e scia (m);
-## tratto: metri di tracciante dalla canna; striscia: la scia del foglio (0 mitragliatrice, 2 cannone); vampa: grandezza della vampa (m); cella: la stella del foglio (0 piccola, 2 grande,
-## 3 fuoco di cannone); brucia: secondi in cui il colpo si disegna (tracciante e poi proiettile).
-## L'aspetto è la tavola di Davide (24/12: `effetti/fogli/sparo.webp`, ritagliata da `strumenti/effetti/ritaglia-sparo.py`): punta chiara, alone rosso,
-## scia sottile che sfuma in fumo, stella con scintille alla canna, fumo grigio; il cannone ha vampata più grande e fumo più denso. Dal vecchio gioco
-## solo ritmo e velocità. Restano le sue regole: sottili, brevi, spariscono presto, prospettiva vera, dritti.
+## Per tipo. raggio: metà larghezza della linea, in metri (l'alone attorno è largo alcune volte tanto); lungo: lunghezza della linea (m);
+## vampa: grandezza del bagliore alla bocca (m); brucia: secondi in cui il colpo si disegna.
+## L'aspetto è quello del vecchio gioco (app-sorgenti/aurora-squadron/pacifico/src/grafica/traccianti.js), che per Davide (24/12) annulla la
+## tavola e il «più rossi»: linee sottili, giallo chiaro, poco luminose; vampata piccola e breve; niente stelle né aloni rossi.
 ## tenuto in memoria con lo script: liberato alla chiusura della scena, il programma della scheda si rifà in volo
 const SHADER: Shader = preload("res://effetti/traccianti/traccianti.gdshader")
 const TIPI: Array[Dictionary] = [
-	{"nome": &"usa_50", "raggio": 0.085, "lungo": 14.0, "tratto": 130.0, "striscia": 0, "vampa": 0.40, "cella": 0, "brucia": 0.90},
-	{"nome": &"usa_30", "raggio": 0.065, "lungo": 11.0, "tratto": 115.0, "striscia": 0, "vampa": 0.33, "cella": 0, "brucia": 0.85},
+	{"nome": &"usa_50", "raggio": 0.075, "lungo": 30.0, "vampa": 0.28, "brucia": 0.90},
+	{"nome": &"usa_30", "raggio": 0.06, "lungo": 26.0, "vampa": 0.24, "brucia": 0.85},
 	# [DA VERIFICARE] misure dei 7,7 e dei 20 mm giapponesi, dei 20 americani, dei 40 e dei 25 di bordo
-	{"nome": &"giappone_77", "raggio": 0.065, "lungo": 11.0, "tratto": 115.0, "striscia": 0, "vampa": 0.33, "cella": 0, "brucia": 0.85},
-	{"nome": &"giappone_20", "raggio": 0.12, "lungo": 16.0, "tratto": 160.0, "striscia": 2, "vampa": 0.62, "cella": 2, "brucia": 0.90},
-	{"nome": &"usa_20", "raggio": 0.12, "lungo": 16.0, "tratto": 160.0, "striscia": 2, "vampa": 0.58, "cella": 2, "brucia": 0.90},
-	{"nome": &"contraerea_40", "raggio": 0.22, "lungo": 30.0, "tratto": 230.0, "striscia": 2, "vampa": 2.6, "cella": 3, "brucia": 2.50},
-	{"nome": &"contraerea_25", "raggio": 0.14, "lungo": 24.0, "tratto": 170.0, "striscia": 0, "vampa": 1.7, "cella": 2, "brucia": 2.20},
+	{"nome": &"giappone_77", "raggio": 0.06, "lungo": 26.0, "vampa": 0.24, "brucia": 0.85},
+	{"nome": &"giappone_20", "raggio": 0.085, "lungo": 30.0, "vampa": 0.40, "brucia": 0.90},
+	{"nome": &"usa_20", "raggio": 0.085, "lungo": 30.0, "vampa": 0.38, "brucia": 0.90},
+	{"nome": &"contraerea_40", "raggio": 0.17, "lungo": 45.0, "vampa": 1.8, "brucia": 2.50},
+	{"nome": &"contraerea_25", "raggio": 0.11, "lungo": 38.0, "vampa": 1.2, "brucia": 2.20},
 ]
 
 const VAMPE: int = 192          # posti dell'anello delle vampe
@@ -44,12 +41,11 @@ const G: float = 9.8
 const LENTO: float = 1.0                ## velocità a cui si guardano i colpi degli aerei: 1 = quella vera, come nel vecchio gioco (Davide, 24/12)
 const DI_BORDO_AEREI: int = 5           ## i primi di TIPI: gli altri sono contraerea, che si vede alla sua velocità
 # la prospettiva della riga, gli stessi numeri dello shader
-const PX_MIN: float = 1.2
-const PX_QUOTA: float = 0.0017
-const PX_MAX: float = 0.0034
-const PIENA_BORDO: float = 0.55
-const PALLOTTOLA: float = 0.7          ## m: il proiettile dopo il tracciante
-const LONTANO_DAL_SEGNO: float = 6.0   # un colpo a segno più lontano di così dal tracciante non è il suo (m)
+const PX_MIN: float = 0.8
+const PX_QUOTA: float = 0.0013
+const PX_MAX: float = 0.0025
+const PIENA_BORDO: float = 0.75
+const LONTANO_DAL_SEGNO: float = 8.0   # un colpo a segno più lontano di così dal tracciante non è il suo (m): coi colpi «appena accanto» il punto è sulla lamiera
 const NIENTE := Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO)
 
 var _indice: Dictionary[StringName, int] = {}
@@ -87,13 +83,10 @@ func _init() -> void:
 	_materiale.shader = SHADER
 	_materiale.render_priority = 2   # dopo il fumo delle scie
 	var misure := PackedVector4Array()
-	var tratti := PackedFloat32Array()
 	for r: Dictionary in TIPI:
 		_brucia.append(r["brucia"])
-		misure.append(Vector4(r["raggio"], r["lungo"], r["striscia"], r["cella"]))
-		tratti.append(r["tratto"])
+		misure.append(Vector4(r["raggio"], r["lungo"], 0.0, 0.0))
 	_materiale.set_shader_parameter(&"misura", misure)
-	_materiale.set_shader_parameter(&"tratto", tratti)
 	_materiale.set_shader_parameter(&"foglio", load("res://effetti/fogli/sparo.webp"))
 	_id.resize(COLPI)
 	_da.resize(COLPI)
@@ -168,7 +161,7 @@ static func aspetto(tipo: int, distanza: float, altezza: float, campo: float) ->
 	var px1: float = 2.0 * tan(deg_to_rad(campo) * 0.5) / altezza
 	var vera: float = float(TIPI[tipo]["raggio"]) / (distanza * px1)
 	var minima: float = maxf(PX_MIN, PX_QUOTA * altezza)
-	var piena: float = sqrt(clampf(vera / minima, 0.0, 1.0))
+	var piena: float = pow(clampf(vera / minima, 0.0, 1.0), 0.25)
 	if tipo >= DI_BORDO_AEREI:
 		piena = maxf(piena, PIENA_BORDO)
 	return Vector2(clampf(vera, minima, maxf(minima, PX_MAX * altezza)), piena)

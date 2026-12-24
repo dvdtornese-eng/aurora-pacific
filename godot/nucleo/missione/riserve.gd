@@ -125,6 +125,7 @@ static func terra(b: Battaglia, nome: StringName) -> void:
 			if d["id"] == String(nome):
 				b._metti_batteria(d)
 				b.batterie[-1].accesa = (prima as Batteria).accesa
+				b.batterie[-1].fermata = (prima as Batteria).fermata
 				b.batterie[-1].a_tutti = (prima as Batteria).a_tutti
 	else:
 		for d: Dictionary in b._dati["bersagli"]:
