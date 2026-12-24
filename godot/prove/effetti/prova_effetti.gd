@@ -170,6 +170,45 @@ func prova_colpi_e_fiamme_cadono_sul_modello() -> void:
 	fx.queue_free()
 
 
+## conta le proteste per un materiale già tolto. L'ascolto di tutte le prove (AscoltoErrori) le lascia passare: qui sono la cosa da guardare
+class MaterialiPersi:
+	extends Logger
+	var quanti: int = 0
+
+	func _log_error(_f: String, _file: String, _riga: int, codice: String, _perche: String, _avvisa: bool, _genere: int, _tracce: Array[ScriptBacktrace]) -> void:
+		quanti += int(codice.contains("\"material\" is null"))
+
+
+## finito il volo o chiuso il gioco, gli effetti se ne vanno prima degli aerei: chi è stato colpito deve aver già ripreso la sua vernice
+func prova_finito_il_volo_gli_aerei_colpiti_riprendono_la_vernice() -> void:
+	var fx: Effetti = _effetti()
+	var a: Aereo = _aereo(7)
+	var maglie: Array[Node] = _viste[7].find_children("*", "MeshInstance3D", true, false)
+	var prima: Array = maglie.map(func(m: MeshInstance3D) -> Material: return m.get_active_material(0) if m.mesh != null else null)
+	var e: Evento = _evento(Evento.Tipo.COLPO_AEREO, 7)
+	var s: Sagome.Sagoma = Sagome.new().di(&"a6m")
+	for i: int in s.quante:
+		e.pos = a.pos + a.assetto * s.centro(i)
+		fx.evento(e)
+	var cambiate: int = 0
+	for i: int in maglie.size():
+		cambiate += int(prima[i] != null and (maglie[i] as MeshInstance3D).get_active_material(0) != prima[i])
+	verifica(fx.danni.quanti() == 1 and cambiate > 0, "l'aereo colpito ha la vernice coi buchi (%d parti)" % cambiate)
+	var ascolto := MaterialiPersi.new()
+	OS.add_logger(ascolto)
+	radice.remove_child(fx)
+	var diverse: int = 0
+	for i: int in maglie.size():
+		diverse += int(prima[i] != null and (maglie[i] as MeshInstance3D).get_active_material(0) != prima[i])
+	uguale(diverse, 0, "via gli effetti, ogni parte ha di nuovo la sua vernice")
+	fx.free()
+	radice.remove_child(_palco)
+	_palco.free()
+	OS.remove_logger(ascolto)
+	_viste.clear()
+	uguale(ascolto.quanti, 0, "nessun aereo resta con una vernice che non c'è più")
+
+
 ## Davide, 23/12: la contraerea fa tremare lo schermo, di più se colpisce, poco e solo da vicino se sfiora; la mira non si tocca
 func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
 	# Davide, 24/12: «la vibrazione è eccessiva, quasi da impedire di giocare»: a colpo pieno al massimo 3 punti sui 390 di un iPhone di lato
