@@ -39,8 +39,11 @@ func _ritmo(b: Battaglia, metri: float, secondi: float) -> Vector2i:
 
 func prova_piu_vicino_piu_fuoco() -> void:
 	var b: Battaglia = _partita(true)
+	# 24/12, Davide: chi è a tiro spara (prova_a_tiro). Tacciono prima dell'allarme solo negli attacchi a sorpresa
+	b.sorpresa = true
 	var fermi: Vector2i = _ritmo(b, 600.0, 3.0)
-	uguale(fermi, Vector2i.ZERO, "le navi che non sono ancora in assetto non sparano")
+	uguale(fermi, Vector2i.ZERO, "di sorpresa: le navi che non sono ancora in assetto non sparano")
+	b.sorpresa = false
 	for x: Batteria in b.batterie:
 		x.accesa = true
 	var vicino: Vector2i = _ritmo(b, 600.0, 10.0)

@@ -25,7 +25,8 @@ func _passo(b: Battaglia, c: ComandiVolo) -> void:
 
 ## una partita vera, dall'inizio: tutto ciò che la direttiva del 23/12 chiede alla battaglia si guarda qui dentro, in una volta sola
 func prova_va_avanti_da_sola() -> void:
-	var b: Battaglia = _apri(2)
+	# seme 1: un'ondata aspetta quando in aria si è al tetto, e l'intervallo si allunga (col seme 2 dal 24/12, col 4 anche senza i colpi di striscio)
+	var b: Battaglia = _apri(1)
 	var chi: PilotaFinto = PilotaFinto.new()
 	var aperti: Dictionary = {}
 	var noti: Dictionary[int, bool] = {}

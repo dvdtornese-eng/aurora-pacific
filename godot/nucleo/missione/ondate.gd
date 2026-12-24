@@ -285,6 +285,9 @@ func _segui(b: Battaglia, v: Volo, t: float) -> void:
 					x.partenza = GruppoMissione.Partenza.FATTA      # l'ultimo è in aria: si va, e in formazione ci si mette per strada
 					x.sq.ha_meta = false
 					x.sq.vel_crociera = x.velocita
+					for a: Aereo in x.sq.membri:                    # chi si è staccato in questo passo ha ancora il comando del carrello giù
+						if a.comandi.carrello:
+							a.comandi.azzera()
 			if g.vivi() == 0 or g.partenza != GruppoMissione.Partenza.SUL_PONTE:
 				v.stato = &"in_volo"
 		&"in_volo":
