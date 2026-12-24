@@ -17,6 +17,7 @@ class Vista:
 	var tipo: StringName
 	var velocita: float = 800.0
 	var resistenza: float = 0.0006
+	var resistenza_tesa: float = 0.0006   ## quella dei colpi di chi gioca (tiro.json «volo_colpi»)
 	var vita: float = 2.2
 	var veri: int = 1                ## colpi veri dentro un colpo della simulazione: ognuno ha la sua vampa
 	var intervallo: float = 0.1      ## secondi fra un colpo simulato e il successivo
@@ -45,7 +46,7 @@ func _leggi(arma: StringName, squadra: int) -> Vista:
 		v.vita = d.get("vita", v.vita)
 		v.veri = maxi(int(d.get("veri_per_colpo", 1)), 1)
 		v.intervallo = 60.0 / maxf(float(d.get("cadenza_simulata", 600.0)), 1.0)
-	v.resistenza *= resistenza_volo()
+	v.resistenza_tesa = v.resistenza * resistenza_volo()
 	return v
 
 

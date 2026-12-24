@@ -137,9 +137,10 @@ func prova_disposizione_nei_formati_e_nelle_lingue() -> void:
 static func _aereo_sullo_schermo(b: Banco, tipo: StringName, vel: float) -> Array[Rect2]:
 	var scheda: SchedaMezzo = SchedaMezzo.di(tipo)
 	var schermo: Vector2 = b.hud.size
-	var fov: float = Regia.FOV[Regia.Vista.INSEGUI]
+	var fov: float = Regia.campo_di(Regia.Vista.INSEGUI, schermo)
 	var mezzo_campo: float = tan(deg_to_rad(fov) * 0.5)
-	var quanto: float = Inquadratura.quanto_a(Inquadratura.per_velocita(scheda.misure, fov, schermo / b.hud.k, scheda.centro), vel)
+	var quanto: float = Inquadratura.quanto_a(Inquadratura.per_velocita(scheda.misure, Regia.CAMPO_MISURA, schermo / b.hud.k, scheda.centro), vel)
+	quanto *= Inquadratura.arretra(Regia.CAMPO_MISURA, fov)
 	var punti: PackedVector3Array = Inquadratura.sagoma(scheda.misure, scheda.centro)
 	var pezzi: Array[Rect2] = []
 	for i: int in range(0, punti.size(), 8):
