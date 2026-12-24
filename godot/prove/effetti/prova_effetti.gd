@@ -438,7 +438,12 @@ func prova_gli_spari_si_contano() -> void:
 ## il colpo si disegna con la stessa resistenza dell'aria del nucleo, se no la riga di luce resta indietro rispetto a dove colpisce
 func prova_la_resistenza_disegnata_e_quella_dei_dati() -> void:
 	var arma: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/armi/m2_50.json"))
-	vicino(ArmiViste.new().di(&"m2_50", Mezzo.USA).resistenza, float(arma["resistenza"]) * ArmiViste.resistenza_volo(), 1e-9, "arma per volo_colpi")
+	var vista: ArmiViste.Vista = ArmiViste.new().di(&"m2_50", Mezzo.USA)
+	var nucleo: Armi.Arma = Armi.new().arma(&"m2_50")
+	vicino(vista.resistenza, float(arma["resistenza"]), 1e-9, "gli altri aerei: l'arma com'è")
+	vicino(vista.resistenza_tesa, float(arma["resistenza"]) * ArmiViste.resistenza_volo(), 1e-9, "chi gioca: arma per volo_colpi")
+	vicino(vista.resistenza, nucleo.resistenza, 1e-9, "come il nucleo")
+	vicino(vista.resistenza_tesa, nucleo.resistenza_tesa, 1e-9, "come il nucleo, colpi di chi gioca")
 
 
 ## Davide, 22/12: «rimangono come degli aghi che poi volano nel cielo all'infinito». Un colpo di mitragliatrice vive 2,2 secondi, la sua luce no
