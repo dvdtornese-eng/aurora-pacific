@@ -704,6 +704,26 @@ def a_segno():
               -2, 0.0005, 0.2)
 
 
+def sibili():
+    """l'aria che il proiettile taglia: un soffio stretto che scende di tono e se ne va. Davide, 24/12: «la scia del sibilo del
+    proiettile che andava in aria». È rumore, non una nota: se no diventa un fischietto"""
+    g = np.random.default_rng(2412)
+
+    def soffio(durata, alto, basso, largo, colmo):
+        n = int(durata * SR)
+        u = np.arange(n) / n
+        nube = filtro(g.normal(0, 1, n), bassi=largo) + 1j * filtro(g.normal(0, 1, n), bassi=largo)
+        fase = 2 * np.pi * np.cumsum(alto * (basso / alto) ** u) / SR
+        forma = np.minimum(1, u / colmo) ** 1.5 * np.exp(-np.maximum(u - colmo, 0) * 5.0)
+        return filtro(np.real(nube * np.exp(1j * fase)) * forma, alti=350, bassi=6500, ordine=2)
+
+    # via: il colpo parte forte e si allontana; vicino: arriva, sfiora e passa
+    for i, (alto, basso) in enumerate(((4300, 1150), (3700, 950), (4900, 1350))):
+        colpo(f'sibilo_via{i + 1}', soffio(0.42, alto, basso, 420, 0.06), -6, 0.002, 0.08)
+    for i, (alto, basso) in enumerate(((3300, 800), (2800, 700), (3900, 1000))):
+        colpo(f'sibilo_vicino{i + 1}', soffio(0.34, alto, basso, 380, 0.3), -6, 0.004, 0.06)
+
+
 # ---------------------------------------------------------------- la radio di Honolulu: chitarra hawaiana sintetizzata
 
 def midi(n):
@@ -839,7 +859,7 @@ def musica():
     scrivi('radio_honolulu', rms(honolulu(), -19), SR, 1, gira=True)
 
 
-PASSI = (motori, armi, gomme, urti, scoppi, aerei_e_navi, ambiente, sintetici, a_segno, musica)
+PASSI = (motori, armi, gomme, urti, scoppi, aerei_e_navi, ambiente, sintetici, a_segno, sibili, musica)
 
 
 def main():

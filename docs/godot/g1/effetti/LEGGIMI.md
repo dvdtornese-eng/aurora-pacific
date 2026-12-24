@@ -106,8 +106,12 @@ il gioco si fermava al primo aereo colpito.
 Misurato il 22/12 in Chrome: al massimo 24 chiamate di disegno per tutta la scena; un aereo che esplode ne aggiunge 2 o 3. Velocità su un iPhone vero: [DA VERIFICARE].
 
 ## Lo sparo dal 24/12 (prevale sulle sezioni più vecchie)
-- Come nel vecchio gioco: linea sottile giallo chiaro, larga uguale da capo a coda, che segue il colpo; vampa piccola e schiacciata. Niente stelle, aloni rossi o foglio di figure (resta solo lo sbuffo di fumo).
-- Di giorno la linea **copre** il fondo invece di sommarsi (`copre` in `traccianti.gdshader`): sommata al blu del mare diventa grigia.
+- 24/12 12:52, Davide: via le linee gialle, si torna alla prima versione del 22/12 (commit 7a94d7cd9). Di un colpo si vede la **scia di fumo** (`VERTEX.z = 0` nella
+  rete, classe 3 nel fragment): nasce sottile, si allarga, si sfilaccia e si scioglie in meno di un secondo (`scia`, `resta` in `Traccianti.TIPI`). Il proiettile è un puntino
+  bianco caldo, la vampa un soffio, e poi lo sbuffo di fumo. Uguale per aerei, navi e armi a terra. Il colpo va dritto: niente caduta disegnata.
+- La battaglia di Midway comincia all'alba: proiettile e vampa seguono la luce attorno (`chiaro_attorno`), se no con l'esposizione aperta sono mattoncini bianchi; il
+  fumo prende la luce del cielo dietro, se no contro l'alba pare fuliggine. Ogni ritocco si guarda alle 10, alle 5:24, alle 19 e alle 21:30 (`--ora=`).
+- Controlli: `spari-finiti` e `spari-alba` («scia» = punti più chiari che a cielo pulito), nessuna «luce calda» in `colpo-lontano` e `nave-spara`.
 
 ## Traccianti e colpi a segno (22/12, dopo la prova di Davide: «aghi che volano all'infinito», «i colpi li trapassano senza effetto»)
 - Un colpo di mitragliatrice vive 2,2 secondi nel nucleo, ma la sua **luce** 0,8-1,2 (`brucia` in `Traccianti.TIPI`), poi arrossa, sfarfalla, cala più in
