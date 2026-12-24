@@ -617,8 +617,12 @@ func leggi(c: ComandiVolo, passo: int) -> void:
 	if Impostazioni.leggi("comandi/inverti_beccheggio"):
 		sy = -sy
 
-	# schivata: una sfuggita di lato scritta sui comandi di sempre (ala giù, poi si tira), quindi entra anche nel replay
-	if _schivata and passo - _schivata_passo >= SCHIVATA_RICARICA:
+	# schivata: come nel gioco web, ogni pressione fa la manovra successiva del giro (tonneau, Immelmann, scarto): la vola il
+	# modello arcade, che ha anche la ricarica. Il volo realistico quelle manovre non le ha: lì resta la sfuggita di lato scritta
+	# sui comandi di sempre (ala giù, poi si tira)
+	var realistico: bool = aereo != null and aereo.modello is VoloFisico
+	c.manovra = _schivata and not realistico
+	if _schivata and realistico and passo - _schivata_passo >= SCHIVATA_RICARICA:
 		_schivata_passo = passo
 		_schivata_verso = -1.0 if sx < -0.1 else 1.0
 	_schivata = false
