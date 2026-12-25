@@ -84,7 +84,6 @@ func _ready() -> void:
 			t += ogni
 	_da_scattare.sort()
 	_principale = (load("res://avvio/principale.tscn") as PackedScene).instantiate() as Principale
-	_principale.process_mode = Node.PROCESS_MODE_PAUSABLE     # come nel gioco: se no, fermata la partita per la foto, la camera continua e l'aereo esce 3 m più vicino del vero
 	add_child(_principale)
 	_principale.seme = _opzioni.get("seme", "1").to_int()
 	_mano = Mano.new(_principale.seme)

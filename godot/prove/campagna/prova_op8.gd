@@ -137,18 +137,12 @@ func prova_op8_g2_ultima_luce_sulla_hiyo() -> void:
 
 ## la Hiyo non si salva, qualunque cosa faccia chi gioca; e dopo il taglio in nero non resta in giro nessuno del primo tempo da inseguire
 func prova_op8_g2_dopo_il_taglio_restano_solo_quelli_nuovi() -> void:
-	# a mani ferme una volta su otto si arriva al taglio (le altre si cade o si esce dall'area): si cerca quella, non un seme fisso
-	var b: Battaglia = null
-	for seme: int in range(1, 17):
-		b = Battaglia.new()
-		b.prepara(Campagna.missione(&"op8-g2"), seme)
-		while not b.storia.scattati.has(&"contro_luce") and not b.finita and b.secondi() < 260.0:
-			b.eventi.clear()
-			b.passo(ComandiVolo.new())
-			b.passo_n += 1
-		if b.storia.scattati.has(&"contro_luce"):
-			break
-	verifica(b.storia.scattati.has(&"contro_luce"), "op8-g2: almeno una partita arriva dopo il taglio")
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op8-g2"), 2)
+	while not b.storia.scattati.has(&"contro_luce") and not b.finita and b.secondi() < 260.0:
+		b.eventi.clear()
+		b.passo(ComandiVolo.new())
+		b.passo_n += 1
 	verifica(b.storia.scattati.has(&"siluro"), "op8-g2: il siluro ferma la Hiyo")
 	for g: StringName in [&"picchiatori", &"cani", &"da_nord", &"siluri_sud", &"cani_bassi"]:
 		uguale(b.gruppi[g].sq.membri.filter(func(a: Aereo) -> bool: return a.vivo).size(), 0, "op8-g2: dopo il taglio %s non c'è più" % g)

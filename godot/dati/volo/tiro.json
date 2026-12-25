@@ -4,9 +4,7 @@
  "profili": {"arcade": {"letalita": 1.8}, "realistica": {"letalita": 1.0}},
  "volo_colpi": {
   "nota": "23/12, Davide: i colpi fra aerei vanno dritti (nessuna caduta) e arrivano lontano. «resistenza» moltiplica quella scritta in ogni arma (meno di 1 = perdono meno velocità). La contraerea tira ancora a parabola",
-  "resistenza": 0.5,
-  "gittata": 1.15,
-  "nota_gittata": "Davide, 25/12: gittata leggermente più lunga per i proiettili di tutti gli aerei. Ogni arma arriva «gittata» volte più lontano con la stessa forza (vive di più, l'aria la frena di meno) vale anche per la portata dei mitraglieri. Di altrettanto sono cresciute le distanze da cui si apre il fuoco, che stanno in presa.gd (chi gioca), postazioni.gd (torrette), profili_ia.gd e pilota_ia.gd (piloti dell'IA)"
+  "resistenza": 0.5
  },
  "giocatore": {
   "nota": "Quanto fanno male i colpi di chi gioca. «presa»: quando c'è il cerchio del mirino (volo arcade o a dito); «senza_presa»: «Realistico» senza dito; in più col cerchio: «caccia» sui caccia nemici (più basso = reggono di più), «bombardiere» su chi non è un caccia",

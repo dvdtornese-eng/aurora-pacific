@@ -18,10 +18,10 @@ const SOTTO_IL_TETTO: float = 250.0    ## m
 const RICORDA_S: float = 30.0          ## s: per tanto un caduto può essere ancora nei pensieri di un pilota
 
 
-static func fuori_vista(b: Battaglia, p: Vector3, lontano: float = LONTANO, vicino: float = VICINO) -> bool:
+static func fuori_vista(b: Battaglia, p: Vector3, lontano: float = LONTANO) -> bool:
 	var d: Vector3 = p - b.giocatore.pos
 	var l: float = d.length()
-	return l > lontano or (l > vicino and b.giocatore.avanti().dot(d / l) < VISTA)
+	return l > lontano or (l > VICINO and b.giocatore.avanti().dot(d / l) < VISTA)
 
 
 ## non è rimasto niente di quel gruppo: né in volo, né in caduta, né bombe in aria. Un gruppo mai entrato è pronto

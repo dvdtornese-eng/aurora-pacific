@@ -5,14 +5,11 @@ extends RefCounted
 ## Riferimento dell'aereo: x destra, y alto, −z muso, origine nel baricentro.
 
 const VICINA: float = 8.0                ## m dietro al baricentro che la camera vuole alla velocità di crociera (CHASE_ARENA del gioco web)
-## 25/12, Davide: «i colpi finiscono esattamente all'altezza del timone di coda». Più alta sta la camera, più la strada dei colpi si stacca
-## dalla deriva: con 2,8 m e il Corsair arrivavano allo stesso punto dello schermo
-const SOPRA: float = 3.8
+const SOPRA: float = 2.8
 const MIRA: float = 30.0                 ## si guarda un punto a questi metri davanti al muso
 ## dove sta l'aereo, dall'alto dello schermo (frazione). Il gioco web lo teneva a 0,39 con l'orizzonte a un quarto: si vedeva
-## soprattutto mare e a 15 fps non si abbatteva più (strumenti/collaudi/giocata.mjs). Dal 25/12 (Davide: «abbassa un po' l'aereo dentro la
-## visuale», «gli spari al centro del quadro») sta a 0,62, era 0,55, e i colpi arrivano a metà schermo
-const ALTEZZA: float = 0.62
+## soprattutto mare e a 15 fps non si abbatteva più (strumenti/collaudi/giocata.mjs). Qui l'orizzonte sta a poco più di due quinti
+const ALTEZZA: float = 0.55
 const SEGUE: float = 10.5                ## quanto in fretta la camera raggiunge il suo punto, 1/s
 const SEGUE_SU: float = 6.0
 const LARGO_IN_PIEDI: float = 0.75       ## telefono in piedi: l'apertura alare non supera questa parte della larghezza
@@ -30,7 +27,7 @@ const LARG_MAX: float = 0.80
 const LARG_MIN: float = 0.46
 const ALTO: float = 0.46
 const BORDO_ALTO: float = 0.10
-const BORDO_BASSO: float = 0.76
+const BORDO_BASSO: float = 0.72
 const PUNTI_TELEFONO: float = 500.0      ## sotto questa altezza (in punti, non in pixel) è un telefono di lato
 const PUNTI_LATI: float = 209.0
 

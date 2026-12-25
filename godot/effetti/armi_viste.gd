@@ -46,13 +46,11 @@ func _leggi(arma: StringName, squadra: int) -> Vista:
 		v.vita = d.get("vita", v.vita)
 		v.veri = maxi(int(d.get("veri_per_colpo", 1)), 1)
 		v.intervallo = 60.0 / maxf(float(d.get("cadenza_simulata", 600.0)), 1.0)
-	v.resistenza /= volo_colpi("gittata")
-	v.vita *= volo_colpi("gittata")
-	v.resistenza_tesa = v.resistenza * volo_colpi("resistenza")
+	v.resistenza_tesa = v.resistenza * resistenza_volo()
 	return v
 
 
-## i numeri con cui il nucleo ritocca ogni arma («resistenza», «gittata»): senza la voce nei dati è 1, l'arma com'è
-static func volo_colpi(voce: String) -> float:
+## senza la voce nei dati è 1: la resistenza dell'arma com'è
+static func resistenza_volo() -> float:
 	var tiro: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TIRO))
-	return float((tiro.get("volo_colpi", {}) as Dictionary).get(voce, 1.0))
+	return float((tiro.get("volo_colpi", {}) as Dictionary).get("resistenza", 1.0))

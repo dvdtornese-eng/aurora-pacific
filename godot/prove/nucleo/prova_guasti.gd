@@ -116,7 +116,7 @@ func prova_i_colpi_finiscono() -> void:
 		if fine.size() == 2:
 			vicino(fine[0], w.vita, 0.05, "%s: la vita di un colpo d'aereo" % chiave)
 			vicino(fine[1], w.vita * 3.0, 0.05, "%s: chi tira più lontano lo dice" % chiave)
-		verifica(w.velocita * w.vita < 2200.0 * armi.gittata, "%s: nessuno colpisce a più di due chilometri e mezzo" % chiave)      # 2,2 km fino al 25/12, poi Davide ha chiesto la gittata più lunga
+		verifica(w.velocita * w.vita < 2200.0, "%s: nessuno colpisce a più di due chilometri" % chiave)
 
 
 ## dove l'ala non c'è più, il colpo passa
