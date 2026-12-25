@@ -72,6 +72,9 @@ static func della_missione(missione: Dictionary) -> Array[StringName]:
 		# le città del Giappone sono fatte di case vere, che stanno in un pacchetto loro (lo usano più mappe)
 		var dati: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MondoSim.MAPPE % [mappa, "json"]))
 		vie.append_array(PackedStringArray(dati.get("case", [])))
+	var attorno: String = AmbienteMissione.contorno(missione)
+	if attorno != "":
+		vie.append(MondoSim.MAPPE % [attorno, "bin"])
 	vie.append(Scorta.VOLTO % [Scorta.volto(missione), Scorta.volto(missione)])
 	var nomi: Array[StringName] = [Taglio.VOLO, StringName("voci-%s" % missione.get("id", ""))]
 	for v: String in vie:

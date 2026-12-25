@@ -69,6 +69,14 @@ func con_mappa() -> bool:
 	return _con_mappa
 
 
+## le isole attorno alla mappa, sopra il terreno di `metti_mappa` (null = nessuna)
+func metti_contorno(g: GrigliaQuote) -> void:
+	var m: ShaderMaterial = terra.material as ShaderMaterial
+	m.set_shader_parameter(&"quote2", g.texture(true) if g != null else null)
+	m.set_shader_parameter(&"area2", g.rettangolo() if g != null else Vector4.ZERO)
+	m.set_shader_parameter(&"scala2", Vector2(g.quota_min, g.quota_max - g.quota_min) if g != null else Vector2.ZERO)
+
+
 ## dove si è e dove si ha il muso (x, z): il terreno gira e scorre sotto
 func metti_posizione(qui: Vector2, avanti: Vector2) -> void:
 	if guasto >= 0.0:
