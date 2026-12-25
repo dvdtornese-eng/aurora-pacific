@@ -11,9 +11,13 @@ const MAI: float = 1.0e9
 ## stelle del debriefing: episodi vinti
 const STELLE: Array[int] = [3, 8, 15]
 const MITRAGLIERE: Dictionary[String, String] = {"usa": "mitragliere_127", "giappone": "mitragliere_25"}
-const RUOLI: Dictionary[String, String] = {"bombarda": "bombardiere", "picchiata": "picchiatore", "silura": "silurante", "mitraglia": "caccia", "atterra": "bombardiere"}
+const RUOLI: Dictionary[String, String] = {"bombarda": "bombardiere", "picchiata": "picchiatore", "silura": "silurante", "mitraglia": "caccia", "atterra": "bombardiere",
+	"ricognizione": "bombardiere"}
+const SCHIERATI: Dictionary[String, String] = {"bombarda": "vic", "picchiata": "vic", "silura": "siluranti_linea", "mitraglia": "sezione", "atterra": "sezione",
+	"ricognizione": "sezione"}
+## chi vola da solo e riesce se arriva in fondo vivo, non se colpisce qualcosa
+const DA_SOLI: Array[String] = ["atterra", "ricognizione"]
 const ACCANTO: Array = [64.0, 19.0, 6.0]       ## Gregario.ACCANTO, scritto qui: a nominare Gregario il menu si porterebbe dietro la battaglia
-const SCHIERATI: Dictionary[String, String] = {"bombarda": "vic", "picchiata": "vic", "silura": "siluranti_linea", "mitraglia": "sezione", "atterra": "sezione"}
 
 ## lo scenario cambiato nello studio (Bozza): finché c'è, la battaglia aperta con quel nome si fa con quello
 static var mio: Dictionary = {}
@@ -61,12 +65,55 @@ static func _leggi(nome: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(CARTELLA + nome + ".json"))
 
 
+## i tipi di aerei di questa battaglia: dove lo scenario scrive «@nome» si prende il prossimo di quella rosa (`rose`), senza ripetersi finché
+## ce n'è. Ogni battaglia riparte da dove si era fermata quella di prima (`mano`): in poche partite si vedono tutti, e in una sola non se ne
+## scaricano né se ne tengono in memoria troppi
+static func coi_tipi(q: Dictionary, loro: String, mano: int) -> Dictionary:
+	var rose: Dictionary = q.get("rose", {})
+	var usi: Dictionary[String, int] = {}
+	for x: Variant in [q["ondate"], q["ronde"], q["cacciatori"][loro], q["assi"][loro]]:
+		_conta_rose(x, usi)
+	var prossimi: Dictionary[String, int] = {}
+	for nome: String in usi:
+		prossimi[nome] = posmod(mano * usi[nome], (rose[nome] as Array).size())
+	for k: String in ["ondate", "ronde"]:
+		q[k] = _vesti(q[k], rose, prossimi)
+	for k: String in ["cacciatori", "assi"]:      # quelli della parte di chi gioca non vengono a cercarlo: non si contano e non si vestono
+		q[k][loro] = _vesti(q[k][loro], rose, prossimi)
+	return q
+
+
+static func _conta_rose(v: Variant, usi: Dictionary[String, int]) -> void:
+	if v is String and (v as String).begins_with("@"):
+		var nome: String = (v as String).substr(1)
+		usi[nome] = usi.get(nome, 0) + 1
+	elif v is Array or v is Dictionary:
+		for x: Variant in (v if v is Array else (v as Dictionary).values()):
+			_conta_rose(x, usi)
+
+
+static func _vesti(v: Variant, rose: Dictionary, prossimi: Dictionary[String, int]) -> Variant:
+	if v is String and (v as String).begins_with("@"):
+		var nome: String = (v as String).substr(1)
+		var rosa: Array = rose[nome]
+		prossimi[nome] += 1
+		return rosa[(prossimi[nome] - 1) % rosa.size()]
+	if v is Array:
+		return (v as Array).map(func(x: Variant) -> Variant: return _vesti(x, rose, prossimi))
+	if v is Dictionary:
+		var r: Dictionary = {}
+		for k: Variant in v:
+			r[k] = _vesti(v[k], rose, prossimi)
+		return r
+	return v
+
+
 static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	if not s.has("scenario"):
 		s["scenario"] = di_oggi()
-	var q: Dictionary = scenario(s["scenario"])
 	var noi: String = ScritturaModi.parte_di(s["aereo"])
 	var loro: String = ScritturaModi.contro(noi)
+	var q: Dictionary = coi_tipi(scenario(s["scenario"]), loro, int(s.get("mano", s["seme"])))
 	var amb: Dictionary = q["ambiente"]
 	if q.has("cieli"):
 		amb = amb.merged(ScritturaModi.uno(q["cieli"], caso), true)
@@ -141,7 +188,7 @@ static func _flotte(q: Dictionary, navi: Array, cannoni: Array) -> Array:
 	return voci
 
 
-## tutti i gruppi che possono volare: all'inizio aspettano, e quanti sono si decide ogni volta
+## tutti i gruppi che possono volare: all'inizio aspettano (uno per gruppo, per averne pronto il modello), e quanti sono si decide ogni volta
 static func _gruppi(s: Dictionary, q: Dictionary, noi: String, loro: String) -> Array:
 	# il compagno è già lì, un po' davanti (Davide, 17/12). Aspettava che si liberasse un posto in aria: arrivava dopo un minuto e mezzo
 	var r: Array = [ScritturaModi.compagno(s, noi).merged({"gregario": true, "accanto": {"a": "giocatore", "scarto": ACCANTO}}, true)]
@@ -161,7 +208,8 @@ static func _gruppi(s: Dictionary, q: Dictionary, noi: String, loro: String) -> 
 	for v: Dictionary in q["ronde"]:
 		r.append(_gruppo(v["id"], v["tipo"], v["parte"], {"tipo": "pattuglia", "centro": v["dove"], "raggio_m": v["raggio_m"], "ingaggia_m": 4500}, q, true))
 	for nome: String in ["cacciatori", "altri_cacciatori", "terzi_cacciatori", "assi"]:
-		var g: Dictionary = _gruppo(nome, (q["assi"] if nome == "assi" else q["cacciatori"])[loro]["tipo"], loro, {"tipo": "attacca", "gruppi": ["giocatore", "gregario"], "stile": "duello"}, q, true)
+		var chi: Dictionary = (q["assi"] if nome == "assi" else q["cacciatori"])[loro]
+		var g: Dictionary = _gruppo(nome, (chi.get("altri", {}) as Dictionary).get(nome, chi["tipo"]), loro, {"tipo": "attacca", "gruppi": ["giocatore", "gregario"], "stile": "duello"}, q, true)
 		if nome == "assi":
 			g["esperienza"] = "asso"
 		r.append(g)
@@ -172,7 +220,7 @@ static func _gruppi(s: Dictionary, q: Dictionary, noi: String, loro: String) -> 
 
 
 static func _gruppo(id: String, tipo: String, parte: String, compito: Dictionary, q: Dictionary, bassi: bool) -> Dictionary:
-	var g: Dictionary = ScritturaModi.gruppo(id, tipo, parte, 2, compito if not compito.is_empty() else {"tipo": "rientra", "verso": "midway"}, ScritturaModi.dopo({}, [0, 0], 95))
+	var g: Dictionary = ScritturaModi.gruppo(id, tipo, parte, 1, compito if not compito.is_empty() else {"tipo": "rientra", "verso": "midway"}, ScritturaModi.dopo({}, [0, 0], 95))
 	if bassi:
 		g["quota_massima_m"] = q["quota_caccia_m"]
 	return g
@@ -184,7 +232,7 @@ static func _episodi(q: Dictionary, noi: String, loro: String) -> Array:
 	var r: Array = []
 	for o: Dictionary in q["ondate"][loro]["giro"]:
 		var id: String = "ferma_" + o["id"]
-		var bene: Dictionary = {"tipo": "ondata", "id": o["id"], "danni_al_massimo": 1} if o["compito"] != "atterra" else {"tipo": "ondata", "id": o["id"], "tornano_al_massimo": 0}
+		var bene: Dictionary = {"tipo": "ondata", "id": o["id"], "danni_al_massimo": 1} if not o["compito"] in DA_SOLI else {"tipo": "ondata", "id": o["id"], "tornano_al_massimo": 0}
 		r.append({"id": id, "pista": "difesa", "peso": 3, "punti": 1200, "ondata": o["id"], "dove": o["bersagli"][0], "dove_va": true, "segna": [o["id"]], "ripara": o["bersagli"] if o["contro"] == "navi" else [], "almeno_aerei": _almeno(o),
 			"riesce": bene, "fallisce": ScritturaModi.una([ScritturaModi.tutte([{"tipo": "ondata", "id": o["id"]}, ScritturaModi.non(bene)]), ScritturaModi.passati(id, 300.0)])})
 	for o: Dictionary in q["ondate"][noi]["giro"]:
@@ -207,9 +255,9 @@ static func _episodi(q: Dictionary, noi: String, loro: String) -> Array:
 	return r
 
 
-## quanti aerei deve avere ancora un'ondata perché valga la pena parlarne: un trasporto vola da solo
+## quanti aerei deve avere ancora un'ondata perché valga la pena parlarne: un trasporto e un ricognitore volano da soli
 static func _almeno(o: Dictionary) -> int:
-	return 1 if o["compito"] == "atterra" else 2
+	return 1 if o["compito"] in DA_SOLI else 2
 
 
 ## un episodio scritto nello scenario: «affonda» (navi), «distruggi» (edifici o una squadra di terra), «difendi» (una squadra di terra deve arrivare a tanti)

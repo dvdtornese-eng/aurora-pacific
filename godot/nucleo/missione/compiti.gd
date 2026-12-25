@@ -465,6 +465,8 @@ static func _prede_di(b: Battaglia, g: GruppoMissione) -> Array[Aereo]:
 	var prede: Array[Aereo] = []
 	for nome: String in g.compito["gruppi"]:
 		prede.append_array(b.in_scena(StringName(nome)))
+	if g.ordinato == Ordini.Ordine.ATTACCA and Ordini.resta_in_vista(b, g):
+		prede = prede.filter(func(o: Aereo) -> bool: return Ordini.a_portata(b, o))
 	return prede
 
 
