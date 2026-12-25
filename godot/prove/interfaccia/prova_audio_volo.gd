@@ -355,6 +355,42 @@ func prova_motori_per_famiglia() -> void:
 	verifica(d.motori._proprio["basso"].voce == null or d.motori._proprio["basso"].voce.tono > tono, "e il tono sale")
 
 
+## in mezzo a tanti aerei quello al limite dei posti entrava e usciva a ogni sorpasso, e il suo motore ripartiva da capo (25/12, Midway)
+func prova_motori_altrui_non_ripartono_di_continuo() -> void:
+	_monta()
+	_avanti(0.1)      # così le voci sanno dov'è chi ascolta
+	var qui: Vector3 = p.giocatore.pos
+	var tanti: Array[Aereo] = []
+	for k: int in 4:
+		var a: Aereo = Aereo.new()
+		a.id = 900 + k
+		a.tipo = &"a6m"
+		a.squadra = Mezzo.GIAPPONE
+		a.vivo = true
+		tanti.append(a)
+	for ampiezza: float in [60.0, 700.0]:      # si sfiorano, poi si scavalcano di molto
+		d.motori.ferma()
+		var voci: Dictionary[int, VoceAudio] = {}
+		var partenze: Dictionary[int, int] = {}
+		for passo: int in int(10.0 / DT):
+			for k: int in 4:
+				tanti[k].pos = qui + Vector3(0.0, 0.0, -1000.0 + ampiezza * sin(passo * DT * TAU + k * TAU / 4.0))
+			d.voci.aggiorna(DT)
+			d.motori.altri(tanti, p.giocatore, qui, Vector3.ZERO, 2)
+			for a: Aereo in tanti:
+				var v: VoceAudio = d.motori.voce_di(a.id)
+				if v != null and v != voci.get(a.id):
+					partenze[a.id] = partenze.get(a.id, 0) + 1
+				voci[a.id] = v
+		var piu: int = 0
+		for id: int in partenze:
+			piu = maxi(piu, partenze[id])
+		verifica(piu >= 1 and piu <= 3, "scavalcandosi di %d m ogni motore parte al massimo 3 volte in 10 s (%d)" % [ampiezza, piu])
+		if ampiezza < 100.0:
+			uguale(partenze.size(), 2, "chi ha la voce la tiene, se l'altro è vicino uguale")
+	d.motori.ferma()
+
+
 func prova_aria_mare_stallo_picchiata() -> void:
 	_monta()
 	var a: Aereo = p.giocatore

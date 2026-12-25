@@ -618,7 +618,9 @@ func _guida(p: Partita, senza_carico: bool, in_alto: String, delta: float) -> vo
 	guida.in_alto = in_alto
 	if _giro % 6 == 0 or _passo.is_empty():
 		_passo = PassoVolo.ora(p, _dati, obiettivi, segni.obiettivi, senza_carico, _passo)
-	if guida.metti(_passo, obiettivi.stati, delta, _dati):
+	var senza_fine: Infinita = (p as Battaglia).infinita if p is Battaglia else null
+	var altrui: Callable = Callable() if senza_fine == null else func(id: String) -> bool: return not senza_fine.tuo(id, p.secondi())
+	if guida.metti(_passo, obiettivi.stati, delta, _dati, altrui):
 		_colonna()
 		_sporco = true
 
@@ -783,7 +785,13 @@ func _carta_terra(p: Partita) -> void:
 		return
 	var g: GrigliaQuote = GrigliaQuote.di_mappa(p.mondo.mappa)
 	if g != null:
+		var attorno: GrigliaQuote = null
+		if p.mondo.mappa.has("contorno"):
+			attorno = GrigliaQuote.di_mappa(MondoSim.leggi_mappa(p.mondo.mappa["contorno"]))
+			if attorno == null:
+				return                        # nel browser il pacchetto delle isole attorno non è ancora arrivato
 		carta.metti_mappa(g, p.mondo.mappa)
+		carta.metti_contorno(attorno)
 
 
 func _carta_nautica(p: Partita, io: Aereo) -> void:
@@ -802,6 +810,12 @@ func _carta_nautica(p: Partita, io: Aereo) -> void:
 			if m.visto_come != &"ignoto":
 				chi = Minimappa.AMICO if not m.pare_nemico(io) else (Minimappa.BERSAGLIO if segni.obiettivi.has(m.id) else Minimappa.NEMICO)
 			contatti.append(Vector3(v.dot(d), v.dot(f), chi + Minimappa.DI_CHI * Segni.genere(m)))
+	var lettere: PackedVector3Array = PackedVector3Array()
+	for o: Dictionary in obiettivi.fronti:
+		var q: Vector2 = Vector2(o["pos"].x - io.pos.x, o["pos"].z - io.pos.z) / carta.portata
+		var come: int = (o["lettera"] as String).unicode_at(0) - 65 + (8 if o["nemico"] else 0) + (16 if o["id"] == segni.fronte else 0)
+		lettere.append(Vector3(q.dot(d), q.dot(f), come))
+	carta.metti_lettere(lettere)
 	# il nord (-z) rispetto al muso
 	carta.metti(contatti, atan2(Vector2(0, -1).dot(d), Vector2(0, -1).dot(f)))
 
