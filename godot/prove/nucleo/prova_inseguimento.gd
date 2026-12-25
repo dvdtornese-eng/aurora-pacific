@@ -157,3 +157,55 @@ func prova_realistico_e_copia() -> void:
 	_vola(b, 8.0)
 	_vola(c, 8.0)
 	uguale(_impronta(c), _impronta(b), "la copia va avanti identica")
+
+
+## 25/12, Battaglia aperta: chi mitragliava l'aeroporto, chi scortava i bombardieri e chi si era appena staccato dal ponte tirava dritto con chi
+## gioca in coda (15 su 56). Ci si mette dietro a ognuno che sta eseguendo un ordine, e dopo un secondo deve pensare a sé
+func prova_chi_ha_un_ordine_lo_lascia() -> void:
+	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f4f", "seme": 1})
+	m["difficolta"] = "medio"
+	m["senza_danni"] = true
+	var b: Battaglia = _apri(m, 1)
+	var c: ComandiVolo = ComandiVolo.new()
+	var provati: Dictionary[int, bool] = {}
+	var ordini: Dictionary[String, int] = {}
+	var tira_dritto: PackedStringArray = []
+	while b.secondi() < 215.0:
+		var a: Aereo = _con_un_ordine(b, provati) if b.secondi() > 20.0 else null
+		if a == null:
+			_un_passo(b, c)
+			continue
+		provati[a.id] = true
+		var g: GruppoMissione = b.gruppi[b.gruppo_di(a.id)]
+		var ordine: String = "appena decollato" if g.partenza == GruppoMissione.Partenza.SUL_PONTE else String(g.compito["tipo"])
+		var figure: int = 0
+		for i: int in 4 * 60:
+			if not a.vivo:
+				break
+			var dove: Vector3 = a.vel.normalized()
+			b.giocatore.metti(a.pos - dove * 350.0, dove, a.vel.length())
+			(b.giocatore.modello as VoloArcade).inizia(b.giocatore)
+			_un_passo(b, c)
+			if (a.pilota as PilotaIA).manovra == Manovre.Tipo.DANZA:
+				figure += 1
+		ordini[ordine] = ordini.get(ordine, 0) + 1
+		if figure < 2 * 60 or not a.vivo:
+			tira_dritto.append("%s (%s) al secondo %.0f: figure per %.1f s su 4" % [g.nome, ordine, b.secondi(), figure / 60.0])
+	nota("inseguiti mentre eseguivano un ordine: %s" % ordini)
+	for che: String in ["mitraglia", "scorta", "appena decollato"]:
+		verifica(ordini.has(che), "ce n'è almeno uno: %s" % che)
+	verifica(tira_dritto.is_empty(), "nessuno tira dritto con chi gioca in coda: %s" % ", ".join(tira_dritto))
+
+
+func _un_passo(b: Battaglia, c: ComandiVolo) -> void:
+	b.eventi.clear()
+	b.passo(c)
+	b.passo_n += 1
+
+
+func _con_un_ordine(b: Battaglia, provati: Dictionary[int, bool]) -> Aereo:
+	for a: Aereo in b.aerei:
+		if a.vivo and not a.a_terra and a.squadra != b.giocatore.squadra and a.ruolo == &"caccia" and a.pilota != null and not (a.modello is Rullaggio) \
+				and not provati.has(a.id) and not (a.pilota as PilotaIA).libero and a.pos.y > 150.0:
+			return a
+	return null
