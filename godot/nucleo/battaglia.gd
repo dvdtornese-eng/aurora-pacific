@@ -143,7 +143,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	posti.clear()
 	for nome: String in _punti:
 		posti.append(Campagna.punto(_punti[nome]))
-	mondo.apri((_dati["ambiente"] as Dictionary)["mappa"])
+	mondo.apri((_dati["ambiente"] as Dictionary)["mappa"], (_dati["ambiente"] as Dictionary).get("contorno", ""))
 	_metti_ambiente(_dati["ambiente"])
 	storia.prepara(_dati, mondo)
 	_riservati = storia.bersagli()

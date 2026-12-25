@@ -3,7 +3,7 @@
   "fonti": "Navi e nomi: US Navy, «Battle of Midway: 3-6 June 1942 Combat Narrative» e «Composition of US Forces» (history.navy.mil); disposizione a quadrato: interrogatorio di un ufficiale giapponese, stesso sito (4000 m fra una portaerei e l'altra). Distanze e numero delle navi ridotti per il gioco: le flotte vere erano a 150 miglia dall'isola, con 12 e 15 cacciatorpediniere.",
   "id": "midway",
   "luogo": "midway",
-  "ambiente": {"mappa": "midway", "data": "1942-06-04", "fuso": -12, "lat": 28.2075, "lon": -177.35, "ora": 17.05, "luci": true, "livello": 0.12, "foschia": 0.12, "vento": [0, 0, 0]},
+  "ambiente": {"mappa": "midway", "contorno": "midway_isole", "data": "1942-06-04", "fuso": -12, "lat": 28.2075, "lon": -177.35, "ora": 17.05, "luci": true, "livello": 0.12, "foschia": 0.12, "vento": [0, 0, 0]},
   "area": {"centro": [-300, -5200], "raggio_m": 17500, "tetto_m": 5500},
   "aereo": "sbd",
   "partenza": {
