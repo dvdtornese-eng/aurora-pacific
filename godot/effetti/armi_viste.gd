@@ -4,6 +4,7 @@ extends RefCounted
 ## (dati/armi/<id>.json), così la riga di luce arriva dove arriva il colpo. Un'arma che non c'è ha un aspetto ragionevole.
 
 const CARTELLA: String = "res://dati/armi/"
+const TIRO: String = "res://dati/volo/tiro.json"   ## «volo_colpi»: quanto il gioco riduce la resistenza dell'aria dei colpi (la stessa del nucleo)
 ## id dell'arma (o come comincia) -> tipo di tracciante
 const ASPETTO: Dictionary[StringName, StringName] = {
 	&"m2": &"usa_50", &"an_30": &"usa_30", &"hispano": &"usa_20", &"oerlikon": &"usa_20", &"tipo97": &"giappone_77", &"tipo92": &"giappone_77",
@@ -16,6 +17,7 @@ class Vista:
 	var tipo: StringName
 	var velocita: float = 800.0
 	var resistenza: float = 0.0006
+	var resistenza_tesa: float = 0.0006   ## quella dei colpi di chi gioca (tiro.json «volo_colpi»)
 	var vita: float = 2.2
 	var veri: int = 1                ## colpi veri dentro un colpo della simulazione: ognuno ha la sua vampa
 	var intervallo: float = 0.1      ## secondi fra un colpo simulato e il successivo
@@ -44,4 +46,13 @@ func _leggi(arma: StringName, squadra: int) -> Vista:
 		v.vita = d.get("vita", v.vita)
 		v.veri = maxi(int(d.get("veri_per_colpo", 1)), 1)
 		v.intervallo = 60.0 / maxf(float(d.get("cadenza_simulata", 600.0)), 1.0)
+	v.resistenza /= volo_colpi("gittata")
+	v.vita *= volo_colpi("gittata")
+	v.resistenza_tesa = v.resistenza * volo_colpi("resistenza")
 	return v
+
+
+## i numeri con cui il nucleo ritocca ogni arma («resistenza», «gittata»): senza la voce nei dati è 1, l'arma com'è
+static func volo_colpi(voce: String) -> float:
+	var tiro: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TIRO))
+	return float((tiro.get("volo_colpi", {}) as Dictionary).get(voce, 1.0))

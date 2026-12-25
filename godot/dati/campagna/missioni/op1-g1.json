@@ -54,7 +54,8 @@
   { "id": "fila_3", "tipo": "hangar_bombardieri", "parte": "usa", "pos": [420, 60], "rotta": 90, "raggio_m": 60, "bombe_per_cadere": 2, "brucia": "nero" }
  ],
 
- "contraerea": [
+ "sorpresa_contraerea": true,
+  "contraerea": [
   { "id": "batteria_nord", "parte": "usa", "pos": [700, -500], "arma": "flak_76", "portata_m": 3600, "efficacia": 0.04 },
   { "id": "batteria_ovest", "parte": "usa", "pos": [-900, 500], "arma": "flak_76", "portata_m": 3600, "efficacia": 0.04 }
  ],

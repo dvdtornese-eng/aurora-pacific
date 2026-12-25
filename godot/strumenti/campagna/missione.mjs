@@ -68,6 +68,8 @@ export const daFermare = c => !c ? [] : [
 /** Da chi bisogna allontanarsi per riuscire. */
 const allontanarsi = c => !c ? [] : [
   ...(c.tipo === 'distanza' && c.a === 'giocatore' && c.sopra_m !== undefined ? [c] : []),
+  // «lontano da una nave» si scrive «non» di «sotto_m»: la nave affondata non ha più distanza
+  ...(c.tipo === 'non' && c.di?.tipo === 'distanza' && c.di.a === 'giocatore' && c.di.sotto_m !== undefined ? [c.di] : []),
   ...(Array.isArray(c.di) ? c.di.flatMap(allontanarsi) : [])];
 
 /** la condizione di sconfitta contiene «di quel gruppo non resta nessuno» */

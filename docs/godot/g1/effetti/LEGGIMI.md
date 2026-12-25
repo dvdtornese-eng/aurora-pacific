@@ -69,6 +69,8 @@ disegna il fotogramma e li rimette subito: nuvole, missione e simulazione leggon
 | Texture degli effetti | 12 MB (38 su PC), la prova si ferma sopra | 11,5 MB (34,5 su PC: erano 66) |
 | Forza massima del colore | 2,0 (oltre, il renderer Mobile taglia) | nella ricetta |
 | Lettura di profondità o schermo | mai | nessuna |
+| Il peggio tutto insieme, sul telefono (12 aerei che bruciano, ogni evento tre volte) | 45 chiamate, 3.500 particelle: `prova_il_peggio_sta_nel_tetto` | 31 chiamate, 2.700 |
+| Processore degli effetti in una battaglia vera (`prove/effetti/peso.tscn`, 30 al secondo) | niente scatti: maglie e shader presi all'inizio | media 0,5 ms qui (computer), peggiore 12 ms |
 | Chiamate in tutto, missione op3-m1 senza strumenti | | da 14 a 86, aerei compresi |
 | Chiamate in tutto, op3-m3 con una portaerei che affonda, senza strumenti | | da 30 a 32, circa 250.000 triangoli |
 | Chiamate in tutto, op1-s1 con gli strumenti | 400 | da 216 a 228 (Mac 291) |
@@ -102,6 +104,15 @@ già disegnato: chi in `Effetti.mostra` usa un aereo deve prima renderlo visibil
 il gioco si fermava al primo aereo colpito.
 `--esporta CARTELLA` fa solo la pagina, `--pagina CARTELLA` prova solo quella: servono dove il browser gira su una macchina senza Godot.
 Misurato il 22/12 in Chrome: al massimo 24 chiamate di disegno per tutta la scena; un aereo che esplode ne aggiunge 2 o 3. Velocità su un iPhone vero: [DA VERIFICARE].
+
+## Lo sparo dal 24/12 (prevale sulle sezioni più vecchie)
+- 24/12 12:52, Davide: via le linee gialle, si torna alla prima versione del 22/12 (commit 7a94d7cd9). Di un colpo si vede la **scia di fumo** (`VERTEX.z = 0` nella
+  rete, classe 3 nel fragment): nasce sottile, si allarga, si sfilaccia e si scioglie in meno di un secondo (`scia`, `resta` in `Traccianti.TIPI`). Il proiettile è un puntino
+  bianco caldo, la vampa un soffio, e poi lo sbuffo di fumo.
+  Dal 25/12 (Davide) questo vale **solo per gli aerei**, con la scia un po' più leggera; navi e armi a terra non fanno fumo (`scia` 0, nessuno sbuffo): una linea breve e sottilissima. Il colpo va dritto: niente caduta disegnata.
+- La battaglia di Midway comincia all'alba: proiettile e vampa seguono la luce attorno (`chiaro_attorno`), se no con l'esposizione aperta sono mattoncini bianchi; il
+  fumo prende la luce del cielo dietro, se no contro l'alba pare fuliggine. Ogni ritocco si guarda alle 10, alle 5:24, alle 19 e alle 21:30 (`--ora=`).
+- Controlli: `spari-finiti` e `spari-alba` («scia» = punti più chiari che a cielo pulito), nessuna «luce calda» in `colpo-lontano` e `nave-spara`.
 
 ## Traccianti e colpi a segno (22/12, dopo la prova di Davide: «aghi che volano all'infinito», «i colpi li trapassano senza effetto»)
 - Un colpo di mitragliatrice vive 2,2 secondi nel nucleo, ma la sua **luce** 0,8-1,2 (`brucia` in `Traccianti.TIPI`), poi arrossa, sfarfalla, cala più in

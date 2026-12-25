@@ -22,7 +22,7 @@
   ]
  ],
  "scena": "res://mezzi/navi/ise/ise.tscn",
- "dal": "1941-12-07",
+ "dal": "1943-09-01",
  "al": "1945-08-15",
  "licenza": "cc0",
  "triangoli": {
@@ -121,6 +121,7 @@
  },
  "da_rifare": [],
  "fonti": {
+  "servizio": "date di servizio (dal, al): della classe, scritte a memoria [DA VERIFICARE]",
   "misure": "https://en.wikipedia.org/wiki/Ise-class_battleship [misure DA VERIFICARE]",
   "forma": "ricavata dal modello «haruna» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"
  }

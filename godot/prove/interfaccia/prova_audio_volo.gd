@@ -225,6 +225,17 @@ func prova_raffica_un_anello_non_cento_colpi() -> void:
 	verifica(d.raffiche.in_corso.is_empty(), "nessuna raffica appesa")
 
 
+## Davide, 25/12: «il sibilo non va bene, è troppo, rimuovilo». Sparando si sente la raffica e basta
+func prova_nessun_sibilo_sui_colpi() -> void:
+	verifica(not FileAccess.get_file_as_string(TabellaSuoni.VIA).contains("sibilo"), "nessun sibilo nella tabella dei suoni")
+	_monta()
+	for passo: int in 60:
+		if passo % 5 == 0:
+			_evento(Evento.Tipo.SPARO, 2.0, p.giocatore.id, &"m2_127")
+		d.fotogramma(DT)
+	uguale(_quante(&"mia_mg50"), 1, "la raffica c'è")
+
+
 func prova_motori_per_famiglia() -> void:
 	_monta()
 	var di: Callable = func(tipo: StringName, squadra: int) -> StringName:

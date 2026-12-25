@@ -12,6 +12,7 @@ const MAI: float = 1.0e9
 const STELLE: Array[int] = [3, 8, 15]
 const MITRAGLIERE: Dictionary[String, String] = {"usa": "mitragliere_127", "giappone": "mitragliere_25"}
 const RUOLI: Dictionary[String, String] = {"bombarda": "bombardiere", "picchiata": "picchiatore", "silura": "silurante", "mitraglia": "caccia", "atterra": "bombardiere"}
+const ACCANTO: Array = [64.0, 19.0, 6.0]       ## Gregario.ACCANTO, scritto qui: a nominare Gregario il menu si porterebbe dietro la battaglia
 const SCHIERATI: Dictionary[String, String] = {"bombarda": "vic", "picchiata": "vic", "silura": "siluranti_linea", "mitraglia": "sezione", "atterra": "sezione"}
 
 ## lo scenario cambiato nello studio (Bozza): finché c'è, la battaglia aperta con quel nome si fa con quello
@@ -89,7 +90,7 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	return {
 		"teatro": q["luogo"], "ambiente": amb, "durata_prevista_s": [300, 3600],
 		"area": (q["area"] as Dictionary).merged({"richiamo": "atollo.radio.torna"}),
-		"regole": {"attaccanti_sul_giocatore_max": 2},
+		"regole": {"attaccanti_sul_giocatore_max": 2, "bombe_giocatore": q["bombe_giocatore"]},
 		"punti": q["punti"], "giocatore": io, "gruppi": _gruppi(s, q, noi, loro), "navi": navi, "bersagli": q["edifici"], "contraerea": cannoni, "agenti": agenti,
 		"obiettivi": obiettivi,
 		"esito": {"vittoria": {"se": {"tipo": "tempo", "secondi": MAI}, "attesa_s": 1}, "sconfitta": {"se": caduto, "attesa_s": 7}},
@@ -107,7 +108,7 @@ static func _regia(q: Dictionary, noi: String, loro: String, episodi: Array) -> 
 				case[n["id"]] = f["id"]
 	case.merge(q["piste"])
 	return {
-		"tetto_aerei": q["tetto_aerei"], "quota_massima_m": q["quota_caccia_m"], "piste": {"difesa": 4.0, "attacco": 16.0},
+		"tetto_aerei": q["tetto_aerei"], "quota_massima_m": q["quota_caccia_m"], "piste": q["fronti"], "facoltativi": true,
 		"case": case, "ondate": q["ondate"], "ronde": q["ronde"],
 		"strati": [{"gruppo": "gregario", "quanti": [1, 0, 1], "da": q["cacciatori"][noi]["da"], "m": 2600, "su": 30, "largo": 40, "pausa_s": [0, 0]}],
 		"cacciatori": {"gruppi": ["cacciatori", "altri_cacciatori", "terzi_cacciatori"], "quanti": q["cacciatori"][loro]["quanti"], "da": q["cacciatori"][loro]["da"], "m": 2300, "su": 30, "largo": 100,
@@ -126,6 +127,8 @@ static func _flotte(q: Dictionary, navi: Array, cannoni: Array) -> Array:
 			navi.append({"id": x["id"], "tipo": x["tipo"], "classe": classe, "parte": f["parte"], "pos": p.map(func(n: float) -> float: return roundf(n)), "rotta": f["rotta"],
 				"nodi": 0 if f["compito"] == "sbarca" else f["nodi"], "resiste": x["resiste"],
 				"compito": {"tipo": "naviga", "schiva_m": 0 if classe in ["trasporto", "petroliera"] else (2500 if classe == "portaerei" else 900)}})
+			if x.has("presa"):                   # all'inizio brucia già: tante bombe le ha prese prima che chi gioca arrivasse
+				navi[-1]["presa"] = x["presa"]
 			# armate per tipo: portaerei, corazzate e incrociatori hanno pesanti e leggere; i cacciatorpediniere americani i 127 (tirano anche
 			# in alto), quelli giapponesi solo le mitragliere [DA VERIFICARE]. Affondata la nave, il suo fuoco finisce (Batteria)
 			var grande: bool = classe in ["portaerei", "corazzata", "incrociatore"]
@@ -140,8 +143,8 @@ static func _flotte(q: Dictionary, navi: Array, cannoni: Array) -> Array:
 
 ## tutti i gruppi che possono volare: all'inizio aspettano, e quanti sono si decide ogni volta
 static func _gruppi(s: Dictionary, q: Dictionary, noi: String, loro: String) -> Array:
-	var r: Array = [ScritturaModi.compagno(s, noi).merged(ScritturaModi.dopo({}, [0, 0], 105), true)]
-	r[0].erase("accanto")
+	# il compagno è già lì, un po' davanti (Davide, 17/12). Aspettava che si liberasse un posto in aria: arrivava dopo un minuto e mezzo
+	var r: Array = [ScritturaModi.compagno(s, noi).merged({"gregario": true, "accanto": {"a": "giocatore", "scarto": ACCANTO}}, true)]
 	for parte: String in q["ondate"]:
 		for o: Dictionary in q["ondate"][parte]["giro"]:
 			var g: Dictionary = _gruppo(o["id"], o["tipo"], parte, {}, q, o["compito"] == "mitraglia")
@@ -175,19 +178,19 @@ static func _gruppo(id: String, tipo: String, parte: String, compito: Dictionary
 	return g
 
 
-## il mazzo. `difesa` = il nemico fa qualcosa, `attacco` = tocca a noi: ne è aperto uno per parte, chi gioca sceglie a quale badare. Ogni ondata ne
-## porta due, uno per chi la deve fermare e uno per chi la deve accompagnare; gli altri li dice lo scenario (`episodi`)
+## il mazzo. Ogni fronte (`fronti` dello scenario) ne tiene aperto uno: chi gioca vede dove sono e sceglie a quale badare, o a nessuno. Ogni
+## ondata ne porta due, uno per chi la deve fermare (`difesa`) e uno per chi la deve accompagnare (`scorta`); gli altri li dice lo scenario (`episodi`)
 static func _episodi(q: Dictionary, noi: String, loro: String) -> Array:
 	var r: Array = []
 	for o: Dictionary in q["ondate"][loro]["giro"]:
 		var id: String = "ferma_" + o["id"]
 		var bene: Dictionary = {"tipo": "ondata", "id": o["id"], "danni_al_massimo": 1} if o["compito"] != "atterra" else {"tipo": "ondata", "id": o["id"], "tornano_al_massimo": 0}
-		r.append({"id": id, "pista": "difesa", "peso": 3, "punti": 1200, "ondata": o["id"], "dove": o["bersagli"][0], "segna": [o["id"]], "ripara": o["bersagli"] if o["contro"] == "navi" else [], "almeno_aerei": _almeno(o),
+		r.append({"id": id, "pista": "difesa", "peso": 3, "punti": 1200, "ondata": o["id"], "dove": o["bersagli"][0], "dove_va": true, "segna": [o["id"]], "ripara": o["bersagli"] if o["contro"] == "navi" else [], "almeno_aerei": _almeno(o),
 			"riesce": bene, "fallisce": ScritturaModi.una([ScritturaModi.tutte([{"tipo": "ondata", "id": o["id"]}, ScritturaModi.non(bene)]), ScritturaModi.passati(id, 300.0)])})
 	for o: Dictionary in q["ondate"][noi]["giro"]:
 		var id: String = "scorta_" + o["id"]
 		var bene: Dictionary = {"tipo": "ondata", "id": o["id"], "tornano": maxi(int(o["quanti"][0]) - 1, 1)}
-		var e: Dictionary = {"id": id, "pista": "attacco", "peso": o.get("peso", 3), "punti": 1200, "ondata": o["id"], "dove": o["id"], "segna": [o["id"]], "almeno_aerei": _almeno(o),
+		var e: Dictionary = {"id": id, "pista": "scorta", "peso": o.get("peso", 3), "punti": 1200, "ondata": o["id"], "dove": o["id"], "segna": [o["id"]], "almeno_aerei": _almeno(o),
 			"riesce": bene, "fallisce": ScritturaModi.una([ScritturaModi.tutte([{"tipo": "ondata", "id": o["id"]}, ScritturaModi.non(bene)]), ScritturaModi.passati(id, 300.0)])}
 		if o.has("insidia"):
 			e.merge({"gruppo": "insidia_" + o["id"], "quanti": o["insidia"]["quanti"], "da": o["insidia"]["da"], "m": 2600, "su": 60, "largo": 60})

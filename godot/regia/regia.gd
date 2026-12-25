@@ -5,6 +5,8 @@ extends Node3D
 ##   guarda_bersaglio(sì)  torna_al_volo()   la vista sul bersaglio e quella sul punto dove cade la bomba
 ## Regole di Davide che valgono qui: l'aereo si vede intero; in virata l'orizzonte resta dritto; in volo la camera è ferma e trema
 ## appena, e solo per scoppi e colpi presi; da dietro a tremare è il mondo, l'aereo non si sposta di un pixel.
+## Solo nel duello (23/12, sua scelta «prova leggera», da giudicare giocando): l'orizzonte si inclina con la virata fino a 15 gradi
+## e la camera trema appena mentre si spara.
 
 signal vista_cambiata(v: Vista)
 signal filmato_finito
@@ -16,11 +18,19 @@ enum Vista { INSEGUI, CABINA, DORSO, ALA, MUSO, CODA, PASSAGGIO, INDIETRO, LIBER
 
 const GIRO: Array[Vista] = [Vista.INSEGUI, Vista.CABINA, Vista.DORSO, Vista.ALA, Vista.MUSO, Vista.CODA, Vista.PASSAGGIO]
 const FOV: Dictionary[Vista, float] = {
-	Vista.INSEGUI: 60.0, Vista.CABINA: 62.0, Vista.DORSO: 66.0, Vista.ALA: 70.0, Vista.MUSO: 70.0, Vista.CODA: 62.0,
+	Vista.INSEGUI: 80.0, Vista.CABINA: 62.0, Vista.DORSO: 66.0, Vista.ALA: 70.0, Vista.MUSO: 70.0, Vista.CODA: 62.0,
 	Vista.PASSAGGIO: 60.0, Vista.INDIETRO: 62.0, Vista.LIBERA: 50.0,
 }
+## da dietro il campo lo sceglie chi gioca (Impostazioni «volo/grandangolo», Davide 24/12), fra questi due e mai stretto; col telefono
+## in piedi ce n'è di più. `CAMPO_MISURA` è quello a cui si misura quanto è grande il proprio aereo: allargando, la camera gli si avvicina
+## Davide, 25/12: «aumenta leggermente il grandangolo», in millimetri. Contati sull'altezza del quadro di una pellicola 24x36
+## (12 / tan(campo / 2)): 80 gradi = 14,3 mm, erano 76 = 15,4; il cursore va da 15,4 a 12,9
+const GRANDANGOLO_MIN: float = 76.0
+const GRANDANGOLO_MAX: float = 86.0
+const IN_PIEDI_IN_PIU: float = 6.0
+const CAMPO_MISURA: float = 60.0
 ## di quanto le camere attaccate all'aereo guardano in basso, rad
-const GIU: Dictionary[Vista, float] = { Vista.CABINA: 0.05, Vista.DORSO: 0.07, Vista.ALA: 0.03, Vista.MUSO: 0.05, Vista.CODA: 0.07 }
+const GIU: Dictionary[Vista, float] = { Vista.CABINA: 0.09, Vista.DORSO: 0.07, Vista.ALA: 0.03, Vista.MUSO: 0.05, Vista.CODA: 0.07 }
 const PUNTO: Dictionary[Vista, StringName] = { Vista.CABINA: &"occhi", Vista.DORSO: &"dorso", Vista.ALA: &"ala", Vista.MUSO: &"muso", Vista.CODA: &"coda" }
 const VICINO_ATTACCATA: float = 0.05
 ## alla torretta e al traguardo di puntamento: col telefono in piedi il campo è più largo, se no di lato non si vede niente
@@ -34,10 +44,11 @@ const SOPRA_SUOLO: float = 2.0
 const SCOSSA_SCHERMO: float = 0.006
 const SCOSSA_CALA: float = 1.2
 const SCOSSA_ATTACCO: float = 8.0
-## la contraerea (Davide, 23/12: «devo vibrare un po' lo schermo»): un tremito secco a parte, subito pieno e spento in mezzo secondo.
-## La mira non si sposta: gira solo la camera, attorno all'aereo
-const COLPO_SCHERMO: float = 0.014           ## frazione dell'altezza dello schermo a colpo pieno (390 punti di iPhone: 5)
-const COLPO_DURA: float = 0.45               ## secondi
+## la contraerea (Davide, 23/12: «devo vibrare un po' lo schermo»; 24/12: «eccessiva, quasi da impedire di giocare: leggera, per far capire che
+## sta succedendo»): un tremito secco a parte, piccolo e breve. La mira non si sposta: gira solo la camera, attorno all'aereo
+const COLPO_SCHERMO: float = 0.004           ## frazione dell'altezza dello schermo a colpo pieno (390 punti di iPhone: 1,6)
+const COLPO_OGNI: float = 1.2                 ## s: Davide, 25/12, «ancora troppa vibrazione»: una scossetta ogni tanto, mai un tremito continuo
+const COLPO_DURA: float = 0.3                ## secondi
 const RIPOSO_RIPRESE: float = 40.0           ## secondi fra una ripresa di abbattimento e l'altra: di più stanca
 const LONTANO_RIPRESE: float = 1500.0
 
@@ -59,12 +70,15 @@ var _voluta: Vector3                         ## dove dovrebbe stare la camera da
 var _pos: Vector3
 var _pronta: bool = false
 var _k: float = 1.0
+var _piega: float = 0.0                       ## rad, inclinazione della camera nel duello
+var _raffica: float = 0.0                     ## 0..1, quanto si sta sparando: per il tremolio del duello
 var _allontana: PackedFloat32Array           ## _k a ogni velocità, per lo schermo e il soggetto di _k_per
 var _k_per: Vector3 = Vector3.ZERO
 var _passaggio: Vector3 = Vector3.INF
 var _scossa: float = 0.0
 var _scossa_mira: float = 0.0
 var _colpo: float = 0.0                      ## quanto resta del tremito secco, 0..1
+var _ultimo_colpo: float = -INF
 var _tempo: float = 0.0
 var _ultima_ripresa: float = -INF
 var _caso: RandomNumberGenerator = RandomNumberGenerator.new()   ## solo per l'occhio: non tocca la simulazione
@@ -123,6 +137,7 @@ static func ha_cabina(v: VistaMezzo) -> bool:
 ## dagli occhi del pilota la sua testa non si vede: se no nuca e colletto passano davanti alla camera
 func _soggettiva(si: bool) -> void:
 	if is_instance_valid(soggetto) and soggetto is VistaAereo:
+		(soggetto as VistaAereo).abitacolo(si)
 		var p: PilotaInCabina = (soggetto as VistaAereo).pilota()
 		if p != null:
 			p.in_soggettiva = si
@@ -160,9 +175,12 @@ func scuoti(forza: float, pos: Vector3 = Vector3.INF, raggio: float = 400.0) -> 
 	_scossa_mira = minf(1.0, _scossa_mira + forza * vicino * vicino)
 
 
-## un colpo di contraerea: forza 0..1. Più colpi insieme non si sommano: vale il più forte
+## un colpo di contraerea: forza 0..1. Con decine di canne puntate le chiamate arrivano a ogni fotogramma: passa una scossa ogni COLPO_OGNI
 func colpo_secco(forza: float) -> void:
-	_colpo = maxf(_colpo, clampf(forza, 0.0, 1.0))
+	if forza <= 0.0 or _tempo - _ultimo_colpo < COLPO_OGNI:
+		return
+	_ultimo_colpo = _tempo
+	_colpo = clampf(forza, 0.0, 1.0)
 
 
 ## ciò che succede nella partita, come a tutti gli altri. Qui conta solo chi viene abbattuto dal giocatore
@@ -245,8 +263,11 @@ func _camera_scelta(delta: float) -> Vector3:
 	_mira_posto = Vector3.ZERO
 	var v: Vista = Vista.INDIETRO if _indietro else vista
 	_soggettiva(v == Vista.CABINA)
-	camera.fov = FOV[v]
+	camera.fov = campo_di(v, get_viewport().get_visible_rect().size, Impostazioni.leggi("volo/grandangolo"))
 	camera.near = VICINO_ATTACCATA if PUNTO.has(v) else VICINO
+	if v != Vista.INSEGUI:
+		_piega = 0.0
+		_raffica = 0.0
 	var centro: Vector3 = Vector3.INF
 	match v:
 		Vista.INSEGUI:
@@ -320,6 +341,13 @@ func _sopra_del_volo(t: Transform3D, delta: float) -> Vector3:
 	return Inquadratura.sopra_del_volo(_su, -t.basis.z, t.basis.y, delta)
 
 
+## il campo di una vista su uno schermo di questa forma; `scelto` è il grandangolo di chi gioca e vale solo da dietro
+static func campo_di(v: Vista, schermo: Vector2, scelto: float = FOV[Vista.INSEGUI]) -> float:
+	if v != Vista.INSEGUI:
+		return FOV[v]
+	return clampf(scelto, GRANDANGOLO_MIN, GRANDANGOLO_MAX) + (IN_PIEDI_IN_PIU if schermo.x < schermo.y else 0.0)
+
+
 ## da dietro, con un attimo di ritardo
 func _da_dietro(t: Transform3D, delta: float) -> void:
 	var avanti: Vector3 = -t.basis.z
@@ -327,7 +355,7 @@ func _da_dietro(t: Transform3D, delta: float) -> void:
 	var schermo: Vector2 = get_viewport().get_visible_rect().size
 	var per: Vector3 = Vector3(schermo.x, schermo.y, soggetto.get_instance_id())
 	if per != _k_per:
-		_allontana = Inquadratura.per_velocita(soggetto.misure(), camera.fov, schermo / TemaUI.punto(get_viewport()), soggetto.centro())
+		_allontana = Inquadratura.per_velocita(soggetto.misure(), CAMPO_MISURA, schermo / TemaUI.punto(get_viewport()), soggetto.centro())
 		_k_per = per
 	_k = Inquadratura.quanto_a(_allontana, vel)
 	var lontana: float = Inquadratura.distanza(vel) * _k
@@ -342,11 +370,46 @@ func _da_dietro(t: Transform3D, delta: float) -> void:
 		_pos = Inquadratura.insegui(_pos, _voluta, voluta, Inquadratura.SEGUE, delta)
 	_voluta = voluta
 	_pos.y = maxf(_pos.y, _suolo(_pos) + SOPRA_SUOLO)
+	# più largo il campo, un po' più vicina la camera: stessa molla e stesso angolo, il proprio aereo resta grande quasi come prima
+	var vicina: float = Inquadratura.arretra(CAMPO_MISURA, camera.fov)
+	var posto: Vector3 = t.origin + (_pos - t.origin) * vicina
+	posto.y = maxf(posto.y, _suolo(posto) + SOPRA_SUOLO)
+	lontana *= vicina
+	su *= vicina
 	var giu: float = Inquadratura.giu(lontana, su, tan(deg_to_rad(camera.fov) * 0.5))
 	var mira: Vector3 = t.origin + avanti * Inquadratura.MIRA - _su * (tan(giu) * (lontana + Inquadratura.MIRA) - su)
-	_metti(_pos, mira, _su)
+	if sguardo != Vector2.ZERO:      # il dito libero (o V e le frecce): la camera gira attorno all'aereo, poi torna dietro da sé
+		var giro: Basis = Basis(_su, -sguardo.x) * Basis(avanti.cross(_su).normalized(), sguardo.y)
+		posto = t.origin + giro * (posto - t.origin)
+		mira = t.origin + giro * (mira - t.origin)
+		posto.y = maxf(posto.y, _suolo(posto) + SOPRA_SUOLO)
+	_metti(posto, mira, _su)
+	_duello(t, delta)
 
 
+## nel duello la camera gira di poco attorno alla linea di volo, che passa per l'aereo: l'aereo e il mirino restano al loro posto
+## sullo schermo, a inclinarsi è il mondo
+func _duello(t: Transform3D, delta: float) -> void:
+	var si: bool = _nel_duello()
+	var vuole: float = Inquadratura.piega(t.basis.x.y) if si else 0.0
+	_piega += (vuole - _piega) * (1.0 - exp(-Inquadratura.PIEGA_SEGUE * delta))
+	var fuoco: bool = si and (soggetto.mezzo as Aereo).comandi.fuoco
+	_raffica = move_toward(_raffica, 1.0 if fuoco else 0.0, delta / 0.1)
+	if absf(_piega) < 1e-4:
+		return
+	var giro: Basis = Basis((-t.basis.z).normalized(), _piega)
+	camera.global_position = t.origin + giro * (camera.global_position - t.origin)
+	camera.global_basis = (giro * camera.global_basis).orthonormalized()
+
+
+func _nel_duello() -> bool:
+	var p: Partita = Sessione.partita
+	if p == null or p.missione != &"dogfight" or p.giocatore == null or soggetto.mezzo != p.giocatore or Sessione.in_ripresa():
+		return false
+	return p.giocatore.vivo
+
+
+## quanto stringere: si va verso il campo stretto finché si spara a un nemico in coda, e un secondo oltre
 ## davanti e sopra il muso, lo sguardo oltre la coda
 func _guarda_coda(t: Transform3D) -> void:
 	var avanti: Vector3 = -t.basis.z
@@ -461,6 +524,11 @@ func _suolo(p: Vector3) -> float:
 	return maxf(0.0, Sessione.partita.mondo.quota_suolo(q.x, q.z))
 
 
+## la scossa della contraerea è una frazione del lato corto dello schermo: in piedi il telefono è alto 844 punti e tremava il doppio che coricato
+static func lato_corto(schermo: Vector2) -> float:
+	return minf(1.0, schermo.x / maxf(schermo.y, 1.0))
+
+
 ## onde lente che si smorzano. Con un centro (l'aereo) la camera gli gira attorno: lui resta fermo sullo schermo
 func _trema(delta: float, centro: Vector3) -> void:
 	_scossa_mira = maxf(0.0, _scossa_mira - delta * SCOSSA_CALA)
@@ -468,15 +536,17 @@ func _trema(delta: float, centro: Vector3) -> void:
 	var secco: float = _colpo * _colpo                   # lo spegnimento è svelto all'inizio e morbido in coda
 	_colpo = maxf(0.0, _colpo - delta / COLPO_DURA)
 	var quanto: float = float(Impostazioni.leggi("accesso/scossa_camera"))
-	if (_scossa < 1e-3 and secco <= 0.0) or quanto <= 0.0:
+	if (_scossa < 1e-3 and secco <= 0.0 and _raffica <= 0.0) or quanto <= 0.0:
 		return
 	var apertura: float = 2.0 * tan(deg_to_rad(camera.fov) * 0.5)
 	var s: float = quanto * SCOSSA_SCHERMO * _scossa * sqrt(_scossa) * apertura
 	var f: float = _tempo * TAU
 	var x: float = sin(f * 1.7 + 0.7) * 0.55 + sin(f * 2.9 + 1.9) * 0.3 + sin(f * 4.3) * 0.15
 	var y: float = sin(f * 1.6 + 2.3) * 0.55 + sin(f * 2.7 + 0.2) * 0.3 + sin(f * 4.4 + 1.1) * 0.15
-	var c: float = quanto * COLPO_SCHERMO * secco * apertura      # 9 e 11 colpi al secondo: si vede anche a 30 fotogrammi
-	var giro: Basis = Basis.from_euler(Vector3(s * x + c * cos(f * 11.0), s * 0.85 * y + c * 0.7 * sin(f * 9.0 + 1.0), 0.0))
+	var c: float = quanto * COLPO_SCHERMO * secco * apertura * lato_corto(camera.get_viewport().get_visible_rect().size)      # 9 e 11 colpi al secondo: si vede anche a 30 fotogrammi
+	var r: float = quanto * Inquadratura.TREMOLIO_FUOCO * _raffica * apertura
+	var giro: Basis = Basis.from_euler(Vector3(s * x + c * cos(f * 11.0) + r * sin(f * 8.0),
+		s * 0.85 * y + c * 0.7 * sin(f * 9.0 + 1.0) + r * 0.7 * sin(f * 9.5 + 0.6), 0.0))
 	var q: Basis = camera.global_basis
 	if centro.is_finite():
 		camera.global_position = centro + q * (giro * (q.inverse() * (camera.global_position - centro)))

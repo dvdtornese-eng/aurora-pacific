@@ -1,5 +1,5 @@
 {
- "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = il campo di Kanoya. Il gesto è cambiare lato: le file in bella vista fra le due piste sono finte e non bruciano mai; quelle vere stanno in quattro radure del bosco, una per lato. La «fase» ricorda da che lato si è entrati (dentro_e, poi fuori_e quando si è a quasi tre chilometri): entrando da un lato nuovo tacciono tutti, e ognuno si sveglia solo quando gli sei già passato vicino; chi rientra dallo stesso lato lo trova sveglio. Le mappe dicono dove sono i boschi: isole/dati/kanoya/piante_kanoya.bin.",
+ "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = il campo di Kanoya. Il gesto è cambiare lato: le file in bella vista fra le due piste sono finte e non bruciano mai; quelle vere stanno in quattro radure del bosco, una per lato. La «fase» ricorda da che lato si è entrati (dentro_e, poi fuori_e quando si è a quasi tre chilometri): entrando da un lato nuovo tacciono tutti, e ognuno si sveglia solo quando gli sei già passato vicino; chi rientra dallo stesso lato lo trova sveglio. Le mappe dicono dove sono i boschi: isole/dati/kanoya/piante_kanoya.bin. Dal 23/12, a ovest, sulla baia di Kagoshima: tre mercantili, quattro Hellcat con le bombe fra baia e hangar, due di copertura e tre Zero: gruppi di gioco [DA VERIFICARE].",
  "id": "op10-s2",
  "formato": 5,
  "durata_prevista_s": [
@@ -10,12 +10,24 @@
  "ambiente": {"mappa": "kanoya", "data": "1945-05-13", "fuso": 9, "lat": 31.37, "lon": 130.85, "suolo_m": 62, "ora": 7.3, "livello": 0.3, "foschia": 0.3, "vento": [3, 0, -1]},
  "area": {"centro": [1000, 0], "raggio_m": 14000, "tetto_m": 5000, "richiamo": "op10-s2.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "punti": {"campo": [-560, 62, -200], "alto": [-560, 1500, -200], "lato_n": [-560, 62, -2600], "lato_e": [1840, 62, -200], "lato_s": [-560, 62, 2200], "lato_o": [-2960, 62, -200], "mare": [16000, 900, -2000]},
+ "ripiego_modelli": {"mercantile": "trasporto"},
+ "punti": {"campo": [-560, 62, -200], "alto": [-560, 1500, -200], "lato_n": [-560, 62, -2600], "lato_e": [1840, 62, -200], "lato_s": [-560, 62, 2200], "lato_o": [-2960, 62, -200], "mare": [16000, 900, -2000],
+  "baia": [-8800, 2000, -600],
+  "uscita_baia": [-14000, 900, 6000]},
  "giocatore": {"tipo": "f6f", "parte": "usa", "ruolo": "caccia", "pos": [7000, 850, -1950], "rotta": 259, "velocita": 125, "manetta": 0.8},
  "gruppi": [
   {"id": "due", "tipo": "f6f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano", "accanto": {"a": "giocatore", "scarto": [-70, 65, 8]}, "velocita": 125, "compito": {"tipo": "segui", "capo": "giocatore", "scarto": [-70, 65, 8]}},
   {"id": "coppia", "tipo": "f6f", "parte": "usa", "ruolo": "caccia", "quanti": 2, "formazione": "sezione", "esperienza": "veterano", "obbedisce": false, "accanto": {"a": "giocatore", "scarto": [-120, -190, 120]}, "velocita": 125, "compito": {"tipo": "pattuglia", "centro": "alto", "raggio_m": 1800, "ingaggia_m": 0}},
-  {"id": "decolla", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 2, "formazione": "colonna", "esperienza": "normale", "in_attesa": true, "pos": [-1300, 88, 130], "rotta": 79, "velocita": 50, "compito": {"tipo": "attacca", "gruppi": ["giocatore"], "stile": "duello"}}
+  {"id": "decolla", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 2, "formazione": "colonna", "esperienza": "normale", "in_attesa": true, "pos": [-1300, 88, 130], "rotta": 79, "velocita": 50, "compito": {"tipo": "attacca", "gruppi": ["giocatore"], "stile": "duello"}},
+  {"id": "incursori", "tipo": "f6f", "parte": "usa", "ruolo": "bombardiere", "quanti": 2, "formazione": "colonna", "esperienza": "normale", "pos": [-9000, 700, -7000], "rotta": 178, "velocita": 95, "carico": "bombe_500_500", "compito": {"tipo": "bombarda", "bersagli": ["baia_1", "baia_2"], "aerei_per_bersaglio": 1, "separa_a_m": 2500, "errore_m": 35, "uscita": "uscita_baia"}},
+  {"id": "hangar", "tipo": "f6f", "parte": "usa", "ruolo": "bombardiere", "quanti": 2, "formazione": "colonna", "esperienza": "normale", "pos": [8800, 1300, 3400], "rotta": 290, "velocita": 90, "carico": "bombe_500_500", "compito": {"tipo": "bombarda", "bersagli": ["hangar_2", "hangar_1"], "aerei_per_bersaglio": 1, "separa_a_m": 2500, "errore_m": 45, "uscita": "mare"}},
+  {"id": "ombrello", "tipo": "f6f", "parte": "usa", "ruolo": "caccia", "quanti": 2, "formazione": "sezione", "esperienza": "veterano", "obbedisce": false, "pos": [-7000, 2300, -3500], "rotta": 180, "velocita": 120, "compito": {"tipo": "pattuglia", "centro": "baia", "raggio_m": 2500, "ingaggia_m": 3000}},
+  {"id": "difensori", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 3, "formazione": "shotai", "esperienza": "normale", "pos": [-11000, 2000, 2500], "rotta": 40, "velocita": 110, "compito": {"tipo": "attacca", "gruppi": ["ombrello", "incursori"], "stile": "duello"}}
+ ],
+ "navi": [
+  {"id": "baia_1", "tipo": "mercantile", "classe": "trasporto", "parte": "giappone", "pos": [-8300, 0, -900], "rotta": 20, "nodi": 0, "resiste": 2, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "baia_2", "tipo": "mercantile", "classe": "trasporto", "parte": "giappone", "pos": [-9100, 0, 1200], "rotta": 340, "nodi": 0, "resiste": 2, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "baia_3", "tipo": "mercantile", "classe": "trasporto", "parte": "giappone", "pos": [-9800, 0, -2700], "rotta": 10, "nodi": 0, "resiste": 2, "compito": {"tipo": "naviga", "schiva_m": 0}}
  ],
  "bersagli": [
   {"id": "finti_1", "tipo": "aerei_parcheggiati", "parte": "giappone", "pos": [-1040, -150], "rotta": 349, "raggio_m": 38, "bombe_per_cadere": 40, "brucia": "piccolo"},
@@ -44,7 +56,8 @@
   {"id": "lato_o_1", "parte": "giappone", "pos": [-1729, 145], "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.5},
   {"id": "lato_o_2", "parte": "giappone", "pos": [-1650, -120], "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.5},
   {"id": "lato_o_3", "parte": "giappone", "pos": [-1640, -330], "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.5},
-  {"id": "pesante", "parte": "giappone", "pos": [-1150, -640], "arma": "flak_76", "portata_m": 4500, "efficacia": 0.05}
+  {"id": "pesante", "parte": "giappone", "pos": [-1150, -640], "arma": "flak_76", "portata_m": 4500, "efficacia": 0.05},
+  {"id": "baia_mitragliere", "parte": "giappone", "nave": "baia_1", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.1, "respiro": 2}
  ],
  "obiettivi": [
   {"id": "campo", "genere": "principale", "testo": "op10-s2.obiettivo.campo", "segna": ["nord", "est", "sud", "ovest"], "poi": [{"cosa": "mare", "casa": true}], "quando": {"tipo": "dopo", "innesco": "spaventapasseri", "secondi": 0}, "riesce": {"tipo": "tutte", "di": [{"tipo": "bersagli", "elenco": ["nord", "est", "sud", "ovest"], "in_piedi": {"al_massimo": 1}}, {"tipo": "dopo", "innesco": "fuori", "secondi": 0}]}, "fallisce": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "basta", "secondi": 0}, {"tipo": "bersagli", "elenco": ["nord", "est", "sud", "ovest"], "in_piedi": {"almeno": 2}}]}},
@@ -112,7 +125,8 @@
   {"id": "fuori", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "basta", "secondi": 6}, {"tipo": "bersagli", "elenco": ["nord", "est", "sud", "ovest"], "in_piedi": {"al_massimo": 1}}, {"tipo": "una", "di": [{"tipo": "distanza", "a": "giocatore", "b": "campo", "sopra_m": 3800}, {"tipo": "tutte", "di": [{"tipo": "bersagli", "elenco": ["nord", "est", "sud", "ovest"], "in_piedi": {"al_massimo": 0}}, {"tipo": "una", "di": [{"tipo": "distanza", "a": "giocatore", "b": "campo", "sopra_m": 2300}, {"tipo": "dopo", "innesco": "basta", "secondi": 20}]}]}, {"tipo": "dopo", "innesco": "basta", "secondi": 45}]}]}, "allora": [{"tipo": "radio", "battuta": "op10-s2.radio.quanti", "da": "due"}, {"tipo": "contraerea", "stato": "ferma", "elenco": ["lato_n_1", "lato_n_2", "lato_n_3", "lato_e_1", "lato_e_2", "lato_e_3", "lato_s_1", "lato_s_2", "lato_s_3", "lato_o_1", "lato_o_2", "lato_o_3"]}]},
   {"id": "quelli", "se": {"tipo": "dopo", "innesco": "fuori", "secondi": 4}, "allora": [{"tipo": "radio", "battuta": "op10-s2.radio.quelli"}]},
   {"id": "altre_tracce", "se": {"tipo": "dopo", "innesco": "fuori", "secondi": 9}, "allora": [{"tipo": "radio", "battuta": "op10-s2.radio.altre_tracce"}]},
-  {"id": "niente", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "basta", "secondi": 0}, {"tipo": "bersagli", "elenco": ["nord", "est", "sud", "ovest"], "in_piedi": {"almeno": 2}}]}, "allora": [{"tipo": "radio", "battuta": "op10-s2.radio.niente", "da": "due"}]}
+  {"id": "niente", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "basta", "secondi": 0}, {"tipo": "bersagli", "elenco": ["nord", "est", "sud", "ovest"], "in_piedi": {"almeno": 2}}]}, "allora": [{"tipo": "radio", "battuta": "op10-s2.radio.niente", "da": "due"}]},
+  {"id": "baia_spara", "se": {"tipo": "tempo", "secondi": 2}, "allora": [{"tipo": "contraerea", "stato": "fuoco", "elenco": ["baia_mitragliere"]}]}
  ],
  "storici": [
   {"campo": "ambiente.data", "fatto": "Il 13 e 14 maggio 1945 i gruppi di portaerei 58.1 e 58.3 attaccano i campi del Kyushu; i rapporti d'azione confermano più attacchi a Kanoya il 13", "fonti": ["F21", "F37"]},

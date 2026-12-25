@@ -92,6 +92,40 @@ func prova_il_copilota_non_va_in_acqua() -> void:
 	verifica(b.giocatore.pos.y > 20.0, "si è ripreso: %.0f m" % b.giocatore.pos.y)
 
 
+## 23/12: chi lasciava i comandi appena staccato dalla portaerei finiva in acqua
+func prova_al_decollo_basso_e_lento_non_ci_si_alza() -> void:
+	var b: Battaglia = _b25([], "bombe_500_x4", {"pos": [0, 20, 0], "velocita": 42})
+	_passi(b, 2, ComandiVolo.new())
+	b.postazioni.cambia(b, b.giocatore, 1)
+	uguale(b.postazioni.attivo, 0, "a 20 m e 150 km/h si resta ai comandi")
+	b.giocatore.pos.y = 90.0
+	b.postazioni.cambia(b, b.giocatore, 1)
+	uguale(b.postazioni.attivo, 1, "preso quota, ci si può alzare")
+
+
+func prova_il_copilota_scende_con_chi_guida() -> void:
+	var guida: Dictionary = _gruppo("guida", "b25", "usa", 1, [60, 900, -250], 0, {"tipo": "rotta", "punti": [[60, 500, -100000]], "poi": "gira"},
+		{"velocita": 82, "ruolo": "bombardiere", "obbedisce": false})
+	var b: Battaglia = _b25([guida], "bombe_500_x4", {"pos": [0, 900, 0]})
+	_passi(b, 2, ComandiVolo.new())
+	_passi(b, 60 * 40, _al_posto(1))
+	var capo: Aereo = b.primo_di(&"guida")
+	verifica(capo.pos.y < 700.0, "chi guida è sceso: %.0f m" % capo.pos.y)
+	vicino(b.giocatore.pos.y, capo.pos.y, 60.0, "il copilota lo segue in quota")
+	verifica(Compiti.piano(b.giocatore.pos, capo.pos) < 600.0, "e gli resta vicino: %.0f m" % Compiti.piano(b.giocatore.pos, capo.pos))
+
+
+## op7-g1: sganciato il siluro non restava niente da segnare e l'aereo tirava dritto, senza mai uscire
+func prova_scarico_il_copilota_va_dove_si_va_dopo() -> void:
+	var b: Battaglia = _apri(_missione([], {"giocatore": {"tipo": "b25", "parte": "usa", "ruolo": "bombardiere", "pos": [0, 800, 0], "rotta": 0, "velocita": 82},
+		"punti": {"campo": [5000, 800, 0]}, "obiettivi": [{"id": "lancia", "testo": "", "genere": "principale",
+			"segna": [{"cosa": "nave", "col_carico": true}], "poi": [{"cosa": "campo", "casa": true}], "riesce": {"tipo": "tempo", "secondi": 100000}, "fallisce": {"tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0}}]}))
+	_passi(b, 2, ComandiVolo.new())
+	var prima: float = Compiti.piano(b.giocatore.pos, b.luogo(&"campo"))
+	_passi(b, 60 * 40, _al_posto(1))
+	verifica(Compiti.piano(b.giocatore.pos, b.luogo(&"campo")) < prima - 1500.0, "va verso il campo: da %.0f a %.0f m" % [prima, Compiti.piano(b.giocatore.pos, b.luogo(&"campo"))])
+
+
 func prova_la_torretta_spara_e_il_suo_mitragliere_tace() -> void:
 	var b: Battaglia = _b25()
 	_passi(b, 2, ComandiVolo.new())
@@ -136,9 +170,35 @@ func prova_chi_mira_vicino_al_nemico_lo_prende() -> void:
 	var n: int = _indice(b, &"coda")
 	var e: Array[Evento] = _passi(b, 90, _al_posto(n, true))
 	var z: Aereo = b.aerei.filter(func(a: Aereo) -> bool: return a.tipo == &"a6m")[0]
-	uguale(b.postazioni.preso, z.id, "è nel tiro aiutato")
+	uguale(b.postazioni.preso, z.id, "è nel mirino della torretta")
 	verifica(_quanti(e, Evento.Tipo.SPARO) > 3, "lo sparo automatico apre il fuoco")
 	verifica(e.any(func(x: Evento) -> bool: return x.tipo == Evento.Tipo.COLPO_AEREO and x.da == b.giocatore.id), "e lo colpisce")
+
+
+## Davide, 24/12 12:52: un aiuto minimo, come per le armi sulle ali. Col nemico nel mirino ma di lato i colpi girano appena verso di lui
+func prova_alla_torretta_l_aiuto_e_un_minimo() -> void:
+	var b: Battaglia = _b25([_zero([30, 830, 380], 0)])
+	_passi(b, 2, ComandiVolo.new())
+	var n: int = _indice(b, &"coda")
+	_passi(b, 1, _al_posto(n))
+	var z: Aereo = b.aerei.filter(func(a: Aereo) -> bool: return a.tipo == &"a6m")[0]
+	var io: Aereo = b.giocatore
+	# le canne qualche grado di lato rispetto al nemico: con l'aiuto di prima i colpi andavano comunque su di lui
+	var lui: Vector3 = (z.pos - io.pos).normalized()
+	b.postazioni._rivolgi(io, lui.rotated(Vector3.UP, 0.06))
+	var c: ComandiVolo = _al_posto(n)
+	c.fuoco = true
+	var colpi: int = 0
+	var fuori: float = 0.0
+	for i: int in 45:
+		var e: Array[Evento] = _passi(b, 1, c)
+		for x: Evento in e:
+			if x.tipo == Evento.Tipo.SPARO and x.chi == io.id:
+				colpi += 1
+				fuori = maxf(fuori, x.verso.angle_to(b.postazioni.direzione(io)))
+	uguale(b.postazioni.preso, z.id, "il nemico è nel mirino, di lato")
+	verifica(colpi > 3, "la torretta spara (%d)" % colpi)
+	verifica(fuori > 0.01 and fuori < 0.02 + b.presa.piega, "e i colpi girano poco, mai oltre il massimo (%.3f rad)" % fuori)
 
 
 func prova_dal_traguardo_si_sgancia() -> void:

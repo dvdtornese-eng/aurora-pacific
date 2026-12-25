@@ -10,6 +10,7 @@ const PARTENZA: Dictionary[String, Variant] = {
 	"grafica/pixel_3d_trovati": {},     ## per profilo: quanti pixel del 3D regge questo dispositivo (Risoluzione); non è una scelta di chi gioca
 	"volo/profilo": "arcade",           ## arcade, realistica, personalizzata
 	"volo/aiuti": {},                   ## solo per «personalizzata»: chiavi in dati/volo/
+	"volo/grandangolo": 80.0,           ## campo della camera da dietro, gradi (col telefono in piedi 6 di più): solo dal lato largo (Davide, 24/12)
 	"gioco/lingua": "auto",             ## auto, en, it, es, fr, de, ja, pt
 	"gioco/difficolta": "medio",        ## facile, medio, difficile
 	"gioco/riprese": true,              ## le riprese al rallentatore quando si abbatte qualcuno
@@ -31,8 +32,10 @@ const PARTENZA: Dictionary[String, Variant] = {
 
 ## il file tiene tutte le voci, anche quelle mai toccate: quando un valore di partenza cambia si alza il numero e si scrive qui la voce,
 ## così chi aveva un file più vecchio riceve quello nuovo
-const VERSIONE: int = 2
+const VERSIONE: int = 3
 const CAMBIATE: Dictionary[String, int] = {"accesso/sottotitoli": 2}
+## come sopra, ma la scelta di chi gioca non si perde: si sposta di tanto. [versione, quanto]
+const SPOSTATE: Dictionary[String, Array] = {"volo/grandangolo": [3, 4.0]}
 
 var _valori: Dictionary[String, Variant] = {}
 ## le prove lo mettono a false per non toccare le scelte vere di chi prova
@@ -55,6 +58,8 @@ func _prendi(f: ConfigFile) -> void:
 		var v: Variant = f.get_value(voce.get_slice("/", 0), voce.get_slice("/", 1), PARTENZA[voce])
 		if typeof(v) == typeof(PARTENZA[voce]):
 			_valori[voce] = v
+			if SPOSTATE.has(voce) and int(SPOSTATE[voce][0]) > scritto_da:
+				_valori[voce] += SPOSTATE[voce][1]
 
 
 func leggi(voce: String) -> Variant:

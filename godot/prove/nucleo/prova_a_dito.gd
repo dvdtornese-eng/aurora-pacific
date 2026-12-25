@@ -1,5 +1,6 @@
 extends "res://prove/nucleo/base_battaglia.gd"
-## Chi gioca col dito, dopo la prima partita di Davide (22/12): i colpi arrivano a chi si tiene nel cerchio, il nemico si lascia inseguire,
+## Chi gioca col dito, dopo la prima partita di Davide (22/12): il nemico si lascia inseguire, i colpi escono dove punta il muso, con un
+## aiuto minimo (24/12),
 ## in fase di prova niente lo ferma, e carrello, flap, decollo, discesa e ripartenza li fa il secondo pilota.
 ## Le soglie stanno ben sotto le misure (scritte accanto): una prova rossa qui vuol dire che un difetto è tornato, non che un numero è mosso.
 
@@ -30,9 +31,8 @@ func _passa(b: Battaglia, secondi: float, c: ComandiVolo) -> Array[Evento]:
 # ---- i colpi ----
 
 ## {spari, segno, giu, lungo: s di fila dietro a un nemico, superati}: il pollice in volo libero contro quattro Zero
-func _duello(seme: int, secondi: float, da_solo: bool, presa: bool = true) -> Dictionary:
+func _duello(seme: int, secondi: float, da_solo: bool) -> Dictionary:
 	var b: Battaglia = _apri({"quanti": 4, "difficolta": "medio"}, seme)
-	b.presa.acceso = presa
 	var chi: Pollice = Pollice.new()
 	chi._caso = Caso.new(900 + seme)
 	var r: Dictionary = {"spari": 0, "segno": 0, "giu": 0, "lungo": 0.0, "superati": 0}
@@ -70,36 +70,76 @@ func _duello(seme: int, secondi: float, da_solo: bool, presa: bool = true) -> Di
 	return r
 
 
-func prova_i_colpi_arrivano() -> void:
-	var tot: Dictionary = {}
-	for seme: int in 3:
-		var r: Dictionary = _duello(seme + 1, 70.0, false)
-		for k: String in r:
-			tot[k] = tot.get(k, 0) + r[k]
-	var quanti: float = 100.0 * tot["segno"] / maxf(tot["spari"], 1.0)
-	nota("col pollice: %d spari, %.0f%% a segno, %d abbattuti in 3 partite" % [tot["spari"], quanti, tot["giu"]])   # senza presa: 2%
-	verifica(tot["spari"] > 60 and quanti >= 20.0, "almeno un colpo su cinque arriva (%.0f%%)" % quanti)
-	verifica(tot["giu"] >= 3, "e i nemici cadono (%d)" % tot["giu"])
+## Davide, 24/12 12:52: l'aiuto al tiro torna, ma «un minimo», meno di com'era (fino al 23/12: tutto l'errore, fino a 8,6 gradi). Col nemico nel
+## cerchio ma di lato i colpi girano verso di lui, mai oltre il massimo di tiro.json; fuori dal cerchio non gira niente
+func prova_l_aiuto_e_un_minimo() -> void:
+	var numeri: Dictionary = Armi.new().giocatore["aiuto"]
+	var massimo: float = deg_to_rad(numeri["gradi"])
+	# Davide, 25/12: con quota 0,7 e 3,5 gradi «va bene», ma ancora un poco più leggera
+	verifica(numeri["quota"] > 0.0 and numeri["quota"] < 0.7 and numeri["gradi"] < 3.5, "l'aiuto c'è, ed è meno di quello del 24/12 (%s)" % numeri)
+	for x: Array in [["medio", 12.0, true], ["medio", 90.0, false], ["difficile", 12.0, true]]:
+		var g: Dictionary = _gruppo("davanti", "a6m", "giappone", 1, [x[1], 3000, -300], 0, {"tipo": "rotta", "punti": [[0, 3000, -30000]]})
+		var m: Dictionary = _missione([g])
+		m["difficolta"] = x[0]
+		var b: Battaglia = _apri(m)
+		var c: ComandiVolo = _dito()
+		c.fuoco = true
+		var colpi: int = 0
+		var fuori: float = 0.0
+		var a_destra: float = 0.0
+		for i: int in 60:
+			var muso: Vector3 = b.giocatore.avanti()
+			b.eventi.clear()
+			b.passo(c)
+			b.passo_n += 1
+			for e: Evento in b.eventi:
+				if e.tipo == Evento.Tipo.SPARO and e.chi == b.giocatore.id:
+					colpi += 1
+					fuori = maxf(fuori, minf(e.verso.angle_to(muso), e.verso.angle_to(b.giocatore.avanti())))
+					a_destra += e.verso.x - b.giocatore.avanti().x
+		var detto: String = "%s, nemico %.0f m di lato" % [x[0], x[1]]
+		uguale(b.presa.chi >= 0, x[2], "%s: nel cerchio?" % detto)
+		verifica(colpi > 5, "%s: si spara (%d colpi)" % [detto, colpi])
+		# 0,025 rad: convergenza delle armi sulle ali e dispersione, che ci sono sempre
+		verifica(fuori < 0.025 + (massimo if x[2] else 0.0), "%s: nessun colpo gira più del massimo (%.3f rad)" % [detto, fuori])
+		if x[2]:
+			verifica(a_destra / maxi(colpi, 1) > 0.004, "%s: i colpi vanno un poco verso di lui (%.3f rad)" % [detto, a_destra / maxi(colpi, 1)])
 
 
-func prova_senza_la_presa_si_torna_al_difetto() -> void:
-	var senza: Dictionary = _duello(1, 60.0, false, false)
-	verifica(100.0 * senza["segno"] / maxf(senza["spari"], 1.0) < 12.0, "questa mano da sola non ci arriva: la prova misura la presa (%d su %d)" % [senza["segno"], senza["spari"]])
+## l'aiuto non scatta: sul bordo del cerchio vale zero, al centro è pieno, e gira solo una parte dell'errore
+func prova_l_aiuto_si_spegne_piano() -> void:
+	var v: Vector3 = Vector3.FORWARD
+	var meta: Vector3 = Vector3(0.02, 0.0, -1.0).normalized()
+	vicino(Presa.gira(v, meta, 0.0, 0.05).angle_to(v), 0.0, 1e-4, "aiuto spento: il colpo non si muove")
+	vicino(Presa.gira(v, meta, 0.6, 0.05).angle_to(v), 0.012, 0.0005, "gira solo la sua parte dell'errore")
+	vicino(Presa.gira(v, Vector3(0.12, 0.0, -1.0).normalized(), 0.6, 0.03).angle_to(v), 0.03, 0.0005, "e mai più del massimo")
+	var prima: float = 1.0
+	for lato: float in [0.0, 6.0, 12.0, 18.0, 24.0, 40.0]:
+		var b: Battaglia = _apri(_missione([_gruppo("davanti", "a6m", "giappone", 1, [lato, 3000, -300], 0, {"tipo": "rotta", "punti": [[lato, 3000, -30000]]})]))
+		_passa(b, Partita.DT, _dito())
+		verifica(b.presa.aiuto <= prima + 0.02, "a %.0f m di lato l'aiuto non cresce (%.2f)" % [lato, b.presa.aiuto])
+		if lato == 0.0:
+			verifica(b.presa.aiuto > 0.95, "al centro è pieno (%.2f)" % b.presa.aiuto)
+		elif lato == 40.0:
+			uguale(b.presa.aiuto, 0.0, "fuori dal cerchio non c'è")
+		prima = b.presa.aiuto
 
 
 func prova_si_insegue() -> void:
 	var lungo: float = 0.0
 	var superati: int = 0
+	var spari: int = 0
 	var giu: int = 0
 	for seme: int in 3:
 		var r: Dictionary = _duello(seme + 1, 75.0, true)
 		lungo += r["lungo"] / 3.0
 		superati += r["superati"]
+		spari += r["spari"]
 		giu += r["giu"]
-	nota("sparo automatico: inseguimento più lungo %.1f s in media, superati %d, abbattuti %d" % [lungo, superati, giu])   # 11,1 s; 1; 12
+	nota("sparo automatico: inseguimento più lungo %.1f s in media, superati %d, spari %d, abbattuti %d" % [lungo, superati, spari, giu])
 	verifica(lungo > 5.0, "si resta in coda (%.1f s)" % lungo)
 	verifica(superati <= 3, "e non lo si passa (%d volte)" % superati)
-	verifica(giu >= 5, "e l'automatico spara da sé (%d)" % giu)
+	verifica(spari > 60, "e l'automatico spara da sé (%d colpi)" % spari)
 
 
 func prova_col_turbo_non_lo_si_passa() -> void:
@@ -132,18 +172,22 @@ func prova_la_presa_sceglie_bene() -> void:
 
 
 ## secondi di fuoco che servono per buttarne giù uno stando incollati alla sua coda, a 220 metri
-func _quanto_regge(tipo: String, ruolo: String, difficolta: String, seme: int) -> float:
+## `margine` < 0: quello vero di dati/volo/tiro.json
+func _quanto_regge(tipo: String, ruolo: String, difficolta: String, seme: int, margine: float = -1.0) -> float:
 	var g: Dictionary = _gruppo("lui", tipo, "giappone", 1, [0, 3000, -220], 0, {"tipo": "rotta", "punti": [[0, 3000, -60000]]})
 	g["ruolo"] = ruolo
 	var m: Dictionary = _missione([g])
 	m["difficolta"] = difficolta
 	var b: Battaglia = _apri(m, seme)
+	if margine >= 0.0:
+		b.colpi.margine = margine
 	var lui: Aereo = b.primo_di(&"lui")
 	var c: ComandiVolo = _dito()
 	var fuoco: int = 0
 	while lui.vivo and b.secondi() < 40.0:
 		var dove: Vector3 = lui.vel.normalized()
 		b.giocatore.metti(lui.pos - dove * 220.0, dove, lui.vel.length())
+		(b.giocatore.modello as VoloArcade).inizia(b.giocatore)     # il modello di volo tiene il suo stato: senza, resta dov'era
 		b.eventi.clear()
 		b.passo(c)
 		b.passo_n += 1
@@ -151,19 +195,27 @@ func _quanto_regge(tipo: String, ruolo: String, difficolta: String, seme: int) -
 	return fuoco / 60.0
 
 
-## op1-m4, 22/12: con la presa un bombardiere cadeva prima di averlo inseguito
+## op1-m4, 22/12: con la presa un bombardiere cadeva prima di averlo inseguito.
+## 23/12, Davide: «bastano 2 o 3 colpi», prima ancora non cadevano mai: la via di mezzo sta fra questi limiti
 func prova_un_bombardiere_non_cade_subito() -> void:
-	for d: String in ["medio", "difficile"]:                  # misurati 3,9 s il bombardiere e 1,9 s il caccia
-		for x: Array in [["g4m", "bombardiere", 3.0, 7.0], ["a6m", "caccia", 1.0, 4.0]]:
+	for d: String in ["medio", "difficile"]:                  # misurati circa 3,5 s il bombardiere e 3,5 s il caccia
+		for x: Array in [["g4m", "bombardiere", 3.0, 7.0], ["a6m", "caccia", 2.5, 6.0]]:
 			var t: float = 0.0
+			var vero: float = 0.0
 			for seme: int in [1, 2, 3]:
-				t += _quanto_regge(x[0], x[1], d, seme) / 3.0
-			verifica(t > x[2] and t < x[3], "%s, %s: cade dopo %.1f s di fuoco" % [x[1], d, t])
+				t += _quanto_regge(x[0], x[1], d, seme, 0.0) / 3.0
+				vero += _quanto_regge(x[0], x[1], d, seme) / 3.0
+			# i danni per colpo non sono cambiati: con i soli colpi pieni si regge come prima
+			verifica(t > x[2] and t < x[3], "%s, %s: cade dopo %.1f s di colpi pieni" % [x[1], d, t])
+			# 24/12, i colpi di striscio a schermo contano: col pilota perfetto un caccia regge circa la metà
+			# (misurati 1,7 s in medio invece di 3,7). Detto a Davide: decide lui se rialzare la resistenza
+			nota("%s, %s: cade dopo %.1f s di colpi pieni, %.1f col margine" % [x[1], d, t, vero])
+			verifica(vero > 1.2 and vero <= t + 0.2, "%s, %s: col margine cade dopo %.1f s di fuoco" % [x[1], d, vero])
 	# nel «Realistico» senza dito si mira da soli: ne arrivano pochi e devono fare male come prima
 	var m: Dictionary = _missione([])
 	m["volo"] = {"profilo": "realistica"}
 	var b: Battaglia = _apri(m)
-	for x: Array in [[ComandiVolo.new(), Battaglia.AIUTO_SENZA_PRESA], [_dito(), Battaglia.AIUTO_GIOCATORE]]:
+	for x: Array in [[ComandiVolo.new(), b.armi.giocatore["senza_presa"]], [_dito(), b.armi.giocatore["presa"]]]:
 		b.passo(x[0])
 		b.passo_n += 1
 		uguale(b.colpi.fattori[b.giocatore.id], (x[1] as Dictionary)[b.difficolta], "quanto fanno male i colpi nel Realistico")
@@ -186,11 +238,6 @@ func prova_senza_danni_ma_si_sente() -> void:
 	var vero: Battaglia = _apri(m)
 	_passa(vero, 60.0, ComandiVolo.new())
 	verifica(vero.giocatore.salute < 1.0, "e spento l'interruttore si torna a rompersi")
-
-
-## Davide, 23/12: l'aiuto un po' meno forte. Chi lo rialza deve saperlo.
-func prova_l_aiuto_al_tiro_resta_leggero() -> void:
-	verifica(Presa.PIEGA <= 0.15, "i colpi non piegano più di 0,15 rad (%.3f)" % Presa.PIEGA)
 
 
 ## nella fase di prova ogni quadro si deve poter finire: chi, perduto lui, fa perdere la missione regge tre volte tanto

@@ -10,6 +10,9 @@ extends Node3D
 ##   svuota(), imposta_profilo(p)
 ## Pose e posizioni in coordinate VERE.
 
+## tenuti in memoria con lo script: riletti al primo colpo della partita costavano 10 ms (molto di più sul telefono)
+const SHADER: Shader = preload("res://effetti/rottami/rottami.gdshader")
+const RUMORE: Texture3D = preload("res://effetti/danni/rumore.png")
 const MAGLIE: String = "res://effetti/rottami/maglie/%s%s.res"
 const VITA: float = 14.0                  ## s, come nel materiale
 const POSTI_PC: int = 8                   ## scoppi e pezzi persi dello stesso modello insieme: il più vecchio lascia il posto
@@ -168,7 +171,7 @@ func _carica(v: VistaMezzo) -> Tipo:
 
 func _materiale(t: Tipo) -> ShaderMaterial:
 	var m: ShaderMaterial = ShaderMaterial.new()
-	m.shader = load("res://effetti/rottami/rottami.gdshader")
+	m.shader = SHADER
 	copia_vernice(t.vernice, m)
 	var perni: PackedVector4Array = []
 	for i: int in t.perni.size():
@@ -181,11 +184,11 @@ func _materiale(t: Tipo) -> ShaderMaterial:
 
 ## le texture e i numeri della vernice vera, più il rumore degli strappi
 static func copia_vernice(da: ShaderMaterial, a: ShaderMaterial) -> void:
-	for nome: StringName in [&"colore", &"orm", &"normali", &"rilievo", &"ruvidita_minima", &"lustro"]:
+	for nome: StringName in [&"colore", &"orm", &"normali", &"rilievo", &"ruvidita_minima", &"lustro", &"strumenti"]:
 		var valore: Variant = da.get_shader_parameter(nome) if da != null else null
 		if valore != null:
 			a.set_shader_parameter(nome, valore)
-	a.set_shader_parameter(&"rumore", load("res://effetti/danni/rumore.png"))
+	a.set_shader_parameter(&"rumore", RUMORE)
 
 
 func esplodi(t: Tipo, posa: Transform3D, vel: Vector3, seme: int, pezzi: int = -1, spinta: float = 1.0) -> int:

@@ -22,13 +22,13 @@ func prova_aereo_nel_rettangolo_sicuro() -> void:
 			var r: Rect2 = Inquadratura.proietta(Inquadratura.sagoma(AEREI[a]), Inquadratura.distanza(82.0) * k, Inquadratura.SOPRA * k, campo, sch.aspect())
 			var largo: float = Inquadratura.LARGO_IN_PIEDI * 1.06 if sch.aspect() < 1.0 else Inquadratura.larghezza_sicura(sch) + 1e-3
 			verifica(r.size.x > 0.1 and r.size.x <= largo, "%s, %s: largo %.2f, massimo %.2f" % [s, a, r.size.x, largo])
-			verifica(r.position.y > 0.09 and r.end.y < 0.73, "%s, %s: dall'alto da %.2f a %.2f" % [s, a, r.position.y, r.end.y])
+			verifica(r.position.y > 0.09 and r.end.y < 0.77, "%s, %s: dall'alto da %.2f a %.2f" % [s, a, r.position.y, r.end.y])
 			# anche piano, appena staccati da terra, quando la camera gli sta più vicina
 			var tabella: PackedFloat32Array = Inquadratura.per_velocita(AEREI[a], 60.0, sch)
 			for vel: float in [30.0, 37.0, 45.0, 52.0, 60.0, 71.0, 82.0, 140.0]:
 				var q: float = Inquadratura.quanto_a(tabella, vel)
 				var v: Rect2 = Inquadratura.proietta(Inquadratura.sagoma(AEREI[a]), Inquadratura.distanza(vel) * q, Inquadratura.SOPRA * q, campo, sch.aspect())
-				verifica(v.size.x > 0.05 and v.size.x <= largo * 1.02 and (sch.aspect() < 1.0 or v.end.y < 0.735),
+				verifica(v.size.x > 0.05 and v.size.x <= largo * 1.02 and (sch.aspect() < 1.0 or v.end.y < 0.775),
 						"%s, %s a %d m/s: largo %.2f, massimo %.2f, fino a %.2f" % [s, a, vel, v.size.x, largo, v.end.y])
 			if a in ["F4F", "A6M"] and sch.aspect() > 1.0:
 				vicino(k, 1.0, 1e-6, "%s: per i caccia la camera non si allontana (%s)" % [s, a])
@@ -113,6 +113,136 @@ func prova_origine_e_scossa_non_si_vedono() -> void:
 	verifica(peggio < 0.06, "con la scossa l'aereo resta fermo sullo schermo (%.3f m)" % peggio)
 	verifica(girata > 0.0005 and girata < 0.02, "la scossa si sente ma è leggera (%.4f rad)" % girata)
 	Mondo.metti_origine(Vector3.ZERO)
+
+
+## Davide, 25/12: «i colpi vanno a finire esattamente all'altezza del timone di coda, questo non mi piace»: vanno al centro del quadro,
+## staccati dalla sagoma, e l'aereo sta un poco più in basso. Con quello che la camera fa in volo dritto, a ogni grandangolo del cursore
+func prova_i_colpi_vanno_al_centro_staccati_dalla_coda() -> void:
+	var peggio: float = 1.0
+	for s: String in SCHERMI:
+		var sch: Vector2 = SCHERMI[s]
+		for scelto: float in [Regia.GRANDANGOLO_MIN, Regia.FOV[Regia.Vista.INSEGUI], Regia.GRANDANGOLO_MAX]:
+			var gradi: float = Regia.campo_di(Regia.Vista.INSEGUI, sch, scelto)
+			var campo: float = tan(deg_to_rad(gradi) * 0.5)
+			for a: String in AEREI:
+				var k: float = Inquadratura.allontana(AEREI[a], 82.0, Regia.CAMPO_MISURA, sch) * Inquadratura.arretra(Regia.CAMPO_MISURA, gradi)
+				var lontana: float = Inquadratura.distanza(82.0) * k
+				var aereo: Rect2 = Inquadratura.proietta(Inquadratura.sagoma(AEREI[a]), lontana, Inquadratura.SOPRA * k, campo, sch.aspect())
+				var chi: String = "%s a %d gradi, %s" % [s, int(gradi), a]
+				verifica(aereo.end.y < 0.78, "%s: l'aereo non scende sotto gli strumenti (%.3f)" % [chi, aereo.end.y])
+				for d: float in [150.0, 300.0, 860.0]:
+					var colpo: float = Inquadratura.proietta(PackedVector3Array([Vector3(0.0, 0.0, -d)]), lontana, Inquadratura.SOPRA * k, campo, sch.aspect()).position.y
+					verifica(absf(colpo - 0.5) < 0.05, "%s: a %d m il colpo arriva a metà schermo (%.3f)" % [chi, int(d), colpo])
+					verifica(aereo.position.y - colpo > 0.025, "%s: a %d m il colpo sta sopra la coda (%.3f, coda %.3f)" % [chi, int(d), colpo, aereo.position.y])
+					peggio = minf(peggio, aereo.position.y - colpo)
+	nota("fra il punto d'arrivo dei colpi e la coda c'è almeno il %.1f%% dello schermo" % (peggio * 100.0))
+
+
+## Davide, 24/12: più grandangolo, per una cosa più da cinema, e chi gioca lo regola nelle Impostazioni, sempre dal lato largo. Il campo
+## non si stringe mai, nemmeno sparando in coda a un nemico, e il proprio aereo resta grande quasi uguale: si vede più mondo attorno
+func prova_il_campo_e_largo_e_si_regola() -> void:
+	uguale(Regia.campo_di(Regia.Vista.INSEGUI, Vector2(844, 390)), 80.0, "telefono di lato e schermi larghi")
+	uguale(Regia.campo_di(Regia.Vista.INSEGUI, Vector2(390, 844)), 86.0, "telefono in piedi")
+	uguale(Regia.campo_di(Regia.Vista.INSEGUI, Vector2(844, 390), 40.0), Regia.GRANDANGOLO_MIN, "non si torna a una visuale stretta")
+	uguale(Regia.campo_di(Regia.Vista.INSEGUI, Vector2(844, 390), 120.0), Regia.GRANDANGOLO_MAX, "né oltre il massimo")
+	uguale(Regia.campo_di(Regia.Vista.CABINA, Vector2(844, 390), 80.0), Regia.FOV[Regia.Vista.CABINA], "vale solo da dietro")
+	var salvava: bool = Impostazioni.salva_su_disco
+	Impostazioni.salva_su_disco = false
+	var prima_scelta: float = Impostazioni.leggi("volo/grandangolo")
+	Impostazioni.scrivi("volo/grandangolo", 80.0)
+	var s: ScenaVolo = _scena()
+	_avanza(s, 30)
+	var p: Partita = Sessione.partita
+	var lui: Aereo = p.aerei[1]
+	lui.squadra = Mezzo.GIAPPONE
+	lui.pos = p.giocatore.pos + p.giocatore.avanti() * 150.0
+	_avanza(s, 30)
+	var schermo: Vector2 = radice.get_viewport().get_visible_rect().size
+	vicino(s.regia.camera.fov, Regia.campo_di(Regia.Vista.INSEGUI, schermo, 80.0), 0.01, "in volo il campo è quello scelto")
+	var prima: Array = _tre_punti(s, lui.id)
+	p.giocatore.comandi.fuoco = true
+	_avanza(s, 60)
+	vicino(s.regia.camera.fov, Regia.campo_di(Regia.Vista.INSEGUI, schermo, 80.0), 0.01, "sparando in coda non si stringe")
+	p.giocatore.comandi.fuoco = false
+	Impostazioni.scrivi("volo/grandangolo", 86.0)
+	_avanza(s, 60)
+	vicino(s.regia.camera.fov, Regia.campo_di(Regia.Vista.INSEGUI, schermo, 86.0), 0.01, "il cursore allarga subito")
+	var dopo: Array = _tre_punti(s, lui.id)
+	vicino(dopo[0][1] / prima[0][1], 0.94, 0.06, "il proprio aereo resta grande quasi uguale")
+	verifica(dopo[2][1] < prima[2][1], "e il nemico, col mondo, si allontana")
+	Impostazioni.scrivi("volo/grandangolo", prima_scelta)
+	Impostazioni.salva_su_disco = salvava
+	Sessione.chiudi()
+	Mondo.metti_origine(Vector3.ZERO)
+
+
+## 23/12, Davide, «Prova leggera, solo nel duello»: virando l'orizzonte si inclina fino a 15 gradi e sparando la camera trema
+## appena; l'aereo resta dov'è sullo schermo. Nelle altre modalità niente di tutto questo
+func prova_orizzonte_e_tremolio_solo_nel_duello() -> void:
+	for duello: bool in [true, false]:
+		var s: ScenaVolo = _scena()
+		var p: Partita = Sessione.partita
+		p.missione = &"dogfight" if duello else &""
+		_avanza(s, 60)
+		var fermo: Vector3 = _visto(s)
+		vicino(_rollio(s), 0.0, 0.002, "in volo dritto l'orizzonte è dritto")
+		var io: Aereo = p.giocatore
+		var dritto: Quaternion = io.assetto
+		io.assetto = Quaternion(io.avanti(), deg_to_rad(70.0)) * dritto      # ala destra giù
+		_avanza(s, 120)
+		vicino(_rollio(s), Inquadratura.PIEGA_MAX if duello else 0.0, 0.005,
+			"virando a destra la camera si inclina %s" % ("di 15 gradi" if duello else "no, fuori dal duello"))
+		verifica(_visto(s).distance_to(fermo) < 0.1, "e l'aereo resta al suo posto sullo schermo (%.3f m)" % _visto(s).distance_to(fermo))
+		io.assetto = dritto
+		_avanza(s, 120)
+		vicino(_rollio(s), 0.0, 0.005, "tornati in piano torna dritta")
+		var zitto: float = _girata(s, 60)
+		io.comandi.fuoco = true
+		var girata: float = 0.0
+		var spostato: float = 0.0
+		for i: int in 60:
+			girata = maxf(girata, _girata(s, 1))
+			spostato = maxf(spostato, _visto(s).distance_to(fermo))
+		nota("la camera si muove di %.4f rad senza sparare e di %.4f sparando" % [zitto, girata])
+		if duello:
+			verifica(girata > zitto + 0.0008 and girata < 0.008, "sparando trema appena")
+		else:
+			verifica(girata < zitto + 0.0003, "fuori dal duello sparare non muove la camera")
+		verifica(spostato < 0.06, "e l'aereo non si sposta (%.3f m)" % spostato)
+		Sessione.chiudi()
+		s.queue_free()
+		Mondo.metti_origine(Vector3.ZERO)
+	verifica(Inquadratura.piega(0.0) == 0.0 and absf(Inquadratura.piega(-1.0) - Inquadratura.PIEGA_MAX) < 1e-4, "mai oltre 15 gradi")
+
+
+## di quanto al massimo si gira la camera da un fotogramma all'altro, rad
+func _girata(s: ScenaVolo, fotogrammi_: int) -> float:
+	var peggio: float = 0.0
+	for i: int in fotogrammi_:
+		var prima: Basis = s.regia.camera.global_basis
+		_avanza(s, 1)
+		peggio = maxf(peggio, (prima.inverse() * s.regia.camera.global_basis).get_rotation_quaternion().get_angle())
+	return peggio
+
+
+## di quanto è inclinata la camera (+ = come l'ala destra giù)
+func _rollio(s: ScenaVolo) -> float:
+	return asin(clampf(-s.regia.camera.global_basis.x.y, -1.0, 1.0))
+
+
+## il proprio aereo, il mirino (un punto lontano davanti al muso) e il nemico, come li vede la camera
+func _tre_punti(s: ScenaVolo, nemico: int) -> Array:
+	var io: Node3D = s.regia.soggetto
+	return [_sullo_schermo(s, io.global_position), _sullo_schermo(s, io.global_position - io.global_basis.z * 5000.0),
+		_sullo_schermo(s, s.regia.viste[nemico].global_position)]
+
+
+## di un punto della scena: a che altezza dello schermo cade (0 al centro, 1 sul bordo) e quanto ci appare grande una cosa lì
+func _sullo_schermo(s: ScenaVolo, punto: Vector3) -> Array:
+	var c: Camera3D = s.regia.camera
+	var q: Vector3 = c.global_transform.affine_inverse() * punto
+	var m: float = tan(deg_to_rad(c.fov) * 0.5)
+	return [q.y / maxf(-q.z, 1e-3) / m, 1.0 / (maxf(-q.z, 1e-3) * m)]
 
 
 func prova_tutte_le_viste() -> void:

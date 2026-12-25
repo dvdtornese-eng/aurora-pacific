@@ -3,12 +3,13 @@ extends Node3D
 ## sguardi in giro dalla cabina, la camera libera tutt'intorno. Serve a cercare i difetti dei modelli, non è una prova.
 ##   SCENA=res://prove/modelli/foto_visuali.tscn strumenti/mondo/scatta.sh --res 1300x600 --profilo=web --tipi=sbd,a6m --foto=CARTELLA
 ##   --libere=nome:giro:alzata:distanza;…   altre foto girando attorno all'aereo
+##   --sguardi=nome:destra:alto;…   altre foto dalla cabina, guardando in quella direzione (gradi)
 ##   --vano   portelli delle bombe aperti    --carico=bombe_500_x4   il carico appeso (Ordigno.CARICHI)
 ##   --solo=cabina,ala   solo le foto con quei nomi    --livrea=…   --carrello   ruote fuori   --flap=1    --mare=no   solo il cielo: dal cloud cinque volte più svelto
 
 ## nome, vista, sguardo (gradi: destra, alto), distanza della camera libera
 const FOTO: Array[Array] = [
-	["insegui", Regia.Vista.INSEGUI, 0, 0, 0], ["cabina", Regia.Vista.CABINA, 0, 0, 0], ["cabina-giu", Regia.Vista.CABINA, 0, -32, 0],
+	["insegui", Regia.Vista.INSEGUI, 0, 0, 0], ["cabina", Regia.Vista.CABINA, 0, 0, 0], ["cabina-giu", Regia.Vista.CABINA, 0, -32, 0], ["cabina-piedi", Regia.Vista.CABINA, 0, -62, 0],
 	["cabina-sx", Regia.Vista.CABINA, -75, -12, 0], ["cabina-dx", Regia.Vista.CABINA, 75, -12, 0], ["cabina-coda", Regia.Vista.CABINA, 160, -5, 0],
 	["dorso", Regia.Vista.DORSO, 0, 0, 0], ["ala", Regia.Vista.ALA, 0, 0, 0], ["ala-dentro", Regia.Vista.ALA, 60, 0, 0],
 	["muso", Regia.Vista.MUSO, 0, 0, 0], ["coda", Regia.Vista.CODA, 0, 0, 0], ["indietro", Regia.Vista.INDIETRO, 0, 0, 0],
@@ -80,6 +81,9 @@ func _un_aereo(tipo: StringName, profilo: ProfiloGrafico, regia: Regia, solo: Pa
 	for x: String in _opzioni.get("libere", "").split(";", false):
 		var q: PackedStringArray = x.split(":")
 		foto.append([q[0], Regia.Vista.LIBERA, q[1], q[2], q[3]])
+	for x: String in _opzioni.get("sguardi", "").split(";", false):
+		var q: PackedStringArray = x.split(":")
+		foto.append([q[0], Regia.Vista.CABINA, q[1], q[2], 0])
 	for f: Array in foto:
 		if not solo.is_empty() and not solo.has(String(f[0])):
 			continue

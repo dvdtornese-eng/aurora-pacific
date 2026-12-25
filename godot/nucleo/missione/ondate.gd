@@ -254,7 +254,7 @@ static func ponte_libero(b: Battaglia, da: Array, di_nascosto: bool) -> StringNa
 		if p == null or not a_galla(p) or b.aerei.any(func(a: Aereo) -> bool: return a.modello is Rullaggio and (a.modello as Rullaggio).ponte == p):
 			continue
 		# il margine in più: chi decolla sta in fila sulla pista, anche qualche centinaio di metri dal suo centro
-		if not di_nascosto or b.secondi() < Riserve.APRE_S or Riserve.fuori_vista(b, p.punto(0.0, 0.0), Riserve.LONTANO_ARIA + 2.0 * Riserve.LARGO):
+		if not di_nascosto or b.secondi() < Riserve.APRE_S or Riserve.fuori_vista(b, p.punto(0.0, 0.0), Riserve.LONTANO_ARIA + 2.0 * Riserve.LARGO, Riserve.VICINO + 2.0 * Riserve.LARGO):
 			return p.nome
 	return &""
 
@@ -285,6 +285,9 @@ func _segui(b: Battaglia, v: Volo, t: float) -> void:
 					x.partenza = GruppoMissione.Partenza.FATTA      # l'ultimo è in aria: si va, e in formazione ci si mette per strada
 					x.sq.ha_meta = false
 					x.sq.vel_crociera = x.velocita
+					for a: Aereo in x.sq.membri:                    # chi si è staccato in questo passo ha ancora il comando del carrello giù
+						if a.comandi.carrello:
+							a.comandi.azzera()
 			if g.vivi() == 0 or g.partenza != GruppoMissione.Partenza.SUL_PONTE:
 				v.stato = &"in_volo"
 		&"in_volo":

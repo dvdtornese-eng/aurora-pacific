@@ -20,6 +20,8 @@ var guida: StringName = &""          ## che cosa sta seguendo adesso, per il dia
 var segue: int = -1                  ## id di chi sta seguendo
 var errore: float = -1.0             ## punti fra mirino e anticipo, -1 se non c'è
 var distanza: float = -1.0
+var posto_voluto: String = ""        ## sui grandi aerei: la scritta del posto dove stare («BOMB SIGHT», «TOP GUN»); vuoto = non lo tocca
+var _posto_da: float = 0.0           ## quando ha toccato il tasto del posto l'ultima volta
 
 var _memoria: Array[Dictionary] = []
 var _pollice: Vector2 = Vector2.ZERO
@@ -67,6 +69,17 @@ func muovi(delta: float) -> void:
 		_tremo = Vector2(_caso.randf_range(-1.0, 1.0), _caso.randf_range(-1.0, 1.0)) * lerpf(9.0, 2.0, bravura)
 	var leva: Vector2 = _decidi(visto, delta)
 	_tieni_leva(leva + _tremo if leva != Vector2.ZERO else leva, delta)
+	# il tasto del posto si tocca e si lascia: un tocco, poi si guarda che cosa c'è scritto
+	if posto_voluto != "" and _tempo - _posto_da > 1.2:
+		var tasto: Control = hud.pulsanti[&"posto"]
+		# al traguardo a bombe finite non c'è più niente da fare: si torna ai comandi (il tasto lì dice «GUNS»)
+		var finite: bool = not hud.pulsanti[&"sgancio"].visible or hud.pulsanti[&"sgancio"].get("spento")
+		var vuole: String = "GUNS" if posto_voluto == "BOMB SIGHT" and finite else posto_voluto      # finite le bombe si torna ai comandi
+		if tasto.is_visible_in_tree() and tasto.get("testo") != vuole:
+			_tasto_voluto = &"posto"
+			if _tasto == &"posto":
+				_posto_da = _tempo
+				_tasto_voluto = &""
 	_premi(_tasto_voluto)
 
 
@@ -87,8 +100,13 @@ func _guarda() -> Dictionary:
 		var s: Segni.Segno = hud.segni.segni[i]
 		if s.specie == Segni.Specie.MIRA:
 			v["mira"] = s.p
+		elif s.specie == Segni.Specie.FRONTE:             # battaglia aperta: fra le lettere segue quella accesa, come la freccia dell'obiettivo
+			if s.alfa > 0.9:
+				v["segni"].append({"specie": Segni.Specie.LUOGO if s.scritta else Segni.Specie.OBIETTIVO_FUORI, "id": s.id,
+					"p": s.p + Vector2(0.0, Segni.SOPRA_FRONTE), "dist": s.dist, "acceso": false, "angolo": s.angolo, "nave": false})
 		elif s.alfa > 0.15:
 			v["segni"].append({"specie": s.specie, "id": s.id, "p": s.p, "dist": s.dist, "acceso": s.acceso, "angolo": s.angolo, "nave": s.nave})
+	v["traguardo"] = hud.pulsanti[&"posto"].visible and hud.pulsanti[&"posto"].testo == "BOMB SIGHT"
 	v["su"] = hud.spia.visible and hud.spia.allarme == "PULL UP"
 	v["fuoco"] = hud.spia.visible and hud.spia.allarme == "FIRE"
 	v["basso"] = hud.radente
@@ -125,6 +143,8 @@ func _decidi(visto: Dictionary, _delta: float) -> Vector2:
 	if visto["fuoco"]:                                  # le frecce in giù: picchiare finché la fiamma non si spegne
 		guida = &"brucia"
 		return Vector2(0.0, PIENO)
+	if visto["traguardo"]:                              # dal traguardo il mirino dei cannoni non c'è: si guarda dove cadrebbe la bomba
+		return _al_traguardo(visto)
 	if not mira.is_finite():
 		guida = &"niente_mirino"
 		return Vector2.ZERO
@@ -148,7 +168,7 @@ func _decidi(visto: Dictionary, _delta: float) -> Vector2:
 		guida = &"anticipo"
 		segue = a["id"]
 		errore = mira.distance_to(a["p"])
-		if errore < 26.0 and distanza > 0.0 and distanza < 550.0:
+		if errore * _stretti() < 26.0 and distanza > 0.0 and distanza < 550.0:
 			_tasto_voluto = &"fuoco"
 		elif distanza > 450.0:
 			_tasto_voluto = &"turbo"
@@ -169,11 +189,11 @@ func _decidi(visto: Dictionary, _delta: float) -> Vector2:
 		# un compagno da coprire: ci si mette accanto, non dentro
 		if specie == Segni.Specie.OBIETTIVO and r.is_empty() and distanza < 350.0 and not o["nave"]:
 			return _verso(o["p"] + Vector2(120.0 if o["p"].x < mira.x else -120.0, -60.0) - mira)
-		if visto["carico"] and r.get("nave", false) and distanza > 0.0 and distanza < 750.0 and errore < 40.0:
+		if visto["carico"] and r.get("nave", false) and distanza > 0.0 and distanza < 750.0 and errore * _stretti() < 40.0:
 			_tasto_voluto = &"sgancio"
 		elif distanza > 900.0:
 			_tasto_voluto = &"turbo"
-		elif distanza > 0.0 and distanza < 500.0 and errore < 26.0 and not r.is_empty():
+		elif distanza > 0.0 and distanza < 500.0 and errore * _stretti() < 26.0 and not r.is_empty():
 			_tasto_voluto = &"fuoco"
 		return _verso(o["p"] - mira)
 	# 3. una freccia al bordo: prima quella ambra
@@ -229,6 +249,30 @@ func _attacca(visto: Dictionary, mira: Vector2) -> Vector2:
 	return _verso(o["p"] - c["p"])
 
 
+## al traguardo il pollice sinistro sposta solo la rotta (l'aereo lo porta il copilota) e il destro molla quando il segno si accende
+func _al_traguardo(visto: Dictionary) -> Vector2:
+	var c: Dictionary = visto.get("caduta", {})
+	var o: Dictionary = {}
+	for specie: int in [Segni.Specie.OBIETTIVO, Segni.Specie.RIQUADRO, Segni.Specie.LUOGO, Segni.Specie.OBIETTIVO_FUORI]:
+		o = _cerca(visto, specie)
+		if not o.is_empty():
+			break
+	guida = &"traguardo"
+	segue = o.get("id", -1)
+	distanza = o.get("dist", -1.0)
+	if not c.is_empty() and c["a_segno"] and _tempo - _sganciato > 0.5:      # un tocco via l'altro, finché il segno è acceso
+		_tasto_voluto = &"sgancio"
+	if o.is_empty():
+		return Vector2.ZERO
+	var scarto: float = 0.0
+	if o["specie"] == Segni.Specie.OBIETTIVO_FUORI:
+		scarto = signf(cos(o["angolo"])) * 200.0
+	else:
+		var p: Vector2 = c["porta"] if not c.is_empty() and c["siluro"] and c["porta"].is_finite() else o["p"]
+		scarto = p.x - (c["p"].x if not c.is_empty() else hud.size.x / hud.k / 2.0)
+	return Vector2(_verso(Vector2(scarto, 0.0)).x, 0.0)
+
+
 ## la leva per portare il mirino da qui a lì (il mirino va dove va il pollice): più lontano, più leva; e si smorza quando si arriva
 func _verso(scarto: Vector2) -> Vector2:
 	var prima: Vector2 = _errore_prima if segue == _segue_prima else scarto
@@ -238,7 +282,14 @@ func _verso(scarto: Vector2) -> Vector2:
 	# la visuale è alta sempre gli stessi gradi: su un tablet, o col telefono in verticale, lo stesso angolo è il doppio dei punti o più. Chi
 	# gioca lo sa e muove il pollice uguale; senza questo la mano finta ondeggia e la partita sembra più difficile di quella vera
 	var schermo: float = minf(1.0, 390.0 / (hud.size.y / hud.k))
-	return ((scarto * 0.75 + svelta * 0.16) * schermo).limit_length(PIENO)
+	return ((scarto * 0.75 + svelta * 0.16) * schermo * _stretti()).limit_length(PIENO)
+
+
+## quanti punti «di quando il campo era di 60 gradi» vale un punto di adesso: col grandangolo lo stesso angolo occupa meno schermo, e chi
+## gioca il pollice lo muove secondo l'angolo, non secondo i punti (24/12: a 76 gradi la mano finta virava un quarto di meno)
+func _stretti() -> float:
+	var camera: Camera3D = hud.get_viewport().get_camera_3d()
+	return 1.0 if camera == null else tan(deg_to_rad(camera.fov) * 0.5) / tan(deg_to_rad(60.0) * 0.5)
 
 
 # ---------------------------------------------------------------- le mani
@@ -277,7 +328,7 @@ func _premi(nome: StringName) -> void:
 		_tasto_da = _tempo
 	if nome == &"" or _tempo - _tasto_da < CAMBIA_TASTO:
 		return
-	if nome == &"sgancio" and _tempo - _sganciato < 2.0:
+	if nome == &"sgancio" and _tempo - _sganciato < (0.5 if guida == &"traguardo" else 2.0):
 		return
 	if not hud.pulsanti[nome].is_visible_in_tree():
 		return
