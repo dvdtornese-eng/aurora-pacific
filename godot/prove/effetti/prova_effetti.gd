@@ -499,6 +499,9 @@ func prova_il_colpo_ha_la_prospettiva() -> void:
 		verifica(lontano.y < 0.6 and lontano.y < vicino_.y, "%s: e sbiadisce (%.2f, %.2f)" % [nome, vicino_.y, lontano.y])
 	# 25/12, vicino a una corazzata: i suoi colpi accanto alla camera erano raggi lunghi mezzo schermo. Si guarda anche la scena `nave-passa`
 	verifica(Traccianti.aspetto(Traccianti.DI_BORDO_AEREI, 3.0, 780.0, 60.0).x <= 1.0, "quelli di navi e terra restano un filo anche a tre metri")
+	# 25/12 22:07: «sembrano aghi, poco poco più spessi ma proprio poco». Larghezza intera in punti su un iPhone di lato
+	var filo: float = 2.0 * Traccianti.aspetto(Traccianti.DI_BORDO_AEREI, 400.0, 585.0, 60.0).x
+	verifica(filo >= 1.5 and filo <= 2.0, "né aghi né bastoni (%.2f punti)" % filo)
 	verifica(Traccianti.CORTA_BORDO <= 0.1 and codice.contains("t = mix(h, t, q * h.z / mix(t.z, h.z, q));"), "e non sono mai più lunghi di un decimo di schermo")
 	verifica(Traccianti.aspetto(Traccianti.DI_BORDO_AEREI, 3000.0, 780.0, 60.0).y >= Traccianti.PIENA_BORDO - 1e-4, "la contraerea lontana si vede ancora")
 
