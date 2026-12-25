@@ -3,7 +3,8 @@ extends Prova
 ## ondate partono da ponti e piste, chi torna lo fa dove nessuno guarda, lo scenario cambia con la data. Per tararla a mano: prove/modi/lunga.tscn.
 
 const MINUTI: float = 3.5
-const FUORI_TIRO: float = 6000.0       ## m: oltre la portata dei pezzi grossi delle navi (Batteria.PESANTI_M)
+const FUORI_TIRO: float = 5800.0       ## m: oltre la portata dei pezzi grossi delle navi (Batteria.PESANTI_M)
+const BORDO: float = 200.0             ## m: quanto mare in più attorno alla nave più esterna
 const ARRIVA_A: float = 10000.0        ## m: «le navi un po' più vicine» (Davide, 25/12): da dove si parte la prima portaerei nemica è entro qui
 const OGNI_S: float = 90.0             ## s fra un'ondata e l'altra della stessa parte
 const TIPI_MIN: int = 14               ## tipi di aerei in una battaglia, oltre a quello di chi gioca
@@ -112,6 +113,29 @@ func _fra_le_flotte(b: Battaglia) -> float:
 			if n.squadra < x.squadra and n.vivo and x.vivo:
 				m = minf(m, Compiti.piano(n.pos, x.pos))
 	return m
+
+
+## 25/12: spostata verso chi gioca, la flotta della Yorktown toccava i banchi di sabbia dell'atollo. Dove una flotta gira in pattuglia ci
+## dev'essere acqua per tutte le sue navi, anche per le più esterne quando il gruppo vira
+func prova_le_flotte_pattugliano_solo_mare() -> void:
+	var b: Battaglia = _apri(1)
+	var scenario: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/modi/midway.json"))
+	var viste: int = 0
+	for f: Dictionary in scenario["flotte"]:
+		if f["compito"] != "pattuglia":
+			continue
+		viste += 1
+		var fuori: float = 0.0
+		for n: Dictionary in f["navi"]:
+			fuori = maxf(fuori, Vector2(n["posto"][0], n["posto"][1]).length())
+		var largo: float = float(f["raggio_m"]) + fuori + BORDO
+		var secche: PackedStringArray = []
+		for dx: float in range(-largo, largo, 20):
+			for dz: float in range(-largo, largo, 20):
+				if dx * dx + dz * dz < largo * largo and b.mondo.quota_suolo(float(f["punto"][0]) + dx, float(f["punto"][1]) + dz) > 0.3:
+					secche.append("%d, %d" % [f["punto"][0] + dx, f["punto"][1] + dz])
+		verifica(secche.is_empty(), "%s: solo mare per %.1f km attorno al punto di pattuglia (terra in %s)" % [f["id"], largo / 1000.0, secche.slice(0, 3)])
+	verifica(viste == 4, "le quattro flotte in pattuglia (%d)" % viste)
 
 
 ## «deve essere uno scenario sempre uguale»: cambia chi arriva e quando, non lo schieramento. E sono le navi di quel giorno
