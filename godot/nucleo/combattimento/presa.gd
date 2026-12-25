@@ -4,7 +4,7 @@ extends RefCounted
 ## Aiuta i colpi «un minimo» (Davide, 24/12 12:52: l'aiuto torna, meno di com'era): escono dalle canne girati di una parte dell'errore verso
 ## il punto d'anticipo, mai oltre pochi gradi, e niente sul bordo del cerchio. Quanto, sta in dati/volo/tiro.json. Non muove mai l'aereo.
 
-const PORTATA: float = 1100.0          ## m: oltre nessuno sta nel cerchio
+const PORTATA: float = 1265.0          ## m: oltre nessuno sta nel cerchio
 const LARGO: float = 13.0              ## m: da vicino il cerchio non è mai più stretto dell'aereo che c'è dentro
 const TRAVERSO: float = 0.15           ## rad: chi passa così di traverso che il suo anticipo è più in là non conta
 const TIENE: float = 1.35              ## chi è già nel cerchio si perde solo un po' più in là: non salta da uno all'altro
@@ -13,7 +13,7 @@ const CONO: Dictionary[String, float] = {"facile": 0.075, "medio": 0.055, "diffi
 const A_DITO: float = 1.7
 
 ## sparo automatico (Davide, 22/12): preme il grilletto, non sposta la mira
-const SPARA_DA: float = 750.0          ## m
+const SPARA_DA: float = 860.0          ## m (750 fino al 25/12, Davide: gittata un poco più lunga)
 const SPARA_A_TERRA: float = 900.0     ## m: navi e bersagli a terra
 const STRETTO: float = 0.045           ## rad: a terra il muso deve essere più preciso
 const RAFFICA: int = 16                ## passi: una volta cominciata, la raffica dura almeno così
