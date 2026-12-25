@@ -210,6 +210,36 @@ func prova_finito_il_volo_gli_aerei_colpiti_riprendono_la_vernice() -> void:
 
 
 ## Davide, 23/12: la contraerea fa tremare lo schermo, di più se colpisce, poco e solo da vicino se sfiora; la mira non si tocca
+## Davide, 25/12: «ogni nave ne fa partire tipo 4-5 max in base a quanto sono grandi», e meno fitti anche le postazioni a terra.
+## Il nucleo spara quanto vuole: in cielo se ne disegnano al più questi per tiratore
+func prova_pochi_colpi_in_cielo_per_nave() -> void:
+	for caso: Array in [[&"portaerei", 5], [&"incrociatore", 4], [&"cacciatorpediniere", 3], [&"trasporto", 2], [&"", 2]]:
+		var fx: Effetti = _effetti()
+		var nave := Nave.new()
+		nave.id = 700
+		nave.classe = caso[0]
+		var arma := Batteria.new()
+		arma.id = 900
+		arma.a_bordo = nave if caso[0] != &"" else null     # senza classe: una postazione a terra
+		fx._batterie = [arma] as Array[Batteria]
+		var insieme: int = 0
+		for i: int in 600:                                    # dieci secondi, quattro colpi traccianti a ogni passo
+			Mondo.tempo += 1.0 / 60.0
+			for c: int in 4:
+				var colpo: Evento = _evento(Evento.Tipo.SPARO, arma.id, 1.0, &"tipo96")
+				colpo.pos = POSTO + Vector3(float(c) * 3.0, 0.0, 0.0)
+				colpo.verso = Vector3.UP
+				fx.evento(colpo)
+			insieme = maxi(insieme, fx.traccianti.in_volo())
+		var chi: String = String(caso[0]) if caso[0] != &"" else "postazione a terra"
+		var partiti: int = fx.traccianti._numero
+		verifica(insieme <= int(caso[1]), "%s: al più %d colpi insieme (%d)" % [chi, caso[1], insieme])
+		verifica(insieme >= int(caso[1]) - 1 and partiti >= int(caso[1]) * 3 and partiti <= int(caso[1]) * 7,
+			"%s: e continua a sparare (%d in dieci secondi)" % [chi, partiti])
+		fx.queue_free()
+		_palco.queue_free()
+
+
 func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
 	# Davide, 24/12: «la vibrazione è eccessiva, quasi da impedire di giocare»: a colpo pieno al massimo 3 punti sui 390 di un iPhone di lato
 	var regia: GDScript = load("res://regia/regia.gd")

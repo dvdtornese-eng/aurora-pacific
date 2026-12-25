@@ -25,6 +25,11 @@ const NON_SI_VEDE: float = -1.0e12
 ## La simulazione ne conta di più e i danni restano quelli: si disegna una botta per volta (vampa e tracciante, a coppie se sparano le due ali)
 ## e il suono tiene lo stesso ritmo. La contraerea si vede tutta.
 const COLPI_VISTI: Dictionary[StringName, float] = {&"usa_50": 10.0, &"usa_30": 10.0, &"giappone_77": 10.0, &"giappone_20": 6.0, &"usa_20": 6.0}
+## Navi e armi a terra: quanti colpi dello stesso tiratore stanno in cielo insieme, al massimo (Davide, 25/12: «ogni nave ne fa partire tipo 4-5 max
+## in base a quanto sono grandi», e meno fitti anche da terra). Il nucleo ne conta di più (colpi a segno, suono): qui se ne disegnano solo questi
+const IN_CIELO_NAVE: Dictionary[StringName, int] = {&"portaerei": 5, &"corazzata": 5, &"incrociatore": 4, &"cacciatorpediniere": 3}
+const IN_CIELO_ALTRI: int = 2              ## trasporti, petroliere e ogni postazione a terra
+const IN_CIELO_S: float = 2.6              ## quanto al più resta in cielo uno di questi colpi
 const CORTINA_DA_M: float = 700.0        ## oltre questi metri da chi guarda uno scoppio contraereo è un punto della cortina
 const DA_MOSTRARE: Array[StringName] = [&"scie", &"feriti", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce", &"veicoli", &"fari"]
 
@@ -57,6 +62,7 @@ var _fumano: Dictionary[int, bool] = {}       ## i razzi col motore acceso
 var _strappi: Dictionary[int, float] = {}             ## chi è colpito -> quando gli si è visto l'ultimo strappo
 var _batterie: Array[Batteria] = []                   ## le contraeree della partita: è la loro lista, non si tocca
 var _botte: Dictionary[Vector2i, float] = {}        ## per (aereo, mazzo di canne): quando può partire la prossima raffica disegnata
+var _in_cielo: Dictionary[int, PackedFloat64Array] = {}   ## per tiratore (nave o postazione a terra): quando sparisce ogni suo colpo
 var _primo_passo: int = -1                         ## il primo passo di simulazione di questo fotogramma
 
 
@@ -164,6 +170,7 @@ func stacco(p: Partita) -> void:
 		x.call(&"svuota")
 	_arrivi.clear()
 	_botte.clear()
+	_in_cielo.clear()
 	_strappi.clear()
 	terra.sfondo(p.ambiente.get("fumi", []))
 	rovesci.svuota()
@@ -191,6 +198,7 @@ func svuota() -> void:
 	_interi.clear()
 	_arrivi.clear()
 	_botte.clear()
+	_in_cielo.clear()
 	_strappi.clear()
 	_da_spegnere.clear()
 
@@ -524,6 +532,28 @@ func _si_vede(chi: int, mazzo: int, arma: StringName, ora: float) -> float:
 	return ora
 
 
+## Se di questa nave o postazione a terra si può disegnare un altro colpo che parte `ora` e resta `dura` secondi: se sì, ne tiene il conto.
+## Le armi montate su una nave contano per la nave. Fra un colpo e il seguente passa un po', mai uguale: non escono a grappolo
+func _c_e_posto(pezzo: Mezzo, ora: float, dura: float) -> bool:
+	var nave: Nave = (pezzo as Batteria).a_bordo if pezzo is Batteria else pezzo as Nave
+	if nave == null and not pezzo is Batteria:
+		return true
+	var chi: int = nave.id if nave != null else pezzo.id
+	var posti: int = IN_CIELO_NAVE.get(nave.classe, IN_CIELO_ALTRI) if nave != null else IN_CIELO_ALTRI
+	var fini: PackedFloat64Array = _in_cielo.get(chi, PackedFloat64Array())
+	while not fini.is_empty() and (fini[0] <= ora or fini[0] > ora + dura + 1.0):     # spariti, o il tempo è tornato indietro
+		fini.remove_at(0)
+	var presto: bool = false
+	if not fini.is_empty():
+		var ultimo: float = fini[fini.size() - 1]
+		presto = ora - (ultimo - dura) < dura / float(posti) * (0.6 + 0.6 * fposmod(ultimo * 7.31, 1.0))
+	var si: bool = fini.size() < posti and not presto
+	if si:
+		fini.append(ora + dura)
+	_in_cielo[chi] = fini
+	return si
+
+
 ## Le bocche di tutte le canne di quest'arma, come le ha il nucleo: sparano insieme, ognuna dalla sua (Davide, 24/12).
 ## Vuoto per torrette, navi e terra, e se il colpo (`locale`) non viene da una di queste bocche
 func _canne(v: VistaMezzo, arma: StringName, locale: Vector3) -> PackedVector3Array:
@@ -591,7 +621,7 @@ func _sparo(e: Evento) -> void:
 	# le canne di un'arma fanno una raffica insieme; una torretta fa la sua, per posto
 	var mazzo: int = hash(e.nome) if not canne.is_empty() else hash([e.nome, locale.snappedf(0.5)])
 	nato = _si_vede(e.chi, mazzo, tipo, nato)
-	if nato == NON_SI_VEDE:
+	if nato == NON_SI_VEDE or (di_bordo and not _c_e_posto(pezzo, nato, minf(a.vita, IN_CIELO_S))):
 		return
 	# il filo va alla velocità del colpo della simulazione: quelli di chi gioca frenano meno
 	var k: float = 0.0 if su_di_lui else (a.resistenza_tesa if e.chi == aerei.giocatore else a.resistenza) * MondoSim.densita_relativa(e.pos.y)
