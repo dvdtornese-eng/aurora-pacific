@@ -85,7 +85,7 @@ Posizioni in metri `[x, z]` (x est, z sud), quote in `[x, quota, z]`, rotte in g
   un'altra. Fanno eccezione chi viene `dal_largo`, chi è già per strada all'inizio, la ronda che era lì prima che chi gioca arrivasse e i cacciatori, che compaiono fuori vista dalla
   parte del loro ponte più vicino, e solo se è a galla.
 - Niente battaglia dipinta sullo sfondo, qui e in tutto il gioco (`prova_niente_finto.gd`): ciò che si vede si può colpire.
-- Le flotte restano ad almeno 9 km una dall'altra, il doppio di quanto tirano le navi del gioco. Le distanze sono molto più corte di quelle vere, che erano di centinaia di chilometri [scelta di gioco].
+- Le flotte restano a circa 6 km o più una dall'altra, oltre la portata dei pezzi grossi (5,5 km): fino al 25/12 erano 9, Davide le ha volute «un po' più vicine». Dalla partenza la prima portaerei nemica è a 2,6 km (americani) e a 9,4 km (giapponesi). Le distanze sono molto più corte di quelle vere, che erano di centinaia di chilometri [scelta di gioco].
 - Nessun momento vuoto: mai più di 6 secondi senza un nemico entro 2,5 km.
 - Chi non è vicino a nessuno si calcola più di rado (gruppi oltre 5 km, navi oltre 4,5): 3-4 ms a passo con 28 navi e 26 aerei su questo computer; su un
   iPhone vero [DA VERIFICARE].
