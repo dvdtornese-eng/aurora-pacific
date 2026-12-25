@@ -90,11 +90,6 @@ var _sagome: PackedByteArray = []    ## il carico di partenza, o l'ultimo appeso
 var _scattati: int = 0               ## inneschi già guardati, per accorgersi di un carico nuovo
 var _sporco: bool = true
 var _giro: int = 0
-## sul telefono gli obiettivi si ricontano dieci volte al secondo: cambiano in secondi, e ricontarli a ogni fotogramma nella Battaglia
-## aperta costava quanto mezzo cruscotto
-var ogni_obiettivi: int = 1
-var _quadro: Array = []
-var _trattieni: bool = false
 var _passo: Dictionary = {}          ## l'ultimo passo della guida (si rifà dieci volte al secondo)
 var _sotto: float = 0.0              ## dove comincia la colonna sotto l'obiettivo
 var _largo_colonna: float = 200.0
@@ -529,8 +524,6 @@ func aggiorna(delta: float) -> void:
 		_suolo_m = float((_dati.get("ambiente", {}) as Dictionary).get("suolo_m", 0.0))
 		_sagome = sagome_del_carico(carico_adesso(_dati, {}))
 		_scattati = 0
-		ogni_obiettivi = 6 if Pacchetti.sul_telefono else 1
-		_quadro = []
 	if comandi != null:
 		comandi.schermo = size
 		comandi.punto = k
@@ -544,18 +537,24 @@ func aggiorna(delta: float) -> void:
 			stick.visible = false
 	var vola: bool = io != null and io.vivo and not p.finita
 	var rimasto: int = int(opzionale(io, &"carico_rimasto")) if io != null else -1
+	obiettivi.aggiorna(p)
+	obiettivi.guarda_fronti(p, _dati, rimasto == 0)
+	segni.fronti = obiettivi.fronti
+	segni.fronte = obiettivi.scelto
+	segni.obiettivi = obiettivi.segnati(p, _dati, rimasto == 0)
+	segni.luoghi = obiettivi.luoghi(p, _dati, rimasto == 0)
+	segni.difesi = obiettivi.difesi(p, _dati)
 	var alla_torretta: bool = p is Battaglia and (p as Battaglia).postazioni.attivo > 0 and not (p as Battaglia).postazioni.al_traguardo()
 	var sulla_bomba: bool = regia != null and regia.bomba.attiva
-	if _giro % ogni_obiettivi == 0 or _quadro.is_empty():
-		_obiettivi(p, rimasto == 0)
-	caduta.trattieni = _trattieni or alla_torretta or sulla_bomba      # dalla torretta il cerchio di caduta non c'entra, e guardando cadere quella sganciata nemmeno
+	caduta.trattieni = obiettivi.trattieni(p, _dati) or alla_torretta or sulla_bomba      # dalla torretta il cerchio di caduta non c'entra, e guardando cadere quella sganciata nemmeno
+	segni.riserva = obiettivi.riserva(p, _dati) if segni.muto > Segni.MUTO_S else {}
 	segni.rifornimento = {}
 	var casa: Ponte = (p as Battaglia).benzina.casa(p as Battaglia) if p is Battaglia and io != null and (p as Battaglia).benzina.in_riserva() else null
 	if casa != null and not io.a_terra:
 		segni.rifornimento = {"id": Segni.RISERVA - 1, "pos": casa.punto(0.0, 0.0)}
 	segni.suolo_m = _suolo_m
 	segni.senza_frecce = carta.guasto >= 0.0 and carta.ago >= 0.0
-	var quadro: Array = _quadro
+	var quadro: Array = obiettivi.quadro(p, _dati, rimasto == 0)
 	_guida(p, rimasto == 0, str(quadro[1]) if quadro.size() > 1 else "", delta)
 	_contatori(p, io, rimasto, quadro)
 	_salute(p, io, delta)
@@ -613,20 +612,6 @@ func aggiorna(delta: float) -> void:
 	segni_viste.regia = regia
 	segni_viste.aggiorna(camera)
 	pulsanti[&"sgancio"].metti_a_segno(caduta.a_segno)
-
-
-## ciò che il cruscotto e i segni sanno degli obiettivi
-func _obiettivi(p: Partita, senza_carico: bool) -> void:
-	obiettivi.aggiorna(p)
-	obiettivi.guarda_fronti(p, _dati, senza_carico)
-	segni.fronti = obiettivi.fronti
-	segni.fronte = obiettivi.scelto
-	segni.obiettivi = obiettivi.segnati(p, _dati, senza_carico)
-	segni.luoghi = obiettivi.luoghi(p, _dati, senza_carico)
-	segni.difesi = obiettivi.difesi(p, _dati)
-	_trattieni = obiettivi.trattieni(p, _dati)
-	segni.riserva = obiettivi.riserva(p, _dati) if segni.muto > Segni.MUTO_S else {}
-	_quadro = obiettivi.quadro(p, _dati, senza_carico)
 
 
 func _guida(p: Partita, senza_carico: bool, in_alto: String, delta: float) -> void:

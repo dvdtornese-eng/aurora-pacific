@@ -376,21 +376,6 @@ func prova_costo_con_quaranta_mezzi() -> void:
 	b.smonta()
 
 
-## sul telefono gli obiettivi si ricontano dieci volte al secondo, non a ogni fotogramma: devono arrivare lo stesso, e restare
-func prova_sul_telefono_gli_obiettivi_arrivano_lo_stesso() -> void:
-	var b: Banco = Banco.new(radice)
-	b.passi(5)
-	b.ui.fotogramma(1.0 / 60.0)
-	var atteso: Array = b.hud.obiettivi.quadro(b.partita, b.hud._dati, false)
-	b.hud.ogni_obiettivi = 6
-	b.hud._quadro = []
-	for i: int in 8:
-		b.ui.fotogramma(1.0 / 60.0)
-	verifica(not atteso.is_empty(), "la partita finta ha un obiettivo")
-	uguale(b.hud._quadro, atteso, "il quadro degli obiettivi è quello di sempre")
-	b.smonta()
-
-
 ## Davide, 23/12: «prevedi anche una mia barra nella schermata che mi indichi come sto». In ogni formato: dentro lo schermo, fuori
 ## dal mezzo, dice quanto resta, lampeggia quando lo colpiscono (anche coi danni spenti) e sotto un quarto diventa rossa
 func prova_la_mia_barra_della_salute() -> void:

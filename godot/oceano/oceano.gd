@@ -138,9 +138,6 @@ func _materiale(morfa: bool) -> ShaderMaterial:
 	}
 	for k: StringName in valori:
 		m.set_shader_parameter(k, valori[k])
-	# si disegna dopo terra e mezzi (opachi a priorità 0): dove li copre, la scheda salta i punti del mare. Visto dall'alto di
-	# un'isola o dell'entroterra era il disegno più caro dello schermo e non se ne vedeva un punto
-	m.render_priority = 1
 	return m
 
 

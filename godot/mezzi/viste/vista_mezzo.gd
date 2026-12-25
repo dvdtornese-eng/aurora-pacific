@@ -19,9 +19,6 @@ var profilo: ProfiloGrafico
 ## nel browser: per ora si vede il modello da lontano, quello intero sta ancora arrivando (Rifornimento, poi `completa`)
 var sagoma: bool = false
 var serve: Array[StringName] = []         ## i pacchetti che gli servono per intero, finché è una sagoma
-## lo decide la scena (`Quadro`): falso quando ciò che si muove non si può vedere. Chi usa la vista da solo lo lascia vero
-var animata: bool = true                  ## eliche, superfici, piloti, torrette
-var minuta: bool = true                   ## le parti piccole, che da lontano sono meno di un punto
 var _scritte: Dictionary = {}
 var _eliche: Array[Node3D] = []           ## gli aerei, e l'idrovolante che naviga come una nave
 var _dischi: Array[MeshInstance3D] = []
@@ -215,5 +212,4 @@ func punto(nome_punto: StringName) -> Vector3:
 ## una volta per fotogramma, prima della camera. f = quanto manca al passo dopo, 0..1
 func disegna(f: float, delta: float) -> void:
 	transform = Transform3D(Basis(_ass_a.slerp(_ass_b, f)), _pos_a.lerp(_pos_b, f))
-	if animata:
-		_anima(delta)
+	_anima(delta)
