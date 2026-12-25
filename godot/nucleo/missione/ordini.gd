@@ -13,7 +13,6 @@ const TASTO: int = 7              ## ComandiVolo.ordine del tasto del telefono: 
 const SENTE: float = 6000.0        ## m: più lontano di così il gregario non risponde
 const DAVANTI: float = 0.9         ## coseno di circa 25 gradi: il bersaglio indicato col muso
 const MIRA: float = 7000.0         ## m: fin dove si può indicare
-const IN_VISTA: float = 3000.0     ## m da chi gioca: nella Battaglia aperta «attacca» vale per chi è qui attorno, e se scappa più in là il gregario torna
 
 
 ## i gruppi che ascoltano il giocatore: il gregario e i caccia della sua parte, in volo e a portata di radio, se la missione non dice di no
@@ -24,20 +23,9 @@ static func gregari(b: Battaglia) -> Array[GruppoMissione]:
 				or g.compito.get("tipo", "") == "guida":
 			continue
 		var primo: Aereo = b.primo_di(g.nome)
-		if primo != null and (resta_in_vista(b, g) or (primo.pos - b.giocatore.pos).length_squared() < SENTE * SENTE):
+		if primo != null and (primo.pos - b.giocatore.pos).length_squared() < SENTE * SENTE:
 			t.append(g)
 	return t
-
-
-## «gregari sempre presenti»: nella Battaglia aperta il compagno ti sente ovunque sia e non insegue nessuno fuori dalla tua vista. Prima
-## stava dietro a chi scappava anche per 6 km, e da lì «copri» non lo sentiva più (25/12). Le missioni aspettano il sì di Davide
-static func resta_in_vista(b: Battaglia, g: GruppoMissione) -> bool:
-	return g.gregario and b.infinita != null
-
-
-## chi vale la pena di attaccare restando con chi gioca
-static func a_portata(b: Battaglia, o: Aereo) -> bool:
-	return b.infinita == null or o.pos.distance_squared_to(b.giocatore.pos) < IN_VISTA * IN_VISTA
 
 
 ## l'aereo più vicino al giocatore fra quelli che ascoltano: è lui che risponde
@@ -107,7 +95,7 @@ static func _vicino(b: Battaglia) -> Aereo:
 	var meglio: float = INF
 	for o: Aereo in b.nemici_di(b.giocatore.squadra):
 		var d: float = (o.pos - b.giocatore.pos).length_squared()
-		if d < meglio and a_portata(b, o):
+		if d < meglio:
 			meglio = d
 			scelto = o
 	return scelto

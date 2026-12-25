@@ -5,8 +5,6 @@ extends RefCounted
 
 const SENTITI: float = 3500.0    ## m: oltre, un motore non si sente
 const VICINI: int = 3            ## i più vicini non li zittisce nessuno scoppio
-const RESTA: float = 0.8         ## chi ha già la voce si conta più vicino di così: due aerei alla stessa distanza non se la passano di continuo
-const RIPARTE: float = 4.0       ## s: il motore dello stesso aereo non riparte da capo prima
 const STRATI: Array = ["basso", "crociera", "alto"]     ## una famiglia che ne ha meno lo dice in «strati»
 
 var velocita_suono: float = 343.0
@@ -22,7 +20,6 @@ var fermi: Dictionary[int, bool] = {}       ## mezzi col motore fermo o abbattut
 var _famiglia: StringName = &""
 var _proprio: Dictionary[String, StratoAudio] = {}
 var _altri: Dictionary[int, StratoAudio] = {}
-var _partiti: Dictionary[int, float] = {}          ## quando è partita l'ultima voce di ogni altro aereo
 var _presenza: float = 0.0       ## sfuma il motore proprio quando l'aereo è perso
 var _passaggi: Dictionary[int, VoceAudio] = {}     ## chi è già passato: la voce, finché non si allontana
 
@@ -97,24 +94,18 @@ func proprio(a: Aereo, in_cabina: bool, delta: float) -> void:
 		_proprio[strato + "_dentro"].regola(pool, peso * dentro, tono, Vector3.ZERO, db)
 
 
-## gli altri aerei: i `massimo` più vicini hanno una voce ciascuno, e chi ce l'ha la tiene finché un altro non è più vicino di un bel po'
+## gli altri aerei: i `massimo` più vicini hanno una voce ciascuno
 func altri(aerei: Array[Aereo], io: Aereo, ascolto: Vector3, vel_ascolto: Vector3, massimo: int) -> void:
 	var presenti: Array[Aereo] = []
 	for a: Aereo in aerei:
 		if a != io and a.vivo and not fermi.has(a.id) and a.pos.distance_to(ascolto) < SENTITI:
 			presenti.append(a)
-	var conta: Dictionary[int, float] = {}
-	for a: Aereo in presenti:
-		conta[a.id] = a.pos.distance_to(ascolto) * (RESTA if _suona(a.id) else 1.0)
-	presenti.sort_custom(func(p: Aereo, q: Aereo) -> bool: return conta[p.id] < conta[q.id])
+	presenti.sort_custom(func(p: Aereo, q: Aereo) -> bool: return p.pos.distance_squared_to(ascolto) < q.pos.distance_squared_to(ascolto))
 	presenti.resize(mini(presenti.size(), massimo))
 	var tenuti: Dictionary[int, bool] = {}
 	for i: int in presenti.size():
 		var a: Aereo = presenti[i]
 		tenuti[a.id] = true
-		var muto: bool = not _suona(a.id)
-		if muto and pool.tempo() - _partiti.get(a.id, -RIPARTE) < RIPARTE:
-			continue
 		if not _altri.has(a.id):
 			var fam: StringName = famiglia(a)
 			var suoi: Array = strati(fam)
@@ -123,8 +114,6 @@ func altri(aerei: Array[Aereo], io: Aereo, ascolto: Vector3, vel_ascolto: Vector
 		var dove: Vector3 = a.pos - a.vel * (a.pos.distance_to(ascolto) / velocita_suono)
 		_altri[a.id].priorita = 70 if i < VICINI else 40
 		_altri[a.id].regola(pool, 1.0, lerpf(0.82, 1.08, a.giri) * doppler(dove, a.vel, ascolto, vel_ascolto), dove)
-		if muto and _suona(a.id):
-			_partiti[a.id] = pool.tempo()
 	for id: int in _altri.keys():
 		if not tenuti.has(id):
 			_altri[id].ferma(pool)
@@ -171,10 +160,6 @@ func doppler(sorgente: Vector3, vel_sorgente: Vector3, ascolto: Vector3, vel_asc
 	return clampf((velocita_suono - vel_ascolto.dot(n)) / sotto, 0.55, 1.9)
 
 
-func _suona(id: int) -> bool:
-	return _altri.has(id) and _altri[id].suona()
-
-
 func voce_di(id: int) -> VoceAudio:
 	return _altri[id].voce if _altri.has(id) else null
 
@@ -188,7 +173,6 @@ func ferma() -> void:
 		s.ferma(pool)
 	_proprio.clear()
 	_altri.clear()
-	_partiti.clear()
 	_passaggi.clear()
 	fermi.clear()
 	_famiglia = &""

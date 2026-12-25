@@ -62,16 +62,15 @@ func letti(righe: Array[Dictionary]) -> void:
 		_ristretta = true
 
 
-## il passo di adesso e lo stato degli obiettivi; vero se è cambiata l'altezza (chi sta sotto va spostato). `altrui`: dato un obiettivo
-## appena riuscito, vero se l'hanno compiuto gli altri senza chi gioca: allora non è lui che ha «fatto»
-func metti(nuovo: Dictionary, stati: Dictionary, delta: float, dati: Dictionary = {}, altrui: Callable = Callable()) -> bool:
+## il passo di adesso e lo stato degli obiettivi; vero se è cambiata l'altezza (chi sta sotto va spostato)
+func metti(nuovo: Dictionary, stati: Dictionary, delta: float, dati: Dictionary = {}) -> bool:
 	var prima: float = altezza()
 	var era: bool = visible
 	for id: String in stati:
 		var come: int = stati[id]
 		if come < 0 and dati.has("infinita"):          # facoltativo: se è andata male non è una colpa
 			pass
-		elif _stati.get(id, 0) == 0 and come != 0 and _stati.has(id) and not (altrui.is_valid() and altrui.call(id)):
+		elif _stati.get(id, 0) == 0 and come != 0 and _stati.has(id):
 			riuscito = come > 0
 			esito_s = ESITO_S
 			_fatto = ""
