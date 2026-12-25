@@ -48,16 +48,17 @@ const SOPRA_FRONTE: float = 34.0       ## punti fra la nave (o il posto) e la su
 const SOPRA_BARRA: float = 18.0        ## punti fra la cima del segno di una nave, che ha la barra della vita, e la sua lettera
 const RISERVA: int = -100              ## il posto della freccia di riserva
 const MARCA: float = 9.0               ## punti: la misura di rombi e quadrati, una sola, vicino o lontano (Davide, 24/12)
-const FILO: float = 0.65               ## spessore delle sagome: sottilissimo (Davide, 23, 24 e 25/12)
+const FILO: float = 0.7                ## spessore delle sagome: sottilissimo (Davide, 23, 24 e 25/12)
 const FILO_FORTE: float = 1.0          ## il bersaglio
 const FILO_SCORTA: float = 1.2         ## chi si scorta: stesso blu degli amici, si riconosce dal tratto
 ## i bordi sfumati: sotto il filo un'ombra larga e tenue (si legge sul mare come sulle nuvole) e un alone del suo colore
 const OMBRA: float = 1.4               ## di quanto l'ombra è più larga del filo
 const ALONE: float = 0.8
 ## e trasparenti (Davide, 25/12: i simboli si devono vedere appena, sopra viene l'aereo): quanto copre ogni passata
-const VELO: float = 0.55               ## il filo del suo colore
-const VELO_ALONE: float = 0.12
-const VELO_OMBRA: float = 0.1
+const VELO: float = 0.7                ## il filo del suo colore: sotto, sul mare scuro, non si trova più
+const VELO_ALONE: float = 0.15
+const VELO_OMBRA: float = 0.12
+const CHIARO_AMICO: float = 0.3        ## il quadrato blu si schiarisce, se no sul mare blu sparisce
 const MIRINO: float = 1.0              ## l'anello e le tacche di mira
 const CONO_SGUARDO: float = 0.12       ## rad attorno al muso: ciò che si sta traguardando ha sempre il suo segno (direttiva R12)
 const SGUARDO_M: Array[float] = [5000.0, 9000.0, 4000.0]   ## m fin dove si traguarda un aereo, una nave, qualcosa a terra
@@ -1049,6 +1050,8 @@ static func _cima(come: int, r: float) -> float:
 ## rombo avversario, quadrato amico, cerchio chi non si sa: un filo sottile dai bordi sfumati (Davide, 24/12), così sotto si vede
 ## l'aereo e non solo il segno. Tre passate, dalla più larga e tenue: l'ombra, l'alone del suo colore, il filo
 func _sagoma(p: Vector2, come: int, r: float, col: Color, spesso: float) -> void:
+	if come == Forma.QUADRATO:
+		col = col.lightened(CHIARO_AMICO)
 	for passata: Array in [[spesso + OMBRA, Color(SCURO, VELO_OMBRA * col.a)], [spesso + ALONE, Color(col, VELO_ALONE * col.a)], [spesso, Color(col, VELO * col.a)]]:
 		var largo: float = passata[0]
 		var tinta: Color = passata[1]
@@ -1214,12 +1217,12 @@ func _draw() -> void:
 				var col: Color = s.colore
 				if s.acceso:
 					col.a = 0.75 + 0.25 * sin(Time.get_ticks_msec() / 70.0)
-				var lieve: Color = Color(col, 0.65 * col.a)
-				cerchio_vuoto(p, 24.0, Color(SCURO, 0.22 * col.a), MIRINO + 1.2)
+				var lieve: Color = Color(col, 0.85 * col.a)
+				cerchio_vuoto(p, 24.0, Color(SCURO, 0.4 * col.a), MIRINO + 1.2)
 				cerchio_vuoto(p, 24.0, lieve, MIRINO)
 				for v: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-					_doppio(p + v * 20.0, p + v * 30.0, lieve, MIRINO, 0.3, 1.2)
-				tondo_pieno(p, 2.4, Color(SCURO, 0.3))
+					_doppio(p + v * 20.0, p + v * 30.0, lieve, MIRINO, 0.45, 1.2)
+				tondo_pieno(p, 2.4, Color(SCURO, 0.45))
 				tondo_pieno(p, 1.4, lieve)
 				if _colpo > 0.0:
 					_trattini(p)
