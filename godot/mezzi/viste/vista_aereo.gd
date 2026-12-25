@@ -33,6 +33,7 @@ var _abitacolo: Abitacolo
 var _equipaggio: Array[PilotaInCabina] = []
 var _appesi: Array[Node3D] = []           ## bombe, razzi o siluri ancora attaccati
 var _quanti_appesi: int = 0
+var _intero: bool = true                     ## falso quando è a pezzi: vedi _a_pezzi
 var _grande: float = 1.0                  ## quanto è ingrandito il modello da lontano
 var _nodo_lontano: Node3D = null
 var _gradino: int = 0                     ## quanto è scurito, 0..SCURO_PASSI
@@ -279,6 +280,16 @@ func passo_fatto() -> void:
 	_volo_b = (mezzo as Aereo).assetto_volo
 	if (mezzo as Aereo).carico_rimasto != _quanti_appesi or (mezzo as Aereo).appeso != _quale_appeso:
 		_appendi()
+	_a_pezzi((mezzo as Aereo).danni as Danni)
+
+
+## Esploso o schiantato: il corpo intero sparisce e restano i pezzi e il fumo degli effetti. Gli altri aerei li toglie la simulazione;
+## quello di chi gioca resta nell'elenco perché la camera lo guarda, e si vedeva sano, fermo sull'acqua, fino alla fine della partita
+func _a_pezzi(d: Danni) -> void:
+	var intero: bool = d == null or d.presente()
+	if intero != _intero:
+		_intero = intero
+		visible = intero
 
 
 ## dov'era appeso il prossimo pezzo che se ne va, rispetto all'aereo: chi ne segue la caduta parte da lì. INF se non si vedeva
