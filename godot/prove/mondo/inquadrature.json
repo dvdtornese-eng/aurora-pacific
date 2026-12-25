@@ -157,12 +157,5 @@
   {"nome": "iwo-alta", "mappa": "iwo", "da": [2600, 2300, 6200], "guarda": [-900, 0, 600], "fov": 62, "ora": 6.65, "azimut": 110, "livello": 0.1, "foschia": 0.15, "nota": "op10-m1: tutta l'isola da 2.300 m"},
   {"nome": "tarawa-betio", "mappa": "tarawa", "da": [-2300, 420, -1500], "guarda": [100, 0, 150], "fov": 62, "ora": 18.19, "azimut": 250.2, "livello": 0.1, "foschia": 0.15, "nota": "op7-m1: Betio al tramonto, dal lato della laguna"},
   {"nome": "tarawa-pista", "mappa": "tarawa", "da": [-2500, 260, 350], "guarda": [-200, 0, 70], "fov": 62, "ora": 18.19, "azimut": 250.2, "livello": 0.1, "foschia": 0.15, "nota": "op7-m1: la pista di Betio con il sole alle spalle"},
-  {"nome": "tarawa-atollo", "mappa": "tarawa", "da": [-4500, 2500, 2500], "guarda": [9000, 0, -6000], "fov": 62, "ora": 18.19, "azimut": 250.2, "livello": 0.1, "foschia": 0.15, "nota": "op7-m1: l'atollo intero da 2.500 m"},
-  {"nome": "isole-partenza", "contorno": "midway_isole", "da": [-6350, 2440, -11760], "guarda": [-12500, 200, -4000], "fov": 60, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "la Battaglia aperta: cosa si vede partendo"},
-  {"nome": "isole-vulcano", "contorno": "midway_isole", "da": [-10800, 650, -900], "guarda": [-15000, 500, -2000], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "il vulcano che fuma"},
-  {"nome": "isole-ovest", "contorno": "midway_isole", "da": [-6500, 330, -2700], "guarda": [-8400, 0, -3650], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "l'isola della base a ovest, con la pista"},
-  {"nome": "isole-sud", "contorno": "midway_isole", "da": [300, 600, 4300], "guarda": [3600, 150, 8600], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "base a sud e isola dei monti"},
-  {"nome": "isole-est", "contorno": "midway_isole", "da": [7600, 420, 1900], "guarda": [10600, 100, -900], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "base a est, cono spento"},
-  {"nome": "isole-faraglioni", "contorno": "midway_isole", "da": [8500, 170, -250], "guarda": [7500, 50, -1450], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "i faraglioni"},
-  {"nome": "isole-da-midway", "contorno": "midway_isole", "da": [-1500, 1300, -3000], "guarda": [-9000, 100, 1500], "fov": 60, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "le isole viste dall'atollo"}
+  {"nome": "tarawa-atollo", "mappa": "tarawa", "da": [-4500, 2500, 2500], "guarda": [9000, 0, -6000], "fov": 62, "ora": 18.19, "azimut": 250.2, "livello": 0.1, "foschia": 0.15, "nota": "op7-m1: l'atollo intero da 2.500 m"}
 ]

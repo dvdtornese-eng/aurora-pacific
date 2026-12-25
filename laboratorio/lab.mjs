@@ -12,7 +12,6 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { controlla, leggi, tempi, genereFile, contenuto } from './modello.mjs';
 import { controllaGioco } from './gioco.mjs';
-import { insieme } from './disegno.mjs';
 
 const RADICE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATI = join(RADICE, 'godot', 'dati');
@@ -76,22 +75,17 @@ export function elenco(dove = BOZZE) {
 
 /** le risorse del gioco per i controlli di un documento */
 export function risorse(doc) {
-  const r = elenco(), una = id => {
+  const r = elenco(), id = doc.ambiente?.mappa;
+  if (id && r.mappe.includes(id)) {
     const meta = JSON.parse(readFileSync(join(DATI, 'mappe', `${id}.json`)));
     let b = readFileSync(join(DATI, 'mappe', meta.file));
     if (b[0] === 0x1f && b[1] === 0x8b) b = gunzipSync(b); // alcune mappe sono compresse (il nome resta .bin)
     const [n, m] = meta.lati, [x0, z0] = meta.rettangolo;
-    const quota = (x, z) => {
+    r.mappa = meta;
+    r.quota = (x, z) => {
       const i = Math.floor((x - x0) / meta.passo), j = Math.floor((z - z0) / meta.passo);
       return i < 0 || j < 0 || i >= n || j >= m ? meta.quota_min : meta.quota_min + b.readUInt16LE((j * n + i) * 2) * (meta.quota_max - meta.quota_min) / 65535;
     };
-    return { meta, quota };
-  };
-  const { mappa: id, contorno } = doc.ambiente || {};
-  if (id && r.mappe.includes(id)) {
-    const t = insieme(una(id), contorno && r.mappe.includes(contorno) ? una(contorno) : null);
-    r.mappa = t.meta;
-    r.quota = t.quota;
   }
   r.velocita = t => r.aerei.includes(t) ? JSON.parse(readFileSync(join(DATI, 'aerei', `${t}.json`))).volo.vmax_livello_mare_ms : null;
   return r;

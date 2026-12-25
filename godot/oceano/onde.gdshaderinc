@@ -2,9 +2,6 @@
 global uniform sampler2D fondale_mappa : repeat_disable, filter_linear;
 global uniform vec4 fondale_rettangolo;
 global uniform vec2 fondale_quote;
-// il fondale delle isole attorno alla mappa (Isole.fondale_largo): si legge solo fuori da quello sopra. Spento = rettangolo zero
-uniform sampler2D fondale_largo : repeat_disable, filter_linear, hint_default_black;
-uniform vec4 fondale_largo_rettangolo;
 
 const float FOTOGRAMMI = 32.0;
 const float TEXEL_SPOST = 64.0;            // texel per lato delle texture di spostamento
@@ -28,23 +25,10 @@ const float FONDALE_RIVA = 128.0;
 // (w = quanto mare aperto ha davanti, 0..1: un porto resta basso; fuori mappa è oceano)
 vec4 leggi_fondale_e_apertura(vec2 xz) {
 	vec2 uv = (xz - fondale_rettangolo.xy) / fondale_rettangolo.zw;
-	vec4 t;
 	if (uv.x <= 0.0 || uv.y <= 0.0 || uv.x >= 1.0 || uv.y >= 1.0) {
-		uv = (xz - fondale_largo_rettangolo.xy) / max(fondale_largo_rettangolo.zw, vec2(1.0));
-		if (fondale_largo_rettangolo.z <= 0.0 || uv.x <= 0.0 || uv.y <= 0.0 || uv.x >= 1.0 || uv.y >= 1.0) {
-			return vec4(-1000.0, FONDALE_RIVA, 0.0, 1.0);
-		}
-		t = textureLod(fondale_largo, uv, 0.0);
-	} else {
-		t = textureLod(fondale_mappa, uv, 0.0);
-		// il bassofondo di un'isola appena fuori dal riquadro continua anche dentro: vince il fondale più alto. Solo lungo il bordo ovest
-		if (fondale_largo_rettangolo.z > 0.0 && xz.x < fondale_rettangolo.x + 700.0) {
-			vec4 l = textureLod(fondale_largo, (xz - fondale_largo_rettangolo.xy) / fondale_largo_rettangolo.zw, 0.0);
-			if (l.r > t.r) {
-				t = l;
-			}
-		}
+		return vec4(-1000.0, FONDALE_RIVA, 0.0, 1.0);
 	}
+	vec4 t = textureLod(fondale_mappa, uv, 0.0);
 	return vec4(mix(fondale_quote.x, fondale_quote.y, t.r), abs(t.g - 0.5) * 2.0 * FONDALE_RIVA, t.b, t.a);
 }
 

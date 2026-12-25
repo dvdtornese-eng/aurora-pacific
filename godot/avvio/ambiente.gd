@@ -14,12 +14,6 @@ static func mappa(missione: Dictionary) -> String:
 	return id if FileAccess.file_exists(MondoSim.MAPPE % [id, "json"]) else ""
 
 
-## le isole che stanno attorno alla mappa (`ambiente.contorno`), o niente: senza mappa sotto non si posano
-static func contorno(missione: Dictionary) -> String:
-	var id: String = (missione.get("ambiente", {}) as Dictionary).get("contorno", "")
-	return id if id != "" and mappa(missione) != "" and FileAccess.file_exists(MondoSim.MAPPE % [id, "json"]) else ""
-
-
 ## le missioni che si possono giocare davvero: il motore sa leggerne il formato, la loro terra c'è e ogni aereo ha un modello (suo o
 ## di ripiego), e così ogni cosa da difendere o da colpire a terra: un nemico invisibile è peggio di una missione che manca. Il menu
 ## mostra solo queste

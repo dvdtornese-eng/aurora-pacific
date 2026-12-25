@@ -17,7 +17,6 @@ const DA_SOLI: Array[String] = ["atterra", "ricognizione"]     ## un aereo solo
 const TROPPO_S: float = 420.0          ## s: qualunque cosa sia successa, si torna
 const INSIEME_S: float = 6.0           ## s dopo che si è staccato l'ultimo
 const SENZA_FINE: int = 7              ## un bersaglio solo per tutto il gruppo
-const RECUPERA: float = 0.35            ## parte dell'intervallo che un'ondata partita tardi può recuperare
 const FERMO: float = 1.5               ## m/s: chi è atterrato è arrivato al suo posto
 const GIRA_SOPRA: float = 900.0          ## m: raggio di chi copre dall'alto un trasporto che atterra
 
@@ -156,21 +155,15 @@ func _lancia(b: Battaglia, i: Infinita, parte: String, t: float) -> void:
 			return
 		if v.ponte == &"":
 			if _dal_largo(b, i, v, t):
-				_prenota(parte, t)
+				prossima[parte] = maxf(prossima[parte], t - 0.5 * float(dati["ondate"][parte]["ogni_s"])) + float(dati["ondate"][parte]["ogni_s"])
 			return
 		for nome: StringName in [v.id, _scorta(v.id)]:
 			if b.gruppi.has(nome):
 				b.gruppi[nome].fermi = false
 		v.stato = &"decolla"
 		_parte(v, t)
-		_prenota(parte, t)
+		prossima[parte] = maxf(prossima[parte], t - 0.5 * float(dati["ondate"][parte]["ogni_s"])) + float(dati["ondate"][parte]["ogni_s"])
 		return
-
-
-## quando tocca alla prossima: chi è partito tardi recupera, ma non tanto da averne due di fila
-func _prenota(parte: String, t: float) -> void:
-	var ogni: float = dati["ondate"][parte]["ogni_s"]
-	prossima[parte] = maxf(prossima[parte], t - RECUPERA * ogni) + ogni
 
 
 ## quanti aerei possono ancora alzarsi: chi corre già sul ponte fra poco è in aria anche lui
@@ -179,15 +172,6 @@ func posti(b: Battaglia, i: Infinita) -> int:
 	for a: Aereo in b.aerei:
 		in_corsa += int(a.vivo and a.modello is Rullaggio and b.gruppi.has(b.gruppo_di(a.id)) and not b.gruppi[b.gruppo_di(a.id)].fermi)
 	return i.tetto() - i.in_aria(b) - in_corsa
-
-
-## gli aerei di un'ondata che dovrebbe già essere partita e aspetta posto: le ronde non glielo prendono uno alla volta
-func _in_ritardo(b: Battaglia, t: float) -> int:
-	var n: int = 0
-	for v: Volo in voli:
-		if v.stato == &"pronta" and v.ponte != &"" and t >= prossima[v.parte]:
-			n += b.gruppi[v.id].vivi() + (b.gruppi[_scorta(v.id)].vivi() if b.gruppi.has(_scorta(v.id)) else 0)
-	return n
 
 
 ## chi viene da una base lontana entra dal bordo della mappa, già in rotta, in quanti ci stanno. Falso se chi gioca lo vedrebbe comparire: aspetta
@@ -439,7 +423,7 @@ func _ronda(b: Battaglia, i: Infinita, r: Dictionary, t: float) -> void:
 	if ponte == null:
 		return
 	var nostro: bool = g.squadra == b.giocatore.squadra
-	var n: int = mini(i.quanti(r["quanti"], nostro), posti(b, i) - _in_ritardo(b, t))
+	var n: int = mini(i.quanti(r["quanti"], nostro), posti(b, i))
 	if n <= 0:
 		return
 	if _era_lontano[id]:

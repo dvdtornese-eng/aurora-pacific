@@ -115,11 +115,9 @@ func _inquadra(q: Dictionary, centro: Vector3) -> void:
 	_oggetti.clear()
 	Mondo.metti_origine(centro)
 	var mappa: String = q.get("mappa", "midway")
-	var contorno: String = q.get("contorno", "")
-	if mappa + contorno != _mappa and _pezzi.has(&"isole"):
-		_mappa = mappa + contorno
+	if mappa != _mappa and _pezzi.has(&"isole"):
+		_mappa = mappa
 		(_pezzi[&"isole"] as Isole).imposta_mappa(mappa)
-		(_pezzi[&"isole"] as Isole).imposta_contorno(contorno)
 	Mondo.tempo = q.get("tempo", 30.0)
 	Mondo.imposta(q.get("ora", 11.0), q.get("livello", 0.0), q.get("foschia", 0.0), q.get("azimut", NAN))
 	Mondo.tempo_qui(q.get("qui", 0.0), 2.0, 20.0)

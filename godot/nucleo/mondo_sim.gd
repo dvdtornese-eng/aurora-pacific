@@ -16,8 +16,6 @@ var vento_nuvole: Vector2 = VENTO_NUVOLE
 var livello: float = 0.0            ## quanto è brutto il tempo, 0 sereno … 3 temporale
 
 var _terra: GrigliaQuote = null
-## le isole che stanno attorno al teatro (ambiente.contorno: oggi la Battaglia aperta di Midway), o niente
-var _attorno: GrigliaQuote = null
 ## la disposizione delle nuvole che si vede in scena, caricata solo se una missione chiede di nascondercisi. Una per tutti
 static var _nuvole: RefCounted = null
 
@@ -29,22 +27,13 @@ static func leggi_mappa(id: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(via))
 
 
-## carica il terreno di un teatro. Un nome senza mappa («mare») vuol dire mare aperto. Il `contorno` è una seconda mappa di
-## isole che si posa sopra la prima: le sue piste e i suoi punti si aggiungono (una voce con lo stesso nome non si sostituisce)
-func apri(id: String, contorno: String = "") -> void:
+## carica il terreno di un teatro. Un nome senza mappa («mare») vuol dire mare aperto
+func apri(id: String) -> void:
 	mappa = leggi_mappa(id)
 	_terra = null
-	_attorno = null
 	if mappa.is_empty():
 		return
 	_terra = GrigliaQuote.di_mappa(mappa)
-	var sopra: Dictionary = leggi_mappa(contorno) if contorno != "" else {}
-	if sopra.is_empty():
-		return
-	_attorno = GrigliaQuote.di_mappa(sopra)
-	mappa["contorno"] = contorno
-	mappa["piste"] = (mappa.get("piste", []) as Array) + (sopra.get("piste", []) as Array)
-	mappa["punti"] = (mappa.get("punti", {}) as Dictionary).merged(sopra.get("punti", {}) as Dictionary)
 
 
 ## lo stesso posto con un altro tempo. Un oggetto nuovo, perché i ritratti di una partita (Copia) condividono il loro mondo
@@ -56,51 +45,12 @@ func gemello() -> MondoSim:
 	m.vento_nuvole = vento_nuvole
 	m.livello = livello
 	m._terra = _terra
-	m._attorno = _attorno
 	return m
 
 
 ## quota del terreno o del mare in un punto, m
 func quota_suolo(x: float, z: float) -> float:
-	var q: float = maxf(_terra.quota(x, z), 0.0) if _terra != null else 0.0
-	return maxf(q, _attorno.quota(x, z)) if _attorno != null else q
-
-
-## il rilievo più alto delle isole attorno sulla rotta, a qualche secondo: un vulcano va visto da lontano, i due secondi e mezzo
-## di chi pilota bastano alle colline ma non a lui. Senza contorno non c'è niente (0)
-func monte_davanti(x: float, z: float, vx: float, vz: float) -> float:
-	if _attorno == null:
-		return 0.0
-	var alto: float = 0.0
-	for s: float in [4.5, 7.0, 10.0]:
-		alto = maxf(alto, _attorno.quota(x + vx * s, z + vz * s))
-	return alto
-
-
-## da che parte girare attorno a un monte delle isole attorno: la virata più piccola con la strada libera per 12 secondi, a
-## destra o a sinistra. Zero = avanti così (niente monte, o niente di meglio: allora si sale). Il giro si prova ogni 30 gradi
-func aggira(x: float, y: float, z: float, fx: float, fz: float, v: float) -> Vector2:
-	if _attorno == null:
-		return Vector2.ZERO
-	var lungo: float = sqrt(fx * fx + fz * fz)
-	if lungo < 0.3 or _libera(x, y, z, fx / lungo * v, fz / lungo * v):
-		return Vector2.ZERO
-	for passo: int in range(1, 5):
-		var c: float = Numeri.coseno(passo * PI / 6.0)
-		var s: float = Numeri.sen(passo * PI / 6.0)
-		for lato: float in [1.0, -1.0]:
-			var d: Vector2 = Vector2(fx * c - fz * s * lato, fz * c + fx * s * lato) / lungo
-			if _libera(x, y, z, d.x * v, d.y * v):
-				return d
-	return Vector2.ZERO
-
-
-func _libera(x: float, y: float, z: float, vx: float, vz: float) -> bool:
-	for i: int in range(1, 13):
-		var q: float = _attorno.quota(x + vx * i, z + vz * i)
-		if q > 1.0 and q > y - 90.0:
-			return false
-	return true
+	return maxf(_terra.quota(x, z), 0.0) if _terra != null else 0.0
 
 
 ## quanto è fitta la nuvola in un punto, 0 fuori … 1 nel cuore, `secondi` dopo l'inizio: la stessa nuvola che si vede
