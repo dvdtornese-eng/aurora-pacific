@@ -39,6 +39,8 @@ if (PURO) { PER.android = { modello: 'Android', file: 'AuroraPacific3D.apk' }; }
 // La vernice degli aerei resta com'è, è ciò che si guarda sempre da vicino.
 const LATI_WEB = [
   [/_lontano_/, 512], [/^mezzi\/(edifici|terra|ordigni)\//, 512], [/^mezzi\/.*_(normali|orm)/, 1024],
+  // chi si lancia col paracadute si vede da lontano; l'atlante delle nuvole a sagome a metà dà la stessa immagine anche da vicino (misurato: al più 4 su 255)
+  [/^personaggi\/paracadute\//, 512], [/^nuvole\/risorse\/atlante_/, 1024],
   [/^mezzi\/navi\//, 1024], [/^personaggi\//, 1024], [/^icona\.png/, 256],
   // le mappe grandi: i colori interi (più piccoli sfocano campi e crateri), maschere e normali no: a 1024 non si nota e ogni mappa pesa 5-7 MB in meno
   [/^isole\/dati\/.*\/(maschera|normali)_/, 1024],
