@@ -189,6 +189,29 @@ func prova_comincia_in_piena_battaglia() -> void:
 	verifica(not b.per_nave[&"kaga"].fumo_alto, "riparata, la Kaga non fuma più")
 
 
+## il compagno c'è dal primo secondo, con ogni aereo e dalle due parti: sta un po' davanti, sente gli ordini, e se cade ne arriva un altro.
+## Fino al 25/12 aspettava che si liberasse un posto in aria e arrivava dopo un minuto e mezzo
+func prova_il_gregario_c_e_da_subito() -> void:
+	uguale(ModoAtollo.ACCANTO, Gregario.ACCANTO, "il suo posto è quello di tutte le missioni")
+	for tipo: String in ["sbd", "a6m", "b17"]:
+		var b: Battaglia = _apri(5, {"aereo": tipo})
+		_passo(b, ComandiVolo.new())
+		var lui: Aereo = b.primo_di(&"gregario")
+		verifica(lui != null and not Ordini.gregari(b).is_empty(), "%s: il gregario c'è e sente gli ordini" % tipo)
+		if lui == null:
+			continue
+		verifica(lui.pos.distance_to(b.giocatore.pos) < 150.0, "%s: ed è accanto (%.0f m)" % [tipo, lui.pos.distance_to(b.giocatore.pos)])
+		if tipo != "sbd":
+			continue
+		(lui.danni as Danni).schianta(lui, b._ev, b.mondo)
+		var senza: int = 0
+		for s: int in 60:
+			for i: int in 60:
+				_passo(b, ComandiVolo.new())
+			senza += int(Ordini.gregari(b).is_empty())
+		verifica(senza < 15, "caduto lui, ne arriva subito un altro (%d s senza)" % senza)
+
+
 ## gli obiettivi sono facoltativi e stanno aperti insieme, uno per lettera, come in una partita a conquista: si va dove si vuole, e chi li
 ## lascia perdere non perde niente e non sente la radio lamentarsi
 func prova_obiettivi_facoltativi() -> void:
