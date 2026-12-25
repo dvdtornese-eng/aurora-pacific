@@ -44,7 +44,8 @@ const SCOSSA_CALA: float = 1.2
 const SCOSSA_ATTACCO: float = 8.0
 ## la contraerea (Davide, 23/12: «devo vibrare un po' lo schermo»; 24/12: «eccessiva, quasi da impedire di giocare: leggera, per far capire che
 ## sta succedendo»): un tremito secco a parte, piccolo e breve. La mira non si sposta: gira solo la camera, attorno all'aereo
-const COLPO_SCHERMO: float = 0.006           ## frazione dell'altezza dello schermo a colpo pieno (390 punti di iPhone: 2,3, come il vecchio gioco)
+const COLPO_SCHERMO: float = 0.004           ## frazione dell'altezza dello schermo a colpo pieno (390 punti di iPhone: 1,6)
+const COLPO_OGNI: float = 1.2                 ## s: Davide, 25/12, «ancora troppa vibrazione»: una scossetta ogni tanto, mai un tremito continuo
 const COLPO_DURA: float = 0.3                ## secondi
 const RIPOSO_RIPRESE: float = 40.0           ## secondi fra una ripresa di abbattimento e l'altra: di più stanca
 const LONTANO_RIPRESE: float = 1500.0
@@ -75,6 +76,7 @@ var _passaggio: Vector3 = Vector3.INF
 var _scossa: float = 0.0
 var _scossa_mira: float = 0.0
 var _colpo: float = 0.0                      ## quanto resta del tremito secco, 0..1
+var _ultimo_colpo: float = -INF
 var _tempo: float = 0.0
 var _ultima_ripresa: float = -INF
 var _caso: RandomNumberGenerator = RandomNumberGenerator.new()   ## solo per l'occhio: non tocca la simulazione
@@ -171,9 +173,12 @@ func scuoti(forza: float, pos: Vector3 = Vector3.INF, raggio: float = 400.0) -> 
 	_scossa_mira = minf(1.0, _scossa_mira + forza * vicino * vicino)
 
 
-## un colpo di contraerea: forza 0..1. Più colpi insieme non si sommano: vale il più forte
+## un colpo di contraerea: forza 0..1. Con decine di canne puntate le chiamate arrivano a ogni fotogramma: passa una scossa ogni COLPO_OGNI
 func colpo_secco(forza: float) -> void:
-	_colpo = maxf(_colpo, clampf(forza, 0.0, 1.0))
+	if forza <= 0.0 or _tempo - _ultimo_colpo < COLPO_OGNI:
+		return
+	_ultimo_colpo = _tempo
+	_colpo = clampf(forza, 0.0, 1.0)
 
 
 ## ciò che succede nella partita, come a tutti gli altri. Qui conta solo chi viene abbattuto dal giocatore
@@ -517,6 +522,11 @@ func _suolo(p: Vector3) -> float:
 	return maxf(0.0, Sessione.partita.mondo.quota_suolo(q.x, q.z))
 
 
+## la scossa della contraerea è una frazione del lato corto dello schermo: in piedi il telefono è alto 844 punti e tremava il doppio che coricato
+static func lato_corto(schermo: Vector2) -> float:
+	return minf(1.0, schermo.x / maxf(schermo.y, 1.0))
+
+
 ## onde lente che si smorzano. Con un centro (l'aereo) la camera gli gira attorno: lui resta fermo sullo schermo
 func _trema(delta: float, centro: Vector3) -> void:
 	_scossa_mira = maxf(0.0, _scossa_mira - delta * SCOSSA_CALA)
@@ -531,7 +541,7 @@ func _trema(delta: float, centro: Vector3) -> void:
 	var f: float = _tempo * TAU
 	var x: float = sin(f * 1.7 + 0.7) * 0.55 + sin(f * 2.9 + 1.9) * 0.3 + sin(f * 4.3) * 0.15
 	var y: float = sin(f * 1.6 + 2.3) * 0.55 + sin(f * 2.7 + 0.2) * 0.3 + sin(f * 4.4 + 1.1) * 0.15
-	var c: float = quanto * COLPO_SCHERMO * secco * apertura      # 9 e 11 colpi al secondo: si vede anche a 30 fotogrammi
+	var c: float = quanto * COLPO_SCHERMO * secco * apertura * lato_corto(camera.get_viewport().get_visible_rect().size)      # 9 e 11 colpi al secondo: si vede anche a 30 fotogrammi
 	var r: float = quanto * Inquadratura.TREMOLIO_FUOCO * _raffica * apertura
 	var giro: Basis = Basis.from_euler(Vector3(s * x + c * cos(f * 11.0) + r * sin(f * 8.0),
 		s * 0.85 * y + c * 0.7 * sin(f * 9.0 + 1.0) + r * 0.7 * sin(f * 9.5 + 0.6), 0.0))
