@@ -211,3 +211,11 @@ func prova_niente_suoni_ripetuti_a_raffica() -> void:
 			pool.aggiorna(DT)
 		verifica(partiti <= 14, "%s: in due secondi parte %d volte" % [nome, partiti])
 	pool.queue_free()
+
+
+## i suoni delle raffiche e degli incendi cercano i mezzi in un indice fatto una volta a fotogramma: deve dare gli stessi di `mezzo`
+func prova_tutti_i_mezzi_per_id_come_uno_per_uno() -> void:
+	var p: Partita = Preparazione.partita_di(Campagna.missione(&"op3-m1"))
+	var t: Dictionary[int, Mezzo] = p.per_id()
+	uguale(t.size(), p.aerei.size() + p.navi.size() + p.altri.size(), "ognuno ha il suo id")
+	verifica(not t.is_empty() and t.keys().all(func(id: int) -> bool: return t[id] == p.mezzo(id)), "l'indice dà lo stesso mezzo")
