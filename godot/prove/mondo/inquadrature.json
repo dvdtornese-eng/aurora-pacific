@@ -164,5 +164,9 @@
   {"nome": "isole-sud", "contorno": "midway_isole", "da": [300, 600, 4300], "guarda": [3600, 150, 8600], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "base a sud e isola dei monti"},
   {"nome": "isole-est", "contorno": "midway_isole", "da": [7600, 420, 1900], "guarda": [10600, 100, -900], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "base a est, cono spento"},
   {"nome": "isole-faraglioni", "contorno": "midway_isole", "da": [8500, 170, -250], "guarda": [7500, 50, -1450], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "i faraglioni"},
-  {"nome": "isole-da-midway", "contorno": "midway_isole", "da": [-1500, 1300, -3000], "guarda": [-9000, 100, 1500], "fov": 60, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "le isole viste dall'atollo"}
+  {"nome": "isole-da-midway", "contorno": "midway_isole", "da": [-1500, 1300, -3000], "guarda": [-9000, 100, 1500], "fov": 60, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "le isole viste dall'atollo"},
+  {"nome": "isole-confine-ovest", "contorno": "midway_isole", "da": [-12500, 600, 0], "guarda": [-18500, 0, 3000], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "isolette sul confine a ovest"},
+  {"nome": "isole-confine-sud", "contorno": "midway_isole", "da": [0, 700, 7500], "guarda": [-4000, 0, 15500], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "isolette sul confine a sud"},
+  {"nome": "isole-confine-nord", "contorno": "midway_isole", "da": [0, 900, -15000], "guarda": [2000, 0, -23000], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "isolette sul confine a nord, oltre le flotte"},
+  {"nome": "isole-dall-alto", "contorno": "midway_isole", "da": [-3000, 9800, 4000], "guarda": [-6000, 0, -6000], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "dal tetto di quota"}
 ]
