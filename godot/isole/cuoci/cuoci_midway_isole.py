@@ -15,22 +15,31 @@ from rumore import Campo, liscio
 VULCANO = ((-15000.0, -2000.0), 2500.0, 2300.0, 0.21)
 CONO = ((11800.0, -2600.0), 2000.0, 1800.0, 0.23)
 MONTI = ((4500.0, 9800.0), 2300.0, 1600.0, 0.18)
-BASE_OVEST = ((-8200.0, -3450.0), 860.0, 540.0, 0.11)
-BASE_SUD = ((2500.0, 7000.0), 560.0, 420.0, 0.13)
+BASE_OVEST = ((-8600.0, -3480.0), 1200.0, 780.0, 0.11)
+BASE_SUD = ((2200.0, 7000.0), 860.0, 590.0, 0.11)
 BASE_EST = ((9500.0, 500.0), 560.0, 420.0, 0.13)
 ISOLE = [VULCANO, CONO, MONTI, BASE_OVEST, BASE_SUD, BASE_EST]
+# isolette sullo sfondo (x, z, mezzo largo, mezzo lungo, altezza): la maggior parte in cerchio attorno al confine della battaglia
+# (18,7 km dal suo centro), per far vedere dove finisce; due più vicine
+ISOLETTE = [(-300.0, -23600.0, 700.0, 520.0, 230.0), (-7000.0, -21800.0, 520.0, 420.0, 170.0), (6500.0, -22300.0, 820.0, 560.0, 300.0),
+            (12500.0, -18500.0, 560.0, 640.0, 200.0), (17800.0, -5000.0, 620.0, 900.0, 280.0), (16800.0, 3800.0, 480.0, 420.0, 150.0),
+            (12000.0, 9800.0, 900.0, 620.0, 330.0), (-1800.0, 13500.0, 760.0, 480.0, 210.0), (-10500.0, 10500.0, 620.0, 720.0, 260.0),
+            (-17000.0, 6000.0, 850.0, 600.0, 310.0), (-18500.0, -9500.0, 540.0, 760.0, 240.0), (-13500.0, -19500.0, 700.0, 520.0, 270.0),
+            (-5500.0, 9000.0, 380.0, 300.0, 120.0), (13500.0, -7500.0, 420.0, 340.0, 140.0)]
 # faraglioni (x, z, raggio, altezza) e scogli al largo delle isole grandi
 FARAGLIONI = [(7600.0, -1400.0, 150.0, 210.0), (7880.0, -1150.0, 95.0, 130.0), (7360.0, -1080.0, 75.0, 85.0), (7960.0, -1600.0, 110.0, 110.0),
               (7180.0, -1660.0, 60.0, 55.0), (-12350.0, -500.0, 160.0, 160.0), (-12060.0, -180.0, 80.0, 70.0), (2000.0, 10950.0, 170.0, 150.0),
-              (6900.0, 8500.0, 110.0, 95.0), (10150.0, -900.0, 120.0, 70.0)]
+              (6900.0, 8500.0, 110.0, 95.0), (10150.0, -900.0, 120.0, 70.0),
+              (1100.0, -23200.0, 150.0, 130.0), (7900.0, -21600.0, 130.0, 110.0), (17300.0, -3600.0, 170.0, 160.0), (13300.0, 9000.0, 140.0, 120.0),
+              (-9500.0, 11500.0, 160.0, 150.0), (-18100.0, -8300.0, 140.0, 130.0), (-16000.0, 6900.0, 120.0, 90.0)]
 CRATERE_VULCANO, CRATERE_CONO = (-15000.0, -2000.0), (11800.0, -2600.0)
 
 
 class Contorno(Alta):
     ID, NOME = "midway_isole", "Isole attorno a Midway (inventate)"
     LAT, LON = 28.2075, -177.35                  # lo stesso zero di Midway
-    N, PASSO, LIVELLI = 1024, 32.0, 7
-    X0, Z0 = -18432.0, -10240.0
+    N, PASSO, LIVELLI = 1024, 40.0, 7
+    X0, Z0 = -20480.0, -24576.0
     QUOTA_MAX = 1000.0
     SEME = 6472
     SENZA_RIPETERE = True
@@ -42,13 +51,13 @@ class Contorno(Alta):
     TONO_FORESTA = (1.4, 1.65, 1.0)
     ALBERI_ALMENO = 2600.0                       # isole che si guardano tutte da fuori
     AREE = {
-        "vulcano": (-17920.0, -4608.0, 640, 8.0),
-        "cono": (9728.0, -4608.0, 512, 8.0),
-        "monti": (2560.0, 7680.0, 512, 8.0),
-        "ovest": (-9216.0, -4608.0, 512, 4.0),
-        "sud": (1536.0, 6144.0, 512, 4.0),
-        "est": (8704.0, -512.0, 512, 4.0),
-        "faraglioni": (7168.0, -2048.0, 256, 4.0),
+        "vulcano": (-17920.0, -4736.0, 720, 8.0),
+        "cono": (9600.0, -4736.0, 640, 8.0),
+        "monti": (1920.0, 7424.0, 640, 8.0),
+        "ovest": (-10240.0, -4736.0, 640, 5.0),
+        "sud": (640.0, 6144.0, 512, 5.0),
+        "est": (8320.0, -256.0, 512, 5.0),
+        "faraglioni": (7040.0, -2176.0, 256, 5.0),
     }
     PISTE = [pista("ovest", "corallo", (-8200.0, -3500.0), 90.0, 1200.0, 60.0, 3.0)]
     SPIANATE = [((-8200.0, -3500.0), 90.0, 660.0, 60.0, 3.0, 110.0), ((-8200.0, -3730.0), 90.0, 170.0, 120.0, 3.0, 80.0),
@@ -101,7 +110,7 @@ class Contorno(Alta):
         n16, p16 = 4096, self.LATO / 4096
         x, z = self.centri(self.X0, self.Z0, p16, n16)
         terra = np.zeros(x.shape, bool)
-        for isola in ISOLE:
+        for isola in ISOLE + [((x_, z_), a_, b_, 0.2) for x_, z_, a_, b_, _ in ISOLETTE]:
             (cx, cz), rx, rz, _ = isola
             vicino = (np.abs(x - cx) < 1.7 * rx) & (np.abs(z - cz) < 1.7 * rz)
             terra[vicino] |= self._raggio(x[vicino], z[vicino], isola, caso) < 1.0
@@ -131,8 +140,15 @@ class Contorno(Alta):
         gole = np.abs(caso["creste"](x, z))
         m = m * (1.0 - 0.24 * liscio(0.9, 0.0, gole)) * liscio(0.0, 0.45, dentro) + 26.0 * liscio(0.0, 0.2, dentro)
         h = np.maximum(h, m * (r < 1.25))
+        # le isolette dello sfondo: una schiena sola, con le sue gole
+        for cx, cz, rx, rz, alta in ISOLETTE:
+            vicino = (np.abs(x - cx) < 1.7 * rx) & (np.abs(z - cz) < 1.7 * rz)
+            r = self._raggio(x[vicino], z[vicino], ((cx, cz), rx, rz, 0.2), caso)
+            gole = np.abs(caso["creste"](x[vicino] * 2.0, z[vicino] * 2.0))
+            m = alta * np.clip(1.0 - r, 0.0, 1.0) ** 0.8 * (1.0 - 0.28 * liscio(0.9, 0.0, gole)) + 9.0 * liscio(1.0, 0.75, r)
+            h[vicino] = np.maximum(h[vicino], m)
         # le colline delle tre isolette delle basi: il resto resta basso, per piste, edifici e sbarchi
-        for cx, cz, rx, rz, alta in ((-8350.0, -3150.0, 260.0, 120.0, 62.0), (-7950.0, -3120.0, 170.0, 110.0, 44.0),
+        for cx, cz, rx, rz, alta in ((-8350.0, -3150.0, 260.0, 120.0, 62.0), (-9150.0, -3980.0, 330.0, 170.0, 105.0), (1650.0, 7020.0, 230.0, 300.0, 112.0), (-7950.0, -3120.0, 170.0, 110.0, 44.0),
                                      (2130.0, 6880.0, 150.0, 190.0, 74.0), (9130.0, 380.0, 150.0, 200.0, 68.0)):
             u = np.hypot((x - cx) / rx, (z - cz) / rz)
             h = np.maximum(h, alta * np.exp(-u ** 2.2) * (1.0 + 0.14 * np.clip(caso["sassi"](x, z), -1.5, 1.5)))

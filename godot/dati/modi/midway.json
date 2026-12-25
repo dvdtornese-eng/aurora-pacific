@@ -4,7 +4,7 @@
   "id": "midway",
   "luogo": "midway",
   "ambiente": {"mappa": "midway", "contorno": "midway_isole", "data": "1942-06-04", "fuso": -12, "lat": 28.2075, "lon": -177.35, "ora": 17.05, "luci": true, "livello": 0.12, "foschia": 0.12, "vento": [0, 0, 0]},
-  "area": {"centro": [-300, -5200], "raggio_m": 17500, "tetto_m": 5500},
+  "area": {"centro": [-300, -5200], "raggio_m": 17500, "tetto_m": 10000},
   "aereo": "sbd",
   "partenza": {
     "usa": {"pos": [-5600, 2440, -11640], "rotta": 268},
