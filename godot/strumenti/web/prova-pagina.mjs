@@ -80,8 +80,8 @@ fs.rmSync(SITO + '-pesante', { recursive: true, force: true });
 const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; "
   + "font-src 'self' data:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
 const TIPI = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
-let chiesti = [], guastaLinea = false, senzaAccesso = false, spariti = false, lenta = false;
-const rotti = new Set();
+let chiesti = [], guastaLinea = false, senzaAccesso = false, spariti = false, lenta = false, muta = false, senzaMotore = false;
+const rotti = new Set(), ammutoliti = new Set();
 const servitore = http.createServer((rq, rs) => {
   const via = decodeURIComponent(rq.url.split('?')[0]);
   if (senzaAccesso && via.includes('/pezzi/')) { rs.writeHead(302, { Location: '/?torna=x' }); rs.end(); return; }
@@ -91,13 +91,23 @@ const servitore = http.createServer((rq, rs) => {
   const f = path.join(SITO, via === '/gioco/' ? 'index.html' : via.replace(/^\/gioco\//, ''));
   if (!via.startsWith('/gioco/') || !fs.existsSync(f)) { rs.writeHead(404); rs.end(); return; }
   if (via.includes('/pezzi/')) chiesti.push(path.basename(via));
-  const b = fs.readFileSync(f), testa = { 'Content-Type': TIPI[path.extname(f)] || 'application/octet-stream', 'Content-Length': b.length };
+  if (senzaMotore && /\/motore-[0-9a-f]+\.js$/.test(via)) { rs.writeHead(503); rs.end(); return; }
+  let b = fs.readFileSync(f);
+  // con la linea muta la scadenza sul silenzio si accorcia, se no la prova dura minuti
+  if (muta && via === '/gioco/') b = Buffer.from(b.toString().replace('"versione":', '"silenzio":1500,"versione":'));
+  const testa = { 'Content-Type': TIPI[path.extname(f)] || 'application/octet-stream', 'Content-Length': b.length };
   if (path.extname(f) === '.html') testa['Content-Security-Policy'] = CSP;
   // linea che cade: ogni pezzo dispari la prima volta si ferma a metà, il primo del motore risponde con un errore
   if (guastaLinea && via.includes('/pezzi/') && !rotti.has(via)) {
     rotti.add(via);
     if (/motore-.*-00/.test(via)) { rs.writeHead(503); rs.end(); return; }
     if (/-0[13]\.bin$/.test(via)) { rs.writeHead(200, testa); rs.write(b.subarray(0, b.length >> 1)); setTimeout(() => rs.destroy(), 60); return; }
+  }
+  // linea muta, senza nessun errore (rete debole): un pezzo non risponde mai, l'altro si ferma a metà e resta aperto
+  if (muta && via.includes('/pezzi/') && !ammutoliti.has(via)) {
+    ammutoliti.add(via);
+    if (/-00\.bin$/.test(via)) return;
+    if (/-01\.bin$/.test(via)) { rs.writeHead(200, testa); rs.write(b.subarray(0, b.length >> 1)); return; }
   }
   rs.writeHead(200, testa);
   // rete lenta: circa 100 KB al secondo per richiesta (fino a sei insieme: sotto la soglia della pagina); appena torna buona scende il resto
@@ -356,10 +366,11 @@ try {
   const conta = () => c.evaluate(async () => (await (await caches.open('aurora-pacific-3d')).keys()).filter((r) => r.url.includes('aerei-f4f')).length);
   const mancano = () => c.evaluate(() => window.auroraPagina.daScaricare('aerei-f4f')), prima = await mancano();
   await c.evaluate(() => window.auroraPagina.anticipaPacchetti('aerei-f4f,niente'));
-  for (let i = 0; i < 60 && await conta() < 2; i++) await c.waitForTimeout(100);
+  const quanti_pezzi = CONFIG.pacchetti['aerei-f4f'].pezzi.length;
+  for (let i = 0; i < 100 && await conta() < quanti_pezzi; i++) await c.waitForTimeout(100);
   await c.waitForTimeout(200);
   prova('e il gioco sa che non c’è più niente da scaricare', prima >= 7e6 && await mancano() === 0, `${prima} byte, poi ${await mancano()}`);
-  prova('in anticipo scende sul dispositivo e non in memoria', await conta() === 2 && await c.evaluate(() => Object.keys(window.__fs).length) === 0);
+  prova('in anticipo scende sul dispositivo e non in memoria', await conta() === quanti_pezzi && await c.evaluate(() => Object.keys(window.__fs).length) === 0);
   chiesti = [];
   await c.evaluate(() => window.auroraPagina.chiediPacchetto('aerei-f4f'));
   await c.waitForFunction(() => window.auroraPagina.statoPacchetto('aerei-f4f') === 2, null, { timeout: 20000 });
@@ -601,6 +612,43 @@ try {
   await Promise.all([q.waitForURL(/torna=/), q.click('#riprova')]);
   prova('il tasto porta all’ingresso e poi di nuovo al gioco', q.url().includes('torna=%2Fgioco%2F'), q.url());
   await altro.close();
+
+  // Davide, 25/12: «si blocca il caricamento». Su una rete debole una richiesta può tacere per sempre senza dare errore
+  senzaAccesso = false;
+  muta = true;
+  const appesa = await nuovo();
+  const y = await appesa.newPage();
+  await y.goto(URL_GIOCO);
+  const passa = await y.waitForFunction(() => window.__arrivati, null, { timeout: 30000 }).then(() => true, () => false);
+  const e = passa && await interi(y);
+  prova('richieste che tacciono senza errore: si abbandonano e si richiedono', passa && e['index.wasm'] === sha(dati['index.wasm']) && e['index.pck'] === sha(dati['index.pck']),
+    passa ? ammutoliti.size + ' richieste ammutolite' : 'ferma a «' + await y.textContent('#nota') + '»');
+  ammutoliti.clear();
+  await y.evaluate(() => window.auroraPagina.chiediPacchetto('aerei-f4f'));
+  prova('anche un pacchetto chiesto a gioco aperto, se la linea tace, arriva lo stesso',
+    await y.waitForFunction(() => window.auroraPagina.statoPacchetto('aerei-f4f') === 2, null, { timeout: 30000 }).then(() => true, () => false));
+  await appesa.close();
+  muta = false;
+
+  // gli script della pagina non arrivano: prima restava ferma e muta
+  senzaMotore = true;
+  const monca = await nuovo();
+  const w = await monca.newPage();
+  await w.goto(URL_GIOCO);
+  const detto = await w.waitForSelector('#attesa.guasto #riprova', { timeout: 10000 }).then(() => true, () => false);
+  prova('il motore non arriva: la pagina lo dice e offre di riprovare', detto, detto ? await w.textContent('#nota') : 'nessun avviso');
+  senzaMotore = false;
+  if (detto) await w.click('#riprova');
+  prova('e al tocco riparte', await w.waitForFunction(() => window.__arrivati, null, { timeout: 20000 }).then(() => true, () => false));
+  await monca.close();
+  const nuda = await nuovo();
+  const k = await nuda.newPage();
+  await k.route('**/pagina-*.js', (r) => r.abort());
+  await k.goto(URL_GIOCO);
+  await k.waitForTimeout(1000);
+  prova('neanche pagina.js: il tasto di riserva c’è, nascosto finché non è ora', await k.evaluate(() => getComputedStyle(document.getElementById('soccorso')).animationDelay === '30s' && getComputedStyle(document.getElementById('soccorso')).visibility === 'hidden'));
+  await nuda.close();
+  prova('col gioco aperto il tasto di riserva non c’è più', await (async () => { const c = await nuovo(); const x = await c.newPage(); await x.goto(URL_GIOCO); await x.waitForFunction(() => window.__arrivati, null, { timeout: 20000 }); const si = await x.evaluate(() => !document.getElementById('soccorso')); await c.close(); return si; })());
 } catch (e) {
   prova('la prova è arrivata in fondo', false, e.message.split('\n')[0]);
 }

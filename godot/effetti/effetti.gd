@@ -381,7 +381,7 @@ func evento(e: Evento) -> void:
 				danni.brucia(_vista(e.chi), _tipo(e.chi), &"motore", 0.55 * e.forza)
 		Evento.Tipo.MOTORE_FERMO: scoppi.colpetto(&"granata", _sul_mezzo(e), 0.8, Vector3.UP, e.vel, -1.0e6, 1.0, _pelle(e.chi))
 		Evento.Tipo.INCENDIO: _incendio(e)
-		Evento.Tipo.ABBATTUTO: aerei.abbattuto(e.chi)
+		Evento.Tipo.ABBATTUTO: _abbattuto(e)
 		Evento.Tipo.PEZZO_PERSO: _pezzo_perso(e)
 		Evento.Tipo.ESPLOSIONE:
 			# un aereo che esplode esce subito dalla simulazione: la sua vista può non esserci già più
@@ -561,6 +561,7 @@ func _raffica(e: Evento, v: VistaMezzo, a: ArmiViste.Vista, tipo: StringName, ca
 
 
 func _sparo(e: Evento) -> void:
+	traccianti.giocatore = aerei.giocatore
 	var v: VistaMezzo = _vista(e.chi)
 	var a: ArmiViste.Vista = armi.di(e.nome, v.mezzo.squadra if v != null else Mezzo.USA)
 	var locale: Vector3 = _locale(e, &"bocche")
@@ -641,6 +642,22 @@ static func pezzi_di(nome: StringName, locale: Vector3, apertura: float, due_der
 
 
 # tutto l'aereo (o i pezzi scelti) per aria
+## l'attimo in cui è perduto si deve vedere: scoppia il motore, volano pezzi di lamiera, poi cade in fiamme. Chi esplode in volo o si schianta
+## ha già il suo scoppio
+func _abbattuto(e: Evento) -> void:
+	aerei.abbattuto(e.chi)
+	var v: VistaMezzo = _vista(e.chi)
+	if v == null or not _aereo(e.chi) or e.chi == aerei.giocatore:
+		return
+	var d: Danni = (v.mezzo as Aereo).danni as Danni     # `vivo` qui è già falso anche per chi sta solo cadendo
+	if d != null and d.stato in [Danni.Stato.ESPLOSO, Danni.Stato.SCHIANTATO]:
+		return
+	var grande: float = clampf(_tipo(e.chi).apertura / 11.0, 0.8, 1.8) if _tipo(e.chi) != null else 1.0
+	var dove: Vector3 = Mondo.in_simulazione(v.global_transform * SulModello.motore(v, Vector3.ZERO))
+	lancia(&"vampata", dove, Vector3.UP, grande, e.vel)
+	scoppi.colpetto(&"granata", dove, 1.6 * grande, Vector3.UP, e.vel, -1.0e6, PIU_GRANDE.x if e.da == aerei.giocatore else PIU_GRANDE.y, _pelle(e.chi))
+
+
 func _in_pezzi(e: Evento, vel: Vector3, quali: PackedStringArray = [], spinta: float = 1.0) -> void:
 	var t: Rottami.Tipo = _tipo(e.chi)
 	if t == null:

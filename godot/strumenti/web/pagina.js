@@ -476,11 +476,28 @@
 		},
 	};
 
-	// ---------------------------------------------------------------- scaricare: pezzi piccoli, tre alla volta, tenuti sul dispositivo
-	const INSIEME = 3, TENTATIVI = 6;
+	// ---------------------------------------------------------------- scaricare: pezzi piccoli, pochi alla volta, tenuti sul dispositivo
+	// Su una rete debole una richiesta può restare appesa per sempre, senza nessun errore: la barra si fermava lì (Davide, 25/12: «si blocca il
+	// caricamento»). Ogni richiesta ha una scadenza sul silenzio, non sulla durata: finché arrivano byte si aspetta, quando tacciono si richiede
+	const INSIEME = 3;                              // pezzi in anticipo per ogni file
+	const STRADE = 4;                               // richieste vere insieme, in tutto: la banda poca non si divide in dieci
+	const SILENZIO = config.silenzio || 20000;      // ms senza un byte (le prove lo accorciano)
+	const PAZIENZA = 8;                             // giri di fila senza un byte in più prima di dirlo e fermarsi
 	const aspetta = (ms) => new Promise((fatto) => setTimeout(fatto, ms));
+	// anche il magazzino del browser può non rispondere (Safari, ogni tanto): dopo un po' si fa senza
+	const entro = (promessa, ms) => Promise.race([promessa.catch(() => null), aspetta(ms).then(() => null)]);
 	const DISPENSA = 'aurora-pacific-3d';
-	const dispensa = 'caches' in window ? caches.open(DISPENSA).catch(() => null) : Promise.resolve(null);
+	const dispensa = 'caches' in window ? entro(caches.open(DISPENSA), 4000) : Promise.resolve(null);
+	let libere = STRADE;
+	const fila = [];
+	const prenota = () => (libere > 0 ? (libere--, Promise.resolve()) : new Promise((tocca) => fila.push(tocca)));
+	const libera = () => { const tocca = fila.shift(); if (tocca) tocca(); else libere++; };
+	/** fra un giro e l'altro: poco, poi sempre di più; se il telefono ritrova la linea si riparte subito */
+	const respiro = (giri) => new Promise((fatto) => {
+		const vai = () => { clearTimeout(tempo); window.removeEventListener('online', vai); fatto(); };
+		const tempo = setTimeout(vai, Math.min(8000, 500 * 2 ** giri));
+		window.addEventListener('online', vai);
+	});
 	const tenuti = new Set();                       // i pezzi già sul dispositivo
 	dispensa.then((d) => d && d.keys()).then((k) => {
 		for (const r of k || []) tenuti.add(r.url.replace(/^.*\/(?=pezzi\/)/, ''));
@@ -548,7 +565,10 @@
 		if (BROTLI && !dallaRete) try { localStorage.setItem(SOLO_GZIP, '1'); } catch (e) { /* si riprova così com'è */ }
 		if (attesa.classList.contains('guasto')) return;   // vale il primo: quelli che seguono sono la sua eco nel motore
 		if (errore instanceof SenzaAccesso) guasto(t('accesso'), t('entra'), entra);
-		else if (!(errore instanceof Superata) || !rinnova()) guasto(t('fallito'), t('riprova'), ricarica);
+		else if (!(errore instanceof Superata) || !rinnova()) {
+			guasto(t('fallito'), t('riprova'), ricarica);
+			window.addEventListener('online', ricarica, { once: true });   // tornata la linea si riparte da sé, coi pezzi già presi
+		}
 	}
 
 	// lo stesso pezzo può servire a due insieme (scendeva in anticipo e il gioco lo chiede): si scarica una volta sola
@@ -557,44 +577,80 @@
 
 	async function prendiPezzo(p) {
 		const d = await dispensa;
-		const gia = d && await d.match(p.nome).catch(() => null);
+		const gia = d && await entro(d.match(p.nome), 4000);
 		if (gia) {
-			const dati = await gia.arrayBuffer();
-			if (dati.byteLength === p.byte) { scesi[p.nome] = p.byte; avanza(); return dati; }
-			await d.delete(p.nome).catch(() => {});
+			const dati = await entro(gia.arrayBuffer(), 8000);
+			if (dati && dati.byteLength === p.byte) { scesi[p.nome] = p.byte; avanza(); return dati; }
+			await entro(d.delete(p.nome), 4000);
 			tenuti.delete(p.nome);
 		}
-		for (let giro = 1; ; giro++) {
+		for (let giri = 0, meglio = 0; ;) {
+			await prenota();
+			let n = 0;
 			try {
-				const r = await prendiVero(p.nome, { credentials: 'same-origin' });
-				if (r.redirected || (r.headers.get('Content-Type') || '').startsWith('text/html')) throw new SenzaAccesso();
-				if (r.status === 404) throw new Superata('HTTP 404');
-				if (!r.ok) throw new Error('HTTP ' + r.status);
-				const dati = new Uint8Array(p.byte);
-				const lettore = r.body.getReader();
-				let n = 0;
-				for (;;) {
-					const { done, value } = await lettore.read();
-					if (done) break;
-					if (n + value.length > p.byte) throw new Error('più lungo del previsto');
-					dati.set(value, n);
-					n += value.length;
-					scesi[p.nome] = n;
-					if (!rete.da) rete.da = performance.now();
-					rete.byte += value.length;
-					avanza();
-				}
-				if (n !== p.byte) throw new Error('interrotto a ' + n + ' su ' + p.byte);
+				const dati = await scarica(p, giri > 0, (quanti) => { n = quanti; });
 				// se lo spazio sul dispositivo è finito si gioca lo stesso: la prossima volta si riscarica
 				if (d) p.tenuto = d.put(p.nome, new Response(dati.slice(0), { headers: { 'Content-Type': 'application/octet-stream' } })).then(() => { tenuti.add(p.nome); }).catch((e) => console.warn('non tenuto sul dispositivo: ' + e.name + ' ' + e.message));
 				return dati.buffer;
 			} catch (e) {
-				if (e instanceof SenzaAccesso || e instanceof Superata || giro >= TENTATIVI) throw e;
+				// un giro arrivato più avanti di tutti i precedenti non è tempo perso: si ricomincia a contare
+				giri = n > meglio ? 1 : giri + 1;
+				meglio = Math.max(meglio, n);
+				if (e instanceof SenzaAccesso || e instanceof Superata || giri >= PAZIENZA) throw e;
 				scesi[p.nome] = 0;
 				if (!motoreAcceso) nota.textContent = t('persa');
-				console.warn('pezzo ' + p.nome + ', giro ' + giro + ': ' + e.message);
-				await aspetta(Math.min(8000, 500 * 2 ** giro));
+				console.warn('pezzo ' + p.nome + ', giro ' + giri + ': ' + e.message);
+			} finally {
+				libera();
 			}
+			await respiro(giri);
+		}
+	}
+
+	/** una richiesta sola: si abbandona se per SILENZIO millisecondi non arriva niente, nemmeno la risposta */
+	async function scarica(p, daCapo, conta) {
+		const ferma = new AbortController();
+		let sveglia = 0, taci = null;
+		const muto = new Promise((_, no) => { taci = no; });
+		muto.catch(() => {});
+		const sorveglia = () => {
+			clearTimeout(sveglia);
+			sveglia = setTimeout(() => {
+				if (document.hidden) { sorveglia(); return; }   // pagina dietro le altre: il telefono ferma tutto, non è la linea
+				taci(new Error('muto da ' + Math.round(SILENZIO / 1000) + ' s'));
+				ferma.abort();
+			}, SILENZIO);
+		};
+		try {
+			sorveglia();
+			// dopo un giro andato male non ci si fida della copia che il browser può avere tenuto
+			const r = await Promise.race([prendiVero(p.nome, { credentials: 'same-origin', signal: ferma.signal, cache: daCapo ? 'reload' : 'default' }), muto]);
+			if (r.redirected || (r.headers.get('Content-Type') || '').startsWith('text/html')) throw new SenzaAccesso();
+			if (r.status === 404) throw new Superata('HTTP 404');
+			if (!r.ok) throw new Error('HTTP ' + r.status);
+			const dati = new Uint8Array(p.byte);
+			const lettore = r.body.getReader();
+			let n = 0;
+			for (;;) {
+				sorveglia();
+				const { done, value } = await Promise.race([lettore.read(), muto]);
+				if (done) break;
+				if (n + value.length > p.byte) throw new Error('più lungo del previsto');
+				dati.set(value, n);
+				n += value.length;
+				conta(n);
+				scesi[p.nome] = n;
+				if (!rete.da) rete.da = performance.now();
+				rete.byte += value.length;
+				avanza();
+			}
+			if (n !== p.byte) throw new Error('interrotto a ' + n + ' su ' + p.byte);
+			return dati;
+		} catch (e) {
+			ferma.abort();
+			throw e;
+		} finally {
+			clearTimeout(sveglia);
 		}
 	}
 
@@ -667,9 +723,9 @@
 			while (coda.length) {
 				while (document.hidden || Object.values(statoPacchetti).includes(0)) await aspetta(500);
 				const p = coda.shift();
-				if (!p || await d.match(p.nome)) continue;
+				if (!p || await entro(d.match(p.nome), 4000)) continue;
 				await pezzo(p);
-				await p.tenuto;
+				await entro(Promise.resolve(p.tenuto), 8000);
 				scesi[p.nome] = 0;                                    // chi lo chiederà conta da capo, e lo troverà qui
 			}
 		} catch (e) {
@@ -721,6 +777,13 @@
 	}
 
 	// ---------------------------------------------------------------- partenza
+	const soccorso = elemento('soccorso');          // il «tocca per ricaricare» di riserva: c'è finché questo file non ha preso in mano le cose
+	if (soccorso) soccorso.remove();
+	// il motore è un file a parte: se non è arrivato intero non c'è niente da accendere, e prima la pagina restava ferma senza dire niente
+	if (typeof Engine === 'undefined') {
+		guasto(t('fallito'), t('riprova'), () => Promise.all([...document.querySelectorAll('script[src]')].map((x) => prendiVero(x.src, { cache: 'reload' }).catch(() => {}))).then(ricarica));
+		return;
+	}
 	const manca = Engine.getMissingFeatures({ threads: false });
 	if (!('DecompressionStream' in window)) manca.push('DecompressionStream');
 	if (manca.length) {

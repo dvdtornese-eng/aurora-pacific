@@ -11,7 +11,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, skip_
 //
 // Dati di un'istanza (nodo all'identità: MODEL_MATRIX sono numeri grezzi):
 //   colonna 0 = punto di partenza in coordinate VERE, 1 = velocità (o direzione della vampa), 2 = (quanto brucia, fermato dopo, tipo + seme),
-//   colonna 3 = (nato, classe 0 colpo / 1 vampa di un aereo / 1,25 vampa di nave o terra / 2 sbuffo, grandezza della vampa o resistenza dell'aria in 1/m)
+//   colonna 3 = (nato, classe 0 colpo / 0,25 colpo di un altro aereo o di una nave / 1 vampa di un aereo / 1,25 vampa di nave o terra / 2 sbuffo, grandezza della vampa o resistenza dell'aria in 1/m)
 // Le coordinate vere meno `origine` danno quelle di scena: allo scatto dell'origine mobile non c'è niente da riscrivere.
 #include "res://comune/aria.gdshaderinc"
 #include "res://effetti/uscita.gdshaderinc"
@@ -27,6 +27,8 @@ const float PX_QUOTA = 0.0013;   // e mai sotto questa parte dell'altezza dello 
 const float PX_MAX = 0.0025;     // massima, in parti dell'altezza dello schermo
 const float FASCIA = 2.4;        // il quadro comprende l'alone: è tante volte più largo del cuore
 const float FINE_BORDO = 0.6;    // i colpi di navi e terra sono tanti e lontani: la loro linea minima è ancora più sottile (Davide, 25/12)
+const float CORTA_BORDO = 0.07;   // quando passano accanto alla camera la loro linea non è mai più lunga di così, in altezze di schermo
+const float CORTA_SUA = 0.2;       // e quella di chi gioca, quando la ripresa di un abbattimento guarda i colpi da vicino
 const float PIENA_BORDO = 0.75;  // la contraerea che viene incontro non scende sotto questa forza: si deve vedere chi spara
 const float SCIA_PIENA = 0.55;   // quanto copre la scia nel suo punto più denso: leggera, il bersaglio si vede attraverso
 // la luce del proiettile e della vampa (colori come si vedono, sRGB): bianco caldo, mai giallo
@@ -116,7 +118,9 @@ void vertex() {
 				filo = vec4(s * length(vel), lato_v, vecchio / resta, seme);
 				float piena = min(vero / r, 1.0);
 				// alla fine della corsa la scia finisce sfumando, non tagliata
-				cosa.z = piena * smoothstep(8.0, 60.0, d) * (1.0 - smoothstep(0.75, 1.0, t / dati.x));
+				// la scia dei colpi degli altri che passa accanto alla camera era un raggio grigio: si dirada prima. Anche
+				// quella del suo mitragliere, che tira all'indietro verso la camera. Quella dei colpi che si allontanano resta com'è
+				cosa.z = piena * (classe > 0.1 || (VIEW_MATRIX * vec4(vel, 0.0)).z > -0.7 * length(vel) ? smoothstep(25.0, 100.0, d) : smoothstep(8.0, 60.0, d)) * (1.0 - smoothstep(0.75, 1.0, t / dati.x));
 				tinta = max(vec3(0.80, 0.81, 0.84) * (sole_colore * 0.42 + luce_cielo(vec3(0.0, 1.0, 0.0)) * 0.8), vec3(0.085, 0.087, 0.095));
 				aria = aria_verso(p, CAMERA_POSITION_WORLD);
 				tinta = max(tinta, vec3(min(dot(aria.rgb, vec3(0.3, 0.5, 0.2)) * 3.0, 0.42)));      // all'alba il cielo è più chiaro di ciò che illumina: il fumo ne prende la luce, se no pare fuliggine
@@ -139,12 +143,20 @@ void vertex() {
 			} else {
 				if (t.z > VICINO) t = mix(h, t, (VICINO - h.z) / (t.z - h.z));
 				if (h.z > VICINO) h = mix(t, h, (VICINO - t.z) / (h.z - t.z));
+				// a pochi metri diciotto metri di strada attraversavano mezzo cielo: la coda si accorcia, contando i punti sullo schermo
+				float lunga = length(t.xy / t.z - h.xy / h.z) / (px1 * VIEWPORT_SIZE.y * (tipo >= 5 || classe > 0.1 ? CORTA_BORDO : CORTA_SUA));
+				if (lunga > 1.0) {
+					float q = 1.0 / lunga;
+					t = mix(h, t, q * h.z / mix(t.z, h.z, q));
+				}
 				// una sola larghezza per tutta la riga, presa a metà strada: allontanandosi si stringe e sbiadisce, ma non è mai un cono
 				float vera = misura[tipo].x / (length(t + h) * 0.5 * px1);      // mezza larghezza vera della linea, in punti
 				float minima = max(PX_MIN, PX_QUOTA * VIEWPORT_SIZE.y) * (tipo >= 5 ? FINE_BORDO : 1.0);
 				float mezza = clamp(vera, minima, max(minima, PX_MAX * VIEWPORT_SIZE.y));
-				float rt = length(t) * px1 * mezza;
-				float rh = length(h) * px1 * mezza;
+				if (tipo >= 5) mezza = minima;      // sempre un filo, anche da vicino
+				// conta la profondità, non la distanza: se no un colpo che esce di lato accanto alla camera diventa un mattone bianco
+				float rt = -t.z * px1 * mezza;
+				float rh = -h.z * px1 * mezza;
 				float piena = pow(clamp(vera / minima, 0.0, 1.0), 0.25);      // più sottile di così non si disegna: si fa trasparente
 				if (tipo >= 5) piena = max(piena, PIENA_BORDO);
 				vec3 asse = h - t;
