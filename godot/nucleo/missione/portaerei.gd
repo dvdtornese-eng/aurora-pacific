@@ -232,12 +232,15 @@ static func partenza(b: Battaglia, g: GruppoMissione, dt: float) -> bool:
 	sq.meta.y = maxf(capo.pos.y, QUOTA_RIUNIONE)
 	sq.ha_meta = true
 	sq.vel_crociera = sq.vel_min * VEL_RIUNIONE
+	b.inseguimento.rompe(b, g)                        # chi è già in volo e si ritrova chi gioca in coda non aspetta gli altri
 	sq.aggiorna(dt, b.aerei)
 	sq.eventi.clear()
 	for i: int in sq.membri.size():
 		var a: Aereo = sq.membri[i]
 		if a.modello is Rullaggio:
 			continue
+		if sq.libero[i] == 1:
+			(a.pilota as PilotaIA).decidi(a, b.sit, dt)
 		Formazione.evita(a, b.aerei, sq.apertura)
 		sq._suolo(a)
 		tutti = tutti and (a == capo or sq.tenute[i].errore < A_POSTO)
