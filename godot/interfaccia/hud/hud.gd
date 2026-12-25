@@ -98,7 +98,6 @@ var _trattieni: bool = false
 var _passo: Dictionary = {}          ## l'ultimo passo della guida (si rifà dieci volte al secondo)
 var _sotto: float = 0.0              ## dove comincia la colonna sotto l'obiettivo
 var _largo_colonna: float = 200.0
-var _largo_radio: float = 0.0       ## come la colonna; più stretta col telefono in piedi e la carta grande
 var _colonna_specchiata: bool = false
 var _suolo_m: float = 0.0            ## quota del terreno scritta nella missione, per quando il mondo non ha la mappa
 var _base_carta: Vector2 = Vector2.ZERO       ## raggi di carta e quadranti, non ingranditi
@@ -295,18 +294,20 @@ func disponi() -> void:
 	var largo_c: float = 124.0 if a_tocco else 230.0
 	_posto(contatori, Rect2(sx, alto_a, largo_c, contatori.altezza()), mancino)
 	_posto(danni, Rect2(sx + largo_c + 8.0, alto_a, 56, 56), mancino)
-	# sotto l'obiettivo, di lato, quello che si dice alla radio. In piedi lo spazio è quello accanto alla carta: ingrandita ne lascia
-	# poco, e tutto resta comunque lì in alto (scheda senza frase, radio stretta): sotto la carta finiva in mezzo allo schermo
+	# sotto l'obiettivo, di lato, quello che si dice alla radio. In piedi lo spazio è quello accanto alla carta, che ingrandita se lo prende
 	var sotto: float = alto_a + maxf(contatori.altezza(), 56.0) + 6.0
 	var largo_r: float = 200.0 if telefono else (230.0 if a_tocco else 270.0)
 	if stretto:
 		largo_r = area.size.x - lato - 10.0
-	guida.senza_frase = stretto and grande
-	_largo_radio = minf(largo_r, dim.x / 3.0 - sx) if stretto and grande else largo_r
+		if grande:
+			largo_r = area.size.x
+			sotto = angolo.y + lato + 8.0
 	# la salute di chi gioca: in basso al centro, sotto l'aereo; sul telefono in piedi lì ci sono i pollici: sotto l'obiettivo
 	if stretto:
 		_posto(vita, Rect2(sx, alto_a + contatori.altezza() + 4.0, largo_c, Vita.ALTA), mancino)
 		sotto = maxf(sotto, alto_a + contatori.altezza() + Vita.ALTA + 10.0)
+		if grande:
+			sotto = maxf(sotto, angolo.y + lato + 8.0)
 	else:
 		var largo_v: float = 180.0 if telefono else 230.0
 		_posto(vita, Rect2(dim.x / 2.0 - largo_v / 2.0, giu - Vita.ALTA, largo_v, Vita.ALTA))
@@ -338,12 +339,10 @@ func _colonna() -> void:
 		_posto(guida, Rect2(sx, y, _largo_colonna, guida.altezza()), _colonna_specchiata)
 	if guida.visible:
 		y += guida.altezza() + 6.0
-	# stretta, le serve qualche riga in più per la stessa frase
-	var alta_radio: float = Radio.ALTA * (1.5 if _largo_radio < _largo_colonna else 1.0)
-	_posto(radio, Rect2(sx, y, _largo_radio, alta_radio), _colonna_specchiata)
+	_posto(radio, Rect2(sx, y, _largo_colonna, Radio.ALTA), _colonna_specchiata)
 	var dim: Vector2 = size / k
 	if minf(dim.x, dim.y) < 500.0 and dim.y > dim.x:
-		_posto(spia, Rect2(sx, y + alta_radio + 6.0, minf(160.0, _largo_radio), 26), _colonna_specchiata)
+		_posto(spia, Rect2(sx, y + Radio.ALTA + 6.0, 160, 26), _colonna_specchiata)
 
 
 ## quanto è largo (e alto) lo strumento intero: la carta di raggio `r.x` coi quadranti di raggio `r.y` attaccati

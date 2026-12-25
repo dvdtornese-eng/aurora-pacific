@@ -20,7 +20,6 @@ const LETTERA: float = 23.0          ## lo spazio della lettera dell'obiettivo d
 const CASELLA: float = 17.0          ## lo spazio della casella accanto all'appunto
 
 var passo: Dictionary = {}           ## vedi `PassoVolo.ora`
-var senza_frase: bool = false        ## da fuori: non c'è posto (telefono in piedi, carta grande), resta la riga sola
 var frase_s: float = 0.0             ## s che la frase resta ancora
 var esito_s: float = 0.0             ## s che resta ancora «fatto» (o «mancato»)
 var riuscito: bool = true
@@ -127,8 +126,6 @@ func _destra() -> String:
 
 
 func _frase() -> String:
-	if senza_frase:
-		return ""
 	if esito_s > 0.0:
 		return _fatto
 	return str(passo.get("testo", "")) if frase_s > 0.0 else ""
