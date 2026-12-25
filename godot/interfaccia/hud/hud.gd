@@ -783,7 +783,13 @@ func _carta_terra(p: Partita) -> void:
 		return
 	var g: GrigliaQuote = GrigliaQuote.di_mappa(p.mondo.mappa)
 	if g != null:
+		var attorno: GrigliaQuote = null
+		if p.mondo.mappa.has("contorno"):
+			attorno = GrigliaQuote.di_mappa(MondoSim.leggi_mappa(p.mondo.mappa["contorno"]))
+			if attorno == null:
+				return                        # nel browser il pacchetto delle isole attorno non è ancora arrivato
 		carta.metti_mappa(g, p.mondo.mappa)
+		carta.metti_contorno(attorno)
 
 
 func _carta_nautica(p: Partita, io: Aereo) -> void:
