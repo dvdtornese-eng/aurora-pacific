@@ -189,8 +189,8 @@ static func _flotte(q: Dictionary, navi: Array, cannoni: Array) -> Array:
 
 ## tutti i gruppi che possono volare: all'inizio aspettano (uno per gruppo, per averne pronto il modello), e quanti sono si decide ogni volta
 static func _gruppi(s: Dictionary, q: Dictionary, noi: String, loro: String) -> Array:
-	var r: Array = [ScritturaModi.compagno(s, noi).merged(ScritturaModi.dopo({}, [0, 0], 105), true)]
-	r[0].erase("accanto")
+	# il compagno è già lì, un po' davanti (Davide, 17/12). Aspettava che si liberasse un posto in aria: arrivava dopo un minuto e mezzo
+	var r: Array = [ScritturaModi.compagno(s, noi).merged({"gregario": true, "accanto": {"a": "giocatore", "scarto": Gregario.ACCANTO}}, true)]
 	for parte: String in q["ondate"]:
 		for o: Dictionary in q["ondate"][parte]["giro"]:
 			var g: Dictionary = _gruppo(o["id"], o["tipo"], parte, {}, q, o["compito"] == "mitraglia")
