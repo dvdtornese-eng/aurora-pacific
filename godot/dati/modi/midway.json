@@ -3,7 +3,7 @@
   "fonti": "Navi e nomi: US Navy, «Battle of Midway: 3-6 June 1942 Combat Narrative» e «Composition of US Forces» (history.navy.mil); disposizione a quadrato: interrogatorio di un ufficiale giapponese, stesso sito (4000 m fra una portaerei e l'altra). Distanze e numero delle navi ridotti per il gioco: le flotte vere erano a 150 miglia dall'isola, con 12 e 15 cacciatorpediniere.",
   "id": "midway",
   "luogo": "midway",
-  "ambiente": {"mappa": "midway", "data": "1942-06-04", "fuso": -12, "lat": 28.2075, "lon": -177.35, "ora": 17.05, "luci": true, "livello": 0.12, "foschia": 0.12, "vento": [0, 0, 0]},
+  "ambiente": {"mappa": "midway", "contorno": "midway_isole", "data": "1942-06-04", "fuso": -12, "lat": 28.2075, "lon": -177.35, "ora": 17.05, "luci": true, "livello": 0.12, "foschia": 0.12, "vento": [0, 0, 0]},
   "area": {"centro": [-300, -5200], "raggio_m": 17500, "tetto_m": 5500},
   "aereo": "sbd",
   "partenza": {
@@ -19,6 +19,7 @@
     "invasione": [-5600, 480, 3400],
     "casa_usa": [15500, 900, -15500],
     "casa_giappone": [-15500, 900, -15500],
+    "pattuglia_usa": [-12500, 620, 3500],
     "spiaggia": [-3420, 0, 1060],
     "dentro": [-3180, 0, 620]
   },
@@ -102,28 +103,41 @@
     {"id": "sbarcati", "parte": "giappone", "cosa": "carro", "quanti": 5, "subito": 2, "da": "spiaggia", "punto": "dentro", "compito": "attacca", "raggio_m": 200, "sparsi_m": 60, "distrugge_entro_m": 500}
   ],
   "ronde": [
-    {"id": "caccia_midway", "parte": "usa", "tipo": "f4f", "da": ["est", "sud"], "dove": "midway", "raggio_m": 1500, "quanti": [2, 0.15, 3], "pausa_s": [12, 24]},
+    {"id": "caccia_midway", "parte": "usa", "tipo": "@caccia_usa", "da": ["est", "sud"], "dove": "midway", "raggio_m": 1500, "quanti": [2, 0.15, 3], "pausa_s": [12, 24]},
     {"id": "caccia_nagumo", "parte": "giappone", "tipo": "a6m", "da": ["soryu", "kaga", "akagi", "hiryu"], "dove": "nagumo", "raggio_m": 1500, "quanti": [3, 0.25, 5], "pausa_s": [10, 20]},
     {"id": "caccia_spruance", "parte": "usa", "tipo": "f4f", "da": ["enterprise", "hornet"], "dove": "spruance", "raggio_m": 1500, "quanti": [3, 0.25, 5], "pausa_s": [10, 20]},
     {"id": "caccia_fletcher", "parte": "usa", "tipo": "f4f", "da": ["yorktown"], "dove": "fletcher", "raggio_m": 1400, "quanti": [2, 0.25, 4], "pausa_s": [10, 20]}
   ],
+  "rose": {
+    "caccia_usa": ["f4u", "p40", "p38", "f6f", "p51", "p47"],
+    "medi_usa": ["b26", "b25"],
+    "pesanti_usa": ["b17", "pb4y", "b29"],
+    "caccia_giappone": ["ki43", "j2m", "a5m"],
+    "pesanti_giappone": ["g4m", "g3m", "ki21"]
+  },
   "ondate": {
     "giappone": {"prima_s": 0, "ogni_s": 90, "in_volo_insieme": 3, "giro": [
       {"id": "kate_isola", "compito": "bombarda", "contro": "stazioni", "bersagli": ["hangar", "serbatoi", "deposito", "radio"], "da": ["akagi", "soryu"], "tipo": "b5n", "carico": "bombe_250_250", "velocita": 95, "quanti": [3, 0.3, 6], "per_bersaglio": 2, "quota_m": 560, "errore_m": 45, "scorta": {"tipo": "a6m", "quanti": [2, 0.25, 3]}},
       {"id": "val_yorktown", "compito": "picchiata", "contro": "navi", "bersagli": ["yorktown", "enterprise", "hornet"], "da": ["hiryu", "akagi", "kaga"], "tipo": "d3a", "carico": "bomba_250", "velocita": 95, "quanti": [3, 0.3, 5], "quota_m": 2500, "scorta": {"tipo": "a6m", "quanti": [1, 0.25, 3]}, "gia_per_strada": 0.5},
       {"id": "zero_aeroporto", "compito": "mitraglia", "contro": "aeroporto", "bersagli": ["fila", "centrale", "comando", "mensa"], "da": ["kaga", "soryu"], "tipo": "a6m", "quanti": [3, 0.25, 5], "quota_m": 420, "dura_s": 80},
-      {"id": "kate_siluri", "compito": "silura", "contro": "navi", "bersagli": ["yorktown", "enterprise", "hornet", "astoria"], "da": ["hiryu", "kaga", "soryu"], "tipo": "b5n", "carico": "siluro_91", "velocita": 95, "quanti": [3, 0.3, 5], "quota_m": 420, "scorta": {"tipo": "a6m", "quanti": [1, 0.25, 3]}}
+      {"id": "kate_siluri", "compito": "silura", "contro": "navi", "bersagli": ["yorktown", "enterprise", "hornet", "astoria"], "da": ["hiryu", "kaga", "soryu"], "tipo": "b5n", "carico": "siluro_91", "velocita": 95, "quanti": [3, 0.3, 5], "quota_m": 420, "scorta": {"tipo": "a6m", "quanti": [1, 0.25, 3]}},
+      {"id": "ricognitore_giappone", "compito": "ricognizione", "contro": "zona", "bersagli": ["spruance"], "da": ["hiryu", "soryu", "akagi", "kaga"], "tipo": "d4y", "fila": 4, "velocita": 105, "quanti": [1, 0, 1], "quota_m": 620, "punti": [[-600, 620, -9000], [800, 620, -12500], [3400, 620, -15400], [-200, 620, -14200]], "dura_s": 70, "peso": 3},
+      {"id": "bombardieri_terra", "compito": "bombarda", "contro": "aeroporto", "bersagli": ["centrale", "comando", "mensa", "fila"], "dal_largo": "casa_giappone", "tipo": "@pesanti_giappone", "carico": "bombe_250_250", "velocita": 95, "quanti": [3, 0.2, 5], "per_bersaglio": 2, "quota_m": 620, "errore_m": 50, "scorta": {"tipo": "a6m", "quanti": [1, 0.25, 3]}},
+      {"id": "tenzan", "compito": "silura", "contro": "navi", "bersagli": ["enterprise", "hornet", "yorktown", "minneapolis"], "da": ["akagi", "hiryu", "kaga"], "tipo": "b6n", "carico": "siluro_91", "velocita": 100, "quanti": [3, 0.3, 5], "quota_m": 420, "scorta": {"tipo": "@caccia_giappone", "quanti": [1, 0.25, 3]}}
     ]},
     "usa": {"prima_s": 30, "ogni_s": 90, "in_volo_insieme": 4, "giro": [
       {"id": "tbf_midway", "compito": "silura", "contro": "navi", "bersagli": ["akagi", "hiryu", "haruna", "nagara"], "da": ["est", "sud"], "tipo": "tbf", "carico": "siluro_mk13", "velocita": 95, "quanti": [3, 0.2, 4], "quota_m": 420, "gia_per_strada": 0.45},
       {"id": "dauntless", "compito": "picchiata", "contro": "navi", "bersagli": ["hiryu", "kaga", "akagi", "soryu", "haruna", "kirishima"], "da": ["enterprise", "yorktown"], "tipo": "sbd", "carico": "bomba_1000", "velocita": 95, "quanti": [5, 0.2, 6], "quota_m": 2300, "scorta": {"tipo": "f4f", "quanti": [1, 0.2, 2]}, "gia_per_strada": 0.84},
       {"id": "devastator", "compito": "silura", "contro": "navi", "bersagli": ["hiryu", "soryu", "akagi", "kirishima", "tone"], "da": ["hornet", "enterprise"], "tipo": "tbd", "carico": "siluro_mk13", "velocita": 95, "quanti": [4, 0.2, 5], "quota_m": 380, "scorta": {"tipo": "f4f", "quanti": [1, 0.2, 2]}, "gia_per_strada": 0.78},
-      {"id": "marauder", "compito": "bombarda", "contro": "navi", "bersagli": ["kiyosumi", "mogami"], "da": ["sud", "est"], "tipo": "b26", "carico": "bombe_500_x4", "velocita": 95, "quanti": [2, 0.2, 4], "per_bersaglio": 2, "quota_m": 620, "errore_m": 70}
+      {"id": "marauder", "compito": "bombarda", "contro": "navi", "bersagli": ["kiyosumi", "mogami"], "da": ["sud", "est"], "tipo": "@medi_usa", "carico": "bombe_500_x4", "velocita": 95, "quanti": [2, 0.2, 4], "per_bersaglio": 2, "quota_m": 620, "errore_m": 70, "scorta": {"tipo": "@caccia_usa", "quanti": [1, 0.2, 2]}},
+      {"id": "catalina", "compito": "ricognizione", "contro": "zona", "bersagli": ["nagumo"], "dal_largo": "pattuglia_usa", "tipo": "pby", "velocita": 72, "quanti": [1, 0, 1], "quota_m": 620, "punti": [[-7200, 620, -6600], [-9400, 620, -8800], [-12600, 620, -8200], [-12200, 620, -12400]], "dura_s": 70, "peso": 3},
+      {"id": "fortezze", "compito": "bombarda", "contro": "navi", "bersagli": ["haruna", "kirishima", "tone", "chikuma"], "dal_largo": "casa_usa", "tipo": "@pesanti_usa", "carico": "bombe_500_x4", "velocita": 105, "quanti": [2, 0.2, 3], "per_bersaglio": 3, "quota_m": 900, "errore_m": 90},
+      {"id": "trasporto", "compito": "atterra", "contro": "aeroporto", "bersagli": ["aeroporto"], "dal_largo": "casa_usa", "tipo": "c47", "velocita": 86, "quanti": [1, 0, 1], "quota_m": 520, "pista": "nordovest", "punti": [[3565, 190, -2060]], "posto": [540, 30], "peso": 4, "scorta": {"tipo": "f4f", "quanti": [1, 0.2, 2]}, "insidia": {"tipo": "a6m", "da": ["akagi", "kaga", "hiryu", "soryu"], "quanti": [2, 0.2, 3]}}
     ]}
   },
   "cacciatori": {
-    "giappone": {"tipo": "a6m", "da": ["akagi", "kaga", "hiryu", "soryu"], "quanti": [2, 0.3, 4]},
-    "usa": {"tipo": "f4f", "da": ["enterprise", "hornet", "yorktown", "est"], "quanti": [2, 0.3, 4]}
+    "giappone": {"tipo": "a6m", "altri": {"altri_cacciatori": "@caccia_giappone"}, "da": ["akagi", "kaga", "hiryu", "soryu"], "quanti": [2, 0.3, 4]},
+    "usa": {"tipo": "f4f", "altri": {"altri_cacciatori": "@caccia_usa"}, "da": ["enterprise", "hornet", "yorktown", "est"], "quanti": [2, 0.3, 4]}
   },
   "episodi": {
     "usa": [
@@ -150,7 +164,7 @@
       {"id": "affonda_minneapolis", "frasi": "affonda_nave", "nome": "Minneapolis", "pista": "terra", "peso": 3, "punti": 1200, "che": "affonda", "su": ["minneapolis"], "carico": true, "entro_s": 900}
     ]
   },
-  "assi": {"giappone": {"tipo": "a6m", "quanti": [1, 0.25, 3]}, "usa": {"tipo": "f4f", "quanti": [1, 0.25, 3]}},
+  "assi": {"giappone": {"tipo": "@caccia_giappone", "quanti": [1, 0.25, 3]}, "usa": {"tipo": "@caccia_usa", "quanti": [1, 0.25, 3]}},
   "piste": {"sud": "aeroporto", "nordovest": "aeroporto", "est": "aeroporto"},
   "fronti": {"portaerei": 1.0, "scorta": 6.0, "difesa": 3.0, "terra": 13.0},
   "bombe_giocatore": 4,

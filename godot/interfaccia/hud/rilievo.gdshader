@@ -11,16 +11,27 @@ render_mode unshaded;
 uniform sampler2D quote : filter_linear, repeat_disable;
 uniform vec4 area;                      // x0, z0, largo, lungo della mappa (metri)
 uniform vec2 scala;                     // quota minima ed escursione
+// le isole attorno alla mappa (la Battaglia aperta); lato zero = nessuna
+uniform sampler2D quote2 : filter_linear, repeat_disable;
+uniform vec4 area2;
+uniform vec2 scala2;
 uniform vec2 qui;                       // chi gioca (x, z)
 uniform vec2 avanti = vec2(0.0, -1.0);  // dove ha il muso
 uniform float raggio = 4000.0;          // metri dal centro al bordo del tondo
 
 float quota_m(vec2 w) {
 	vec2 uv = (w - area.xy) / area.zw;
-	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) {
-		return scala.x;
+	float h = scala.x;
+	if (uv.x >= 0.0 && uv.y >= 0.0 && uv.x <= 1.0 && uv.y <= 1.0) {
+		h += quota_di(quote, uv) * scala.y;
 	}
-	return scala.x + quota_di(quote, uv) * scala.y;
+	if (area2.z > 0.0) {
+		uv = (w - area2.xy) / area2.zw;
+		if (uv.x >= 0.0 && uv.y >= 0.0 && uv.x <= 1.0 && uv.y <= 1.0) {
+			h = max(h, scala2.x + quota_di(quote2, uv) * scala2.y);
+		}
+	}
+	return h;
 }
 
 void fragment() {

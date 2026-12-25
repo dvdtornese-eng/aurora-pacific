@@ -87,6 +87,7 @@ func _monta(nome: StringName) -> void:
 	var n: Node = (load(via) as PackedScene).instantiate()
 	if nome == &"isole":
 		n.call(&"imposta_mappa", mappa)
+		n.call(&"imposta_contorno", AmbienteMissione.contorno(missione))
 	add_child(n)
 	pezzi[nome] = n
 	_chiama(n, &"imposta_profilo", profilo)

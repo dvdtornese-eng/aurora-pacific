@@ -618,7 +618,9 @@ func _guida(p: Partita, senza_carico: bool, in_alto: String, delta: float) -> vo
 	guida.in_alto = in_alto
 	if _giro % 6 == 0 or _passo.is_empty():
 		_passo = PassoVolo.ora(p, _dati, obiettivi, segni.obiettivi, senza_carico, _passo)
-	if guida.metti(_passo, obiettivi.stati, delta, _dati):
+	var senza_fine: Infinita = (p as Battaglia).infinita if p is Battaglia else null
+	var altrui: Callable = Callable() if senza_fine == null else func(id: String) -> bool: return not senza_fine.tuo(id, p.secondi())
+	if guida.metti(_passo, obiettivi.stati, delta, _dati, altrui):
 		_colonna()
 		_sporco = true
 
@@ -783,7 +785,13 @@ func _carta_terra(p: Partita) -> void:
 		return
 	var g: GrigliaQuote = GrigliaQuote.di_mappa(p.mondo.mappa)
 	if g != null:
+		var attorno: GrigliaQuote = null
+		if p.mondo.mappa.has("contorno"):
+			attorno = GrigliaQuote.di_mappa(MondoSim.leggi_mappa(p.mondo.mappa["contorno"]))
+			if attorno == null:
+				return                        # nel browser il pacchetto delle isole attorno non è ancora arrivato
 		carta.metti_mappa(g, p.mondo.mappa)
+		carta.metti_contorno(attorno)
 
 
 func _carta_nautica(p: Partita, io: Aereo) -> void:

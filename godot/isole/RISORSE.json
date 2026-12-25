@@ -133,6 +133,12 @@
    "licenza": "propria"
   },
   {
+   "file": "dati/midway_isole/**",
+   "origine": "Isole inventate per la Battaglia aperta: forme e colori generati da noi con cuoci/cuoci_midway_isole.py (anche dati/mappe/midway_isole.*), nessuna fonte esterna",
+   "autore": "progetto Aurora Pacific",
+   "licenza": "propria"
+  },
+  {
    "file": "dati/**",
    "origine": "Calcolate da noi con cuoci/cuoci_midway.py. I contorni delle isole (cuoci/midway_contorni.json) vengono dal mosaico Terrain Tiles, che lì usa i dati SRTM dell'USGS (pubblico dominio), ritagliati come nel 1942 [DA VERIFICARE]. Wake e Roi-Namur: cuoci/cuoci_wake.py e cuoci_roi.py, contorni (cuoci/wake_contorni.json, roi_contorni.json) dalle stesse tessere, canali e isole del 1941-42 ridisegnati a mano",
    "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM",
