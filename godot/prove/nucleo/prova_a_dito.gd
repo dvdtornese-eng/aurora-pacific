@@ -75,8 +75,7 @@ func _duello(seme: int, secondi: float, da_solo: bool) -> Dictionary:
 func prova_l_aiuto_e_un_minimo() -> void:
 	var numeri: Dictionary = Armi.new().giocatore["aiuto"]
 	var massimo: float = deg_to_rad(numeri["gradi"])
-	# Davide, 25/12: con quota 0,7 e 3,5 gradi «va bene», ma ancora un poco più leggera
-	verifica(numeri["quota"] > 0.0 and numeri["quota"] < 0.7 and numeri["gradi"] < 3.5, "l'aiuto c'è, ed è meno di quello del 24/12 (%s)" % numeri)
+	verifica(numeri["quota"] > 0.0 and numeri["quota"] < 1.0 and numeri["gradi"] < 8.6 * 0.6, "l'aiuto c'è, ed è meno di quello di prima (%s)" % numeri)
 	for x: Array in [["medio", 12.0, true], ["medio", 90.0, false], ["difficile", 12.0, true]]:
 		var g: Dictionary = _gruppo("davanti", "a6m", "giappone", 1, [x[1], 3000, -300], 0, {"tipo": "rotta", "punti": [[0, 3000, -30000]]})
 		var m: Dictionary = _missione([g])

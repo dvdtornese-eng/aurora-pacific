@@ -200,4 +200,3 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 25/12 13:37 | Aiuto al tiro ancora un po' più leggero | in corso | Mira | suo giudizio |
 | 25/12 13:37 | Simboli dell'HUD su nemici e amici ancora troppo evidenziati: più fini e più trasparenti, si deve vedere l'aereo lontano | online, da provare | Simboli dell'HUD | `prova_hud_segni`; suo giudizio |
 | 25/12 13:59 | Regola: il banco di prova è la Battaglia aperta. Ogni modifica che chiede la deve poter provare lì, su computer, tablet e iPhone; le campagne si completano quando dice lui | in corso | Tutti | suo giudizio |
-| 25/12 13:37 | Mira: «va bene, puoi farla ancora più leggera, poco ancora». Aiuto al tiro da 0,7 e 3,5 gradi a 0,6 e 3 gradi | online, da provare | Mira | `prova_l_aiuto_e_un_minimo`; numeri in `dati/volo/tiro.json` (`aiuto`); provata nella Battaglia aperta; suo giudizio |
