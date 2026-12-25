@@ -79,7 +79,15 @@ func prova_contraerea() -> void:
 	var e: Array[Evento] = _vola(b, 35.0)
 	verifica(_quanti(e, Evento.Tipo.SCOPPIO_FLAK) >= 12, "scoppi in cielo: %d" % _quanti(e, Evento.Tipo.SCOPPIO_FLAK))
 	verifica(_quanti(e, Evento.Tipo.SPARO, &"tipo99_2") > 40, "le mitragliere tirano: %d" % _quanti(e, Evento.Tipo.SPARO, &"tipo99_2"))
-	verifica(b.giocatore.vivo and b.giocatore.salute < 1.0, "fa male ma non subito: salute %.2f" % b.giocatore.salute)
+	# 25/12: il tiro verso chi gioca è più impreciso e una partita sola può passare liscia: se ne guardano tre
+	var male: int = 0
+	var vivi: int = int(b.giocatore.vivo)
+	for seme: int in [2, 3, 4]:
+		var altra: Battaglia = _apri(m.duplicate(true), seme)
+		_vola(altra, 40.0)
+		male += int(altra.giocatore.salute < 1.0)
+		vivi += int(altra.giocatore.vivo)
+	verifica(vivi == 4 and male >= 2, "fa male ma non subito: danni in %d partite su 3, vivo in %d su 4" % [male, vivi])
 	_vola(b, 14.0)
 	uguale(_quanti(_vola(b, 5.0), Evento.Tipo.SPARO), 0, "e poi tace")
 
