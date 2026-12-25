@@ -12,6 +12,7 @@ import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { fissaNodi, ordinaUid } from '../pacchetti/stringi.mjs';
 
 const QUI = path.dirname(fileURLToPath(import.meta.url));
 const richiedi = createRequire(import.meta.url);
@@ -21,6 +22,19 @@ const LAVORO = fs.mkdtempSync(path.join(os.tmpdir(), 'pagina-'));
 const ESPORTATO = path.join(LAVORO, 'esportato'), SITO = path.join(LAVORO, 'sito');
 let guai = 0;
 const prova = (nome, va, dettaglio = '') => { console.log(`${va ? '  ok ' : '  NO '} ${nome}${dettaglio ? ' · ' + dettaglio : ''}`); if (!va) guai++; };
+
+// ---------------------------------------------------------------- un aggiornamento fa riscaricare solo ciò che è cambiato (25/12): due
+// esportazioni degli stessi file devono uscire identiche, anche dove Godot tira a sorte
+{
+	const scena = (...n) => Buffer.concat([Buffer.from('prima\x05\0\0\0\x09\0\0\0node_ids\0', 'latin1'), Buffer.from(Uint32Array.from([32, n.length, ...n]).buffer), Buffer.from('dopo')]);
+	const a = scena(911, 17, 5), b = scena(42, 4000000000, 8);
+	const toccati = fissaNodi(a, 'x/essex.scn') + fissaNodi(b, 'x/essex.scn');
+	prova('i numeri dei nodi, a sorte a ogni esportazione, diventano sempre gli stessi', toccati === 6 && a.equals(b));
+	const voce = (id, via) => { const t = Buffer.from(via), capo = Buffer.alloc(12); capo.writeBigUInt64LE(id, 0); capo.writeUInt32LE(t.length, 8); return Buffer.concat([capo, t]); };
+	const lista = (...v) => Buffer.concat([Buffer.from(Uint32Array.of(v.length).buffer), ...v]);
+	prova('e anche la lista dei file di Godot, ordine e numeri delle traduzioni compresi', ordinaUid(lista(voce(7n, 'res://b.gd'), voce(111n, 'res://a.de.translation')))
+		.equals(ordinaUid(lista(voce(999n, 'res://a.de.translation'), voce(7n, 'res://b.gd')))));
+}
 
 // ---------------------------------------------------------------- un'esportazione finta: dati a caso (non si comprimono) e un motore che li conta
 fs.mkdirSync(path.join(ESPORTATO, 'pacchetti'), { recursive: true });

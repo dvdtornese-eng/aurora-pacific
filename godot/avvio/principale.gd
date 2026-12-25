@@ -89,7 +89,7 @@ func _ready() -> void:
 	if attesa != null:
 		attesa.congeda()
 		# si guarda il menu: intanto scende ciò che servirà alla prossima missione
-		Pacchetti.anticipa(Pacchetti.in_ordine(Campagna.missione(StatoCampagna.prossima())))
+		Pacchetti.anticipa_dal_menu()
 
 
 func _exit_tree() -> void:
