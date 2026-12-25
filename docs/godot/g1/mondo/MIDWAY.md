@@ -43,6 +43,12 @@ Contorni del 1942 di Sand (disegnati a mano sopra le quote del 2000: tolti l'all
 larghezza nord-sud di Sand (viene circa 2 km contro 1,6 attesi); orientamento e posto delle tre piste (per far stare la nord-ovest
 l'isola è stata allargata dove serve); profondità di laguna, corona e scarpata; strade, piazzole, piazzale; posto della collinetta.
 
+## Isole attorno (25/12, solo Battaglia aperta)
+Seconda mappa `midway_isole` (inventata, 32,8 km, `isole/cuoci/cuoci_midway_isole.py`) sovrapposta a Midway quando lo scenario ha
+`ambiente.contorno` (oggi solo `dati/modi/midway.json`): vulcano che fuma (920 m), cono, isola di monti, faraglioni, tre isole per le basi
+(ovest con pista «ovest», sud giapponese, est americana; punti `base_*`). Disegno: nodo `Isole` figlio (`Isole.imposta_contorno`);
+simulazione: `MondoSim` prende la quota più alta, l'IA scansa i monti (`monte_davanti`, `aggira`). Prova `mondo/prova_midway_isole`.
+
 ## Per le altre aree
 - Niente edifici: hangar, serbatoi, centrale, mensa, comando si posano sui punti di `midway.json` (spianati).
 - Il mare legge `fondale_mappa`; `Oceano` (GDScript) deve prendere rettangolo e quote da `Isole.fondale_rettangolo` = (-7300, -9500, 12800, 12800) e `Isole.fondale_quote` = (-60, 20), non da ProjectSettings.
