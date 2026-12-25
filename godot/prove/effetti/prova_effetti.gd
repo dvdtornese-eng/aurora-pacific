@@ -531,7 +531,7 @@ func prova_la_resistenza_disegnata_e_quella_dei_dati() -> void:
 	var vista: ArmiViste.Vista = ArmiViste.new().di(&"m2_50", Mezzo.USA)
 	var nucleo: Armi.Arma = Armi.new().arma(&"m2_50")
 	vicino(vista.resistenza, float(arma["resistenza"]), 1e-9, "gli altri aerei: l'arma com'è")
-	vicino(vista.resistenza_tesa, float(arma["resistenza"]) * ArmiViste.resistenza_volo(), 1e-9, "chi gioca: arma per volo_colpi")
+	vicino(vista.resistenza_tesa, float(arma["resistenza"]) / ArmiViste.volo_colpi("gittata") * ArmiViste.volo_colpi("resistenza"), 1e-9, "chi gioca: arma per volo_colpi")
 	vicino(vista.resistenza, nucleo.resistenza, 1e-9, "come il nucleo")
 	vicino(vista.resistenza_tesa, nucleo.resistenza_tesa, 1e-9, "come il nucleo, colpi di chi gioca")
 

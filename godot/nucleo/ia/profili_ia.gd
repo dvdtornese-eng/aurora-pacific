@@ -39,7 +39,7 @@ const _CAMPO: Array[float] = [-0.1, -0.45, -0.7, -0.8]
 const _CODA: Array[float] = [0.03, 0.10, 0.28, 0.45]
 const _VISTA: Array[float] = [0.45, 0.7, 0.9, 0.97]
 const _ERRORE: Array[float] = [0.055, 0.028, 0.013, 0.008]
-const _PORTATA: Array[float] = [600.0, 450.0, 400.0, 350.0]
+const _PORTATA: Array[float] = [690.0, 520.0, 460.0, 400.0]      # 15% in più dal 25/12, come la gittata dei colpi (tiro.json)
 const _COMPENSO: Array[float] = [0.25, 0.65, 0.9, 1.0]
 
 
