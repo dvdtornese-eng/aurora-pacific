@@ -665,6 +665,17 @@ def sintetici():
     colpo('ui_errore', metti(0.24, (0.0, scatto(230, 40, 0.1)), (0.11, scatto(190, 35, 0.12))), -8, 0.001, 0.02)
 
 
+def secco(x, coda_ms=0.0, spinta=2.6):
+    """Davide, 24/12: il colpo a segno e l'abbattimento si devono sentire sopra motore e raffica, anche dal telefono:
+    più presenza fra 700 e 4500 Hz e un filo di saturazione, a parità di picco. Con `coda_ms` la coda si accorcia"""
+    y = filtro(np.pad(x, (0, len(x))), alti=250, ordine=2, picchi=[(1800, 7, 2.2)])[:len(x)]
+    y = senza_note(y)
+    y = np.tanh(spinta * y / np.abs(y).max())
+    if coda_ms:
+        y *= np.exp(-np.maximum(np.arange(len(y)) / SR - 0.05, 0) / (coda_ms / 1000))
+    return sfuma(y, 0.0003, 0.03)
+
+
 def a_segno():
     """i segni per chi spara: un proiettile che entra nella carlinga e un aereo abbattuto. Solo registrazioni: colpi di
     .50 sul metallo e carrozzerie che si sfasciano, senza nessuna riga che suoni come una nota. (La prima versione era
@@ -696,12 +707,12 @@ def a_segno():
 
     buchi = [(2.119, 7.776), (3.202, 8.036), (3.850, 16.671), (5.197, 20.807), (6.789, 8.30)]
     for i, (a, b) in enumerate(buchi):
-        colpo(f'a_segno{i + 1}', buco(a, b), -2.5, 0.0003, 0.03)
+        colpo(f'a_segno{i + 1}', secco(buco(a, b), 60), -2.5, 0.0003, 0.03)
     for i, da in enumerate((12.665, 8.0)):
         crollo = sfuma(filtro(senza_note(orig(sfascio, da, da + 0.85)), alti=300, bassi=3600, ordine=2), 0.004, 0.4)
         botto = cala(filtro(orig('impatti/esplosione_vicina__explreal', 0.0, 1.0), alti=60, bassi=700, ordine=2, picchi=[(260, 4, 1.4)]), 170)
-        colpo(f'abbattuto{i + 1}', pieno(sfuma(senza_note(strati_insieme((crollo, -3), (botto, -3), (buco(*buchi[1]), -4))), 0.0005, 0.3), 1.8),
-              -2, 0.0005, 0.2)
+        insieme = pieno(sfuma(senza_note(strati_insieme((crollo, -3), (botto, -3), (buco(*buchi[1]), -4))), 0.0005, 0.3), 1.8)
+        colpo(f'abbattuto{i + 1}', secco(insieme, 250, 1.5), -2.5 - i, 0.0005, 0.2)     # il secondo crollo è più pieno: 1 dB sotto, alla pari
 
 
 # ---------------------------------------------------------------- la radio di Honolulu: chitarra hawaiana sintetizzata
