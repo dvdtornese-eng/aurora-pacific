@@ -230,6 +230,12 @@ static func anticipa(nomi: Array[StringName]) -> void:
 		fonte.call(&"anticipaPacchetti", ",".join(da_fare))
 
 
+## ciò che scende mentre si guarda il menu: solo quello che serve a qualunque volo. Quale battaglia si giocherà non si sa ancora, e con
+## poca rete i file di una missione non scelta rubavano banda a quella scelta dopo (Davide, 25/12)
+static func anticipa_dal_menu() -> void:
+	anticipa([Taglio.VOLO] as Array[StringName])
+
+
 ## toglie dalla memoria tutto ciò che non sta in `tranne`: sull'iPhone è lei che finisce per prima. Un pacchetto lasciato torna fra
 ## quelli che mancano; Godot ne ricorda ancora i file ma non li può più leggere, quindi prima di usarli si chiede `mancano`
 static func lascia(tranne: Array[StringName]) -> void:

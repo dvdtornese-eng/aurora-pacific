@@ -94,7 +94,7 @@ static func in_due_canali(img: Image) -> Image:
 
 ## quota in metri, interpolata; fuori dal rettangolo è la quota minima (mare aperto)
 func quota(x: float, z: float) -> float:
-	if not contiene(x, z):
+	if not (x >= x0 and z >= z0 and x < x0 + nx * passo and z < z0 + nz * passo):   # `contiene`, senza la chiamata: centinaia a fotogramma
 		return quota_min
 	var u: float = clampf((x - x0) / passo - 0.5, 0.0, nx - 1.001)
 	var v: float = clampf((z - z0) / passo - 0.5, 0.0, nz - 1.001)
