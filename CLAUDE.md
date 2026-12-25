@@ -30,3 +30,10 @@ Sta in `app-sorgenti/aurora-squadron/pacifico/`, resta online: solo correzioni g
 resta un segno di conflitto (`<<<<<<<`, `>>>>>>>`) o se `VERSIONE_REGOLE` (src/registro.js) è definita due volte, è scritta da due commit
 diversi o torna indietro (dal 61 in poi). Se un numero è già preso: `git fetch`, rebase, e prendi il successivo.
 Prima del push si può attivare il controllo anche in locale (una volta per clone): `git config core.hooksPath .githooks`.
+
+## Spec Kit (solo funzioni grandi e nuove)
+
+Lo usa Claude da solo: Davide non dà comandi. **Sì**: una cosa nuova che chi gioca vede o fa e che tocca più aree (nuova modalità, nuovo sistema).
+**Mai**: ritocchi, difetti, taratura, testi, o nel dubbio. Ordine: `speckit-specify` → `speckit-clarify` (solo se deve decidere Davide, con schede
+a scelta multipla) → `speckit-plan` → `speckit-tasks` → `speckit-analyze` → `speckit-implement` → `speckit-converge`.
+Per questi lavori sostituisce `spec-driven-development`. Documenti in `specs/`; principi in `.specify/memory/constitution.md`.
