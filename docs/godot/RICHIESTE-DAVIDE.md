@@ -29,7 +29,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 ## Volo e telecamera
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
-| 22/12, 23/12 | Volo raso terra senza rimbalzi né blocchi: «PULL UP» avvisa soltanto, ci si schianta (terra, mare, navi), ci si posa e si riparte | da provare | Volo | `prova_schianto`, `prova_suolo`; passata bassa su iPhone |
+| 22/12, 23/12 | Volo raso terra senza rimbalzi né blocchi: «PULL UP» avvisa soltanto, ci si schianta (terra, mare, navi), ci si posa e si riparte | da provare (25/12: chi si schiantava restava intero sull'acqua per 7 secondi, corretto, `prova_chi_si_schianta_non_resta_intero_sull_acqua`; atterraggio, rifornimento e decollo provati nella Battaglia aperta) | Volo | `prova_schianto`, `prova_suolo`; passata bassa su iPhone |
 | 18/12 | Carrelli giusti (di solito solo i due sotto le ali) e atterraggio coerente | provata 23/12 (foto di 27 aerei, corretti P-51, F4U, A5M, D3A, TBD, P-40, TBF); atterraggio su iPhone vero da guardare | Modelli | `prova_carrello`, `prova_aerei`; `foto_carrello.tscn` |
 | 16/12, 17/12 | Rifornimento a terra (atterro, rifornisco, riparto), diverso per difficoltà; mai nel duello | da provare | Recupero | `prova_benzina` |
 | 16/12 | Scie alle ali in virata stretta, linea unica e non puntini | provata 23/12 | | vista in virata |
@@ -61,7 +61,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 24/12 | Le navi sparano con tante mitragliatrici ciascuna, non una alla volta; stessa cosa per cannoncini e mitragliatrici a terra; colpi sottili che spariscono subito | canne e durata: da provare; sottili e rossi: in corso (Effetti) | Battaglie, Effetti (disegno) | `prova_tante_canne_insieme` |
 | 23/12 | Il proiettile è minuscolo e si vede solo il tracciante, una linea breve che sparisce; colpi dritti e portata molto più lunga, per il mio aereo, le navi e terra | navi e terra: da provare (il fuoco in più è teso e lungo; i pezzi della missione restano com’erano); disegno ed aereo: in corso | Battaglie (navi e terra), Effetti (disegno) | `prova_fuoco_di_bordo` |
 | 18/12 | Nemici con un cervello proprio (carrello, manovre): anche siluranti e picchiatori si scansano sotto tiro, i caccia che rientrano si difendono (23/12) | provata 23/12 (online) | Battaglie | `prova_agenti_ia`, `prova_pilota_ia`, `prova_schiva`, `prova_carrello_nemici` |
-| 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | da provare (online il 23/12: in ogni missione tranne 3; sul telefono un tocco sull'occhio dà ATTACCA/COPRI, due cambiano nemico) | Webapp | `prova_gregari`; foto |
+| 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | da provare (nella Battaglia aperta arrivava dopo un minuto e mezzo: ora c'è dal primo secondo, `prova_il_gregario_c_e_da_subito`, 25/12; online il 23/12: in ogni missione tranne 3; sul telefono un tocco sull'occhio dà ATTACCA/COPRI, due cambiano nemico) | Webapp | `prova_gregari`; foto |
 | 16/12 | Se volo giapponese: gregari giapponesi e nemici americani, e viceversa | provata 23/12 | | prove dei modi |
 | 17/12, 18/12 | Niente compenetrazioni: né aerei tra loro né navi tra loro | provata 23/12 (aerei; navi su tutte le missioni e l'atollo) | Battaglie | `prova_formazioni`, `prova_navi_scansano`, `prova_navi_campagna` |
 | 17/12 | Carichi solo dove previsti: mai nel menu, nel video o nel duello | provata | | `prova_dotazione` |
