@@ -15,7 +15,7 @@ const CANNE: int = 48                  ## postazioni che sparano insieme al mass
 const CANNE_TERRA: int = 5             ## attorno a ogni mitragliera di terra
 const POSTI: Dictionary[StringName, int] = {&"portaerei": 16, &"corazzata": 16, &"incrociatore": 12, &"cacciatorpediniere": 8, &"trasporto": 4,
 	&"petroliera": 4}
-const RAFFICA_COLPI: int = 3           ## in media: ogni raffica ne ha da 2 a 5
+const RAFFICA_COLPI: int = 3
 const CADENZA: float = 0.1             ## s fra due colpi della raffica
 const PAUSA_VICINO: float = 0.35       ## s fra due raffiche di una canna, da vicino
 const PAUSA_LONTANO: float = 1.0       ## s, al limite della portata
@@ -30,7 +30,7 @@ const APPRESSO: float = 0.25           ## quota di scoppi vicini (entro 110 m): 
 const LIBERO_GRADI: float = 6.0        ## il mirino, i bersagli e i segni restano scoperti
 const VERTICALE_GRADI: float = 15.0    ## in piedi il telefono vede quasi solo questo di lato
 const LARGO_GRADI: float = 30.0        ## per traverso si vede anche più in là
-const A_SEGNO: float = 0.0045          ## quota di colpi che lo prendono, da vicino
+const A_SEGNO: float = 0.007           ## quota di colpi che lo prendono, da vicino
 const GUARDA: int = 15                 ## passi fra due scelte di chi spara
 const GROSSI: Array[StringName] = [&"portaerei", &"corazzata", &"incrociatore", &"cacciatorpediniere"]
 const ARMA: Dictionary[int, StringName] = {Mezzo.GIAPPONE: &"tipo99_2", Mezzo.USA: &"m2_50"}
@@ -48,8 +48,6 @@ var pesanti: PackedInt32Array = PackedInt32Array()              ## e dei pezzi g
 var batteria: Dictionary[int, int] = {}                         ## nave → chi risulta sparare: il suo primo pezzo acceso, o la nave stessa
 var attesa: Dictionary[int, PackedFloat32Array] = {}            ## chi (nave o batteria) → per canna, s al prossimo colpo
 var restano: Dictionary[int, PackedInt32Array] = {}             ## chi → per canna, colpi ancora nella raffica
-var lunghe: Dictionary[int, PackedInt32Array] = {}              ## chi → per canna, quanti colpi ha la raffica in corso
-var sbagli: Dictionary[int, PackedVector3Array] = {}            ## chi → per canna, l'errore di mira della raffica in corso (Batteria.sbaglia)
 var manca_scoppio: float = 0.3                                  ## s al prossimo colpo dei pezzi grossi
 ## in viaggio: quando scoppiano (pezzi grossi); quando arriva, chi l'ha sparato e in che direzione (colpi a segno)
 var _quando: PackedFloat64Array = PackedFloat64Array()
@@ -185,30 +183,21 @@ static func _lontano(d: float) -> float:
 func _canne(dt: float, b: Battaglia, chi: int, da: int, squadra: int, canne: int, n: Nave, qui: Vector3, io: Aereo, d: float, t: float) -> void:
 	var a: PackedFloat32Array = attesa.get(chi, PackedFloat32Array())
 	var r: PackedInt32Array = restano.get(chi, PackedInt32Array())
-	var l: PackedInt32Array = lunghe.get(chi, PackedInt32Array())
-	var s: PackedVector3Array = sbagli.get(chi, PackedVector3Array())
 	while a.size() < canne:
 		a.append(caso.tra(0.0, PAUSA_VICINO + CADENZA * RAFFICA_COLPI))
 		r.append(0)
-		l.append(0)
-		s.append(Vector3.ZERO)
 	var lontano: float = _lontano(d)
 	for p: int in canne:
 		a[p] -= dt
 		if a[p] > 0.0:
 			continue
 		if r[p] <= 0:
-			r[p] = 2 + mini(int(caso.numero() * 4.0), 3)
-			l[p] = r[p]
-			s[p] = Batteria.sbaglia(caso)
-		var corretto: float = maxf(0.35, 1.0 - 0.3 * float(l[p] - r[p]))      # la prima va larga, poi corregge
-		_colpo(b, postazione(n, p, canne) if n != null else a_terra_in(qui, p, canne), da, squadra, io, lontano, t, s[p] * corretto)
+			r[p] = RAFFICA_COLPI
+		_colpo(b, postazione(n, p, canne) if n != null else a_terra_in(qui, p, canne), da, squadra, io, lontano, t)
 		r[p] -= 1
-		a[p] += CADENZA if r[p] > 0 else lerpf(PAUSA_VICINO, PAUSA_LONTANO, lontano) * caso.tra(0.5, 1.6)
+		a[p] += CADENZA if r[p] > 0 else lerpf(PAUSA_VICINO, PAUSA_LONTANO, lontano) * caso.tra(0.7, 1.3)
 	attesa[chi] = a
 	restano[chi] = r
-	lunghe[chi] = l
-	sbagli[chi] = s
 
 
 ## la canna `p` di `canne`: lungo tutta la nave, alternate a dritta e a sinistra del ponte
@@ -233,19 +222,16 @@ static func mira_tesa(bocca: Vector3, dove: Vector3, va: Vector3, velocita: floa
 	return (punto - bocca).normalized()
 
 
-func _colpo(b: Battaglia, bocca: Vector3, da: int, squadra: int, io: Aereo, lontano: float, t: float, errore: Vector3) -> void:
+func _colpo(b: Battaglia, bocca: Vector3, da: int, squadra: int, io: Aereo, lontano: float, t: float) -> void:
 	var w: Armi.Arma = b.armi.arma(ARMA.get(squadra, &"tipo99_2"))
 	var dritto: Vector3 = mira_tesa(bocca, io.pos, io.vel, w.velocita)
-	var preso: bool = caso.numero() < A_SEGNO * (1.0 - lontano)
-	# chi lo prende va dritto davvero; gli altri portano l'errore del servente
-	var v: Vector3 = dritto if preso else Batteria.storta(mira_tesa(bocca, io.pos, io.vel * (1.0 + errore.x), w.velocita), errore)
-	v = Armi.disperdi(v, 0.01 if preso else 0.032, caso)
+	var v: Vector3 = Armi.disperdi(dritto, 0.035, caso)
 	sparati += 1
 	var e: Evento = b.evento(Evento.Tipo.SPARO, bocca, da)
 	e.nome = w.chiave
 	e.verso = v
 	e.forza = 1.0
-	if preso:
+	if caso.numero() < A_SEGNO * (1.0 - lontano):
 		_colpo_quando.append(t + (io.pos - bocca).length() / w.velocita)
 		_colpo_da.append(da)
 		_colpo_verso.append(dritto)

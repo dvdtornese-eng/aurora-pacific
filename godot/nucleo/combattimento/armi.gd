@@ -132,6 +132,7 @@ var giocatore: Dictionary = {}                  ## quanto fanno male i colpi di 
 var _indici: Dictionary = {}
 var _varianti: Dictionary = {}
 var _convergenza: float = 250.0
+var gittata: float = 1.0                        ## di quante volte più lontano arrivano i colpi degli aerei (tiro.json «volo_colpi», Davide 25/12)
 
 
 func _init() -> void:
@@ -139,6 +140,7 @@ func _init() -> void:
 	profili = tiro["profili"]
 	giocatore = tiro["giocatore"]
 	_convergenza = tiro["convergenza_m"]
+	gittata = tiro["volo_colpi"]["gittata"]
 	for chiave: StringName in DatiAerei.elenco(CARTELLA):
 		var d: Dictionary = DatiAerei.leggi_json(CARTELLA + chiave + ".json")
 		var w: Arma = Arma.new()
@@ -155,10 +157,10 @@ func _init() -> void:
 		w.danno = d["danno"]
 		w.p_incendio = d["p_incendio"]
 		w.penetrazione = d["penetrazione"]
-		w.resistenza = d["resistenza"]
+		w.resistenza = float(d["resistenza"]) / gittata
 		w.resistenza_tesa = w.resistenza * float(tiro["volo_colpi"]["resistenza"])
 		w.raggio_scoppio = d["raggio_scoppio"]
-		w.vita = d["vita"]
+		w.vita = float(d["vita"]) * gittata
 		w.tracciante_ogni = int(d["tracciante_ogni"])
 		elenco.append(w)
 		_indici[w.chiave] = w.indice
@@ -228,7 +230,7 @@ func armamento(tipo: StringName, versione: StringName = &"") -> Armamento:
 		t.asse = Sagome._v(x["asse"]).normalized()
 		t.coseno = x["cos"]
 		t.canne = int(x["canne"])
-		t.portata = x["portata"]
+		t.portata = float(x["portata"]) * gittata
 		t.colpi = int(x["colpi"])
 		m.torrette.append(t)
 	return m

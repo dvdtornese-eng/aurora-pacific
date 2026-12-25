@@ -3,7 +3,7 @@ extends AiutoMenu
 ## gioco in pausa, i riconoscimenti si generano dai RISORSE.json e dalla licenza di Godot.
 
 ## voci che non si scelgono qui: gli aiuti del profilo «personalizzata» vivono in dati/volo/, «sblocca tutto» si accende dall'officina
-const NON_QUI: Array[String] = ["volo/aiuti", "grafica/pixel_3d_trovati", "gioco/tutto_sbloccato"]
+const NON_QUI: Array[String] = ["volo/aiuti", "grafica/pixel_3d_trovati", "gioco/tutto_sbloccato", "gioco/mano_battaglia"]
 
 
 func _scheda(vista: SubViewport) -> SchedaImpostazioni:
@@ -93,6 +93,22 @@ func prova_un_valore_di_partenza_cambiato_arriva_a_tutti() -> void:
 	vecchio.set_value("file", "versione", Impostazioni.VERSIONE)
 	Impostazioni._prendi(vecchio)
 	uguale(Impostazioni.leggi("accesso/sottotitoli"), false, "spenti adesso, restano spenti")
+	Impostazioni._valori.assign(prima)
+
+
+## 25/12: il grandangolo di tutti si allarga di 4 gradi, e chi ne aveva scelto uno suo tiene la sua scelta, spostata di tanto
+func prova_il_grandangolo_scelto_si_sposta() -> void:
+	var prima: Dictionary = Impostazioni._valori.duplicate(true)
+	var vecchio: ConfigFile = ConfigFile.new()
+	vecchio.set_value("file", "versione", 2)
+	for x: Array in [[76.0, 80.0], [82.0, 86.0], [72.0, 76.0]]:
+		vecchio.set_value("volo", "grandangolo", x[0])
+		Impostazioni._prendi(vecchio)
+		uguale(Impostazioni.leggi("volo/grandangolo"), x[1], "da %.0f gradi" % x[0])
+	vecchio.set_value("file", "versione", Impostazioni.VERSIONE)
+	vecchio.set_value("volo", "grandangolo", 78.0)
+	Impostazioni._prendi(vecchio)
+	uguale(Impostazioni.leggi("volo/grandangolo"), 78.0, "la scelta fatta adesso non si tocca")
 	Impostazioni._valori.assign(prima)
 
 
