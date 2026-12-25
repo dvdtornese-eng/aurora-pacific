@@ -200,3 +200,4 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 25/12 13:37 | Aiuto al tiro ancora un po' più leggero | in corso | Mira | suo giudizio |
 | 25/12 13:37 | Simboli dell'HUD su nemici e amici ancora troppo evidenziati: più fini e più trasparenti, si deve vedere l'aereo lontano | online, da provare | Simboli dell'HUD | `prova_hud_segni`; suo giudizio |
 | 25/12 13:59 | Regola: il banco di prova è la Battaglia aperta. Ogni modifica che chiede la deve poter provare lì, su computer, tablet e iPhone; le campagne si completano quando dice lui | in corso | Tutti | suo giudizio |
+| 25/12 14:25 | Il tiro di navi, mitragliatrici e cannoncini di terra verso l'aereo un po' più impreciso, meno computerizzato, più umano e vario (prova: battaglia aperta) | consegnata, non ancora online: chi mira a lui sbaglia anticipo e alzo, poi corregge, con ritmo irregolare (regole 46) | Provare e rifinire le battaglie | `prova_tiro_umano`; poi suo giudizio |
