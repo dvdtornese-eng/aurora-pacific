@@ -72,6 +72,8 @@ static func passo(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 		_: _pattuglia_libera(b, g)
 	if sq.capo == null:
 		return
+	if not tesse:
+		b.inseguimento.rompe(b, g)
 	sq.aggiorna(dt, b.aerei)
 	sq.eventi.clear()
 	var stile: int = PilotaIA.STILI.get(g.compito.get("stile", ""), PilotaIA.Stile.LIBERO)

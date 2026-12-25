@@ -6,16 +6,18 @@
 // primo abbattimento arriva fra mezzo minuto e due. Restano dove reggono (op1-m4); i numeri si stampano sempre.
 // L'inseguimento ha la sua prova a parte (prove/nucleo/prova_a_dito.gd, `prova_si_insegue`).
 // La partita è di prove/giocate (gioca.gd; che cosa misura: misure.gd). Qui si lanciano tutte insieme: mezzo minuto.
-//   node godot/strumenti/collaudi/giocata.mjs [--progetto gioco] [--missioni op1-m1,op1-m4] [--fps 30,15] [--pretendi segno:20,…] [--fino 180]
+//   node godot/strumenti/collaudi/giocata.mjs [--progetto gioco] [--missioni op1-m1,op1-m4,atollo] [--fps 30,15] [--pretendi segno:20,…] [--fino 180]
 // Esce con 0 se le soglie sono rispettate, 1 se una salta, 2 se non ha potuto giocare.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { godot, progetto, importa, inParallelo, lancia, errori } from './comune.mjs';
 
-const op = { progetto: 'gioco', missioni: 'op1-m1,op1-m4', fps: '30,15', pretendi: 'segno:10,tasti:5,muto:45,vuoto:90', fino: '180' };
+const op = { progetto: 'gioco', missioni: 'op1-m1,op1-m4,atollo', fps: '30,15', pretendi: 'segno:10,tasti:5,muto:45,vuoto:90', fino: '180' };
 // tasti: cinque dal 24/12, quando Davide ha voluto il freno sul telefono
-const IN_PIU = { 'op1-m4': 'primo:60,sorpassi:40' };     // soglie che valgono solo lì
+// soglie che valgono solo lì. atollo = Battaglia aperta di Midway: un caccia cade né con due o tre colpi né mai (Davide, 23/12; misurato 2,7 s il 25/12)
+const IN_PIU = { 'op1-m4': 'primo:60,sorpassi:40', atollo: 'cade:1.2,dura:6' };
+const COME = { atollo: ['--aereo=f4f', '--oggi=2026-12-10', '--salta'] };
 for (let i = 2; i < process.argv.length; i += 2) op[process.argv[i].slice(2)] = process.argv[i + 1];
 
 try {
@@ -27,7 +29,7 @@ try {
     const gioca = async (seme) => {
       const casa = fs.mkdtempSync(path.join(os.tmpdir(), 'giocata-'));   // salvataggi propri: le partite non si leggono la carriera a vicenda
       const r = await lancia([g, '--headless', '--path', via, '--rendering-method', 'gl_compatibility', '--audio-driver', 'Dummy', '--fixed-fps', fps,
-        'res://prove/giocate/gioca.tscn', '--', '--profilo=web', `--missione=${missione}`, `--seme=${seme}`, '--bravura=0.5', '--tocco=1.5', `--fino=${op.fino}`, `--pretendi=${[op.pretendi, IN_PIU[missione]].filter(Boolean).join(',')}`],
+        'res://prove/giocate/gioca.tscn', '--', '--profilo=web', `--missione=${missione}`, `--seme=${seme}`, ...(COME[missione] ?? []), '--bravura=0.5', '--tocco=1.5', `--fino=${op.fino}`, `--pretendi=${[op.pretendi, IN_PIU[missione]].filter(Boolean).join(',')}`],
       { env: { ...process.env, XDG_DATA_HOME: casa }, limite: 400000 });
       fs.rmSync(casa, { recursive: true, force: true });
       return r;
@@ -48,7 +50,7 @@ try {
       // senza le misure alla fine la partita non è arrivata in fondo: uno zero così non vale
       const stato = !dice('TIRO').length ? 2 : r.stato !== 0 || difetti.length ? 1 : 0;
       console.log(`${['ok    ', 'ERRORE', 'NON VERIFICATO'][stato]} ${missione} a ${fps} fps, seme ${seme}`);
-      for (const x of [...['FINE', 'TIRO', 'CODA', 'TASTI', 'VUOTI'].flatMap(dice), ...difetti, ...(stato === 2 ? righe.slice(-15) : [])]) console.log(`       ${x}`);
+      for (const x of [...['FINE', 'TIRO', 'REGGONO', 'CODA', 'TASTI', 'VUOTI'].flatMap(dice), ...difetti, ...(stato === 2 ? righe.slice(-15) : [])]) console.log(`       ${x}`);
       return { stato, soglie: stato === 1 && dice('SOGLIA').length === difetti.length && difetti.length > 0 };
     };
     // Una partita sola è anche fortuna: il 22/12 col seme 1 op1-m1 a 15 fps metteva a segno 17 colpi su 100, con gli altri cinque semi da 29 a 40.
