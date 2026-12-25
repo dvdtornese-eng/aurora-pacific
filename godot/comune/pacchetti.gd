@@ -77,6 +77,8 @@ static func della_missione(missione: Dictionary) -> Array[StringName]:
 		vie.append(MondoSim.MAPPE % [attorno, "bin"])
 	vie.append(Scorta.VOLTO % [Scorta.volto(missione), Scorta.volto(missione)])
 	var nomi: Array[StringName] = [Taglio.VOLO, StringName("voci-%s" % missione.get("id", ""))]
+	if not Modi.ha(StringName(missione.get("id", ""))):
+		nomi.append(Taglio.CAMPAGNA)
 	for v: String in vie:
 		var n: StringName = Taglio.di(v)
 		if n != Taglio.PARTENZA and not n in nomi:

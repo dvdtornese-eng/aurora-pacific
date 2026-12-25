@@ -73,6 +73,8 @@ func prova_la_regola() -> void:
 	uguale(Taglio.di("res://personaggi/pilota-cabina/pilota-cabina.glb"), Taglio.VOLO, "chi sta in cabina no")
 	uguale(Taglio.di("res://personaggi/voci/en/comune_sei.res"), Taglio.VOLO, "le voci di tutte le missioni")
 	uguale(Taglio.di("res://oceano/dati/onde.bin"), Taglio.VOLO, "il mare")
+	uguale(Taglio.di("res://personaggi/voci/battute.json"), Taglio.CAMPAGNA, "le frasi dei briefing")
+	uguale(Taglio.di("res://audio/suoni/radio_honolulu.ogg"), Taglio.CAMPAGNA, "la radio che si sente in una sola missione")
 	uguale(Taglio.di("res://oceano/mare.gdshader"), Taglio.PARTENZA, "script e shader si citano dappertutto")
 	uguale(Taglio.di("res://audio/suoni/esplosione1.ogg"), Taglio.VOLO, "gli scoppi")
 	uguale(Taglio.di("res://audio/suoni/musica_menu.ogg"), Taglio.PARTENZA, "la musica del menu")
@@ -80,6 +82,13 @@ func prova_la_regola() -> void:
 	for id: StringName in Taglio.IN_CASA:
 		verifica(id in CatalogoHangar.aerei(), "%s sta nella partenza e l'hangar lo sa mostrare" % id)
 		uguale(Taglio.di("res://mezzi/aerei/%s/%s.glb" % [id, id]), Taglio.PARTENZA, "%s sta nella partenza" % id)
+
+
+## battute.json pesa come tutta la mappa di un atollo e lo legge solo il briefing: in una battaglia libera non deve scendere
+func prova_le_cose_di_campagna_solo_in_campagna() -> void:
+	for id: StringName in Modi.TUTTI:
+		verifica(not Taglio.CAMPAGNA in Pacchetti.della_missione(Modi.missione(id, {"seme": 7})), "%s non scarica la campagna" % id)
+	verifica(Taglio.CAMPAGNA in Pacchetti.della_missione(Campagna.missione(&"op1-s1")), "op1-s1 sì")
 
 
 ## ciò che la partenza e i pacchetti di ogni missione caricano, dipendenze comprese, deve stare lì dentro
