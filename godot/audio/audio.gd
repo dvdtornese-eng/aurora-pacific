@@ -35,6 +35,11 @@ var abbassamento: float = 0.0           ## dB tolti adesso al mondo perché qual
 var coda: Array[Dictionary] = []        ## suoni in viaggio: {chiavi, pos, quando, db, scala}
 
 var _ora: float = 0.0                   ## secondi di simulazione sentiti
+## sul telefono i suoni si aggiornano un fotogramma sì e uno no: trenta volte al secondo bastano all'orecchio, e nella Battaglia
+## aperta sono millisecondi di processore risparmiati
+var ogni: int = 1
+var _fotogrammi: int = 0
+var _saltato: float = 0.0
 var _ascolto_prima: Vector3 = Vector3.INF
 var _vel_ascolto: Vector3 = Vector3.ZERO
 var _mondo_db: float = 0.0
@@ -84,6 +89,7 @@ func _exit_tree() -> void:
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
 	_metti_tetto(p.nome)
+	ogni = 2 if Pacchetti.sul_telefono else 1
 
 
 func _metti_tetto(profilo: StringName) -> void:
@@ -257,6 +263,12 @@ func fotogramma(delta: float) -> void:
 	var p: Partita = Sessione.partita
 	if p == null:
 		return
+	_saltato += delta
+	_fotogrammi += 1
+	if _fotogrammi % ogni != 0:
+		return
+	delta = _saltato
+	_saltato = 0.0
 	_ora += delta
 	var vero: float = delta / maxf(Engine.time_scale, 0.05)
 	var io: Aereo = p.giocatore
@@ -290,11 +302,16 @@ func _consegna(qui: Vector3) -> void:
 	var i: int = 0
 	while i < coda.size():
 		var v: Dictionary = coda[i]
+		if _ora < float(v.get("guarda", 0.0)):     # ancora lontano dall'arrivare: nella Battaglia aperta in coda ce ne sono centinaia
+			i += 1
+			continue
 		var d: float = qui.distance_to(v["pos"])
-		if (_ora - float(v["quando"])) * velocita_suono >= d:
+		var manca: float = d / velocita_suono - (_ora - float(v["quando"]))
+		if manca <= 0.0:
 			coda.remove_at(i)
 			_suona(v, true, d)
 		else:
+			v["guarda"] = _ora + manca * 0.5       # chi ascolta non va tanto veloce da dimezzare il tempo che manca
 			i += 1
 
 
