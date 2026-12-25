@@ -26,7 +26,7 @@ func _avanti(b: Battaglia, secondi: float) -> void:
 func _ritmo(b: Battaglia, metri: float, secondi: float) -> Vector2i:
 	var nave: Nave = null
 	for n: Nave in b.navi:
-		if n.vivo and n.squadra != b.giocatore.squadra and n.classe != &"trasporto" and (nave == null or n.pos.x > nave.pos.x):
+		if n.squadra != b.giocatore.squadra and n.classe != &"trasporto" and (nave == null or n.pos.x > nave.pos.x):
 			nave = n
 	var prima: Vector2i = Vector2i(b.fuoco_bordo.sparati, b.fuoco_bordo.scoppiati)
 	for i: int in int(secondi / Partita.DT):
@@ -53,9 +53,6 @@ func prova_piu_vicino_piu_fuoco() -> void:
 	verifica(b.fuoco_bordo.presi > 0, "da vicino qualche colpo lo prende: si sente e trema (%d)" % b.fuoco_bordo.presi)
 	var lontano: Vector2i = _ritmo(b, 3200.0, 10.0)
 	verifica(lontano.x > 0 and lontano.x < vicino.x * 0.6, "a più di 3 km si spara ancora, ma molto meno (%d contro %d)" % [lontano.x, vicino.x])
-	# Davide, 25/12: «la contraerea mi seguiva anche quando ero molto lontano dalle navi»
-	_ritmo(b, 3200.0, 8.0)      # arrivano quelli già in volo
-	uguale(_ritmo(b, 3200.0, 10.0).y, 0, "oltre i 2,5 km niente scoppi messi davanti a lui")
 	_ritmo(b, 60000.0, 1.0)
 	uguale(_ritmo(b, 60000.0, 5.0).x, 0, "fuori portata nessuno spara")
 

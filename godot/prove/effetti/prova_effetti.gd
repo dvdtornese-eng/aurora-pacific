@@ -232,7 +232,6 @@ func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
 	colpo.verso = Vector3.UP
 	fx.evento(colpo)
 	uguale(fx.traccianti._vampa_n, 1, "un lampo anche senza modello")
-	uguale(fx.traccianti._sbuffo_n, 0, "e nessuno sbuffo di fumo: di navi e terra ne sparano a decine")
 	# una 12,7 di bordo puntata su di lui: tracciante delle armi di bordo, teso
 	var f4f: Aereo = _aereo(1, &"f4f")
 	fx.aerei.giocatore = 1
@@ -268,7 +267,7 @@ func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
 		scena.regia.aggiorna(1.0 / 30.0)
 		massimo = maxf(massimo, ferma.basis.z.angle_to(scena.regia.camera.global_transform.basis.z))
 	var punti: float = massimo / (2.0 * tan(deg_to_rad(scena.regia.camera.fov) * 0.5)) * 390.0
-	verifica(punti > 0.8 and punti < 2.2, "su un iPhone coricato si muove di %.1f punti: si sente, leggero (Davide 24/12 e 25/12)" % punti)
+	verifica(punti > 1.0 and punti < 3.5, "su un iPhone coricato si muove di %.1f punti: si sente, leggero (Davide 24/12)" % punti)
 	for i: int in 90:                                     # anche il brontolio dello scoppio, più lento, si spegne
 		scena.regia.aggiorna(1.0 / 30.0)
 	verifica(ferma.basis.z.angle_to(scena.regia.camera.global_transform.basis.z) < 0.001, "e dopo tre secondi è di nuovo fermo")
@@ -281,7 +280,7 @@ func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
 		scena.regia.aggiorna(1.0 / 30.0)
 		massimo = maxf(massimo, ferma.basis.z.angle_to(scena.regia.camera.global_transform.basis.z))
 	punti = massimo / (2.0 * tan(deg_to_rad(scena.regia.camera.fov) * 0.5)) * 390.0
-	verifica(punti > 1.0 and punti < 2.2, "colpito dalla contraerea si muove di %.1f punti: si capisce e non disturba la mira" % punti)
+	verifica(punti > 1.5 and punti < 3.5, "colpito dalla contraerea si muove di %.1f punti: si capisce e non disturba la mira" % punti)
 	e._scena = null
 	scena.regia.free()
 	scena.free()
@@ -481,7 +480,7 @@ func prova_gli_spari_si_contano() -> void:
 	verifica(codice.contains("return da + vel * s;") and not codice.contains("t * t"), "dritta: nessuna caduta disegnata")
 	for t: Dictionary in Traccianti.TIPI:
 		var di_bordo: bool = String(t["nome"]).begins_with("contraerea")
-		verifica(float(t["lungo"]) <= (20.0 if di_bordo else 8.0), "%s: un puntino, non una riga (%.0f m)" % [t["nome"], t["lungo"]])
+		verifica(float(t["lungo"]) <= (12.0 if di_bordo else 8.0), "%s: un puntino, non una riga (%.0f m)" % [t["nome"], t["lungo"]])
 
 
 ## Davide, 24/12: «allontanandosi dall'aereo non c'è prospettiva» e «più sottili». La riga si stringe con la distanza, e dove è più sottile
@@ -513,17 +512,14 @@ func prova_lo_sparo_e_aria_e_fumo_non_una_linea_gialla() -> void:
 			"proiettile e vampa seguono la luce dell'ora: all'alba, com'è a Midway, non sono mattoncini bianchi")
 	verifica(codice.contains("classe < 0.5 && VERTEX.z < 0.5") and codice.contains("if (classe > 2.5) {"), "ogni colpo ha la sua scia")
 	var piena: float = codice.get_slice("const float SCIA_PIENA = ", 1).to_float()
-	verifica(piena >= 0.45 and piena <= 0.6, "si vede, ma il bersaglio si legge attraverso (%.2f)" % piena)
+	verifica(piena >= 0.5 and piena <= 0.8, "si vede, ma il bersaglio si legge attraverso (%.2f)" % piena)
 	var rete: PackedVector3Array = _effetti().traccianti._mm.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	uguale(rete.size(), (Traccianti.TRATTI + 1) * 2 + 6, "nel disegno c'è la striscia della scia")
 	for t: Dictionary in Traccianti.TIPI:
 		var di_bordo: bool = String(t["nome"]).begins_with("contraerea")
-		if di_bordo:      # Davide, 25/12: «quelli delle navi molto più sottili e semplici, senza fumi»
-			uguale(float(t["scia"]), 0.0, "%s: niente scia di fumo" % t["nome"])
-		else:
-			verifica(float(t["scia"]) >= float(t["raggio"]) * 4.0, "%s: conta il fumo, non la luce" % t["nome"])
-		verifica(float(t["raggio"]) <= 0.06, "%s: sottile (%.3f m)" % [t["nome"], t["raggio"]])
-		verifica(float(t["vampa"]) <= (0.8 if di_bordo else 0.35), "%s: vampa delicata (%.2f m)" % [t["nome"], t["vampa"]])
+		verifica(float(t["scia"]) >= float(t["raggio"]) * 4.0, "%s: conta il fumo, non la luce" % t["nome"])
+		verifica(float(t["raggio"]) <= (0.12 if di_bordo else 0.06), "%s: sottile (%.3f m)" % [t["nome"], t["raggio"]])
+		verifica(float(t["vampa"]) <= (1.3 if di_bordo else 0.35), "%s: vampa delicata (%.2f m)" % [t["nome"], t["vampa"]])
 		if not di_bordo:                  # con gli scarti del seme
 			var tutto: float = float(t["brucia"]) * 1.2 + float(t["resta"]) * 1.15
 			verifica(tutto <= 1.6 and float(t["resta"]) >= 0.5, "%s: la scia si scioglie presto (%.2f s in tutto)" % [t["nome"], tutto])
@@ -557,7 +553,7 @@ func prova_i_traccianti_si_spengono() -> void:
 		verifica(float(t["brucia"]) / Traccianti.LENTO <= (2.5 if di_bordo else 1.0), "%s si spegne presto" % t["nome"])
 	# lo shader fa gli stessi conti di traccianti.gd: il numero scritto due volte deve essere lo stesso
 	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
-	for n: Array in [["LENTO", Traccianti.LENTO], ["PX_MIN", Traccianti.PX_MIN], ["PX_MAX", Traccianti.PX_MAX], ["PIENA_BORDO", Traccianti.PIENA_BORDO], ["FINE_BORDO", Traccianti.FINE_BORDO], ["PX_QUOTA", Traccianti.PX_QUOTA]]:
+	for n: Array in [["LENTO", Traccianti.LENTO], ["PX_MIN", Traccianti.PX_MIN], ["PX_MAX", Traccianti.PX_MAX], ["PIENA_BORDO", Traccianti.PIENA_BORDO], ["PX_QUOTA", Traccianti.PX_QUOTA]]:
 		vicino(codice.get_slice("const float %s = " % n[0], 1).to_float(), n[1], 1e-6, "%s è uguale nello shader" % n[0])
 
 

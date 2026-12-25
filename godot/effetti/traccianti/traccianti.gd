@@ -6,8 +6,7 @@ extends Node3D
 ## Le posizioni sono in coordinate VERE (quelle della simulazione): lo shader toglie `origine`.
 ##
 ## Aspetto (Davide, 24/12 12:52: la prima versione, quella del 22/12): niente linee di luce. Ogni colpo lascia nell'aria una scia sottile di
-## fumo che si allarga e si scioglie; il proiettile è un puntino chiaro; la vampa è un soffio.
-## Navi e armi a terra (Davide, 25/12: «molto più sottili e semplici, senza fumi»): solo una linea breve e finissima, niente scia né sbuffo.
+## fumo che si allarga e si scioglie; il proiettile è un puntino chiaro; la vampa è un soffio. Uguale per aerei, navi e armi a terra.
 ##
 ##   spara(da, vel, vita, tipo, chi, k, nato) -> id   vel = velocità vera del colpo (con quella dell'aereo), k = resistenza (1/m)
 ##   ferma(id, tempo)                      il colpo ha toccato a quell'ora del mondo: la testa si ferma, la coda la raggiunge
@@ -28,8 +27,8 @@ const TIPI: Array[Dictionary] = [
 	{"nome": &"giappone_77", "raggio": 0.04, "lungo": 6.0, "scia": 0.32, "resta": 0.65, "vampa": 0.20, "brucia": 0.45},
 	{"nome": &"giappone_20", "raggio": 0.06, "lungo": 7.0, "scia": 0.45, "resta": 0.80, "vampa": 0.34, "brucia": 0.50},
 	{"nome": &"usa_20", "raggio": 0.06, "lungo": 7.0, "scia": 0.45, "resta": 0.80, "vampa": 0.32, "brucia": 0.50},
-	{"nome": &"contraerea_40", "raggio": 0.06, "lungo": 20.0, "scia": 0.0, "resta": 0.0, "vampa": 0.80, "brucia": 2.50},
-	{"nome": &"contraerea_25", "raggio": 0.05, "lungo": 18.0, "scia": 0.0, "resta": 0.0, "vampa": 0.60, "brucia": 2.20},
+	{"nome": &"contraerea_40", "raggio": 0.12, "lungo": 12.0, "scia": 0.75, "resta": 1.20, "vampa": 1.30, "brucia": 2.50},
+	{"nome": &"contraerea_25", "raggio": 0.08, "lungo": 10.0, "scia": 0.55, "resta": 1.00, "vampa": 0.90, "brucia": 2.20},
 ]
 
 const VAMPE: int = 192          # posti dell'anello delle vampe
@@ -47,7 +46,6 @@ const DI_BORDO_AEREI: int = 5           ## i primi di TIPI: gli altri sono contr
 const PX_MIN: float = 0.9
 const PX_QUOTA: float = 0.0013
 const PX_MAX: float = 0.0025
-const FINE_BORDO: float = 0.6
 const PIENA_BORDO: float = 0.75
 const LONTANO_DAL_SEGNO: float = 8.0   # un colpo a segno più lontano di così dal tracciante non è il suo (m): coi colpi «appena accanto» il punto è sulla lamiera
 const NIENTE := Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO)
@@ -164,7 +162,7 @@ func spara(da: Vector3, vel: Vector3, vita: float, tipo: StringName, chi: int = 
 static func aspetto(tipo: int, distanza: float, altezza: float, campo: float) -> Vector2:
 	var px1: float = 2.0 * tan(deg_to_rad(campo) * 0.5) / altezza
 	var vera: float = float(TIPI[tipo]["raggio"]) / (distanza * px1)
-	var minima: float = maxf(PX_MIN, PX_QUOTA * altezza) * (FINE_BORDO if tipo >= DI_BORDO_AEREI else 1.0)
+	var minima: float = maxf(PX_MIN, PX_QUOTA * altezza)
 	var piena: float = pow(clampf(vera / minima, 0.0, 1.0), 0.25)
 	if tipo >= DI_BORDO_AEREI:
 		piena = maxf(piena, PIENA_BORDO)
@@ -249,9 +247,9 @@ func _accendi(dove: Vector3, avanti: Vector3, t: int, fra: float, dura: float, c
 	var grande: float = TIPI[t]["vampa"]
 	_vampa_fino[k] = nata + dura
 	_scrivi(k, dove, avanti, Vector3(dura, MAI, float(t) + seme * 0.99), Vector3(nata, classe, grande))
-	# lo sbuffo di fumo sottile. Solo per i lampi di adesso: lo sbuffo resta nell'aria dov'è nato. Navi e
-	# terra no: sparano a decine al secondo e non si vedrebbe più nulla (Davide, 25/12)
-	if fra <= 0.07 and classe <= 1.0:
+	# lo sbuffo di fumo sottile. Solo per i lampi di adesso: lo sbuffo resta nell'aria dov'è nato. Quelle di
+	# navi e terra ne fanno uno ogni tre: sparano a decine al secondo e il ponte sparirebbe
+	if fra <= 0.07 and (classe <= 1.0 or _vampa_n % 3 == 0):
 		var j: int = VAMPE + _sbuffo_n % SBUFFI
 		_sbuffo_n += 1
 		var vita: float = 0.45 + 0.35 * fposmod(seme * 5.3, 1.0)
