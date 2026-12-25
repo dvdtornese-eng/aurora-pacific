@@ -305,7 +305,7 @@ static func ponte_libero(b: Battaglia, da: Array, di_nascosto: bool) -> StringNa
 
 ## nessuno guarda, e nemmeno alle spalle di chi gioca c'è un ponte così vicino che il primo della fila gli sbuchi accanto
 static func _sgombro(b: Battaglia, p: Vector3) -> bool:
-	return Riserve.fuori_vista(b, p, Riserve.LONTANO_ARIA + 2.0 * Riserve.LARGO) and p.distance_to(b.giocatore.pos) > Riserve.VICINO + Riserve.LARGO
+	return Riserve.fuori_vista(b, p, Riserve.LONTANO_ARIA + 2.0 * Riserve.LARGO, Riserve.VICINO + 2.0 * Riserve.LARGO)
 
 
 static func a_galla(p: Ponte) -> bool:

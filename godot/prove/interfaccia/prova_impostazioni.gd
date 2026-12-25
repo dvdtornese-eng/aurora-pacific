@@ -96,6 +96,22 @@ func prova_un_valore_di_partenza_cambiato_arriva_a_tutti() -> void:
 	Impostazioni._valori.assign(prima)
 
 
+## 25/12: il grandangolo di tutti si allarga di 4 gradi, e chi ne aveva scelto uno suo tiene la sua scelta, spostata di tanto
+func prova_il_grandangolo_scelto_si_sposta() -> void:
+	var prima: Dictionary = Impostazioni._valori.duplicate(true)
+	var vecchio: ConfigFile = ConfigFile.new()
+	vecchio.set_value("file", "versione", 2)
+	for x: Array in [[76.0, 80.0], [82.0, 86.0], [72.0, 76.0]]:
+		vecchio.set_value("volo", "grandangolo", x[0])
+		Impostazioni._prendi(vecchio)
+		uguale(Impostazioni.leggi("volo/grandangolo"), x[1], "da %.0f gradi" % x[0])
+	vecchio.set_value("file", "versione", Impostazioni.VERSIONE)
+	vecchio.set_value("volo", "grandangolo", 78.0)
+	Impostazioni._prendi(vecchio)
+	uguale(Impostazioni.leggi("volo/grandangolo"), 78.0, "la scelta fatta adesso non si tocca")
+	Impostazioni._valori.assign(prima)
+
+
 func prova_le_scelte_si_vedono_accese() -> void:
 	var v: Dictionary = prima()
 	Impostazioni.scrivi("gioco/difficolta", "difficile")
