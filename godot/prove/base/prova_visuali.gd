@@ -213,28 +213,6 @@ func prova_il_siluro_non_sposta_la_camera() -> void:
 	_chiudi_volo()
 
 
-## Nella Battaglia aperta (25/12) chi finiva in mare restava per sette secondi intero, piantato sull'acqua davanti alla camera, mentre
-## i suoi pezzi volavano via: nell'elenco chi gioca resta, perché la camera lo guarda, ma il corpo intero non si deve più vedere
-func prova_chi_si_schianta_non_resta_intero_sull_acqua() -> void:
-	_apri_volo()
-	var io: Aereo = battaglia.giocatore
-	var mia: VistaMezzo = scena.viste[io.id]
-	_metti(Vector3(0.0, 60.0, 0.0), Vector3(0.0, -90.0, -40.0))
-	io.assetto_volo = Quaternion(0.0, 0.0, 0.0, 0.0)
-	(io.modello as VoloArcade).inizia(io)
-	_passo()
-	verifica(io.vivo and mia.visible, "in volo l'aereo si vede")
-	for i: int in 240:
-		if not io.vivo:
-			break
-		_passo()
-	_passi(2)
-	verifica(not io.vivo, "in picchiata fino in fondo si finisce in mare")
-	verifica(not mia.visible, "l'aereo intero sparisce quando si sfascia")
-	verifica(scena.regia.soggetto == mia, "la camera guarda ancora il punto della caduta")
-	_chiudi_volo()
-
-
 ## la bomba che rimbalza e quelle col paracadutino: il punto guardato è quello dove arrivano
 func prova_il_punto_delle_bombe_particolari() -> void:
 	for caso_: Array in [[&"bombe_500_rit_x4", 30.0, 100.0, 30.0], [&"parafrag_x35", 120.0, 105.0, 25.0]]:

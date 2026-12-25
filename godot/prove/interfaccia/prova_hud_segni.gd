@@ -85,9 +85,9 @@ static func _violazioni(b: Banco) -> PackedStringArray:
 				male.append("riquadro %d %s" % [s.id, "con la distanza addosso a un'altra" if accanto else "senza distanza"])
 		elif s.scritta:
 			male.append("il segno piccolo %d ha la distanza" % s.id)
-		if s.id == BOMBA or (s.id == BATTERIA and s.specie != Segni.Specie.BARRA):
+		if s.id == BOMBA or s.id == BATTERIA:
 			male.append("segnata una bomba o una batteria (%d)" % s.id)
-		if s.id == INSTALLAZIONE and s.specie != Segni.Specie.BARRA and not segni.difesi.has(s.id):
+		if s.id == INSTALLAZIONE and not segni.difesi.has(s.id):
 			male.append("segnata un'installazione che non si difende")
 		var piccolo: bool = s.specie == Segni.Specie.PUNTO or s.specie == Segni.Specie.AMICO
 		if piccolo and s.dist > Segni.PORTATA_SEGNI and not segni.obiettivi.has(s.id):
@@ -114,9 +114,7 @@ func prova_riquadri_solo_a_chi_conta() -> void:
 	verifica(b.hud.segni.bersaglio >= 0 and _del(b, b.hud.segni.bersaglio, Segni.Specie.RIQUADRO) != null, "il bersaglio ha il riquadro")
 	verifica(_del(b, NAVE, Segni.Specie.RIQUADRO) != null, "la nave obiettivo ha il riquadro anche a 5 km")
 	verifica(_del(b, LONTANO) == null, "un nemico qualunque a 4 km non si segna")
-	verifica(_del(b, BOMBA) == null, "le bombe non si segnano")
-	for id: int in [BATTERIA, INSTALLAZIONE]:
-		verifica(_del(b, id) != null and _del(b, id).specie == Segni.Specie.BARRA, "cose a terra: niente sagoma, la sola barretta (%d)" % id)
+	verifica(_del(b, BOMBA) == null and _del(b, BATTERIA) == null and _del(b, INSTALLAZIONE) == null, "cose di `altri` non segnate")
 	var piccoli: int = 0
 	for i: int in b.hud.segni.quanti:
 		piccoli += 1 if b.hud.segni.segni[i].specie == Segni.Specie.PUNTO else 0
@@ -132,28 +130,6 @@ func prova_riquadri_solo_a_chi_conta() -> void:
 
 
 ## sul telefono e sul tablet pochi segni, e nessuno addosso agli aerei (Davide, 22/12: «troppo caos dentro lo schermo»)
-## Davide, 25/12: navi, mezzi, cannoni, edifici e aerei mostrano tutti quanto gli resta
-func prova_la_barra_della_salute_su_tutto() -> void:
-	for formato: String in ["mac", "iphone-di-lato"]:
-		var b: Banco = _schieramento(formato)
-		var p: Partita = b.partita
-		var bordo: Batteria = Batteria.new()        # la contraerea di una nave: risponde la barra della nave
-		bordo.id = 301
-		bordo.squadra = Mezzo.GIAPPONE
-		bordo.a_bordo = Nave.new()
-		bordo.pos = p.giocatore.pos + Vector3(60, -200, -900)
-		p.altri.append(bordo)
-		_rifai_segni(b, [])
-		verifica(_del(b, 301) == null, "%s: la batteria di bordo non ha una barra sua" % formato)
-		var terra: RefCounted = _del(b, INSTALLAZIONE, Segni.Specie.BARRA)
-		verifica(terra != null and terra.vita == 1.0 and terra.colore == TemaUI.nemico(), "%s: ciò che sta a terra ha la barra piena, rossa se nemico" % formato)
-		for i: int in b.hud.segni.quanti:
-			var s: RefCounted = b.hud.segni.segni[i]
-			if s.specie in [Segni.Specie.RIQUADRO, Segni.Specie.PUNTO, Segni.Specie.AMICO, Segni.Specie.BARRA]:
-				verifica(s.vita >= 0.0, "%s: il segno %d sa quanto gli resta" % [formato, s.id])
-		b.smonta()
-
-
 func prova_col_tocco_pochi_segni() -> void:
 	for formato: String in ["iphone-di-lato", "iphone-in-piedi", "ipad-di-lato"]:
 		var b: Banco = _schieramento(formato)

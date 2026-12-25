@@ -56,19 +56,16 @@ Posizioni in metri `[x, z]` (x est, z sud), quote in `[x, quota, z]`, rotte in g
 | `edifici[]`, `cannoni[]` | come `bersagli` e `contraerea` di una missione; `gruppo` = `stazioni` o `aeroporto` |
 | `cannoni[].respiro` | quanto dura la pausa fra due raffiche di una mitragliera (1 = come in campagna; a Midway 2, perché i pezzi sono tanti) |
 | `a_terra[]` | voci `agenti`: carri, jeep, mezzi da sbarco |
-| `ondate{parte}` | `prima_s`, `ogni_s`, `in_volo_insieme`, `giro[]`: a turno `id, compito` (`bombarda`, `picchiata`, `silura`, `mitraglia`, `atterra`, `ricognizione`), `contro` (`navi`, `stazioni`, `aeroporto`, `zona`), `bersagli[]` in ordine, `da[]` (ponti o piste), `tipo, carico, velocita, quota_m, scorta`, `quanti` = [di partenza, in più a ogni grado, al massimo], `gia_per_strada` = a che punto del viaggio è quando si comincia |
+| `ondate{parte}` | `prima_s`, `ogni_s`, `in_volo_insieme`, `giro[]`: a turno `id, compito` (`bombarda`, `picchiata`, `silura`, `mitraglia`, `atterra`), `contro` (`navi`, `stazioni`, `aeroporto`), `bersagli[]` in ordine, `da[]` (ponti o piste), `tipo, carico, velocita, quota_m, scorta`, `quanti` = [di partenza, in più a ogni grado, al massimo], `gia_per_strada` = a che punto del viaggio è quando si comincia |
 | `giro[]` con `atterra` | un trasporto, uno per volta: parte da un ponte, passa per `punti[]`, si posa su `pista` e rulla a `posto` (metri oltre il centro, metri a destra). `insidia` = chi viene a cercarlo quando tocca a chi gioca scortarlo, `peso` = quanto spesso si chiede. Una pista che nessun'altra ondata usa. Mentre scende, la sua scorta smette di seguirlo e gli gira sopra |
-| `giro[]` con `dal_largo` | al posto di `da[]`: il nome di un punto in mare aperto da cui il gruppo entra già in volo, solo se chi gioca non lo vede e in quanti ci stanno. Per chi viene da una base lontana (bombardieri pesanti, trasporti, idrovolanti); a lavoro finito torna lì |
-| `giro[]` con `ricognizione` | un aereo solo: passa per `punti[]`, gira `dura_s` attorno all'ultimo e torna. `fila` = quanti posti più indietro si mette sul ponte chi ha bisogno di più corsa |
-| `rose` | nome → tipi di aereo. Dove c'è un `tipo` si può scrivere `"@nome"`: ogni battaglia prende i successivi della rosa (il conto delle battaglie è `gioco/mano_battaglia`), così in quattro battaglie si vedono tutti e 28 i tipi senza averne mai più di 20 da scaricare in una |
 | `ronde[]` | i caccia sopra una flotta o un'isola: `da[], dove, raggio_m, quanti, pausa_s` |
-| `cacciatori`, `assi` | chi viene a cercare chi gioca; `altri` = {gruppo: tipo} per dare a un gruppo di cacciatori un aereo suo |
+| `cacciatori`, `assi` | chi viene a cercare chi gioca |
 | `episodi{parte}` | gli obiettivi: `che` (`affonda`, `distruggi_edifici`, `distruggi_squadra`, `difendi_squadra`), `su[]`, `pista` (una di `fronti`), `peso, punti, entro_s`, `carico: true` = solo con le bombe. Fermare le ondate loro e scortare le nostre nascono da sole da `ondate` |
 | `piste`, `tetto_aerei`, `quota_caccia_m` | di chi è ogni pista, quanti aerei insieme, fin dove salgono i caccia |
 
 ## Regole
 - Le ondate partono solo da ponti e piste veri e chi cade si rimpiazza con un decollo. Una portaerei affondata non manda nessuno finché non ne arriva
-  un'altra. Fanno eccezione chi viene `dal_largo`, chi è già per strada all'inizio, la ronda che era lì prima che chi gioca arrivasse e i cacciatori, che compaiono fuori vista dalla
+  un'altra. Fanno eccezione chi è già per strada all'inizio, la ronda che era lì prima che chi gioca arrivasse e i cacciatori, che compaiono fuori vista dalla
   parte del loro ponte più vicino, e solo se è a galla.
 - Niente battaglia dipinta sullo sfondo, qui e in tutto il gioco (`prova_niente_finto.gd`): ciò che si vede si può colpire.
 - Le flotte restano ad almeno 9 km una dall'altra, il doppio di quanto tirano le navi del gioco. Le distanze sono molto più corte di quelle vere, che erano di centinaia di chilometri [scelta di gioco].
