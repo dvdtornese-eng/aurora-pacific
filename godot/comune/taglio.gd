@@ -8,6 +8,9 @@ const PARTENZA: StringName = &""
 ## ciò che menu e hangar non usano e ogni missione sì: mare, cielo, nuvole, scoppi, suoni di battaglia, piloti. Arriva mentre si guarda
 ## il menu (Pacchetti.anticipa): chi apre il gioco aspetta solo ciò che vede
 const VOLO: StringName = &"volo"
+## ciò che serve solo alle missioni di campagna (le frasi dei briefing, la radio di Honolulu): una battaglia libera non lo scarica
+const CAMPAGNA: StringName = &"campagna"
+const SOLO_CAMPAGNA: Array[String] = ["personaggi/voci/battute.json", "audio/suoni/radio_honolulu.ogg"]
 const SOLO_IN_VOLO: Array[String] = ["oceano/", "nuvole/", "cielo/", "effetti/", "isole/", "personaggi/", "mezzi/ordigni/", "audio/suoni/", "mezzi/materiali/abitacolo_"]
 ## di quelle cartelle viaggia ciò che pesa; script, scene, shader e tabelle restano in partenza, perché il gioco li cita dappertutto
 const PESANTI: Array[String] = ["png", "webp", "jpg", "bin", "glb", "res", "ogg", "wav"]
@@ -57,13 +60,13 @@ static func con_immagini(n: StringName, ridotte: bool = false) -> Array[StringNa
 ## il pacchetto di un file del progetto: PARTENZA, VOLO, MAI o un nome (aerei-f4f, navi-akagi, mappa-midway, voci-op3-m1, volti-pilota-usa)
 static func di(via: String) -> StringName:
 	var v: String = via.trim_prefix("res://")
+	if v in SOLO_CAMPAGNA:
+		return CAMPAGNA
 	var n: StringName = _di(v)
 	return VOLO if n == PARTENZA and _solo_in_volo(v) else n
 
 
 static func _solo_in_volo(v: String) -> bool:
-	if v == "personaggi/voci/battute.json":
-		return true
 	if not v.get_extension() in PESANTI or not SOLO_IN_VOLO.any(func(c: String) -> bool: return v.begins_with(c)):
 		return false
 	return not v.begins_with("audio/") or not SUONI_DEL_MENU.any(func(c: String) -> bool: return v.get_file().begins_with(c))
