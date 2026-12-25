@@ -10,8 +10,8 @@ var camera: Camera3D
 
 
 ## un direttore solo, con la camera ferma 12 m dietro al giocatore: i fotogrammi li chiama la prova
-func _monta() -> void:
-	p = PartitaFinta.new()
+func _monta(partita: PartitaFinta = null) -> void:
+	p = partita if partita != null else PartitaFinta.new()
 	Sessione.inizia(p, {}, 7, ComandiFinti.new())
 	Mondo.metti_origine(p.giocatore.pos)
 	camera = Camera3D.new()
@@ -125,6 +125,98 @@ func prova_il_colpo_a_segno_ha_un_suono_suo() -> void:
 		e.pos = p.giocatore.pos + Vector3(0, 0, -400.0)
 		d.evento(e)
 		uguale(_quante(caso[3]), caso[4], "%s: chi %d, da %d" % [Evento.Tipo.keys()[caso[0]], caso[1], caso[2]])
+
+
+## una partita con dei bersagli a terra e in mare, come la Battaglia
+class ConBersagli:
+	extends PartitaFinta
+	var installazioni: Dictionary = {}
+
+
+func _bersaglio(x: Installazione, id: int, squadra: int, pos: Vector3, raffiche: int = 2) -> Installazione:
+	x.id = id
+	x.squadra = squadra
+	x.pos = pos
+	x.raggio = 20.0
+	x.raffiche_per_cadere = raffiche
+	(p as ConBersagli).installazioni[id] = x
+	p.altri.append(x)
+	return x
+
+
+## Davide, 24/12: mitragliando un cannone, un carro o un mezzo da sbarco non si sentiva nessuna conferma
+func prova_il_colpo_su_un_bersaglio_a_terra_si_conferma() -> void:
+	_monta(ConBersagli.new())
+	var io: int = p.giocatore.id
+	var nemica: int = Mezzo.GIAPPONE if p.giocatore.squadra != Mezzo.GIAPPONE else Mezzo.USA
+	var la: Vector3 = p.giocatore.pos + Vector3(0.0, -400.0, -300.0)
+	var cannone: Installazione = _bersaglio(Installazione.new(), 200, nemica, la)
+	_bersaglio(Installazione.new(), 201, p.giocatore.squadra, la + Vector3(100.0, 0.0, 0.0))
+	_bersaglio(Installazione.new(), 202, nemica, la + Vector3(200.0, 0.0, 0.0), 0)
+	_bersaglio(Veicolo.new(), 203, nemica, la + Vector3(300.0, 0.0, 0.0))
+	var colpo: Callable = func(tipo: Evento.Tipo, scarto: float, da: int) -> int:
+		d.azzera()
+		var e: Evento = Evento.new(tipo, la + Vector3(scarto, 0.0, 0.0))
+		e.da = da
+		d.evento(e)
+		return _quante(&"a_segno")
+	uguale(colpo.call(Evento.Tipo.COLPO_TERRA, 10.0, io), 1, "sul cannone nemico")
+	uguale(colpo.call(Evento.Tipo.COLPO_TERRA, 10.0, 101), 0, "di un altro")
+	uguale(colpo.call(Evento.Tipo.COLPO_TERRA, 40.0, io), 0, "fuori dal raggio")
+	uguale(colpo.call(Evento.Tipo.COLPO_TERRA, 100.0, io), 0, "su un cannone amico")
+	uguale(colpo.call(Evento.Tipo.COLPO_TERRA, 200.0, io), 0, "su ciò che la mitraglia non butta giù")
+	uguale(colpo.call(Evento.Tipo.COLPO_MARE, 300.0, io), 1, "sul mezzo da sbarco in mare")
+	uguale(colpo.call(Evento.Tipo.COLPO_MARE, 10.0, io), 0, "in mare valgono solo i mezzi")
+	cannone.vivo = false
+	uguale(colpo.call(Evento.Tipo.COLPO_TERRA, 10.0, io), 0, "già distrutto")
+
+
+func prova_il_bersaglio_che_salta_suona_abbattuto_una_volta() -> void:
+	_monta(ConBersagli.new())
+	var io: int = p.giocatore.id
+	var nemica: int = Mezzo.GIAPPONE if p.giocatore.squadra != Mezzo.GIAPPONE else Mezzo.USA
+	var cannone: Installazione = _bersaglio(Installazione.new(), 200, nemica, p.giocatore.pos + Vector3(0.0, -400.0, -300.0))
+	var suo: Installazione = _bersaglio(Installazione.new(), 201, p.giocatore.squadra, cannone.pos + Vector3(100.0, 0.0, 0.0))
+	for caso: Array in [[Evento.Tipo.ESPLOSIONE, cannone.pos, 200, io, &"cannone", 1], [Evento.Tipo.NAVE_AFFONDA, cannone.pos, 900, io, &"di_lato", 1],
+			[Evento.Tipo.ESPLOSIONE, cannone.pos, 200, 101, &"cannone", 0], [Evento.Tipo.ESPLOSIONE, suo.pos, 201, io, &"cannone", 0],
+			[Evento.Tipo.ESPLOSIONE, cannone.pos, 100, io, &"aereo", 0]]:
+		d.azzera()
+		var e: Evento = Evento.new(caso[0], caso[1])
+		e.chi = caso[2]
+		e.da = caso[3]
+		e.nome = caso[4]
+		d.evento(e)
+		uguale(_quante(&"abbattuto"), caso[5], "%s %s: chi %d, da %d" % [Evento.Tipo.keys()[caso[0]], caso[4], caso[2], caso[3]])
+	# l'aereo abbattuto e il suo scoppio nello stesso istante: un suono solo
+	d.azzera()
+	for tipo: Evento.Tipo in [Evento.Tipo.ABBATTUTO, Evento.Tipo.ESPLOSIONE] as Array[Evento.Tipo]:
+		var e: Evento = Evento.new(tipo, cannone.pos)
+		e.chi = 100
+		e.da = io
+		e.nome = &"aereo" if tipo == Evento.Tipo.ESPLOSIONE else &""
+		d.evento(e)
+	uguale(_quante(&"abbattuto"), 1, "aereo: una volta sola")
+
+
+## la conferma si fa largo: armi e motori scendono per un attimo, il resto no
+func prova_sotto_il_colpo_a_segno_armi_e_motore_scendono() -> void:
+	_monta()
+	var db: Callable = func(bus: StringName) -> float:
+		return (BusAudio.effetto(bus, "abbassa") as AudioEffectAmplify).volume_db
+	d.fotogramma(DT)
+	var prima: Array = [db.call(&"Armi"), db.call(&"Motori"), db.call(&"Effetti")]
+	for caso: Array in [[Evento.Tipo.COLPO_AEREO, 0.25], [Evento.Tipo.ABBATTUTO, 0.6]]:
+		var e: Evento = Evento.new(caso[0], p.giocatore.pos + Vector3(0.0, 0.0, -400.0))
+		e.chi = 100
+		e.da = p.giocatore.id
+		d.evento(e)
+		d.fotogramma(DT)
+		verifica(db.call(&"Armi") <= prima[0] - 6.0, "le armi scendono: %.1f dB" % db.call(&"Armi"))
+		verifica(db.call(&"Motori") <= prima[1] - 6.0, "il motore scende: %.1f dB" % db.call(&"Motori"))
+		vicino(db.call(&"Effetti"), prima[2], 0.01, "il bus della conferma no")
+		_avanti(caso[1])
+		vicino(db.call(&"Armi"), prima[0], 0.01, "poi le armi tornano su")
+		vicino(db.call(&"Motori"), prima[1], 0.01, "e il motore")
 
 
 func prova_il_suono_viaggia_a_343() -> void:
@@ -261,6 +353,42 @@ func prova_motori_per_famiglia() -> void:
 	var alto: VoceAudio = d.motori.voce_propria("alto")
 	verifica(alto != null and alto.viva and (not basso.viva or basso.db < alto.db - 10.0), "a tutta manetta comanda quello alto")
 	verifica(d.motori._proprio["basso"].voce == null or d.motori._proprio["basso"].voce.tono > tono, "e il tono sale")
+
+
+## in mezzo a tanti aerei quello al limite dei posti entrava e usciva a ogni sorpasso, e il suo motore ripartiva da capo (25/12, Midway)
+func prova_motori_altrui_non_ripartono_di_continuo() -> void:
+	_monta()
+	_avanti(0.1)      # così le voci sanno dov'è chi ascolta
+	var qui: Vector3 = p.giocatore.pos
+	var tanti: Array[Aereo] = []
+	for k: int in 4:
+		var a: Aereo = Aereo.new()
+		a.id = 900 + k
+		a.tipo = &"a6m"
+		a.squadra = Mezzo.GIAPPONE
+		a.vivo = true
+		tanti.append(a)
+	for ampiezza: float in [60.0, 700.0]:      # si sfiorano, poi si scavalcano di molto
+		d.motori.ferma()
+		var voci: Dictionary[int, VoceAudio] = {}
+		var partenze: Dictionary[int, int] = {}
+		for passo: int in int(10.0 / DT):
+			for k: int in 4:
+				tanti[k].pos = qui + Vector3(0.0, 0.0, -1000.0 + ampiezza * sin(passo * DT * TAU + k * TAU / 4.0))
+			d.voci.aggiorna(DT)
+			d.motori.altri(tanti, p.giocatore, qui, Vector3.ZERO, 2)
+			for a: Aereo in tanti:
+				var v: VoceAudio = d.motori.voce_di(a.id)
+				if v != null and v != voci.get(a.id):
+					partenze[a.id] = partenze.get(a.id, 0) + 1
+				voci[a.id] = v
+		var piu: int = 0
+		for id: int in partenze:
+			piu = maxi(piu, partenze[id])
+		verifica(piu >= 1 and piu <= 3, "scavalcandosi di %d m ogni motore parte al massimo 3 volte in 10 s (%d)" % [ampiezza, piu])
+		if ampiezza < 100.0:
+			uguale(partenze.size(), 2, "chi ha la voce la tiene, se l'altro è vicino uguale")
+	d.motori.ferma()
 
 
 func prova_aria_mare_stallo_picchiata() -> void:

@@ -30,6 +30,7 @@ uniform vec4 moto[16];     // salita (m/s), quanto segue il vento (0..1), serpeg
 
 const float MARGINE = 1.5;   // il quadro è più largo del fumo: il rumore del bordo può uscire
 
+const vec2 CHIARO_VICINO = vec2(0.012, 0.045);   // vapore e benzina: da quanto larghi (mezze altezze dello schermo) a quanto spariscono
 varying vec4 q;       // x: metri di scia / grana, y: traverso (-MARGINE..MARGINE), z: età/vita, w: forza
 varying vec4 sole;    // sole lungo il lato, verso la camera, lungo la scia; w: età (s)
 varying vec3 ambiente;
@@ -129,6 +130,8 @@ void vertex() {
 		// orli accesi dal sole. Quello appena uscito no: è attaccato all'aereo e la ripresa di un abbattimento lo guarda da pochi metri
 		float riempie = smoothstep(0.05, 0.18, r / d);
 		a *= 1.0 - 0.92 * riempie * smoothstep(0.03, 0.16, f);
+		// vapore e benzina sono fili chiari: accanto alla camera diventerebbero assi bianche, quindi si sciolgono subito e a ogni età
+		a *= 1.0 - step(0.8, colore_da[st].r) * smoothstep(CHIARO_VICINO.x, CHIARO_VICINO.y, r / d * abs(PROJECTION_MATRIX[1][1]));
 		// accanto alla camera il nastro è anche più stretto: i triangoli enormi diventerebbero lame scure
 		r = min(r, d * 0.16);
 		a *= mix(1.0, 0.45 + 0.55 * smoothstep(0.06, 0.5, sn), clamp((r / d - 0.006) * 70.0, 0.0, 1.0));

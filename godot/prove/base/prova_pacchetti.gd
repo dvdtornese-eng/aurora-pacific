@@ -187,6 +187,15 @@ func prova_la_missione_scelta_scende_in_anticipo() -> void:
 	SceltaVolo.missione_campagna = era[2]
 
 
+## dal menu non scende la prossima missione di campagna: con poca rete toglieva banda alla battaglia scelta poi
+func prova_dal_menu_scende_solo_il_volo() -> void:
+	var pagina: PaginaFinta = PaginaFinta.new([Taglio.VOLO] as Array[StringName], "")
+	Pacchetti.usa(pagina)
+	Pacchetti.anticipa_dal_menu()
+	uguale(pagina.anticipati, String(Taglio.VOLO), "solo ciò che serve a ogni volo")
+	Pacchetti.usa(null)
+
+
 func prova_dove_il_gioco_e_intero_non_si_aspetta() -> void:
 	Pacchetti.usa(null)
 	var servono: Array[StringName] = Pacchetti.della_missione(Campagna.missione(&"op3-m1"))
@@ -459,10 +468,30 @@ func prova_sul_telefono_prima_la_sagoma_poi_il_modello() -> void:
 	verifica(not v.sagoma and v.find_child("Vicino", true, false) != null and not v.has_node(^"Sagoma"), "arrivato il resto, è il modello intero")
 	verifica(not v.find_children("Elica*", "Node3D", true, false).is_empty() and v.pilota() != null, "con la sua elica e il suo pilota")
 	for i: int in 200:
-		if Pacchetti.mancano(Pacchetti.dopo).is_empty():
+		r.giro()
+	verifica(not Pacchetti.mancano([&"aerei-a6m"]).size() and &"aerei-d3a" in Pacchetti.mancano(Pacchetti.dopo), "ciò che nessuno ha a tiro non si scarica")
+	verifica(is_instance_valid(r) and not r.is_queued_for_deletion(), "e resta pronto per chi arriverà")
+	# un altro mezzo: lontano non costa dati, avvicinandosi chiede il suo modello intero
+	var lontano: Mezzo = partita.aerei.filter(func(x: Aereo) -> bool: return x.tipo == &"d3a")[0]
+	var w: VistaAereo = VistaAereo.new()
+	radice.add_child(w)
+	w.prepara(lontano, load("res://profili/web.tres") as ProfiloGrafico)
+	viste[lontano.id] = w
+	Sessione.partita = partita
+	var posto: Vector3 = lontano.pos
+	lontano.pos = partita.giocatore.pos + Vector3(Rifornimento.ENTRO[&"aereo"] + 500.0, 0.0, 0.0)
+	for i: int in 50:
+		r.giro()
+	verifica(w.sagoma and &"aerei-d3a" in Pacchetti.mancano(Pacchetti.dopo), "lontano resta una sagoma e non si chiede niente")
+	lontano.pos = partita.giocatore.pos + Vector3(Rifornimento.ENTRO[&"aereo"] - 500.0, 0.0, 0.0)
+	for i: int in 200:
+		if not w.sagoma:
 			break
 		r.giro()
-	uguale(Pacchetti.mancano(Pacchetti.dopo), [] as Array[StringName], "e alla fine è arrivato tutto")
+	verifica(not w.sagoma, "avvicinandosi arriva il modello intero")
+	lontano.pos = posto
+	Sessione.partita = null
+	w.queue_free()
 	r.queue_free()
 	v.queue_free()
 	Pacchetti.usa(null)

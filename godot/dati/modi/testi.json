@@ -1781,6 +1781,180 @@
    "de": "Noch ein Transporter. Lass ihn nicht landen.",
    "ja": "また輸送機だ。着陸させるな。",
    "pt": "Outro transporte. Não deixe pousar."
+  },
+  "obiettivo.ferma_ricognizione": {
+   "en": "Shoot down their scout plane",
+   "it": "Abbatti il loro ricognitore",
+   "es": "Derriba su avión de reconocimiento",
+   "fr": "Abats leur avion de reconnaissance",
+   "de": "Schieß ihren Aufklärer ab",
+   "ja": "敵の偵察機を落とせ",
+   "pt": "Derrube o avião de reconhecimento deles"
+  },
+  "obiettivo.scorta_ricognizione": {
+   "en": "Cover our scout plane",
+   "it": "Proteggi il nostro ricognitore",
+   "es": "Protege nuestro avión de reconocimiento",
+   "fr": "Protège notre avion de reconnaissance",
+   "de": "Schütze unseren Aufklärer",
+   "ja": "味方の偵察機を守れ",
+   "pt": "Proteja nosso avião de reconhecimento"
+  },
+  "radio.ferma_ricognizione_1": {
+   "voce": "gregario",
+   "en": "A scout is looking for our carriers. Get him before he reports.",
+   "it": "Un ricognitore cerca le nostre portaerei. Prendilo prima che avvisi i suoi.",
+   "es": "Un avión de reconocimiento busca nuestros portaaviones. Derríbalo antes de que avise.",
+   "fr": "Un avion de reconnaissance cherche nos porte-avions. Abats-le avant qu'il prévienne.",
+   "de": "Ein Aufklärer sucht unsere Träger. Hol ihn runter, bevor er sie meldet.",
+   "ja": "偵察機が味方の空母を探している。報告される前に落とせ。",
+   "pt": "Um avião de reconhecimento procura nossos porta-aviões. Derrube antes que ele avise."
+  },
+  "radio.ferma_ricognizione_2": {
+   "voce": "gregario",
+   "en": "Another scout, all alone. Don't let him go home.",
+   "it": "Un altro ricognitore, tutto solo. Non farlo tornare a casa.",
+   "es": "Otro avión de reconocimiento, solo. Que no vuelva a casa.",
+   "fr": "Encore un avion de reconnaissance, tout seul. Ne le laisse pas rentrer.",
+   "de": "Noch ein Aufklärer, ganz allein. Lass ihn nicht heimkommen.",
+   "ja": "また偵察機だ、一機だけだ。帰すな。",
+   "pt": "Outro avião de reconhecimento, sozinho. Não deixe voltar."
+  },
+  "radio.scorta_ricognizione_1": {
+   "voce": "gregario",
+   "en": "Our scout is over their fleet, alone. Keep the fighters off him.",
+   "it": "Il nostro ricognitore è sopra la loro flotta, da solo. Tienigli lontani i caccia.",
+   "es": "Nuestro avión de reconocimiento está sobre su flota, solo. Aleja a los cazas.",
+   "fr": "Notre avion de reconnaissance est seul au-dessus de leur flotte. Éloigne les chasseurs.",
+   "de": "Unser Aufklärer ist allein über ihrer Flotte. Halt die Jäger fern.",
+   "ja": "味方の偵察機が一機で敵艦隊の上にいる。戦闘機を寄せるな。",
+   "pt": "Nosso avião de reconhecimento está sozinho sobre a frota deles. Afaste os caças."
+  },
+  "radio.scorta_ricognizione_2": {
+   "voce": "gregario",
+   "en": "Another scout going out. He needs to come back.",
+   "it": "Parte un altro ricognitore. Deve tornare indietro.",
+   "es": "Sale otro avión de reconocimiento. Tiene que volver.",
+   "fr": "Un autre avion de reconnaissance part. Il doit revenir.",
+   "de": "Noch ein Aufklärer startet. Er muss zurückkommen.",
+   "ja": "偵察機がもう一機出る。無事に帰せ。",
+   "pt": "Sai outro avião de reconhecimento. Ele precisa voltar."
+  },
+  "obiettivo.base_ovest": {
+   "en": "Knock out the west airstrip: planes, fuel, command post",
+   "it": "Distruggi la base a ovest: aerei, carburante, comando",
+   "es": "Destruye la base del oeste: aviones, combustible y mando",
+   "fr": "Détruis la base à l'ouest : avions, carburant, commandement",
+   "de": "Zerstör die Basis im Westen: Flugzeuge, Treibstoff, Kommando",
+   "ja": "西の基地の飛行機、燃料、指揮所を壊す",
+   "pt": "Destrua a base a oeste: aviões, combustível e comando"
+  },
+  "obiettivo.base_sud": {
+   "en": "Destroy the south base: command post, fuel, radio",
+   "it": "Distruggi la base a sud: comando, carburante, radio",
+   "es": "Destruye la base del sur: mando, combustible y radio",
+   "fr": "Détruis la base au sud : commandement, carburant, radio",
+   "de": "Zerstör die Basis im Süden: Kommando, Treibstoff, Funk",
+   "ja": "南の基地の指揮所、燃料、無線所を壊す",
+   "pt": "Destrua a base ao sul: comando, combustível e rádio"
+  },
+  "obiettivo.base_est": {
+   "en": "Destroy the east base: command post and fuel",
+   "it": "Distruggi la base a est: comando e carburante",
+   "es": "Destruye la base del este: mando y combustible",
+   "fr": "Détruis la base à l'est : commandement et carburant",
+   "de": "Zerstör die Basis im Osten: Kommando und Treibstoff",
+   "ja": "東の基地の指揮所と燃料を壊す",
+   "pt": "Destrua a base a leste: comando e combustível"
+  },
+  "obiettivo.copri_sbarco_sud": {
+   "en": "Cover the south landing until three tanks are ashore",
+   "it": "Proteggi lo sbarco a sud: tre carri a terra",
+   "es": "Cubre el desembarco del sur: tres tanques en tierra",
+   "fr": "Couvre le débarquement au sud : trois chars à terre",
+   "de": "Deck die Landung im Süden: drei Panzer an Land",
+   "ja": "南の上陸を援護し戦車三両を揚げる",
+   "pt": "Cubra o desembarque ao sul: três tanques em terra"
+  },
+  "radio.base_ovest_1": {
+   "voce": "gregario",
+   "en": "They have an airstrip on the west island. Hit it.",
+   "it": "Hanno una pista sull'isola a ovest. Colpiscila.",
+   "es": "Tienen una pista en la isla del oeste. Dale.",
+   "fr": "Ils ont une piste sur l'île à l'ouest. Frappe-la.",
+   "de": "Sie haben eine Piste auf der Insel im Westen. Greif sie an.",
+   "ja": "西の島に敵の飛行場がある。叩け。",
+   "pt": "Eles têm uma pista na ilha a oeste. Acerte-a."
+  },
+  "radio.base_ovest_2": {
+   "voce": "gregario",
+   "en": "The west base is working again. Shut it down.",
+   "it": "La base a ovest funziona di nuovo. Chiudila.",
+   "es": "La base del oeste funciona otra vez. Ciérrala.",
+   "fr": "La base à l'ouest marche de nouveau. Ferme-la.",
+   "de": "Die Basis im Westen läuft wieder. Mach sie dicht.",
+   "ja": "西の基地がまた動いている。止めろ。",
+   "pt": "A base a oeste funciona de novo. Feche-a."
+  },
+  "radio.base_sud_1": {
+   "voce": "gregario",
+   "en": "Enemy base on the south island. Go get it.",
+   "it": "Base nemica sull'isola a sud. Vai.",
+   "es": "Base enemiga en la isla del sur. Ve.",
+   "fr": "Base ennemie sur l'île au sud. Vas-y.",
+   "de": "Feindliche Basis auf der Insel im Süden. Los.",
+   "ja": "南の島に敵の基地。行け。",
+   "pt": "Base inimiga na ilha ao sul. Vá."
+  },
+  "radio.base_sud_2": {
+   "voce": "gregario",
+   "en": "The south base is back up. Hit it again.",
+   "it": "La base a sud è di nuovo in piedi. Colpiscila ancora.",
+   "es": "La base del sur está en pie otra vez. Dale de nuevo.",
+   "fr": "La base au sud est de nouveau debout. Frappe encore.",
+   "de": "Die Basis im Süden steht wieder. Noch einmal.",
+   "ja": "南の基地がまた立った。もう一度叩け。",
+   "pt": "A base ao sul está de pé outra vez. Acerte de novo."
+  },
+  "radio.base_est_1": {
+   "voce": "gregario",
+   "en": "They have a small base on the east island. Hit it.",
+   "it": "Hanno una piccola base sull'isola a est. Colpiscila.",
+   "es": "Tienen una base pequeña en la isla del este. Dale.",
+   "fr": "Ils ont une petite base sur l'île à l'est. Frappe-la.",
+   "de": "Sie haben eine kleine Basis auf der Insel im Osten. Greif an.",
+   "ja": "東の島に敵の小さな基地がある。叩け。",
+   "pt": "Eles têm uma base pequena na ilha a leste. Acerte-a."
+  },
+  "radio.base_est_2": {
+   "voce": "gregario",
+   "en": "The east base is back up. Hit it again.",
+   "it": "La base a est è di nuovo in piedi. Colpiscila ancora.",
+   "es": "La base del este está en pie otra vez. Dale de nuevo.",
+   "fr": "La base à l'est est de nouveau debout. Frappe encore.",
+   "de": "Die Basis im Osten steht wieder. Noch einmal.",
+   "ja": "東の基地がまた立った。もう一度叩け。",
+   "pt": "A base a leste está de pé outra vez. Acerte de novo."
+  },
+  "radio.copri_sbarco_sud_1": {
+   "voce": "gregario",
+   "en": "Our men are landing on the south island. Cover them.",
+   "it": "I nostri sbarcano sull'isola a sud. Coprili.",
+   "es": "Los nuestros desembarcan en la isla del sur. Cúbrelos.",
+   "fr": "Les nôtres débarquent sur l'île au sud. Couvre-les.",
+   "de": "Unsere Männer landen auf der Insel im Süden. Deck sie.",
+   "ja": "味方が南の島に上陸する。援護しろ。",
+   "pt": "Os nossos desembarcam na ilha ao sul. Cubra-os."
+  },
+  "radio.copri_sbarco_sud_2": {
+   "voce": "gregario",
+   "en": "Another landing in the south. Clear the beach.",
+   "it": "Un altro sbarco a sud. Libera la spiaggia.",
+   "es": "Otro desembarco en el sur. Despeja la playa.",
+   "fr": "Un autre débarquement au sud. Dégage la plage.",
+   "de": "Noch eine Landung im Süden. Mach den Strand frei.",
+   "ja": "南でまた上陸だ。浜を空けろ。",
+   "pt": "Outro desembarque ao sul. Limpe a praia."
   }
  },
  "bombardieri": {

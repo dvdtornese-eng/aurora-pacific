@@ -35,6 +35,11 @@ var abbassamento: float = 0.0           ## dB tolti adesso al mondo perché qual
 var coda: Array[Dictionary] = []        ## suoni in viaggio: {chiavi, pos, quando, db, scala}
 
 var _ora: float = 0.0                   ## secondi di simulazione sentiti
+## sul telefono i suoni si aggiornano un fotogramma sì e uno no: trenta volte al secondo bastano all'orecchio, e nella Battaglia
+## aperta sono millisecondi di processore risparmiati
+var ogni: int = 1
+var _fotogrammi: int = 0
+var _saltato: float = 0.0
 var _ascolto_prima: Vector3 = Vector3.INF
 var _vel_ascolto: Vector3 = Vector3.ZERO
 var _mondo_db: float = 0.0
@@ -42,6 +47,8 @@ var _musica_db: float = 0.0
 var _musica_radio_db: float = 0.0      ## dB tolti alla musica mentre qualcuno parla: meno che al mondo, se no alla radio sparisce
 var _spari_db: float = 0.0             ## dB tolti alla musica mentre spara chi gioca
 var _motori_spari_db: float = 0.0
+var _botta_s: float = 0.0               ## s per cui armi e motori restano giù sotto una conferma di colpo
+var _botta_db: float = 0.0
 var _tiene_giu: float = 0.0            ## s per cui il mondo resta basso dopo l'ultima voce
 var _filmato: Filmato
 
@@ -82,6 +89,7 @@ func _exit_tree() -> void:
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
 	_metti_tetto(p.nome)
+	ogni = 2 if Pacchetti.sul_telefono else 1
 
 
 func _metti_tetto(profilo: StringName) -> void:
@@ -119,7 +127,12 @@ func evento(e: Evento) -> void:
 		return
 	# l'ha colpito chi gioca: glielo dice un suono suo, subito e senza distanza, oltre a quello che arriva dal bersaglio
 	if riga.has("da_me") and io != null and e.da == io.id and not mio:
-		_metti_in_coda(riga["da_me"], e, true)
+		# l'aereo che esplode l'ha già detto l'abbattimento; un amico non è un bersaglio
+		if not (e.tipo == Evento.Tipo.ESPLOSIONE and e.nome == &"aereo") and not _amico(e, p, io):
+			_metti_in_coda(riga["da_me"], e, true)
+	# le pallottole su un cannone, un carro o un mezzo da sbarco: il nucleo non dice chi è stato preso, lo si guarda qui
+	if riga.has("da_me_su_bersaglio") and io != null and e.da == io.id and e.chi < 0 and _su_un_bersaglio(e, p, io):
+		_metti_in_coda(riga["da_me_su_bersaglio"], e, true)
 	match riga.get("speciale", ""):
 		"raffica":
 			var armi: Dictionary = tab.grezza.get("armi", {})
@@ -153,6 +166,30 @@ func evento(e: Evento) -> void:
 				_metti_in_coda([&"motore_rotto_mio" if mio else &"motore_rotto"], e, mio)
 		_:
 			_dal_mondo(e, riga, mio)
+
+
+func _amico(e: Evento, p: Partita, io: Aereo) -> bool:
+	var m: Mezzo = p.mezzo(e.chi) if e.chi >= 0 else null
+	if m != null:
+		return m.squadra == io.squadra
+	for x: Installazione in _installazioni(p):     # i cannoni di una missione non stanno fra i mezzi
+		if x.pos == e.pos:
+			return x.squadra == io.squadra
+	return false
+
+
+func _installazioni(p: Partita) -> Array:
+	var tutte: Variant = p.get(&"installazioni")     # le ha la Battaglia, non ogni partita
+	return (tutte as Dictionary).values() if tutte is Dictionary else []
+
+
+## il colpo cade dove il nucleo conta la mitragliata (battaglia.gd, _mitragliata): in mare valgono solo i mezzi
+func _su_un_bersaglio(e: Evento, p: Partita, io: Aereo) -> bool:
+	for x: Installazione in _installazioni(p):
+		if x.vivo and x.squadra != io.squadra and x.raffiche_per_cadere > 0 and Compiti.piano(x.pos, e.pos) <= x.raggio \
+				and (e.tipo != Evento.Tipo.COLPO_MARE or x is Veicolo):
+			return true
+	return false
 
 
 func _dal_mondo(e: Evento, riga: Dictionary, mio: bool) -> void:
@@ -202,6 +239,10 @@ func _suona(v: Dictionary, nel_mondo: bool, distanza: float) -> void:
 		var voce_nuova: VoceAudio = voci.avvia(s, s.db + float(v["db"]), 1.0, nel_mondo, v["pos"])
 		if voce_nuova != null and nel_mondo and v["scala"] != 1.0:
 			(voce_nuova.lettore as AudioStreamPlayer3D).unit_size = s.unit * float(v["scala"])
+		# una conferma di colpo si fa largo: per un attimo armi e motori scendono
+		var conferme: Dictionary = tab.grezza.get("conferme", {})
+		if voce_nuova != null and conferme.has(chiave):
+			_botta_s = maxf(_botta_s, float(conferme[chiave]))
 
 
 func _senti_combattimento(e: Evento, io: Aereo, mio: bool) -> void:
@@ -222,6 +263,12 @@ func fotogramma(delta: float) -> void:
 	var p: Partita = Sessione.partita
 	if p == null:
 		return
+	_saltato += delta
+	_fotogrammi += 1
+	if _fotogrammi % ogni != 0:
+		return
+	delta = _saltato
+	_saltato = 0.0
 	_ora += delta
 	var vero: float = delta / maxf(Engine.time_scale, 0.05)
 	var io: Aereo = p.giocatore
@@ -255,11 +302,16 @@ func _consegna(qui: Vector3) -> void:
 	var i: int = 0
 	while i < coda.size():
 		var v: Dictionary = coda[i]
+		if _ora < float(v.get("guarda", 0.0)):     # ancora lontano dall'arrivare: nella Battaglia aperta in coda ce ne sono centinaia
+			i += 1
+			continue
 		var d: float = qui.distance_to(v["pos"])
-		if (_ora - float(v["quando"])) * velocita_suono >= d:
+		var manca: float = d / velocita_suono - (_ora - float(v["quando"]))
+		if manca <= 0.0:
 			coda.remove_at(i)
 			_suona(v, true, d)
 		else:
+			v["guarda"] = _ora + manca * 0.5       # chi ascolta non va tanto veloce da dimezzare il tempo che manca
 			i += 1
 
 
@@ -312,7 +364,11 @@ func _abbassa(delta: float) -> void:
 	var motori_spari: float = float(tab.grezza.get("motori_sotto_i_miei_spari_db", 0.0)) if raffiche.sparo_io() else 0.0
 	_motori_spari_db = move_toward(_motori_spari_db, motori_spari, delta * (60.0 if motori_spari < _motori_spari_db else 12.0))
 	var motori_db: float = maxf(abbassamento, float(tab.grezza.get("radio_motori_db", -10.0))) + _motori_spari_db
-	BusAudio.abbassa(minf(abbassamento, _mondo_db), _musica_db, minf(motori_db, _mondo_db))
+	# giù di colpo, su in un decimo di secondo
+	var botta: float = float(tab.grezza.get("conferme", {}).get("db", 0.0)) if _botta_s > 0.0 else 0.0
+	_botta_s = maxf(_botta_s - delta, 0.0)
+	_botta_db = botta if botta < _botta_db else move_toward(_botta_db, botta, delta * 90.0)
+	BusAudio.abbassa(minf(abbassamento, _mondo_db), _musica_db, minf(motori_db, _mondo_db), _botta_db)
 
 
 # ---------------------------------------------------------------- per gli altri pezzi
@@ -387,6 +443,8 @@ func azzera() -> void:
 	_musica_db = 0.0
 	_musica_radio_db = 0.0
 	_spari_db = 0.0
+	_botta_s = 0.0
+	_botta_db = 0.0
 	BusAudio.tettuccio(false)
 	BusAudio.abbassa(0.0, 0.0)
 

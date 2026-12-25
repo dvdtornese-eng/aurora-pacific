@@ -13,6 +13,8 @@ extends Node3D
 const SHADER: Shader = preload("res://effetti/scoppi/particelle.gdshader")
 const POSTI_PC: int = 28          ## effetti interi insieme
 const POSTI_TELEFONO: int = 14
+const VICINO_DA_VEDERE: float = 5000.0      ## m: oltre, una bomba è un puntino e il posto lo cede
+const DA_VEDERE: float = 3.0       ## s: un aereo, una bomba o un siluro appena scoppiati non cedono il posto alla contraerea (25/12: vicino a una nave sparivano appena nati)
 const PARTICELLE: int = 64        ## per effetto
 const COLPETTI: int = 480         ## particelle dei colpi piccoli, ad anello
 const CORTINA: int = 1350         ## particelle degli scoppi contraerei lontani, ad anello: nove per salva, 150 salve in cielo
@@ -138,6 +140,12 @@ func lancia(nome: StringName, pos: Vector3, scala: float = 1.0, verso: Vector3 =
 	var lontano: float = distanza(pos)
 	for s: Dictionary in _in_ordine(_ricette[nome], RenderingServer.get_current_rendering_method() == "gl_compatibility"):
 		n = _riempi(s, n, pos, scala, verso, vel, suolo, lontano, Mondo.tempo - gia_da, PARTICELLE)
+	if r.has("cresce"):            # si ingrandisce con la distanza a ogni fotogramma: chi passa accanto lo vede della sua misura vera
+		var piu_a_lungo: float = pow(clampf(lontano / SI_VEDE_FINO_A, 1.0, r["cresce"]), 0.25)
+		p.libero_da += float(r["durata"]) * (piu_a_lungo - 1.0)
+		for i: int in n:
+			_dati[i * NUMERI + 10] *= piu_a_lungo
+			_dati[i * NUMERI + 18] = r["cresce"]
 	if tinta != Color.WHITE:       # l'acqua colorata delle granate navali
 		for i: int in n:
 			_dati[i * NUMERI + 12] *= tinta.r
@@ -422,6 +430,8 @@ func _libera(pos: Vector3) -> Posto:
 		if p.id < 0:
 			return p
 		var v: float = distanza(p.pos) * (0.4 if p.libero_da == INF else 1.0) + (Mondo.tempo - p.nato) * 150.0
+		if p.nome != &"flak" and p.libero_da != INF and absf(Mondo.tempo - p.nato) < DA_VEDERE and distanza(p.pos) < VICINO_DA_VEDERE:
+			v -= 1.0e5
 		if v > voto:
 			voto = v
 			peggio = p
