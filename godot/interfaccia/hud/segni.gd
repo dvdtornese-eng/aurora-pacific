@@ -63,6 +63,10 @@ const MIRINO: float = 1.0              ## l'anello e le tacche di mira
 const BARRE: int = 16                  ## cose a terra senza sagoma che mostrano la sola barretta, le più vicine
 const BARRE_POCHE: int = 10            ## su telefono e tablet
 const BARRE_FITTE: float = 14.0        ## punti: più vicine di così ne resta una
+const BARRA_INTERA: float = 0.5        ## la barretta di chi è intero sta indietro, quella di chi è colpito si fa notare
+const BARRA_COLPITA: float = 0.75
+const TARGA_VELO: float = 0.55         ## la targa con la lettera dell'obiettivo sta in mezzo agli aerei: si vede attraverso
+const ADDOSSO: float = 12.0            ## punti: entro tanto dalle mie ali e dalla fusoliera niente barrette di terra
 const CONO_SGUARDO: float = 0.12       ## rad attorno al muso: ciò che si sta traguardando ha sempre il suo segno (direttiva R12)
 const SGUARDO_M: Array[float] = [5000.0, 9000.0, 4000.0]   ## m fin dove si traguarda un aereo, una nave, qualcosa a terra
 const MUTO_S: float = 2.0              ## s senza un segno da seguire prima che compaia la riserva: un buco fra due segni non la chiama
@@ -543,6 +547,7 @@ func _barre(partita: Partita, io: Aereo, camera: Camera3D, scena: ScenaVolo, sch
 	for i: int in quanti:
 		gia[segni[i].id] = true
 	var messe: PackedVector2Array = []
+	var ali: PackedVector2Array = _mie_ali(io, camera, scena)
 	for voce: Array in vicine:
 		if messe.size() >= (BARRE_POCHE if pochi else BARRE):
 			break
@@ -551,7 +556,7 @@ func _barre(partita: Partita, io: Aereo, camera: Camera3D, scena: ScenaVolo, sch
 		if gia.has(m.id) or camera.is_position_behind(p):
 			continue
 		var s2: Vector2 = _schermo(camera, p)
-		if not schermo.has_point(s2) or Array(messe).any(func(q: Vector2) -> bool: return q.distance_squared_to(s2) < BARRE_FITTE * BARRE_FITTE):
+		if not schermo.has_point(s2) or _addosso(s2 + Vector2.UP * (MARCA + 5.0), ali) or Array(messe).any(func(q: Vector2) -> bool: return q.distance_squared_to(s2) < BARRE_FITTE * BARRE_FITTE):
 			continue
 		messe.append(s2)
 		var s: Segno = _segno(Specie.BARRA, m.id, s2)
@@ -561,6 +566,28 @@ func _barre(partita: Partita, io: Aereo, camera: Camera3D, scena: ScenaVolo, sch
 		s.colore = CREMA if m.visto_come == &"ignoto" else (rosso if m.pare_nemico(io) else blu)
 		s.dist = voce[0]
 		s.alfa = maxf(ALFA_AMICO, sfuma(voce[0]))     # è un filo di pochi punti: se sbiadisce non c'è più
+
+
+## le ali e la fusoliera del mio aereo sullo schermo, a due punti per volta: una barretta di terra lì sopra gli resterebbe scritta addosso
+func _mie_ali(io: Aereo, camera: Camera3D, scena: ScenaVolo) -> PackedVector2Array:
+	var qui: Vector3 = _in_scena(io, scena)
+	if camera.is_position_behind(qui):
+		return PackedVector2Array()
+	var vista: VistaMezzo = scena.viste.get(io.id) if scena != null else null
+	var basi: Basis = vista.global_basis.orthonormalized() if vista != null else Basis(io.assetto)
+	var mis: Vector3 = vista.misure() if vista != null else Vector3(12.0, 4.0, 10.0)
+	var punti: PackedVector2Array = []
+	for mezza: Vector3 in [basi.x * mis.x / 2.0, basi.z * mis.z / 2.0]:
+		punti.append(_schermo(camera, qui - mezza))
+		punti.append(_schermo(camera, qui + mezza))
+	return punti
+
+
+static func _addosso(p: Vector2, ali: PackedVector2Array) -> bool:
+	for i: int in range(0, ali.size(), 2):
+		if p.distance_to(Geometry2D.get_closest_point_to_segment(p, ali[i], ali[i + 1])) < ADDOSSO:
+			return true
+	return false
 
 
 ## chi spara da dietro: il più vicino (su computer i due più vicini). Il segno sta nella metà bassa del bordo: al centro se è dritto
@@ -1112,14 +1139,15 @@ func _trattini_di_lato(s: Segno, tinta: Color) -> void:
 		tratto(da, da + Vector2(verso * 4.0, 0), Color(tinta, VELO * tinta.a), FILO_FORTE)
 
 
-## la barretta di quanto gli resta, sopra la sagoma: sottile, lunga uguale per tutti, del colore di chi è (rossa i nemici, blu gli amici)
+## la barretta di quanto gli resta, sopra la sagoma: un filo, lungo uguale per tutti, del colore di chi è (rossa i nemici, blu gli amici)
 func _barra_vita(p: Vector2, r: float, resta: float, tinta: Color) -> void:
 	if resta < 0.0:
 		return
-	var larga: float = MARCA * 2.0
-	var b: Rect2 = Rect2(p.x - larga / 2.0, p.y - r - 6.0, larga, 1.4)
-	barra(b.grow(0.5), Color(0, 0, 0, 0.3 * tinta.a))
-	barra(Rect2(b.position, Vector2(maxf(1.0, larga * resta), b.size.y)), Color(tinta, 0.65 * tinta.a))
+	var larga: float = MARCA * 1.6
+	var b: Rect2 = Rect2(p.x - larga / 2.0, p.y - r - 5.0, larga, 1.0)
+	barra(b.grow(0.4), Color(0, 0, 0, 0.25 * tinta.a))
+	var pieno: float = BARRA_INTERA if resta >= 0.999 else BARRA_COLPITA
+	barra(Rect2(b.position, Vector2(maxf(1.0, larga * resta), b.size.y)), Color(tinta, pieno * tinta.a))
 
 
 ## la distanza scritta di un segno, rifatta solo quando cambia
@@ -1230,8 +1258,8 @@ func _draw() -> void:
 					_etichetta(s, p + s.dove, s.alfa_scritta)
 			Specie.FRONTE:
 				var q: Rect2 = Rect2(p - Vector2(s.lato, s.lato) / 2.0, Vector2(s.lato, s.lato))
-				barra(q.grow(1.2), Color(SCURO, 0.55 * s.alfa))
-				barra(q, tinta)
+				barra(q.grow(1.2), Color(SCURO, 0.3 * s.alfa))
+				barra(q, Color(tinta, TARGA_VELO * tinta.a))
 				numero(s.lettera, p, 11, Color(CREMA, minf(1.0, s.alfa + 0.25)))
 				if s.scritta and not s.grande:
 					numero(_metri(s), p + Vector2(0, 14.0), 10, Color(CREMA, s.alfa))

@@ -29,8 +29,8 @@ class Schieramento extends "res://prove/interfaccia/finta_volo.gd":
 			a.intento.bersaglio = giocatore.id
 			attaccanti.append(a.id)
 		_altro(Ordigno.new(), 200, Vector3(40, -60, -600))
-		_altro(Batteria.new(), 201, Vector3(-60, -200, -900))
-		_altro(Installazione.new(), 300, Vector3(150, -300, -1500))
+		_altro(Batteria.new(), 201, Vector3(-550, -200, -900))
+		_altro(Installazione.new(), 300, Vector3(700, -300, -1500))
 		var l: Aereo = aggiungi(&"a6m", Mezzo.GIAPPONE, giocatore.pos + Vector3(-300, 100, -4200), 110.0)
 		l.id = 302
 
@@ -151,6 +151,20 @@ func prova_la_barra_della_salute_su_tutto() -> void:
 			var s: RefCounted = b.hud.segni.segni[i]
 			if s.specie in [Segni.Specie.RIQUADRO, Segni.Specie.PUNTO, Segni.Specie.AMICO, Segni.Specie.BARRA]:
 				verifica(s.vita >= 0.0, "%s: il segno %d sa quanto gli resta" % [formato, s.id])
+		# ciò che sta dietro il mio aereo non gli scrive addosso la barretta; spostato di lato ce l'ha
+		var occhio: Vector3 = b.camera.global_position + p.giocatore.pos - Mondo.in_scena(p.giocatore.pos)
+		var dietro: Installazione = Installazione.new()
+		dietro.id = 302
+		dietro.squadra = Mezzo.GIAPPONE
+		# la barretta si disegna sopra il suo posto: è lei, non il posto, a dover stare fuori dalle ali
+		var sotto: Vector2 = b.hud.segni._schermo(b.camera, Mondo.in_scena(p.giocatore.pos)) + Vector2.DOWN * (Segni.MARCA + 5.0)
+		dietro.pos = occhio + b.camera.project_ray_normal(sotto * b.hud.segni.k) * 700.0
+		p.altri.append(dietro)
+		_rifai_segni(b, [])
+		verifica(_del(b, 302) == null, "%s: sul mio aereo niente barretta di terra" % formato)
+		dietro.pos.x += 600.0
+		_rifai_segni(b, [])
+		verifica(_del(b, 302, Segni.Specie.BARRA) != null, "%s: di lato la barretta torna" % formato)
 		b.smonta()
 
 
