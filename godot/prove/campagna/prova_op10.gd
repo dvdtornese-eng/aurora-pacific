@@ -271,12 +271,15 @@ func prova_op10_m1_allungare() -> void:
 	for r: int in range(1, 9):
 		verifica(not b.in_piedi(StringName("riva_%d" % r)), "op10-m1: all'ordine nessuna postazione di riva resta in piedi in mezzo ai nostri")
 	var prima: int = b.installazioni[&"marines"].colpi
-	_spara_sulla_sabbia(b, &"sabbia_2")
+	# il pilota di prova può aver già raso lui una sabbia prima dell'ordine (dipende da come va la partita): se ne prende una ancora loro
+	var sabbia: int = 2 if b.in_piedi(&"sabbia_2") else 3
+	verifica(b.in_piedi(StringName("sabbia_%d" % sabbia)), "op10-m1: all'ordine resta una sabbia ancora loro (la %d)" % sabbia)
+	_spara_sulla_sabbia(b, StringName("sabbia_%d" % sabbia))
 	for k: int in 30:
 		b.eventi.clear()
 		b.passo(chi.decidi(b))
 		b.passo_n += 1
-	verifica(b.storia.scattati.has(&"nostri_sabbia_2"), "op10-m1: dopo l'ordine una raffica lì cade sui nostri")
+	verifica(b.storia.scattati.has(StringName("nostri_sabbia_%d" % sabbia)), "op10-m1: dopo l'ordine una raffica lì cade sui nostri")
 	uguale(b.installazioni[&"marines"].colpi, prima + 3, "op10-m1: e lo sbarco ne paga il prezzo")
 	uguale(b.storia.stati.get("allunga", &""), &"fallito", "op10-m1: l'obiettivo di allungare è perso")
 
