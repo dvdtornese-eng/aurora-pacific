@@ -74,6 +74,18 @@ func secondi() -> float:
 	return passo_n * DT
 
 
+## tutti i mezzi per id, per chi ne cerca tanti nello stesso fotogramma (`mezzo` li scorre uno a uno)
+func per_id() -> Dictionary[int, Mezzo]:
+	var t: Dictionary[int, Mezzo] = {}
+	for a: Aereo in aerei:
+		t[a.id] = a
+	for n: Nave in navi:
+		t[n.id] = n
+	for m: Mezzo in altri:
+		t[m.id] = m
+	return t
+
+
 func mezzo(id: int) -> Mezzo:
 	for a: Aereo in aerei:
 		if a.id == id:

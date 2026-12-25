@@ -187,6 +187,15 @@ func prova_la_missione_scelta_scende_in_anticipo() -> void:
 	SceltaVolo.missione_campagna = era[2]
 
 
+## dal menu non scende la prossima missione di campagna: con poca rete toglieva banda alla battaglia scelta poi
+func prova_dal_menu_scende_solo_il_volo() -> void:
+	var pagina: PaginaFinta = PaginaFinta.new([Taglio.VOLO] as Array[StringName], "")
+	Pacchetti.usa(pagina)
+	Pacchetti.anticipa_dal_menu()
+	uguale(pagina.anticipati, String(Taglio.VOLO), "solo ciò che serve a ogni volo")
+	Pacchetti.usa(null)
+
+
 func prova_dove_il_gioco_e_intero_non_si_aspetta() -> void:
 	Pacchetti.usa(null)
 	var servono: Array[StringName] = Pacchetti.della_missione(Campagna.missione(&"op3-m1"))
