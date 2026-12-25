@@ -3,7 +3,8 @@ extends Prova
 ## ondate partono da ponti e piste, chi torna lo fa dove nessuno guarda, lo scenario cambia con la data. Per tararla a mano: prove/modi/lunga.tscn.
 
 const MINUTI: float = 3.5
-const FUORI_TIRO: float = 9000.0       ## m: il doppio di quanto tira qualunque cannone navale del gioco
+const FUORI_TIRO: float = 6000.0       ## m: oltre la portata dei pezzi grossi delle navi (Batteria.PESANTI_M)
+const ARRIVA_A: float = 10000.0        ## m: «le navi un po' più vicine» (Davide, 25/12): da dove si parte la prima portaerei nemica è entro qui
 const OGNI_S: float = 90.0             ## s fra un'ondata e l'altra della stessa parte
 const TIPI_MIN: int = 14               ## tipi di aerei in una battaglia, oltre a quello di chi gioca
 const TIPI_MAX: int = 20               ## ogni tipo in più si scarica e resta in memoria: sul telefono non si va oltre
@@ -126,7 +127,17 @@ func prova_lo_schieramento_e_quello_di_midway() -> void:
 	for v: Array in [[Mezzo.GIAPPONE, ["akagi", "hiryu", "kaga", "soryu"]], [Mezzo.USA, ["enterprise", "hornet", "yorktown"]]]:
 		(ponti[v[0]] as Array).sort()
 		uguale(ponti[v[0]], v[1], "le portaerei del 4 giugno 1942")
-	verifica(_fra_le_flotte(uno) > FUORI_TIRO, "lontane fin dall'inizio")
+	verifica(FUORI_TIRO > Batteria.PESANTI_M and _fra_le_flotte(uno) > FUORI_TIRO, "lontane fin dall'inizio")
+	for b: Battaglia in [uno, due]:
+		var portaerei: float = INF
+		var qualunque: float = INF
+		for n: Nave in b.navi:
+			if n.squadra != b.giocatore.squadra:
+				qualunque = minf(qualunque, Compiti.piano(n.pos, b.giocatore.pos))
+				if n.classe == &"portaerei":
+					portaerei = minf(portaerei, Compiti.piano(n.pos, b.giocatore.pos))
+		verifica(portaerei < ARRIVA_A, "%s: ma la prima portaerei nemica si raggiunge presto (%.1f km)" % [b.giocatore.tipo, portaerei / 1000.0])
+		verifica(qualunque > 1200.0, "%s: e non si comincia addosso a una nave (%.0f m)" % [b.giocatore.tipo, qualunque])
 
 
 ## «poi deve essere tipo age of empires»: ognuno ha un compito scritto nello scenario, e ciò che nomina esiste
