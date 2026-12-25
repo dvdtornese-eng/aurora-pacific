@@ -199,3 +199,4 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 25/12 13:37 | Contraerea: lo schermo vibra ancora troppo, più moderata; la grafica va bene. Nella battaglia aperta lo seguiva anche da molto lontano dalle navi: assicurare distanze precise (forse cannoni a terra) | in corso | Contraerea | suo giudizio |
 | 25/12 13:37 | Aiuto al tiro ancora un po' più leggero | in corso | Mira | suo giudizio |
 | 25/12 13:37 | Simboli dell'HUD su nemici e amici ancora troppo evidenziati: più fini e più trasparenti, si deve vedere l'aereo lontano | da unire | Simboli dell'HUD | `prova_hud_segni`; suo giudizio |
+| 25/12 14:25 | Navi e tutti gli altri oggetti devono avere la barra della salute (controllare cosa manca) | da unire | Simboli dell'HUD | `prova_hud_segni` (barra su tutto); suo giudizio |
