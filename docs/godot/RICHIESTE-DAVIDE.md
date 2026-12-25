@@ -129,8 +129,8 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 ## Schermo e menu
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
-| 23/12 | R12 Appena inquadro un mezzo, segno: avversario rombo (giallo il bersaglio, rosso gli altri), amico quadrato blu; sottile, con barra della salute e senza frecce sopra; uguale sulla mappa; bene le frecce dei nemici fuori schermo; una barra anche per il mio aereo | da provare | Interfaccia | `prova_hud_segni`; foto |
-| 23/12 | Mappa di volo con le isole e qualche dettaglio del terreno | da provare | Interfaccia | `prova_carta`; foto |
+| 23/12 | R12 Appena inquadro un mezzo, segno: avversario rombo (giallo il bersaglio, rosso gli altri), amico quadrato blu; sottile, con barra della salute e senza frecce sopra; uguale sulla mappa; bene le frecce dei nemici fuori schermo; una barra anche per il mio aereo | da unire | Interfaccia | `prova_hud_segni`, `prova_carta`; Battaglia aperta su iPhone (foto 25/12): barre sottili, non sopra il mio aereo, lettere A-D anche sulla mappa |
+| 23/12 | Mappa di volo con le isole e qualche dettaglio del terreno | da unire | Interfaccia | `prova_carta`; Battaglia aperta su iPhone in piedi e di lato con atolli e isolette (foto 25/12) |
 | 22/12 | iPhone e tablet: pochi pulsanti (Call of Duty Mobile); carrello, rallentamento e atterraggio automatici | provata (prove e foto iPhone e iPad; manca apparecchio vero) | Visuali | `prova_hud`, `prova_a_dito`, `prova_piste` |
 | 22/12 | Strumenti piccoli a semicerchio sulla mappa, che si ingrandiscono al tocco | provata (tocco finto in tutti i formati e foto) | Visuali | `prova_comandi` (la carta si ingrandisce), `prova_hud` |
 | 18/12, 22/12 | Niente scritte sopra il volo: tutto via radio, testo piccolo di lato | provata 23/12 | | `prova_radio` |
