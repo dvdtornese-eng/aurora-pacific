@@ -54,7 +54,7 @@
 
   "lamiera_mia": { "file": ["lamiera_mia1", "lamiera_mia2", "lamiera_mia3"], "bus": "Effetti", "db": -8.5, "db_var": 2, "tono_var": 0.08, "priorita": 88, "insieme": 3, "pausa": 0.16 },
   "lamiera": { "file": ["lamiera1", "lamiera2", "lamiera3"], "bus": "Effetti", "db": -8.7, "db_var": 2, "tono_var": 0.1, "unit": 60, "max": 1500, "priorita": 62, "insieme": 3, "pausa": 0.25 },
-  "acqua": { "file": ["acqua1", "acqua2", "acqua3"], "bus": "Effetti", "db": -7.5, "db_var": 2, "tono_var": 0.12, "unit": 40, "max": 900, "priorita": 30, "insieme": 4, "pausa": 0.12 },
+  "acqua": { "file": ["acqua1", "acqua2", "acqua3"], "bus": "Effetti", "db": -7.5, "db_var": 2, "tono_var": 0.12, "unit": 40, "max": 900, "priorita": 30, "insieme": 4, "pausa": 0.25 },
   "terra": { "file": ["terra1", "terra2"], "bus": "Effetti", "db": -6.5, "db_var": 2, "tono_var": 0.12, "unit": 40, "max": 900, "priorita": 30, "insieme": 3, "pausa": 0.25 },
   "tuffo": { "file": ["tuffo_grande"], "bus": "Effetti", "db": -5, "tono_var": 0.08, "unit": 140, "max": 3500, "priorita": 60, "insieme": 3 },
   "colonna": { "file": ["colonna1", "colonna2"], "bus": "Effetti", "db": -6.2, "tono_var": 0.07, "unit": 180, "max": 5000, "priorita": 66, "insieme": 4 },
