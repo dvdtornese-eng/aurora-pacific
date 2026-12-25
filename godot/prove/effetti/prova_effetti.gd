@@ -268,7 +268,7 @@ func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
 		scena.regia.aggiorna(1.0 / 30.0)
 		massimo = maxf(massimo, ferma.basis.z.angle_to(scena.regia.camera.global_transform.basis.z))
 	var punti: float = massimo / (2.0 * tan(deg_to_rad(scena.regia.camera.fov) * 0.5)) * 390.0
-	verifica(punti > 1.0 and punti < 3.5, "su un iPhone coricato si muove di %.1f punti: si sente, leggero (Davide 24/12)" % punti)
+	verifica(punti > 0.8 and punti < 2.2, "su un iPhone coricato si muove di %.1f punti: si sente, leggero (Davide 24/12 e 25/12)" % punti)
 	for i: int in 90:                                     # anche il brontolio dello scoppio, più lento, si spegne
 		scena.regia.aggiorna(1.0 / 30.0)
 	verifica(ferma.basis.z.angle_to(scena.regia.camera.global_transform.basis.z) < 0.001, "e dopo tre secondi è di nuovo fermo")
@@ -281,7 +281,7 @@ func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
 		scena.regia.aggiorna(1.0 / 30.0)
 		massimo = maxf(massimo, ferma.basis.z.angle_to(scena.regia.camera.global_transform.basis.z))
 	punti = massimo / (2.0 * tan(deg_to_rad(scena.regia.camera.fov) * 0.5)) * 390.0
-	verifica(punti > 1.5 and punti < 3.5, "colpito dalla contraerea si muove di %.1f punti: si capisce e non disturba la mira" % punti)
+	verifica(punti > 1.0 and punti < 2.2, "colpito dalla contraerea si muove di %.1f punti: si capisce e non disturba la mira" % punti)
 	e._scena = null
 	scena.regia.free()
 	scena.free()
@@ -534,8 +534,8 @@ func prova_la_resistenza_disegnata_e_quella_dei_dati() -> void:
 	var arma: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/armi/m2_50.json"))
 	var vista: ArmiViste.Vista = ArmiViste.new().di(&"m2_50", Mezzo.USA)
 	var nucleo: Armi.Arma = Armi.new().arma(&"m2_50")
-	vicino(vista.resistenza, float(arma["resistenza"]), 1e-9, "gli altri aerei: l'arma com'è")
-	vicino(vista.resistenza_tesa, float(arma["resistenza"]) * ArmiViste.resistenza_volo(), 1e-9, "chi gioca: arma per volo_colpi")
+	vicino(vista.resistenza, float(arma["resistenza"]) / ArmiViste.volo_colpi("gittata"), 1e-9, "gli altri aerei: l'arma con la gittata più lunga")
+	vicino(vista.resistenza_tesa, float(arma["resistenza"]) / ArmiViste.volo_colpi("gittata") * ArmiViste.volo_colpi("resistenza"), 1e-9, "chi gioca: arma per volo_colpi")
 	vicino(vista.resistenza, nucleo.resistenza, 1e-9, "come il nucleo")
 	vicino(vista.resistenza_tesa, nucleo.resistenza_tesa, 1e-9, "come il nucleo, colpi di chi gioca")
 

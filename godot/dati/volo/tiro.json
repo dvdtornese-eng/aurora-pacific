@@ -4,12 +4,14 @@
  "profili": {"arcade": {"letalita": 1.8}, "realistica": {"letalita": 1.0}},
  "volo_colpi": {
   "nota": "23/12, Davide: i colpi fra aerei vanno dritti (nessuna caduta) e arrivano lontano. «resistenza» moltiplica quella scritta in ogni arma (meno di 1 = perdono meno velocità). La contraerea tira ancora a parabola",
-  "resistenza": 0.5
+  "resistenza": 0.5,
+  "gittata": 1.15,
+  "nota_gittata": "Davide, 25/12: gittata leggermente più lunga per i proiettili di tutti gli aerei. Ogni arma arriva «gittata» volte più lontano con la stessa forza (vive di più, l'aria la frena di meno) vale anche per la portata dei mitraglieri. Di altrettanto sono cresciute le distanze da cui si apre il fuoco, che stanno in presa.gd (chi gioca), postazioni.gd (torrette), profili_ia.gd e pilota_ia.gd (piloti dell'IA)"
  },
  "giocatore": {
   "nota": "Quanto fanno male i colpi di chi gioca. «presa»: quando c'è il cerchio del mirino (volo arcade o a dito); «senza_presa»: «Realistico» senza dito; in più col cerchio: «caccia» sui caccia nemici (più basso = reggono di più), «bombardiere» su chi non è un caccia",
-  "aiuto": {"quota": 0.7, "gradi": 3.5},
-  "nota_aiuto": "Davide, 24/12 12:52: l'aiuto al tiro torna, ma «un minimo», meno di com'era. Un colpo di chi gioca, col nemico nel cerchio del mirino, esce dalla canna girato verso il punto d'anticipo di «quota» dell'errore (0 = nessun aiuto, 1 = tutto) e mai più di «gradi». Fino al 23/12 era quota 1 e 8,6 gradi. Scelti con 48 partite dei pollici finti su op1-m1: si abbatte poco meno di allora. Si regola insieme a «margine_m»: i due aiuti si sommano",
+  "aiuto": {"quota": 0.6, "gradi": 3.0},
+  "nota_aiuto": "Davide, 24/12 12:52: l'aiuto al tiro torna, ma «un minimo», meno di com'era. Un colpo di chi gioca, col nemico nel cerchio del mirino, esce dalla canna girato verso il punto d'anticipo di «quota» dell'errore (0 = nessun aiuto, 1 = tutto) e mai più di «gradi». Fino al 23/12 era quota 1 e 8,6 gradi; il 24/12 quota 0,7 e 3,5 gradi. Davide, 25/12: «va bene, ancora più leggera, poco ancora». Sotto i 3 gradi, a 15 fotogrammi al secondo il pollice finto non abbatte quasi più nessuno. Si regola insieme a «margine_m»: i due aiuti si sommano",
   "margine_m": 2.5,
   "nota_margine": "Davide, 24/12: conta ciò che si vede. Un colpo di chi gioca che passa entro tanti metri dalla sagoma di un aereo è a segno (nel vecchio gioco bastava passare a 8 m dal centro di uno Zero, largo 11: 2,5 m oltre l'ala). Era 5 finché mancava l'aiuto. 0 = solo centri pieni",
   "presa": {"facile": 0.95, "medio": 0.65, "difficile": 0.65},

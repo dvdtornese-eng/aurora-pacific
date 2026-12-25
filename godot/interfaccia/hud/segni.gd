@@ -48,12 +48,21 @@ const SOPRA_FRONTE: float = 34.0       ## punti fra la nave (o il posto) e la su
 const SOPRA_BARRA: float = 18.0        ## punti fra la cima del segno di una nave, che ha la barra della vita, e la sua lettera
 const RISERVA: int = -100              ## il posto della freccia di riserva
 const MARCA: float = 9.0               ## punti: la misura di rombi e quadrati, una sola, vicino o lontano (Davide, 24/12)
-const FILO: float = 0.9                ## spessore delle sagome: sottili (Davide, 23 e 24/12)
-const FILO_FORTE: float = 1.4          ## il bersaglio
-const FILO_SCORTA: float = 1.6         ## chi si scorta: stesso blu degli amici, si riconosce dal tratto
+const FILO: float = 0.7                ## spessore delle sagome: sottilissimo (Davide, 23, 24 e 25/12)
+const FILO_FORTE: float = 1.0          ## il bersaglio
+const FILO_SCORTA: float = 1.2         ## chi si scorta: stesso blu degli amici, si riconosce dal tratto
 ## i bordi sfumati: sotto il filo un'ombra larga e tenue (si legge sul mare come sulle nuvole) e un alone del suo colore
-const OMBRA: float = 2.2               ## di quanto l'ombra è più larga del filo
-const ALONE: float = 1.2
+const OMBRA: float = 1.4               ## di quanto l'ombra è più larga del filo
+const ALONE: float = 0.8
+## e trasparenti (Davide, 25/12: i simboli si devono vedere appena, sopra viene l'aereo): quanto copre ogni passata
+const VELO: float = 0.7                ## il filo del suo colore: sotto, sul mare scuro, non si trova più
+const VELO_ALONE: float = 0.15
+const VELO_OMBRA: float = 0.12
+const CHIARO_AMICO: float = 0.3        ## il blu degli amici si schiarisce, se no sul mare blu sparisce
+const MIRINO: float = 1.0              ## l'anello e le tacche di mira
+const BARRE: int = 16                  ## cose a terra senza sagoma che mostrano la sola barretta, le più vicine
+const BARRE_POCHE: int = 10            ## su telefono e tablet
+const BARRE_FITTE: float = 14.0        ## punti: più vicine di così ne resta una
 const CONO_SGUARDO: float = 0.12       ## rad attorno al muso: ciò che si sta traguardando ha sempre il suo segno (direttiva R12)
 const SGUARDO_M: Array[float] = [5000.0, 9000.0, 4000.0]   ## m fin dove si traguarda un aereo, una nave, qualcosa a terra
 const MUTO_S: float = 2.0              ## s senza un segno da seguire prima che compaia la riserva: un buco fra due segni non la chiama
@@ -64,7 +73,7 @@ enum Genere { AEREO, NAVE, TERRA }      ## che cos'è: decide solo fin dove si t
 enum Forma { CERCHIO, ROMBO, QUADRATO }  ## rombo avversario, quadrato amico (Davide, 23/12); cerchio: non si sa ancora chi sia
 const ROMBO_LARGO: float = 1.15          ## il rombo, a pari raggio, sembra più piccolo del quadrato
 const QUADRATO_STRETTO: float = 0.88     ## e il quadrato più grande
-enum Specie { RIQUADRO, PUNTO, AMICO, FRECCIA, MIRA, ANTICIPO, OBIETTIVO, OBIETTIVO_FUORI, LUOGO, CODA, FRONTE }
+enum Specie { RIQUADRO, PUNTO, AMICO, FRECCIA, MIRA, ANTICIPO, OBIETTIVO, OBIETTIVO_FUORI, LUOGO, CODA, FRONTE, BARRA }
 
 
 ## chi mi sta in coda e spara (Davide, 23/12, come in Ace Combat): un segno sul bordo, dalla parte dove sta
@@ -499,6 +508,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 		s.lato = 1.25 if angoli.size() == 1 else 1.0
 	_obiettivi(io, camera, dentro, occhio, di_missione, interi, riquadri, principale, ignoti)
 	_fronti(camera, dentro, occhio)
+	_barre(partita, io, camera, scena, schermo, colore_nemico, colore_amico)
 	muto = 0.0 if _c_e_da_seguire(lasciati) else muto + delta
 	if muto > MUTO_S and riserva.has("pos"):
 		_di_riserva(riserva, io, camera, dentro, occhio, riquadri)
@@ -516,6 +526,41 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	_dimentica()
 	_vuoto = quanti == 0
 	queue_redraw()
+
+
+## ciò che sta a terra senza una sagoma sua (cannoni, mezzi, edifici, mezzi da sbarco) ha la sola barretta: quanto gli resta si vede
+## su tutto (Davide, 25/12). Di una batteria a bordo risponde la barra della nave
+func _barre(partita: Partita, io: Aereo, camera: Camera3D, scena: ScenaVolo, schermo: Rect2, rosso: Color, blu: Color) -> void:
+	var vicine: Array = []
+	for m: Mezzo in partita.altri:
+		if not m is Installazione or not m.vivo or m.visto_come == &"niente" or segnabile(m) or (m is Batteria and (m as Batteria).a_bordo != null):
+			continue
+		var d2: float = io.pos.distance_squared_to(m.pos)
+		if d2 <= PORTATA_SEGNI * PORTATA_SEGNI:
+			vicine.append([sqrt(d2), m])
+	vicine.sort_custom(_piu_vicino)
+	var gia: Dictionary[int, bool] = {}
+	for i: int in quanti:
+		gia[segni[i].id] = true
+	var messe: PackedVector2Array = []
+	for voce: Array in vicine:
+		if messe.size() >= (BARRE_POCHE if pochi else BARRE):
+			break
+		var m: Mezzo = voce[1]
+		var p: Vector3 = _in_scena(m, scena)
+		if gia.has(m.id) or camera.is_position_behind(p):
+			continue
+		var s2: Vector2 = _schermo(camera, p)
+		if not schermo.has_point(s2) or Array(messe).any(func(q: Vector2) -> bool: return q.distance_squared_to(s2) < BARRE_FITTE * BARRE_FITTE):
+			continue
+		messe.append(s2)
+		var s: Segno = _segno(Specie.BARRA, m.id, s2)
+		s.lato = MARCA * 2.0
+		s.forma = forma(m, io)
+		s.vita = vita(m)
+		s.colore = CREMA if m.visto_come == &"ignoto" else (rosso if m.pare_nemico(io) else blu)
+		s.dist = voce[0]
+		s.alfa = maxf(ALFA_AMICO, sfuma(voce[0]))     # è un filo di pochi punti: se sbiadisce non c'è più
 
 
 ## chi spara da dietro: il più vicino (su computer i due più vicini). Il segno sta nella metà bassa del bordo: al centro se è dritto
@@ -671,7 +716,7 @@ func _fronti(camera: Camera3D, dentro: Rect2, occhio: Transform3D) -> void:
 
 func _c_e_da_seguire(lasciati: Dictionary[int, bool]) -> bool:
 	for i: int in quanti:
-		if segni[i].specie not in [Specie.AMICO, Specie.MIRA] and not lasciati.has(segni[i].id):
+		if segni[i].specie not in [Specie.AMICO, Specie.MIRA, Specie.BARRA] and not lasciati.has(segni[i].id):
 			return true
 	return false
 
@@ -720,7 +765,7 @@ func _fuori_vista(id: int, d: float, angolo: float, dentro: Rect2, angoli: Packe
 ## l'ingombro di un segno che sta sul mezzo, in punti
 static func ingombro(s: Segno) -> Rect2:
 	match s.specie:
-		Specie.RIQUADRO, Specie.LUOGO, Specie.AMICO, Specie.OBIETTIVO, Specie.PUNTO, Specie.FRONTE:
+		Specie.RIQUADRO, Specie.LUOGO, Specie.AMICO, Specie.OBIETTIVO, Specie.PUNTO, Specie.FRONTE, Specie.BARRA:
 			return Rect2(s.p - Vector2(s.lato, s.lato) / 2.0, Vector2(s.lato, s.lato))
 	return Rect2()
 
@@ -1014,8 +1059,8 @@ func cataloga() -> void:
 	_figure.clear()
 	for che: StringName in [&"obiettivo_cerchio", &"obiettivo_punta", &"freccia", &"arco", &"su", &"giu", &"coda"]:
 		_figura(che)
-	for w: float in [FILO, 1.4, FILO_FORTE, FILO_SCORTA, 2.2, 2.4]:
-		for spesso: float in [w, w + 1.4, w + 1.8, w + ALONE, w + OMBRA]:
+	for w: float in [FILO, MIRINO, 1.4, FILO_FORTE, FILO_SCORTA, 2.2, 2.4]:
+		for spesso: float in [w, w + 1.0, w + 1.2, w + 1.4, w + 1.8, w + ALONE, w + OMBRA]:
 			tela.linea(spesso, false)
 			tela.linea(spesso, true)
 	for w: float in [4.0, 3.2, 5.0]:
@@ -1024,11 +1069,10 @@ func cataloga() -> void:
 		for largo: float in [w, w + ALONE, w + OMBRA]:
 			anello_figura(MARCA, largo)
 			_rombo_figura(MARCA * ROMBO_LARGO, largo)
-	anello_figura(24.0, 1.4)
-	anello_figura(24.0, 3.0)
-	tondo_figura(2.9)
-	tondo_figura(1.7)
-	tondo_figura(1.8)
+	anello_figura(24.0, MIRINO)
+	anello_figura(24.0, MIRINO + 1.2)
+	for raggio: float in [2.9, 2.4, 2.3, 1.7, 1.5, 1.4]:
+		tondo_figura(raggio)
 	tela.bianco()
 	cifre(11, "0123456789 .MK")
 	cifre(10, "0123456789 .KM-")
@@ -1045,7 +1089,7 @@ static func _cima(come: int, r: float) -> float:
 ## rombo avversario, quadrato amico, cerchio chi non si sa: un filo sottile dai bordi sfumati (Davide, 24/12), così sotto si vede
 ## l'aereo e non solo il segno. Tre passate, dalla più larga e tenue: l'ombra, l'alone del suo colore, il filo
 func _sagoma(p: Vector2, come: int, r: float, col: Color, spesso: float) -> void:
-	for passata: Array in [[spesso + OMBRA, Color(SCURO, 0.2 * col.a)], [spesso + ALONE, Color(col, 0.28 * col.a)], [spesso, Color(col, 0.85 * col.a)]]:
+	for passata: Array in [[spesso + OMBRA, Color(SCURO, VELO_OMBRA * col.a)], [spesso + ALONE, Color(col, VELO_ALONE * col.a)], [spesso, Color(col, VELO * col.a)]]:
 		var largo: float = passata[0]
 		var tinta: Color = passata[1]
 		match come:
@@ -1064,8 +1108,8 @@ func _trattini_di_lato(s: Segno, tinta: Color) -> void:
 		return
 	for verso: float in [-1.0, 1.0]:
 		var da: Vector2 = s.p + Vector2(verso * (MARCA * ROMBO_LARGO + 2.0), 0)
-		tratto(da, da + Vector2(verso * 4.0, 0), Color(SCURO, 0.3 * tinta.a), FILO_FORTE + OMBRA)
-		tratto(da, da + Vector2(verso * 4.0, 0), Color(tinta, 0.9 * tinta.a), FILO_FORTE)
+		tratto(da, da + Vector2(verso * 4.0, 0), Color(SCURO, VELO_OMBRA * tinta.a), FILO_FORTE + OMBRA)
+		tratto(da, da + Vector2(verso * 4.0, 0), Color(tinta, VELO * tinta.a), FILO_FORTE)
 
 
 ## la barretta di quanto gli resta, sopra la sagoma: sottile, lunga uguale per tutti, del colore di chi è (rossa i nemici, blu gli amici)
@@ -1073,9 +1117,9 @@ func _barra_vita(p: Vector2, r: float, resta: float, tinta: Color) -> void:
 	if resta < 0.0:
 		return
 	var larga: float = MARCA * 2.0
-	var b: Rect2 = Rect2(p.x - larga / 2.0, p.y - r - 6.0, larga, 2.0)
-	barra(b.grow(0.75), Color(0, 0, 0, 0.35 * tinta.a))
-	barra(Rect2(b.position, Vector2(maxf(1.0, larga * resta), b.size.y)), Color(tinta, 0.9 * tinta.a))
+	var b: Rect2 = Rect2(p.x - larga / 2.0, p.y - r - 6.0, larga, 1.4)
+	barra(b.grow(0.5), Color(0, 0, 0, 0.3 * tinta.a))
+	barra(Rect2(b.position, Vector2(maxf(1.0, larga * resta), b.size.y)), Color(tinta, 0.65 * tinta.a))
 
 
 ## la distanza scritta di un segno, rifatta solo quando cambia
@@ -1118,8 +1162,8 @@ func _etichetta(s: Segno, centro: Vector2, alfa: float) -> void:
 
 
 ## un tratto scuro sotto e uno colorato sopra: si legge sul cielo chiaro come sul mare
-func _doppio(a: Vector2, b: Vector2, col: Color, spesso: float) -> void:
-	tratto(a, b, Color(SCURO, 0.7 * col.a), spesso + 1.8)
+func _doppio(a: Vector2, b: Vector2, col: Color, spesso: float, buio: float = 0.7, attorno: float = 1.8) -> void:
+	tratto(a, b, Color(SCURO, buio * col.a), spesso + attorno)
 	tratto(a, b, col, spesso)
 
 
@@ -1148,14 +1192,15 @@ func _draw() -> void:
 		if s.alfa <= 0.0:
 			continue
 		var p: Vector2 = s.p
-		var tinta: Color = Color(s.colore, s.alfa)
+		# sagoma e barra degli amici si schiariscono, se no il blu sul mare blu sparisce
+		var tinta: Color = Color(s.colore.lightened(CHIARO_AMICO) if s.forma == Forma.QUADRATO else s.colore, s.alfa)
 		if s.gregario:                     # la punta che distingue il tuo gregario dagli altri amici
 			var q: Vector2 = p + Vector2(0, -s.lato / 2.0 - 19.0)
-			tratto(q + Vector2(-7, -5), q, tinta, FILO_FORTE)
-			tratto(q, q + Vector2(7, -5), tinta, FILO_FORTE)
+			tratto(q + Vector2(-7, -5), q, Color(tinta, VELO * tinta.a), FILO_FORTE)
+			tratto(q, q + Vector2(7, -5), Color(tinta, VELO * tinta.a), FILO_FORTE)
 		if s.ingaggiato:                   # «attacca quello»: quattro angoli del colore degli amici
 			var mezzo_lato: float = maxf(s.lato / 2.0, 7.0) + 6.0
-			var blu: Color = TemaUI.amico()
+			var blu: Color = Color(TemaUI.amico(), VELO)
 			for v: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
 				var angolo: Vector2 = p + v * mezzo_lato
 				tratto(angolo, angolo - Vector2(v.x * 6.0, 0), blu, FILO_FORTE)
@@ -1170,8 +1215,7 @@ func _draw() -> void:
 			Specie.PUNTO:
 				_sagoma(p, s.forma, MARCA, tinta, FILO)
 				_trattini_di_lato(s, tinta)
-				if s.grande or s.vita < 0.999:           # da lontano la barra compare solo se è già stato colpito
-					_barra_vita(p, _cima(s.forma, MARCA), s.vita, tinta)
+				_barra_vita(p, _cima(s.forma, MARCA), s.vita, tinta)
 			Specie.OBIETTIVO:
 				# un bersaglio nemico ha già il suo rombo coi trattini; chi si scorta ha il quadrato blu col tratto più forte
 				if not _nemico_segnato(s.id):
@@ -1200,8 +1244,9 @@ func _draw() -> void:
 				if obiettivi.has(s.id):
 					continue
 				_sagoma(p, s.forma, MARCA, tinta, FILO)
-				if s.grande or s.vita < 0.999:
-					_barra_vita(p, _cima(s.forma, MARCA), s.vita, tinta)
+				_barra_vita(p, _cima(s.forma, MARCA), s.vita, tinta)
+			Specie.BARRA:
+				_barra_vita(p, MARCA, s.vita, tinta)
 			Specie.FRECCIA:
 				girato(_figura(&"freccia"), p, s.angolo, s.colore, s.lato)
 			Specie.CODA:
@@ -1210,12 +1255,13 @@ func _draw() -> void:
 				var col: Color = s.colore
 				if s.acceso:
 					col.a = 0.75 + 0.25 * sin(Time.get_ticks_msec() / 70.0)
-				cerchio_vuoto(p, 24.0, Color(SCURO, 0.65 * col.a), 3.0)
-				cerchio_vuoto(p, 24.0, col, 1.4)
+				var lieve: Color = Color(col, 0.85 * col.a)
+				cerchio_vuoto(p, 24.0, Color(SCURO, 0.4 * col.a), MIRINO + 1.2)
+				cerchio_vuoto(p, 24.0, lieve, MIRINO)
 				for v: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-					_doppio(p + v * 20.0, p + v * 30.0, col, 1.4)
-				tondo_pieno(p, 2.9, Color(SCURO, 0.7))
-				tondo_pieno(p, 1.7, col)
+					_doppio(p + v * 20.0, p + v * 30.0, lieve, MIRINO, 0.45, 1.2)
+				tondo_pieno(p, 2.4, Color(SCURO, 0.45))
+				tondo_pieno(p, 1.4, lieve)
 				if _colpo > 0.0:
 					_trattini(p)
 				# quanto si tira la cloche: una tacca fuori dall'anello, lunga quanto è piegata
@@ -1226,8 +1272,9 @@ func _draw() -> void:
 					girato(_figura(&"arco"), p, a, alone)
 					_doppio(p + Vector2.from_angle(a) * 40.0, p + Vector2.from_angle(a) * (44.0 + 8.0 * f), alone, 2.2)
 			Specie.ANTICIPO:
-				tondo_pieno(p, 2.9, Color(SCURO, 0.7))
-				tondo_pieno(p, 1.8, s.colore)
+				var punto: Color = Color(s.colore, VELO * s.colore.a)
+				tondo_pieno(p, 2.3, Color(SCURO, 0.25 * s.colore.a))
+				tondo_pieno(p, 1.5, Color(s.colore, 0.75 * s.colore.a))
 				if not s.acceso:          # quattro tacche finché la mira non è giusta: non è una sagoma, è dove sparare
 					for v: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-						_doppio(p + v * 5.0, p + v * 9.0, s.colore, 1.4)
+						_doppio(p + v * 5.0, p + v * 8.0, punto, MIRINO, 0.25, 1.0)
