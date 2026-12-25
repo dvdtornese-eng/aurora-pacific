@@ -17,6 +17,7 @@ const SCHIERATI: Dictionary[String, String] = {"bombarda": "vic", "picchiata": "
 	"ricognizione": "sezione"}
 ## chi vola da solo e riesce se arriva in fondo vivo, non se colpisce qualcosa
 const DA_SOLI: Array[String] = ["atterra", "ricognizione"]
+const ACCANTO: Array = [64.0, 19.0, 6.0]       ## Gregario.ACCANTO, scritto qui: a nominare Gregario il menu si porterebbe dietro la battaglia
 
 ## lo scenario cambiato nello studio (Bozza): finché c'è, la battaglia aperta con quel nome si fa con quello
 static var mio: Dictionary = {}
@@ -190,7 +191,7 @@ static func _flotte(q: Dictionary, navi: Array, cannoni: Array) -> Array:
 ## tutti i gruppi che possono volare: all'inizio aspettano (uno per gruppo, per averne pronto il modello), e quanti sono si decide ogni volta
 static func _gruppi(s: Dictionary, q: Dictionary, noi: String, loro: String) -> Array:
 	# il compagno è già lì, un po' davanti (Davide, 17/12). Aspettava che si liberasse un posto in aria: arrivava dopo un minuto e mezzo
-	var r: Array = [ScritturaModi.compagno(s, noi).merged({"gregario": true, "accanto": {"a": "giocatore", "scarto": Gregario.ACCANTO}}, true)]
+	var r: Array = [ScritturaModi.compagno(s, noi).merged({"gregario": true, "accanto": {"a": "giocatore", "scarto": ACCANTO}}, true)]
 	for parte: String in q["ondate"]:
 		for o: Dictionary in q["ondate"][parte]["giro"]:
 			var g: Dictionary = _gruppo(o["id"], o["tipo"], parte, {}, q, o["compito"] == "mitraglia")

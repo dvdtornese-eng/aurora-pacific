@@ -256,6 +256,7 @@ func prova_comincia_in_piena_battaglia() -> void:
 ## il compagno c'è dal primo secondo, con ogni aereo e dalle due parti: sta un po' davanti, sente gli ordini, e se cade ne arriva un altro.
 ## Fino al 25/12 aspettava che si liberasse un posto in aria e arrivava dopo un minuto e mezzo
 func prova_il_gregario_c_e_da_subito() -> void:
+	uguale(ModoAtollo.ACCANTO, Gregario.ACCANTO, "il suo posto è quello di tutte le missioni")
 	for tipo: String in ["sbd", "a6m", "b17"]:
 		var b: Battaglia = _apri(5, {"aereo": tipo})
 		_passo(b, ComandiVolo.new())
