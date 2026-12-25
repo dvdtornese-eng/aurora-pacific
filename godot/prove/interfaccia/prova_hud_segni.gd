@@ -202,7 +202,8 @@ func prova_segni_di_una_misura_sola() -> void:
 				if segno != null:
 					uguale(segno.lato, Segni.MARCA * 2.0, "%s: a %.0f m la stessa misura" % [chi, d])
 			b.smonta()
-	verifica(Segni.MARCA * 2.0 <= 20.0 and Segni.FILO < 1.0 and Segni.FILO_FORTE <= 1.5, "segni piccoli e sottili")
+	verifica(Segni.MARCA * 2.0 <= 20.0 and Segni.FILO <= 0.7 and Segni.FILO_FORTE <= 1.1 and Segni.MIRINO <= 1.0, "segni piccoli e sottili")
+	verifica(Segni.VELO >= 0.6 and Segni.VELO <= 0.75 and Segni.VELO_ALONE <= 0.16 and Segni.VELO_OMBRA <= 0.12, "e trasparenti, ma trovabili sul mare (Davide, 25/12)")
 
 
 ## l'aereo che si insegue si deve vedere: sotto i 400 m niente riquadro, frecce o distanza, resta dove mirare
