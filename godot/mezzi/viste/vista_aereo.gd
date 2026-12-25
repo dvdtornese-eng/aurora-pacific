@@ -339,6 +339,12 @@ func assetto_volo() -> Quaternion:
 func _anima(delta: float) -> void:
 	var a: Aereo = mezzo as Aereo
 	_gira_eliche(a.giri * GIRI_MAX, delta, (a.danni as Danni).motore_fermo if a.danni is Danni else 0)
+	var giu: float = 1.0 if a.comandi.carrello or a.secondi_carrello <= 0.0 else 0.0
+	if _carrello != giu:
+		_carrello = move_toward(_carrello, giu, delta / maxf(a.secondi_carrello, 0.1))
+		_mostra_carrello()
+	if not minuta:
+		return
 	var voluti: Vector4 = Vector4(a.comandi.rollio, a.comandi.beccheggio, a.comandi.imbardata, a.comandi.flap)
 	_angoli = _angoli.lerp(voluti, 1.0 - exp(-12.0 * delta))
 	# x del perno verso destra, bordo d'uscita verso +z: un angolo positivo abbassa il bordo d'uscita
@@ -355,10 +361,6 @@ func _anima(delta: float) -> void:
 		flap = maxf(flap, _freni * FRENO_GIU)
 	_gira(&"Flap_sx", Vector3.RIGHT, flap)
 	_gira(&"Flap_dx", Vector3.RIGHT, flap)
-	var giu: float = 1.0 if a.comandi.carrello or a.secondi_carrello <= 0.0 else 0.0
-	if _carrello != giu:
-		_carrello = move_toward(_carrello, giu, delta / maxf(a.secondi_carrello, 0.1))
-		_mostra_carrello()
 	if _pilota != null:
 		_pilota.segui(a, delta)
 	if _abitacolo != null:
