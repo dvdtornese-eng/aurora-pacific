@@ -18,13 +18,15 @@ enum Vista { INSEGUI, CABINA, DORSO, ALA, MUSO, CODA, PASSAGGIO, INDIETRO, LIBER
 
 const GIRO: Array[Vista] = [Vista.INSEGUI, Vista.CABINA, Vista.DORSO, Vista.ALA, Vista.MUSO, Vista.CODA, Vista.PASSAGGIO]
 const FOV: Dictionary[Vista, float] = {
-	Vista.INSEGUI: 76.0, Vista.CABINA: 62.0, Vista.DORSO: 66.0, Vista.ALA: 70.0, Vista.MUSO: 70.0, Vista.CODA: 62.0,
+	Vista.INSEGUI: 80.0, Vista.CABINA: 62.0, Vista.DORSO: 66.0, Vista.ALA: 70.0, Vista.MUSO: 70.0, Vista.CODA: 62.0,
 	Vista.PASSAGGIO: 60.0, Vista.INDIETRO: 62.0, Vista.LIBERA: 50.0,
 }
 ## da dietro il campo lo sceglie chi gioca (Impostazioni «volo/grandangolo», Davide 24/12), fra questi due e mai stretto; col telefono
 ## in piedi ce n'è di più. `CAMPO_MISURA` è quello a cui si misura quanto è grande il proprio aereo: allargando, la camera gli si avvicina
-const GRANDANGOLO_MIN: float = 72.0
-const GRANDANGOLO_MAX: float = 82.0
+## Davide, 25/12: «aumenta leggermente il grandangolo», in millimetri. Contati sull'altezza del quadro di una pellicola 24x36
+## (12 / tan(campo / 2)): 80 gradi = 14,3 mm, erano 76 = 15,4; il cursore va da 15,4 a 12,9
+const GRANDANGOLO_MIN: float = 76.0
+const GRANDANGOLO_MAX: float = 86.0
 const IN_PIEDI_IN_PIU: float = 6.0
 const CAMPO_MISURA: float = 60.0
 ## di quanto le camere attaccate all'aereo guardano in basso, rad

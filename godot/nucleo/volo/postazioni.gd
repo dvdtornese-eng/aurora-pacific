@@ -7,7 +7,7 @@ extends RefCounted
 
 const GIRO: float = 3.0                 ## rad/s di torretta col comando a fondo
 const ALZO_MAX: float = 1.45
-const PORTATA: float = 700.0            ## m: fin qui un aereo sta nel mirino della torretta
+const PORTATA: float = 805.0            ## m: fin qui un aereo sta nel mirino della torretta
 const GUARDA_A: float = 1500.0          ## m: entrando, la torretta si volta verso il nemico più vicino entro qui
 ## rad: quanto vicino al bersaglio basta mirare perché i colpi ci vadano (col suo anticipo)
 const CONO: Dictionary[String, float] = {"facile": 0.12, "medio": 0.085, "difficile": 0.05}
