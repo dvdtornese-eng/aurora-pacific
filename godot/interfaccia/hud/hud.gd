@@ -825,6 +825,12 @@ func _carta_nautica(p: Partita, io: Aereo) -> void:
 			if m.visto_come != &"ignoto":
 				chi = Minimappa.AMICO if not m.pare_nemico(io) else (Minimappa.BERSAGLIO if segni.obiettivi.has(m.id) else Minimappa.NEMICO)
 			contatti.append(Vector3(v.dot(d), v.dot(f), chi + Minimappa.DI_CHI * Segni.genere(m)))
+	var lettere: PackedVector3Array = PackedVector3Array()
+	for o: Dictionary in obiettivi.fronti:
+		var q: Vector2 = Vector2(o["pos"].x - io.pos.x, o["pos"].z - io.pos.z) / carta.portata
+		var come: int = (o["lettera"] as String).unicode_at(0) - 65 + (8 if o["nemico"] else 0) + (16 if o["id"] == segni.fronte else 0)
+		lettere.append(Vector3(q.dot(d), q.dot(f), come))
+	carta.metti_lettere(lettere)
 	# il nord (-z) rispetto al muso
 	carta.metti(contatti, atan2(Vector2(0, -1).dot(d), Vector2(0, -1).dot(f)))
 

@@ -12,6 +12,7 @@ const PORTATA_GRANDE: float = 10000.0    ## ingrandita si vede più lontano: l'i
 const Rilievo := preload("res://interfaccia/hud/rilievo.gdshader")
 
 var contatti: PackedVector3Array = PackedVector3Array()   ## x destra e y avanti in raggi, z = 0 nemico, 1 amico, 2 da colpire (più NAVE o TERRA), 3 non si sa ancora
+var lettere: PackedVector3Array = PackedVector3Array()    ## gli obiettivi A-D: x e y come i contatti, z = lettera (0 = A), +8 nemico, +16 il più vicino al compito
 var nord: float = 0.0                                     ## angolo del nord sulla carta, rad in senso orario dall'alto
 var ago: float = -1.0       ## la bussola: secondi da quando si è rotta; < 0 = sana (lo schermo è `guasto`)
 var portata: float = PORTATA
@@ -141,6 +142,13 @@ func metti(c: PackedVector3Array, n: float) -> void:
 		queue_redraw()
 
 
+## le lettere degli obiettivi, le stesse che si vedono in volo (Davide, 23/12: sulla mappa gli stessi segni)
+func metti_lettere(l: PackedVector3Array) -> void:
+	if guasto < 0.0 and l != lettere:
+		lettere = l.duplicate()
+		queue_redraw()
+
+
 func _raggio() -> float:
 	return dim().x / 2.0 - 4.0
 
@@ -228,6 +236,8 @@ func cataloga() -> void:
 	_ago(r)
 	crepe_figura(r)
 	tela.parola(_nome_del_nord(), 11, TemaUI.titoli(), true)
+	for l: String in ["A", "B", "C", "D"]:
+		tela.parola(l, 10, TemaUI.titoli(), true)
 
 
 func _draw() -> void:
@@ -252,6 +262,11 @@ func _draw() -> void:
 			timbro(_ignoto(s), p, CREMA)
 		else:
 			timbro(_contatto(chi == AMICO, _grande(int(v.z) / DI_CHI) * (A_COLPIRE if chi == BERSAGLIO else 1.0)), p, colori[chi])
+	for v: Vector3 in lettere:
+		var p: Vector2 = c + Vector2(v.x, -v.y).limit_length(0.8) * r     # fuori portata sta sul bordo, dalla parte sua
+		var come: int = int(v.z)
+		barra(Rect2(p - Vector2(6, 6), Vector2(12, 12)), Color(TemaUI.nemico() if come & 8 else TemaUI.amico(), 0.95 if come & 16 else 0.7))
+		parola(char(65 + (come & 7)), p, 10, CREMA)
 	timbro(_punta(s * 1.5), c)
 	if ago >= 0.0:
 		girato(_ago(r), c, nord + 0.7)
