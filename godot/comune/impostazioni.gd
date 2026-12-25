@@ -14,7 +14,6 @@ const PARTENZA: Dictionary[String, Variant] = {
 	"gioco/lingua": "auto",             ## auto, en, it, es, fr, de, ja, pt
 	"gioco/difficolta": "medio",        ## facile, medio, difficile
 	"gioco/riprese": true,              ## le riprese al rallentatore quando si abbatte qualcuno
-	"gioco/mano_battaglia": 0,          ## quante battaglie aperte si sono fatte: i tipi di aerei cambiano ogni volta (ModoAtollo); non è una scelta di chi gioca
 	"gioco/tutto_sbloccato": false,     ## fase di prova: nell'officina ogni cosa è libera (si accende dall'officina)
 	"comandi/sensibilita": 1.0,
 	"comandi/inverti_beccheggio": false,

@@ -1781,64 +1781,6 @@
    "de": "Noch ein Transporter. Lass ihn nicht landen.",
    "ja": "また輸送機だ。着陸させるな。",
    "pt": "Outro transporte. Não deixe pousar."
-  },
-  "obiettivo.ferma_ricognizione": {
-   "en": "Shoot down their scout plane",
-   "it": "Abbatti il loro ricognitore",
-   "es": "Derriba su avión de reconocimiento",
-   "fr": "Abats leur avion de reconnaissance",
-   "de": "Schieß ihren Aufklärer ab",
-   "ja": "敵の偵察機を落とせ",
-   "pt": "Derrube o avião de reconhecimento deles"
-  },
-  "obiettivo.scorta_ricognizione": {
-   "en": "Cover our scout plane",
-   "it": "Proteggi il nostro ricognitore",
-   "es": "Protege nuestro avión de reconocimiento",
-   "fr": "Protège notre avion de reconnaissance",
-   "de": "Schütze unseren Aufklärer",
-   "ja": "味方の偵察機を守れ",
-   "pt": "Proteja nosso avião de reconhecimento"
-  },
-  "radio.ferma_ricognizione_1": {
-   "voce": "gregario",
-   "en": "A scout is looking for our carriers. Get him before he reports.",
-   "it": "Un ricognitore cerca le nostre portaerei. Prendilo prima che avvisi i suoi.",
-   "es": "Un avión de reconocimiento busca nuestros portaaviones. Derríbalo antes de que avise.",
-   "fr": "Un avion de reconnaissance cherche nos porte-avions. Abats-le avant qu'il prévienne.",
-   "de": "Ein Aufklärer sucht unsere Träger. Hol ihn runter, bevor er sie meldet.",
-   "ja": "偵察機が味方の空母を探している。報告される前に落とせ。",
-   "pt": "Um avião de reconhecimento procura nossos porta-aviões. Derrube antes que ele avise."
-  },
-  "radio.ferma_ricognizione_2": {
-   "voce": "gregario",
-   "en": "Another scout, all alone. Don't let him go home.",
-   "it": "Un altro ricognitore, tutto solo. Non farlo tornare a casa.",
-   "es": "Otro avión de reconocimiento, solo. Que no vuelva a casa.",
-   "fr": "Encore un avion de reconnaissance, tout seul. Ne le laisse pas rentrer.",
-   "de": "Noch ein Aufklärer, ganz allein. Lass ihn nicht heimkommen.",
-   "ja": "また偵察機だ、一機だけだ。帰すな。",
-   "pt": "Outro avião de reconhecimento, sozinho. Não deixe voltar."
-  },
-  "radio.scorta_ricognizione_1": {
-   "voce": "gregario",
-   "en": "Our scout is over their fleet, alone. Keep the fighters off him.",
-   "it": "Il nostro ricognitore è sopra la loro flotta, da solo. Tienigli lontani i caccia.",
-   "es": "Nuestro avión de reconocimiento está sobre su flota, solo. Aleja a los cazas.",
-   "fr": "Notre avion de reconnaissance est seul au-dessus de leur flotte. Éloigne les chasseurs.",
-   "de": "Unser Aufklärer ist allein über ihrer Flotte. Halt die Jäger fern.",
-   "ja": "味方の偵察機が一機で敵艦隊の上にいる。戦闘機を寄せるな。",
-   "pt": "Nosso avião de reconhecimento está sozinho sobre a frota deles. Afaste os caças."
-  },
-  "radio.scorta_ricognizione_2": {
-   "voce": "gregario",
-   "en": "Another scout going out. He needs to come back.",
-   "it": "Parte un altro ricognitore. Deve tornare indietro.",
-   "es": "Sale otro avión de reconocimiento. Tiene que volver.",
-   "fr": "Un autre avion de reconnaissance part. Il doit revenir.",
-   "de": "Noch ein Aufklärer startet. Er muss zurückkommen.",
-   "ja": "偵察機がもう一機出る。無事に帰せ。",
-   "pt": "Sai outro avião de reconhecimento. Ele precisa voltar."
   }
  },
  "bombardieri": {

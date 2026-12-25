@@ -203,7 +203,7 @@ func _manda(b: Battaglia, v: Dictionary) -> bool:
 	var nostro: bool = b.gruppi[nome].squadra == b.giocatore.squadra
 	# il posto tenuto da parte vale per chi viene a cercare chi gioca e per il suo compagno: gli altri aspettano che si liberi
 	var suo: bool = b.gruppi[nome].gregario or (dati["cacciatori"]["gruppi"] as Array).has(v["gruppo"])
-	var n: int = mini(quanti(v["quanti"], nostro), ondate.posti(b, self) + (POSTI_CACCIA if suo else -POSTI_CACCIA))
+	var n: int = mini(quanti(v["quanti"], nostro), tetto() - in_aria(b) + (POSTI_CACCIA if suo else -POSTI_CACCIA))
 	var ponte: Ponte = Ondate.ponte_vicino(b, v["da"], b.giocatore.pos)
 	if n <= 0 or ponte == null:
 		return false

@@ -165,26 +165,16 @@ export function controlla(d, r = {}) {
     if (navi.has(s)) { if (navi.get(s).parte !== parte) dice('errore', `${di}: parte da «${s}», che è del nemico`); }
     else if (r.mappa && !piste.includes(s)) dice('errore', `${di}: «${s}» non è né una nave né una pista`);
   };
-  // «@nome» = un tipo preso ogni volta dalla rosa con quel nome
-  const aereoBuono = (t, chi) => {
-    if (t?.startsWith?.('@') ? !d.rose?.[t.slice(1)]?.length : !ha('aerei', t)) dice('errore', `${chi}: l'aereo «${t}» non ha i dati`);
-  };
-  for (const [nome, rosa] of Object.entries(d.rose || {})) for (const t of rosa) aereoBuono(t, `rosa ${nome}`);
   for (const v of d.a_terra || []) if (!punti[v.punto]) dice('errore', `${v.id}: il punto «${v.punto}» non esiste`);
   for (const v of d.ronde || []) {
     if (!punti[v.dove]) dice('errore', `${v.id}: il punto «${v.dove}» non esiste`);
-    aereoBuono(v.tipo, v.id);
+    if (!ha('aerei', v.tipo)) dice('errore', `${v.id}: l'aereo «${v.tipo}» non ha i dati`);
     for (const s of v.da || []) sorgente(s, v.parte, v.id);
   }
   for (const [parte, l] of Object.entries(d.ondate || {}))
     for (const w of l.giro || []) {
-      for (const t of [w.tipo, w.scorta?.tipo, w.insidia?.tipo]) if (t) aereoBuono(t, w.id);
+      for (const t of [w.tipo, w.scorta?.tipo]) if (t && !ha('aerei', t)) dice('errore', `${w.id}: l'aereo «${t}» non ha i dati`);
       for (const s of w.da || []) sorgente(s, parte, w.id);
-      if (w.dal_largo && !punti[w.dal_largo]) dice('errore', `${w.id}: il punto «${w.dal_largo}» non esiste`);
-      if (['ricognizione', 'atterra'].includes(w.compito)) {      // non attaccano nessuno: vanno in un punto
-        for (const b of w.bersagli || []) if (!punti[b]) dice('errore', `${w.id}: il punto «${b}» non esiste`);
-        continue;
-      }
       for (const b of w.bersagli || []) {
         const suo = navi.get(b)?.parte ?? edifici.get(b)?.parte;
         if (!suo) dice('errore', `${w.id}: il bersaglio «${b}» non esiste`);
