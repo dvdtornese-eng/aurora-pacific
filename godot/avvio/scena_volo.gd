@@ -277,6 +277,8 @@ func _process(delta: float) -> void:
 			v.disegna(f, delta)
 		regia.aggiorna(delta)
 		_ingrandisci_i_lontani(p)
+		if Engine.get_process_frames() % Quadro.OGNI == 0:
+			Quadro.scegli(viste.values(), p.giocatore, regia.camera)
 	for n: Node in pezzi.values():
 		_chiama(n, &"fotogramma", delta)
 

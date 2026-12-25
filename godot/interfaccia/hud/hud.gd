@@ -90,9 +90,15 @@ var _sagome: PackedByteArray = []    ## il carico di partenza, o l'ultimo appeso
 var _scattati: int = 0               ## inneschi già guardati, per accorgersi di un carico nuovo
 var _sporco: bool = true
 var _giro: int = 0
+## sul telefono gli obiettivi si ricontano dieci volte al secondo: cambiano in secondi, e ricontarli a ogni fotogramma nella Battaglia
+## aperta costava quanto mezzo cruscotto
+var ogni_obiettivi: int = 1
+var _quadro: Array = []
+var _trattieni: bool = false
 var _passo: Dictionary = {}          ## l'ultimo passo della guida (si rifà dieci volte al secondo)
 var _sotto: float = 0.0              ## dove comincia la colonna sotto l'obiettivo
 var _largo_colonna: float = 200.0
+var _largo_radio: float = 0.0       ## come la colonna; più stretta col telefono in piedi e la carta grande
 var _colonna_specchiata: bool = false
 var _suolo_m: float = 0.0            ## quota del terreno scritta nella missione, per quando il mondo non ha la mappa
 var _base_carta: Vector2 = Vector2.ZERO       ## raggi di carta e quadranti, non ingranditi
@@ -289,20 +295,18 @@ func disponi() -> void:
 	var largo_c: float = 124.0 if a_tocco else 230.0
 	_posto(contatori, Rect2(sx, alto_a, largo_c, contatori.altezza()), mancino)
 	_posto(danni, Rect2(sx + largo_c + 8.0, alto_a, 56, 56), mancino)
-	# sotto l'obiettivo, di lato, quello che si dice alla radio. In piedi lo spazio è quello accanto alla carta, che ingrandita se lo prende
+	# sotto l'obiettivo, di lato, quello che si dice alla radio. In piedi lo spazio è quello accanto alla carta: ingrandita ne lascia
+	# poco, e tutto resta comunque lì in alto (scheda senza frase, radio stretta): sotto la carta finiva in mezzo allo schermo
 	var sotto: float = alto_a + maxf(contatori.altezza(), 56.0) + 6.0
 	var largo_r: float = 200.0 if telefono else (230.0 if a_tocco else 270.0)
 	if stretto:
 		largo_r = area.size.x - lato - 10.0
-		if grande:
-			largo_r = area.size.x
-			sotto = angolo.y + lato + 8.0
+	guida.senza_frase = stretto and grande
+	_largo_radio = minf(largo_r, dim.x / 3.0 - sx) if stretto and grande else largo_r
 	# la salute di chi gioca: in basso al centro, sotto l'aereo; sul telefono in piedi lì ci sono i pollici: sotto l'obiettivo
 	if stretto:
 		_posto(vita, Rect2(sx, alto_a + contatori.altezza() + 4.0, largo_c, Vita.ALTA), mancino)
 		sotto = maxf(sotto, alto_a + contatori.altezza() + Vita.ALTA + 10.0)
-		if grande:
-			sotto = maxf(sotto, angolo.y + lato + 8.0)
 	else:
 		var largo_v: float = 180.0 if telefono else 230.0
 		_posto(vita, Rect2(dim.x / 2.0 - largo_v / 2.0, giu - Vita.ALTA, largo_v, Vita.ALTA))
@@ -334,10 +338,12 @@ func _colonna() -> void:
 		_posto(guida, Rect2(sx, y, _largo_colonna, guida.altezza()), _colonna_specchiata)
 	if guida.visible:
 		y += guida.altezza() + 6.0
-	_posto(radio, Rect2(sx, y, _largo_colonna, Radio.ALTA), _colonna_specchiata)
+	# stretta, le serve qualche riga in più per la stessa frase
+	var alta_radio: float = Radio.ALTA * (1.5 if _largo_radio < _largo_colonna else 1.0)
+	_posto(radio, Rect2(sx, y, _largo_radio, alta_radio), _colonna_specchiata)
 	var dim: Vector2 = size / k
 	if minf(dim.x, dim.y) < 500.0 and dim.y > dim.x:
-		_posto(spia, Rect2(sx, y + Radio.ALTA + 6.0, 160, 26), _colonna_specchiata)
+		_posto(spia, Rect2(sx, y + alta_radio + 6.0, minf(160.0, _largo_radio), 26), _colonna_specchiata)
 
 
 ## quanto è largo (e alto) lo strumento intero: la carta di raggio `r.x` coi quadranti di raggio `r.y` attaccati
@@ -524,6 +530,8 @@ func aggiorna(delta: float) -> void:
 		_suolo_m = float((_dati.get("ambiente", {}) as Dictionary).get("suolo_m", 0.0))
 		_sagome = sagome_del_carico(carico_adesso(_dati, {}))
 		_scattati = 0
+		ogni_obiettivi = 6 if Pacchetti.sul_telefono else 1
+		_quadro = []
 	if comandi != null:
 		comandi.schermo = size
 		comandi.punto = k
@@ -537,24 +545,18 @@ func aggiorna(delta: float) -> void:
 			stick.visible = false
 	var vola: bool = io != null and io.vivo and not p.finita
 	var rimasto: int = int(opzionale(io, &"carico_rimasto")) if io != null else -1
-	obiettivi.aggiorna(p)
-	obiettivi.guarda_fronti(p, _dati, rimasto == 0)
-	segni.fronti = obiettivi.fronti
-	segni.fronte = obiettivi.scelto
-	segni.obiettivi = obiettivi.segnati(p, _dati, rimasto == 0)
-	segni.luoghi = obiettivi.luoghi(p, _dati, rimasto == 0)
-	segni.difesi = obiettivi.difesi(p, _dati)
 	var alla_torretta: bool = p is Battaglia and (p as Battaglia).postazioni.attivo > 0 and not (p as Battaglia).postazioni.al_traguardo()
 	var sulla_bomba: bool = regia != null and regia.bomba.attiva
-	caduta.trattieni = obiettivi.trattieni(p, _dati) or alla_torretta or sulla_bomba      # dalla torretta il cerchio di caduta non c'entra, e guardando cadere quella sganciata nemmeno
-	segni.riserva = obiettivi.riserva(p, _dati) if segni.muto > Segni.MUTO_S else {}
+	if _giro % ogni_obiettivi == 0 or _quadro.is_empty():
+		_obiettivi(p, rimasto == 0)
+	caduta.trattieni = _trattieni or alla_torretta or sulla_bomba      # dalla torretta il cerchio di caduta non c'entra, e guardando cadere quella sganciata nemmeno
 	segni.rifornimento = {}
 	var casa: Ponte = (p as Battaglia).benzina.casa(p as Battaglia) if p is Battaglia and io != null and (p as Battaglia).benzina.in_riserva() else null
 	if casa != null and not io.a_terra:
 		segni.rifornimento = {"id": Segni.RISERVA - 1, "pos": casa.punto(0.0, 0.0)}
 	segni.suolo_m = _suolo_m
 	segni.senza_frecce = carta.guasto >= 0.0 and carta.ago >= 0.0
-	var quadro: Array = obiettivi.quadro(p, _dati, rimasto == 0)
+	var quadro: Array = _quadro
 	_guida(p, rimasto == 0, str(quadro[1]) if quadro.size() > 1 else "", delta)
 	_contatori(p, io, rimasto, quadro)
 	_salute(p, io, delta)
@@ -612,6 +614,20 @@ func aggiorna(delta: float) -> void:
 	segni_viste.regia = regia
 	segni_viste.aggiorna(camera)
 	pulsanti[&"sgancio"].metti_a_segno(caduta.a_segno)
+
+
+## ciò che il cruscotto e i segni sanno degli obiettivi
+func _obiettivi(p: Partita, senza_carico: bool) -> void:
+	obiettivi.aggiorna(p)
+	obiettivi.guarda_fronti(p, _dati, senza_carico)
+	segni.fronti = obiettivi.fronti
+	segni.fronte = obiettivi.scelto
+	segni.obiettivi = obiettivi.segnati(p, _dati, senza_carico)
+	segni.luoghi = obiettivi.luoghi(p, _dati, senza_carico)
+	segni.difesi = obiettivi.difesi(p, _dati)
+	_trattieni = obiettivi.trattieni(p, _dati)
+	segni.riserva = obiettivi.riserva(p, _dati) if segni.muto > Segni.MUTO_S else {}
+	_quadro = obiettivi.quadro(p, _dati, senza_carico)
 
 
 func _guida(p: Partita, senza_carico: bool, in_alto: String, delta: float) -> void:
@@ -810,6 +826,12 @@ func _carta_nautica(p: Partita, io: Aereo) -> void:
 			if m.visto_come != &"ignoto":
 				chi = Minimappa.AMICO if not m.pare_nemico(io) else (Minimappa.BERSAGLIO if segni.obiettivi.has(m.id) else Minimappa.NEMICO)
 			contatti.append(Vector3(v.dot(d), v.dot(f), chi + Minimappa.DI_CHI * Segni.genere(m)))
+	var lettere: PackedVector3Array = PackedVector3Array()
+	for o: Dictionary in obiettivi.fronti:
+		var q: Vector2 = Vector2(o["pos"].x - io.pos.x, o["pos"].z - io.pos.z) / carta.portata
+		var come: int = (o["lettera"] as String).unicode_at(0) - 65 + (8 if o["nemico"] else 0) + (16 if o["id"] == segni.fronte else 0)
+		lettere.append(Vector3(q.dot(d), q.dot(f), come))
+	carta.metti_lettere(lettere)
 	# il nord (-z) rispetto al muso
 	carta.metti(contatti, atan2(Vector2(0, -1).dot(d), Vector2(0, -1).dot(f)))
 

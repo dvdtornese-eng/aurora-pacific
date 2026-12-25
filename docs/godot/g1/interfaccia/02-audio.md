@@ -215,6 +215,8 @@ ascoltato**: tutto è controllato con misure (spettri, livelli, attacchi) e prov
 | Razzi | partenza vera (CC0, un bazooka): `SGANCIO` col nome `razzo`; la propria più forte (`su_di_me_per_nome`). Una coppia è una partenza sola |
 | Radio di Honolulu (op1-s1) | chitarra hawaiana sintetizzata, melodia originale, timbro a onde medie; livelli per fase in `suoni.json` → `radio_am`; «silenzio» la spegne di colpo |
 
+Dal 24/12 (Davide: il colpo a segno deve dare gusto e sentirsi sopra motore e raffica): file rielaborati con `secco()` di `prepara_suoni.py`, db -7 e -4/-3, e per un attimo armi e motori scendono di 7 dB (`conferme` in `suoni.json`). La conferma suona anche mitragliando cannoni, carri e mezzi da sbarco nemici, e `abbattuto` quando saltano o affonda una nave per mano di chi gioca. Misurato nella banda 450-6000 Hz nei primi 50 ms: il colpo a segno da -4,5/-7,5 a +5/+8 dB rispetto a motore e raffica, l'abbattimento da -3/-5 a +9/+12. Ascolto a orecchio e da iPhone [DA VERIFICARE].
+
 **Niente campanelli.** Un colpo che contiene poche righe di spettro forti si sente come una nota. `senza_note()` in
 `prepara_suoni.py` le abbassa, `prova_i_colpi_non_suonano_come_campanelli` misura ogni colpo (al massimo 15,5 dB sopra la
 media della mezza ottava: le note di prima erano a 18, gli urti veri stanno fra 8 e 14).

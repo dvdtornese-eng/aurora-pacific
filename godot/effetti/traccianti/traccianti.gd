@@ -48,10 +48,13 @@ const PX_MIN: float = 0.9
 const PX_QUOTA: float = 0.0013
 const PX_MAX: float = 0.0025
 const FINE_BORDO: float = 0.6
+const CORTA_BORDO: float = 0.07
+const DI_ALTRI: float = 0.25            ## la «classe» dei colpi che non sono di chi gioca (vedi traccianti.gdshader)
 const PIENA_BORDO: float = 0.75
 const LONTANO_DAL_SEGNO: float = 8.0   # un colpo a segno più lontano di così dal tracciante non è il suo (m): coi colpi «appena accanto» il punto è sulla lamiera
 const NIENTE := Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO)
 
+var giocatore: int = -1                 ## chi gioca: i suoi colpi tengono la scia anche da vicino
 var _indice: Dictionary[StringName, int] = {}
 var _mm: MultiMesh
 var _rid: RID
@@ -155,7 +158,7 @@ func spara(da: Vector3, vel: Vector3, vita: float, tipo: StringName, chi: int = 
 	_chi[n] = chi
 	_vita[n] = vita
 	_fermo[n] = MAI
-	_scrivi(VAMPE + SBUFFI + n, da, vel, Vector3(vita, MAI, float(t) + _seme(id) * 0.99), Vector3(nato, 0.0, k))
+	_scrivi(VAMPE + SBUFFI + n, da, vel, Vector3(vita, MAI, float(t) + _seme(id) * 0.99), Vector3(nato, classe_di(chi), k))
 	return id
 
 
@@ -167,7 +170,7 @@ static func aspetto(tipo: int, distanza: float, altezza: float, campo: float) ->
 	var minima: float = maxf(PX_MIN, PX_QUOTA * altezza) * (FINE_BORDO if tipo >= DI_BORDO_AEREI else 1.0)
 	var piena: float = pow(clampf(vera / minima, 0.0, 1.0), 0.25)
 	if tipo >= DI_BORDO_AEREI:
-		piena = maxf(piena, PIENA_BORDO)
+		return Vector2(minima, maxf(piena, PIENA_BORDO))
 	return Vector2(clampf(vera, minima, maxf(minima, PX_MAX * altezza)), piena)
 
 
@@ -295,6 +298,10 @@ func _scrivi(i: int, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
 		_usati = i + 1
 		_mm.visible_instance_count = _usati
 	RenderingServer.multimesh_instance_set_transform(_rid, i, Transform3D(a, b, c, d))
+
+
+func classe_di(chi: int) -> float:
+	return DI_ALTRI if giocatore >= 0 and chi != giocatore else 0.0
 
 
 func segui_vampe() -> void:

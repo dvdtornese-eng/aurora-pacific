@@ -168,3 +168,25 @@ func prova_niente_scritte_in_faccia_al_giocatore() -> void:
 			verifica(radio.riquadro.has_area() and Rect2(Vector2.ZERO, r.size).grow(0.5).encloses(radio.riquadro), "%s: la frase sta nel suo posto" % formato)
 			_smonta()
 	Impostazioni.scrivi("comandi/disposizione_tocco", "destra")
+
+
+## con la carta ingrandita (la si tocca per guardarla) la scheda dell'obiettivo e la radio non finiscono in mezzo allo schermo: col
+## telefono in piedi ci finivano (25/12)
+func prova_con_la_carta_grande_il_centro_resta_libero() -> void:
+	for formato: String in Banco.FORMATI:
+		_monta(formato)
+		b.partita.giocatore.menomazioni.spinta = 0.5
+		b.partita.giocatore.stallo = 0.8
+		b.hud.ingrandisci()
+		_dire(&"op3-m1.radio.radar")
+		_avanti(0.5)
+		var dim: Vector2 = b.hud.size / b.hud.k
+		var centro: Rect2 = Rect2(dim.x / 3.0, dim.y * 0.28, dim.x / 3.0, dim.y * 0.57)
+		verifica(b.hud.guida.visible and _radio().visible, "%s: obiettivo e radio restano" % formato)
+		for e: Control in b.hud.elementi():
+			if e in [b.hud.carta, b.hud.kmh, b.hud.motore, b.hud.quota] or not e.visible:
+				continue
+			var r: Rect2 = Rect2(e.position / b.hud.k, e.size / b.hud.k)
+			verifica(not r.intersects(centro), "%s: con la carta grande %s sta in mezzo allo schermo, %s" % [formato, e.name, r])
+		b.hud.ingrandisci()
+		_smonta()

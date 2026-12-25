@@ -6,7 +6,8 @@ extends RefCounted
 ##    motore colpito e in virata stretta;
 ##  - il suo pilota lo sa (PilotaIA.dietro) e invece di andarsene fa le figure da seguire (Manovre.DANZA);
 ##  - colpito, non torna indietro addosso a chi gioca: gli passa di lato (scansa);
-##  - abbattuto davanti, il relitto scarta via (scarta).
+##  - abbattuto davanti, il relitto scarta via (scarta);
+##  - nella Battaglia aperta anche chi scorta, mitraglia o gira di pattuglia lascia l'ordine se chi gioca gli sta dietro (rompe).
 ## Vale solo col volo semplice: chi ha scelto il «Realistico» ha davanti la battaglia di prima.
 
 const ENTRA_M: float = 750.0        ## m: da qui il pilota si accorge di averlo dietro
@@ -37,7 +38,15 @@ const RELITTO_M: float = 450.0
 const RELITTO_LATO: float = 20.0    ## m/s con cui un abbattuto lascia la linea di volo di chi gioca
 const RELITTO_GIU: float = 5.0
 
+## chi ha un ordine da eseguire se ne accorge quando chi gioca punta proprio lui, non ogni volta che gli passa davanti
+const PUNTATO_M: float = 600.0
+const PUNTATO_COS: float = 0.94     ## 20 gradi attorno al muso di chi gioca
+const PUNTATO_S: float = 0.6        ## s di fila col muso su di lui
+
 var accesa: bool = true             ## spenta: la battaglia di prima (serve alle prove, per misurare la differenza)
+var _puntato: int = -1              ## il caccia nemico più vicino al muso di chi gioca, e da quanti passi
+var _puntato_da: int = 0
+var _sciolti: Dictionary[int, bool] = {}   ## chi ha lasciato il suo ordine perché inseguito: finito l'inseguimento, lo riprende
 
 
 func _attivo(b: Battaglia) -> Aereo:
@@ -48,6 +57,7 @@ func _attivo(b: Battaglia) -> Aereo:
 ## prima che i piloti decidano: chi è inseguito, e a che passo va
 func passo(b: Battaglia) -> void:
 	var io: Aereo = _attivo(b)
+	_punta(b, io)
 	for a: Aereo in b.aerei:
 		if a.pilota == null:
 			continue
@@ -74,6 +84,49 @@ func passo(b: Battaglia) -> void:
 		var colpito: bool = p.colpito_da == io.id and p.tempo - p.colpito_a < COLPITO_S
 		if (p.dietro != null or colpito) and d < RESTA_M and davanti > 0.0:
 			a.passo_coda = passo_per(io, d)
+
+
+## il caccia nemico che chi gioca sta puntando da dietro. Solo nella Battaglia aperta: nelle campagne la scorta stretta è scritta nella missione
+func _punta(b: Battaglia, io: Aereo) -> void:
+	var chi: int = -1
+	var meglio: float = PUNTATO_COS
+	if io != null and b.infinita != null:
+		for a: Aereo in b.aerei:
+			if not a.vivo or a.a_terra or a.ruolo != &"caccia" or a.squadra == io.squadra or a.pilota == null:
+				continue
+			var r: Vector3 = a.pos - io.pos
+			var d: float = r.length()
+			if d > PUNTATO_M or a.avanti().dot(io.avanti()) < STESSA_VIA:
+				continue
+			var davanti: float = r.dot(io.avanti()) / maxf(d, 1.0)
+			if davanti > meglio:
+				meglio = davanti
+				chi = a.id
+	_puntato_da = _puntato_da + 1 if chi == _puntato else 0
+	_puntato = chi
+
+
+## dopo l'ordine del gruppo e prima che i piloti decidano: chi è puntato da dietro, o appena colpito, pensa a sé finché è inseguito
+func rompe(b: Battaglia, g: GruppoMissione) -> void:
+	var io: Aereo = b.giocatore
+	if b.infinita == null or g.squadra == io.squadra or g.compito.get("tipo", "") == "atterra":
+		return
+	for i: int in g.sq.membri.size():
+		var a: Aereo = g.sq.membri[i]
+		if a.ruolo != &"caccia" or a.a_terra or a.modello is Rullaggio:
+			continue
+		var p: PilotaIA = a.pilota as PilotaIA
+		var puntato: bool = a.id == _puntato and _puntato_da * Battaglia.DT >= PUNTATO_S
+		var colpito: bool = p.colpito_da == io.id and p.tempo - p.colpito_a < COLPITO_S and (a.pos - io.pos).length_squared() < RESTA_M * RESTA_M
+		if _attivo(b) != null and (puntato or colpito or _sciolti.has(a.id) and p.dietro != null):
+			if g.sq.libero[i] == 0:
+				g.libera(i, 1, io.id)
+				_sciolti[a.id] = true
+			if _sciolti.has(a.id) and g.compito.get("tipo", "") == "mitraglia":
+				g.fase[a.id] = Compiti.Fase.FUORI      # non sta più scendendo a mitragliare: il terreno torna a contare
+		elif _sciolti.has(a.id):
+			_sciolti.erase(a.id)
+			g.libera(i, 0)
 
 
 ## m/s che deve fare chi sta d metri davanti a chi gioca

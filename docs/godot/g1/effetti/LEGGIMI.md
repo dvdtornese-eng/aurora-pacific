@@ -158,6 +158,16 @@ Visti nei fotogrammi del video (22/12, sera):
 - «Fumo scuro» nella prova colori (`prove/effetti/foto.gd`): soglia portata da 95 a 110 perché col cielo di oggi il sole lo schiarisce;
   le sole scie degli aerei in fiamme sono un po' più scure.
 
+## Colpire e abbattere (25/12, Davide: «l'esplosione, il click, il rumore che fa piacere»)
+
+- Chi cade senza esplodere lancia `vampata`: palla di fuoco grande quanto l'aereo, pezzi di lamiera, poco fumo. `ABBATTUTO` arriva con `vivo` già
+  falso anche per chi sta solo cadendo: si guarda `Danni.stato` (`_abbattuto` in `effetti.gd`).
+- `cresce` in una ricetta: lo scoppio si ingrandisce con la distanza a ogni fotogramma, come i colpetti. MAI ingrandirlo alla nascita: la ripresa
+  dell'abbattimento arriva a pochi metri e lo schermo diventa tutto arancio.
+- Posti: uno scoppio più giovane di `DA_VEDERE` secondi non cede il posto alla contraerea.
+- Accanto alla camera: i colpi di navi e terra sono fili da 1 pixel, mai più lunghi di `CORTA_BORDO` di schermo; vapore e benzina (`nastri`) si
+  sciolgono quando diventano larghi (`CHIARO_VICINO`). Scene da guardare: `abbatte`, `nave-passa`.
+
 ## OpenGL (telefoni Android vecchi, simulatore di iPhone)
 Provato con OpenGL ES 3.2 senza `GL_OES_texture_float_linear`: fori, bruciature e braci si aggiornano. Regola: un'immagine che si riscrive in partita è a
 16 bit (`FORMAT_RGBAH`), mai a 32: Godot la converte e il secondo aggiornamento viene rifiutato. A 16 bit gli interi sono esatti fino a 2048.
