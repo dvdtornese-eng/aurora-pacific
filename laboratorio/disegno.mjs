@@ -22,6 +22,13 @@ export function terreno(meta, buf) {
   return { quota, meta };
 }
 
+/** una mappa con le isole che le stanno attorno (`ambiente.contorno`): come nel gioco (nucleo/mondo_sim.gd) vale il suolo più alto, e piste e punti si aggiungono */
+export function insieme(t, attorno) {
+  if (!attorno) return t;
+  return { quota: (x, z) => Math.max(t.quota(x, z), attorno.quota(x, z)),
+    meta: { ...t.meta, piste: [...(t.meta.piste || []), ...(attorno.meta.piste || [])], punti: { ...attorno.meta.punti, ...t.meta.punti } } };
+}
+
 /** il terreno dipinto una volta sola, un pixel ogni `salto` campioni */
 export function dipingiTerreno(t, salto = 2) {
   const { meta } = t, n = Math.floor(meta.lati[0] / salto), m = Math.floor(meta.lati[1] / salto);
@@ -42,10 +49,7 @@ export function disegna(c, vista, s) {
   const sx = x => larga / 2 + (x - vista.cx) * k, sy = z => alta / 2 + (z - vista.cz) * k;
   c.clearRect(0, 0, larga, alta);
   c.fillStyle = '#133452'; c.fillRect(0, 0, larga, alta);
-  if (s.sfondo) {
-    const [x0, z0, w, h] = s.mappa.meta.rettangolo;
-    c.drawImage(s.sfondo, sx(x0), sy(z0), w * k, h * k);
-  }
+  for (const { tela, rettangolo: [x0, z0, w, h] } of s.sfondo || []) c.drawImage(tela, sx(x0), sy(z0), w * k, h * k);
   // quadretti di 2 km
   const passo = k > 0.02 ? 2000 : 10000;
   c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = 1; c.beginPath();

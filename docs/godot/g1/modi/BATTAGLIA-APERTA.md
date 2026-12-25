@@ -34,6 +34,20 @@ dopo qualche secondo, uno lontano e ignorato lascia il posto a uno più vicino, 
 **Un'altra occasione**: un file accanto a `midway.json` con `"da": "midway"` e le sole chiavi che cambiano, più una riga in `occasioni`. Nessun codice.
 Le tabelle si fondono, il resto si sostituisce; un elenco con `+` davanti al nome (`"+giro"`) si aggiunge in fondo a quello di partenza.
 
+## Le basi sulle isolette (25/12, richiesta di Davide)
+Tre isolette dell'anello attorno a Midway (`ambiente.contorno: "midway_isole"`, punti in `dati/mappe/midway_isole.json`) hanno una base vera. Edifici e cannoni sono
+quelli del gioco: si colpiscono, si distruggono e tornano dopo un po' quando nessuno guarda.
+
+| Punto | Di chi | Che cosa c'è e chi ci passa |
+|---|---|---|
+| `base_ovest` | Giappone | pista «ovest», caccia parcheggiati, hangar, serbatoi, deposito, comando, radio, baracche, sei cannoni. Da lì partono davvero i `bombardieri_terra` e la ronda `caccia_ovest`; l'ondata americana `attacco_ovest` va a mitragliarla |
+| `base_sud` | Giappone | comando, serbatoi, deposito, radio, baracche, guarnigione. Dal trasporto `harris` (flotta `turner`, col cacciatorpediniere `benham`) i mezzi portano a terra tre carri americani |
+| `base_est` | Stati Uniti | comando, serbatoi, deposito, baracca, cannoni: la difende chi vola americano, la attacca chi vola giapponese |
+
+Obiettivi facoltativi, sulle piste che ci sono già: `base_ovest`, `base_sud`, `copri_sbarco_sud` (americani), `base_est`, `affonda_harris`, `sbarco_sud` (giapponesi).
+Gli edifici stanno in spiazzi senza alberi, larghi abbastanza da riconoscerli dall'alto. Gli aerei in volo restano quelli di prima (`tetto_aerei`): una ronda aspetta
+se c'è un'ondata in ritardo (`Ondate._in_ritardo`). Che su quegli isolotti ci fossero basi, e lo sbarco a sud, è [scelta di gioco].
+
 ## Natale (`natale.json`, spento dal 24/12)
 Non si accende più da solo, perché la battaglia aperta è quella del film. Per riaccenderlo si rimette la sua riga in `occasioni` di `scenari.json`
 (dall'8 dicembre al 6 gennaio); si prova sempre con `--scenario=natale`.
