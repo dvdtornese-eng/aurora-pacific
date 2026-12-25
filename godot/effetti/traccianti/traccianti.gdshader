@@ -7,7 +7,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, skip_
 // Aurora Pacific 3D: colpi, vampe di bocca e sbuffi di sparo in un disegno solo (vedi traccianti.gd).
 // Davide, 24/12 (12:52): via le linee gialle, come nella prima versione del 22/12. Di un colpo si vede l'aria che sposta: una scia sottile
 // di fumo (VERTEX.z = 0) che resta dov'è passato, si allarga, si sfilaccia e si scioglie. Il proiettile (VERTEX.z = 1) è un puntino chiaro
-// in testa, che si legge appena di giorno e un po' di più al buio. La vampa è un soffio di luce, poi resta lo sbuffo di fumo.
+// in testa, che si legge appena. Navi e armi a terra (Davide, 25/12) non fanno fumo: solo il proiettile, una linea breve e sottile. La vampa è un soffio di luce, poi resta lo sbuffo di fumo.
 //
 // Dati di un'istanza (nodo all'identità: MODEL_MATRIX sono numeri grezzi):
 //   colonna 0 = punto di partenza in coordinate VERE, 1 = velocità (o direzione della vampa), 2 = (quanto brucia, fermato dopo, tipo + seme),
@@ -26,8 +26,9 @@ const float PX_MIN = 0.9;        // mezza larghezza minima della linea, in punti
 const float PX_QUOTA = 0.0013;   // e mai sotto questa parte dell'altezza dello schermo
 const float PX_MAX = 0.0025;     // massima, in parti dell'altezza dello schermo
 const float FASCIA = 2.4;        // il quadro comprende l'alone: è tante volte più largo del cuore
+const float FINE_BORDO = 0.6;    // i colpi di navi e terra sono tanti e lontani: la loro linea minima è ancora più sottile (Davide, 25/12)
 const float PIENA_BORDO = 0.75;  // la contraerea che viene incontro non scende sotto questa forza: si deve vedere chi spara
-const float SCIA_PIENA = 0.72;   // quanto copre la scia nel suo punto più denso: leggera, il bersaglio si vede attraverso
+const float SCIA_PIENA = 0.55;   // quanto copre la scia nel suo punto più denso: leggera, il bersaglio si vede attraverso
 // la luce del proiettile e della vampa (colori come si vedono, sRGB): bianco caldo, mai giallo
 const vec3 LUCE_PUNTA = vec3(1.0, 0.96, 0.88);
 const vec3 LUCE_CODA = vec3(1.0, 0.88, 0.70);
@@ -74,7 +75,8 @@ void vertex() {
 	float eta = (tempo_mondo - nato) * (classe < 0.5 && tipo < 5 ? LENTO : 1.0);     // i primi cinque tipi sono armi di bordo degli aerei
 	float capo = VERTEX.x, lato_v = VERTEX.y;   // capo: 0 = coda (o bocca), 1 = testa; lato: -1, 0, 1
 	float px1 = 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);   // metri per pixel a un metro
-	bool vivo = eta >= 0.0 && dati.x > 0.0 && (classe < 0.5 || VERTEX.z > 0.5);
+	bool vivo = eta >= 0.0 && dati.x > 0.0 && (classe < 0.5 || VERTEX.z > 0.5)
+			&& (VERTEX.z > 0.5 || misura[tipo].z > 0.0);     // navi e terra non hanno la scia
 	vec3 posto = vec3(0.0);
 	uv_foglio = vec2(0.0);
 	cosa = vec4(classe, 0.0, 0.0, 0.0);
@@ -113,7 +115,6 @@ void vertex() {
 				posto = v + lato * (r * lato_v);
 				filo = vec4(s * length(vel), lato_v, vecchio / resta, seme);
 				float piena = min(vero / r, 1.0);
-				if (tipo >= 5) piena = max(piena, 0.7);      // quella di navi e terra si deve vedere arrivare
 				// alla fine della corsa la scia finisce sfumando, non tagliata
 				cosa.z = piena * smoothstep(8.0, 60.0, d) * (1.0 - smoothstep(0.75, 1.0, t / dati.x));
 				tinta = max(vec3(0.80, 0.81, 0.84) * (sole_colore * 0.42 + luce_cielo(vec3(0.0, 1.0, 0.0)) * 0.8), vec3(0.085, 0.087, 0.095));
@@ -140,7 +141,7 @@ void vertex() {
 				if (h.z > VICINO) h = mix(t, h, (VICINO - t.z) / (h.z - t.z));
 				// una sola larghezza per tutta la riga, presa a metà strada: allontanandosi si stringe e sbiadisce, ma non è mai un cono
 				float vera = misura[tipo].x / (length(t + h) * 0.5 * px1);      // mezza larghezza vera della linea, in punti
-				float minima = max(PX_MIN, PX_QUOTA * VIEWPORT_SIZE.y);
+				float minima = max(PX_MIN, PX_QUOTA * VIEWPORT_SIZE.y) * (tipo >= 5 ? FINE_BORDO : 1.0);
 				float mezza = clamp(vera, minima, max(minima, PX_MAX * VIEWPORT_SIZE.y));
 				float rt = length(t) * px1 * mezza;
 				float rh = length(h) * px1 * mezza;
@@ -259,7 +260,7 @@ void fragment() {
 		q = cosa.y > 0.5 ? vec2(q.x * 0.8, q.y * 1.9) : vec2(q.x, q.y * 1.8);
 		float r2 = dot(q, q);
 		float a = exp(-r2 * 4.5) * (1.0 - smoothstep(0.7, 1.0, r2)) * 0.36;
-		vec3 c = da_foto(mix(LUCE_CODA, LUCE_PUNTA, exp(-r2 * 9.0)));
+		vec3 c = da_foto(mix(classe > 1.1 ? LUCE_PUNTA : LUCE_CODA, LUCE_PUNTA, exp(-r2 * 9.0)));     // navi e terra: lampo semplice, mai giallo
 		if (cosa.y < 0.5 && classe < 1.1) a *= mix(0.6, 1.0, buio);      // da dietro, di giorno, è appena un soffio: la scena la fa il fumo
 		luce = c * a * clamp(tinta.r * 2.0, 0.14, 1.0) * (classe > 1.1 ? 1.25 : 1.0) * (1.0 - aria.a * 0.5);
 		copre = clamp(a * mix(0.75, 0.3, buio), 0.0, 1.0);
