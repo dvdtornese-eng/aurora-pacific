@@ -311,7 +311,10 @@ func prova_il_gregario_c_e_da_subito() -> void:
 		for s: int in 60:
 			for i: int in 60:
 				_passo(b, ComandiVolo.new())
-			senza += int(Ordini.gregari(b).is_empty())
+			if not Ordini.gregari(b).is_empty():      # è tornato: se poi abbattono anche lui è un'altra storia
+				break
+			senza += 1
+		verifica(b.primo_di(&"gregario") != null and b.primo_di(&"gregario") != lui, "è un aereo nuovo")
 		verifica(senza < 15, "caduto lui, ne arriva subito un altro (%d s senza)" % senza)
 
 
