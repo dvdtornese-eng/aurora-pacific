@@ -19,7 +19,7 @@ const SCATTO_MEDIA: float = 1.2           ## differenza media ammessa fra le due
 ## quanta parte dello schermo, in millesimi, deve avere quel colore. Un terzo di quel che si vede quando va bene (Mobile e Chrome, 22/12):
 ## con le esplosioni nere, la scia sparita o il fumo viola che il browser ha avuto si scende sotto
 const VEDE: Dictionary[String, float] = {"fuoco vivo": 0.8, "arancio": 0.8, "fumo scuro": 2.0, "luce calda": 0.05, "cuore di fiamma": 4.0, "scia": 1.0}
-const POCO: Dictionary[String, float] = {"fumo scuro": 4.0, "marrone": 25.0, "nero": 1.0}      ## «poco fumo scuro»: il massimo
+const POCO: Dictionary[String, float] = {"fumo scuro": 4.0, "marrone": 25.0, "nero": 1.0, "scia": 0.5}      ## «poco fumo scuro»: il massimo
 const NIENTE: float = 0.01               ## «niente luce calda»: a fuoco finito nel cielo non deve restare neanche una riga di luce
 
 var _opzioni: Dictionary[String, String] = {}
