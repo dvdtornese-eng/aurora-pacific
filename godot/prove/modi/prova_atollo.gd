@@ -283,6 +283,65 @@ func prova_il_gregario_c_e_da_subito() -> void:
 		verifica(senza < 15, "caduto lui, ne arriva subito un altro (%d s senza)" % senza)
 
 
+## «gregari sempre presenti» (Davide, 17/12): mandato all'attacco stava dietro a chi scappava anche per 6 km, e da lì «copri» non lo sentiva più
+func prova_il_gregario_attacca_senza_sparire() -> void:
+	for tipo: String in ["sbd", "f4f"]:
+		var b: Battaglia = _apri(4, {"aereo": tipo})
+		var attacchi: int = 0
+		var massimo: float = 0.0
+		var sordo: int = 0
+		for i: int in 150 * 60:
+			var c: ComandiVolo = ComandiVolo.new()
+			if i == 10 * 60:
+				c.ordine = Ordini.TASTO
+			elif i == 80 * 60:
+				c.ordine = Ordini.Ordine.COPRIMI
+			_passo(b, c)
+			var lui: Aereo = b.primo_di(&"gregario")
+			if lui == null or not lui.vivo:
+				continue
+			sordo += int(Ordini.gregari(b).is_empty())
+			if i < 80 * 60:
+				attacchi += int(Ordini.attacca_per_me(b))
+				massimo = maxf(massimo, lui.pos.distance_to(b.giocatore.pos))
+			elif i == 150 * 60 - 1:
+				var ora: float = lui.pos.distance_to(b.giocatore.pos)
+				verifica(ora < 2000.0, "%s: con «copri» torna accanto (%.0f m)" % [tipo, ora])
+		verifica(attacchi > 5 * 60, "%s: con «attacca» attacca (%.0f s)" % [tipo, attacchi / 60.0])
+		verifica(massimo < Ordini.IN_VISTA + 1000.0, "%s: ma non sparisce (al massimo a %.0f m)" % [tipo, massimo])
+		uguale(sordo, 0, "%s: e sente sempre gli ordini" % tipo)
+
+
+## un obiettivo facoltativo compiuto dagli altri mentre chi gioca era altrove non è suo: niente punti, stelle né «Fatto!»
+func prova_l_obiettivo_degli_altri_non_e_mio() -> void:
+	for vicino: bool in [true, false]:
+		var b: Battaglia = _apri(4, {"aereo": "sbd", "carico": "bombe"})
+		while b.secondi() < 20.0 and b.infinita.aperti.is_empty():
+			_passo(b, ComandiVolo.new())
+		var inf: Infinita = b.infinita
+		var pista: String = inf.aperti.keys()[0]
+		var id: String = inf.aperti[pista]
+		for e: Dictionary in inf.dati["episodi"]:       # chi gioca sta fermo dov'è: si sposta il posto dell'obiettivo
+			if e["id"] == id:
+				e.erase("dove_va")
+				if vicino:
+					e.erase("dove")
+				else:
+					e["dove"] = "partenza"
+		if not vicino:
+			b.inizio_giocatore += Vector3(40000.0, 0.0, 0.0)
+		inf.c_era.erase(id)
+		for i: int in Infinita.OGNI * 2:
+			_passo(b, ComandiVolo.new())
+		b.storia.stati[id] = &"riuscito"
+		var prima: Array[int] = [inf.fatti, inf.punti]
+		for i: int in Infinita.OGNI * 2:
+			_passo(b, ComandiVolo.new())
+		uguale(inf.tuo(id, b.secondi()), vicino, "%s: di chi è" % id)
+		uguale(inf.fatti - prima[0], int(vicino), "%s: contato solo se c'era (vicino: %s)" % [id, vicino])
+		verifica((inf.punti > prima[1]) == vicino, "%s: punti solo se c'era (vicino: %s)" % [id, vicino])
+
+
 ## gli obiettivi sono facoltativi e stanno aperti insieme, uno per lettera, come in una partita a conquista: si va dove si vuole, e chi li
 ## lascia perdere non perde niente e non sente la radio lamentarsi
 func prova_obiettivi_facoltativi() -> void:

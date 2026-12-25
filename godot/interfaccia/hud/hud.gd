@@ -618,7 +618,9 @@ func _guida(p: Partita, senza_carico: bool, in_alto: String, delta: float) -> vo
 	guida.in_alto = in_alto
 	if _giro % 6 == 0 or _passo.is_empty():
 		_passo = PassoVolo.ora(p, _dati, obiettivi, segni.obiettivi, senza_carico, _passo)
-	if guida.metti(_passo, obiettivi.stati, delta, _dati):
+	var senza_fine: Infinita = (p as Battaglia).infinita if p is Battaglia else null
+	var altrui: Callable = Callable() if senza_fine == null else func(id: String) -> bool: return not senza_fine.tuo(id, p.secondi())
+	if guida.metti(_passo, obiettivi.stati, delta, _dati, altrui):
 		_colonna()
 		_sporco = true
 
