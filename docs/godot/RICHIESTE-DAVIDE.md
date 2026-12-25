@@ -198,4 +198,5 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 25/12 13:37 | Il sibilo dei colpi è troppo: toglierlo | in corso | Spari | suo giudizio |
 | 25/12 13:37 | Contraerea: lo schermo vibra ancora troppo, più moderata; la grafica va bene. Nella battaglia aperta lo seguiva anche da molto lontano dalle navi: assicurare distanze precise (forse cannoni a terra) | online, da provare | Provare e rifinire le battaglie | `prova_sotto_tiro_scosse_rade`, `prova_piu_vicino_piu_fuoco`; poi suo giudizio su iPhone |
 | 25/12 13:37 | Aiuto al tiro ancora un po' più leggero | in corso | Mira | suo giudizio |
-| 25/12 13:37 | Simboli dell'HUD su nemici e amici ancora troppo evidenziati: più fini e più trasparenti, si deve vedere l'aereo lontano | in corso | Simboli dell'HUD | suo giudizio |
+| 25/12 13:37 | Simboli dell'HUD su nemici e amici ancora troppo evidenziati: più fini e più trasparenti, si deve vedere l'aereo lontano | online, da provare | Simboli dell'HUD | `prova_hud_segni`; suo giudizio |
+| 25/12 13:59 | Regola: il banco di prova è la Battaglia aperta. Ogni modifica che chiede la deve poter provare lì, su computer, tablet e iPhone; le campagne si completano quando dice lui | in corso | Tutti | suo giudizio |

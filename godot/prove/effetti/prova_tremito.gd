@@ -22,3 +22,11 @@ func prova_sotto_tiro_scosse_rade() -> void:
 	verifica(scosse >= 6 and scosse <= 9, "una scossa ogni secondo e qualcosa (%d in 10 s)" % scosse)
 	verifica(fermo >= 400, "per la maggior parte del tempo lo schermo è fermo (%d fotogrammi su 600)" % fermo)
 	verifica(float(copione.get_script_constant_map()["COLPO_SCHERMO"]) * 390.0 <= 1.8, "e la scossa è piccola")
+
+
+## iPhone e iPad nei due versi, computer: la scossa vale gli stessi punti in piedi e coricato
+func prova_scossa_uguale_nei_due_versi() -> void:
+	var quanta: float = float((load("res://regia/regia.gd") as GDScript).get_script_constant_map()["COLPO_SCHERMO"])
+	for schermo: Vector2 in [Vector2(390, 844), Vector2(844, 390), Vector2(820, 1180), Vector2(1180, 820), Vector2(1920, 1080)]:
+		var punti: float = quanta * schermo.y * Regia.lato_corto(schermo)
+		vicino(punti, quanta * minf(schermo.x, schermo.y), 0.001, "%s: %.1f punti" % [schermo, punti])

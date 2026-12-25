@@ -522,6 +522,11 @@ func _suolo(p: Vector3) -> float:
 	return maxf(0.0, Sessione.partita.mondo.quota_suolo(q.x, q.z))
 
 
+## la scossa della contraerea è una frazione del lato corto dello schermo: in piedi il telefono è alto 844 punti e tremava il doppio che coricato
+static func lato_corto(schermo: Vector2) -> float:
+	return minf(1.0, schermo.x / maxf(schermo.y, 1.0))
+
+
 ## onde lente che si smorzano. Con un centro (l'aereo) la camera gli gira attorno: lui resta fermo sullo schermo
 func _trema(delta: float, centro: Vector3) -> void:
 	_scossa_mira = maxf(0.0, _scossa_mira - delta * SCOSSA_CALA)
@@ -536,7 +541,7 @@ func _trema(delta: float, centro: Vector3) -> void:
 	var f: float = _tempo * TAU
 	var x: float = sin(f * 1.7 + 0.7) * 0.55 + sin(f * 2.9 + 1.9) * 0.3 + sin(f * 4.3) * 0.15
 	var y: float = sin(f * 1.6 + 2.3) * 0.55 + sin(f * 2.7 + 0.2) * 0.3 + sin(f * 4.4 + 1.1) * 0.15
-	var c: float = quanto * COLPO_SCHERMO * secco * apertura      # 9 e 11 colpi al secondo: si vede anche a 30 fotogrammi
+	var c: float = quanto * COLPO_SCHERMO * secco * apertura * lato_corto(camera.get_viewport().get_visible_rect().size)      # 9 e 11 colpi al secondo: si vede anche a 30 fotogrammi
 	var r: float = quanto * Inquadratura.TREMOLIO_FUOCO * _raffica * apertura
 	var giro: Basis = Basis.from_euler(Vector3(s * x + c * cos(f * 11.0) + r * sin(f * 8.0),
 		s * 0.85 * y + c * 0.7 * sin(f * 9.0 + 1.0) + r * 0.7 * sin(f * 9.5 + 0.6), 0.0))
