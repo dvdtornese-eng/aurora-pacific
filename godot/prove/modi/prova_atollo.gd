@@ -30,7 +30,7 @@ func _passo(b: Battaglia, c: ComandiVolo) -> void:
 
 ## una partita vera, dall'inizio: tutto ciò che la direttiva del 23/12 chiede alla battaglia si guarda qui dentro, in una volta sola
 func prova_va_avanti_da_sola() -> void:
-	# seme 1: un'ondata aspetta quando in aria si è al tetto, e l'intervallo si allunga (col seme 2 dal 24/12, col 4 anche senza i colpi di striscio)
+	# un'ondata aspetta quando in aria si è al tetto: l'attesa si conta a parte, così la prova non dipende da come va quella partita
 	var b: Battaglia = _apri(1)
 	var chi: PilotaFinto = PilotaFinto.new()
 	var aperti: Dictionary = {}
@@ -40,11 +40,13 @@ func prova_va_avanti_da_sola() -> void:
 	var non_dal_ponte: PackedStringArray = []
 	var arenate: PackedStringArray = []
 	var partite: Dictionary[String, Array] = {"usa": [], "giappone": []}
+	var ritardi: Dictionary[String, Array] = {"usa": [], "giappone": []}      # quanto dopo l'ora dovuta è partita ogni ondata
 	var viste: Dictionary[Ondate.Volo, bool] = {}
 	var siluri: Dictionary[int, bool] = {}
 	var allarmi: int = 0
 	var a_tiro: float = INF
 	while b.secondi() < MINUTI * 60.0:
+		var dovute: Dictionary = b.infinita.ondate.prossima.duplicate()
 		_passo(b, chi.decidi(b))
 		for e: Evento in b.eventi:
 			allarmi += int(e.tipo == Evento.Tipo.ALLARME)
@@ -65,6 +67,7 @@ func prova_va_avanti_da_sola() -> void:
 			if (v.stato == &"decolla" or v.ponte == &"" and v.stato == &"in_volo") and not viste.has(v):
 				viste[v] = true
 				(partite[v.parte] as Array).append(b.secondi())
+				(ritardi[v.parte] as Array).append(maxf(0.0, b.secondi() - float(dovute[v.parte])))
 		if b.passo_n % 6 != 0:
 			continue
 		for p: String in b.infinita.aperti:
@@ -90,8 +93,12 @@ func prova_va_avanti_da_sola() -> void:
 	for parte: String in partite:
 		var quando: Array = partite[parte]
 		verifica(quando.size() >= 2, "%s: in %d minuti almeno due ondate (%s)" % [parte, int(MINUTI), quando])
+		var tardi: Array = ritardi[parte]
 		for k: int in quando.size() - 1:
-			verifica(absf(quando[k + 1] - quando[k] - OGNI_S) < 35.0, "%s: a intervalli regolari (%.0f s)" % [parte, quando[k + 1] - quando[k]])
+			# dopo un'attesa la seguente recupera (al massimo mezzo giro): tolto questo, il passo è regolare
+			var passo: float = float(quando[k + 1]) - float(quando[k]) - float(tardi[k + 1]) + minf(float(tardi[k]), OGNI_S * 0.5)
+			verifica(absf(passo - OGNI_S) < 35.0, "%s: a intervalli regolari (%.0f s, di cui %.0f di attesa)" % [parte, float(quando[k + 1]) - float(quando[k]), tardi[k + 1]])
+			verifica(float(tardi[k + 1]) <= OGNI_S, "%s: nessuna ondata aspetta un posto in cielo più di un giro (%.0f s)" % [parte, tardi[k + 1]])
 	verifica(siluri.size() >= 1, "i siluranti sganciano davvero")
 	verifica(allarmi >= 1, "e quando un'ondata arriva suonano le sirene")
 
