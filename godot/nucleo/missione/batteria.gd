@@ -14,6 +14,12 @@ const SALVA: float = 1.7            ## s fra una salva e la successiva della bat
 const LEGGERE_M: float = 3600.0      ## m: mitragliere e cannoncini
 const PESANTI_M: float = 5500.0      ## m: i pezzi grossi
 
+## Davide, 25/12: «il tiro verso l'aereo un po' più impreciso, più umano, non computerizzato». Chi mira a chi gioca sbaglia anticipo e alzo a
+## ogni raffica, poi correggendo si avvicina, e tiene un ritmo irregolare. Vale qui e nel fuoco che si vede (FuocoDiBordo)
+const SBAGLIO_ANTICIPO: float = 0.35      ## quanto sbaglia la velocità di chi vola, al più (frazione)
+const SBAGLIO_MIRA: float = 0.04          ## rad, di lato e in alto
+const SBAGLIO_GRANATA: float = 0.25       ## quota dell'errore di anticipo per i cannoni a tempo
+
 ## le batterie che tirano proiettili veri, con l'arma di dati/armi che le rappresenta; le altre sono cannoni a tempo
 const MITRAGLIERE: Dictionary[StringName, StringName] = {&"mitragliere_127": &"m2_50", &"mitragliere_25": &"tipo99_2"}
 
@@ -27,6 +33,8 @@ var accesa: bool = false
 var fermata: bool = false           ## la missione le ha detto di tacere (cessato allarme): non si vede più sparare
 var respiro: float = 1.0            ## quanto è lunga la pausa fra due raffiche (campo «respiro» nei dati): con molti pezzi, ognuno tira meno
 
+var _mano: Caso = null             ## l'errore umano verso chi gioca ha il suo caso: chi mira agli altri aerei tira come prima
+var _sbaglio: Vector3 = Vector3.ZERO
 var _attesa: float = 0.0
 var _raffica: int = 0
 ## scoppi in viaggio: quando e dove
@@ -63,6 +71,24 @@ func passo(dt: float, b: Battaglia) -> void:
 		_cannone(a, b, t)
 
 
+## un errore nuovo: x sull'anticipo, y e z di lato e in alto
+static func sbaglia(caso: Caso) -> Vector3:
+	return Vector3(caso.tra(-SBAGLIO_ANTICIPO, SBAGLIO_ANTICIPO), caso.tra(-SBAGLIO_MIRA, SBAGLIO_MIRA), caso.tra(-SBAGLIO_MIRA, SBAGLIO_MIRA))
+
+
+## la direzione `verso` spostata di quanto dice l'errore `e`, di lato e in alto
+static func storta(verso: Vector3, e: Vector3) -> Vector3:
+	var lato: Vector3 = verso.cross(Vector3.UP)
+	lato = lato.normalized() if lato.length_squared() > 0.001 else Vector3.RIGHT
+	return (verso + lato * e.y + lato.cross(verso) * e.z).normalized()
+
+
+func _mira_umana(b: Battaglia) -> Caso:
+	if _mano == null:
+		_mano = Caso.new(b.seme * 31 + id * 977 + 5)
+	return _mano
+
+
 func _bersaglio(aerei: Array[Aereo]) -> Aereo:
 	var meglio: Aereo = null
 	var vicino: float = portata * portata
@@ -79,9 +105,14 @@ func _bersaglio(aerei: Array[Aereo]) -> Aereo:
 
 func _cannone(a: Aereo, b: Battaglia, t: float) -> void:
 	_attesa = SALVA * b.caso.tra(0.8, 1.25)
+	var va: Vector3 = a.vel
+	if a == b.giocatore:      # ogni salva un anticipo sbagliato a modo suo e un ritmo irregolare
+		var mano: Caso = _mira_umana(b)
+		va *= 1.0 + sbaglia(mano).x * SBAGLIO_GRANATA      # il volo è lungo: lo stesso errore porterebbe lo scoppio a centinaia di metri
+		_attesa *= mano.tra(0.8, 1.45)
 	var volo: float = (a.pos - pos).length() / VEL_GRANATA
-	volo = (a.pos + a.vel * volo - pos).length() / VEL_GRANATA
-	var punto: Vector3 = a.pos + a.vel * volo
+	volo = (a.pos + va * volo - pos).length() / VEL_GRANATA
+	var punto: Vector3 = a.pos + va * volo
 	var buono: bool = b.caso.numero() < efficacia * 0.45
 	var lontano: float = b.caso.tra(5.0, RAGGIO_SCOPPIO) if buono else b.caso.tra(45.0, 170.0)
 	var v: Vector3 = Vector3(b.caso.tra(-1.0, 1.0), b.caso.tra(-0.7, 0.7), b.caso.tra(-1.0, 1.0))
@@ -101,7 +132,21 @@ func _mitraglia(a: Aereo, b: Battaglia) -> void:
 	var bocca: Vector3 = pos + Vector3(0.0, 1.6, 0.0)
 	# «efficacia» zero = fuoco di scena: le traccianti passano sopra al bersaglio. Se no, un colpo di fortuna decideva al posto di chi gioca
 	var mira: Vector3 = a.pos + (Vector3.UP * SOPRA_M if efficacia <= 0.0 else Vector3.ZERO)
-	var v: Vector3 = Armi.disperdi(Armi.versore_di_tiro(bocca, mira, a.vel, Vector3.ZERO, w), 0.012 + 0.03 * (1.0 - efficacia), b.caso)
+	var va: Vector3 = a.vel
+	var errore: Vector3 = Vector3.ZERO
+	if a == b.giocatore:
+		var mano: Caso = _mira_umana(b)
+		var colpo: int = (_raffica - 1) % 18
+		if colpo == 0:
+			_sbaglio = sbaglia(mano)
+		errore = _sbaglio * maxf(0.0, 1.0 - float(colpo) / 12.0)      # i primi colpi della raffica vanno larghi, poi corregge
+		va *= 1.0 + errore.x
+		if _raffica % 18 == 0:
+			_attesa *= mano.tra(0.7, 1.5)
+	var tiro: Vector3 = Armi.versore_di_tiro(bocca, mira, va, Vector3.ZERO, w)
+	if errore != Vector3.ZERO:
+		tiro = storta(tiro, errore)
+	var v: Vector3 = Armi.disperdi(tiro, 0.012 + 0.03 * (1.0 - efficacia), b.caso)
 	var traccia: bool = _raffica % 2 == 0
 	if b.colpi.lancia(bocca, v * w.velocita, w.indice, id, -1 if a_tutti else squadra, traccia, portata / w.velocita * VOLA_PER):
 		var e: Evento = b.evento(Evento.Tipo.SPARO, bocca, id)
