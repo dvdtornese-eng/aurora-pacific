@@ -3,7 +3,7 @@ extends AiutoMenu
 ## gioco in pausa, i riconoscimenti si generano dai RISORSE.json e dalla licenza di Godot.
 
 ## voci che non si scelgono qui: gli aiuti del profilo «personalizzata» vivono in dati/volo/, «sblocca tutto» si accende dall'officina
-const NON_QUI: Array[String] = ["volo/aiuti", "grafica/pixel_3d_trovati", "gioco/tutto_sbloccato"]
+const NON_QUI: Array[String] = ["volo/aiuti", "grafica/pixel_3d_trovati", "gioco/tutto_sbloccato", "gioco/mano_battaglia"]
 
 
 func _scheda(vista: SubViewport) -> SchedaImpostazioni:

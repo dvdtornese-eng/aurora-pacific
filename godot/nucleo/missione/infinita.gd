@@ -56,6 +56,7 @@ var libero_da: Dictionary[String, float] = {}   ## gruppo o bersaglio → da qua
 var giro: Dictionary[String, int] = {}          ## episodio → quante volte è già uscito
 var ultimi: Array[String] = []
 var provato: Dictionary[String, float] = {}     ## pista → l'ultima volta che chi gioca era lì, o quando si è aperto
+var c_era: Dictionary[String, float] = {}       ## episodio → l'ultima volta che chi gioca era davvero lì
 var cominciata: bool = false
 var ondate: Ondate = Ondate.new()
 var fine: Array[String] = []                    ## le ultime cose riuscite, per lo schermo: «chiave|punti|secondi»
@@ -203,7 +204,7 @@ func _manda(b: Battaglia, v: Dictionary) -> bool:
 	var nostro: bool = b.gruppi[nome].squadra == b.giocatore.squadra
 	# il posto tenuto da parte vale per chi viene a cercare chi gioca e per il suo compagno: gli altri aspettano che si liberi
 	var suo: bool = b.gruppi[nome].gregario or (dati["cacciatori"]["gruppi"] as Array).has(v["gruppo"])
-	var n: int = mini(quanti(v["quanti"], nostro), tetto() - in_aria(b) + (POSTI_CACCIA if suo else -POSTI_CACCIA))
+	var n: int = mini(quanti(v["quanti"], nostro), ondate.posti(b, self) + (POSTI_CACCIA if suo else -POSTI_CACCIA))
 	var ponte: Ponte = Ondate.ponte_vicino(b, v["da"], b.giocatore.pos)
 	if n <= 0 or ponte == null:
 		return false
@@ -272,6 +273,7 @@ func _episodi(b: Battaglia, t: float) -> void:
 		var stato: StringName = b.storia.stati.get(e["id"], &"")
 		if _lontano(b, e) < CI_PROVA_M:
 			provato[pista] = t
+			c_era[e["id"]] = t
 		if stato != &"riuscito" and stato != &"fallito":
 			if _facoltativi() and t - provato[pista] > NON_CI_BADA_S:
 				_piu_vicino(b, pista, e, t)
@@ -279,18 +281,25 @@ func _episodi(b: Battaglia, t: float) -> void:
 		aperti.erase(pista)
 		prossimo[pista] = t + caso.tra(RESPIRO.x, RESPIRO.y)
 		if stato == &"riuscito":
-			fatti += 1
-			grado = mini(1 + fatti / EPISODI_A_GRADO, GRADO_MAX)
 			vantaggio = mini(vantaggio + 1, 3)
-			_punti(e["id"], int(e["punti"]), t, false)
-			parla(b, e.get("bene", []), t)
 			for chi: String in e.get("ripara", []):
 				if b.in_piedi(StringName(chi)):
 					b.ripara(StringName(chi))
+			if not tuo(e["id"], t):
+				continue
+			fatti += 1
+			grado = mini(1 + fatti / EPISODI_A_GRADO, GRADO_MAX)
+			_punti(e["id"], int(e["punti"]), t, false)
+			parla(b, e.get("bene", []), t)
 		elif not _facoltativi() or t - provato[pista] < CI_PROVAVA_S:
 			persi += 1
 			vantaggio = maxi(vantaggio - 1, -3)
 			parla(b, e.get("male", []), t)
+
+
+## vero se quell'obiettivo riguarda chi gioca. Uno facoltativo che gli altri hanno compiuto senza di lui non dà «Fatto!», punti né stelle
+func tuo(id: String, t: float) -> bool:
+	return not _facoltativi() or t - float(c_era.get(id, -INF)) < CI_PROVAVA_S
 
 
 func _facoltativi() -> bool:
