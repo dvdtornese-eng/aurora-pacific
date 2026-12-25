@@ -17,10 +17,10 @@ const N_OBIETTIVI: int = 9
 enum Stile { LIBERO, PASSATA, DUELLO, CODA }
 const STILI: Dictionary[String, int] = {"passata": Stile.PASSATA, "duello": Stile.DUELLO, "coda": Stile.CODA}
 const FISSATO: float = 0.55      ## CODA: quota dell'allarme che gli resta per chi ha alle spalle
-const PORTATA_PASSAGGIO: float = 485.0
+const PORTATA_PASSAGGIO: float = 420.0
 const ANTICIPA: float = 0.5     ## quanto del moto del punto di mira si mette in conto prima (1 faceva sparare sempre troppo avanti)
 const CORREGGI: float = 0.7     ## 1/s: quanto in fretta corregge lo scarto che resta
-const PORTATA_FIANCO: float = 600.0
+const PORTATA_FIANCO: float = 520.0
 const MIRA_SU_CHI_VA_DRITTO: float = 0.5   ## chi vola diritto è un bersaglio facile per tutti: quota dell'errore che resta
 const LASCIA_IL_TAGLIO: float = 350.0     ## m
 const VEL_COLPO: float = 800.0    ## m/s, per l'anticipo di chi non ha armi in caccia; e il metro con cui si misura l'errore di mira
@@ -329,7 +329,7 @@ func _fuoco(a: Aereo, dt: float) -> void:
 	_err_y += (_err_y1 - _err_y) * k
 	if manovra == Manovre.Tipo.NESSUNA or not Manovre.SPARA[manovra] or munizioni <= 0.0:
 		# i mitraglieri dei bombardieri tirano su chi li minaccia senza muovere l'aereo
-		if profilo.dottrina == ProfiliIA.Dottrina.ORIZZONTALE and minac != null and (minac.pos - a.pos).length_squared() < 690.0 * 690.0:
+		if profilo.dottrina == ProfiliIA.Dottrina.ORIZZONTALE and minac != null and (minac.pos - a.pos).length_squared() < 600.0 * 600.0:
 			a.intento.bersaglio = minac.id
 			a.intento.fuoco = true
 		return
