@@ -20,6 +20,11 @@ const int PEZZI_MAX = 24;
 uniform vec4 perni[PEZZI_MAX];       // centro (xyz) e raggio (w) di ogni pezzo
 uniform vec3 centro = vec3(0.0);     // da dove scappano i pezzi di uno scoppio
 uniform float vita = 14.0;
+// i pezzi che Jolt sta muovendo (fisica.gd), due righe per ognuno: perno (vero) e chiave (caso·32 + pezzo + 1, 32 se volano insieme); quaternione,
+// lungo quanto è grande il pezzo (chi sparisce si rimpicciolisce)
+const int FISICI_MAX = 16;
+uniform vec4 fisici[FISICI_MAX * 2];
+uniform int quanti_fisici = 0;
 uniform float solo_perni = 0.0;      // solo per la prova: maggiore di zero rimpicciolisce ogni pezzo attorno al suo perno
 
 varying vec3 v_loc;
@@ -29,6 +34,8 @@ varying float v_eta;
 varying flat float v_seme;
 varying flat float v_cotto;
 varying flat int v_insieme;
+
+vec3 gira(vec3 v, vec4 q) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 
 void vertex() {
 	int pezzo = int(CUSTOM0.w + 0.5);
@@ -43,7 +50,12 @@ void vertex() {
 	v_seme = float(seme % 64u) / 64.0;
 	v_cotto = insieme ? 0.0 : mix(0.35, 1.0, moto_caso(seme, 12u));      // qualche pezzo esce annerito, qualcuno quasi pulito
 	v_insieme = insieme ? scelti : 0;
-	if (t < 0.0 || t > vita || ((scelti >> pezzo) & 1) == 0) {
+	int mosso = -1;
+	int chiave = caso * 32 + (insieme ? 31 : pezzo) + 1;
+	for (int i = 0; i < quanti_fisici; i++) {
+		if (int(fisici[i * 2].w + 0.5) == chiave) { mosso = i; }
+	}
+	if (t < 0.0 || (t > vita && mosso < 0) || ((scelti >> pezzo) & 1) == 0) {
 		VERTEX = vec3(0.0);      // non ancora nato, già sparito o non scelto: triangoli schiacciati
 	} else {
 		vec3 perno = CUSTOM0.xyz;
@@ -68,9 +80,20 @@ void vertex() {
 		v_loc = transpose(mat3(MODEL_MATRIX)) * rel + perno;
 		if (solo_perni > 0.0) { rel *= solo_perni; ang = 0.0; }
 		VERTEX = p0 - origine + d + moto_ruota(rel, asse, ang);
-		NORMAL = moto_ruota(NORMAL, asse, ang);
-		TANGENT = moto_ruota(TANGENT, asse, ang);
-		BINORMAL = moto_ruota(BINORMAL, asse, ang);
+		if (mosso >= 0) {
+			vec4 q = fisici[mosso * 2 + 1];
+			float grande = length(q);
+			q /= grande;
+			mat3 dritto = transpose(mat3(MODEL_MATRIX));
+			VERTEX = fisici[mosso * 2].xyz - origine + gira(dritto * rel, q) * grande;
+			NORMAL = gira(dritto * NORMAL, q);
+			TANGENT = gira(dritto * TANGENT, q);
+			BINORMAL = gira(dritto * BINORMAL, q);
+		} else {
+			NORMAL = moto_ruota(NORMAL, asse, ang);
+			TANGENT = moto_ruota(TANGENT, asse, ang);
+			BINORMAL = moto_ruota(BINORMAL, asse, ang);
+		}
 	}
 	v_aria = aria_verso(VERTEX, CAMERA_POSITION_WORLD);
 #ifdef NEL_BROWSER

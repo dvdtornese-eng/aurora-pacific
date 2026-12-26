@@ -78,6 +78,8 @@ func _init() -> void:
 	terra.chiazze = chiazze
 	terra.lancia = lancia
 	terra.suolo = _suolo
+	rottami.fisica.quota = _quota_vera
+	rottami.fisica.navi = _navi_in_scena
 	notte.lampi = luci
 	notte.fuochi = [terra, navi, aerei]
 
@@ -258,7 +260,13 @@ func fotogramma(_delta: float) -> void:
 	for a: Array in _arrivi.duplicate():
 		if Mondo.tempo >= a[0]:
 			_arrivi.erase(a)
+			if rottami.preso(a[4], a[5]):
+				continue                    # lo fa rimbalzare Jolt: lo spruzzo nasce dove tocca davvero
 			scoppi.colpetto(&"terra" if a[3] else &"mare", a[1], clampf(1.2 + a[2], 1.4, 3.2), Vector3.UP, Vector3.ZERO, (a[1] as Vector3).y)
+	for a: Array in rottami.fisica.colpi:
+		var qui: Vector3 = Vector3(a[0].x, maxf(_suolo(a[0]), 0.0), a[0].z)
+		scoppi.colpetto(&"terra" if a[2] else &"mare", qui, clampf(1.2 + a[1], 1.0, 3.2), Vector3.UP, Vector3.ZERO, qui.y)
+	rottami.fisica.colpi.clear()
 	for id: int in _da_spegnere.keys():
 		if Mondo.tempo >= _da_spegnere[id]:
 			scoppi.spegni(id)
@@ -701,7 +709,8 @@ func _in_pezzi(e: Evento, vel: Vector3, quali: PackedStringArray = [], spinta: f
 # dove i pezzi più grossi toccheranno l'acqua o la terra, ognuno alza il suo spruzzo
 func _seguono(id: int, pos: Vector3) -> void:
 	for a: Array in rottami.arrivi(id, _suolo(pos)):
-		_arrivi.append([a[0], a[1], a[2], _suolo(pos) > 0.05])
+		_arrivi.append([a[0], a[1], a[2], _suolo(pos) > 0.05, id, a[3]])
+	rottami.aspetta(id, _suolo(pos))
 
 
 # la posa dell'aereo come lo si vede; se è già sparito, quella che gli dava la velocità
@@ -797,6 +806,19 @@ func _locale(e: Evento, cosa: StringName = &"") -> Vector3:
 func _sul_mezzo(e: Evento, cosa: StringName = &"") -> Vector3:
 	var v: VistaMezzo = _vista(e.chi)
 	return Mondo.in_simulazione(v.global_transform * _locale(e, cosa)) if v != null else e.pos
+
+
+# la quota vera, anche sotto il mare: la fisica dei rottami vuole il fondale e la riva
+func _quota_vera(x: float, z: float) -> float:
+	return float(_isole.call(&"quota", x, z)) if _isole != null and _isole.has_method(&"quota") else -50.0
+
+
+func _navi_in_scena() -> Array[Nave]:
+	var n: Array[Nave] = []
+	for v: VistaMezzo in viste.values():
+		if v.mezzo is Nave:
+			n.append(v.mezzo)
+	return n
 
 
 func _suolo(pos: Vector3) -> float:

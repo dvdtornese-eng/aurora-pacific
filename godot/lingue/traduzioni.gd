@@ -29,6 +29,7 @@ static var _re_lettere: RegEx
 static var _re_romani: RegEx
 static var _re_punteggiatura: RegEx
 static var _pronto: bool = false
+static var _voci: bool = false                      # i sottotitoli: nel browser arrivano col pacchetto del volo
 
 
 ## carica le traduzioni e applica la lingua scelta. Si può chiamare quante volte si vuole
@@ -41,6 +42,8 @@ static func prepara() -> void:
 	_re_punteggiatura = RegEx.create_from_string("\\A(.*?)([.…:!?]+)\\z")
 	var chiavi: PackedStringArray = []
 	for g: String in GRUPPI:
+		if g == "voci":
+			continue
 		for l: String in LINGUE:
 			var via: String = "%s%s.%s.translation" % [CARTELLA, g, l]
 			if not ResourceLoader.exists(via):
@@ -50,10 +53,20 @@ static func prepara() -> void:
 			if l == "en":
 				chiavi.append_array(tr_lingua.get_message_list())
 	_dividi(chiavi)
+	voci()
 	Impostazioni.cambiata.connect(func(gruppo: StringName, chiave: StringName) -> void:
 		if gruppo == &"gioco" and chiave == &"lingua":
 			_applica())
 	_applica()
+
+
+## i sottotitoli della radio e dei briefing. Sono chiavi, non frasi inglesi: non entrano fra i modelli. Lo richiama Pacchetti quando arrivano
+static func voci() -> void:
+	if _voci or not _pronto or not ResourceLoader.exists(CARTELLA + "voci.en.translation"):
+		return
+	_voci = true
+	for l: String in LINGUE:
+		TranslationServer.add_translation(load("%svoci.%s.translation" % [CARTELLA, l]) as Translation)
 
 
 static func _applica() -> void:

@@ -105,6 +105,19 @@ il gioco si fermava al primo aereo colpito.
 `--esporta CARTELLA` fa solo la pagina, `--pagina CARTELLA` prova solo quella: servono dove il browser gira su una macchina senza Godot.
 Misurato il 22/12 in Chrome: al massimo 24 chiamate di disegno per tutta la scena; un aereo che esplode ne aggiunge 2 o 3. Velocità su un iPhone vero: [DA VERIFICARE].
 
+## I rottami con Jolt (26/12; Davide: «dove sta tutta la jolt-physics?»)
+- In aria i pezzi seguono la formula (`moto.gd`, uguale nello shader) e non costano niente. **7 metri prima dell'acqua o della terra, o sopra una nave,** i più grossi
+  diventano corpi di Jolt con la stessa posizione, velocità e rotazione (`Rottami.aspetta`, `_diventa_corpo`): il passaggio sposta il pezzo di mezzo metro al massimo.
+- `effetti/rottami/fisica.gd` parla col `PhysicsServer3D`, senza nodi: il motore del browser non ha `RigidBody3D`. Terreno a riquadri di 64 m solo sotto i pezzi, navi con le
+  scatole di `Nave.taglia`, acqua come un piano che dopo i rimbalzi lascia passare e spinge in su. Finiti i pezzi si smonta tutto. Lo spruzzo o la polvere nasce dove toccano.
+- Quanti: 8 corpi insieme sul telefono (5 a scoppio), 16 altrove; un corpo vive 26 s al massimo. Un'ala che vola intera è un corpo solo.
+- Lo shader li riconosce da `fisici` (perno, chiave, quaternione): nessuna riga e nessuna chiamata di disegno in più.
+- Gli ingombri stanno in `scatole.json`: dopo `frantuma.gd` rifarli con `godot --headless --path godot -s res://strumenti/effetti/scatole.gd`.
+- La partita non ne sa niente: danni, punti e regole non cambiano. In `project.godot` i limiti di Jolt sono bassi apposta (2 MB di appoggio, 256 corpi).
+- Peso: il motore del browser passa da 4,90 a 5,26 MB (brotli); un passo con 8 pezzi costa 0,11 ms in Chrome (iPhone vero [DA VERIFICARE]).
+- L'apertura del gioco superava il tetto di memoria (47,3 MB su 46): i sottotitoli delle voci sono passati nel pacchetto `volo` (`Taglio.SOTTOTITOLI`, `Traduzioni.voci`).
+- Foto: `--inquadrature=pezzi-mare,pezzi-ponte` e `pezzi-terra` con `--mappa=midway`. `pezzi-mare` è anche in `prova-browser.mjs`: un motore compilato senza Jolt la ferma.
+
 ## Lo sparo dal 24/12 (prevale sulle sezioni più vecchie)
 - 24/12 12:52, Davide: via le linee gialle, si torna alla prima versione del 22/12 (commit 7a94d7cd9). Di un colpo si vede la **scia di fumo** (`VERTEX.z = 0` nella
   rete, classe 3 nel fragment): nasce sottile, si allarga, si sfilaccia e si scioglie in meno di un secondo (`scia`, `resta` in `Traccianti.TIPI`). Il proiettile è un puntino

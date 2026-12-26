@@ -20,7 +20,7 @@ const SCHERMI = { piccolo: [420, 194], iphone: [390, 844], 'iphone-lato': [844, 
 const GIOCO = path.join(RADICE, 'godot'), COPIA = path.join(RADICE, 'godot-prove/.lavoro/effetti-web');
 const PACCO = path.resolve(op.pagina || op.esporta || path.join(RADICE, 'godot-prove/pacchi/effetti-web'));
 const AEREI = ['a6m', 'f6f', 'g4m'];         // quelli delle inquadrature che si guardano nel browser
-const BATTAGLIA = 'scoppia,cade,fuma,colpi,ala,flak,tuffo,bomba-mare,bomba-terra,bomba-nave,incendio,resta-terra,siluro-corre,sotto,notte-porto,rovescio-3km';
+const BATTAGLIA = 'scoppia,cade,fuma,colpi,ala,flak,tuffo,bomba-mare,bomba-terra,bomba-nave,incendio,resta-terra,siluro-corre,sotto,notte-porto,rovescio-3km,pezzi-mare';
 const TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png' };
 
 // dentro la pagina, prima del gioco: tiene le righe della console e i guasti. Così la prova chiede tutto alla pagina, e va bene con ogni browser
@@ -126,7 +126,7 @@ try {
   if (!op.pagina) esporta();
   if (op.esporta) { console.log(`pagina in ${PACCO}`); process.exit(0); }
   if (!fs.existsSync(path.join(PACCO, 'index.html'))) throw new Error(`manca ${PACCO}/index.html`);
-  const motore = op.motore || 'chromium', dove = path.join(RADICE, 'godot-prove/uscite', `effetti-${motore}`), scelte = (op.inquadrature || (op.prepara ? BATTAGLIA : 'scoppia,cade,bomba-nave,fuma,spari-finiti,fuoco-vicino,attraversa,scoppio-in-mare')).split(',');
+  const motore = op.motore || 'chromium', dove = path.join(RADICE, 'godot-prove/uscite', `effetti-${motore}`), scelte = (op.inquadrature || (op.prepara ? BATTAGLIA : 'scoppia,pezzi-mare,cade,bomba-nave,fuma,spari-finiti,fuoco-vicino,attraversa,scoppio-in-mare')).split(',');
   fs.rmSync(dove, { recursive: true, force: true }); fs.mkdirSync(dove, { recursive: true });
   const server = await servi(), esiti = [];
   for (const nome of (op.formati || (op.prepara ? 'piccolo' : 'iphone-lato,iphone')).split(',')) {
