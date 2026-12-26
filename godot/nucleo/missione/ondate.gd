@@ -313,8 +313,8 @@ static func ponte_libero(b: Battaglia, da: Array, di_nascosto: bool) -> StringNa
 		var p: Ponte = Portaerei.di(b, StringName(nome))
 		if p == null or not a_galla(p) or b.aerei.any(func(a: Aereo) -> bool: return a.modello is Rullaggio and (a.modello as Rullaggio).ponte == p):
 			continue
-		# il margine in più: chi decolla sta in fila sulla pista, anche qualche centinaio di metri dal suo centro
-		if not di_nascosto or b.secondi() < Riserve.APRE_S or _sgombro(b, p.punto(0.0, 0.0)):
+		# chi decolla sta in fila a poppa, e su una pista lunga la fila è a mezzo chilometro dal centro: si guardano tutti e due i punti
+		if not di_nascosto or b.secondi() < Riserve.APRE_S or (_sgombro(b, p.punto(0.0, 0.0)) and _sgombro(b, p.punto(0.0, p.poppa))):
 			return p.nome
 	return &""
 
