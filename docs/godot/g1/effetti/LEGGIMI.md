@@ -115,6 +115,7 @@ Misurato il 22/12 in Chrome: al massimo 24 chiamate di disegno per tutta la scen
 - Gli ingombri stanno in `scatole.json`: dopo `frantuma.gd` rifarli con `godot --headless --path godot -s res://strumenti/effetti/scatole.gd`.
 - La partita non ne sa niente: danni, punti e regole non cambiano. In `project.godot` i limiti di Jolt sono bassi apposta (2 MB di appoggio, 256 corpi).
 - Peso: il motore del browser passa da 4,90 a 5,26 MB (brotli); un passo con 8 pezzi costa 0,11 ms in Chrome (iPhone vero [DA VERIFICARE]).
+- L'apertura del gioco superava il tetto di memoria (47,3 MB su 46): i sottotitoli delle voci sono passati nel pacchetto `volo` (`Taglio.SOTTOTITOLI`, `Traduzioni.voci`).
 - Foto: `--inquadrature=pezzi-mare,pezzi-ponte` e `pezzi-terra` con `--mappa=midway`. `pezzi-mare` è anche in `prova-browser.mjs`: un motore compilato senza Jolt la ferma.
 
 ## Lo sparo dal 24/12 (prevale sulle sezioni più vecchie)
