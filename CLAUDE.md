@@ -13,6 +13,7 @@ Testi dell'interfaccia in italiano semplice; font e librerie in locale (niente C
 - Storia: `git log --oneline`. Differenze: prima `git diff --stat`, poi i soli file che servono.
 - Ricerche larghe: prima `grep -rl` o `grep -c`, poi il file giusto.
 - Prove e build: tutto in un file, se ne leggono solo gli errori (il codice di uscita si controlla sempre).
+- Ponytail (in prova dal 26/12, skill `ponytail`): usala quando scrivi o correggi codice. Non toglie mai controlli, prove, prova completa o voci del registro; nei lavori lunghi ricontrolla che ogni passo chiesto sia fatto; Spec Kit resta per quelli grandi. Per toglierla: via `.claude/skills/ponytail/` e questa riga.
 
 ## Vecchio gioco web (congelato)
 
