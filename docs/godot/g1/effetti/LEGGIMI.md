@@ -170,7 +170,8 @@ Visti nei fotogrammi del video (22/12, sera):
 - **Fiamme che toccano qualcosa** (asse, ciclano, `contatto` sopra zero): il filmato è un getto dal fondo piatto e da lontano era una fila di cubetti gialli. Lo shader
   le stringe salendo, le fa ondeggiare e sfuma la base a lingue. Quella attaccata a un aereo (contatto zero) resta com'era.
 - **Bomba sulla nave**: uno strato di fumo in più, alto quanto la palla di fuoco, che c'è già quando lei si spegne: prima dopo tre secondi spariva di colpo.
-- **Fumo color mattone all'alba**: `sole_neutro` toglie al sole metà della tinta, a parità di luce. La contraerea (fogli `flak`) è esclusa: è approvata.
+- **Fumo color mattone all'alba**: `neutro` in una ricetta toglie al sole parte della tinta, a parità di luce. Solo bomba sulla nave e incendio: sull'aereo che scoppia
+  controsole il fumo diventava nero (lo ferma `poco nero` di `scoppio-in-mare`), e la contraerea è approvata com'è.
 - **Schiuma**: meno sole (a mezzogiorno era una lastra bianca) e tinta quasi neutra (all'alba era viola).
 - **Affondamento**: vapore largo quanto il fuoco invece di quattro sbuffi nello stesso punto; le bolle crescono e si fanno più fitte con l'allagamento.
 - **Fiamma dietro un aereo** (`nastri.gdshader`, `fili`): filamenti tra giallo e arancio, perché da vicino era una pennellata liscia. Mai fino al bruno.

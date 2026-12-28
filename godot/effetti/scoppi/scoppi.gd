@@ -477,7 +477,7 @@ const _BASE: Dictionary = {
 	"n": 1, "ritardo": [0.0, 0.0], "vita": [1.0, 1.0], "r0": [1.0, 1.0], "r1": [1.0, 1.0], "vel": [0.0, 0.0], "angolo": [0.0, 0.0], "giro": [0.0, 0.0],
 	"disegno": "a", "forma": "sfera", "posto": 0.0, "schiaccia": 1.0, "cono": 180.0, "eredita": 0.0, "attrito": 1.0, "spinta": 0.0, "vento": 0.5,
 	"cresce": 0.55, "compare": 0.02, "sparisce": 0.6, "contatto": 0.0, "emissione": 0.0, "spegne": 0.0, "giorno": 1.0, "sotto": 0.0, "cala": 6.0, "primo": 0.0, "posa": 0.02,
-	"acqua": false, "ripete": false, "a_passo": false, "fisso": false, "in_scala": false, "in_fila": 0.0, "salva": 1, "sparpaglia": 0.0, "lontano": 0.0, "dirada": 0.0, "senza_aria": 0.0, "tinta": Color.WHITE, "opacita": 1.0, "fino_a": 1.0e6, "pelle": false, "alzata": 0.0, "asse_piega": 0.0, "asse_su": true,
+	"acqua": false, "neutro": 0.0, "ripete": false, "a_passo": false, "fisso": false, "in_scala": false, "in_fila": 0.0, "salva": 1, "sparpaglia": 0.0, "lontano": 0.0, "dirada": 0.0, "senza_aria": 0.0, "tinta": Color.WHITE, "opacita": 1.0, "fino_a": 1.0e6, "pelle": false, "alzata": 0.0, "asse_piega": 0.0, "asse_su": true,
 }
 
 
@@ -529,7 +529,7 @@ func _materiale(strati: Array, fogli: Array) -> ShaderMaterial:
 	m.set_shader_parameter(&"foglio", foglio)
 	m.set_shader_parameter(&"lume", luce)
 	m.set_shader_parameter(&"altro", altro)
-	m.set_shader_parameter(&"sole_neutro", 0.0 if fogli.has(&"flak") else 0.55)      # la contraerea è approvata così com'è (Davide)
+	m.set_shader_parameter(&"sole_neutro", strati.reduce(func(m0: float, x: Dictionary) -> float: return maxf(m0, x["neutro"]), 0.0))
 	var perni: Array[Vector2] = []
 	var spinte: Array[float] = []
 	for i: int in 2:
