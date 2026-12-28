@@ -41,8 +41,10 @@ func prepara(m: Mezzo, p: ProfiloGrafico, scritte: Dictionary = {}) -> void:
 	name = "%s_%d" % [m.tipo, m.id]
 	scheda = SchedaMezzo.di(m.tipo, categoria())
 	_scritte = scritte if not scritte.is_empty() else m.scritte
-	sagoma = scheda != null and _deve_aspettare() and _metti_sagoma()
-	if not sagoma:
+	sagoma = scheda != null and _deve_aspettare()
+	if sagoma:
+		_metti_sagoma()                  # se non c'è ancora neanche lei la mette il rifornimento appena arriva
+	else:
 		if scheda != null and ResourceLoader.exists(scheda.scena):
 			_metti_modello()
 		elif not _avvisati.has(m.tipo):          # una volta per tipo: le bombe sono centinaia
@@ -64,6 +66,11 @@ func _deve_aspettare() -> bool:
 		for ridotte: bool in [false, true]:
 			serve.append_array(Taglio.con_immagini(Taglio.di(via), ridotte))
 	return Pacchetti.in_attesa(serve)
+
+
+## vero se la sagoma è attesa e non ancora messa
+func senza_niente() -> bool:
+	return sagoma and get_node_or_null(^"Sagoma") == null
 
 
 ## il modello da lontano, da solo e visibile a ogni distanza. Falso se non c'è neanche quello
