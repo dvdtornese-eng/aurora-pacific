@@ -577,6 +577,25 @@ try {
     await contesto.close();
   }
 
+  // il ritmo fisso della battaglia: solo sull'iPhone, e fra due giri del gioco passano almeno i due quadri
+  {
+    const contesto = await nuovo({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1' });
+    const l = await contesto.newPage();
+    await l.goto(URL_GIOCO);
+    await l.waitForFunction(() => window.auroraPagina);
+    const esito = await l.evaluate(() => new Promise((fine) => {
+      const messo = window.auroraPagina.ritmo(30), ore = [];
+      const giro = (ora) => {
+        ore.push(ora);
+        if (ore.length < 20) return window.requestAnimationFrame(giro);
+        fine({ messo, minimo: Math.min(...ore.slice(1).map((o, i) => o - ore[i])), tolto: window.auroraPagina.ritmo(0) });
+      };
+      window.requestAnimationFrame(giro);
+    }));
+    prova('sull’iPhone il ritmo fisso tiene 33 ms fra un giro e l’altro', esito.messo === 30 && esito.minimo >= 27 && esito.tolto === 0, JSON.stringify(esito));
+    await contesto.close();
+  }
+
   // l'iPad vero: Safari dice «Macintosh», solo il tocco lo tradisce
   const ipad = await nuovo({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2,
     userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15' });
@@ -586,6 +605,7 @@ try {
   await t.waitForFunction(() => window.__arrivati, null, { timeout: 20000 });
   prova('Godot riconosce l’iPad, che Safari presenta come un Mac', /iPad/.test(await t.evaluate(() => navigator.userAgent)));
   prova('l’iPad non è un telefono: ha tutto pieno', (await t.evaluate(() => window.auroraPagina.telefono())) === false);
+  prova('sull’iPad nessun ritmo fisso', (await t.evaluate(() => window.auroraPagina.ritmo(30))) === 0);
   await t.evaluate(() => document.getElementById('canvas').dispatchEvent(new Event('webglcontextlost', { cancelable: true })));
   prova('e l’avviso dice su che dispositivo', (await t.textContent('#nota')).endsWith('iPad 18.5 · prova'), await t.textContent('#nota'));
   await ipad.close();

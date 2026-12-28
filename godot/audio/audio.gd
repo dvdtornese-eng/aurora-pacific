@@ -265,7 +265,7 @@ func fotogramma(delta: float) -> void:
 		return
 	_saltato += delta
 	_fotogrammi += 1
-	if _fotogrammi % ogni != 0:
+	if _fotogrammi % Ritmo.ogni(ogni) != 0:
 		return
 	delta = _saltato
 	_saltato = 0.0
