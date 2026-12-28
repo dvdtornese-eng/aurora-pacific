@@ -22,7 +22,7 @@
  ],
  "scena": "res://mezzi/navi/shokaku/shokaku.tscn",
  "dal": "1941-08-08",
- "al": "1944-06-19",
+ "al": "1944-10-25",
  "licenza": "meshy",
  "triangoli": {
   "vicino": 90452,
@@ -273,6 +273,7 @@
   "Posizione lungo il ponte di ascensori, cavi e segni [DA VERIFICARE]."
  ],
  "fonti": {
+  "servizio": "date di servizio (dal, al): della classe, scritte a memoria [DA VERIFICARE]",
   "misure": "https://en.wikipedia.org/wiki/Sh%C5%8Dkaku-class_aircraft_carrier (257,5 m, larga 26 in carena e 29 al ponte, ponte 242,2 x 29 m, pescaggio 9,32 a pieno carico, puntale 23 m, isola a dritta a un terzo dalla prua, due fumaioli curvi a dritta); altezza del ponte sull'acqua ricavata: 23 - 8,9 = 14,1 m",
   "ascensori": "https://www.combinedfleet.com/kojinshavolume6.pdf (13x16, 13x12, 13x12; dieci cavi fra l'ascensore di poppa e quello di prua; fumaioli subito a poppavia dell'isola); posizioni lungo il ponte [DA VERIFICARE]",
   "segni": "http://vanguard.my.coocan.jp/study/study1.htm (シ bianco al centro del ponte a prua fino a Santa Cruz), http://vanguard.my.coocan.jp/makingpoints/makingzuikaku1942-6.htm (una linea bianca a prua, tre a poppa del frangivento, 25 strisce bianche e rosse a poppa), https://j-aircraft.com/faq/aircraft_carrier_pt2.htm (nessuna prova del disco rosso su queste due navi)",

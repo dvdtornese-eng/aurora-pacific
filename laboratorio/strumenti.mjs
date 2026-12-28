@@ -127,6 +127,22 @@ export function inArea(doc, p, margine = 0) {
   if (Math.max(Math.abs(p[0]), Math.abs(p[1])) > 30000 - margine) return false;
   return !a || distanza(p, [a.centro[0], a.centro[a.centro.length - 1]]) <= a.raggio_m - margine;
 }
+/** l'area di volo più grande che una missione della campagna usa: fin qui si allarga da sola quando si mette qualcosa più in là */
+export const AREA_AL_MASSIMO = 26000;
+const LONTANO = 'Qui è troppo lontano: l’area di volo di una missione arriva a 26 km dal suo centro.';
+/** in una missione tutto sta nell'area di volo (fuori il gioco non lo vede). Toccando poco più in là l'area si allarga e
+ *  `fa()` ci mette ciò che deve; se non si può, resta com'era */
+function nellArea(doc, p, fa) {
+  if (genereFile(doc) !== 'missione' || inArea(doc, p)) return fa();
+  const a = doc.area, raggio = Math.ceil((distanza(p, [a.centro[0], a.centro.at(-1)]) + 1000) / 1000) * 1000;
+  if (raggio > AREA_AL_MASSIMO || Math.max(Math.abs(p[0]), Math.abs(p[1])) > 30000) return { no: LONTANO };
+  const prima = a.raggio_m;
+  a.raggio_m = raggio;
+  const r = fa();
+  if (r.no) a.raggio_m = prima;
+  else r.detto = 'Ho allargato l’area di volo fin lì.';
+  return r;
+}
 /** il posto più vicino a `p` che sta nell'area */
 function dentro(doc, p) {
   const a = doc.area, c = a ? [a.centro[0], a.centro[a.centro.length - 1]] : [0, 0];
@@ -140,6 +156,17 @@ function accendi(doc, id) {
   (doc.inneschi ||= []).push({ id: nuovoId(doc, 'batterie'), se: { tipo: 'tempo', secondi: 5 }, allora: [{ tipo: 'contraerea', stato: 'fuoco', elenco: [id] }] });
 }
 
+/** il posto a terra più vicino a `p`, lontano almeno 70 m da quelli già presi; `p` se non ce n'è (o non si sa dov'è la terra) */
+function aTerra(quota, p, presi) {
+  if (!quota) return p;
+  const va = q => quota(q[0], q[1]) > 0.5 && presi.every(x => distanza(x, q) >= 70);
+  for (let r = 0; r <= 600; r += 40) for (let a = 0; a < (r ? 16 : 1); a++) {
+    const q = [p[0] + r * Math.cos(a * Math.PI / 8), p[1] + r * Math.sin(a * Math.PI / 8)];
+    if (va(q)) return tondo(q);
+  }
+  return p;
+}
+
 /** un posto con nome, nuovo, per chi ne ha bisogno */
 function punto(doc, base, p, quota) {
   const nome = nuovoId(doc, base);
@@ -151,10 +178,9 @@ function punto(doc, base, p, quota) {
  * Mette sulla carta ciò che lo strumento dice, in `p` = [x, z]. Ritorna { dati } (l'oggetto scritto nel documento) oppure { no: perché }.
  * `o` = { parte, ...scelte }, `ctx` = { cat, mappa }
  */
-export function aggiungi(doc, strumento, o, p, { cat, mappa }) {
+export const aggiungi = (doc, strumento, o, p, ctx) => nellArea(doc, p, () => posa(doc, strumento, o, p, ctx));
+function posa(doc, strumento, o, p, { cat, mappa, quota }) {
   const b = genereFile(doc) === 'battaglia', parte = o.parte, q = tondo(p);
-  // in una missione tutto sta nell'area di volo: fuori il gioco non lo vede
-  if (!b && !inArea(doc, p)) return { no: 'Qui siamo fuori dall’area di volo della missione (il cerchio tratteggiato): tocca più vicino.' };
   if (strumento === 'flotta') return { dati: nuovaFlotta(doc, cat, parte, p, o.compito || 'pattuglia', o.composizione || 'portaerei') };
   if (strumento === 'nave') {
     if (!b) {
@@ -175,8 +201,13 @@ export function aggiungi(doc, strumento, o, p, { cat, mappa }) {
   if (strumento === 'edificio') return { dati: edificio(doc, parte, o.tipo, p, pista?.rotta ?? 0, gruppoCase) };
   if (strumento === 'aeroporto') {
     // [tipo, avanti, a destra] lungo la pista vicina, se c'è
+    const presi = [];
     const messi = [['hangar_caccia', 0, 0], ['torre_controllo', 110, 0], ['caccia_parcheggiati', -100, 0], ['caccia_parcheggiati', -170, 0], ['deposito_carburante', 200, 30]]
-      .map(([tipo, a, d]) => edificio(doc, parte, tipo, avantiDestra(p, pista?.rotta ?? 90, a, d), pista?.rotta ?? 90, 'aeroporto'));
+      .map(([tipo, a, d]) => {
+        const posto = aTerra(quota, avantiDestra(p, pista?.rotta ?? 90, a, d), presi);   // su un'isola stretta ciò che finirebbe in acqua rientra
+        presi.push(posto);
+        return edificio(doc, parte, tipo, posto, pista?.rotta ?? 90, 'aeroporto');
+      });
     return { dati: messi[0] };
   }
   if (strumento === 'cannone') {
@@ -242,7 +273,8 @@ export function ruoloNelCollegamento(o, parte) {
 }
 
 /** l'ondata (o, in una missione, il gruppo) con quello che si è scelto sulla carta */
-export function nuovoAttacco(doc, o, da, bersagli, { cat, mappa }) {
+export const nuovoAttacco = (doc, o, da, bersagli, ctx) => o.pos && bersagli.length ? nellArea(doc, o.pos, () => attacco(doc, o, da, bersagli, ctx)) : attacco(doc, o, da, bersagli, ctx);
+function attacco(doc, o, da, bersagli, { cat, mappa }) {
   const parte = o.parte, compito = o.compito, tipo = o.tipo, quanti = +o.quanti || 3, b = genereFile(doc) === 'battaglia';
   if (!bersagli.length) return { no: 'Tocca almeno un bersaglio nemico (nave o edificio).' };
   const carica = carico(compito, parte);
@@ -260,7 +292,7 @@ export function nuovoAttacco(doc, o, da, bersagli, { cat, mappa }) {
   // in una missione: un gruppo già in volo sopra il posto toccato (o sopra la prima nave di partenza), rivolto al bersaglio
   const inizio = o.pos || oggetti.find(x => x.dati.id === da[0])?.pos();
   if (!inizio) return { no: 'Tocca il mare dove compaiono, poi i bersagli.' };
-  if (!inArea(doc, inizio)) return { no: 'Gli aerei comparirebbero fuori dall’area di volo: tocca più vicino.' };
+  if (!inArea(doc, inizio)) return { no: 'Gli aerei comparirebbero fuori dall’area di volo: tocca il mare più vicino.' };
   const meta = colpito.pos(), via = tondo(dentro(doc, avantiDestra(inizio, rottaVerso(meta, inizio), 4000, 0)));
   // gli aerei si dividono in parti uguali fra i bersagli
   const per = Math.ceil(quanti / bersagli.length), tutti = ['picchiata', 'bombarda', 'silura'].includes(compito) ? per * bersagli.length : quanti;

@@ -19,34 +19,39 @@ varying float v_forza;
 void vertex() {
 	vec3 base = MODEL_MATRIX[3].xyz;
 	float dist = distance(base, CAMERA_POSITION_WORLD);
-	float alto_sole = max(sole_dir.y, 0.22);                 // col sole basso le ombre lunghe si fermano a quattro volte e mezzo l'altezza
-	vec2 via = -sole_dir.xz / max(length(sole_dir.xz), 0.001);
-	vec2 lato = vec2(-via.y, via.x);
-	float alto = MODEL_MATRIX[1].y;
-	float lunga = alto * length(sole_dir.xz) / alto_sole;
-	// quanto sporge la pianta della casa nei due versi: verso il sole e di traverso
-	vec2 ax = MODEL_MATRIX[0].xz, az = MODEL_MATRIX[2].xz;
-	float lungo_via = abs(dot(ax, via)) + abs(dot(az, via));
-	float di_lato = abs(dot(ax, lato)) + abs(dot(az, lato));
-	float centro = lunga * 0.5;
-	float mezza = lungo_via + lunga * 0.5;
-	if (chioma) {
-		float raggio = length(ax);
-		centro = lunga * 0.58;
-		mezza = length(vec2(raggio, lunga * 0.36));
-		di_lato = raggio;
+	// l'ombra che non si disegna (lontana, di notte, col sole sotto) non legge né le quote né l'aria
+	if (dist < sfuma && sole_dir.y > 0.02 && buio < 1.0) {
+		float alto_sole = max(sole_dir.y, 0.22);                 // col sole basso le ombre lunghe si fermano a quattro volte e mezzo l'altezza
+		vec2 via = -sole_dir.xz / max(length(sole_dir.xz), 0.001);
+		vec2 lato = vec2(-via.y, via.x);
+		float alto = MODEL_MATRIX[1].y;
+		float lunga = alto * length(sole_dir.xz) / alto_sole;
+		// quanto sporge la pianta della casa nei due versi: verso il sole e di traverso
+		vec2 ax = MODEL_MATRIX[0].xz, az = MODEL_MATRIX[2].xz;
+		float lungo_via = abs(dot(ax, via)) + abs(dot(az, via));
+		float di_lato = abs(dot(ax, lato)) + abs(dot(az, lato));
+		float centro = lunga * 0.5;
+		float mezza = lungo_via + lunga * 0.5;
+		if (chioma) {
+			float raggio = length(ax);
+			centro = lunga * 0.58;
+			mezza = length(vec2(raggio, lunga * 0.36));
+			di_lato = raggio;
+		}
+		v_qui = VERTEX.xz;
+		vec2 p = base.xz + via * (centro + VERTEX.z * mezza) + lato * VERTEX.x * di_lato;
+		vec3 mondo = vec3(p.x, quota_di(quote, (p + origine.xz - area_quote.xy) / area_quote.zw) * scala_quote.y + scala_quote.x, p.y);
+		v_forza = forza * (1.0 - aria_verso(mondo, CAMERA_POSITION_WORLD).a) * mix(0.2, 1.0, sole_tra_nuvole(base))
+				* (1.0 - smoothstep(sfuma * 0.7, sfuma, dist)) * smoothstep(0.02, 0.14, sole_dir.y) * (1.0 - buio);
+		// tirata verso l'occhio lungo lo sguardo: sullo schermo non si muove, ma passa sopra le gobbe del terreno (vedi cielo/ombre_aerei.gdshader)
+		vec3 visto = (VIEW_MATRIX * vec4(mondo, 1.0)).xyz;
+		float lontano = max(length(visto), 0.001);
+		float alza = 0.15 + dist * 0.004;
+		float radente = clamp(abs(CAMERA_POSITION_WORLD.y - mondo.y) / lontano, 0.05, 1.0);
+		VERTEX = v_forza > 0.004 ? visto * (1.0 - min(alza / radente, lontano * 0.3) / lontano) : vec3(0.0);
+	} else {
+		VERTEX = vec3(0.0);
 	}
-	v_qui = VERTEX.xz;
-	vec2 p = base.xz + via * (centro + VERTEX.z * mezza) + lato * VERTEX.x * di_lato;
-	vec3 mondo = vec3(p.x, quota_di(quote, (p + origine.xz - area_quote.xy) / area_quote.zw) * scala_quote.y + scala_quote.x, p.y);
-	v_forza = forza * (1.0 - aria_verso(mondo, CAMERA_POSITION_WORLD).a) * mix(0.2, 1.0, sole_tra_nuvole(base))
-			* (1.0 - smoothstep(sfuma * 0.7, sfuma, dist)) * smoothstep(0.02, 0.14, sole_dir.y) * (1.0 - buio);
-	// tirata verso l'occhio lungo lo sguardo: sullo schermo non si muove, ma passa sopra le gobbe del terreno (vedi cielo/ombre_aerei.gdshader)
-	vec3 visto = (VIEW_MATRIX * vec4(mondo, 1.0)).xyz;
-	float lontano = max(length(visto), 0.001);
-	float alza = 0.15 + dist * 0.004;
-	float radente = clamp(abs(CAMERA_POSITION_WORLD.y - mondo.y) / lontano, 0.05, 1.0);
-	VERTEX = v_forza > 0.004 ? visto * (1.0 - min(alza / radente, lontano * 0.3) / lontano) : vec3(0.0);
 }
 
 void fragment() {

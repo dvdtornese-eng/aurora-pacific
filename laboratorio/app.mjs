@@ -5,7 +5,7 @@ import { IMPOSTAZIONI, TEMPO } from './regole.mjs';
 import { nuovaMissione, nemiciPer, obiettiviPer, SENZA_NEMICI, QUANTI_NEMICI, BRAVURA } from './nuova.mjs';
 import { RIPRESE, RIPRESE_AL_MASSIMO, SECONDI, PAROLE_AL_MASSIMO, QUANDI, apertura, durata, soggetti, corta, chiParla, posti, quandi, seNuovo, delGioco, mie, nuovaFrase, togliFrase, radioUsata } from './scena.mjs';
 import { STRUMENTI, PARTI, COMPITI, scelte, aggiungi, nuovoAttacco, ruoloNelCollegamento, compitoNuovo, nuovoId, carico, COMPITO_DI } from './strumenti.mjs';
-import { terreno, dipingiTerreno, disegna, colore, sciogli } from './disegno.mjs';
+import { terreno, dipingiTerreno, disegna, insieme, colore, sciogli } from './disegno.mjs';
 import * as fonte from './fonte.mjs';
 
 const $ = s => document.querySelector(s);
@@ -86,18 +86,20 @@ async function apri(file) {
   window.pronto = true; // per le foto e le prove
 }
 
-/** la carta di una mappa (suolo e disegno), o null: in mare aperto non c'è */
-async function carta(id) {
+/** la carta di una mappa con le isole attorno (suolo e disegni, da sotto a sopra), o null: in mare aperto non c'è */
+async function carta(id, contorno) {
   if (!id || !s.elenco.mappe.includes(id)) return null;
-  if (!carte.has(id)) {
-    const meta = await fonte.dato(`mappe/${id}.json`);
-    const t = terreno(meta, await sciogli(await fonte.binario(`mappe/${meta.file}`)));
-    carte.set(id, { t, sfondo: dipingiTerreno(t) });
+  const chiave = `${id} ${contorno || ''}`;
+  if (!carte.has(chiave)) {
+    const una = async nome => { const meta = await fonte.dato(`mappe/${nome}.json`); return terreno(meta, await sciogli(await fonte.binario(`mappe/${meta.file}`))); };
+    const sua = await una(id), attorno = contorno && s.elenco.mappe.includes(contorno) ? await una(contorno) : null, t = insieme(sua, attorno);
+    const telo = m => ({ tela: dipingiTerreno({ meta: m, quota: t.quota }), rettangolo: m.rettangolo });
+    carte.set(chiave, { t, sfondo: [...(attorno ? [telo(attorno.meta)] : []), telo(sua.meta)] });
   }
-  return carte.get(id);
+  return carte.get(chiave);
 }
 async function caricaMappa() {
-  ({ t: s.mappa = null, sfondo: s.sfondo = null } = await carta(s.doc.ambiente?.mappa) || {});
+  ({ t: s.mappa = null, sfondo: s.sfondo = null } = await carta(s.doc.ambiente?.mappa, s.doc.ambiente?.contorno) || {});
 }
 
 const risorse = () => ({ ...s.elenco, mappa: s.mappa?.meta, quota: s.mappa?.quota, velocita: t => velocita.get(t) });
@@ -351,7 +353,17 @@ function barra() {
     return b;
   }));
 }
+/** sul telefono il pannello si allarga (testi, radio, filmato) e si richiude per tornare alla carta */
+function pannello(grande) {
+  document.body.classList.toggle('pannello', grande);
+  $('#allarga').setAttribute('aria-expanded', grande);
+  $('#allarga').textContent = grande ? '▼ Più spazio alla carta' : '▲ Più spazio al pannello';
+}
+$('#allarga').onclick = () => pannello(!document.body.classList.contains('pannello'));
+// scrivendo, il pannello si allarga da sé: la tastiera copre il resto
+document.querySelector('aside').addEventListener('focusin', e => { if (e.target.matches('textarea, input[type=text], input:not([type])')) pannello(true); });
 function usa(id) {
+  pannello(false);
   s.strumento = id;
   s.collega = id === 'bombardieri' ? { nuovo: true, da: [], bersagli: [], pos: null } : null;
   s.scelto = null;
@@ -410,16 +422,17 @@ function crea_attacco() {
   s.collega = { nuovo: true, da: [], bersagli: [], pos: null };
   s.scelto = r.dati;
   rileggi();
-  messaggio(`Creata: ${r.dati.id}`);
+  messaggio(`Creata: ${r.dati.id}${r.detto ? `. ${r.detto}` : ''}`);
 }
 
 function metti(x, z) {
   const prima = JSON.stringify(s.doc);
-  const r = aggiungi(s.doc, s.strumento, valoriDi(s.strumento), [x, z], { cat: s.elenco.cat, mappa: s.mappa?.meta });
+  const r = aggiungi(s.doc, s.strumento, valoriDi(s.strumento), [x, z], { cat: s.elenco.cat, mappa: s.mappa?.meta, quota: s.mappa?.quota });
   if (r.no) return messaggio(r.no);
   s.prima.push(prima);
   s.scelto = r.dati;
   rileggi();
+  if (r.detto) messaggio(r.detto);
 }
 
 /** un tocco mentre si scelgono partenze e bersagli */

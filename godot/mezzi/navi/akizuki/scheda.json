@@ -22,7 +22,7 @@
   ]
  ],
  "scena": "res://mezzi/navi/akizuki/akizuki.tscn",
- "dal": "1941-12-07",
+ "dal": "1942-06-11",
  "al": "1945-08-15",
  "licenza": "meshy",
  "triangoli": {
@@ -126,6 +126,7 @@
  },
  "da_rifare": [],
  "fonti": {
+  "servizio": "date di servizio (dal, al): della classe, scritte a memoria [DA VERIFICARE]",
   "misure": "https://en.wikipedia.org/wiki/Akizuki-class_destroyer_(1942) [misure DA VERIFICARE]",
   "forma": "ricavata dal modello «fubuki» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"
  }

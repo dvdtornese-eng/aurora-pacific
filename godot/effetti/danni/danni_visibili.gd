@@ -12,6 +12,8 @@ extends RefCounted
 ## il naso; al secondo aggiornamento il formato non torna più e i danni restano fermi. Corta vuol dire interi esatti solo fino a 2048: per questo le
 ## maschere sono a pezzi di 8 bit e i tempi in due parti.
 
+const FERITA: Shader = preload("res://effetti/danni/ferita.gdshader")     ## presi con lo script, non al primo colpo (vedi Rottami.SHADER)
+const MONCO: Shader = preload("res://effetti/rottami/monco.gdshader")
 const COLPI_MAX: int = 24
 const RIGHE: int = 64
 const LARGO: int = 88                     ## 48 punti dei colpi, 32 celle, 8 delle bruciature: vedi danni.gdshaderinc
@@ -46,7 +48,9 @@ var _tessitura: ImageTexture
 var _libere: Array[int] = []
 var _materiali: Dictionary[String, ShaderMaterial] = {}
 var _da_caricare: bool = false
-var _triangoli: Dictionary[StringName, TriangleMesh] = {}
+## le maglie su cui si cercano i punti colpiti, per percorso. Sono di tutti: costano 30-60 ms l'una (tre o quattro volte tanto sul
+## telefono), si fanno all'inizio della missione e restano per quella dopo
+static var _triangoli: Dictionary[String, TriangleMesh] = {}
 
 
 func _init() -> void:
@@ -79,10 +83,24 @@ func fotogramma() -> void:
 		_tessitura.update(_immagine)
 
 
-## prepara la maglia su cui si cercano i punti colpiti: si chiama quando l'aereo compare, così il primo colpo non fa scattare il gioco
+## prepara la maglia su cui si cercano i punti colpiti: si chiama quando l'aereo compare, se non l'ha già fatto `prepara_maglie`
 func conosci(t: Rottami.Tipo) -> void:
-	if t != null and not _triangoli.has(t.id):
-		_triangoli[t.id] = t.maglia.generate_triangle_mesh()
+	if t != null and not _triangoli.has(t.maglia.resource_path):
+		_triangoli[t.maglia.resource_path] = t.maglia.generate_triangle_mesh()
+
+
+## tutte le maglie di una missione, anche quelle delle ondate che arrivano dopo; quelle che non servono più si lasciano andare
+static func prepara_maglie(vie: PackedStringArray) -> void:
+	for via: String in _triangoli.keys():
+		if not via in vie:
+			_triangoli.erase(via)
+	for via: String in vie:
+		if not _triangoli.has(via) and ResourceLoader.exists(via):
+			_triangoli[via] = (load(via) as ArrayMesh).generate_triangle_mesh()
+
+
+static func pronta(via: String) -> bool:
+	return _triangoli.has(via)
 
 
 func colpo(v: VistaMezzo, t: Rottami.Tipo, locale: Vector3, verso: Vector3, grosso: bool) -> bool:
@@ -212,7 +230,7 @@ func _nascondi(f: Ferito, nomi: Array) -> void:
 ## il punto della pelle preso da un colpo che va in `verso`: {punto, normale}, vuoto se non prende niente
 func trova_pelle(t: Rottami.Tipo, locale: Vector3, verso: Vector3) -> Dictionary:
 	conosci(t)
-	var r: Dictionary = _triangoli[t.id].intersect_ray(locale - verso * 4.0, verso)
+	var r: Dictionary = _triangoli[t.maglia.resource_path].intersect_ray(locale - verso * 4.0, verso)
 	if r.is_empty():
 		return {}
 	var n: Vector3 = (r["normal"] as Vector3).normalized()
@@ -261,7 +279,7 @@ func _materiale(t: Rottami.Tipo, parte: StringName, suo: ShaderMaterial, posa: T
 	var chiave: String = "%s|%s|%d" % [t.id, parte, suo.get_instance_id()]
 	if not _materiali.has(chiave):
 		var m: ShaderMaterial = ShaderMaterial.new()
-		m.shader = load("res://effetti/rottami/monco.gdshader" if parte == &"monco" else "res://effetti/danni/ferita.gdshader")
+		m.shader = MONCO if parte == &"monco" else FERITA
 		Rottami.copia_vernice(suo, m)
 		m.set_shader_parameter(&"aereo_da_maglia", Projection(posa))
 		m.set_shader_parameter(&"dati", _tessitura)

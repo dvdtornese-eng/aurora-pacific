@@ -24,6 +24,7 @@ var _solo: String = ""
 func _ready() -> void:
 	Impostazioni.salva_su_disco = false
 	OS.add_logger(_ascolto)
+	ModoAtollo.giorno = "2026-06-04"       # la battaglia aperta cambia con le feste: le prove no, se non lo chiedono
 	var filtro: String = ""
 	var salta: PackedStringArray = []
 	for a: String in OS.get_cmdline_user_args():

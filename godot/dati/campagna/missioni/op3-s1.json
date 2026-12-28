@@ -1,5 +1,5 @@
 {
- "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota sul mare, z sud; zero = 31,25 N 179,08 O, dove il ricognitore segnalò la Hiryu. La flotta va a nord e si allontana: il giocatore le passa sotto, da ovest a est, di nuvola in nuvola (le nuvole stanno sempre negli stessi posti finché «livello» e «vento» restano questi: spostando la flotta va riguardato dove cadono). Le distanze sono scelte di gioco: vere sarebbero il triplo. Tutti i numeri sono da tarare, tranne quelli elencati in «storici».",
+ "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota sul mare, z sud; zero = 31,25 N 179,08 O, dove il ricognitore segnalò la Hiryu. La flotta va a nord e si allontana: il giocatore le passa sotto, da ovest a est, di nuvola in nuvola (le nuvole stanno sempre negli stessi posti finché «livello» e «vento» restano questi: spostando la flotta va riguardato dove cadono). Le distanze sono scelte di gioco: vere sarebbero il triplo. Tutti i numeri sono da tarare, tranne quelli elencati in «storici». Dal 23/12 sei Zero di copertura girano sopra la Hiryu e reagiscono solo a chi le va sopra: numero di gioco [DA VERIFICARE]. Le navi restano dieci.",
  "id": "op3-s1",
  "formato": 4,
  "durata_prevista_s": [225, 400],
@@ -16,7 +16,9 @@
  "giocatore": {"tipo": "sbd", "parte": "usa", "ruolo": "ricognitore", "pos": [-15200, 880, 2900], "rotta": 98, "velocita": 80, "manetta": 0.7},
  "gruppi": [
   {"id": "due", "tipo": "sbd", "parte": "usa", "ruolo": "ricognitore", "quanti": 1, "formazione": "sezione", "esperienza": "veterano", "accanto": {"a": "giocatore", "scarto": [70, 45, 8]}, "compito": {"tipo": "segui", "capo": "giocatore", "scarto": [70, 45, 8]}},
-  {"id": "zero", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 1, "formazione": "shotai", "esperienza": "veterano", "in_attesa": true, "pos": [5400, 1500, 8300], "rotta": 318, "velocita": 110, "compito": {"tipo": "attacca", "gruppi": ["giocatore"], "stile": "passata"}}
+  {"id": "zero", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 1, "formazione": "shotai", "esperienza": "veterano", "in_attesa": true, "pos": [5400, 1500, 8300], "rotta": 318, "velocita": 110, "compito": {"tipo": "attacca", "gruppi": ["giocatore"], "stile": "passata"}},
+  {"id": "ombrello", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 3, "formazione": "shotai", "esperienza": "normale", "pos": [-1200, 2300, 400], "rotta": 90, "velocita": 100, "compito": {"tipo": "pattuglia", "centro": "hiryu", "raggio_m": 1500, "ingaggia_m": 900}},
+  {"id": "ombrello_2", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 3, "formazione": "shotai", "esperienza": "normale", "pos": [2400, 2700, 2900], "rotta": 270, "velocita": 100, "compito": {"tipo": "pattuglia", "centro": "hiryu", "raggio_m": 2600, "ingaggia_m": 900}}
  ],
  "navi": [
   {"id": "hiryu", "tipo": "hiryu", "classe": "portaerei", "parte": "giappone", "pos": [0, 0, 1600], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},

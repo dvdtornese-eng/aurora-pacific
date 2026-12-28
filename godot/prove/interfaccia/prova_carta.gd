@@ -40,7 +40,7 @@ func prova_le_isole_sotto_la_carta() -> void:
 func prova_ogni_mappa_ha_il_suo_terreno() -> void:
 	var viste: int = 0
 	for file: String in DirAccess.get_files_at("res://dati/mappe"):
-		if not file.ends_with(".json"):
+		if not file.ends_with(".json") or file == "RISORSE.json":   # i crediti delle mappe non sono una mappa
 			continue
 		var b: Banco = _banco(file.get_basename())
 		verifica(b.hud.carta.con_mappa() and b.hud.carta.terra.visible, "%s: il terreno c'è" % file)
@@ -75,4 +75,21 @@ func prova_il_mondo_gira_dalla_parte_giusta() -> void:
 		var destra: Vector2 = c.sulla_carta(qui + Vector2(-verso.y, verso.x) * 1000.0) - mezzo
 		verifica(avanti.y < -1.0 and absf(avanti.x) < 0.1, "volando verso %s, davanti sta in alto" % verso)
 		verifica(destra.x > 1.0 and absf(destra.y) < 0.1, "volando verso %s, la destra sta a destra" % verso)
+	b.smonta()
+
+
+## la Battaglia aperta: le lettere A-D stanno anche sulla carta, dalla parte giusta e col colore di chi è
+func prova_gli_obiettivi_sulla_carta() -> void:
+	var b: Banco = _banco("midway", "iphone-in-piedi")
+	var io: Aereo = b.partita.giocatore
+	io.metti(io.pos, Vector3(0, 0, -1), 100.0)
+	var fronti: Array[Dictionary] = [{"id": "a", "lettera": "A", "pos": io.pos + Vector3(0, 0, -2000), "nemico": true, "dist": 2000.0},
+			{"id": "c", "lettera": "C", "pos": io.pos + Vector3(30000, 0, 0), "nemico": false, "dist": 30000.0}]
+	b.hud.obiettivi.fronti = fronti
+	b.hud._carta_nautica(b.partita, io)
+	var l: PackedVector3Array = b.hud.carta.lettere
+	uguale(l.size(), 2, "una lettera per obiettivo")
+	verifica(l.size() == 2 and l[0].y > 0.4 and absf(l[0].x) < 0.01, "quello davanti sta in alto")
+	verifica(l.size() == 2 and int(l[0].z) == 8 and int(l[1].z) == 2, "A nemico, C amico")
+	verifica(l.size() == 2 and l[1].x > 1.0, "quello lontano sta a destra (sul bordo lo ferma il disegno)")
 	b.smonta()

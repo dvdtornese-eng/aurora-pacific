@@ -7,6 +7,14 @@ Repository pubblico (così le Actions sono gratis): **mai password, chiavi, toke
 `godot/strumenti/prova.sh`. Licenze: ogni risorsa nuova nel `RISORSE.json` della cartella e in `app-sorgenti/aurora-squadron/pacifico/CREDITS.md`.
 Testi dell'interfaccia in italiano semplice; font e librerie in locale (niente CDN); ciò che non è verificato si segna `[DA VERIFICARE]`.
 
+## Risparmiare token
+
+- File `.gd` oltre 15 KB: non leggerlo intero. Prima la mappa, `grep -nE '^(static )?func |^class |^signal ' FILE | cut -c1-90`, poi solo le righe che servono (Read con `offset` e `limit`).
+- Storia: `git log --oneline`. Differenze: prima `git diff --stat`, poi i soli file che servono.
+- Ricerche larghe: prima `grep -rl` o `grep -c`, poi il file giusto.
+- Prove e build: tutto in un file, se ne leggono solo gli errori (il codice di uscita si controlla sempre).
+- Ponytail (in prova dal 26/12, skill `ponytail`): usala quando scrivi o correggi codice. Non toglie mai controlli, prove, prova completa o voci del registro; nei lavori lunghi ricontrolla che ogni passo chiesto sia fatto; Spec Kit resta per quelli grandi. Per toglierla: via `.claude/skills/ponytail/` e questa riga.
+
 ## Vecchio gioco web (congelato)
 
 Sta in `app-sorgenti/aurora-squadron/pacifico/`, resta online: solo correzioni gravi, seguendo il suo `CLAUDE.md`. Le due parti non si toccano.
@@ -23,3 +31,10 @@ Sta in `app-sorgenti/aurora-squadron/pacifico/`, resta online: solo correzioni g
 resta un segno di conflitto (`<<<<<<<`, `>>>>>>>`) o se `VERSIONE_REGOLE` (src/registro.js) è definita due volte, è scritta da due commit
 diversi o torna indietro (dal 61 in poi). Se un numero è già preso: `git fetch`, rebase, e prendi il successivo.
 Prima del push si può attivare il controllo anche in locale (una volta per clone): `git config core.hooksPath .githooks`.
+
+## Spec Kit (solo funzioni grandi e nuove)
+
+Lo usa Claude da solo: Davide non dà comandi. **Sì**: una cosa nuova che chi gioca vede o fa e che tocca più aree (nuova modalità, nuovo sistema).
+**Mai**: ritocchi, difetti, taratura, testi, o nel dubbio. Ordine: `speckit-specify` → `speckit-clarify` (solo se deve decidere Davide, con schede
+a scelta multipla) → `speckit-plan` → `speckit-tasks` → `speckit-analyze` → `speckit-implement` → `speckit-converge`.
+Per questi lavori sostituisce `spec-driven-development`. Documenti in `specs/`; principi in `.specify/memory/constitution.md`.

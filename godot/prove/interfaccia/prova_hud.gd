@@ -137,9 +137,10 @@ func prova_disposizione_nei_formati_e_nelle_lingue() -> void:
 static func _aereo_sullo_schermo(b: Banco, tipo: StringName, vel: float) -> Array[Rect2]:
 	var scheda: SchedaMezzo = SchedaMezzo.di(tipo)
 	var schermo: Vector2 = b.hud.size
-	var fov: float = Regia.FOV[Regia.Vista.INSEGUI]
+	var fov: float = Regia.campo_di(Regia.Vista.INSEGUI, schermo)
 	var mezzo_campo: float = tan(deg_to_rad(fov) * 0.5)
-	var quanto: float = Inquadratura.quanto_a(Inquadratura.per_velocita(scheda.misure, fov, schermo / b.hud.k, scheda.centro), vel)
+	var quanto: float = Inquadratura.quanto_a(Inquadratura.per_velocita(scheda.misure, Regia.CAMPO_MISURA, schermo / b.hud.k, scheda.centro), vel)
+	quanto *= Inquadratura.arretra(Regia.CAMPO_MISURA, fov)
 	var punti: PackedVector3Array = Inquadratura.sagoma(scheda.misure, scheda.centro)
 	var pezzi: Array[Rect2] = []
 	for i: int in range(0, punti.size(), 8):
@@ -375,6 +376,21 @@ func prova_costo_con_quaranta_mezzi() -> void:
 	b.smonta()
 
 
+## sul telefono gli obiettivi si ricontano dieci volte al secondo, non a ogni fotogramma: devono arrivare lo stesso, e restare
+func prova_sul_telefono_gli_obiettivi_arrivano_lo_stesso() -> void:
+	var b: Banco = Banco.new(radice)
+	b.passi(5)
+	b.ui.fotogramma(1.0 / 60.0)
+	var atteso: Array = b.hud.obiettivi.quadro(b.partita, b.hud._dati, false)
+	b.hud.ogni_obiettivi = 6
+	b.hud._quadro = []
+	for i: int in 8:
+		b.ui.fotogramma(1.0 / 60.0)
+	verifica(not atteso.is_empty(), "la partita finta ha un obiettivo")
+	uguale(b.hud._quadro, atteso, "il quadro degli obiettivi è quello di sempre")
+	b.smonta()
+
+
 ## Davide, 23/12: «prevedi anche una mia barra nella schermata che mi indichi come sto». In ogni formato: dentro lo schermo, fuori
 ## dal mezzo, dice quanto resta, lampeggia quando lo colpiscono (anche coi danni spenti) e sotto un quarto diventa rossa
 func prova_la_mia_barra_della_salute() -> void:
@@ -403,7 +419,7 @@ func prova_la_mia_barra_della_salute() -> void:
 		b.smonta()
 	var p: Banco = Banco.new(radice, "iphone-di-lato", Piena.new())
 	p.passi()
-	for caso: Array in [[0.9, TemaUI.VERDE], [0.4, TemaUI.AMBRA], [0.1, TemaUI.ROSSO]]:
+	for caso: Array in [[0.9, TemaUI.amico()], [0.4, TemaUI.amico()], [0.1, TemaUI.amico()]]:    # blu come gli amici, mai verde
 		p.partita.giocatore.salute = caso[0]
 		p.passi()
 		vicino(p.hud.vita.salute, caso[0], 0.001, "salute")

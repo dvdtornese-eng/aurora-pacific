@@ -87,6 +87,7 @@ func _monta(nome: StringName) -> void:
 	var n: Node = (load(via) as PackedScene).instantiate()
 	if nome == &"isole":
 		n.call(&"imposta_mappa", mappa)
+		n.call(&"imposta_contorno", AmbienteMissione.contorno(missione))
 	add_child(n)
 	pezzi[nome] = n
 	_chiama(n, &"imposta_profilo", profilo)
@@ -101,6 +102,7 @@ func _chiama(n: Node, metodo: StringName, valore: Variant) -> void:
 
 func _partita_iniziata(p: Partita) -> void:
 	_svuota()
+	Ritmo.metti(Ritmo.per(p.missione))
 	_scorreva = Mondo.scorre
 	Mondo.scorre = false
 	_tempo_che_fa(p)
@@ -111,6 +113,10 @@ func _partita_iniziata(p: Partita) -> void:
 	if isole != null:
 		isole.lascia_liberi(ingombri(p))
 	_allinea()
+	if not Pacchetti.dopo.is_empty() and not has_node(^"Rifornimento"):     # chi è partito con la sagoma si completa volando
+		var r: Rifornimento = Rifornimento.new(viste)
+		r.name = "Rifornimento"
+		add_child(r)
 	if p.giocatore != null:
 		regia.inquadra(viste[p.giocatore.id])
 
@@ -136,6 +142,7 @@ func _orologio(p: Partita, fra_i_passi: float) -> void:
 
 
 func _svuota() -> void:
+	Ritmo.metti(0)
 	Mondo.scorre = Mondo.scorre or _scorreva
 	regia.soggetto = null
 	for v: VistaMezzo in viste.values():
@@ -271,5 +278,16 @@ func _process(delta: float) -> void:
 		for v: VistaMezzo in viste.values():
 			v.disegna(f, delta)
 		regia.aggiorna(delta)
+		_ingrandisci_i_lontani(p)
+		if Engine.get_process_frames() % Ritmo.ogni(Quadro.OGNI) == 0:
+			Quadro.scegli(viste.values(), p.giocatore, regia.camera)
 	for n: Node in pezzi.values():
 		_chiama(n, &"fotogramma", delta)
+
+
+## gli aerei lontani, a camera ferma al suo posto, si disegnano un po' più grandi (`VistaAereo.da_lontano`)
+func _ingrandisci_i_lontani(p: Partita) -> void:
+	var occhio: Vector3 = regia.camera.global_position
+	for v: VistaMezzo in viste.values():
+		if v is VistaAereo and v.mezzo != p.giocatore:
+			(v as VistaAereo).da_lontano(occhio.distance_to(v.global_position))

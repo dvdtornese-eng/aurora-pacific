@@ -68,6 +68,26 @@ func prova_se_il_freno_e_il_processore_non_tocca_niente() -> void:
 	vicino(r.scala, 1.0, 0.001, "al buio prova una volta, non serve, torna su")
 
 
+## «almeno 30 fotogrammi» sull'iPhone (23/12): il browser va a scatti di 16,7 ms e il tempo della scheda non si sa. Col profilo
+## web, se la colpa è dei pixel la scala scende da sola in pochi secondi finché i fotogrammi tornano almeno 30
+func prova_sotto_i_trenta_scende_da_sola() -> void:
+	var web: ProfiloGrafico = load("res://profili/web.tres") as ProfiloGrafico
+	for costo: float in [50.0, 66.0, 90.0]:                    # ms di scheda alla scala del profilo: 20, 15 e 10 fotogrammi
+		var r: Risoluzione.Regolatore = Risoluzione.Regolatore.new(web.scala_3d, web.scala_minima, 1000.0 / web.fps_obiettivo)
+		var t: float = 0.0
+		var ms: float = 0.0
+		while t < 20000.0:
+			var scheda: float = 8.0 + (costo - 8.0) * pow(r.scala / web.scala_3d, 2.0)
+			ms = ceilf(scheda / OBIETTIVO - 0.001) * OBIETTIVO
+			t += ms
+			r.senti(ms, 0.0)
+		var minima_ms: float = ceilf((8.0 + (costo - 8.0) * pow(web.scala_minima / web.scala_3d, 2.0)) / OBIETTIVO - 0.001) * OBIETTIVO
+		verifica(r.scala < web.scala_3d, "%d ms: la scala non è scesa (%.2f)" % [costo, r.scala])
+		verifica(ms <= maxf(1000.0 / 30.0, minima_ms) + 0.1, "%d ms: resta a %.1f ms per fotogramma (scala %.2f)" % [costo, ms, r.scala])
+	var codice: String = FileAccess.get_file_as_string("res://comune/risoluzione.gd")
+	verifica(codice.contains('0.0 if OS.has_feature("web") else RenderingServer.viewport_get_measured_render_time_gpu'), "nel browser il tempo della scheda non si legge")
+
+
 func prova_gli_intoppi_non_contano() -> void:
 	var r: Risoluzione.Regolatore = Risoluzione.Regolatore.new(1.0, 0.5)
 	for i: int in 200:

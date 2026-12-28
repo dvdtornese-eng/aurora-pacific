@@ -7,6 +7,7 @@ var dir: Vector3 = Vector3.FORWARD  ## dove portare la traiettoria, versore nel 
 var vel: float = 92.0               ## velocità voluta, m/s
 var virata_max: float = 1.0         ## quanto tirare: 1 = il massimo sostenibile della scheda, > 1 = si brucia energia
 var ali_livellate: bool = false     ## tiene le ali piatte (bombardieri in formazione, avvicinamento)
+var si_posa: bool = false              ## scende sulla pista apposta: chi pilota non richiama vicino al suolo
 var bancata: float = NAN            ## bancata imposta (virate sincronizzate): NAN = la decide chi esegue
 var segno: bool = false            ## la bancata imposta è un saluto: si inclina senza virare, anche a testa in giù
 var quota_minima: float = 90.0      ## m sul suolo sotto cui chi esegue non scende: siluranti, mitragliamenti e picchiate la abbassano

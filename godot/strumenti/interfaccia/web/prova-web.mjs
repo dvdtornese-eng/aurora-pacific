@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // La versione per browser, provata davvero: esporta da una COPIA del progetto (una missione sola, per fare presto), la serve su
 // 127.0.0.1 con la stessa CSP di tornil.it e la apre col Chromium di Playwright: tocca, gira, ricarica, ascolta e fotografa.
-//   node godot/strumenti/interfaccia/web/prova-web.mjs [--solo-pacchetto | --usa-pacchetto] [--giro=iphone,volo,seconda,ipad,controller,computer,audio] [--con-thread]
+//   node godot/strumenti/interfaccia/web/prova-web.mjs [--solo-pacchetto | --usa-pacchetto] [--giro=iphone,volo,seconda,ipad,controller,computer,suoni,audio] [--con-thread]
 // --solo-pacchetto esporta e basta; poi i giri si possono lanciare uno per processo con --usa-pacchetto.
 // Uscita: 0 tutto bene · 1 almeno un difetto · 2 non si è potuto provare. Foto in /tmp/foto-web/, numeri in esito-<giri>.json.
 // Chromium non è Safari: su iPhone vero resta tutto da provare.
@@ -23,7 +23,7 @@ const MISSIONI = (process.env.WEB_MISSIONE || 'op3-m1,op1-m4').split(',');
 const FOTO = process.env.WEB_FOTO || '/tmp/foto-web';
 const GODOT = process.env.GODOT_BIN || '/opt/godot/godot';
 const CON_THREAD = process.argv.includes('--con-thread');
-const GIRI = (process.argv.find(a => a.startsWith('--giro=')) || '--giro=iphone,volo,seconda,ipad,controller,computer,audio').slice(7).split(',');
+const GIRI = (process.argv.find(a => a.startsWith('--giro=')) || '--giro=iphone,volo,seconda,ipad,controller,computer,suoni,audio').slice(7).split(',');
 const VIA = '/apps/aurora-pacific-3d/gioco/';       // il percorso vero sul sito
 // quella di tornil.it per le app, più ciò che serve a WebAssembly: niente eval, niente script nella pagina
 const CSP = "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'";
@@ -236,6 +236,8 @@ function servi(isolato) {
       });
       return;
     }
+    // il menu chiede se c'è lo studio: chi prova non è l'autore (204: niente studio, e niente errore in console)
+    if (via.endsWith('/studio/')) { rs.writeHead(204, testa); rs.end(); return; }
     const nome = via === VIA ? 'index.html' : path.basename(via);
     if (via.startsWith(VIA) && PAGINA[nome]) { rs.writeHead(200, { ...testa, 'Content-Type': TIPI[path.extname(nome)] || 'text/css' }); rs.end(PAGINA[nome]); return; }
     const f = via.startsWith(VIA) ? path.join(USCITA, nome) : '';
@@ -332,6 +334,42 @@ function aggancia() {
 }
 
 // ------------------------------------------------------------------ misure del suono
+function fft(re, im) {
+  const N = re.length;
+  for (let i = 1, j = 0; i < N; i++) { let b = N >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+  for (let l = 2; l <= N; l <<= 1) {
+    const a = -2 * Math.PI / l;
+    for (let i = 0; i < N; i += l) for (let k = 0; k < l / 2; k++) {
+      const c = Math.cos(a * k), s = Math.sin(a * k), p = i + k, q = p + l / 2;
+      const tr = re[q] * c - im[q] * s, ti = re[q] * s + im[q] * c;
+      re[q] = re[p] - tr; im[q] = im[p] - ti; re[p] += tr; im[p] += ti;
+    }
+  }
+}
+/// «nessun fischio fisso» (Davide, 17/12): una riga stretta fra 1,2 e 9 kHz, 20 dB sopra ciò che le sta attorno e oltre
+/// −55 dB, che resta alla stessa altezza; torna il tratto più lungo, in secondi, e la sua frequenza
+function fischio(x, hz) {
+  const N = 4096, passo = N / 2, da = Math.ceil(1200 * N / hz), a = Math.floor(9000 * N / hz);
+  const re = new Float64Array(N), im = new Float64Array(N), p = new Float64Array(N / 2);
+  const w = Float64Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
+  const soglia = (0.0018 * N / 4) ** 2;
+  let prima = new Map(), giri = 0, dove = 0;
+  for (let s = 0; s + N <= x.length; s += passo) {
+    for (let i = 0; i < N; i++) { re[i] = x[s + i] * w[i]; im[i] = 0; }
+    fft(re, im);
+    for (let i = 0; i < N / 2; i++) p[i] = re[i] * re[i] + im[i] * im[i];
+    const ora = new Map();
+    for (let i = da; i <= a; i++) {
+      if (p[i] < soglia || p[i] < p[i - 1] || p[i] < p[i + 1]) continue;
+      if (p[i] < 100 * p.slice(i - 24, i + 25).sort()[24]) continue;
+      const n = 1 + Math.max(prima.get(i - 1) || 0, prima.get(i) || 0, prima.get(i + 1) || 0);
+      ora.set(i, n);
+      if (n > giri) { giri = n; dove = i; }
+    }
+    prima = ora;
+  }
+  return { secondi: +(giri * passo / hz).toFixed(2), hz: Math.round(dove * hz / N) };
+}
 function spettro(x, hz) {
   const N = 4096, re = new Float64Array(N), im = new Float64Array(N), pot = new Float64Array(N / 2);
   let giri = 0, w2 = 0;
@@ -339,15 +377,7 @@ function spettro(x, hz) {
   for (const v of w) w2 += v * v;
   for (let da = 0; da + N <= x.length; da += N / 2, giri++) {
     for (let i = 0; i < N; i++) { re[i] = x[da + i] * w[i]; im[i] = 0; }
-    for (let i = 1, j = 0; i < N; i++) { let b = N >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) [re[i], re[j]] = [re[j], re[i]]; }
-    for (let l = 2; l <= N; l <<= 1) {
-      const a = -2 * Math.PI / l;
-      for (let i = 0; i < N; i += l) for (let k = 0; k < l / 2; k++) {
-        const c = Math.cos(a * k), s = Math.sin(a * k), p = i + k, q = p + l / 2;
-        const tr = re[q] * c - im[q] * s, ti = re[q] * s + im[q] * c;
-        re[q] = re[p] - tr; im[q] = im[p] - ti; re[p] += tr; im[p] += ti;
-      }
-    }
+    fft(re, im);
     for (let i = 0; i < N / 2; i++) pot[i] += (re[i] * re[i] + im[i] * im[i]);
   }
   const db = v => +(10 * Math.log10(v + 1e-12)).toFixed(1);
@@ -916,7 +946,7 @@ async function tutto() {
   });
 
   const url = CON_THREAD ? isolato.url : semplice.url;
-  for (const [nome, giro] of [['iphone', prova_telefono], ['volo', prova_volo], ['ipad', prova_ipad], ['controller', prova_controller], ['computer', prova_computer], ['seconda', prova_seconda]]) {
+  for (const [nome, giro] of [['iphone', prova_telefono], ['volo', prova_volo], ['ipad', prova_ipad], ['controller', prova_controller], ['computer', prova_computer], ['seconda', prova_seconda], ['suoni', prova_suoni]]) {
     if (!GIRI.includes(nome)) continue;
     dico(nome);
     const g = await giro(url);
@@ -925,6 +955,44 @@ async function tutto() {
   }
   if (GIRI.includes('audio')) await prova_audio(isolato.url);
   prova('nessuna richiesta fuori da 127.0.0.1', esterne.size === 0, [...esterne].slice(0, 3).join(' '));
+}
+
+/// ciò che esce davvero dal browser, schermata per schermata, sul formato iPhone (Davide, 23/12: musica ovunque, niente
+/// fischi): le registrazioni restano in LAVORO/suoni, per ascoltarle
+async function prova_suoni(url) {
+  const g = await apri(url, 'iphone', 'suoni', { diretto: true });
+  await ordine(g, { fa: 'tre_d', si: false });
+  await g.p.touchscreen.tap(5, 420);   // il primo tocco accende l'audio
+  const dir = path.join(LAVORO, 'suoni');
+  fs.mkdirSync(dir, { recursive: true });
+  const ascolta = async (nome, ms) => {
+    await pausa(2500);
+    const r = await registra(g, ms), x = Float32Array.from(r.x);
+    fs.writeFileSync(path.join(dir, `${nome}-${r.hz}.f32`), Buffer.from(x.buffer));
+    const s = spettro(x, r.hz), f = fischio(x, r.hz);
+    esito.numeri['suoni_' + nome] = { ...s, fischio: f };
+    prova(`${nome}: si sente`, s.tutto > -45, `${s.tutto} dB`);
+    prova(`${nome}: nessun fischio fisso`, f.secondi < 3, `${f.secondi} s a ${f.hz} Hz`);
+    return { x, hz: r.hz };
+  };
+  const m = await ascolta('menu', 10000);
+  const finto = m.x.map((v, i) => v + 0.03 * Math.sin(2 * Math.PI * 3000 * i / m.hz));
+  prova('controprova: un fischio aggiunto si trova', fischio(finto, m.hz).secondi >= 3);
+  await ordine(g, { fa: 'vai', scena: 'hangar' });
+  await aspetta(g, 'l’hangar', s => s.scena === 'hangar');
+  await ascolta('hangar', 8000);
+  await ordine(g, { fa: 'vai', scena: 'menu' });
+  await aspetta(g, 'il menu', s => s.scena === 'menu' && !s.attesa);
+  await ordine(g, { fa: 'gioca', missione: MISSIONI[0] });
+  let s = await aspetta(g, 'il briefing', x => x.scena === 'briefing' || x.scena === 'volo', 280000);
+  if (s.scena === 'briefing') {
+    await ascolta('briefing', 8000);
+    await ordine(g, { fa: 'vai', scena: 'volo' });
+  }
+  s = await aspetta(g, 'in volo coi comandi', x => x.volo, 120000);
+  if (s.filmato) await ordine(g, { fa: 'salta' });
+  await ascolta('volo', 20000);
+  return g;
 }
 
 /// una missione dopo l'altra: la seconda prepara solo ciò che non si è ancora visto, e in volo non deve nascere niente lo stesso

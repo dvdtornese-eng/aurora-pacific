@@ -371,27 +371,51 @@ def colpo_vero(x, vicino, durata, smorza):
     return sfuma(y, 0.0005, 0.02)
 
 
-def colpo_pom(g, altezza, veri, lungo=1.0):
-    """un «pom» (Davide, 23/12 sera): un colpo di petto che scende di tono, con armoniche per l'altoparlante del
-    telefono, il soffio corto dello sparo, un colpo vero registrato sotto, e poi silenzio fino al colpo dopo"""
-    n = int(SR * 0.13 * lungo)
+def ferro(g, t, altezza, smorza):
+    """risonanze di metallo non intonate fra loro, eccitate da un soffio di 2 ms: rumore che sa di ferro, non un campanello"""
+    n, k = len(t), int(0.0025 * SR)
+    soffio = np.zeros(n)
+    soffio[:k] = g.standard_normal(k) * np.linspace(1, 0, k)
+    y = np.zeros(n)
+    for hz, forza, dura in ((830, 0.8, 1.2), (1190, 1.0, 1.0), (1730, 0.9, 0.9), (2410, 0.8, 0.75), (3170, 0.55, 0.6), (4050, 0.35, 0.5)):
+        hz *= altezza * g.uniform(0.96, 1.04)
+        modo = np.exp(-t / (smorza * dura)) * np.sin(2 * np.pi * hz * t + g.uniform(0, 6.3))
+        r = np.fft.irfft(np.fft.rfft(soffio, 2 * n) * np.fft.rfft(modo, 2 * n))[:n]
+        y += r / np.abs(r).max() * forza
+    return y / np.abs(y).max()
+
+
+def colpo_di_ferro(g, altezza, veri, lungo=1.0):
+    """un «pam» (Davide, 23/12 sera: fra le tre prove ha scelto «più ferro», «con poco poco più bassi», un mix col «pom»
+    di prima, e poi «più schiocco»): il colpo vero registrato, il ferro dell'arma, lo schiocco, e sotto un poco del petto
+    che scende di tono.
+    Poi silenzio fino al colpo dopo"""
+    n = int(SR * 0.12 * lungo)
     t = np.arange(n) / SR
     st = altezza * g.uniform(0.975, 1.025)      # nessun colpo è identico al precedente
+    attacco = 1 - np.exp(-t / 0.001)
 
     def rumore(alti, bassi, smorza):
         r = filtro(g.standard_normal(n), alti=alti, bassi=bassi, ordine=2)
         return r / np.abs(r).max() * np.exp(-t / smorza)
 
+    v = filtro(np.pad(veri[g.integers(len(veri))], (0, n))[:n], alti=300, bassi=7000, ordine=2) * np.exp(-t / (0.030 * lungo))
+    pugno = np.tanh(2 * np.sin(2 * np.pi * np.cumsum((120 + 90 * np.exp(-t / 0.012)) * st) / SR)) * attacco * np.exp(-t / (0.014 * lungo))
+    y = (v / np.abs(v).max() * 0.7 + pugno * 0.3 + rumore(600 * st, 1400 * st, 0.012 * lungo) * 0.65
+         + rumore(2000, 6000, 0.003) * 0.5 + ferro(g, t, st, 0.022 * lungo) * 0.9)
+    y = senza_note(y, db=5.0)
+    y /= np.abs(y).max()
+    # i bassi: il petto del «pom», ma poco, se no torna il tamburo
     fase = 2 * np.pi * np.cumsum((175 + 250 * np.exp(-t / 0.015)) * st) / SR
-    corpo = np.sin(fase) + 0.55 * np.sin(2 * fase + 0.6) * np.exp(-t / 0.018) + 0.3 * np.sin(3 * fase) * np.exp(-t / 0.012)
-    corpo *= (1 - np.exp(-t / 0.0015)) * np.exp(-t / (0.027 * lungo))
-    corpo = np.tanh(corpo * 2.8) / np.tanh(2.8)
-    y = (corpo * 0.9 + rumore(170 * st, 750 * st, 0.014 * lungo) * 0.7 + rumore(550 * st, 1600 * st, 0.008) * 0.7
-         + rumore(1400, 4500, 0.0035) * 0.4 + rumore(220 * st, 1100 * st, 0.036 * lungo) * 0.35)
-    v = filtro(np.pad(veri[g.integers(len(veri))], (0, n))[:n], alti=150, bassi=2800, ordine=2) * np.exp(-t / (0.030 * lungo))
-    y += v / np.abs(v).max() * 0.8
-    y = sfuma(y, 0.0006, 0.02)
-    return y / np.abs(y).max()
+    petto = np.sin(fase) + 0.55 * np.sin(2 * fase + 0.6) * np.exp(-t / 0.018) + 0.3 * np.sin(3 * fase) * np.exp(-t / 0.012)
+    petto = np.tanh(petto * attacco * np.exp(-t / (0.022 * lungo)) * 2.8) / np.tanh(2.8)
+    y += (petto + rumore(170 * st, 750 * st, 0.014 * lungo) * 0.6) * 0.35
+    y = sfuma(y, 0.0004, 0.02)
+    y /= np.abs(y).max()
+    # lo schiocco fra 3 e 7 kHz (Davide, 23/12 notte: fra tre prove sui suoi video ha scelto «più schiocco»)
+    r = filtro(g.standard_normal(n), alti=3100, bassi=7000, ordine=4)
+    y += r / np.abs(r).max() * np.exp(-t / 0.016) * 0.8
+    return sfuma(y / np.abs(y).max(), 0.0004, 0.02)
 
 
 def raffica(colpi, al_secondo, quanti, seme):
@@ -425,28 +449,28 @@ MG50 = 'armi/mg50_raffica__r12-10'
 
 
 def armi():
-    """una sola famiglia (Davide, 23/12: «gli spari devono assomigliarsi con piccole differenze», e la sera «pom pom
-    pom»): lo stesso colpo per tutte le armi automatiche; cambiano altezza, cadenza e durata. Le cadenze sono quelle
-    che si devono sentire, a colpi staccati, non quelle vere dell'arma"""
+    """una sola famiglia (Davide, 23/12: «gli spari devono assomigliarsi con piccole differenze»; la sera «pam pam pam»
+    col rumore metallico): lo stesso colpo per tutte le armi automatiche; cambiano altezza, cadenza e durata. Le cadenze
+    sono quelle che si devono sentire, a colpi staccati, non quelle vere dell'arma"""
     usate.clear()
-    veri = [colpo_vero(orig(MG50), t, 0.11, 0.02) for t in (2.14, 3.008, 4.24, 5.108, 6.281, 7.503)]
+    veri = [colpo_vero(orig(MG50), t, 0.12, 0.039) for t in (2.14, 3.008, 4.24, 5.108, 6.281, 7.503)]
     sorgenti = list(usate)
     nota = 'colpo sintetizzato in prepara_suoni.py, con sotto un colpo registrato'
     # nome, altezza, colpi al secondo, colpi nell'anello, durata del colpo, seme
     for nome, altezza, al_secondo, quanti, lungo, seme in (
-            ('mg50', 1.0, 8, 16, 1.0, 1), ('mg77', 1.16, 10, 20, 0.85, 2), ('cannone20', 0.96, 6, 12, 1.2, 3)):
-        g = np.random.default_rng(seme)
-        colpi = [colpo_pom(g, altezza, veri, lungo) for _ in range(6)]
+            ('mg50', 1.0, 8, 16, 1.0, 3), ('mg77', 1.16, 10, 20, 0.85, 4), ('cannone20', 0.9, 6, 12, 1.2, 5)):
+        g = np.random.default_rng(seme + 10)
+        colpi = [colpo_di_ferro(g, altezza, veri, lungo) for _ in range(6)]
         giro = raffica(colpi, al_secondo, quanti, seme)
         usate[:] = sorgenti
         scrivi(nome, picco(giro, -3), nota=nota, gira=True)
         usate[:] = sorgenti
         # la coda: un ultimo colpo un poco più lungo, e il suo ritorno dall'aria
-        scrivi(nome + '_coda', picco(coda(np.pad(colpo_pom(g, altezza, veri, lungo * 1.8), (0, SR // 4))), -5), nota=nota)
+        scrivi(nome + '_coda', picco(coda(np.pad(colpo_di_ferro(g, altezza, veri, lungo * 1.8), (0, SR // 4))), -5), nota=nota)
         # la stessa raffica, dal posto di chi spara: più avanti dove l'orecchio è attento, senza riempire i vuoti
         usate[:] = sorgenti
-        mie = in_primo_piano(picco(giro, 0), 1.7, ((650, 6, 1.6), (1800, 6, 1.8)), 150)
-        scrivi(nome + '_mia', picco(mie, -1.6), nota=nota, gira=True)
+        mie = in_primo_piano(picco(giro, 0), 1.6, ((1200, 4, 1.6), (2600, 4, 1.6)), 130)
+        scrivi(nome + '_mia', picco(limita(picco(mie, -1.6)), -1.6), nota=nota, gira=True)
 
 
 # ---------------------------------------------------------------- colpi a segno e scoppi
@@ -516,6 +540,42 @@ def urti():
     colpo('schianto_terra2', orig(crolli, 16.4, 19.8), -2, 0.004, 0.9)
 
 
+def cannoni(scoppio, tuono):
+    """i cannoni (Davide, 23/12 notte: «i suoni di guerra e spari dei cannoni»). Navali: la botta registrata, lo schiocco
+    di uno scoppio secco, il rimbombo che torna dall'acqua; da lontano la botta scura e il tuono. Contraerea: due colpi di
+    un pezzo automatico grosso, non più il cannone navale alzato di tono. Tutto saturato quanto basta perché anche
+    l'altoparlante di un telefono, che sotto i 300 Hz non suona, senta il colpo"""
+    navale = 'armi/cannone_navale__'
+
+    def dopo(x, secondi):
+        return np.pad(x, (int(secondi * SR), 0))
+
+    def botta():
+        return picco(orig(navale, 0.2, 3.3), 0)
+
+    def rimbombo():
+        return picco(filtro(orig(tuono, 2.8, 6.0), alti=120, bassi=900, ordine=2), 0)
+
+    def schiocco():
+        x = picco(filtro(orig(scoppio, 3.15, 3.5), alti=700, bassi=6000, ordine=2), 0)
+        return x * np.exp(-np.arange(len(x)) / SR / 0.06)
+
+    y = strati_insieme((botta(), 0), (schiocco(), -5), (dopo(rimbombo(), 0.18), -10))
+    colpo('cannone_navale', in_primo_piano(picco(y, 0), 2.2, ((550, 4, 1.8), (1700, 3, 1.6)), 90), -2, 0.001, 0.8)
+    b = botta()
+    y = strati_insieme((filtro(b, bassi=1000, ordine=2), -2), (dopo(rimbombo(), 0.25), -4), (dopo(filtro(b, bassi=600, ordine=2), 0.62), -11))
+    colpo('cannone_navale_lontano', in_primo_piano(picco(y, 0), 1.8, ((420, 4, 1.8), (800, 3, 1.4)), 90), -3, 0.012, 1.3)
+
+    pezzo_grosso = 'armi/cannone20_sostituto__r12-33'
+    for i, quando in enumerate((1.149, 3.217)):
+        y = strati_insieme((colpo_vero(orig(pezzo_grosso), quando, 0.42, 0.13), 0), (schiocco()[:int(0.2 * SR)], -9))
+        y = in_primo_piano(picco(y, 0), 2.0, ((700, 4, 1.8), (2200, 3, 1.6)), 100)
+        scrivi(f'contraerea{i + 1}', sfuma(limita(alla_pari(y, -12), -2), 0.001, 0.1))      # alla pari all'orecchio
+    b = filtro(colpo_vero(orig(pezzo_grosso), 3.217, 0.42, 0.16), bassi=1100, ordine=2)
+    y = strati_insieme((b, 0), (dopo(b, 0.21), -10), (dopo(filtro(b, bassi=600, ordine=2), 0.47), -15))
+    colpo('contraerea_lontana', in_primo_piano(picco(y, 0), 1.5, ((500, 4, 1.6),), 100), -3, 0.006, 0.25)
+
+
 def scoppi():
     grandi = 'impatti/esplosione_vicina__explreal'
     r01, r06 = 'impatti/esplosione_vicina__r30-01', 'impatti/esplosione_vicina__r30-06'
@@ -536,7 +596,7 @@ def scoppi():
     colpo('colonna2', orig(profonde, 5.78, 9.3), -2, 0.001, 0.9)
     colpo('tuffo_grande', orig('impatti/schianto_mare_sostituto__', 4.05, 7.0), -2, 0.002, 0.7)
     colpo('siluro', orig('impatti/esplosione_acqua__g45-14', 10.1, 13.7), -2, 0.002, 0.9)
-    colpo('cannone_navale', orig('armi/cannone_navale__', 0.2, 3.3), -2, 0.001, 0.7)
+    cannoni(r06, g32)
     # la partenza di un razzo: secca, poi il soffio si allontana. Registrata bassa: senza le armoniche un telefono non la suona
     for i, da in enumerate((1.325, 11.015)):
         colpo(f'razzo{i + 1}', in_primo_piano(picco(orig('armi/razzo__gunartl', da, da + 1.5), 0), 1.5, ((800, 5, 2.2), (2200, 4, 1.5)), 110), -2, 0.002, 0.6)
@@ -605,6 +665,17 @@ def sintetici():
     colpo('ui_errore', metti(0.24, (0.0, scatto(230, 40, 0.1)), (0.11, scatto(190, 35, 0.12))), -8, 0.001, 0.02)
 
 
+def secco(x, coda_ms=0.0, spinta=2.6):
+    """Davide, 24/12: il colpo a segno e l'abbattimento si devono sentire sopra motore e raffica, anche dal telefono:
+    più presenza fra 700 e 4500 Hz e un filo di saturazione, a parità di picco. Con `coda_ms` la coda si accorcia"""
+    y = filtro(np.pad(x, (0, len(x))), alti=250, ordine=2, picchi=[(1800, 7, 2.2)])[:len(x)]
+    y = senza_note(y)
+    y = np.tanh(spinta * y / np.abs(y).max())
+    if coda_ms:
+        y *= np.exp(-np.maximum(np.arange(len(y)) / SR - 0.05, 0) / (coda_ms / 1000))
+    return sfuma(y, 0.0003, 0.03)
+
+
 def a_segno():
     """i segni per chi spara: un proiettile che entra nella carlinga e un aereo abbattuto. Solo registrazioni: colpi di
     .50 sul metallo e carrozzerie che si sfasciano, senza nessuna riga che suoni come una nota. (La prima versione era
@@ -636,12 +707,12 @@ def a_segno():
 
     buchi = [(2.119, 7.776), (3.202, 8.036), (3.850, 16.671), (5.197, 20.807), (6.789, 8.30)]
     for i, (a, b) in enumerate(buchi):
-        colpo(f'a_segno{i + 1}', buco(a, b), -2.5, 0.0003, 0.03)
+        colpo(f'a_segno{i + 1}', secco(buco(a, b), 60), -2.5, 0.0003, 0.03)
     for i, da in enumerate((12.665, 8.0)):
         crollo = sfuma(filtro(senza_note(orig(sfascio, da, da + 0.85)), alti=300, bassi=3600, ordine=2), 0.004, 0.4)
         botto = cala(filtro(orig('impatti/esplosione_vicina__explreal', 0.0, 1.0), alti=60, bassi=700, ordine=2, picchi=[(260, 4, 1.4)]), 170)
-        colpo(f'abbattuto{i + 1}', pieno(sfuma(senza_note(strati_insieme((crollo, -3), (botto, -3), (buco(*buchi[1]), -4))), 0.0005, 0.3), 1.8),
-              -2, 0.0005, 0.2)
+        insieme = pieno(sfuma(senza_note(strati_insieme((crollo, -3), (botto, -3), (buco(*buchi[1]), -4))), 0.0005, 0.3), 1.8)
+        colpo(f'abbattuto{i + 1}', secco(insieme, 250, 1.5), -2.5 - i, 0.0005, 0.2)     # il secondo crollo è più pieno: 1 dB sotto, alla pari
 
 
 # ---------------------------------------------------------------- la radio di Honolulu: chitarra hawaiana sintetizzata

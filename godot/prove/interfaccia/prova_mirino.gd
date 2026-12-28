@@ -26,14 +26,14 @@ func _scarto(tipo: StringName, dist: float, gradi: float, incidenza: float) -> f
 	io.assetto = Basis.looking_at((punto - io.pos).normalized(), Vector3.UP)
 	var g: Armi.Gruppo = Segni.gruppo_che_conta(io)
 	var a: Armi.Armamento = (io.danni as Danni).armamento
-	a.versori()
+	a.versori(true)
 	var media: Vector3 = Vector3.ZERO
 	var bocca: Vector3 = Vector3.ZERO
 	for i: int in g.bocche.size():
 		media += a._versori[a.gruppi.find(g)][i]
 		bocca += g.bocche[i] / g.bocche.size()
 	var bal: Balistica = Balistica.new(armi)
-	bal.lancia(io.pos + io.assetto * bocca, io.vel + io.assetto * media.normalized() * g.arma.velocita, g.arma.indice, 1, 0, false)
+	bal.lancia(io.pos + io.assetto * bocca, io.vel + io.assetto * media.normalized() * g.arma.velocita, g.arma.indice, 1, 0, false, 0.0, true)
 	var meglio: float = INF
 	var nessuno: Array[Aereo] = []
 	for i: int in int(g.arma.vita / PASSO):

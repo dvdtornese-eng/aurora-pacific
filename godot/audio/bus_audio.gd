@@ -110,11 +110,14 @@ static func tettuccio(dentro: bool) -> void:
 
 
 ## abbassa di `db` (negativo) i bus del mondo; musica e motori hanno il loro valore a parte (sopra 0 = come il mondo)
-static func abbassa(db: float, musica_db: float, motori_db: float = 1.0) -> void:
+## `botta_db` si aggiunge solo ad armi e motori: il buco di un attimo in cui passa la conferma di un colpo
+static func abbassa(db: float, musica_db: float, motori_db: float = 1.0, botta_db: float = 0.0) -> void:
 	for bus: StringName in MONDO:
 		var a: AudioEffectAmplify = effetto(bus, "abbassa") as AudioEffectAmplify
 		if a != null:
 			a.volume_db = musica_db if bus == &"Musica" else motori_db if bus == &"Motori" and motori_db <= 0.0 else db
+			if bus == &"Armi" or bus == &"Motori":
+				a.volume_db += botta_db
 
 
 static func volumi() -> void:

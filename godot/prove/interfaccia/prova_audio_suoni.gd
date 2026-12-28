@@ -72,6 +72,27 @@ func prova_cannoni_delle_batterie_un_colpo_per_sparo() -> void:
 	uguale(d.raffiche.arma(&"an_30", Mezzo.USA), &"mg77", "la .30 suona leggera")
 
 
+## Davide, 23/12 notte: cannoni di navi e contraerea, vicini e lontani, non lo stesso suono abbassato di volume
+func prova_i_cannoni_lontani_hanno_il_loro_suono() -> void:
+	_monta()
+	_evento(Evento.Tipo.SALVA_NAVE, 200.0)
+	_evento(Evento.Tipo.SPARO, 250.0, 900, &"flak_76", 0.0)
+	_evento(Evento.Tipo.SALVA_NAVE, 2400.0)
+	_evento(Evento.Tipo.SPARO, 1500.0, 901, &"flak_76", 0.0)
+	_avanti(8.0)
+	var sentiti: PackedStringArray = PackedStringArray()
+	for v: VoceAudio in d.voci.voci:
+		if String(v.scheda.chiave).begins_with("cannone"):
+			sentiti.append(String(v.scheda.chiave))
+	sentiti.sort()
+	uguale(sentiti, PackedStringArray(["cannone_contraereo", "cannone_contraereo_lontano", "cannone_navale", "cannone_navale_lontano"]), "vicini e lontani")
+	var lontani: Dictionary = d.tab.grezza["armi"]["colpi_lontani"]
+	for cannone: String in (d.tab.grezza["armi"]["colpi_singoli"] as Dictionary).values():
+		verifica(lontani.has(cannone), "%s ha il suo suono da lontano" % cannone)
+		for chiave: String in (lontani.get(cannone, {}) as Dictionary).get("lontano", []):
+			verifica(d.tab.scheda(StringName(chiave)) != null, "la scheda %s esiste" % chiave)
+
+
 func prova_siluri_a_vuoto_non_esplodono() -> void:
 	_monta()
 	_evento(Evento.Tipo.SCOPPIO_BOMBA, 500.0, -1, &"mare", 0.0)
@@ -315,9 +336,10 @@ func prova_nessuna_riga_doppia_nella_tabella() -> void:
 	uguale(doppie, PackedStringArray(), "ogni suono e ogni evento ha una riga sola")
 
 
-## «pom pom pom» (Davide, 23/12): colpi staccati, al ritmo delle botte che si vedono (8, 10 e 6 al secondo, gli stessi
-## numeri degli effetti). Il suono di prima si impastava: fra un colpo e l'altro scendeva di appena 7 dB
-func prova_gli_spari_fanno_pom_pom() -> void:
+## «pam pam pam» (Davide, 23/12): colpi staccati al ritmo delle botte che si vedono (8, 10 e 6 al secondo, gli stessi
+## numeri degli effetti), col rumore del ferro e senza note. Il primo suono si impastava (fra un colpo e l'altro scendeva
+## di appena 7 dB); il «pom» che l'ha seguito «sembra un tamburo»: sopra 900 Hz aveva solo il 5-14% di ciò che si sente
+func prova_gli_spari_sono_colpi_di_ferro() -> void:
 	for arma: Array in [["mg50", 8], ["mg77", 10], ["cannone20", 6]]:
 		for coda_nome: String in ["_mia", ""]:
 			var nome: String = String(arma[0]) + coda_nome
@@ -338,6 +360,31 @@ func prova_gli_spari_fanno_pom_pom() -> void:
 					deboli += 1
 			uguale(deboli, 0, "%s: ogni colpo comincia dove deve" % nome)
 			verifica(peggio < -15.0, "%s: fra un colpo e l'altro c'è il vuoto (%.0f dB, ne servono almeno 15)" % [nome, -peggio])
+			var x: PackedFloat32Array = _campioni(nome, onda.get_length())
+			var nota: float = _nota(x)
+			verifica(nota < NOTA_MASSIMA, "%s: rumore di ferro, non un campanello (%.1f dB, al massimo %.1f)" % [nome, nota, NOTA_MASSIMA])
+			if coda_nome == "_mia":
+				var ferro: float = _quota_sopra(x, 900.0)
+				verifica(ferro > 0.25, "%s: non è un tamburo, sopra 900 Hz c'è il %.0f%% (almeno il 25)" % [nome, ferro * 100.0])
+
+
+## quanta parte dell'energia del primo colpo sta sopra `hz`
+func _quota_sopra(x: PackedFloat32Array, hz: float) -> float:
+	var re: PackedFloat64Array = PackedFloat64Array()
+	var im: PackedFloat64Array = PackedFloat64Array()
+	re.resize(FINESTRA)
+	im.resize(FINESTRA)
+	for i: int in FINESTRA:
+		re[i] = x[i] if i < x.size() else 0.0
+	_trasforma(re, im)
+	var sopra: float = 0.0
+	var tutto: float = 0.0
+	for i: int in range(1, FINESTRA / 2):
+		var e: float = re[i] * re[i] + im[i] * im[i]
+		tutto += e
+		if i * AudioServer.get_mix_rate() / FINESTRA >= hz:
+			sopra += e
+	return sopra / maxf(tutto, 0.000001)
 
 
 func _livello_tratto(onda: PackedVector2Array, da: int, a: int) -> float:
@@ -514,6 +561,31 @@ func prova_le_varianti_di_un_suono_sono_alla_pari() -> void:
 		provati += 1
 		verifica(forte - piano < 3.5, "%s: fra la variante più forte e la più piano %.1f dB, al massimo 3,5" % [chiave, forte - piano])
 	verifica(provati > 5, "suoni con più varianti: %d" % provati)
+
+
+## Davide, 24/12: il colpo a segno e l'abbattimento si sentono sopra motore e raffica, anche dall'altoparlante di un
+## telefono: nei primi 50 ms, sopra i 450 Hz, ogni file col suo db deve arrivare almeno a questo (misurato contro la
+## raffica: con i file e i livelli di prima non ci arrivavano)
+func prova_le_conferme_dei_colpi_sono_forti_nelle_medie() -> void:
+	_monta()
+	for caso: Array in [[&"a_segno", -19.0], [&"abbattuto", -16.5]]:
+		var riga: Dictionary = d.tab.grezza["suoni"][caso[0]]
+		for file: String in riga["file"]:
+			var x: PackedFloat32Array = _campioni(file, 0.05)
+			# due passa-alto del primo ordine a 450 Hz
+			var a: float = 1.0 / (1.0 + TAU * 450.0 / AudioServer.get_mix_rate())
+			for giro: int in 2:
+				var prima: float = 0.0
+				var y: float = 0.0
+				for i: int in x.size():
+					y = a * (y + x[i] - prima)
+					prima = x[i]
+					x[i] = y
+			var energia: float = 0.0
+			for v: float in x:
+				energia += v * v
+			var forza: float = linear_to_db(sqrt(energia / x.size())) + float(riga["db"])
+			verifica(forza >= float(caso[1]), "%s: %.1f dB, almeno %.1f" % [file, forza, caso[1]])
 
 
 func prova_i_colpi_a_segno_non_battono_a_tempo() -> void:

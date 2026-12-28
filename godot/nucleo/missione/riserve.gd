@@ -18,10 +18,10 @@ const SOTTO_IL_TETTO: float = 250.0    ## m
 const RICORDA_S: float = 30.0          ## s: per tanto un caduto può essere ancora nei pensieri di un pilota
 
 
-static func fuori_vista(b: Battaglia, p: Vector3, lontano: float = LONTANO) -> bool:
+static func fuori_vista(b: Battaglia, p: Vector3, lontano: float = LONTANO, vicino: float = VICINO) -> bool:
 	var d: Vector3 = p - b.giocatore.pos
 	var l: float = d.length()
-	return l > lontano or (l > VICINO and b.giocatore.avanti().dot(d / l) < VISTA)
+	return l > lontano or (l > vicino and b.giocatore.avanti().dot(d / l) < VISTA)
 
 
 ## non è rimasto niente di quel gruppo: né in volo, né in caduta, né bombe in aria. Un gruppo mai entrato è pronto
@@ -125,6 +125,7 @@ static func terra(b: Battaglia, nome: StringName) -> void:
 			if d["id"] == String(nome):
 				b._metti_batteria(d)
 				b.batterie[-1].accesa = (prima as Batteria).accesa
+				b.batterie[-1].fermata = (prima as Batteria).fermata
 				b.batterie[-1].a_tutti = (prima as Batteria).a_tutti
 	else:
 		for d: Dictionary in b._dati["bersagli"]:
@@ -135,7 +136,7 @@ static func terra(b: Battaglia, nome: StringName) -> void:
 
 ## toglie quell'aereo da ogni tabella della partita. Resta un poco fra i congedati, perché un pilota potrebbe averlo ancora in mente
 static func _dimentica(b: Battaglia, a: Aereo) -> void:
-	for t: Dictionary in [b._per_id, b._gruppo_di, b._carichi, b._lancio, b._fumo_detto, b._condannati, b._in_fila, b.colpi.fattori, b.colpi.duri,
+	for t: Dictionary in [b._per_id, b._gruppo_di, b._carichi, b._lancio, b._fumo_detto, b._condannati, b._in_fila, b.colpi.fattori, b.colpi.duri, b.colpi.duri_caccia,
 			b.conto.lanciati, b.conto.vittorie]:
 		t.erase(a.id)
 	b.congedati.append(a)

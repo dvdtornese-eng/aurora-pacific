@@ -2,18 +2,24 @@ class_name Ondate
 extends RefCounted
 ## Chi parte dai ponti e dalle piste in una battaglia che non finisce (docs/godot/g1/modi/BATTAGLIA-APERTA.md). Due cose, tutte e due scritte nello scenario:
 ##  - ondate: a intervalli regolari, da una parte e dall'altra, un gruppo di bombardieri, siluranti o caccia parte per il suo bersaglio con
-##    la sua scorta. Aspetta in fila sul ponte, decolla, fa tutta la strada, attacca e torna. Quello che trova lo decide la partita;
+##    la sua scorta. Aspetta in fila sul ponte, decolla, fa tutta la strada, attacca e torna. Quello che trova lo decide la partita. Un
+##    trasporto (compito «atterra») parte da un ponte, posa le ruote sulla pista dell'isola, rulla al suo posto e lì resta;
 ##  - ronde: i caccia che girano sopra una flotta o un'isola. Ci sono solo se chi gioca è da quelle parti; chi cade lo rimpiazza un decollo.
-## Nessuno nasce in aria a partita cominciata: una portaerei affondata non manda più nessuno finché non ne arriva un'altra. Fa eccezione
-## chi all'inizio è già per strada, e la ronda che era già lì quando chi gioca arriva da lontano.
+## Nessuno nasce in aria a partita cominciata: una portaerei affondata non manda più nessuno finché non ne arriva un'altra. Fanno eccezione
+## chi all'inizio è già per strada, la ronda che era già lì quando chi gioca arriva da lontano, e chi viene da una base fuori dalla mappa
+## (`dal_largo`: un punto al bordo, a più di dieci chilometri da tutti): entra solo se chi gioca non è da quelle parti.
 
 const PRONTI_S: float = 40.0           ## s prima della partenza: l'ondata è già in fila sul ponte, chi ci passa sopra la vede e la può colpire
 const RONDA_DA: float = 9500.0         ## m: più lontano di così da chi gioca una ronda non serve
 const RONDA_VIA: float = 12500.0
-const ARRIVATI: float = 1800.0         ## m dal bersaglio: chi mitraglia comincia a contare il suo tempo
+const ARRIVATI: float = 1800.0         ## m dal bersaglio: chi mitraglia o guarda (`dura_s`) comincia a contare il suo tempo
+const DA_SOLI: Array[String] = ["atterra", "ricognizione"]     ## un aereo solo
 const TROPPO_S: float = 420.0          ## s: qualunque cosa sia successa, si torna
 const INSIEME_S: float = 6.0           ## s dopo che si è staccato l'ultimo
 const SENZA_FINE: int = 7              ## un bersaglio solo per tutto il gruppo
+const RECUPERA: float = 0.35            ## parte dell'intervallo che un'ondata partita tardi può recuperare
+const FERMO: float = 1.5               ## m/s: chi è atterrato è arrivato al suo posto
+const GIRA_SOPRA: float = 900.0          ## m: raggio di chi copre dall'alto un trasporto che atterra
 
 class Volo:
 	extends RefCounted
@@ -103,7 +109,7 @@ func _gia_per_strada(b: Battaglia, i: Infinita, parte: String, t: float) -> void
 		var v: Volo = _scegli(b, x, parte, false)
 		if v == null:
 			continue
-		var da: Vector3 = _dove(b, v.ponte)
+		var da: Vector3 = _partenza(b, v)
 		var a: Vector3 = b.luogo(StringName(v.bersagli[0]))
 		var qui: Vector3 = da.lerp(a, float(x["gia_per_strada"]))
 		var verso: Vector3 = Vector3(a.x - da.x, 0.0, a.z - da.z).normalized()
@@ -129,8 +135,9 @@ func _prepara(b: Battaglia, i: Infinita, parte: String, t: float) -> void:
 		if v == null:
 			continue
 		var quanti: Vector2i = _rifai(b, i, v, x)
-		_in_fila(b, v.id, v.ponte, 0, x["quota_m"], true)
-		if quanti.y > 0:
+		if v.ponte != &"":
+			_in_fila(b, v.id, v.ponte, x.get("fila", 0), x["quota_m"], true)
+		if v.ponte != &"" and quanti.y > 0:
 			_in_fila(b, _scorta(v.id), v.ponte, quanti.x, float(x["quota_m"]) + 200.0, true)
 		voli.append(v)
 		turno[parte] = (n + 1) % giro.size()
@@ -145,15 +152,61 @@ func _lancia(b: Battaglia, i: Infinita, parte: String, t: float) -> void:
 		var n: int = b.gruppi[v.id].vivi() + (b.gruppi[_scorta(v.id)].vivi() if b.gruppi.has(_scorta(v.id)) else 0)
 		var nave: Nave = b.per_nave.get(v.ponte)
 		var affonda: bool = nave != null and nave.affonda          # chi fa in tempo parte lo stesso
-		if not affonda and (t < prossima[parte] or in_giro >= int(dati["ondate"][parte]["in_volo_insieme"]) or i.in_aria(b) + n > i.tetto()):
+		if not affonda and (t < prossima[parte] or in_giro >= int(dati["ondate"][parte]["in_volo_insieme"]) or (v.ponte != &"" and posti(b, i) < n)):
+			return
+		if v.ponte == &"":
+			if _dal_largo(b, i, v, t):
+				_prenota(parte, t)
 			return
 		for nome: StringName in [v.id, _scorta(v.id)]:
 			if b.gruppi.has(nome):
 				b.gruppi[nome].fermi = false
 		v.stato = &"decolla"
 		_parte(v, t)
-		prossima[parte] = maxf(prossima[parte], t - 0.5 * float(dati["ondate"][parte]["ogni_s"])) + float(dati["ondate"][parte]["ogni_s"])
+		_prenota(parte, t)
 		return
+
+
+## quando tocca alla prossima: chi è partito tardi recupera, ma non tanto da averne due di fila
+func _prenota(parte: String, t: float) -> void:
+	var ogni: float = dati["ondate"][parte]["ogni_s"]
+	prossima[parte] = maxf(prossima[parte], t - RECUPERA * ogni) + ogni
+
+
+## quanti aerei possono ancora alzarsi: chi corre già sul ponte fra poco è in aria anche lui
+func posti(b: Battaglia, i: Infinita) -> int:
+	var in_corsa: int = 0
+	for a: Aereo in b.aerei:
+		in_corsa += int(a.vivo and a.modello is Rullaggio and b.gruppi.has(b.gruppo_di(a.id)) and not b.gruppi[b.gruppo_di(a.id)].fermi)
+	return i.tetto() - i.in_aria(b) - in_corsa
+
+
+## gli aerei di un'ondata che dovrebbe già essere partita e aspetta posto: le ronde non glielo prendono uno alla volta
+func _in_ritardo(b: Battaglia, t: float) -> int:
+	var n: int = 0
+	for v: Volo in voli:
+		if v.stato == &"pronta" and v.ponte != &"" and t >= prossima[v.parte]:
+			n += b.gruppi[v.id].vivi() + (b.gruppi[_scorta(v.id)].vivi() if b.gruppi.has(_scorta(v.id)) else 0)
+	return n
+
+
+## chi viene da una base lontana entra dal bordo della mappa, già in rotta, in quanti ci stanno. Falso se chi gioca lo vedrebbe comparire: aspetta
+func _dal_largo(b: Battaglia, i: Infinita, v: Volo, t: float) -> bool:
+	var qui: Vector3 = _partenza(b, v)
+	var x: Dictionary = _voce(v.parte, v.id)
+	var liberi: int = posti(b, i)
+	if liberi < (1 if x["compito"] in DA_SOLI else 2) or not Riserve.fuori_vista(b, qui, Riserve.LONTANO_ARIA + 2.0 * Riserve.LARGO):
+		return false
+	var scortati: bool = _rifai(b, i, v, x, liberi).y > 0
+	var a: Vector3 = b.luogo(StringName(v.bersagli[0]))
+	var verso: Vector3 = Vector3(a.x - qui.x, 0.0, a.z - qui.z).normalized()
+	qui.y = x["quota_m"]
+	Riserve.metti(b, v.id, qui, verso)
+	if scortati:
+		Riserve.metti(b, _scorta(v.id), qui + verso * 250.0 + Vector3(0.0, 180.0, 0.0), verso)
+	v.stato = &"in_volo"
+	_parte(v, t)
+	return true
 
 
 func _parte(v: Volo, t: float) -> void:
@@ -168,17 +221,22 @@ func _scegli(b: Battaglia, x: Dictionary, parte: String, di_nascosto: bool) -> V
 	var id: StringName = StringName(x["id"])
 	if not Riserve.pronto(b, id) or voli.any(func(v: Volo) -> bool: return v.id == id) or (b.gruppi.has(_scorta(id)) and not Riserve.pronto(b, _scorta(id))):
 		return null
+	if x["compito"] == "atterra" and voli.any(func(v: Volo) -> bool: return _voce(v.parte, v.id).get("pista", "") == x["pista"]):
+		return null                             # su quella pista si sta già posando un altro
 	var v: Volo = Volo.new()
 	v.id = id
 	v.parte = parte
 	v.bersagli = _contro(b, x)
-	v.ponte = ponte_libero(b, x["da"], di_nascosto)
-	return null if v.bersagli.is_empty() or v.ponte == &"" else v
+	v.ponte = &"" if x.has("dal_largo") else ponte_libero(b, x["da"], di_nascosto)
+	return null if v.bersagli.is_empty() or (v.ponte == &"" and not x.has("dal_largo")) else v
 
 
 ## i bersagli rimasti: contro le navi si va tutti su una, a terra ci si divide
 static func _contro(b: Battaglia, x: Dictionary) -> Array[String]:
 	var r: Array[String] = []
+	if x["compito"] in DA_SOLI:                # non attacca niente: va in un posto
+		r.assign(x["bersagli"])
+		return r
 	for chi: String in x["bersagli"]:
 		if b.in_piedi(StringName(chi)):
 			r.append(chi)
@@ -192,11 +250,13 @@ static func _scorta(id: StringName) -> StringName:
 
 
 ## aerei nuovi per l'ondata e per la sua scorta, in attesa. Quanti sono: (ondata, scorta). Insieme stanno su un ponte solo
-func _rifai(b: Battaglia, i: Infinita, v: Volo, x: Dictionary) -> Vector2i:
+## chi parte, e con quanta scorta: al massimo `posti` in tutto
+func _rifai(b: Battaglia, i: Infinita, v: Volo, x: Dictionary, posti: int = Portaerei.POSTI) -> Vector2i:
 	var nostro: bool = b.gruppi[v.id].squadra == b.giocatore.squadra
-	var n: int = maxi(i.quanti(x["quanti"], nostro), 2)
+	var n: int = maxi(i.quanti(x["quanti"], nostro), 2) if not x["compito"] in DA_SOLI else 1
 	var s: int = i.quanti(x["scorta"]["quanti"], nostro) if x.has("scorta") else 0
-	n = mini(n, Portaerei.POSTI - s)
+	n = mini(n, mini(posti, Portaerei.POSTI - s))
+	s = mini(s, posti - n)
 	Riserve.rifai(b, v.id, {"quanti": n, "compito": compito(b, x, v), "esperienza": i.esperienza(nostro)})
 	if s > 0:
 		Riserve.rifai(b, _scorta(v.id), {"quanti": s, "esperienza": i.esperienza(nostro)})
@@ -205,7 +265,7 @@ func _rifai(b: Battaglia, i: Infinita, v: Volo, x: Dictionary) -> Vector2i:
 
 ## il compito di tutto il gruppo, come lo scriverebbe una missione
 func compito(b: Battaglia, x: Dictionary, v: Volo) -> Dictionary:
-	var c: Dictionary = {"tipo": x["compito"], "bersagli": v.bersagli.duplicate(), "uscita": casa(v.ponte), "aerei_per_bersaglio": x.get("per_bersaglio", SENZA_FINE)}
+	var c: Dictionary = {"tipo": x["compito"], "bersagli": v.bersagli.duplicate(), "uscita": casa(v), "aerei_per_bersaglio": x.get("per_bersaglio", SENZA_FINE)}
 	match x["compito"]:
 		"bombarda":
 			c.merge({"separa_a_m": 2500 if v.bersagli.size() > 1 else 0, "errore_m": x["errore_m"], "quota_m": x["quota_m"]})
@@ -213,15 +273,23 @@ func compito(b: Battaglia, x: Dictionary, v: Volo) -> Dictionary:
 			c.merge({"separa_a_m": 1500, "sgancio_quota_m": 600, "intervallo_s": 4, "errore_m": x.get("errore_m", 40)})
 		"silura":
 			c.merge({"separa_a_m": 3200})
+		"atterra":
+			c.merge({"pista": x["pista"], "punti": x["punti"], "posto": x["posto"]})
+		"ricognizione":                        # passa sui punti scritti nello scenario, resta a guardare e torna a riferire
+			c.merge({"tipo": "rotta", "punti": x["punti"], "poi": "gira"}, true)
 		"mitraglia":
-			var d: Vector3 = b.luogo(StringName(v.bersagli[0])) - _dove(b, v.ponte)
+			var d: Vector3 = b.luogo(StringName(v.bersagli[0])) - _partenza(b, v)
 			c.merge({"rotta": rad_to_deg(Numeri.arcotan2(d.x, -d.z)), "giro": "destra", "quota_m": 24, "ogni_s": 22})
 	return c
 
 
-## il punto dello scenario vicino a cui sta quel ponte: chi ha finito torna lì
-func casa(ponte: StringName) -> String:
-	return dati["case"][String(ponte)]
+## il punto dello scenario vicino a cui sta il suo ponte, o quello da cui è entrato: chi ha finito torna lì
+func casa(v: Volo) -> String:
+	return _voce(v.parte, v.id)["dal_largo"] if v.ponte == &"" else dati["case"][String(v.ponte)]
+
+
+func _partenza(b: Battaglia, v: Volo) -> Vector3:
+	return b.luogo(StringName(casa(v))) if v.ponte == &"" else _dove(b, v.ponte)
 
 
 static func _dove(b: Battaglia, ponte: StringName) -> Vector3:
@@ -245,10 +313,15 @@ static func ponte_libero(b: Battaglia, da: Array, di_nascosto: bool) -> StringNa
 		var p: Ponte = Portaerei.di(b, StringName(nome))
 		if p == null or not a_galla(p) or b.aerei.any(func(a: Aereo) -> bool: return a.modello is Rullaggio and (a.modello as Rullaggio).ponte == p):
 			continue
-		# il margine in più: chi decolla sta in fila sulla pista, anche qualche centinaio di metri dal suo centro
-		if not di_nascosto or b.secondi() < Riserve.APRE_S or Riserve.fuori_vista(b, p.punto(0.0, 0.0), Riserve.LONTANO_ARIA + 2.0 * Riserve.LARGO):
+		# chi decolla sta in fila a poppa, e su una pista lunga la fila è a mezzo chilometro dal centro: si guardano tutti e due i punti
+		if not di_nascosto or b.secondi() < Riserve.APRE_S or (_sgombro(b, p.punto(0.0, 0.0)) and _sgombro(b, p.punto(0.0, p.poppa))):
 			return p.nome
 	return &""
+
+
+## nessuno guarda, e nemmeno alle spalle di chi gioca c'è un ponte così vicino che il primo della fila gli sbuchi accanto
+static func _sgombro(b: Battaglia, p: Vector3) -> bool:
+	return Riserve.fuori_vista(b, p, Riserve.LONTANO_ARIA + 2.0 * Riserve.LARGO, Riserve.VICINO + 2.0 * Riserve.LARGO)
 
 
 static func a_galla(p: Ponte) -> bool:
@@ -277,22 +350,48 @@ func _segui(b: Battaglia, v: Volo, t: float) -> void:
 					x.partenza = GruppoMissione.Partenza.FATTA      # l'ultimo è in aria: si va, e in formazione ci si mette per strada
 					x.sq.ha_meta = false
 					x.sq.vel_crociera = x.velocita
+					for a: Aereo in x.sq.membri:                    # chi si è staccato in questo passo ha ancora il comando del carrello giù
+						if a.comandi.carrello:
+							a.comandi.azzera()
 			if g.vivi() == 0 or g.partenza != GruppoMissione.Partenza.SUL_PONTE:
 				v.stato = &"in_volo"
 		&"in_volo":
 			_bersaglio_perso(b, v, g)
-			if g.compito["tipo"] == "mitraglia":
+			if _voce(v.parte, v.id).has("dura_s"):
 				_tempo_di_tornare(b, v, g, t)
-			if t - v.partita_a > TROPPO_S and not g.via:
-				b.ordina(v.id, {"tipo": "rientra", "verso": casa(v.ponte)})
+			elif g.compito["tipo"] == "atterra":
+				_scorta_in_quota(b, v, g, s)
+			if arrivato(b, v.id):
+				v.stato = &"finita"
+				v.tornano = g.vivi()
+			elif t - v.partita_a > TROPPO_S and not g.via:
+				b.ordina(v.id, {"tipo": "rientra", "verso": casa(v)})
 			if g.attivi() == 0 and b.ordigni_di(v.id) == 0:
 				v.stato = &"finita"
 				v.tornano = g.vivi()
 		&"finita":
 			if s != null and s.in_volo and not s.via and s.vivi() > 0 and s.partenza != GruppoMissione.Partenza.SUL_PONTE:
-				b.ordina(s.nome, {"tipo": "rientra", "verso": casa(v.ponte)})
+				b.ordina(s.nome, {"tipo": "rientra", "verso": casa(v)})
+			if g.compito["tipo"] == "atterra":
+				Riserve.congeda(b, v.id)             # resta parcheggiato finché qualcuno lo guarda; poi la pista serve al prossimo
 			if Riserve.pronto(b, v.id) and (s == null or Riserve.pronto(b, s.nome)):
 				voli.erase(v)
+
+
+## chi scorta un trasporto non gli va dietro fino a terra, dove resterebbe senza velocità: mentre scende gli gira sopra, alla sua quota
+static func _scorta_in_quota(b: Battaglia, v: Volo, g: GruppoMissione, s: GruppoMissione) -> void:
+	if s == null or s.via or s.vivi() == 0 or s.compito["tipo"] != "scorta" or g.vivi() == 0 or not b.primo_di(v.id).intento.si_posa:
+		return
+	b.ordina(s.nome, {"tipo": "pattuglia", "centro": String(v.id), "raggio_m": GIRA_SOPRA, "ingaggia_m": s.compito["ingaggia_m"]})
+
+
+## un trasporto con le ruote sulla pista dell'isola, fermo
+static func arrivato(b: Battaglia, id: StringName) -> bool:
+	var a: Aereo = b.primo_di(id)
+	if a == null or b.gruppi[id].compito["tipo"] != "atterra":
+		return false
+	var r: Rullaggio = a.modello as Rullaggio
+	return r != null and r.ponte.nave == null and Rullaggio.velocita_a_terra(a) < FERMO
 
 
 ## la nave che cercavano è affondata: si va su un'altra della lista, se no a casa. Un edificio in rovina un posto ce l'ha ancora
@@ -301,13 +400,13 @@ func _bersaglio_perso(b: Battaglia, v: Volo, g: GruppoMissione) -> void:
 		return
 	v.bersagli = _contro(b, _voce(v.parte, v.id))
 	if v.bersagli.is_empty():
-		v.bersagli = [casa(v.ponte)]
-		b.ordina(v.id, {"tipo": "rientra", "verso": casa(v.ponte)})
+		v.bersagli = [casa(v)]
+		b.ordina(v.id, {"tipo": "rientra", "verso": casa(v)})
 	else:
 		g.compito = g.compito.merged({"bersagli": v.bersagli.duplicate()}, true)
 
 
-## chi mitraglia non finisce mai da solo: dopo il suo tempo sul posto, o quando non resta niente in piedi, torna
+## chi mitraglia e chi guarda non finisce mai da solo: dopo il suo tempo sul posto, o quando non resta niente in piedi, torna
 func _tempo_di_tornare(b: Battaglia, v: Volo, g: GruppoMissione, t: float) -> void:
 	var a: Aereo = b.primo_di(v.id)
 	if a == null or g.via:
@@ -316,7 +415,7 @@ func _tempo_di_tornare(b: Battaglia, v: Volo, g: GruppoMissione, t: float) -> vo
 		if Compiti.piano(a.pos, b.luogo(StringName(v.bersagli[0]))) < ARRIVATI:
 			v.arrivata_a = t
 	elif t - v.arrivata_a > float(_voce(v.parte, v.id)["dura_s"]):
-		b.ordina(v.id, {"tipo": "rientra", "verso": casa(v.ponte)})
+		b.ordina(v.id, {"tipo": "rientra", "verso": casa(v)})
 
 
 # ---- le ronde ----
@@ -340,7 +439,7 @@ func _ronda(b: Battaglia, i: Infinita, r: Dictionary, t: float) -> void:
 	if ponte == null:
 		return
 	var nostro: bool = g.squadra == b.giocatore.squadra
-	var n: int = mini(i.quanti(r["quanti"], nostro), i.tetto() - i.in_aria(b))
+	var n: int = mini(i.quanti(r["quanti"], nostro), posti(b, i) - _in_ritardo(b, t))
 	if n <= 0:
 		return
 	if _era_lontano[id]:

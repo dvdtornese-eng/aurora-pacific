@@ -26,8 +26,8 @@
  "al": "1945-08-15",
  "licenza": "cc0",
  "triangoli": {
-  "vicino": 55875,
-  "lontano": 5776
+  "vicino": 55826,
+  "lontano": 5800
  },
  "texture_px": 4096,
  "uso": "Takao, Atago, Maya, Chokai: la torre di comando grande e massiccia.",
@@ -50,7 +50,7 @@
    "nome": "Torre_2",
    "centro": [
     0.0,
-    6.803,
+    8.825,
     -45.421
    ],
    "guarda": "prua"
@@ -59,7 +59,7 @@
    "nome": "Torre_3",
    "centro": [
     0.0,
-    8.825,
+    6.944,
     -29.569
    ],
    "guarda": "prua"
@@ -94,8 +94,13 @@
   "fumaiolo": [
    [
     0.0,
-    17.107,
-    9.145
+    22.139,
+    13.21
+   ],
+   [
+    0.0,
+    18.114,
+    19.814
    ]
   ],
   "albero": [
@@ -129,7 +134,7 @@
   ]
  },
  "da_rifare": [
-  "Il resto è del Mogami."
+  "La forma esatta della plancia e dei fumaioli è [DA VERIFICARE]"
  ],
  "fonti": {
   "misure": "https://en.wikipedia.org/wiki/Takao-class_cruiser [misure DA VERIFICARE]",

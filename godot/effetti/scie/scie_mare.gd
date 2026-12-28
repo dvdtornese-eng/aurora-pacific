@@ -8,6 +8,8 @@ extends Node3D
 ##   svuota(), imposta_profilo(p)
 ## Posizioni in coordinate VERE. Le onde del mare le dà chiazze.gd (`prendi_onde`).
 
+## tenuto in memoria con lo script: liberato alla chiusura della scena, il programma della scheda si rifà in volo
+const SHADER: Shader = preload("res://effetti/scie/scie_mare.gdshader")
 const POSTI_PC: int = 32
 const POSTI_TELEFONO: int = 14
 const TRATTI_PC: int = 256
@@ -38,7 +40,7 @@ var _visti: Dictionary[int, float] = {}         ## chi -> ultima volta che tagli
 
 
 func _init() -> void:
-	materiale.shader = load("res://effetti/scie/scie_mare.gdshader")
+	materiale.shader = SHADER
 	materiale.render_priority = -1
 	materiale.set_shader_parameter(&"schiuma_trama", load("res://oceano/dati/schiuma.png"))
 	_mm.transform_format = MultiMesh.TRANSFORM_3D

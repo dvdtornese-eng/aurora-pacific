@@ -124,8 +124,13 @@ func prova_il_proiettore_cerca_trova_e_lascia() -> void:
 	verifica(e.notte.proiettori.fasci.is_empty(), "un aereo amico non accende niente")
 	amico.pos = POSTO + Vector3(0.0, 900.0, 60000.0)
 	var a: Aereo = _aereo(1, Mezzo.USA, Vector3(1500.0, 900.0, 3200.0))
-	_passa(e, 0.1)
-	uguale(e.notte.proiettori.fasci.size(), 1, "un nemico a tre chilometri accende il proiettore")
+	_passa(e, 4.0)
+	verifica(e.notte.proiettori.fasci.is_empty(), "un nemico che si avvicina non basta: l'attacco non è iniziato")
+	e.evento(Evento.new(Evento.Tipo.SCOPPIO_BOMBA, POSTO + Vector3(200.0, 0.0, 100.0)))
+	_passa(e, 0.5)
+	verifica(e.notte.proiettori.fasci.is_empty(), "lo scoppio non è un interruttore: si corre alla lampada")
+	_passa(e, Proiettori.CORSA)
+	uguale(e.notte.proiettori.fasci.size(), 1, "ad attacco iniziato il proiettore si accende")
 	var f: Proiettori.Fascio = e.notte.proiettori.fasci[2]
 	var trovato: float = -1.0
 	var peggio: float = 0.0
@@ -145,6 +150,37 @@ func prova_il_proiettore_cerca_trova_e_lascia() -> void:
 	n.affonda = true
 	_passa(e, 2.0)
 	verifica(e.notte.proiettori.fasci.is_empty(), "la nave che affonda non illumina più")
+
+
+## Davide, 24/12: di notte le lampade sono pochissime, una per isola o squadra navale, e tenui
+func prova_i_proiettori_sono_uno_per_gruppo_e_tenui() -> void:
+	var e: Effetti = _effetti(21.5)
+	for i: int in 4:
+		_nave(2 + i, Mezzo.GIAPPONE, Vector3(i * 700.0, 0.0, 0.0))          # una squadra
+	_nave(9, Mezzo.GIAPPONE, Vector3(0.0, 0.0, 9000.0))                     # un'altra, lontana
+	var a: Aereo = _aereo(1, Mezzo.USA, Vector3(600.0, 500.0, 900.0))      # addosso alla prima: l'attacco è in corso
+	_passa(e, Proiettori.CORSA + 1.0)
+	uguale(e.notte.proiettori.fasci.size(), 1, "quattro navi vicine accendono una lampada sola")
+	verifica(e.notte.proiettori.fasci.has(2), "e la tiene sempre la stessa, non quella più vicina a chi guarda")
+	a.pos = POSTO + Vector3(0.0, 500.0, 9500.0)
+	_passa(e, Proiettori.CORSA + 1.0)
+	verifica(e.notte.proiettori.fasci.has(9), "l'altra squadra accende la sua quando tocca a lei")
+	var fascio: float = 0.0
+	var lampada: float = 0.0
+	var dati: PackedFloat32Array = e.notte.luci._dati
+	for i: int in e.notte.luci.quante():
+		var o: int = i * LuciNotte.NUMERI
+		if int(dati[o + 2]) == 3:
+			fascio = maxf(fascio, dati[o + 10])
+		elif int(dati[o + 2]) == 0 and dati[o + 3] < 0.7:                  # la tinta fredda delle lampade, non quella dei fuochi
+			lampada = maxf(lampada, dati[o + 6])
+	verifica(fascio > 0.0 and fascio <= 0.3, "il fascio è leggero (%.2f)" % fascio)
+	verifica(lampada > 0.0 and lampada <= 22.0, "la lampada non vela lo schermo (raggio %.1f m)" % lampada)
+	a.pos = POSTO + Vector3(0.0, 500.0, 60000.0)
+	_passa(e, Proiettori.QUIETE + 2.0)
+	a.pos = POSTO + Vector3(600.0, 500.0, 3500.0)
+	_passa(e, 2.0)
+	verifica(e.notte.proiettori.fasci.is_empty(), "passato l'allarme, per riaccendere serve un altro attacco")
 
 
 ## a dieci colpi al secondo una luce per colpo sarebbe uno stroboscopio in faccia a chi gioca
@@ -367,3 +403,29 @@ func prova_luci_di_piste_e_navi_mai_di_giorno() -> void:
 		uguale(quante > LuciPiste.LAMPADE * 2, caso_ora[1], "alle %.1f luci di piste e navi: %d" % [caso_ora[0], quante])
 		if not caso_ora[1]:
 			uguale(quante, 0, "alle %.1f nessuna" % caso_ora[0])
+
+
+## Natale (Davide, 23/12): navi e piste illuminate a festa. Sempre col buio soltanto, sempre un disegno solo, e finita l'occasione tornano le luci di sempre
+func prova_addobbi_solo_a_natale_e_solo_col_buio() -> void:
+	var rosso: Color = LuciNotte.addobbi(ModoAtollo.scenario("natale")["ambiente"]["addobbi"])[0]
+	verifica(rosso.r > 4.0 * maxf(rosso.g, rosso.b), "il rosso è rosso, non rosa (%s)" % rosso)
+	for profilo: String in ["mobile", "high"]:
+		for caso_nome: Array in [["natale", 20.0, true], ["natale", 12.0, false], ["midway", 20.0, false]]:
+			var b: Battaglia = Battaglia.new()
+			b.prepara(Modi.missione(&"atollo", {"scenario": caso_nome[0]}), 3)
+			var e: Effetti = _effetti(caso_nome[1], profilo)
+			e.notte.prepara(b)
+			for i: int in 6:
+				var n: Nave = _nave(2 + i, Mezzo.USA, Vector3(900.0 * i, 0.0, -1500.0))
+				n.classe = &"portaerei" if i % 3 == 0 else &"incrociatore"
+				n.illuminata = true
+			_passa(e, 1.5)
+			var l: LuciNotte = e.notte.luci
+			var accese: int = 0
+			for i: int in l.quante():
+				accese += int(Color(l._dati[i * LuciNotte.NUMERI + 3], l._dati[i * LuciNotte.NUMERI + 7], l._dati[i * LuciNotte.NUMERI + 11]).is_equal_approx(rosso))
+			uguale(accese >= 12, caso_nome[2], "%s, %s alle %.0f: %d luci rosse" % [profilo, caso_nome[0], caso_nome[1], accese])
+			verifica(l.quante() <= l.posti, "%s, %s: %d luci in %d posti" % [profilo, caso_nome[0], l.quante(), l.posti])
+			uguale(l.posti, (64 if profilo == "mobile" else 128) * (EffettiNotte.ADDOBBATE if caso_nome[0] == "natale" else 1), "%s, %s: i posti che servono" % [profilo, caso_nome[0]])
+			if caso_nome[1] == 12.0:
+				uguale(l.quante(), 0, "di giorno nessuna")

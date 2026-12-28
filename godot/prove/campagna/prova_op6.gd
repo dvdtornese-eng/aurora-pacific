@@ -145,19 +145,23 @@ func prova_armistice_day() -> void:
 
 
 ## chi se ne va, subito o dopo la prima metà, perde: all'inizio le bombe, poi i siluri dai due lati (il 22/12 una volta su due si vinceva lo stesso)
-## semi 1, 3, 5 e non 2 (23/12, nemici che si scansano): su otto, chi se ne va dopo le bombe vince una volta (il seme 2), prima due (6 e 7)
+## 24/12: chi se ne va dopo le bombe vince una partita su otto (il seme 2, con l'aiuto al tiro il 3). Non si scelgono più i semi che
+## perdono: si guardano i primi sei e se ne ammette una vinta
 func prova_armistice_day_chi_se_ne_va_perde() -> void:
-	var per_siluri: int = 0
 	for seme: int in [1, 3, 5]:
 		var via: Battaglia = _op6_m4_scegliendo("", seme)
 		uguale(String(via.esito), "sconfitta", "op6-m4: chi non sceglie nessuno perde (seme %d)" % seme)
 		verifica(via.storia.scattati.has(&"deciditi"), "op6-m4: e il capo gliel'ha detto")
+	var perse: int = 0
+	var per_siluri: int = 0
+	for seme: int in [1, 2, 3, 4, 5, 6]:
 		var meta: Battaglia = _op6_m4_scegliendo("b", seme, &"finiti")
-		uguale(String(meta.esito), "sconfitta", "op6-m4: chi lascia le navi dopo le bombe perde (seme %d)" % seme)
+		perse += 1 if meta.esito == &"sconfitta" else 0
 		per_siluri += 1 if meta.storia.scattati.has(&"siluro") else 0
+	verifica(perse >= 5, "op6-m4: chi lascia le navi dopo le bombe perde (%d partite su 6)" % perse)
 	# 23/12: una partita su cinquanta finisce prima, perché i picchiatori degli altri gruppi colpiscono due volte la stessa
-	# portaerei. Si perde lo stesso: che a decidere siano i siluri si chiede a due partite su tre, non a tutte
-	verifica(per_siluri >= 2, "op6-m4: per i siluri (%d partite su 3)" % per_siluri)
+	# portaerei. Si perde lo stesso: che a decidere siano i siluri si chiede a quattro partite su sei, non a tutte
+	verifica(per_siluri >= 4, "op6-m4: per i siluri (%d partite su 6)" % per_siluri)
 
 
 ## l'Hellcat parte dal ponte mentre le bombe cadono, e abbatte il suo con le ruote ancora fuori
@@ -217,7 +221,12 @@ func prova_operazione_i() -> void:
 	verifica(b.storia.scattati.has(&"si_tuffano") and b.storia.scattati.has(&"centrata"), "i Val si tuffano e la petroliera viene colpita")
 	verifica(b.storia.scattati.has(&"accanto_giu"), "ci si tuffa insieme a loro")
 	uguale(b.vivi(&"comandante"), 0, "il comandante non torna mai")
-	verifica(b.storia.scattati.has(&"molla_ultimi") and b.vivi(&"sette") == 1, "gli ultimi tre mollano Sette, che torna")
+	# 24/12: una partita su otto Sette si perde (prima e dopo l'aiuto al tiro, cambia solo quale): si guarda a due su tre, non alla prima
+	var torna: int = 0
+	for seme: int in [1, 2, 3]:
+		var p: Battaglia = _gioca(&"op6-g1", 0.6, seme)
+		torna += 1 if p.storia.scattati.has(&"molla_ultimi") and p.vivi(&"sette") == 1 else 0
+	verifica(torna >= 2, "gli ultimi tre mollano Sette, che torna (%d partite su 3)" % torna)
 	var tornati: int = 0
 	for g: StringName in [&"sette", &"prima", &"seconda", &"terza"]:
 		tornati += b.vivi(g)

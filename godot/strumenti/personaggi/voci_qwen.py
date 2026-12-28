@@ -8,7 +8,7 @@ import collections, difflib, gc, json, pathlib, re, subprocess, sys, tempfile
 
 QUI = pathlib.Path(__file__).resolve().parents[2]
 VOCI, MOVIMENTI = QUI / 'personaggi/voci', QUI / 'strumenti/personaggi/movimenti'
-PAUSA, ATTESA, BORDO, PASSO, AL_SECONDO, SVELTA = 0.42, 1.3, 0.05, 0.02, 2.7, 1.25
+PAUSA, ATTESA, BORDO, PASSO, AL_SECONDO, SVELTA = 0.42, 1.3, 0.05, 0.02, 2.7, 1.08
 RADIO, VOLTO = ['-ar', '16000', '-q:a', '2'], ['-q:a', '4']
 RECITA = ('sforzo', 'velocita', 'volume', 'tono')
 LINGUA = {'en': 'English', 'ja': 'Japanese'}
@@ -221,7 +221,7 @@ def registra(chiave, l, fatte, sr, rhubarb, np, sf):
             s = np.concatenate([s, np.zeros(int(PAUSA * sr), np.float32)])
         pezzi.append(s); n += len(s)
     suono = np.concatenate(pezzi)
-    # la radio ha i tempi contati dalla campagna: se la battuta sfora si accelera un poco, senza cambiare il timbro
+    # la radio ha i tempi contati dalla campagna: se la battuta sfora si accelera appena (oltre l'8% la voce suona artificiale, 23/12)
     passo = 1.0
     if d.get('tipo') == 'radio':
         tempo = sum(len(f['en'].replace('-', ' ').split()) for f in d['frasi']) / AL_SECONDO + PAUSA * (len(d['frasi']) - 1)
@@ -232,8 +232,14 @@ def registra(chiave, l, fatte, sr, rhubarb, np, sf):
         t = pathlib.Path(t)
         sf.write(t / 'grezza.wav', suono, sr)
         piu = f",volume={d['volume']}dB,alimiter=limit=0.8:level=0" if 'volume' in d else ''
-        veloce = f'atempo={passo:.3f},' if abs(passo - 1) > 0.01 else ''
-        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', t / 'grezza.wav', '-af', veloce + f'highpass=f=60,loudnorm=I=-18:TP=-2:LRA=9,aresample={sr}{piu}', '-ac', '1', t / 'voce.wav'], check=True)
+        veloce = f'rubberband=tempo={passo:.3f}:transients=crisp:formant=preserved,' if abs(passo - 1) > 0.01 else ''
+        # volume pari per tutte con un guadagno fisso: la regolazione automatica sulle battute corte le faceva «pompare»
+        prima = veloce + 'highpass=f=60'
+        misura = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', t / 'grezza.wav', '-af', prima + ',loudnorm=print_format=json', '-f', 'null', '-'], check=True, capture_output=True, text=True).stderr
+        m = json.JSONDecoder().raw_decode(misura[misura.rindex('{'):])[0]   # dopo il riassunto ffmpeg scrive altre righe
+        forte, picco = float(m['input_i']), float(m['input_tp'])
+        guadagno = -18 - forte if forte > -60 else -2 - picco
+        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', t / 'grezza.wav', '-af', f'{prima},volume={guadagno:.2f}dB,alimiter=limit=0.79:level=0,aresample={sr}{piu}', '-ac', '1', t / 'voce.wav'], check=True)
         (t / 'testo.txt').write_text('\n'.join(f[l] for f in d['frasi']))
         come = ['-r', 'pocketSphinx', '-d', str(t / 'testo.txt')] if l == 'en' else ['-r', 'phonetic']
         bocca = []

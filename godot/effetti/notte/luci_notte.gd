@@ -5,6 +5,8 @@ extends MultiMeshInstance3D
 ##   comincia()   alone(…) riflesso(…) fuoco(…) scarico(…) fascio(…)   finisci()
 ## Chi arriva quando i posti sono finiti resta fuori: prima le cose grandi, poi le piccole.
 
+## tenuto in memoria con lo script: liberato alla chiusura della scena, il programma della scheda si rifà in volo
+const SHADER: Shader = preload("res://effetti/notte/luci_notte.gdshader")
 const NUMERI: int = 12
 const FUOCO := Color(1.0, 0.42, 0.11)
 const LAMPADA := Color(0.62, 0.80, 1.0)
@@ -21,7 +23,7 @@ func _init() -> void:
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = quadro
 	var m := ShaderMaterial.new()
-	m.shader = load("res://effetti/notte/luci_notte.gdshader")
+	m.shader = SHADER
 	m.render_priority = 1                    # sopra il fumo: è il fuoco che lo accende
 	material_override = m
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -29,6 +31,15 @@ func _init() -> void:
 	top_level = true
 	visible = false
 	imposta_posti(posti)
+
+
+## i colori delle luci di festa di uno scenario (`ambiente.addobbi`), in luce lineare: scritti come si vedono, senza convertirli
+## uscivano tutti quasi bianchi
+static func addobbi(a: Dictionary) -> Array[Color]:
+	var r: Array[Color] = []
+	for c: String in a.get("colori", []):
+		r.append(Color(c).srgb_to_linear())
+	return r
 
 
 func imposta_posti(quanti: int) -> void:

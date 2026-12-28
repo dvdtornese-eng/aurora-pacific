@@ -20,6 +20,7 @@ const FUMOGENI: int = 8
 const BIANCO: StringName = &"bianco"
 const FUMOGENO: StringName = &"fumogeno"        ## bersaglio senza modello: segna un punto, non salta in aria
 const SFONDO: int = -1000                ## i fuochi di sfondo contano da qui in giù
+const COLONNA_NAVE: float = 0.6          ## la colonna di una portaerei in fiamme, rispetto a quella di un deposito
 const GIA_DA: float = 2000.0             ## s: la colonna di chi bruciava prima della missione è già tutta su
 ## quanto è grande la colonna, quanto il fuoco vicino
 const COME: Dictionary[StringName, Vector2] = {&"nero": Vector2(1.0, 1.2), &"grande": Vector2(0.8, 1.7), &"medio": Vector2(0.55, 1.1), &"piccolo": Vector2(0.0, 0.6), &"bianco": Vector2.ZERO}
@@ -52,6 +53,7 @@ var sbarramenti: Colonne = Colonne.new(&"sbarramento", SBARRAMENTI)
 var fumogeni: Colonne = Colonne.new(&"fumogeno", FUMOGENI)
 var _fuochi: Dictionary[int, Fuoco] = {}
 var _in_piedi: Dictionary[int, bool] = {}          ## bersagli visti interi: quando cadono la colonna comincia da zero
+var _navi_viste: Dictionary[int, bool] = {}        ## navi viste senza la colonna: quando si accende comincia da zero
 var _tacciono: Dictionary[int, bool] = {}          ## batterie: vero = hanno sparato davvero, e quando smettono è finita
 var _attesi: Array[Array] = []                     ## scoppi in arrivo: [ora, dove, grandezza]
 var _sfondo: Array = []
@@ -89,6 +91,7 @@ func imposta_camera(c: Camera3D) -> void:
 func svuota() -> void:
 	_fuochi.clear()
 	_in_piedi.clear()
+	_navi_viste.clear()
 	_tacciono.clear()
 	_attesi.clear()
 	colonne.svuota()
@@ -129,6 +132,20 @@ func brucia(chi: int, pos: Vector3, come: StringName, da_prima: bool = false, ti
 		chiazze.sul_mare(pos, 75.0 * f.scala, 1.0e5, 1.0)
 	elif pos.y > 0.05:
 		chiazze.sulla_terra(pos, 14.0 * f.scala, 0.8, null)
+
+
+# la nave che brucia da un pezzo è un punto di riferimento come un deposito in fiamme: la stessa colonna, che la segue
+func _nave(chi: int, n: Nave) -> void:
+	if not n.fumo_alto or not n.vivo or n.affonda:
+		if colonne.acceso(chi):
+			colonne.spegni(chi)
+		_navi_viste[chi] = true
+		return
+	var dove: Vector3 = n.pos + Vector3(0.0, n.ponte(), 0.0)
+	if colonne.acceso(chi):
+		colonne.sposta(chi, dove)
+	else:
+		colonne.accendi(chi, dove, COLONNA_NAVE, 0.0 if _navi_viste.has(chi) else GIA_DA)
 
 
 func spegni(chi: int) -> void:
@@ -186,6 +203,8 @@ func fotogramma() -> void:
 				_in_piedi[chi] = true
 			elif not _fuochi.has(chi) and not fumogeni.acceso(chi) and (m as Installazione).brucia != &"":
 				brucia(chi, m.pos, (m as Installazione).brucia, not _in_piedi.has(chi))
+		elif m is Nave:
+			_nave(chi, m as Nave)
 	for i: int in _sfondo.size():
 		if not _fuochi.has(SFONDO - i):
 			var d: Dictionary = _sfondo[i]

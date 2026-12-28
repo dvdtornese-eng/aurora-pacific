@@ -416,6 +416,68 @@ func prova_le_stelle_non_sono_fiocchi() -> void:
 	verifica(forti < 200, "brillano meno di una stella su cinque (%d su mille)" % forti)
 
 
+## Godot (GLES3, 4.8) rifà la radianza del cielo, 6 facce e 30 passate di filtro, a ogni fotogramma in cui cambiano colore,
+## forza o densità della foschia dell'ambiente, anche se sul cielo non pesa: in volo erano tutti i fotogrammi, sul telefono
+func prova_la_foschia_non_rifa_il_cielo_a_ogni_fotogramma() -> void:
+	var cielo: Cielo = _cielo("mobile")
+	var camera := Camera3D.new()
+	radice.add_child(camera)
+	cielo.imposta_camera(camera)
+	Mondo.imposta(6.832, 0.2, 0.15, 72.93)       # il mattino di op3-m1: col sole basso il colore gira molto con la prua
+	var ambiente: Environment = cielo._ambiente
+	uguale(ambiente.fog_sky_affect, 0.0, "la foschia dell'ambiente sul cielo non pesa: rifarlo per lei è lavoro buttato")
+	var senza_commenti: String = RegEx.create_from_string("//[^\n]*").sub(FileAccess.get_file_as_string("res://cielo/cielo.gdshader"), "", true)
+	verifica(RegEx.create_from_string("\\b(TIME|POSITION|LIGHT[0-3]_\\w+)\\b").search(senza_commenti) == null,
+			"il cielo non usa TIME, POSITION o le luci: Godot lo rifarebbe da solo")
+	# [nome, fotogrammi a 30 al secondo, virata in gradi al secondo, salita in m/s, al più tante riscritture]
+	for tratto: Array in [["dritto e livellato", 300, 0.0, 0.0, 1], ["salita a 10 m/s", 300, 0.0, 10.0, 6], ["virata a 30 gradi al secondo", 360, 30.0, 0.0, 180]]:
+		var rotta: float = 0.0
+		var quota: float = 900.0
+		var riscritte: int = 0
+		var vere: int = 0
+		var fuori: int = 0
+		var vera_prima := Vector4.ZERO
+		for k: int in int(tratto[1]) + 1:
+			rotta += deg_to_rad(float(tratto[2]) / 30.0)
+			quota += float(tratto[3]) / 30.0
+			Mondo.tempo += 1.0 / 30.0
+			# in volo niente è mai fermo del tutto: mezzo metro di quota e un decimo di grado di prua
+			var alto: float = quota + sin(k * 0.2) * 0.5
+			var prua: float = rotta + sin(k * 0.13) * 0.002
+			var qui := Vector3(k * 4.0, alto, 0.0)
+			camera.look_at_from_position(qui, qui + Vector3(sin(prua), 0.0, -cos(prua)) * 100.0, Vector3.UP)
+			var prima: Array = [ambiente.fog_light_color, ambiente.fog_light_energy, ambiente.fog_density]
+			cielo._process(1.0 / 30.0)
+			var c: Vector3 = cielo.colore_aria(cielo._verso_foschia)
+			var d: float = Cielo.densita_foschia(alto, Mondo.nebbia_qui(), Mondo.tempesta_qui())
+			var vera := Vector4(c.x, c.y, c.z, d)
+			if k > 0:           # il primo fotogramma porta la camera al suo posto
+				riscritte += 1 if [ambiente.fog_light_color, ambiente.fog_light_energy, ambiente.fog_density] != prima else 0
+				vere += 1 if vera != vera_prima else 0
+				fuori += 1 if Cielo.foschia_cambiata(cielo._foschia_scritta, c, d) else 0
+			vera_prima = vera
+		nota("%s: cielo rifatto in %d fotogrammi su %d (prima %d)" % [tratto[0], riscritte, tratto[1], vere])
+		verifica(riscritte <= tratto[4], "%s: la foschia si riscrive al più %d volte (%d)" % [tratto[0], tratto[4], riscritte])
+		uguale(fuori, 0, "%s: ciò che è scritto non si distingue mai dal vero" % tratto[0])
+	# un fulmine si vede: deve arrivare subito all'ambiente (e, con lui, ai riflessi presi dal cielo)
+	Mondo.imposta(11.0, 3.0)
+	var t: float = 0.0
+	while Fulmini.stato(t, Mondo.tempesta()).x < 0.5 and t < 400.0:
+		t += 1.0 / 30.0
+	Mondo.tempo = t - 0.5
+	cielo._process(1.0 / 30.0)
+	var forza: float = _luma_foschia(ambiente)
+	Mondo.tempo = t
+	cielo._process(1.0 / 30.0)
+	verifica(_luma_foschia(ambiente) > forza * 1.1, "il lampo schiarisce subito la foschia (%.3f contro %.3f)" % [_luma_foschia(ambiente), forza])
+	_ripristina()
+
+
+func _luma_foschia(a: Environment) -> float:
+	var c: Color = a.fog_light_color.srgb_to_linear()
+	return _luma(Vector3(c.r, c.g, c.b)) * a.fog_light_energy
+
+
 ## coperto e pioggia coprono mezzo schermo: cielo e aria si calcolano ai vertici, a ogni punto costavano tre volte tanto
 func prova_coperto_e_pioggia_non_calcolano_il_cielo_a_ogni_punto() -> void:
 	for via: String in ["nuvole/sagome/velo.gdshader", "nuvole/sagome/sagoma.gdshader", "cielo/tende.gdshader"]:

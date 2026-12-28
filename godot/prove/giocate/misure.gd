@@ -7,6 +7,7 @@ extends RefCounted
 ##     sorpassi  inseguimenti finiti col nemico alle spalle, al massimo su 100
 ##     coda      secondi in coda a un nemico, almeno             tasti   cose da toccare insieme sullo schermo, al massimo
 ##     vuoto     secondi di fila senza un nemico entro 2,5 km, al massimo
+##     cade      secondi a segno per buttare giù un caccia, la metà delle volte: almeno       dura      …e al massimo
 ##     muto      secondi di fila senza un segno che dica dove andare o a chi sparare, al massimo
 
 const CODA_M: float = 350.0            ## «in coda»: più vicino di così,
@@ -15,6 +16,8 @@ const STESSA_VIA: float = 0.3          ## e che va più o meno dalla stessa part
 const PERSO_S: float = 5.0             ## dopo tanto l'inseguimento è finito
 const MINIMO_COLPI: int = 60           ## con meno colpi, o meno inseguimenti, la percentuale non dice niente
 const MINIMO_CODE: int = 4
+const RAFFICA_S: float = 0.3           ## fra due colpi a segno più vicini di così il nemico è rimasto sotto tiro
+const UN_COLPO_S: float = 0.1          ## quanto vale un colpo a segno isolato
 const SENZA_GUIDA: Array[StringName] = [&"niente", &"niente_mirino", &"tira_su"]     ## la mano non ha trovato niente da seguire
 
 var sparati: int = 0
@@ -30,6 +33,9 @@ var vuoto: float = 0.0                 ## il tratto più lungo senza niente da c
 var muto: float = 0.0                  ## il tratto più lungo in cui lo schermo non dice che cosa fare
 var muto_a: float = 0.0                ## e quando comincia
 
+var caduti: Dictionary[bool, Array] = {true: [], false: []}     ## caccia sì/no → secondi a segno di chi gioca che è costato ognuno
+
+var _sotto: Dictionary[int, Vector2] = {}   ## id → (secondi sotto i colpi di chi gioca, ultimo colpo)
 var _muto_da: float = -1.0
 var _visti: Dictionary[int, Vector2] = {}   ## id → (inizio, ultima volta in coda)
 
@@ -45,9 +51,29 @@ func evento(e: Evento, b: Battaglia) -> void:
 		Evento.Tipo.COLPO_AEREO, Evento.Tipo.COLPO_NAVE:
 			if e.da == io and e.chi != io:
 				a_segno += 1
+				if e.tipo == Evento.Tipo.COLPO_AEREO:
+					_colpito(e.chi, b.secondi())
 		Evento.Tipo.ABBATTUTO:
 			if e.da == io and e.chi != io and primo_abbattuto < 0.0:
 				primo_abbattuto = b.secondi()
+			if e.da == io and _sotto.has(e.chi):
+				var a: Aereo = b.mezzo(e.chi) as Aereo
+				if a != null and a.squadra != b.giocatore.squadra:
+					caduti[a.ruolo == &"caccia"].append(_sotto[e.chi].x)
+				_sotto.erase(e.chi)
+
+
+## i secondi che un nemico passa sotto i colpi di chi gioca: una raffica continua conta tutta, un colpo isolato un decimo
+func _colpito(chi: int, ora: float) -> void:
+	var v: Vector2 = _sotto.get(chi, Vector2(0.0, -INF))
+	_sotto[chi] = Vector2(v.x + (ora - v.y if ora - v.y < RAFFICA_S else UN_COLPO_S), ora)
+
+
+## la metà di quelli caduti è costata meno di così; -1 = nessuno
+func regge(caccia: bool) -> float:
+	var v: Array = caduti[caccia].duplicate()
+	v.sort()
+	return -1.0 if v.is_empty() else float(v[v.size() / 2])
 
 
 ## a ogni passo della simulazione
@@ -105,9 +131,14 @@ func racconta() -> Dictionary[String, String]:
 		"TIRO": "sparati %d · a segno %d (%.1f%%) · dal primo sparo al primo abbattimento %s" % [sparati, a_segno, percento(),
 			"%.0f s" % (primo_abbattuto - primo_sparo) if primo_abbattuto >= 0.0 else "mai"],
 		"CODA": "agganci %d · sorpassi %d · in coda %.0f s" % [agganci, sorpassi, in_coda_s],
+		"REGGONO": "caccia %d caduti, metà in meno di %.1f s a segno %s · altri %d, %.1f s %s" % [caduti[true].size(), regge(true), _in_fila(true), caduti[false].size(), regge(false), _in_fila(false)],
 		"TASTI": "%d insieme: %s" % [tasti, quali],
 		"MUTO": "%.0f s senza un segno da seguire, dal secondo %.0f" % [muto, muto_a],
 	}
+
+
+func _in_fila(caccia: bool) -> String:
+	return "[%s]" % " ".join(caduti[caccia].map(func(x: float) -> String: return "%.1f" % x))
 
 
 ## le soglie non rispettate, una riga per una. Una misura che non si è potuta prendere è un difetto anche lei: chi non spara non passa
@@ -131,6 +162,12 @@ func mancate(pretese: String, fine: float) -> PackedStringArray:
 			"coda":
 				if in_coda_s < v:
 					male.append("in coda %.0f s, almeno %.0f" % [in_coda_s, v])
+			"cade":
+				if caduti[true].size() >= MINIMO_CODE and regge(true) < v:
+					male.append("metà dei caccia cade in meno di %.1f s a segno, almeno %.1f" % [regge(true), v])
+			"dura":
+				if caduti[true].size() >= MINIMO_CODE and regge(true) > v:
+					male.append("metà dei caccia vuole più di %.1f s a segno, al massimo %.1f" % [regge(true), v])
 			"tasti":
 				if tasti == 0 or tasti > v:
 					male.append("%d cose da toccare insieme, al massimo %.0f: %s" % [tasti, v, quali])
