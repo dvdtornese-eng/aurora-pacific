@@ -1,0 +1,38 @@
+extends Prova
+## La Battaglia aperta sull'iPhone va a 30 fotogrammi fissi (`Ritmo`): chi conta i fotogrammi si adegua, il resto del gioco no.
+
+
+class Pagina:
+	extends RefCounted
+	var chiesto: int = -1
+
+	func pacchetti() -> String:
+		return "{}"
+
+	func ritmo(fps: int) -> int:
+		chiesto = fps
+		return fps
+
+
+func prova_solo_la_battaglia_aperta_va_a_ritmo_fisso() -> void:
+	var prima: Object = Pacchetti.fonte
+	var pagina: Pagina = Pagina.new()
+	Pacchetti.fonte = pagina
+	uguale(Ritmo.per(StringName(Modi.missione(&"atollo")["id"])), 30, "la Battaglia aperta")
+	uguale(Ritmo.per(&"op3-m1"), 0, "la campagna resta libera")
+	Ritmo.metti(30)
+	uguale(pagina.chiesto, 30, "lo chiede alla pagina")
+	uguale([Ritmo.ogni(2), Ritmo.ogni(6)], [1, 3], "suoni, cruscotto e viste tengono il loro passo")
+	var scala: Risoluzione = Risoluzione.new(load("res://profili/web.tres") as ProfiloGrafico)
+	radice.add_child(scala)
+	var viva: bool = Risoluzione.viva
+	Risoluzione.viva = true
+	scala._process(0.0)
+	vicino(scala.regola.obiettivo, 1000.0 / 30.0, 0.01, "la nitidezza non scende perché i fotogrammi durano 33 ms")
+	Ritmo.metti(0)
+	uguale(Ritmo.ogni(6), 6, "libero come prima")
+	scala._process(0.0)
+	vicino(scala.regola.obiettivo, 1000.0 / 60.0, 0.01, "e l'obiettivo torna quello di prima")
+	Risoluzione.viva = viva
+	scala.free()
+	Pacchetti.fonte = prima
