@@ -42,6 +42,7 @@ var _dati: Label = KitMenu.etichetta()
 var _luogo: Label = KitMenu.etichetta("", TemaUI.SPENTO)
 var _prossima: StringName = &""
 var _posto: Rect2                # dove le targhe possono stare
+var _angoli: PackedVector2Array       # dove può stare la legenda, dal posto preferito in giù
 var _p: float = 1.0
 var _scarti: Dictionary[int, Vector2] = {}
 var _inizio: Vector2
@@ -308,10 +309,18 @@ func impagina(subito: bool = false) -> void:
 		KitMenu.adatta(b, atto, TemaUI.voci(), 16.0, posto, p)
 	carta.position = Vector2.ZERO
 	carta.size = Vector2(vista.x, fondo.position.y) if in_piedi else Vector2(fondo.position.x, vista.y)
-	# la legenda dei segni sta sulla carta, subito sopra gli atti: le targhe le lasciano il posto
-	var misura: Vector2 = leggenda.impagina(minf(libera.size.x, 560.0 * p), p)
-	leggenda.position = Vector2(libera.get_center().x - misura.x * 0.5, y_atti - misura.y - spazio * 0.5).floor()
-	_posto = Rect2(libera.position.x, libera.position.y + testa, libera.size.x, leggenda.position.y - libera.position.y - testa).grow(-4.0 * p)
+	# la legenda dei segni sta sulla carta, subito sopra gli atti: le targhe le lasciano il posto.
+	# Sul telefono in piedi è una colonnina nell'angolo, così la carta non perde una striscia e i nomi restano
+	var colonnina: bool = in_piedi and libera.size.x < 500.0 * p
+	var misura: Vector2 = leggenda.impagina(minf(libera.size.x, 560.0 * p), p, colonnina)
+	var sx: float = libera.end.x - misura.x if colonnina else libera.get_center().x - misura.x * 0.5
+	leggenda.position = Vector2(sx, y_atti - misura.y - spazio * 0.5).floor()
+	_angoli = PackedVector2Array([leggenda.position])
+	if colonnina:   # in basso a sinistra, poi gli angoli sotto la testata
+		var alto: float = floorf(libera.position.y + testa)
+		_angoli.append_array([Vector2(libera.position.x, leggenda.position.y).floor(), Vector2(sx, alto).floor(), Vector2(libera.position.x, alto).floor()])
+	var fondo_targhe: float = y_atti if colonnina else leggenda.position.y
+	_posto = Rect2(libera.position.x, libera.position.y + testa, libera.size.x, fondo_targhe - libera.position.y - testa).grow(-4.0 * p)
 	_inquadra(subito)
 	_scritte()
 
@@ -479,6 +488,12 @@ func _posa_targhe() -> void:
 		t.position = c - t.size * 0.5
 		t.ancora = -scarto
 		presi.append(Rect2(t.position, t.size).grow(-3.0 * _p))
+	# la colonnina del telefono lascia l'angolo alla targa che ci finisce sotto
+	for dove: Vector2 in _angoli:
+		leggenda.position = dove
+		var r: Rect2 = Rect2(leggenda.position, leggenda.size)
+		if not targhe.any(func(t: TargaOperazione) -> bool: return t.visible and r.intersects(Rect2(t.position, t.size))):
+			break
 	# sotto testata, atti e scheda i nomi dei luoghi non si leggerebbero
 	for c: Control in [tasto_indietro, _titolo, _totale, _scheda, leggenda] + atti:
 		presi.append(Rect2(c.position, c.size))

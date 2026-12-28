@@ -1,7 +1,7 @@
 class_name LeggendaCampagna
 extends Control
 ## Che cosa vogliono dire i segni sulle missioni: una riga piccola sopra la carta, coi segni veri delle tessere.
-## Se la riga non sta nello spazio, due righe da due.
+## Se la riga non sta nello spazio, due righe da due. Sul telefono in piedi è una colonnina: la carta è piccola.
 
 ## strada, numero nel tondo (come sulla tessera), chiave di traduzione
 const VOCI: Array[Array] = [["principale", "1", "Main"], ["finale", "4", "Final"], ["secondaria", "", "Side"], ["giapponese", "", "Japanese"]]
@@ -25,7 +25,7 @@ func _init() -> void:
 
 
 ## dispone le voci in `largo` unità al massimo e torna la misura della legenda
-func impagina(largo: float, p: float) -> Vector2:
+func impagina(largo: float, p: float, colonna: bool = false) -> Vector2:
 	_p = p
 	var segno: float = SEGNO * p
 	var stacco: float = 4.0 * p
@@ -38,7 +38,7 @@ func impagina(largo: float, p: float) -> Vector2:
 		var w: float = ceilf(font.get_string_size(scritte[i].text, HORIZONTAL_ALIGNMENT_LEFT, -1, scritte[i].get_theme_font_size("font_size")).x) + 1.0
 		larghe.append(segno + stacco + w)
 	var tutta: float = larghe.reduce(func(a: float, b: float) -> float: return a + b, 0.0) + fra * (VOCI.size() - 1)
-	var per_riga: int = VOCI.size() if tutta + 2.0 * bordo <= largo else 2
+	var per_riga: int = 1 if colonna else VOCI.size() if tutta + 2.0 * bordo <= largo else 2
 	var colonne: Array[float] = []
 	for k: int in per_riga:
 		var massima: float = 0.0
