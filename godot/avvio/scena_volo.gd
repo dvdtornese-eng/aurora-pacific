@@ -102,6 +102,7 @@ func _chiama(n: Node, metodo: StringName, valore: Variant) -> void:
 
 func _partita_iniziata(p: Partita) -> void:
 	_svuota()
+	Ritmo.metti(Ritmo.per(p.missione))
 	_scorreva = Mondo.scorre
 	Mondo.scorre = false
 	_tempo_che_fa(p)
@@ -141,6 +142,7 @@ func _orologio(p: Partita, fra_i_passi: float) -> void:
 
 
 func _svuota() -> void:
+	Ritmo.metti(0)
 	Mondo.scorre = Mondo.scorre or _scorreva
 	regia.soggetto = null
 	for v: VistaMezzo in viste.values():
@@ -277,7 +279,7 @@ func _process(delta: float) -> void:
 			v.disegna(f, delta)
 		regia.aggiorna(delta)
 		_ingrandisci_i_lontani(p)
-		if Engine.get_process_frames() % Quadro.OGNI == 0:
+		if Engine.get_process_frames() % Ritmo.ogni(Quadro.OGNI) == 0:
 			Quadro.scegli(viste.values(), p.giocatore, regia.camera)
 	for n: Node in pezzi.values():
 		_chiama(n, &"fotogramma", delta)

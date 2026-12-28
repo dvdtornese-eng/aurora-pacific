@@ -18,6 +18,8 @@ const FUORI = /^(prove|strumenti|addons|\.godot|docs)\//;
 export function difettiMotore(zip, gioco = GIOCO) {
   const qui = path.join(gioco, 'strumenti/web/motore'), difetti = [], scritte = JSON.parse(fs.readFileSync(path.join(qui, 'impronta.json'), 'utf8')), vere = impronte(qui);
   for (const f of Object.keys(vere)) if (scritte[f] !== vere[f]) difetti.push(`${f} è cambiato dopo l'ultima compilazione: rilanciare costruisci.sh`);
+  // i rottami rimbalzano con Jolt: senza, attraverserebbero mare e navi in silenzio (l'elenco delle classi non lo dice, è interno al motore)
+  if (fs.existsSync(path.join(gioco, 'effetti/rottami/fisica.gd')) && !/^module_jolt_physics_enabled = "yes"/m.test(fs.readFileSync(path.join(qui, 'ricetta.py'), 'utf8'))) difetti.push('ricetta.py: manca Jolt, che serve a effetti/rottami/fisica.gd');
   // le permesse sono nominate apposta: il gioco chiede prima se esistono
   const permesse = JSON.parse(fs.readFileSync(path.join(qui, 'permesse.json'), 'utf8'));
   const assenti = new Set(fs.readFileSync(path.join(qui, 'classi-assenti.txt'), 'utf8').split('\n').filter(Boolean));

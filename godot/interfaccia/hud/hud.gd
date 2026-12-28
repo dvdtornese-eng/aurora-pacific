@@ -547,7 +547,7 @@ func aggiorna(delta: float) -> void:
 	var rimasto: int = int(opzionale(io, &"carico_rimasto")) if io != null else -1
 	var alla_torretta: bool = p is Battaglia and (p as Battaglia).postazioni.attivo > 0 and not (p as Battaglia).postazioni.al_traguardo()
 	var sulla_bomba: bool = regia != null and regia.bomba.attiva
-	if _giro % ogni_obiettivi == 0 or _quadro.is_empty():
+	if _giro % Ritmo.ogni(ogni_obiettivi) == 0 or _quadro.is_empty():
 		_obiettivi(p, rimasto == 0)
 	caduta.trattieni = _trattieni or alla_torretta or sulla_bomba      # dalla torretta il cerchio di caduta non c'entra, e guardando cadere quella sganciata nemmeno
 	segni.rifornimento = {}

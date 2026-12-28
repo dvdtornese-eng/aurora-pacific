@@ -73,6 +73,8 @@ func prova_la_regola() -> void:
 	uguale(Taglio.di("res://personaggi/pilota-cabina/pilota-cabina.glb"), Taglio.VOLO, "chi sta in cabina no")
 	uguale(Taglio.di("res://personaggi/voci/en/comune_sei.res"), Taglio.VOLO, "le voci di tutte le missioni")
 	uguale(Taglio.di("res://oceano/dati/onde.bin"), Taglio.VOLO, "il mare")
+	uguale(Taglio.di("res://lingue/voci.it.translation"), Taglio.VOLO, "i sottotitoli: nel menu nessuno parla")
+	uguale(Taglio.di("res://lingue/menu.it.translation"), Taglio.PARTENZA, "i testi del menu no")
 	uguale(Taglio.di("res://personaggi/voci/battute.json"), Taglio.CAMPAGNA, "le frasi dei briefing")
 	uguale(Taglio.di("res://audio/suoni/radio_honolulu.ogg"), Taglio.CAMPAGNA, "la radio che si sente in una sola missione")
 	uguale(Taglio.di("res://oceano/mare.gdshader"), Taglio.PARTENZA, "script e shader si citano dappertutto")

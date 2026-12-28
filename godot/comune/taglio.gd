@@ -11,6 +11,8 @@ const VOLO: StringName = &"volo"
 ## ciò che serve solo alle missioni di campagna (le frasi dei briefing, la radio di Honolulu): una battaglia libera non lo scarica
 const CAMPAGNA: StringName = &"campagna"
 const SOLO_CAMPAGNA: Array[String] = ["personaggi/voci/battute.json", "audio/suoni/radio_honolulu.ogg"]
+## i sottotitoli della radio e dei briefing, in sette lingue: nel menu nessuno parla (li aggiunge Traduzioni.voci appena il pacchetto c'è)
+const SOTTOTITOLI: String = "lingue/voci."
 const SOLO_IN_VOLO: Array[String] = ["oceano/", "nuvole/", "cielo/", "effetti/", "isole/", "personaggi/", "mezzi/ordigni/", "audio/suoni/", "mezzi/materiali/abitacolo_"]
 ## di quelle cartelle viaggia ciò che pesa; script, scene, shader e tabelle restano in partenza, perché il gioco li cita dappertutto
 const PESANTI: Array[String] = ["png", "webp", "jpg", "bin", "glb", "res", "ogg", "wav"]
@@ -62,6 +64,8 @@ static func di(via: String) -> StringName:
 	var v: String = via.trim_prefix("res://")
 	if v in SOLO_CAMPAGNA:
 		return CAMPAGNA
+	if v.begins_with(SOTTOTITOLI):
+		return VOLO
 	var n: StringName = _di(v)
 	return VOLO if n == PARTENZA and _solo_in_volo(v) else n
 

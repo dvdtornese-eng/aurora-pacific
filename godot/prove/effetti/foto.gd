@@ -33,6 +33,8 @@ var _viste: Dictionary[int, VistaMezzo] = {}
 var _palco: Node3D = Node3D.new()
 var _falliti: int = 0
 var _passo: int = 0
+var _corpi: int = 0                       ## i pezzi che Jolt ha mosso insieme, al massimo
+var _tempi_jolt: Array[float] = []
 
 @onready var _camera: Camera3D = $Camera
 
@@ -172,6 +174,8 @@ func _striscia(q: Dictionary, sposta: Vector3) -> Array[Image]:
 					eventi.erase(e)
 					_fai(e, centro)
 			_effetti.fotogramma(dt)
+			if q.get("fisica", false):
+				await _passo_di_jolt()
 		if q.has("stacco") and istante >= float(q["stacco"]["t"]):         # la ripresa cambia di colpo, come quando il gioco mostra un abbattimento
 			q.merge(q["stacco"], true)
 		if q.get("camera_segue", false):
@@ -189,7 +193,35 @@ func _striscia(q: Dictionary, sposta: Vector3) -> Array[Image]:
 	return foto
 
 
+# i pezzi che toccano li muove Jolt: un suo passo per ogni passo di qui, senza disegnare, e quanto ci mette (contano i passi uno dietro
+# l'altro nello stesso fotogramma)
+func _passo_di_jolt() -> void:
+	RenderingServer.render_loop_enabled = false
+	PhysicsServer3D.set_active(true)
+	Engine.physics_ticks_per_second = 480
+	Engine.max_physics_steps_per_frame = 32
+	Engine.time_scale = 8.0
+	var prima: Array[int] = [Engine.get_process_frames(), Time.get_ticks_usec()]
+	await get_tree().physics_frame
+	if _effetti.rottami.fisica.corpi.size() >= 4 and Engine.get_process_frames() == prima[0]:
+		_tempi_jolt.append((Time.get_ticks_usec() - prima[1]) / 1000.0)
+	_corpi = maxi(_corpi, _effetti.rottami.fisica.corpi.size())
+	Engine.physics_ticks_per_second = 60
+	Engine.max_physics_steps_per_frame = 4
+	Engine.time_scale = 1.0
+	PhysicsServer3D.set_active(false)
+	RenderingServer.render_loop_enabled = true
+
+
 func _giudica(q: Dictionary, foto: Array[Image]) -> void:
+	if q.get("fisica", false):
+		var media: float = 0.0
+		for t: float in _tempi_jolt:
+			media += t / _tempi_jolt.size()
+		_falliti += 0 if _corpi > 0 else 1        # un motore senza Jolt lascerebbe i pezzi attraversare tutto, in silenzio
+		print("%s  %s: Jolt muove %d pezzi insieme, %.2f ms a passo in media" % ["ok  " if _corpi > 0 else "NO  ", q["nome"], _corpi, media])
+		_corpi = 0
+		_tempi_jolt.clear()
 	var vede: Dictionary = q.get("vede", {})
 	for i: String in vede:
 		var cosa: String = vede[i]

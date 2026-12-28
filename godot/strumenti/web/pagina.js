@@ -146,8 +146,20 @@
 		misure.aperture = [...misure.aperture, Math.round(performance.now() / 100) / 10].slice(-20);
 		salvaMisure();
 	};
-	// chi conta i fotogrammi usa quello vero del browser: quello di sotto copia la tela per il video dopo ogni giro, e la copierebbe vuota
-	const quadro = window.requestAnimationFrame.bind(window);
+	// In battaglia sull'iPhone il gioco va a ritmo fisso (`ritmo`, più sotto): si salta un richiamo del browser sì e uno no. Il `max_fps`
+	// di Godot qui non va bene: la sua scadenza cade proprio sul quadro dello schermo e i fotogrammi oscillano fra 17, 33 e 50 ms
+	let minimo = 0;                              // ms fra due fotogrammi, 0 = tutti
+	const aRitmo = (richiama, dopo) => {
+		const visto = new WeakMap();
+		return (f) => richiama(function passo(ora) {
+			if (minimo && ora - (visto.get(f) ?? -1e9) < minimo) { richiama(passo); return; }
+			visto.set(f, ora);
+			f(ora);
+			if (dopo) dopo(ora);
+		});
+	};
+	// chi conta i fotogrammi non passa dalla copia per il video di sotto: la copierebbe vuota
+	const quadro = aRitmo(window.requestAnimationFrame.bind(window));
 	const fotogramma = (ora) => {
 		const d = ora - prima, dove = foglioMisure ? null : fase === 'volo' ? misure.volo : fase === 'menu' ? misure.menu : null;
 		if (dove && prima && d > 0) {
@@ -356,9 +368,9 @@
 			if (a instanceof AudioDestinationNode) alloSpeaker.add(this);
 			return collega.call(this, a, ...r);
 		};
-		const fotogramma = window.requestAnimationFrame.bind(window);
-		window.requestAnimationFrame = (f) => fotogramma((ora) => { f(ora); if (ripresa) ripresa.copia(ora); });
 	}
+	// il gioco passa di qui: al ritmo voluto, e dopo ogni suo giro la copia per il video
+	window.requestAnimationFrame = aRitmo(window.requestAnimationFrame.bind(window), (ora) => { if (ripresa) ripresa.copia(ora); });
 	const giraVideo = () => {
 		const giu = Math.min(1, LARGO / Math.max(tela.width, tela.height)), pari = (n) => Math.round(n * giu / 2) * 2;      // H.264 vuole misure pari
 		const piccola = document.createElement('canvas');
@@ -450,6 +462,12 @@
 		},
 		/** un telefono (non un tablet né un computer): il gioco gli fa arrivare le immagini ridotte dei mezzi degli altri */
 		telefono: () => /iPhone|iPod/.test(navigator.userAgent) || (/Android/.test(navigator.userAgent) && /Mobile/.test(navigator.userAgent)),
+		/** fotogrammi al secondo fissi, solo sull'iPhone (0 = tutti). Restituisce il ritmo messo */
+		ritmo(fps) {
+			const si = fps > 0 && /iPhone|iPod/.test(navigator.userAgent);
+			minimo = si ? 1000 / fps - 6 : 0;       // 6 ms di agio: a 60 e a 120 Hz ne passa uno ogni 33, e se iOS è già a 30 passano tutti
+			return si ? fps : 0;
+		},
 		/** i pacchetti che il gioco può chiedere mentre va: {nome: {scaricare, disco}} in byte, come testo */
 		pacchetti: () => JSON.stringify(Object.fromEntries(Object.entries(config.pacchetti || {}).map(
 			([nome, f]) => [nome, { scaricare: f.pezzi.reduce((a, p) => a + p.byte, 0), disco: f.byte }]))),
