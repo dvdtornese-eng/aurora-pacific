@@ -21,6 +21,7 @@ const SPAZIO: float = 6.0
 var operazione: int = 1
 var missione: StringName = &""             ## quella mostrata in fondo (anche se non si può ancora volare)
 var carta: CartaPacifico = CartaPacifico.new()
+var leggenda: LeggendaCampagna = LeggendaCampagna.new()   ## che cosa vogliono dire i segni delle tessere
 var targhe: Array[TargaOperazione] = []
 var atti: Array[Button] = []
 var tessere: Array[TesseraMissione] = []
@@ -58,6 +59,7 @@ func _init() -> void:
 		t.pressed.connect(apri_operazione.bind(o + 1))
 		targhe.append(t)
 		carta.add_child(t)
+	add_child(leggenda)
 	add_child(_scheda)
 	_scheda.name = "Scheda"
 	_scheda.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -306,7 +308,10 @@ func impagina(subito: bool = false) -> void:
 		KitMenu.adatta(b, atto, TemaUI.voci(), 16.0, posto, p)
 	carta.position = Vector2.ZERO
 	carta.size = Vector2(vista.x, fondo.position.y) if in_piedi else Vector2(fondo.position.x, vista.y)
-	_posto = Rect2(libera.position.x, libera.position.y + testa, libera.size.x, y_atti - libera.position.y - testa).grow(-4.0 * p)
+	# la legenda dei segni sta sulla carta, subito sopra gli atti: le targhe le lasciano il posto
+	var misura: Vector2 = leggenda.impagina(minf(libera.size.x, 560.0 * p), p)
+	leggenda.position = Vector2(libera.get_center().x - misura.x * 0.5, y_atti - misura.y - spazio * 0.5).floor()
+	_posto = Rect2(libera.position.x, libera.position.y + testa, libera.size.x, leggenda.position.y - libera.position.y - testa).grow(-4.0 * p)
 	_inquadra(subito)
 	_scritte()
 
@@ -475,7 +480,7 @@ func _posa_targhe() -> void:
 		t.ancora = -scarto
 		presi.append(Rect2(t.position, t.size).grow(-3.0 * _p))
 	# sotto testata, atti e scheda i nomi dei luoghi non si leggerebbero
-	for c: Control in [tasto_indietro, _titolo, _totale, _scheda] + atti:
+	for c: Control in [tasto_indietro, _titolo, _totale, _scheda, leggenda] + atti:
 		presi.append(Rect2(c.position, c.size))
 	carta.occupati = presi
 	carta.aggiorna()
