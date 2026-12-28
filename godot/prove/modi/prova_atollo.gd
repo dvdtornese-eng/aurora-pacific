@@ -244,6 +244,19 @@ func prova_ogni_missione_nuova_arriva_in_fondo() -> void:
 	uguale(mancano, [], "ogni missione nuova arriva in fondo almeno una volta")
 
 
+## Davide, 28/12: da terra ogni tanto un mezzo da sbarco va a fondo, ma i bot non ne distruggono più di uno su tre
+func prova_da_terra_qualche_mezzo_va_a_fondo() -> void:
+	var b: Battaglia = _apri(7)
+	var chi: PilotaFinto = PilotaMissione.per(&"midway")
+	while b.secondi() < 360.0:
+		_passo(b, chi.decidi(b))
+	var calati: int = 0
+	for n: int in b.schiera.sbarchi._nati.values():
+		calati += n
+	var giu: int = b.schiera.sbarchi.affondati
+	verifica(giu >= 1 and giu * 3 <= calati, "affondati da terra %d mezzi su %d" % [giu, calati])
+
+
 ## «delle isole dove ci sono delle basi avversarie»: tutto poggia sulla terra, spara, si distrugge; a sud gli americani sbarcano davvero
 func prova_le_basi_sulle_isolette() -> void:
 	var b: Battaglia = _apri(2)

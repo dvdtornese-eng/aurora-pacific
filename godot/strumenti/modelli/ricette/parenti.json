@@ -134,7 +134,7 @@
   "larghezza": 11.3,
   "fonte": "https://en.wikipedia.org/wiki/Porter-class_destroyer [misure DA VERIFICARE]",
   "uso": "I conduttori americani con le torrette binate: Porter, Clark, Phelps, Balch.",
-  "cambia": "numero tolto, quattro torri binate più grandi, alberi a treppiede.",
+  "cambia": "numero tolto, quattro torri binate più grandi (a poppa una sopraelevata su una tuga), plancia più grande, treppiede solo sull’albero di prua (quello di poppa fu tolto nel 1941).",
   "torri": [
    [
     1,
@@ -146,18 +146,18 @@
     "prua",
     1.18,
     {
-     "doppie": {
+     "terza": {
       "da": {
        "x": [
         -0.5,
         0.5
        ],
        "y": [
-        1.9,
+        2.3,
         6
        ]
       },
-      "dx": 0.42
+      "dx": 0.55
      }
     }
    ],
@@ -171,18 +171,18 @@
     "prua",
     1.18,
     {
-     "doppie": {
+     "terza": {
       "da": {
        "x": [
         -0.5,
         0.5
        ],
        "y": [
-        1.9,
+        2.3,
         6
        ]
       },
-      "dx": 0.42
+      "dx": 0.55
      }
     }
    ],
@@ -190,13 +190,13 @@
     3,
     [
      0,
-     -31.8,
-     2.9
+     -29.0,
+     5.55
     ],
     "poppa",
     1.18,
     {
-     "doppie": {
+     "terza": {
       "da": {
        "x": [
         -0.5,
@@ -204,10 +204,10 @@
        ],
        "y": [
         -6,
-        -1.9
+        -2.3
        ]
       },
-      "dx": 0.42
+      "dx": 0.55
      }
     }
    ],
@@ -221,7 +221,7 @@
     "poppa",
     1.18,
     {
-     "doppie": {
+     "terza": {
       "da": {
        "x": [
         -0.5,
@@ -229,16 +229,16 @@
        ],
        "y": [
         -6,
-        -1.9
+        -2.3
        ]
       },
-      "dx": 0.42
+      "dx": 0.55
      }
     }
    ]
   ],
   "da_rifare": [
-   "Sovrastrutture e fumaioli sono quelli del Fletcher. [DA VERIFICARE]"
+   "Fumaioli e sovrastrutture sono quelli del Fletcher, plancia e tuga di poppa rimesse a occhio. [DA VERIFICARE]"
   ],
   "tetto": 45248,
   "copre": [
@@ -321,62 +321,58 @@
    {
     "da": {
      "x": [
-      -0.6,
-      0.6
+      -4.8,
+      4.8
      ],
      "y": [
-      -20.6,
-      -17.4
+      -25.8,
+      -19.5
      ],
      "z": [
-      9,
-      14
+      2.7,
+      5.6
      ]
     },
     "sposta": [
-     -3.0,
-     5.5,
-     -3.1
+     0,
+     -5.9,
+     -0.65
     ],
+    "chiuso": true,
     "scala": [
      1,
      1,
-     2.12
-    ],
-    "inclina": [
-     0.28,
-     -0.52
+     1.23
     ]
-   },
+   }
+  ],
+  "sposta": [
    {
     "da": {
      "x": [
-      -0.6,
-      0.6
+      -4.5,
+      4.5
      ],
      "y": [
-      -20.6,
-      -17.4
+      20.9,
+      26.0
      ],
      "z": [
-      9,
-      14
+      6.6,
+      18.6
      ]
     },
     "sposta": [
-     3.0,
-     5.5,
-     -3.1
+     0,
+     -0.9,
+     0
     ],
     "scala": [
-     1,
-     1,
-     2.12
+     1.3,
+     1.2,
+     1.25
     ],
-    "inclina": [
-     -0.28,
-     -0.52
-    ]
+    "chiuso": true
    }
   ]
  },
@@ -795,7 +791,7 @@
   "larghezza": 17.6,
   "fonte": "https://en.wikipedia.org/wiki/Aoba-class_cruiser [misure DA VERIFICARE]",
   "uso": "Aoba, Kinugasa e le quasi uguali Furutaka e Kako: tre torri binate, due a prua e una a poppa.",
-  "cambia": "tre torri (due a prua, una a poppa), plancia bassa, due fumaioli, albero di poppa a treppiede.",
+  "cambia": "tre torri (due a prua, una a poppa), plancia bassa, due fumaioli, albero di poppa a treppiede, coperta libera a poppa.",
   "torri": [
    [
     2,
@@ -853,14 +849,15 @@
     },
     "sposta": [
      0,
-     0,
+     -3.2,
      0
     ],
     "scala": [
      0.9,
      0.9,
      0.72
-    ]
+    ],
+    "chiuso": true
    },
    {
     "da": {
@@ -911,13 +908,13 @@
     },
     "sposta": [
      0,
-     -11,
-     0
+     -12.5,
+     -2.5
     ],
     "scala": [
      0.6,
      0.6,
-     1.25
+     1.45
     ]
    },
    {
@@ -984,16 +981,16 @@
   "togli": [
    {
     "x": [
-     -4.6,
-     4.6
+     -6.5,
+     6.5
     ],
     "y": [
-     -48,
-     -38
+     -50.6,
+     -36.8
     ],
     "z": [
-     6.3,
-     8.1
+     5.1,
+     9.5
     ]
    },
    {
@@ -1020,8 +1017,8 @@
     ],
     [
      0,
-     -20,
-     18
+     -21,
+     19
     ]
    ]
   }
@@ -1131,7 +1128,7 @@
   "larghezza": 20.4,
   "fonte": "https://en.wikipedia.org/wiki/Takao-class_cruiser [misure DA VERIFICARE]",
   "uso": "Takao, Atago, Maya, Chokai: la torre di comando grande e massiccia.",
-  "cambia": "grande torre di comando, due fumaioli (quello di prua alto e inclinato), seconda torre di prua sopraelevata.",
+  "cambia": "torre di comando molto più grande e alta, due fumaioli più staccati (quello di prua alto e inclinato), seconda torre di prua sopraelevata sulla sua barbetta.",
   "sposta": [
    {
     "da": {
@@ -1150,14 +1147,15 @@
     },
     "sposta": [
      0,
-     0,
+     -1.5,
      0
     ],
     "scala": [
+     1.45,
      1.3,
-     1.2,
-     1.22
-    ]
+     1.34
+    ],
+    "chiuso": true
    },
    {
     "da": {
@@ -1176,40 +1174,18 @@
     },
     "sposta": [
      0,
-     0,
+     -1.0,
      0
     ],
     "scala": [
-     1,
-     1,
+     1.1,
+     1.1,
      1.45
     ],
     "inclina": [
      0,
      -0.42
     ]
-   },
-   {
-    "da": {
-     "x": [
-      -4.9,
-      4.9
-     ],
-     "y": [
-      24.4,
-      33.8
-     ],
-     "z": [
-      6.9,
-      8.75
-     ]
-    },
-    "sposta": [
-     0,
-     15.6,
-     -0.2
-    ],
-    "chiuso": true
    }
   ],
   "torri": [
@@ -1291,14 +1267,41 @@
     },
     "sposta": [
      0,
-     -10.5,
-     0
+     -13.5,
+     -2.5
     ],
     "scala": [
      0.7,
-     0.75,
-     1.1
+     0.72,
+     1.4
     ]
+   },
+   {
+    "da": {
+     "x": [
+      -6.2,
+      6.2
+     ],
+     "y": [
+      -49.8,
+      -37.3
+     ],
+     "z": [
+      5.05,
+      8.6
+     ]
+    },
+    "sposta": [
+     0,
+     88.2,
+     0.45
+    ],
+    "scala": [
+     0.84,
+     0.84,
+     1.08
+    ],
+    "chiuso": true
    }
   ],
   "togli": [
@@ -1315,19 +1318,33 @@
      12.4,
      30
     ]
+   },
+   {
+    "x": [
+     -4.9,
+     4.9
+    ],
+    "y": [
+     23.0,
+     37.5
+    ],
+    "z": [
+     6.9,
+     9.6
+    ]
    }
   ],
   "punti": {
    "fumaiolo": [
     [
      0,
-     -13,
+     -14,
      22
     ],
     [
      0,
-     -19.5,
-     18
+     -22,
+     19
     ]
    ]
   }
