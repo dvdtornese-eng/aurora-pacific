@@ -6,7 +6,7 @@
   "larghezza": 11.0,
   "fonte": "https://en.wikipedia.org/wiki/Sims-class_destroyer [misure DA VERIFICARE]",
   "uso": "I cacciatorpediniere americani a un fumaiolo del 1941-42: Sims, Benham, Bagley, Gridley.",
-  "cambia": "tolto il fumaiolo di poppa, scafo portato a 106 m.",
+  "cambia": "numero tolto, tolto il fumaiolo di poppa, scafo portato a 106 m.",
   "togli": [
    {
     "x": [
@@ -108,6 +108,23 @@
   },
   "da_rifare": [
    "Alberatura e sovrastrutture sono quelle del Fletcher."
+  ],
+  "tetto": 41954,
+  "copre": [
+   {
+    "x": [
+     -7,
+     7
+    ],
+    "y": [
+     46.4,
+     53.0
+    ],
+    "z": [
+     1.0,
+     3.6
+    ]
+   }
   ]
  },
  "porter": {
@@ -117,7 +134,7 @@
   "larghezza": 11.3,
   "fonte": "https://en.wikipedia.org/wiki/Porter-class_destroyer [misure DA VERIFICARE]",
   "uso": "I conduttori americani con le torrette binate: Porter, Clark, Phelps, Balch.",
-  "cambia": "le quattro torri hanno due cannoni.",
+  "cambia": "numero tolto, quattro torri binate più grandi, alberi a treppiede.",
   "torri": [
    [
     1,
@@ -127,7 +144,7 @@
      5.0
     ],
     "prua",
-    1.08,
+    1.18,
     {
      "doppie": {
       "da": {
@@ -152,7 +169,7 @@
      8.9
     ],
     "prua",
-    1.08,
+    1.18,
     {
      "doppie": {
       "da": {
@@ -177,7 +194,7 @@
      2.9
     ],
     "poppa",
-    1.08,
+    1.18,
     {
      "doppie": {
       "da": {
@@ -202,7 +219,7 @@
      2.9
     ],
     "poppa",
-    1.08,
+    1.18,
     {
      "doppie": {
       "da": {
@@ -221,7 +238,146 @@
    ]
   ],
   "da_rifare": [
-   "Gli alberi a treppiede dei Porter non ci sono."
+   "Sovrastrutture e fumaioli sono quelli del Fletcher. [DA VERIFICARE]"
+  ],
+  "tetto": 45248,
+  "copre": [
+   {
+    "x": [
+     -7,
+     7
+    ],
+    "y": [
+     46.4,
+     53.0
+    ],
+    "z": [
+     1.0,
+     3.6
+    ]
+   }
+  ],
+  "copia": [
+   {
+    "da": {
+     "x": [
+      -0.6,
+      0.6
+     ],
+     "y": [
+      17.4,
+      20.6
+     ],
+     "z": [
+      17,
+      23
+     ]
+    },
+    "sposta": [
+     -3.6,
+     -6.0,
+     -10.0
+    ],
+    "scala": [
+     1,
+     1,
+     2.67
+    ],
+    "inclina": [
+     0.23,
+     0.36
+    ]
+   },
+   {
+    "da": {
+     "x": [
+      -0.6,
+      0.6
+     ],
+     "y": [
+      17.4,
+      20.6
+     ],
+     "z": [
+      17,
+      23
+     ]
+    },
+    "sposta": [
+     3.6,
+     -6.0,
+     -10.0
+    ],
+    "scala": [
+     1,
+     1,
+     2.67
+    ],
+    "inclina": [
+     -0.23,
+     0.36
+    ]
+   },
+   {
+    "da": {
+     "x": [
+      -0.6,
+      0.6
+     ],
+     "y": [
+      -20.6,
+      -17.4
+     ],
+     "z": [
+      9,
+      14
+     ]
+    },
+    "sposta": [
+     -3.0,
+     5.5,
+     -3.1
+    ],
+    "scala": [
+     1,
+     1,
+     2.12
+    ],
+    "inclina": [
+     0.28,
+     -0.52
+    ]
+   },
+   {
+    "da": {
+     "x": [
+      -0.6,
+      0.6
+     ],
+     "y": [
+      -20.6,
+      -17.4
+     ],
+     "z": [
+      9,
+      14
+     ]
+    },
+    "sposta": [
+     3.0,
+     5.5,
+     -3.1
+    ],
+    "scala": [
+     1,
+     1,
+     2.12
+    ],
+    "inclina": [
+     -0.28,
+     -0.52
+    ]
+   }
   ]
  },
  "northampton": {
@@ -336,27 +492,210 @@
   "larghezza": 19.9,
   "fonte": "https://en.wikipedia.org/wiki/Pensacola-class_cruiser [misure DA VERIFICARE]",
   "uso": "Pensacola e Salt Lake City: quattro torri, due a prua e due a poppa.",
-  "cambia": "quattro torri, binate in basso e trinate in alto.",
+  "cambia": "quattro torri (binate in basso, trinate in alto), alberi a treppiede, via la torre di poppa.",
   "copia": [
    {
     "da": {
      "x": [
-      -3.4,
-      3.4
+      -4.5,
+      4.5
      ],
      "y": [
-      34.0,
-      41.0
+      -11,
+      -1
      ],
      "z": [
-      9.1,
-      12.0
+      14,
+      17
      ]
     },
     "sposta": [
      0,
-     -92.4,
-     -3.2
+     -49,
+     -8.4
+    ],
+    "scala": [
+     1.15,
+     0.98,
+     1.1
+    ],
+    "chiuso": true
+   },
+   {
+    "da": {
+     "x": [
+      -4.5,
+      4.5
+     ],
+     "y": [
+      -11,
+      -1
+     ],
+     "z": [
+      14,
+      17
+     ]
+    },
+    "sposta": [
+     0,
+     45,
+     -5
+    ],
+    "scala": [
+     1.15,
+     0.98,
+     1.03
+    ],
+    "chiuso": true
+   },
+   {
+    "da": {
+     "x": [
+      -1,
+      1
+     ],
+     "y": [
+      -50,
+      -45
+     ],
+     "z": [
+      28,
+      39
+     ]
+    },
+    "sposta": [
+     0.0,
+     3.5,
+     -17
+    ],
+    "scala": [
+     1,
+     1,
+     2.55
+    ],
+    "inclina": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "da": {
+     "x": [
+      -1,
+      1
+     ],
+     "y": [
+      -50,
+      -45
+     ],
+     "z": [
+      28,
+      39
+     ]
+    },
+    "sposta": [
+     -6.5,
+     11.5,
+     -17
+    ],
+    "scala": [
+     1,
+     1,
+     2.18
+    ],
+    "inclina": [
+     0.27,
+     -0.33
+    ]
+   },
+   {
+    "da": {
+     "x": [
+      -1,
+      1
+     ],
+     "y": [
+      -50,
+      -45
+     ],
+     "z": [
+      28,
+      39
+     ]
+    },
+    "sposta": [
+     6.5,
+     11.5,
+     -17
+    ],
+    "scala": [
+     1,
+     1,
+     2.18
+    ],
+    "inclina": [
+     -0.27,
+     -0.33
+    ]
+   },
+   {
+    "da": {
+     "x": [
+      -1,
+      1
+     ],
+     "y": [
+      -50,
+      -45
+     ],
+     "z": [
+      28,
+      39
+     ]
+    },
+    "sposta": [
+     -8.5,
+     51.5,
+     -18
+    ],
+    "scala": [
+     1,
+     1,
+     2.45
+    ],
+    "inclina": [
+     0.31,
+     0.48
+    ]
+   },
+   {
+    "da": {
+     "x": [
+      -1,
+      1
+     ],
+     "y": [
+      -50,
+      -45
+     ],
+     "z": [
+      28,
+      39
+     ]
+    },
+    "sposta": [
+     8.5,
+     51.5,
+     -18
+    ],
+    "scala": [
+     1,
+     1,
+     2.45
+    ],
+    "inclina": [
+     -0.31,
+     0.48
     ]
    }
   ],
@@ -429,7 +768,24 @@
    ]
   ],
   "da_rifare": [
-   "Alberi a treppiede assenti; sovrastrutture del New Orleans."
+   "Plancia e fumaioli sono quelli del New Orleans. [DA VERIFICARE]"
+  ],
+  "tetto": 51478,
+  "togli": [
+   {
+    "x": [
+     -11,
+     11
+    ],
+    "y": [
+     -58,
+     -40
+    ],
+    "z": [
+     15,
+     45
+    ]
+   }
   ]
  },
  "aoba": {
@@ -439,7 +795,7 @@
   "larghezza": 17.6,
   "fonte": "https://en.wikipedia.org/wiki/Aoba-class_cruiser [misure DA VERIFICARE]",
   "uso": "Aoba, Kinugasa e le quasi uguali Furutaka e Kako: tre torri binate, due a prua e una a poppa.",
-  "cambia": "tre torri invece di cinque, scafo più corto e stretto.",
+  "cambia": "tre torri (due a prua, una a poppa), plancia bassa, due fumaioli, albero di poppa a treppiede.",
   "torri": [
    [
     2,
@@ -476,8 +832,199 @@
    ]
   ],
   "da_rifare": [
-   "Sovrastrutture e fumaiolo sono quelli del Mogami."
-  ]
+   "Plancia e fumaioli ricavati da quelli del Mogami. [DA VERIFICARE]"
+  ],
+  "tetto": 50785,
+  "sposta": [
+   {
+    "da": {
+     "x": [
+      -8,
+      8
+     ],
+     "y": [
+      -1,
+      22
+     ],
+     "z": [
+      14,
+      32
+     ]
+    },
+    "sposta": [
+     0,
+     0,
+     0
+    ],
+    "scala": [
+     0.9,
+     0.9,
+     0.72
+    ]
+   },
+   {
+    "da": {
+     "x": [
+      -4.6,
+      4.6
+     ],
+     "y": [
+      -14,
+      -3.5
+     ],
+     "z": [
+      13,
+      19
+     ]
+    },
+    "sposta": [
+     0,
+     1.5,
+     0
+    ],
+    "scala": [
+     0.85,
+     0.85,
+     1.4
+    ],
+    "inclina": [
+     0,
+     -0.35
+    ]
+   }
+  ],
+  "copia": [
+   {
+    "da": {
+     "x": [
+      -4.6,
+      4.6
+     ],
+     "y": [
+      -14,
+      -3.5
+     ],
+     "z": [
+      13,
+      19
+     ]
+    },
+    "sposta": [
+     0,
+     -11,
+     0
+    ],
+    "scala": [
+     0.6,
+     0.6,
+     1.25
+    ]
+   },
+   {
+    "da": {
+     "x": [
+      -0.9,
+      0.9
+     ],
+     "y": [
+      -29,
+      -25.6
+     ],
+     "z": [
+      18,
+      26
+     ]
+    },
+    "sposta": [
+     -3.4,
+     6.3,
+     -7
+    ],
+    "scala": [
+     1,
+     1,
+     1.75
+    ],
+    "inclina": [
+     0.24,
+     -0.43
+    ]
+   },
+   {
+    "da": {
+     "x": [
+      -0.9,
+      0.9
+     ],
+     "y": [
+      -29,
+      -25.6
+     ],
+     "z": [
+      18,
+      26
+     ]
+    },
+    "sposta": [
+     3.4,
+     6.3,
+     -7
+    ],
+    "scala": [
+     1,
+     1,
+     1.75
+    ],
+    "inclina": [
+     -0.24,
+     -0.43
+    ]
+   }
+  ],
+  "togli": [
+   {
+    "x": [
+     -4.6,
+     4.6
+    ],
+    "y": [
+     -48,
+     -38
+    ],
+    "z": [
+     6.3,
+     8.1
+    ]
+   },
+   {
+    "x": [
+     -1.5,
+     1.5
+    ],
+    "y": [
+     22.5,
+     96
+    ],
+    "z": [
+     12.4,
+     30
+    ]
+   }
+  ],
+  "punti": {
+   "fumaiolo": [
+    [
+     0,
+     -10,
+     21
+    ],
+    [
+     0,
+     -20,
+     18
+    ]
+   ]
+  }
  },
  "tone": {
   "base": "mogami",
@@ -584,7 +1131,7 @@
   "larghezza": 20.4,
   "fonte": "https://en.wikipedia.org/wiki/Takao-class_cruiser [misure DA VERIFICARE]",
   "uso": "Takao, Atago, Maya, Chokai: la torre di comando grande e massiccia.",
-  "cambia": "torre di comando allargata.",
+  "cambia": "grande torre di comando, due fumaioli (quello di prua alto e inclinato), seconda torre di prua sopraelevata.",
   "sposta": [
    {
     "da": {
@@ -593,19 +1140,76 @@
       8
      ],
      "y": [
-      -1.0,
-      22.0
+      -1,
+      22
      ],
      "z": [
-      10.0,
-      32.0
+      10,
+      32
      ]
     },
+    "sposta": [
+     0,
+     0,
+     0
+    ],
     "scala": [
-     1.45,
-     1.06,
-     1.0
+     1.3,
+     1.2,
+     1.22
     ]
+   },
+   {
+    "da": {
+     "x": [
+      -4.6,
+      4.6
+     ],
+     "y": [
+      -14,
+      -3.5
+     ],
+     "z": [
+      13,
+      19
+     ]
+    },
+    "sposta": [
+     0,
+     0,
+     0
+    ],
+    "scala": [
+     1,
+     1,
+     1.45
+    ],
+    "inclina": [
+     0,
+     -0.42
+    ]
+   },
+   {
+    "da": {
+     "x": [
+      -4.9,
+      4.9
+     ],
+     "y": [
+      24.4,
+      33.8
+     ],
+     "z": [
+      6.9,
+      8.75
+     ]
+    },
+    "sposta": [
+     0,
+     15.6,
+     -0.2
+    ],
+    "chiuso": true
    }
   ],
   "torri": [
@@ -625,7 +1229,7 @@
     [
      0,
      44.7,
-     6.76
+     8.77
     ],
     "prua",
     1,
@@ -636,7 +1240,7 @@
     [
      0,
      29.1,
-     8.77
+     6.9
     ],
     "prua",
     1,
@@ -666,8 +1270,67 @@
    ]
   ],
   "da_rifare": [
-   "Il resto è del Mogami."
-  ]
+   "La forma esatta della plancia e dei fumaioli è [DA VERIFICARE]"
+  ],
+  "tetto": 55875,
+  "copia": [
+   {
+    "da": {
+     "x": [
+      -4.6,
+      4.6
+     ],
+     "y": [
+      -14,
+      -3.5
+     ],
+     "z": [
+      13,
+      19
+     ]
+    },
+    "sposta": [
+     0,
+     -10.5,
+     0
+    ],
+    "scala": [
+     0.7,
+     0.75,
+     1.1
+    ]
+   }
+  ],
+  "togli": [
+   {
+    "x": [
+     -1.5,
+     1.5
+    ],
+    "y": [
+     22.5,
+     96
+    ],
+    "z": [
+     12.4,
+     30
+    ]
+   }
+  ],
+  "punti": {
+   "fumaiolo": [
+    [
+     0,
+     -13,
+     22
+    ],
+    [
+     0,
+     -19.5,
+     18
+    ]
+   ]
+  }
  },
  "mutsuki": {
   "base": "fubuki",
@@ -839,60 +1502,143 @@
   "lunghezza": 164.9,
   "larghezza": 16.2,
   "fonte": "https://en.wikipedia.org/wiki/Atlanta-class_cruiser",
-  "uso": "Atlanta, Juneau, San Diego, Reno: tante torrette piccole una sopra l'altra.",
-  "cambia": "sei torrette piccole binate al posto delle tre grandi.",
+  "uso": "Atlanta, Juneau, San Diego, San Juan: otto torri binate. Reno e Oakland ne avevano sei [DA VERIFICARE].",
+  "cambia": "via hangar, gru e catapulte; otto torri binate piccole (tre a gradini a prua, tre a poppa, una per lato); albero di poppa basso.",
   "copia": [
    {
     "da": {
      "x": [
-      -3.4,
-      3.4
+      -4.5,
+      4.5
      ],
      "y": [
-      34.0,
-      41.0
+      -11,
+      -1
      ],
      "z": [
-      9.1,
-      12.0
+      14,
+      17
      ]
     },
     "sposta": [
      0,
-     11.6,
-     -0.2
+     59,
+     -5
     ],
     "scala": [
-     0.75,
-     0.75,
-     1
-    ]
+     0.8,
+     0.68,
+     0.93
+    ],
+    "chiuso": true
    },
    {
     "da": {
      "x": [
-      -3.4,
-      3.4
+      -4.5,
+      4.5
      ],
      "y": [
-      34.0,
-      41.0
+      -11,
+      -1
      ],
      "z": [
-      9.1,
-      12.0
+      14,
+      17
      ]
     },
     "sposta": [
      0,
-     -92.4,
-     -3.2
+     48,
+     -5
     ],
     "scala": [
-     0.75,
-     0.75,
-     1
-    ]
+     0.8,
+     0.68,
+     1.87
+    ],
+    "chiuso": true
+   },
+   {
+    "da": {
+     "x": [
+      -4.5,
+      4.5
+     ],
+     "y": [
+      -11,
+      -1
+     ],
+     "z": [
+      14,
+      17
+     ]
+    },
+    "sposta": [
+     0,
+     -53,
+     -8.3
+    ],
+    "scala": [
+     0.8,
+     0.68,
+     1.0
+    ],
+    "chiuso": true
+   },
+   {
+    "da": {
+     "x": [
+      -4.5,
+      4.5
+     ],
+     "y": [
+      -11,
+      -1
+     ],
+     "z": [
+      14,
+      17
+     ]
+    },
+    "sposta": [
+     0,
+     -42,
+     -8.3
+    ],
+    "scala": [
+     0.8,
+     0.68,
+     1.93
+    ],
+    "chiuso": true
+   },
+   {
+    "da": {
+     "x": [
+      -6,
+      6
+     ],
+     "y": [
+      -56,
+      -42
+     ],
+     "z": [
+      18,
+      41
+     ]
+    },
+    "sposta": [
+     0,
+     21,
+     -6.5
+    ],
+    "scala": [
+     0.7,
+     0.8,
+     0.65
+    ],
+    "chiuso": true
    }
   ],
   "torri": [
@@ -900,11 +1646,11 @@
     2,
     [
      0,
-     60.0,
-     9.0
+     64,
+     9
     ],
     "prua",
-    0.55,
+    0.58,
     {
      "via": {
       "x": [
@@ -922,11 +1668,11 @@
     2,
     [
      0,
-     49.1,
+     53,
      11.8
     ],
     "prua",
-    0.55,
+    0.58,
     {
      "via": {
       "x": [
@@ -944,10 +1690,32 @@
     2,
     [
      0,
-     37.4,
-     12.0
+     42,
+     14.6
     ],
     "prua",
+    0.58,
+    {
+     "via": {
+      "x": [
+       -0.35,
+       0.35
+      ],
+      "y": [
+       2.6,
+       16
+      ]
+     }
+    }
+   ],
+   [
+    2,
+    [
+     -6,
+     -21,
+     10.2
+    ],
+    "poppa",
     0.55,
     {
      "via": {
@@ -965,9 +1733,9 @@
    [
     2,
     [
-     0,
-     -55.0,
-     8.8
+     6,
+     -21,
+     10.2
     ],
     "poppa",
     0.55,
@@ -988,11 +1756,11 @@
     2,
     [
      0,
-     -63.0,
-     6.0
+     -48,
+     11.5
     ],
     "poppa",
-    0.55,
+    0.58,
     {
      "via": {
       "x": [
@@ -1010,11 +1778,33 @@
     2,
     [
      0,
-     -72.0,
+     -59,
+     8.7
+    ],
+    "poppa",
+    0.58,
+    {
+     "via": {
+      "x": [
+       -0.35,
+       0.35
+      ],
+      "y": [
+       2.6,
+       16
+      ]
+     }
+    }
+   ],
+   [
+    2,
+    [
+     0,
+     -70,
      5.9
     ],
     "poppa",
-    0.55,
+    0.58,
     {
      "via": {
       "x": [
@@ -1030,7 +1820,80 @@
    ]
   ],
   "da_rifare": [
-   "Sovrastrutture del New Orleans."
+   "Plancia e fumaioli sono quelli del New Orleans. Alberatura [DA VERIFICARE]"
+  ],
+  "tetto": 55916,
+  "togli": [
+   {
+    "x": [
+     -11,
+     11
+    ],
+    "y": [
+     -45,
+     -12.5
+    ],
+    "z": [
+     12,
+     45
+    ]
+   },
+   {
+    "x": [
+     -11,
+     11
+    ],
+    "y": [
+     -12.5,
+     -4
+    ],
+    "z": [
+     27,
+     45
+    ]
+   },
+   {
+    "x": [
+     -11,
+     11
+    ],
+    "y": [
+     -0.8,
+     6.6
+    ],
+    "z": [
+     12.5,
+     24
+    ]
+   },
+   {
+    "x": [
+     -11,
+     11
+    ],
+    "y": [
+     -58,
+     -40
+    ],
+    "z": [
+     9.6,
+     45
+    ]
+   },
+   {
+    "x": [
+     -11,
+     11
+    ],
+    "y": [
+     -13.5,
+     -11.3
+    ],
+    "z": [
+     12.6,
+     22
+    ]
+   }
   ]
  },
  "sdakota": {
@@ -1092,7 +1955,7 @@
   "altezza": 0.7,
   "fonte": "https://en.wikipedia.org/wiki/Agano-class_cruiser [misure DA VERIFICARE]",
   "uso": "Agano, Noshiro, Yahagi, Sakawa.",
-  "cambia": "scafo più piccolo e basso, tre torri binate piccole.",
+  "cambia": "scafo più piccolo e basso, tre torri binate piccole (due a prua, una a poppa), plancia bassa, un fumaiolo alto e inclinato, gru.",
   "torri": [
    [
     2,
@@ -1115,7 +1978,140 @@
     0.66,
     null
    ]
-  ]
+  ],
+  "tetto": 50784,
+  "sposta": [
+   {
+    "da": {
+     "x": [
+      -8,
+      8
+     ],
+     "y": [
+      -1,
+      22
+     ],
+     "z": [
+      14,
+      32
+     ]
+    },
+    "sposta": [
+     0,
+     0,
+     0
+    ],
+    "scala": [
+     0.75,
+     0.65,
+     0.5
+    ]
+   },
+   {
+    "da": {
+     "x": [
+      -4.6,
+      4.6
+     ],
+     "y": [
+      -14,
+      -3.5
+     ],
+     "z": [
+      13,
+      19
+     ]
+    },
+    "sposta": [
+     0,
+     -1,
+     0
+    ],
+    "scala": [
+     0.95,
+     0.8,
+     1.75
+    ],
+    "inclina": [
+     0,
+     -0.5
+    ]
+   }
+  ],
+  "copia": [
+   {
+    "da": {
+     "x": [
+      -0.9,
+      0.9
+     ],
+     "y": [
+      -29,
+      -25.6
+     ],
+     "z": [
+      18,
+      26
+     ]
+    },
+    "sposta": [
+     0.0,
+     -5.7,
+     -9
+    ],
+    "scala": [
+     1,
+     1,
+     1.62
+    ],
+    "inclina": [
+     0.0,
+     -1.31
+    ]
+   }
+  ],
+  "togli": [
+   {
+    "x": [
+     -4.6,
+     4.6
+    ],
+    "y": [
+     -48,
+     -38
+    ],
+    "z": [
+     6.3,
+     8.1
+    ]
+   },
+   {
+    "x": [
+     -1.5,
+     1.5
+    ],
+    "y": [
+     22.5,
+     96
+    ],
+    "z": [
+     12.4,
+     30
+    ]
+   }
+  ],
+  "da_rifare": [
+   "Plancia ricavata da quella del Mogami, catapulta assente. [DA VERIFICARE]"
+  ],
+  "punti": {
+   "fumaiolo": [
+    [
+     0,
+     -16,
+     23
+    ]
+   ]
+  }
  },
  "oyodo": {
   "base": "mogami",
@@ -1124,7 +2120,7 @@
   "larghezza": 16.6,
   "fonte": "https://en.wikipedia.org/wiki/Japanese_cruiser_%C5%8Cyodo [misure DA VERIFICARE]",
   "uso": "Oyodo.",
-  "cambia": "torri solo a prua, hangar a poppa.",
+  "cambia": "due torri trinate solo a prua, poppa libera con grande hangar, catapulta lunga e gru.",
   "copia": [
    {
     "da": {
@@ -1143,15 +2139,72 @@
     },
     "sposta": [
      0,
-     0,
+     14,
      4.6
     ],
     "scala": [
-     0.85,
+     0.92,
      1,
-     1
+     1.45
     ],
     "chiuso": true
+   },
+   {
+    "da": {
+     "x": [
+      -12,
+      12
+     ],
+     "y": [
+      -72,
+      -46
+     ],
+     "z": [
+      4.6,
+      5.6
+     ]
+    },
+    "sposta": [
+     0,
+     -19,
+     -0.5
+    ],
+    "scala": [
+     0.16,
+     1.05,
+     2.4
+    ],
+    "chiuso": true
+   },
+   {
+    "da": {
+     "x": [
+      -0.9,
+      0.9
+     ],
+     "y": [
+      -29,
+      -25.6
+     ],
+     "z": [
+      18,
+      26
+     ]
+    },
+    "sposta": [
+     0.0,
+     -16.7,
+     -6
+    ],
+    "scala": [
+     1,
+     1,
+     1.0
+    ],
+    "inclina": [
+     0.0,
+     -2.25
+    ]
    }
   ],
   "torri": [
@@ -1159,19 +2212,64 @@
     2,
     "base",
     "prua",
-    0.85,
-    null
+    1.0,
+    {
+     "terza": {
+      "da": {
+       "x": [
+        0.5,
+        2.9
+       ],
+       "y": [
+        6,
+        16
+       ]
+      },
+      "dx": -1.6
+     }
+    }
    ],
    [
     3,
     "base",
     "prua",
-    0.85,
-    null
+    1.0,
+    {
+     "terza": {
+      "da": {
+       "x": [
+        0.5,
+        2.9
+       ],
+       "y": [
+        6,
+        16
+       ]
+      },
+      "dx": -1.6
+     }
+    }
    ]
   ],
   "da_rifare": [
-   "Le torri sono binate, sulla nave vera erano trinate."
+   "Forma di hangar e catapulta [DA VERIFICARE]"
+  ],
+  "tetto": 51136,
+  "togli": [
+   {
+    "x": [
+     -4.6,
+     4.6
+    ],
+    "y": [
+     -48,
+     -38
+    ],
+    "z": [
+     6.3,
+     8.1
+    ]
+   }
   ]
  },
  "nagato": {

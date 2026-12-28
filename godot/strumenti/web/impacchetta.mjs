@@ -13,17 +13,19 @@ import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
 const QUI = path.dirname(fileURLToPath(import.meta.url));
-const PEZZO = 6 * 1024 * 1024;
+// pezzi piccoli: su una rete che cade si perde al più questo, il resto resta sul dispositivo. La misura sta nell'impronta del nome
+const PEZZO = 1.5 * 1024 * 1024;
 const op = {};
 for (let i = 2; i < process.argv.length; i += 2) op[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
 if (!op.da || !op.in) { console.error('uso: impacchetta.mjs --da <esportazione> --in <cartella>'); process.exit(2); }
 const DA = path.resolve(op.da), IN = path.resolve(op.in);
 // Tetti in MB [da scaricare, aperto in memoria], per la partenza e per tipo di pacchetto: Davide gioca dall'iPhone, col telefono in rete e
 // poca memoria. Sopra il tetto non si pubblica: si alleggerisce la risorsa, il tetto non si alza per farla passare.
-const TETTI = { partenza: [21, 46], volo: [40, 58], mappa: [14.5, 21.5], aerei: [7.5, 11.5], livrea: [1.8, 3.2], navi: [7.6, 9], edifici: [2.8, 3.1], terra: [2.6, 2.8], citta: [1, 1], voci: [1.6, 2], volti: [6, 8.5],
+const TETTI = { partenza: [21, 46], volo: [40, 58], campagna: [1.6, 4], mappa: [14.5, 21.5], aerei: [7.5, 11.5], livrea: [1.8, 3.2], navi: [7.6, 9], edifici: [2.8, 3.1], terra: [2.6, 2.8], citta: [1, 1], voci: [1.6, 2], volti: [6, 8.5],
   'edifici-corazzata_in_porto': [7.6, 9] };   // questa è una nave
 const gzip = promisify(zlib.gzip), brotli = promisify(zlib.brotliCompress), { BROTLI_PARAM_LGWIN, BROTLI_PARAM_SIZE_HINT } = zlib.constants;
 const impronta = (b) => crypto.createHash('sha256').update(b).digest('hex').slice(0, 10);
+const impronta_pezzi = (b) => crypto.createHash('sha256').update(String(PEZZO)).update(b).digest('hex').slice(0, 10);
 
 for (const f of ['index.js', 'index.wasm', 'index.pck']) if (!fs.existsSync(path.join(DA, f))) { console.error('manca ' + path.join(DA, f)); process.exit(1); }
 fs.rmSync(IN, { recursive: true, force: true });
@@ -44,7 +46,7 @@ async function con_brotli(intero) {
   return br;
 }
 async function spezza(file, etichetta, anche_br = false) {
-  const intero = fs.readFileSync(file), nome = `${etichetta}-${impronta(intero)}`;
+  const intero = fs.readFileSync(file), nome = `${etichetta}-${impronta_pezzi(intero)}`;
   const taglia = (stretto, coda) => {
     const pezzi = [];
     for (let i = 0; i * PEZZO < stretto.length; i++) {
@@ -111,7 +113,13 @@ for (const f of ['programmi.js', 'pagina.js', 'pagina.css', 'app.webmanifest', '
 let html = fs.readFileSync(path.join(QUI, 'pagina.html'), 'utf8');
 const metti = (vecchio, nuovo) => { if (!html.includes(vecchio)) throw new Error('pagina.html: manca ' + vecchio); html = html.replace(vecchio, () => nuovo); };
 metti('id="configurazione">{}<', `id="configurazione">${JSON.stringify(config).replaceAll('<', '\\u003c')}<`);
-for (const f of ['programmi.js', 'motore.js', 'pagina.js', 'pagina.css']) metti(`"${f}"`, `"${f}?v=${impronta(fs.readFileSync(path.join(IN, f)))}"`);
+// L'impronta sta nel nome, non dopo un «?»: un file nuovo si carica prima che la pagina nuova lo nomini. Col nome fisso chi apriva durante
+// la pubblicazione si teneva per un'ora uno script vecchio o a metà, e il gioco non partiva
+for (const f of ['programmi.js', 'motore.js', 'pagina.js', 'pagina.css']) {
+  const nome = f.replace('.', `-${impronta(fs.readFileSync(path.join(IN, f)))}.`);
+  fs.renameSync(path.join(IN, f), path.join(IN, nome));
+  metti(`"${f}"`, `"${nome}"`);
+}
 fs.writeFileSync(path.join(IN, 'index.html'), html);
 
 const mb = (n) => (n / 1e6).toFixed(1);

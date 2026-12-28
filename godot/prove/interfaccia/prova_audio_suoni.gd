@@ -563,6 +563,31 @@ func prova_le_varianti_di_un_suono_sono_alla_pari() -> void:
 	verifica(provati > 5, "suoni con più varianti: %d" % provati)
 
 
+## Davide, 24/12: il colpo a segno e l'abbattimento si sentono sopra motore e raffica, anche dall'altoparlante di un
+## telefono: nei primi 50 ms, sopra i 450 Hz, ogni file col suo db deve arrivare almeno a questo (misurato contro la
+## raffica: con i file e i livelli di prima non ci arrivavano)
+func prova_le_conferme_dei_colpi_sono_forti_nelle_medie() -> void:
+	_monta()
+	for caso: Array in [[&"a_segno", -19.0], [&"abbattuto", -16.5]]:
+		var riga: Dictionary = d.tab.grezza["suoni"][caso[0]]
+		for file: String in riga["file"]:
+			var x: PackedFloat32Array = _campioni(file, 0.05)
+			# due passa-alto del primo ordine a 450 Hz
+			var a: float = 1.0 / (1.0 + TAU * 450.0 / AudioServer.get_mix_rate())
+			for giro: int in 2:
+				var prima: float = 0.0
+				var y: float = 0.0
+				for i: int in x.size():
+					y = a * (y + x[i] - prima)
+					prima = x[i]
+					x[i] = y
+			var energia: float = 0.0
+			for v: float in x:
+				energia += v * v
+			var forza: float = linear_to_db(sqrt(energia / x.size())) + float(riga["db"])
+			verifica(forza >= float(caso[1]), "%s: %.1f dB, almeno %.1f" % [file, forza, caso[1]])
+
+
 func prova_i_colpi_a_segno_non_battono_a_tempo() -> void:
 	_monta()
 	var scheda: SchedaSuono = d.tab.scheda(&"a_segno")

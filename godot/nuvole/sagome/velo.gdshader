@@ -11,6 +11,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, fog_d
 
 uniform sampler2D rumore : filter_linear_mipmap, repeat_enable;
 uniform float strato = 0.0;
+uniform vec2 sgombro = vec2(0.0);       // meteo.gd (0 = dappertutto)
 
 // luce del cielo e aria cambiano piano: si calcolano ai punti della ruota (sagome.gd), non a ogni punto dello schermo.
 // Erano tre colori del cielo per punto su mezzo schermo, il pezzo più caro del temporale nel browser
@@ -36,6 +37,10 @@ void fragment() {
 	float d = max(smoothstep(0.72 - strato * 0.55, 0.98 - strato * 0.45, n), smoothstep(0.55, 1.0, strato) * 0.97);
 	float alfa = d * (1.0 - smoothstep(38000.0, 52000.0, dist));
 	bool sotto = CAMERA_POSITION_WORLD.y < punto.y;
+	// visto dall'alto sarebbe un pavimento di nuvole sopra il gioco: resta solo al largo. Da sotto è il cielo coperto
+	if (!sotto && sgombro.y > 0.0) {
+		alfa *= smoothstep(sgombro.x, sgombro.y, dist);
+	}
 	// da sotto il ventre grigio-azzurro, più scuro dove è spesso; da sopra il mare di nuvole al sole
 	vec3 col = sotto ? ventre * mix(1.0, 0.62, strato * smoothstep(0.25, 0.75, n)) : ventre + sole_colore * (0.35 + 0.6 * n);
 	col = mix(col, aria.rgb, sotto ? smoothstep(2500.0, 24000.0, dist) : aria.a);

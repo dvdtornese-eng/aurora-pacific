@@ -11,7 +11,7 @@
  ],
  "scatola": [
   [
-   -7.596,
+   -7.599,
    -5.894,
    -87.268
   ],
@@ -26,7 +26,7 @@
  "al": "1945-08-15",
  "licenza": "cc0",
  "triangoli": {
-  "vicino": 50784,
+  "vicino": 50740,
   "lontano": 5800
  },
  "texture_px": 4096,
@@ -76,8 +76,8 @@
   "fumaiolo": [
    [
     0.0,
-    11.9,
-    7.83
+    16.1,
+    13.921
    ]
   ],
   "albero": [
@@ -110,7 +110,9 @@
    ]
   ]
  },
- "da_rifare": [],
+ "da_rifare": [
+  "Plancia ricavata da quella del Mogami, catapulta assente. [DA VERIFICARE]"
+ ],
  "fonti": {
   "servizio": "date di servizio (dal, al): della classe, scritte a memoria [DA VERIFICARE]",
   "misure": "https://en.wikipedia.org/wiki/Agano-class_cruiser [misure DA VERIFICARE]",

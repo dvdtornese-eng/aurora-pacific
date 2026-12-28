@@ -221,7 +221,7 @@ func prova_carico_senza_parole() -> void:
 
 func prova_freni_solo_sull_sbd() -> void:
 	var b: Banco = _banco("op3-m3")
-	verifica(not b.hud.pulsanti[&"freno"].visible, "col tocco niente tasto dei freni: li apre il volo da sé")
+	verifica(b.hud.pulsanti[&"freno"].visible, "col tocco il freno c'è (Davide, 24/12)")
 	b.smonta()
 	var p: Missione = Missione.new()
 	p.aereo = &"tbf"
@@ -696,13 +696,13 @@ func prova_segni_sul_ponte() -> void:
 	uguale(o.segnati(b, dati, true), PackedInt32Array([b.per_nave[&"enterprise"].id]), "casa brucia: si va sull'altra")
 
 
-## Davide, 22/12: «troppi pulsanti, visuali, carrello e tutto»: col dito due, tre quando c'è qualcosa da sganciare, e la pausa
-## Il 23/12 ne ha chiesto uno in più, quello che guarda il nemico agganciato: c'è solo quando un nemico c'è
+## Davide, 22/12: «troppi pulsanti, visuali, carrello e tutto»: col dito pochi, lo sgancio solo se c'è qualcosa da sganciare
+## Il 23/12 ne ha chiesto uno per guardare il nemico agganciato (c'è solo quando un nemico c'è), il 24/12 ha voluto il freno
 func prova_col_tocco_pochi_pulsanti() -> void:
 	for formato: String in Banco.FORMATI:
 		if Banco.FORMATI[formato][2] == 0:
 			continue
-		for caso: Array in [["op3-m1", [&"bersaglio", &"fuoco", &"pausa", &"turbo"]], ["op3-m3", [&"bersaglio", &"fuoco", &"pausa", &"sgancio", &"turbo"]]]:
+		for caso: Array in [["op3-m1", [&"bersaglio", &"freno", &"fuoco", &"pausa", &"turbo"]], ["op3-m3", [&"bersaglio", &"freno", &"fuoco", &"pausa", &"sgancio", &"turbo"]]]:
 			var p: Missione = Missione.new()
 			var b: Banco = _banco(caso[0], p, formato)
 			p.gregari = 1
@@ -712,6 +712,10 @@ func prova_col_tocco_pochi_pulsanti() -> void:
 			var visti: Array = b.hud.pulsanti.keys().filter(func(nome: StringName) -> bool: return b.hud.pulsanti[nome].visible)
 			visti.sort_custom(func(x: StringName, y: StringName) -> bool: return String(x) < String(y))
 			uguale(visti, caso[1], "%s, %s" % [formato, caso[0]])
+			var freno: Rect2 = b.hud.pulsanti[&"freno"].get_global_rect().grow(-2.0)
+			for e: Control in b.hud.elementi():
+				if e != b.hud.pulsanti[&"freno"]:
+					verifica(not freno.intersects(e.get_global_rect()), "%s, %s: il freno non copre %s" % [formato, caso[0], e.name])
 			b.smonta()
 
 

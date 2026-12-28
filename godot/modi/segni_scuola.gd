@@ -215,7 +215,7 @@ static func fa(segno: String, io: Aereo, dove: Vector3) -> bool:
 		"su": return io.avanti().y > MotoreMissione.MUSO
 		"giu": return io.avanti().y < -MotoreMissione.MUSO
 		"turbo": return c.emergenza
-		"schivata": return c.emergenza and absf(c.rollio) > 0.9
+		"schivata": return MotoreMissione.schiva(io)
 	if dove == Vector3.INF:
 		return false
 	var d: Vector3 = dove - io.pos

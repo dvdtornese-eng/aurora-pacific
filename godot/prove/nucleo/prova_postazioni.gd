@@ -170,9 +170,35 @@ func prova_chi_mira_vicino_al_nemico_lo_prende() -> void:
 	var n: int = _indice(b, &"coda")
 	var e: Array[Evento] = _passi(b, 90, _al_posto(n, true))
 	var z: Aereo = b.aerei.filter(func(a: Aereo) -> bool: return a.tipo == &"a6m")[0]
-	uguale(b.postazioni.preso, z.id, "è nel tiro aiutato")
+	uguale(b.postazioni.preso, z.id, "è nel mirino della torretta")
 	verifica(_quanti(e, Evento.Tipo.SPARO) > 3, "lo sparo automatico apre il fuoco")
 	verifica(e.any(func(x: Evento) -> bool: return x.tipo == Evento.Tipo.COLPO_AEREO and x.da == b.giocatore.id), "e lo colpisce")
+
+
+## Davide, 24/12 12:52: un aiuto minimo, come per le armi sulle ali. Col nemico nel mirino ma di lato i colpi girano appena verso di lui
+func prova_alla_torretta_l_aiuto_e_un_minimo() -> void:
+	var b: Battaglia = _b25([_zero([30, 830, 380], 0)])
+	_passi(b, 2, ComandiVolo.new())
+	var n: int = _indice(b, &"coda")
+	_passi(b, 1, _al_posto(n))
+	var z: Aereo = b.aerei.filter(func(a: Aereo) -> bool: return a.tipo == &"a6m")[0]
+	var io: Aereo = b.giocatore
+	# le canne qualche grado di lato rispetto al nemico: con l'aiuto di prima i colpi andavano comunque su di lui
+	var lui: Vector3 = (z.pos - io.pos).normalized()
+	b.postazioni._rivolgi(io, lui.rotated(Vector3.UP, 0.06))
+	var c: ComandiVolo = _al_posto(n)
+	c.fuoco = true
+	var colpi: int = 0
+	var fuori: float = 0.0
+	for i: int in 45:
+		var e: Array[Evento] = _passi(b, 1, c)
+		for x: Evento in e:
+			if x.tipo == Evento.Tipo.SPARO and x.chi == io.id:
+				colpi += 1
+				fuori = maxf(fuori, x.verso.angle_to(b.postazioni.direzione(io)))
+	uguale(b.postazioni.preso, z.id, "il nemico è nel mirino, di lato")
+	verifica(colpi > 3, "la torretta spara (%d)" % colpi)
+	verifica(fuori > 0.01 and fuori < 0.02 + b.presa.piega, "e i colpi girano poco, mai oltre il massimo (%.3f rad)" % fuori)
 
 
 func prova_dal_traguardo_si_sgancia() -> void:

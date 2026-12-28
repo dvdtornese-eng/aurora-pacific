@@ -166,6 +166,26 @@ func prova_senza_strada_libera_non_si_lascia_l_aereo() -> void:
 	_chiudi_volo()
 
 
+## la vista di sempre ignorava il dito libero: trascinando non succedeva niente
+func prova_col_dito_libero_ci_si_guarda_attorno_anche_nella_vista_di_sempre() -> void:
+	_apri_volo()
+	_passi(60)
+	var camera: Camera3D = scena.regia.camera
+	var dritto: Vector3 = -camera.global_basis.z
+	var lontana: float = _dal_giocatore()
+	scena.regia.sguardo = Vector2(1.4, 0.0)
+	_passi(2)
+	var lato: Vector3 = -camera.global_basis.z
+	verifica(rad_to_deg(dritto.angle_to(lato)) > 60.0, "di lato si guarda di lato (%.0f gradi)" % rad_to_deg(dritto.angle_to(lato)))
+	verifica(lato.dot(scena.regia.soggetto.global_basis.x) > 0.6, "verso destra quando il dito dice destra")
+	vicino(_dal_giocatore(), lontana, 3.0, "l'aereo resta alla stessa distanza")
+	verifica(_aereo_in_vista(), "e resta nell'inquadratura")
+	scena.regia.sguardo = Vector2.ZERO
+	_passi(2)
+	verifica(rad_to_deg(dritto.angle_to(-camera.global_basis.z)) < 5.0, "lasciando si torna avanti")
+	_chiudi_volo()
+
+
 func prova_un_tocco_riporta_subito_all_aereo() -> void:
 	_apri_volo()
 	battaglia.carica(battaglia.giocatore, &"bombe_500_500")
@@ -190,6 +210,28 @@ func prova_il_siluro_non_sposta_la_camera() -> void:
 	mano.molla = true
 	_passi(3)
 	verifica(not scena.regia.bomba.attiva, "il siluro non ha la vista di caduta: si vola a trenta metri")
+	_chiudi_volo()
+
+
+## Nella Battaglia aperta (25/12) chi finiva in mare restava per sette secondi intero, piantato sull'acqua davanti alla camera, mentre
+## i suoi pezzi volavano via: nell'elenco chi gioca resta, perché la camera lo guarda, ma il corpo intero non si deve più vedere
+func prova_chi_si_schianta_non_resta_intero_sull_acqua() -> void:
+	_apri_volo()
+	var io: Aereo = battaglia.giocatore
+	var mia: VistaMezzo = scena.viste[io.id]
+	_metti(Vector3(0.0, 60.0, 0.0), Vector3(0.0, -90.0, -40.0))
+	io.assetto_volo = Quaternion(0.0, 0.0, 0.0, 0.0)
+	(io.modello as VoloArcade).inizia(io)
+	_passo()
+	verifica(io.vivo and mia.visible, "in volo l'aereo si vede")
+	for i: int in 240:
+		if not io.vivo:
+			break
+		_passo()
+	_passi(2)
+	verifica(not io.vivo, "in picchiata fino in fondo si finisce in mare")
+	verifica(not mia.visible, "l'aereo intero sparisce quando si sfascia")
+	verifica(scena.regia.soggetto == mia, "la camera guarda ancora il punto della caduta")
 	_chiudi_volo()
 
 

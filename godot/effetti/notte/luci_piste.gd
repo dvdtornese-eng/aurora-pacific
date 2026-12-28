@@ -37,4 +37,4 @@ func fotogramma(occhio: Vector3, luci: LuciNotte) -> void:
 			var z: float = lerpf(x.poppa, x.prua, float(i) / (quante - 1))
 			var colore: Color = TESTATA if i == 0 else (FONDO if i == quante - 1 else (FILA if colori.is_empty() else colori[i % colori.size()]))
 			for lato: float in [-1.0, 1.0]:
-				luci.alone(x.punto(lato * (x.mezza + 2.0), z, 0.8), 4.5 if festa else 2.4, 1.8 if festa else 1.2, colore)
+				luci.alone(x.punto(lato * (x.mezza + 2.0), z, 0.8), 3.8 if festa else 2.0, 1.3 if festa else 0.8, colore)

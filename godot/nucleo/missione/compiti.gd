@@ -72,6 +72,8 @@ static func passo(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 		_: _pattuglia_libera(b, g)
 	if sq.capo == null:
 		return
+	if not tesse:
+		b.inseguimento.rompe(b, g)
 	sq.aggiorna(dt, b.aerei)
 	sq.eventi.clear()
 	var stile: int = PilotaIA.STILI.get(g.compito.get("stile", ""), PilotaIA.Stile.LIBERO)
@@ -463,6 +465,8 @@ static func _prede_di(b: Battaglia, g: GruppoMissione) -> Array[Aereo]:
 	var prede: Array[Aereo] = []
 	for nome: String in g.compito["gruppi"]:
 		prede.append_array(b.in_scena(StringName(nome)))
+	if g.ordinato == Ordini.Ordine.ATTACCA and Ordini.resta_in_vista(b, g):
+		prede = prede.filter(func(o: Aereo) -> bool: return Ordini.a_portata(b, o))
 	return prede
 
 
