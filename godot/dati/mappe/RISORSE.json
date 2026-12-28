@@ -1,6 +1,12 @@
 {
   "risorse": [
     {
+      "file": "midway_isole.*",
+      "origine": "Isole inventate per la Battaglia aperta, generate da noi (isole/cuoci/cuoci_midway_isole.py), nessuna fonte esterna",
+      "autore": "progetto Aurora Pacific",
+      "licenza": "propria"
+    },
+    {
       "file": "*.bin",
       "origine": "Quote e coste calcolate da noi (isole/cuoci/cuoci_*.py) dal mosaico Terrain Tiles (https://registry.opendata.aws/terrain-tiles/). Crediti chiesti dalla fonte: United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration.",
       "autore": "progetto Aurora Pacific; dati di quota: U.S. Geological Survey e NOAA",

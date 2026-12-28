@@ -6,6 +6,9 @@ const AL_MASSIMO: int = 60 * 420
 class Pilota extends SorgenteComandi:
 	var chi: PilotaFinto = PilotaFinto.new()
 
+	func _init() -> void:
+		chi.mira_precisa = false          # la ripresa rifà la partita dai soli comandi
+
 	func leggi(c: ComandiVolo, _passo: int) -> void:
 		var suoi: ComandiVolo = chi.decidi(Sessione.partita as Battaglia)
 		for campo: Dictionary in c.get_property_list():
@@ -62,7 +65,9 @@ func _con_la_scena(r: RipresaFinale, sipario: Sipario, m: Dictionary, p: Partita
 	Sessione.evento.connect(ascolta)
 	var passo: int = r.migliore.passo
 	var preda: int = r.migliore.preda
-	uguale(RipresaFinale._nemici(p as Battaglia), 0, "è l'ultimo rimasto")
+	for g: GruppoMissione in (p as Battaglia).gruppi.values():    # qualcuno può essere scappato: basta che nessuno combatta più
+		if g.squadra != p.giocatore.squadra:
+			uguale(g.attivi(), 0, "non combatte più nessuno")
 	r.prepara()
 	while r._corre.passo_n < passo - RipresaFinale.PRIMA:      # si rifà mentre si vola ancora, la partita vera non se ne accorge
 		Sessione.un_passo()

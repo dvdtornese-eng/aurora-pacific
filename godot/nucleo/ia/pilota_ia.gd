@@ -376,6 +376,7 @@ func _salva_la_velocita(a: Aereo) -> void:
 func _salva_dal_suolo(a: Aereo, mondo: MondoSim) -> void:
 	var v: Vector3 = a.vel
 	var suolo: float = maxf(mondo.quota_suolo(a.pos.x, a.pos.z), mondo.quota_suolo(a.pos.x + v.x * 2.5, a.pos.z + v.z * 2.5))
+	suolo = maxf(suolo, mondo.monte_davanti(a.pos.x, a.pos.z, v.x, v.z))
 	var libero_m: float = a.pos.y - suolo
 	var margine: float = 110.0 + maxf(0.0, -v.y) * 4.0
 	if manovra >= Manovre.Tipo.ANTICIPO and manovra <= Manovre.Tipo.RIENTRO or manovra >= Manovre.Tipo.PASSAGGI:

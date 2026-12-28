@@ -33,6 +33,18 @@ func _naviga(fps: float, secondi: float, virata: float) -> RottaNave:
 	return r
 
 
+## se il mare si disegnasse prima della terra, sotto un'isola o sull'entroterra si pagherebbe un mare intero che non si vede
+func prova_il_mare_si_disegna_dopo_terra_e_mezzi() -> void:
+	var mare: Oceano = _mare("web")
+	var visti: int = 0
+	for n: Node in mare.find_children("*", "MeshInstance3D", true, false):
+		var m := (n as MeshInstance3D).material_override as ShaderMaterial
+		if m != null and m.shader == Oceano.SHADER:
+			visti += 1
+			verifica(m.render_priority > 0, "dopo gli opachi a priorità 0 (%d)" % m.render_priority)
+	verifica(visti >= 2, "anelli e gonna (%d)" % visti)
+
+
 func prova_la_scia_dritta_resta_dritta() -> void:
 	var r: RottaNave = _naviga(60.0, 90.0, 0.0)
 	uguale(r.punti().size(), 0, "rotta dritta: nessun punto da mandare allo shader")

@@ -24,6 +24,7 @@ func _init(piano: Array, ogni: float, b: Battaglia) -> void:
 
 
 func decidi(b: Battaglia) -> ComandiVolo:
+	mira_ferma(b)
 	comandi.azzera()
 	var io: Aereo = b.giocatore
 	if not io.vivo:

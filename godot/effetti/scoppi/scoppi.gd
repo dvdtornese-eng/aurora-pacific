@@ -13,8 +13,12 @@ extends Node3D
 const SHADER: Shader = preload("res://effetti/scoppi/particelle.gdshader")
 const POSTI_PC: int = 28          ## effetti interi insieme
 const POSTI_TELEFONO: int = 14
+const VICINO_DA_VEDERE: float = 5000.0      ## m: oltre, una bomba è un puntino e il posto lo cede
+const DA_VEDERE: float = 3.0       ## s: un aereo, una bomba o un siluro appena scoppiati non cedono il posto alla contraerea (25/12: vicino a una nave sparivano appena nati)
 const PARTICELLE: int = 64        ## per effetto
 const COLPETTI: int = 480         ## particelle dei colpi piccoli, ad anello
+const CORTINA: int = 1350         ## particelle degli scoppi contraerei lontani, ad anello: nove per salva, 150 salve in cielo
+const SALVA_COLPI: int = 3        ## da lontano ogni scoppio si vede come una salva di tre, aperta sopra il bersaglio
 const SBUFFI_AEREO: int = 128     ## fumo e fuoco di un aereo colpito, ad anello
 const NUMERI: int = 20            ## numeri per particella: 12 di posizione, 4 di colore, 4 liberi
 const VIA_FOGLI: String = "res://effetti/fogli/"
@@ -44,6 +48,9 @@ var _caso: RandomNumberGenerator = RandomNumberGenerator.new()   ## solo per l'o
 var _dati: PackedFloat32Array = []
 var _colpetti: MultiMesh
 var _colpetto_n: int = 0
+var _cortina: MultiMesh
+var _cortina_n: int = 0
+var _strati_cortina: Array = []
 var _quadro: ArrayMesh
 var _strati_aerei: Array = []
 
@@ -85,6 +92,12 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	var nodo: MultiMeshInstance3D = _crea_nodo(_colpetti)
 	nodo.material_override = _materiale(piccoli, RicetteScoppi.FOGLI_COLPETTI)
 	nodo.custom_aabb = AABB(Vector3(-40000.0, -2000.0, -40000.0), Vector3(80000.0, 22000.0, 80000.0))
+	_strati_cortina = _completa(RicetteScoppi.CORTINA["strati"], RicetteScoppi.CORTINA["fogli"])
+	_cortina = MultiMesh.new()
+	_prepara_multimesh(_cortina, CORTINA)
+	var lontani: MultiMeshInstance3D = _crea_nodo(_cortina)
+	lontani.material_override = _materiale(_strati_cortina, RicetteScoppi.CORTINA["fogli"])
+	lontani.custom_aabb = nodo.custom_aabb
 	svuota()
 
 
@@ -100,6 +113,9 @@ func svuota() -> void:
 	_colpetto_n = 0
 	if _colpetti != null:
 		_colpetti.visible_instance_count = 0
+	_cortina_n = 0
+	if _cortina != null:
+		_cortina.visible_instance_count = 0
 
 
 func lancia(nome: StringName, pos: Vector3, scala: float = 1.0, verso: Vector3 = Vector3.UP, vel: Vector3 = Vector3.ZERO, suolo: float = 0.0, gia_da: float = 0.0, tinta: Color = Color.WHITE) -> int:
@@ -124,6 +140,12 @@ func lancia(nome: StringName, pos: Vector3, scala: float = 1.0, verso: Vector3 =
 	var lontano: float = distanza(pos)
 	for s: Dictionary in _in_ordine(_ricette[nome], RenderingServer.get_current_rendering_method() == "gl_compatibility"):
 		n = _riempi(s, n, pos, scala, verso, vel, suolo, lontano, Mondo.tempo - gia_da, PARTICELLE)
+	if r.has("cresce"):            # si ingrandisce con la distanza a ogni fotogramma: chi passa accanto lo vede della sua misura vera
+		var piu_a_lungo: float = pow(clampf(lontano / SI_VEDE_FINO_A, 1.0, r["cresce"]), 0.25)
+		p.libero_da += float(r["durata"]) * (piu_a_lungo - 1.0)
+		for i: int in n:
+			_dati[i * NUMERI + 10] *= piu_a_lungo
+			_dati[i * NUMERI + 18] = r["cresce"]
 	if tinta != Color.WHITE:       # l'acqua colorata delle granate navali
 		for i: int in n:
 			_dati[i * NUMERI + 12] *= tinta.r
@@ -193,17 +215,46 @@ func colpetto(nome: StringName, pos: Vector3, scala: float = 1.0, verso: Vector3
 				_dati[o + 12] = t.r
 				_dati[o + 13] = t.g
 				_dati[o + 14] = t.b
-	var rid: RID = _colpetti.get_rid()
+	_colpetto_n = _in_anello(_colpetti, COLPETTI, _colpetto_n, n)
+
+
+## uno scoppio contraereo lontano: una salva di tre in un disegno che è sempre quello, senza occupare i posti degli effetti interi. Il primo
+## è dove scoppia davvero; gli altri si aprono lì attorno e più in alto, così sopra le navi si forma la cortina che dice dove sono gli aerei
+func cortina(pos: Vector3, scala: float = 1.0) -> void:
+	if _cortina == null or not pos.is_finite():
+		return
+	_caso.seed = hash([&"cortina", _cortina_n, roundi(pos.x * 8.0), roundi(pos.z * 8.0)])
+	var n: int = 0
+	var lontano: float = distanza(pos)
+	var sera: float = maxf(Mondo.buio(), smoothstep(16.5, 17.5, Mondo.ora))     # al tramonto il fumo nero si vede già poco
+	var grande: float = scala * clampf(lontano / 2500.0, 1.0, 1.8)      # a chilometri di distanza si devono ancora contare
+	for colpo: int in SALVA_COLPI:
+		var qui: Vector3 = pos
+		if colpo > 0:
+			qui += Vector3(_caso.randf_range(-110.0, 110.0), _caso.randf_range(0.0, 350.0), _caso.randf_range(-110.0, 110.0))
+		for s: Dictionary in _strati_cortina:
+			var primo: int = n
+			n = _riempi(s, n, qui, grande, Vector3.UP, Vector3.ZERO, -1.0e6, lontano, Mondo.tempo + 0.17 * colpo, 16)
+			if s["disegno"] is int:         # il bagliore: col buio la cortina sono le vampate, che restano di più
+				for i: int in range(primo, n):
+					_dati[i * NUMERI + 10] *= lerpf(1.0, 4.0, sera)
+	_cortina_n = _in_anello(_cortina, CORTINA, _cortina_n, n)
+
+
+# le prime `n` particelle di _dati vanno in un disegno ad anello che ne ha scritte `scritte`; restituisce quante ne ha adesso
+func _in_anello(mm: MultiMesh, capienza: int, scritte: int, n: int) -> int:
+	var rid: RID = mm.get_rid()
 	for i: int in n:
-		var k: int = _colpetto_n % COLPETTI
-		_colpetto_n += 1
+		var k: int = scritte % capienza
+		scritte += 1
 		var o: int = i * NUMERI
 		RenderingServer.multimesh_instance_set_transform(rid, k, Transform3D(
 			Vector3(_dati[o], _dati[o + 4], _dati[o + 8]), Vector3(_dati[o + 1], _dati[o + 5], _dati[o + 9]),
 			Vector3(_dati[o + 2], _dati[o + 6], _dati[o + 10]), Vector3(_dati[o + 3], _dati[o + 7], _dati[o + 11])))
 		RenderingServer.multimesh_instance_set_color(rid, k, Color(_dati[o + 12], _dati[o + 13], _dati[o + 14], _dati[o + 15]))
 		RenderingServer.multimesh_instance_set_custom_data(rid, k, Color(_dati[o + 16], _dati[o + 17], _dati[o + 18], _dati[o + 19]))
-	_colpetti.visible_instance_count = mini(_colpetto_n, COLPETTI)
+	mm.visible_instance_count = mini(scritte, capienza)
+	return scritte
 
 
 ## un disegno vuoto per il fumo e il fuoco di un aereo o di una nave (li scrivono aerei.gd e navi.gd con `sbuffo`)
@@ -379,6 +430,8 @@ func _libera(pos: Vector3) -> Posto:
 		if p.id < 0:
 			return p
 		var v: float = distanza(p.pos) * (0.4 if p.libero_da == INF else 1.0) + (Mondo.tempo - p.nato) * 150.0
+		if p.nome != &"flak" and p.libero_da != INF and absf(Mondo.tempo - p.nato) < DA_VEDERE and distanza(p.pos) < VICINO_DA_VEDERE:
+			v -= 1.0e5
 		if v > voto:
 			voto = v
 			peggio = p

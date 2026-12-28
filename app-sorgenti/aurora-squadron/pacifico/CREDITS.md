@@ -105,6 +105,7 @@ della loro licenza; nella versione per il sito basta questo elenco [DA VERIFICAR
 | Mappa dei riflessi | Cotta in codice in `src/grafica/ambiente.js` | Nostra |
 | Onde, caustiche e schiuma del mare | Calcolate in codice in `src/grafica/mare.js` (spettro di Phillips, rumore di Worley) | Nostre |
 | Atollo di Midway | Disegnato a mano in `src/sim/mondo.js`, forme approssimate [DA VERIFICARE] | Nostro |
+| Isole attorno a Midway (Godot, Battaglia aperta: vulcano, cono, monti, faraglioni, basi, fumo) | Inventate: forme e colori da `godot/isole/cuoci/cuoci_midway_isole.py` | Nostro |
 | Mitsubishi A6M2 "Zero" e navi provvisori (si vedono finché i modelli veri si caricano), sacchi delle postazioni, camion e jeep, segnalini dei nemici | Fatti in codice in `src/nemici3d.js`, misure da dati pubblici: 9,06 m × 12 m | Nostro |
 | Base nemica (isola vulcanica a est dell'atollo) | Inventata in `src/sim/mondo.js`, provvisoria | Nostro |
 | Texture del fumo e degli scoppi | Disegnata in codice su canvas | Nostra |
@@ -325,3 +326,7 @@ Scaricati da Sketchfab con l'accesso di Davide. Tutti modificati con `godot/stru
 - Emblemi (`godot/interfaccia/emblemi/`): disegnati da noi.
 - Quote delle mappe (`godot/dati/mappe/`), dal mosaico Terrain Tiles: United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration.
 - Controllo completo di licenze e autori: `docs/godot/LICENZE-G9.md`.
+
+## Sparo del gioco Godot (24/12, `godot/effetti/fogli/sparo.webp`)
+
+Vampate, colpi e fumo ritagliati (`godot/strumenti/effetti/ritaglia-sparo.py`) dalla tavola di riferimento che Davide ha disegnato con Gemini (Google) e consegnato al progetto.
