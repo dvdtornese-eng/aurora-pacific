@@ -134,7 +134,7 @@
   "larghezza": 11.3,
   "fonte": "https://en.wikipedia.org/wiki/Porter-class_destroyer [misure DA VERIFICARE]",
   "uso": "I conduttori americani con le torrette binate: Porter, Clark, Phelps, Balch.",
-  "cambia": "numero tolto, quattro torri binate più grandi (a poppa una sopraelevata su una tuga), plancia più grande, alberi a treppiede.",
+  "cambia": "numero tolto, quattro torri binate più grandi (a poppa una sopraelevata su una tuga), plancia più grande, treppiede solo sull’albero di prua (quello di poppa fu tolto nel 1941).",
   "torri": [
    [
     1,
@@ -316,66 +316,6 @@
     "inclina": [
      -0.23,
      0.36
-    ]
-   },
-   {
-    "da": {
-     "x": [
-      -0.6,
-      0.6
-     ],
-     "y": [
-      -20.6,
-      -17.4
-     ],
-     "z": [
-      9,
-      14
-     ]
-    },
-    "sposta": [
-     -3.0,
-     5.5,
-     -3.1
-    ],
-    "scala": [
-     1,
-     1,
-     2.12
-    ],
-    "inclina": [
-     0.28,
-     -0.52
-    ]
-   },
-   {
-    "da": {
-     "x": [
-      -0.6,
-      0.6
-     ],
-     "y": [
-      -20.6,
-      -17.4
-     ],
-     "z": [
-      9,
-      14
-     ]
-    },
-    "sposta": [
-     3.0,
-     5.5,
-     -3.1
-    ],
-    "scala": [
-     1,
-     1,
-     2.12
-    ],
-    "inclina": [
-     -0.28,
-     -0.52
     ]
    },
    {
