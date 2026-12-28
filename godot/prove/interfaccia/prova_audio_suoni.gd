@@ -93,6 +93,47 @@ func prova_i_cannoni_lontani_hanno_il_loro_suono() -> void:
 			verifica(d.tab.scheda(StringName(chiave)) != null, "la scheda %s esiste" % chiave)
 
 
+## R08: l'attacco a una nave o a una base dei tuoi si sente anche da 15 km, dalla sua parte; quello ai nemici resta com'era
+func prova_l_allarme_dei_tuoi_arriva_da_ogni_distanza() -> void:
+	_monta()
+	var nostra: Aereo = _nemico(90, p.giocatore.pos + Vector3(900.0, 0.0, 0.0), Vector3(100.0, 0.0, 0.0))
+	nostra.squadra = p.giocatore.squadra
+	var loro: Aereo = _nemico(91, p.giocatore.pos + Vector3(1900.0, 0.0, 0.0), Vector3(100.0, 0.0, 0.0))
+	_avanti(0.1)     # il direttore sa dov'è chi ascolta
+	# prima uno scafo nemico colpito accanto: la sua sirena non deve togliere il posto all'allarme dei tuoi
+	_evento(Evento.Tipo.ALLARME, 500.0, loro.id, &"nave")
+	for caso: Array in [[&"nave", &"allarme_mio"], [&"base", &"sirena_mia"]]:
+		_evento(Evento.Tipo.ALLARME, 15000.0, nostra.id, caso[0])
+		var suo: VoceAudio = _voce(caso[1])
+		verifica(suo != null, "%s a 15 km: l'allarme parte" % caso[0])
+		if suo == null:
+			continue
+		var l: AudioStreamPlayer3D = suo.lettore as AudioStreamPlayer3D
+		var verso: Vector3 = l.position - Mondo.in_scena(d.ascolto())
+		verifica(l.max_distance == 0.0 and verso.length() <= suo.scheda.unit + 1.0 and verso.normalized().dot(Vector3.FORWARD) > 0.99,
+				"%s: viene dalla sua direzione, abbastanza vicino da sentirsi (%.0f m)" % [caso[0], verso.length()])
+		var meno: float = suo.db - l.volume_db
+		verifica(meno > 3.0 and meno <= PoolVoci.LONTANO_MAX_DB + 0.1, "%s: da lontano è più piano, ma non di troppo (%.1f dB)" % [caso[0], meno])
+	_evento(Evento.Tipo.ALLARME, 15000.0, loro.id, &"base")
+	verifica(_voce(&"sirena") == null and _voce(&"sirena_mia") != null, "la sirena di una base nemica a 15 km non si sente")
+
+
+## «esplosione e suono che danno gusto»: i radiogrammi abbassano il mondo di 16 dB, ma non il colpo a segno né l'abbattimento
+func prova_la_radio_non_abbassa_le_conferme() -> void:
+	var t: TabellaSuoni = TabellaSuoni.unica()
+	for chiave: String in (t.grezza["conferme"] as Dictionary):
+		if t.schede.has(StringName(chiave)):
+			verifica(not BusAudio.MONDO.has(t.scheda(StringName(chiave)).bus) and t.scheda(StringName(chiave)).bus != &"Voci",
+					"%s sta su un bus che la radio non abbassa (%s)" % [chiave, t.scheda(StringName(chiave)).bus])
+
+
+func _voce(chiave: StringName) -> VoceAudio:
+	for v: VoceAudio in d.voci.voci:
+		if v.scheda.chiave == chiave:
+			return v
+	return null
+
+
 func prova_siluri_a_vuoto_non_esplodono() -> void:
 	_monta()
 	_evento(Evento.Tipo.SCOPPIO_BOMBA, 500.0, -1, &"mare", 0.0)

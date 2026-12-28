@@ -200,6 +200,9 @@ func _dal_mondo(e: Evento, riga: Dictionary, mio: bool) -> void:
 	var su_di_me: bool = mio and riga.has("su_di_me")
 	if su_di_me:
 		chiavi = (riga.get("su_di_me_per_nome", {}) as Dictionary).get(String(e.nome), riga["su_di_me"])
+	# l'attacco è su una nave o una base dei tuoi: un allarme suo, che si sente a ogni distanza e ha la sua pausa
+	if riga.has("ai_miei") and _dei_miei(e.chi):
+		chiavi = (riga.get("ai_miei_per_nome", {}) as Dictionary).get(String(e.nome), riga["ai_miei"])
 	var db: float = 0.0
 	var scala: float = 1.0
 	# un siluro che non trova niente affonda in silenzio; uno difettoso batte sullo scafo e basta
@@ -215,6 +218,12 @@ func _dal_mondo(e: Evento, riga: Dictionary, mio: bool) -> void:
 		Evento.Tipo.TOCCO:
 			db = clampf(e.forza - 3.0, -4.0, 4.0)
 	_metti_in_coda(chiavi, e, su_di_me, db, scala, riga if not su_di_me else {})
+
+
+func _dei_miei(id: int) -> bool:
+	var p: Partita = Sessione.partita
+	var m: Mezzo = p.mezzo(id) if id >= 0 else null
+	return m != null and p.giocatore != null and m.squadra == p.giocatore.squadra
 
 
 func _metti_in_coda(chiavi: Array, e: Evento, subito: bool, db: float = 0.0, scala: float = 1.0, riga: Dictionary = {}) -> void:
