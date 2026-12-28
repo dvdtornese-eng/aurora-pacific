@@ -412,6 +412,98 @@ func prova_l_obiettivo_degli_altri_non_e_mio() -> void:
 		verifica((inf.punti > prima[1]) == vicino, "%s: punti solo se c'era (vicino: %s)" % [id, vicino])
 
 
+## 28/12: un siluro che manca la nave corre altri quattro minuti, e «scorta gli aerosiluranti fino alla portaerei» restava aperto mentre loro erano già
+## tornati a casa. L'ondata finisce quando l'ultimo siluro ha passato la nave, non quando si ferma
+func prova_la_scorta_finisce_quando_hanno_colpito() -> void:
+	for seme: int in [5, 7]:                      # partite in cui un siluro va a vuoto
+		var b: Battaglia = _apri(seme, {"aereo": "f4f"})
+		var ultimo_lancio: float = -1.0
+		while b.secondi() < 200.0 and not b.infinita.ondate.finita(&"tbf_midway"):
+			var c: ComandiVolo = ComandiVolo.new()
+			b.tieni_dritto(c)
+			_passo(b, c)
+			for e: Evento in b.eventi:
+				if e.tipo == Evento.Tipo.SGANCIO and b.gruppo_di(e.chi) == &"tbf_midway":
+					ultimo_lancio = b.secondi()
+		verifica(ultimo_lancio > 0.0, "seme %d: hanno lanciato" % seme)
+		verifica(b.infinita.ondate.finita(&"tbf_midway") and b.secondi() - ultimo_lancio < 75.0, "seme %d: finito %.0f s dopo l'ultimo siluro" % [seme, b.secondi() - ultimo_lancio])
+
+
+## 28/12: si gioca all'infinito «in modo che il giocatore non se ne deve accorgere». Affondata la Akagi, la portaerei che arriva al suo posto è un'altra: altro
+## nome sullo schermo e altro obiettivo. E il nome è quello della nave, non del modello: la Kirishima non si chiama Haruna, la Enterprise non si chiama Yorktown
+func prova_chi_torna_e_un_altra_nave() -> void:
+	var b: Battaglia = _apri(3, {"aereo": "sbd", "carico": "bombe"}, true)
+	_passo(b, ComandiVolo.new())
+	var nomi: Dictionary[String, int] = {}
+	for d: Dictionary in b._dati["navi"]:
+		verifica((d["nomi"] as Array).size() >= 3 and b.per_nave[StringName(d["id"])].insegna == String(d["id"]).to_upper(), "%s si chiama col suo nome (%s)" % [d["id"], b.per_nave[StringName(d["id"])].insegna])
+		for n: String in d["nomi"]:
+			nomi[n] = nomi.get(n, 0) + 1
+	uguale(nomi.keys().filter(func(n: String) -> bool: return nomi[n] > 1), [], "nessuna nave ha il nome di un'altra")
+	var inf: Infinita = b.infinita
+	var si_chiede: Callable = func() -> Array: return inf.dati["episodi"].filter(func(e: Dictionary) -> bool: return e.has("nome") and e["su"] == ["akagi"] and inf._si_puo(b, e)).map(func(e: Dictionary) -> String: return e["nome"])
+	uguale(si_chiede.call(), ["Akagi"], "si chiede di affondare la Akagi")
+	for i: int in 12:
+		b.colpisci(&"akagi", b.giocatore.id)
+	uguale(si_chiede.call(), [], "affondata, non si chiede più")
+	Riserve.nave(b, &"akagi", Vector3(-13600.0, 0.0, -14200.0), 90.0)
+	uguale(b.per_nave[&"akagi"].insegna, "ZUIHO", "quella che arriva ha un altro nome")
+	uguale(si_chiede.call(), ["Zuiho"], "e l'obiettivo è il suo")
+	var testi: Dictionary = ModoAtollo.testi_obiettivi(b._dati, JSON.parse_string(FileAccess.get_file_as_string("res://dati/modi/testi.json"))["atollo"])
+	uguale(testi["atollo.obiettivo.affonda_akagi_2"]["it"], "Affonda la portaerei Zuiho", "scritto in italiano")
+	for o: Dictionary in b._dati["obiettivi"]:
+		if String(o["id"]).begins_with("affonda_"):
+			verifica(testi.has(o["testo"]), "%s ha il suo testo" % o["id"])
+	var loro: Dictionary = ModoAtollo.testi_obiettivi(_apri(3, {"aereo": "d3a", "carico": "bombe"})._dati, JSON.parse_string(FileAccess.get_file_as_string("res://dati/modi/testi.json"))["atollo"])
+	uguale([loro["atollo.obiettivo.affonda_astoria"]["it"], loro["atollo.obiettivo.affonda_astoria"]["fr"], loro["atollo.obiettivo.affonda_harris"]["it"]],
+		["Affonda l'Astoria", "Coule l'Astoria", "Affonda la Harris"], "l'articolo davanti a una vocale")
+
+
+## 28/12: la radio non racconta che le cose tornano («ne sta arrivando un'altra», «hanno riparato la stazione»)
+func prova_la_radio_non_dice_che_si_ricomincia() -> void:
+	var t: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/modi/testi.json"))["atollo"]
+	var dicono: PackedStringArray = []
+	for k: String in t:
+		for spia: String in ["riparat", "di nuovo in piedi", "funziona di nuovo", "ne sta arrivando"]:
+			if k.begins_with("radio.") and (t[k]["it"] as String).to_lower().contains(spia):
+				dicono.append(k)
+	uguale(dicono, PackedStringArray(), "nessuna frase racconta che è stato rifatto")
+
+
+## 28/12: uno sbarco a tredici chilometri non si fa in tempo a fermarlo, e quando falliva la radio diceva «questa è andata male» a chi non c'era mai stato.
+## E ciò che si è appena distrutto non torna in piedi alle spalle di chi è lì a due passi
+func prova_non_si_chiede_l_impossibile() -> void:
+	var b: Battaglia = _apri(4, {"aereo": "f4f"})
+	while b.secondi() < 20.0 and (b.schiera.sbarchi == null or b.schiera.sbarchi.in_corsa(b, &"mezzi") < 2):
+		_passo(b, ComandiVolo.new())
+	var inf: Infinita = b.infinita
+	var sbarco: Dictionary = inf.episodio("sbarco")
+	verifica(b.schiera.sbarchi.in_corsa(b, &"mezzi") >= 2, "i mezzi stanno correndo")
+	verifica(inf._lontano(b, sbarco) > 12000.0 and not inf._si_puo(b, sbarco), "dalle portaerei non si chiede di fermare lo sbarco (%.0f m)" % inf._lontano(b, sbarco))
+	b.giocatore.pos = b.luogo(&"spiaggia") + Vector3(3000.0, 400.0, 0.0)
+	verifica(inf._si_puo(b, sbarco), "da vicino sì")
+	inf.aperti["difesa"] = "sbarco"
+	for vicino: bool in [false, true]:
+		inf.provato["difesa"] = b.secondi()             # la pista ha appena cercato qualcosa di più vicino: non vuol dire che lui ci sia stato
+		inf.c_era.erase("sbarco")
+		b.giocatore.pos = b.luogo(&"spiaggia") + Vector3(3000.0 if vicino else -14000.0, 400.0, 0.0)
+		inf.aperti["difesa"] = "sbarco"
+		b.storia.stati["sbarco"] = &"fallito"
+		inf._radio_al = -INF
+		b.eventi.clear()
+		inf._episodi(b, b.secondi())
+		uguale(inf.persi, int(vicino), "vicino %s: perso solo se c'era" % vicino)
+		uguale(b.eventi.any(func(e: Evento) -> bool: return e.tipo == Evento.Tipo.RADIO and String(e.nome).contains("male_")), vicino, "vicino %s: la radio ne parla solo se c'era" % vicino)
+	var hangar: Installazione = b.installazioni[&"hangar"]
+	hangar.vivo = false
+	b._cade(hangar, b.giocatore.id)
+	inf.libero_da["hangar"] = -1000.0
+	for m: float in [3500.0, 7000.0]:
+		b.giocatore.pos = hangar.pos - b.giocatore.avanti() * -m + Vector3(0.0, 300.0, 0.0)     # gli volta le spalle
+		inf._terra(b, b.secondi())
+		uguale(b.installazioni[&"hangar"].vivo, m > Riserve.RIFATTO, "a %d m di spalle" % m)
+
+
 ## gli obiettivi sono facoltativi e stanno aperti insieme, uno per lettera, come in una partita a conquista: si va dove si vuole, e chi li
 ## lascia perdere non perde niente e non sente la radio lamentarsi
 func prova_obiettivi_facoltativi() -> void:
