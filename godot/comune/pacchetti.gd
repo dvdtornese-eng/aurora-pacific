@@ -162,6 +162,8 @@ static func monta(n: StringName) -> int:
 		push_error("pacchetto illeggibile: " + n)
 		return -1
 	montati[n] = true
+	if n == Taglio.VOLO:
+		Traduzioni.voci()
 	return 1
 
 
@@ -216,6 +218,8 @@ static func prendi(nomi: Array[StringName], avanza: Callable = Callable()) -> bo
 				push_error("pacchetto illeggibile: " + n)
 				return false
 			montati[n] = true
+			if n == Taglio.VOLO:
+				Traduzioni.voci()
 			fatto += pesi[n]
 			da_fare.erase(n)
 		if avanza.is_valid():

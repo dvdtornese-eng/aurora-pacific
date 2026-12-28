@@ -44,9 +44,10 @@ larghezza nord-sud di Sand (viene circa 2 km contro 1,6 attesi); orientamento e 
 l'isola è stata allargata dove serve); profondità di laguna, corona e scarpata; strade, piazzole, piazzale; posto della collinetta.
 
 ## Isole attorno (25/12, solo Battaglia aperta)
-Seconda mappa `midway_isole` (inventata, 32,8 km, `isole/cuoci/cuoci_midway_isole.py`) sovrapposta a Midway quando lo scenario ha
+Seconda mappa `midway_isole` (inventata, 41 km, passo 40 m, `isole/cuoci/cuoci_midway_isole.py`) sovrapposta a Midway quando lo scenario ha
 `ambiente.contorno` (oggi solo `dati/modi/midway.json`): vulcano che fuma (920 m), cono, isola di monti, faraglioni, tre isole per le basi
-(ovest con pista «ovest», sud giapponese, est americana; punti `base_*`). Disegno: nodo `Isole` figlio (`Isole.imposta_contorno`);
+(ovest con pista «ovest», sud giapponese, est americana; punti `base_*`). Dal 25/12 sera anche 14 isolette sullo sfondo (quasi tutte attorno al confine, 18-20 km dal centro dell'area) e basi ovest e
+sud più grandi; il tetto di quota della battaglia è `area.tetto_m` = 10000. Disegno: nodo `Isole` figlio (`Isole.imposta_contorno`);
 simulazione: `MondoSim` prende la quota più alta, l'IA scansa i monti (`monte_davanti`, `aggira`). Prova `mondo/prova_midway_isole`.
 
 ## Per le altre aree

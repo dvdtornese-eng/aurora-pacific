@@ -210,6 +210,36 @@ func prova_finito_il_volo_gli_aerei_colpiti_riprendono_la_vernice() -> void:
 
 
 ## Davide, 23/12: la contraerea fa tremare lo schermo, di più se colpisce, poco e solo da vicino se sfiora; la mira non si tocca
+## Davide, 25/12: «ogni nave ne fa partire tipo 4-5 max in base a quanto sono grandi», e meno fitti anche le postazioni a terra.
+## Il nucleo spara quanto vuole: in cielo se ne disegnano al più questi per tiratore
+func prova_pochi_colpi_in_cielo_per_nave() -> void:
+	for caso: Array in [[&"portaerei", 5], [&"incrociatore", 4], [&"cacciatorpediniere", 3], [&"trasporto", 2], [&"", 2]]:
+		var fx: Effetti = _effetti()
+		var nave := Nave.new()
+		nave.id = 700
+		nave.classe = caso[0]
+		var arma := Batteria.new()
+		arma.id = 900
+		arma.a_bordo = nave if caso[0] != &"" else null     # senza classe: una postazione a terra
+		fx._batterie = [arma] as Array[Batteria]
+		var insieme: int = 0
+		for i: int in 600:                                    # dieci secondi, quattro colpi traccianti a ogni passo
+			Mondo.tempo += 1.0 / 60.0
+			for c: int in 4:
+				var colpo: Evento = _evento(Evento.Tipo.SPARO, arma.id, 1.0, &"tipo96")
+				colpo.pos = POSTO + Vector3(float(c) * 3.0, 0.0, 0.0)
+				colpo.verso = Vector3.UP
+				fx.evento(colpo)
+			insieme = maxi(insieme, fx.traccianti.in_volo())
+		var chi: String = String(caso[0]) if caso[0] != &"" else "postazione a terra"
+		var partiti: int = fx.traccianti._numero
+		verifica(insieme <= int(caso[1]), "%s: al più %d colpi insieme (%d)" % [chi, caso[1], insieme])
+		verifica(insieme >= int(caso[1]) - 1 and partiti >= int(caso[1]) * 3 and partiti <= int(caso[1]) * 7,
+			"%s: e continua a sparare (%d in dieci secondi)" % [chi, partiti])
+		fx.queue_free()
+		_palco.queue_free()
+
+
 func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
 	# Davide, 24/12: «la vibrazione è eccessiva, quasi da impedire di giocare»: a colpo pieno al massimo 3 punti sui 390 di un iPhone di lato
 	var regia: GDScript = load("res://regia/regia.gd")
@@ -499,6 +529,9 @@ func prova_il_colpo_ha_la_prospettiva() -> void:
 		verifica(lontano.y < 0.6 and lontano.y < vicino_.y, "%s: e sbiadisce (%.2f, %.2f)" % [nome, vicino_.y, lontano.y])
 	# 25/12, vicino a una corazzata: i suoi colpi accanto alla camera erano raggi lunghi mezzo schermo. Si guarda anche la scena `nave-passa`
 	verifica(Traccianti.aspetto(Traccianti.DI_BORDO_AEREI, 3.0, 780.0, 60.0).x <= 1.0, "quelli di navi e terra restano un filo anche a tre metri")
+	# 25/12 22:07: «sembrano aghi, poco poco più spessi ma proprio poco». Larghezza intera in punti su un iPhone di lato
+	var filo: float = 2.0 * Traccianti.aspetto(Traccianti.DI_BORDO_AEREI, 400.0, 585.0, 60.0).x
+	verifica(filo >= 1.5 and filo <= 2.0, "né aghi né bastoni (%.2f punti)" % filo)
 	verifica(Traccianti.CORTA_BORDO <= 0.1 and codice.contains("t = mix(h, t, q * h.z / mix(t.z, h.z, q));"), "e non sono mai più lunghi di un decimo di schermo")
 	verifica(Traccianti.aspetto(Traccianti.DI_BORDO_AEREI, 3000.0, 780.0, 60.0).y >= Traccianti.PIENA_BORDO - 1e-4, "la contraerea lontana si vede ancora")
 
