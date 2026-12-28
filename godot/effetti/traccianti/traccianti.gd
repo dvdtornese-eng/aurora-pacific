@@ -5,8 +5,9 @@ extends Node3D
 ## cade li calcola lo shader da `tempo_mondo`. Solo le vampe si riscrivono, per restare sulla canna dell'aereo.
 ## Le posizioni sono in coordinate VERE (quelle della simulazione): lo shader toglie `origine`.
 ##
-## La luce colorata (il tracciante) si vede solo per i primi `tratto` metri dalla canna; poi resta il proiettile, un puntino, fino a `brucia`
-## secondi (Davide, 24/12: «traccia breve e poi sparisce, rimane solo il proietto minuscolo»).
+## Aspetto (Davide, 24/12 12:52: la prima versione, quella del 22/12): niente linee di luce. Ogni colpo lascia nell'aria una scia sottile di
+## fumo che si allarga e si scioglie; il proiettile è un puntino chiaro; la vampa è un soffio.
+## Navi e armi a terra (Davide, 25/12: «molto più sottili e semplici, senza fumi»): solo una linea breve e finissima, niente scia né sbuffo.
 ##
 ##   spara(da, vel, vita, tipo, chi, k, nato) -> id   vel = velocità vera del colpo (con quella dell'aereo), k = resistenza (1/m)
 ##   ferma(id, tempo)                      il colpo ha toccato a quell'ora del mondo: la testa si ferma, la coda la raggiunge
@@ -15,23 +16,20 @@ extends Node3D
 ##   svuota(), imposta_profilo(p)
 ## Qui si disegna e basta: chi colpisce chi e quando lo decide la simulazione.
 
-## Per tipo. raggio: metà larghezza della punta del colpo, in metri (l'alone attorno è largo alcune volte tanto); lungo: lunghezza di colpo e scia (m);
-## tratto: metri di tracciante dalla canna; striscia: la scia del foglio (0 mitragliatrice, 2 cannone); vampa: grandezza della vampa (m); cella: la stella del foglio (0 piccola, 2 grande,
-## 3 fuoco di cannone); brucia: secondi in cui il colpo si disegna (tracciante e poi proiettile).
-## L'aspetto è la tavola di Davide (24/12: `effetti/fogli/sparo.webp`, ritagliata da `strumenti/effetti/ritaglia-sparo.py`): punta chiara, alone rosso,
-## scia sottile che sfuma in fumo, stella con scintille alla canna, fumo grigio; il cannone ha vampata più grande e fumo più denso. Dal vecchio gioco
-## solo ritmo e velocità. Restano le sue regole: sottili, brevi, spariscono presto, prospettiva vera, dritti.
+## Per tipo. raggio e lungo: metà larghezza e lunghezza del proiettile che si vede in testa (m); scia: metà larghezza del fumo che lascia (m, da
+## fresco è un quinto, poi si apre); resta: secondi in cui il fumo si scioglie; vampa: grandezza del soffio di luce alla bocca (m);
+## brucia: secondi in cui il colpo si disegna. Dopo l'ultima raffica di un aereo in un secondo il cielo è pulito.
 ## tenuto in memoria con lo script: liberato alla chiusura della scena, il programma della scheda si rifà in volo
 const SHADER: Shader = preload("res://effetti/traccianti/traccianti.gdshader")
 const TIPI: Array[Dictionary] = [
-	{"nome": &"usa_50", "raggio": 0.085, "lungo": 14.0, "tratto": 130.0, "striscia": 0, "vampa": 0.40, "cella": 0, "brucia": 0.90},
-	{"nome": &"usa_30", "raggio": 0.065, "lungo": 11.0, "tratto": 115.0, "striscia": 0, "vampa": 0.33, "cella": 0, "brucia": 0.85},
+	{"nome": &"usa_50", "raggio": 0.05, "lungo": 7.0, "scia": 0.42, "resta": 0.75, "vampa": 0.24, "brucia": 0.50},
+	{"nome": &"usa_30", "raggio": 0.04, "lungo": 6.0, "scia": 0.32, "resta": 0.65, "vampa": 0.20, "brucia": 0.45},
 	# [DA VERIFICARE] misure dei 7,7 e dei 20 mm giapponesi, dei 20 americani, dei 40 e dei 25 di bordo
-	{"nome": &"giappone_77", "raggio": 0.065, "lungo": 11.0, "tratto": 115.0, "striscia": 0, "vampa": 0.33, "cella": 0, "brucia": 0.85},
-	{"nome": &"giappone_20", "raggio": 0.12, "lungo": 16.0, "tratto": 160.0, "striscia": 2, "vampa": 0.62, "cella": 2, "brucia": 0.90},
-	{"nome": &"usa_20", "raggio": 0.12, "lungo": 16.0, "tratto": 160.0, "striscia": 2, "vampa": 0.58, "cella": 2, "brucia": 0.90},
-	{"nome": &"contraerea_40", "raggio": 0.22, "lungo": 30.0, "tratto": 230.0, "striscia": 2, "vampa": 2.6, "cella": 3, "brucia": 2.50},
-	{"nome": &"contraerea_25", "raggio": 0.14, "lungo": 24.0, "tratto": 170.0, "striscia": 0, "vampa": 1.7, "cella": 2, "brucia": 2.20},
+	{"nome": &"giappone_77", "raggio": 0.04, "lungo": 6.0, "scia": 0.32, "resta": 0.65, "vampa": 0.20, "brucia": 0.45},
+	{"nome": &"giappone_20", "raggio": 0.06, "lungo": 7.0, "scia": 0.45, "resta": 0.80, "vampa": 0.34, "brucia": 0.50},
+	{"nome": &"usa_20", "raggio": 0.06, "lungo": 7.0, "scia": 0.45, "resta": 0.80, "vampa": 0.32, "brucia": 0.50},
+	{"nome": &"contraerea_40", "raggio": 0.06, "lungo": 20.0, "scia": 0.0, "resta": 0.0, "vampa": 0.80, "brucia": 2.50},
+	{"nome": &"contraerea_25", "raggio": 0.05, "lungo": 18.0, "scia": 0.0, "resta": 0.0, "vampa": 0.60, "brucia": 2.20},
 ]
 
 const VAMPE: int = 192          # posti dell'anello delle vampe
@@ -42,16 +40,21 @@ const DURATA_VAMPA_NAVE: float = 0.09      ## le bocche di bordo lampeggiano pi�
 const MAI: float = 1.0e6        # «fermato dopo» di chi non ha toccato niente
 const G: float = 9.8
 const LENTO: float = 1.0                ## velocità a cui si guardano i colpi degli aerei: 1 = quella vera, come nel vecchio gioco (Davide, 24/12)
+const SBUFFO: float = 1.8               ## quanto è più grande lo sbuffo di fumo della sua vampa: più fumo che lampo (Davide, 24/12)
+const TRATTI: int = 5                   ## di quanti pezzi è fatta la scia
 const DI_BORDO_AEREI: int = 5           ## i primi di TIPI: gli altri sono contraerea, che si vede alla sua velocità
 # la prospettiva della riga, gli stessi numeri dello shader
-const PX_MIN: float = 1.2
-const PX_QUOTA: float = 0.0017
-const PX_MAX: float = 0.0034
-const PIENA_BORDO: float = 0.55
-const PALLOTTOLA: float = 0.7          ## m: il proiettile dopo il tracciante
-const LONTANO_DAL_SEGNO: float = 6.0   # un colpo a segno più lontano di così dal tracciante non è il suo (m)
+const PX_MIN: float = 0.9
+const PX_QUOTA: float = 0.0013
+const PX_MAX: float = 0.0025
+const FINE_BORDO: float = 0.95
+const CORTA_BORDO: float = 0.07
+const DI_ALTRI: float = 0.25            ## la «classe» dei colpi che non sono di chi gioca (vedi traccianti.gdshader)
+const PIENA_BORDO: float = 0.75
+const LONTANO_DAL_SEGNO: float = 8.0   # un colpo a segno più lontano di così dal tracciante non è il suo (m): coi colpi «appena accanto» il punto è sulla lamiera
 const NIENTE := Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO)
 
+var giocatore: int = -1                 ## chi gioca: i suoi colpi tengono la scia anche da vicino
 var _indice: Dictionary[StringName, int] = {}
 var _mm: MultiMesh
 var _rid: RID
@@ -87,13 +90,10 @@ func _init() -> void:
 	_materiale.shader = SHADER
 	_materiale.render_priority = 2   # dopo il fumo delle scie
 	var misure := PackedVector4Array()
-	var tratti := PackedFloat32Array()
 	for r: Dictionary in TIPI:
 		_brucia.append(r["brucia"])
-		misure.append(Vector4(r["raggio"], r["lungo"], r["striscia"], r["cella"]))
-		tratti.append(r["tratto"])
+		misure.append(Vector4(r["raggio"], r["lungo"], r["scia"], r["resta"]))
 	_materiale.set_shader_parameter(&"misura", misure)
-	_materiale.set_shader_parameter(&"tratto", tratti)
 	_materiale.set_shader_parameter(&"foglio", load("res://effetti/fogli/sparo.webp"))
 	_id.resize(COLPI)
 	_da.resize(COLPI)
@@ -158,7 +158,7 @@ func spara(da: Vector3, vel: Vector3, vita: float, tipo: StringName, chi: int = 
 	_chi[n] = chi
 	_vita[n] = vita
 	_fermo[n] = MAI
-	_scrivi(VAMPE + SBUFFI + n, da, vel, Vector3(vita, MAI, float(t) + _seme(id) * 0.99), Vector3(nato, 0.0, k))
+	_scrivi(VAMPE + SBUFFI + n, da, vel, Vector3(vita, MAI, float(t) + _seme(id) * 0.99), Vector3(nato, classe_di(chi), k))
 	return id
 
 
@@ -167,10 +167,10 @@ func spara(da: Vector3, vel: Vector3, vita: float, tipo: StringName, chi: int = 
 static func aspetto(tipo: int, distanza: float, altezza: float, campo: float) -> Vector2:
 	var px1: float = 2.0 * tan(deg_to_rad(campo) * 0.5) / altezza
 	var vera: float = float(TIPI[tipo]["raggio"]) / (distanza * px1)
-	var minima: float = maxf(PX_MIN, PX_QUOTA * altezza)
-	var piena: float = sqrt(clampf(vera / minima, 0.0, 1.0))
+	var minima: float = maxf(PX_MIN, PX_QUOTA * altezza) * (FINE_BORDO if tipo >= DI_BORDO_AEREI else 1.0)
+	var piena: float = pow(clampf(vera / minima, 0.0, 1.0), 0.25)
 	if tipo >= DI_BORDO_AEREI:
-		piena = maxf(piena, PIENA_BORDO)
+		return Vector2(minima, maxf(piena, PIENA_BORDO))
 	return Vector2(clampf(vera, minima, maxf(minima, PX_MAX * altezza)), piena)
 
 
@@ -252,14 +252,14 @@ func _accendi(dove: Vector3, avanti: Vector3, t: int, fra: float, dura: float, c
 	var grande: float = TIPI[t]["vampa"]
 	_vampa_fino[k] = nata + dura
 	_scrivi(k, dove, avanti, Vector3(dura, MAI, float(t) + seme * 0.99), Vector3(nata, classe, grande))
-	# lo sbuffo di fumo sottile, non a ogni lampo. Solo per i lampi di adesso: lo sbuffo resta nell'aria dov'è nato. Le armi di bordo ne
-	# fanno uno ogni quattro: sparano a decine al secondo e il ponte sparirebbe
-	if fra <= 0.07 and _vampa_n % (2 if classe <= 1.0 else 4) == 0:
+	# lo sbuffo di fumo sottile. Solo per i lampi di adesso: lo sbuffo resta nell'aria dov'è nato. Navi e
+	# terra no: sparano a decine al secondo e non si vedrebbe più nulla (Davide, 25/12)
+	if fra <= 0.07 and classe <= 1.0:
 		var j: int = VAMPE + _sbuffo_n % SBUFFI
 		_sbuffo_n += 1
-		var vita: float = 0.35 + 0.3 * fposmod(seme * 5.3, 1.0)
+		var vita: float = 0.45 + 0.35 * fposmod(seme * 5.3, 1.0)
 		_scrivi(j, dove + avanti * (grande * 0.5), avanti * 22.0, Vector3(vita, MAI, float(t) + fposmod(seme * 3.1, 1.0) * 0.99),
-				Vector3(Mondo.tempo, 2.0, grande))
+				Vector3(Mondo.tempo, 2.0, grande * SBUFFO))
 	return k
 
 
@@ -300,6 +300,10 @@ func _scrivi(i: int, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
 	RenderingServer.multimesh_instance_set_transform(_rid, i, Transform3D(a, b, c, d))
 
 
+func classe_di(chi: int) -> float:
+	return DI_ALTRI if giocatore >= 0 and chi != giocatore else 0.0
+
+
 func segui_vampe() -> void:
 	var t: float = Mondo.tempo
 	var n: int = _accese.size() - 1
@@ -319,12 +323,20 @@ func segui_vampe() -> void:
 
 
 func _crea_disegno() -> void:
-	# un quadro di sei punti: x = capo (0, 1), y = traverso (-1, 0, 1)
+	# prima la scia di fumo (z = 0: x lungo la strada, y di traverso), poi il quadro del proiettile (z = 1), che le sta sopra: x = capo (0, 1),
+	# y = traverso (-1, 0, 1). Vampe e sbuffi usano solo il secondo
 	var v := PackedVector3Array()
-	var lati := PackedInt32Array([0, 3, 1, 1, 3, 4, 1, 4, 2, 2, 4, 5])
+	var lati := PackedInt32Array()
+	for i: int in TRATTI + 1:
+		v.append(Vector3(float(i) / TRATTI, -1.0, 0.0))
+		v.append(Vector3(float(i) / TRATTI, 1.0, 0.0))
+		if i < TRATTI:
+			lati.append_array([i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3])
+	for x: int in [0, 3, 1, 1, 3, 4, 1, 4, 2, 2, 4, 5]:
+		lati.append(v.size() + x)
 	for i: int in 2:
 		for j: int in 3:
-			v.append(Vector3(i, j - 1, 0.0))
+			v.append(Vector3(i, j - 1, 1.0))
 	var dati_rete: Array = []
 	dati_rete.resize(Mesh.ARRAY_MAX)
 	dati_rete[Mesh.ARRAY_VERTEX] = v

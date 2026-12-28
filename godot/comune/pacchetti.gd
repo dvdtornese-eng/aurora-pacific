@@ -72,8 +72,13 @@ static func della_missione(missione: Dictionary) -> Array[StringName]:
 		# le città del Giappone sono fatte di case vere, che stanno in un pacchetto loro (lo usano più mappe)
 		var dati: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MondoSim.MAPPE % [mappa, "json"]))
 		vie.append_array(PackedStringArray(dati.get("case", [])))
+	var attorno: String = AmbienteMissione.contorno(missione)
+	if attorno != "":
+		vie.append(MondoSim.MAPPE % [attorno, "bin"])
 	vie.append(Scorta.VOLTO % [Scorta.volto(missione), Scorta.volto(missione)])
 	var nomi: Array[StringName] = [Taglio.VOLO, StringName("voci-%s" % missione.get("id", ""))]
+	if not Modi.ha(StringName(missione.get("id", ""))):
+		nomi.append(Taglio.CAMPAGNA)
 	for v: String in vie:
 		var n: StringName = Taglio.di(v)
 		if n != Taglio.PARTENZA and not n in nomi:
@@ -157,6 +162,8 @@ static func monta(n: StringName) -> int:
 		push_error("pacchetto illeggibile: " + n)
 		return -1
 	montati[n] = true
+	if n == Taglio.VOLO:
+		Traduzioni.voci()
 	return 1
 
 
@@ -211,6 +218,8 @@ static func prendi(nomi: Array[StringName], avanza: Callable = Callable()) -> bo
 				push_error("pacchetto illeggibile: " + n)
 				return false
 			montati[n] = true
+			if n == Taglio.VOLO:
+				Traduzioni.voci()
 			fatto += pesi[n]
 			da_fare.erase(n)
 		if avanza.is_valid():
@@ -225,6 +234,12 @@ static func anticipa(nomi: Array[StringName]) -> void:
 	var da_fare: Array[StringName] = mancano(nomi)
 	if not da_fare.is_empty():
 		fonte.call(&"anticipaPacchetti", ",".join(da_fare))
+
+
+## ciò che scende mentre si guarda il menu: solo quello che serve a qualunque volo. Quale battaglia si giocherà non si sa ancora, e con
+## poca rete i file di una missione non scelta rubavano banda a quella scelta dopo (Davide, 25/12)
+static func anticipa_dal_menu() -> void:
+	anticipa([Taglio.VOLO] as Array[StringName])
 
 
 ## toglie dalla memoria tutto ciò che non sta in `tranne`: sull'iPhone è lei che finisce per prima. Un pacchetto lasciato torna fra

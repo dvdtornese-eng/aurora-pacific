@@ -26,7 +26,7 @@ func _avanti(b: Battaglia, secondi: float) -> void:
 func _ritmo(b: Battaglia, metri: float, secondi: float) -> Vector2i:
 	var nave: Nave = null
 	for n: Nave in b.navi:
-		if n.squadra != b.giocatore.squadra and n.classe != &"trasporto" and (nave == null or n.pos.x > nave.pos.x):
+		if n.vivo and n.squadra != b.giocatore.squadra and n.classe != &"trasporto" and (nave == null or n.pos.x > nave.pos.x):
 			nave = n
 	var prima: Vector2i = Vector2i(b.fuoco_bordo.sparati, b.fuoco_bordo.scoppiati)
 	for i: int in int(secondi / Partita.DT):
@@ -39,8 +39,11 @@ func _ritmo(b: Battaglia, metri: float, secondi: float) -> Vector2i:
 
 func prova_piu_vicino_piu_fuoco() -> void:
 	var b: Battaglia = _partita(true)
+	# 24/12, Davide: chi è a tiro spara (prova_a_tiro). Tacciono prima dell'allarme solo negli attacchi a sorpresa
+	b.sorpresa = true
 	var fermi: Vector2i = _ritmo(b, 600.0, 3.0)
-	uguale(fermi, Vector2i.ZERO, "le navi che non sono ancora in assetto non sparano")
+	uguale(fermi, Vector2i.ZERO, "di sorpresa: le navi che non sono ancora in assetto non sparano")
+	b.sorpresa = false
 	for x: Batteria in b.batterie:
 		x.accesa = true
 	var vicino: Vector2i = _ritmo(b, 600.0, 10.0)
@@ -50,8 +53,34 @@ func prova_piu_vicino_piu_fuoco() -> void:
 	verifica(b.fuoco_bordo.presi > 0, "da vicino qualche colpo lo prende: si sente e trema (%d)" % b.fuoco_bordo.presi)
 	var lontano: Vector2i = _ritmo(b, 3200.0, 10.0)
 	verifica(lontano.x > 0 and lontano.x < vicino.x * 0.6, "a più di 3 km si spara ancora, ma molto meno (%d contro %d)" % [lontano.x, vicino.x])
+	# Davide, 25/12: «la contraerea mi seguiva anche quando ero molto lontano dalle navi»
+	_ritmo(b, 3200.0, 8.0)      # arrivano quelli già in volo
+	uguale(_ritmo(b, 3200.0, 10.0).y, 0, "oltre i 2,5 km niente scoppi messi davanti a lui")
 	_ritmo(b, 60000.0, 1.0)
 	uguale(_ritmo(b, 60000.0, 5.0).x, 0, "fuori portata nessuno spara")
+
+
+## Davide, 24/12: «se ci sono più navi o più postazioni che ti sparano devono essere di più»
+func prova_piu_navi_piu_scoppi() -> void:
+	var tante: Battaglia = _partita(true)
+	var una: Battaglia = _partita(true)
+	for b: Battaglia in [tante, una]:
+		for x: Batteria in b.batterie:
+			x.accesa = true
+	var grosse: Array[Nave] = []
+	for n: Nave in una.navi:
+		if n.squadra != una.giocatore.squadra and n.classe in FuocoDiBordo.GROSSI:
+			grosse.append(n)
+	verifica(grosse.size() >= 3, "la missione ha almeno tre navi da guerra (%d)" % grosse.size())
+	for n: Nave in grosse.slice(1):
+		n.vivo = false
+	for x: Batteria in una.batterie:
+		if x.a_bordo == null and not Batteria.MITRAGLIERE.has(x.arma):
+			x.vivo = false
+	var con_tante: int = _ritmo(tante, 900.0, 30.0).y
+	var con_una: int = _ritmo(una, 900.0, 30.0).y
+	verifica(con_una >= 8 and con_una <= 24, "una nave sola: uno scoppio ogni due secondi circa (%d in 30 s)" % con_una)
+	verifica(con_tante >= con_una * 2 and con_tante <= 120, "con più navi almeno il doppio, ma mai un muro (%d contro %d)" % [con_tante, con_una])
 
 
 ## Davide, 24/12: «gli scoppi li devo vedere davanti a me». Nascono avanti, di lato alla rotta, mai nel mirino, e qualcuno vicino

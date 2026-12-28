@@ -35,6 +35,8 @@ var installazioni: Dictionary[StringName, Installazione] = {}
 var per_nave: Dictionary[StringName, Nave] = {}   ## le navi con il loro nome nella missione; in `navi` stanno nell'ordine del file
 var ponti: Array[Ponte] = []                  ## dove si può stare con le ruote: i ponti delle portaerei, poi le piste della mappa
 var batterie: Array[Batteria] = []
+var sorpresa: bool = false                              ## «sorpresa_contraerea»: il nemico non sa ancora che arriviamo, si sveglia con la missione
+var tacete: bool = false                                ## la missione ha dato il cessato allarme a tutti
 var fuoco_bordo: FuocoDiBordo = FuocoDiBordo.new()     ## il fuoco fitto di navi e terra che si vede attorno a chi gioca
 var schiera: Schiera = Schiera.new()   ## gli agenti autonomi (nucleo/agenti/)
 var mare_mosso: float = 1.0                   ## 1 = calmo: quanto ballano le navi
@@ -49,7 +51,7 @@ var sagome: Sagome = null
 var difficolta: String = "medio"
 var inizio_giocatore: Vector3 = Vector3.ZERO
 var verso_iniziale: Vector3 = Vector3.FORWARD
-var presa: Presa = Presa.new()                ## chi il giocatore ha nel cerchio del mirino (l'HUD legge presa.chi); i colpi non li tocca
+var presa: Presa = Presa.new()                ## chi il giocatore ha nel cerchio del mirino (l'HUD legge presa.chi); aiuta i suoi colpi di poco
 var si_scortano: Array[StringName] = []       ## i gruppi amici che, persi loro, fanno perdere la missione: chi resta indietro lo aspettano
 var _condannati: Dictionary[int, bool] = {}    ## quelli che la missione fa cadere: per loro la protezione del gruppo non vale più
 var _preziosi: Array[StringName] = []         ## fase di prova: i gruppi amici che, persi loro, fanno perdere la missione
@@ -127,6 +129,9 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	sagome = Sagome.new()
 	colpi = Balistica.new(armi)
 	colpi.letalita = armi.letalita("arcade")
+	colpi.margine = float(armi.giocatore.get("margine_m", 0.0))
+	presa.quota = armi.giocatore["aiuto"]["quota"]
+	presa.piega = deg_to_rad(armi.giocatore["aiuto"]["gradi"])
 	difficolta = _dati.get("difficolta", "medio")
 	if not DANNO_GIOCATORE.has(difficolta):
 		difficolta = "medio"
@@ -138,7 +143,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	posti.clear()
 	for nome: String in _punti:
 		posti.append(Campagna.punto(_punti[nome]))
-	mondo.apri((_dati["ambiente"] as Dictionary)["mappa"])
+	mondo.apri((_dati["ambiente"] as Dictionary)["mappa"], (_dati["ambiente"] as Dictionary).get("contorno", ""))
 	_metti_ambiente(_dati["ambiente"])
 	storia.prepara(_dati, mondo)
 	_riservati = storia.bersagli()
@@ -167,6 +172,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 		_metti_batteria(x)
 	fuoco_bordo.prepara(seme_partita)
 	fuoco_bordo.spento = not _dati.get("fuoco_di_bordo", true)
+	sorpresa = _dati.get("sorpresa_contraerea", false)
 	schiera.prepara(self, _dati["agenti"] if _dati.has("agenti") else Contorno.agenti(self, _dati))
 	if _dati.has("infinita"):
 		infinita = Infinita.new()
@@ -244,6 +250,7 @@ func _metti_giocatore(d: Dictionary) -> void:
 	dn.sconto = DANNO_GIOCATORE[difficolta]
 	dn.pilota_tenace = true
 	dn.intoccabile = _dati.get("senza_danni", false)
+	dn.armamento.presa = presa
 	dn.cede_sotto = 0.999 if volo_fisico != null else 0.0
 	var dotazione: Dictionary = d.get("dotazione", {})
 	Dotazione.monta(dotazione, giocatore, armi)
@@ -272,6 +279,7 @@ func _metti_gruppo(d: Dictionary) -> void:
 	g.squadra = _parte(d["parte"])
 	g.ruolo = StringName(d["ruolo"])
 	g.obbedisce = d.get("obbedisce", true)
+	g.gregario = d.get("gregario", false)
 	g.figure_piane = d.get("figure", "") == "piane"
 	g.inizio = Campagna.punto(d["pos"]) if d.has("verso") else Campagna.partenza(_dati, g.nome)   # «verso»: un agente, che la missione non ha
 	var rotta: Vector3 = d["verso"] if d.has("verso") else Campagna.verso(Campagna.rotta(_dati, g.nome))
@@ -1068,6 +1076,7 @@ func ripara(chi: StringName) -> void:
 			dopo.pilota_tenace = prima.pilota_tenace
 			dopo.cede_sotto = prima.cede_sotto
 			dopo.intoccabile = prima.intoccabile
+			dopo.armamento.presa = prima.armamento.presa
 			if a.giocatore:
 				var sconto: float = dopo.sconto
 				Dotazione.monta((_dati.get("giocatore", {}) as Dictionary).get("dotazione", {}), a, armi)
@@ -1206,6 +1215,8 @@ const RESISTE_AL_GIOCATORE: Dictionary[StringName, int] = {&"cacciatorpediniere"
 func _nave_presa(n: Nave, quante: int, dove: Vector3, chi: int) -> void:
 	if n.resiste <= 0 and chi == giocatore.id and n.squadra != giocatore.squadra:
 		n.resiste = n.bombe + RESISTE_AL_GIOCATORE.get(n.classe, 6)
+	if chi == giocatore.id:                  # nella battaglia aperta una bomba di chi gioca decide: ne vale più d'una [scelta di gioco]
+		quante *= int((_dati.get("regole", {}) as Dictionary).get("bombe_giocatore", 1))
 	var giu: bool = n.colpita(quante, passo_n)
 	evento(Evento.Tipo.NAVE_COLPITA, dove, n.id, chi).forza = n.integrita
 	var e: Evento = evento(Evento.Tipo.INCENDIO, dove, n.id, chi)

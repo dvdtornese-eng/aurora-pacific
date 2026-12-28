@@ -29,8 +29,8 @@ class Schieramento extends "res://prove/interfaccia/finta_volo.gd":
 			a.intento.bersaglio = giocatore.id
 			attaccanti.append(a.id)
 		_altro(Ordigno.new(), 200, Vector3(40, -60, -600))
-		_altro(Batteria.new(), 201, Vector3(-60, -200, -900))
-		_altro(Installazione.new(), 300, Vector3(150, -300, -1500))
+		_altro(Batteria.new(), 201, Vector3(-550, -200, -900))
+		_altro(Installazione.new(), 300, Vector3(700, -300, -1500))
 		var l: Aereo = aggiungi(&"a6m", Mezzo.GIAPPONE, giocatore.pos + Vector3(-300, 100, -4200), 110.0)
 		l.id = 302
 
@@ -85,9 +85,9 @@ static func _violazioni(b: Banco) -> PackedStringArray:
 				male.append("riquadro %d %s" % [s.id, "con la distanza addosso a un'altra" if accanto else "senza distanza"])
 		elif s.scritta:
 			male.append("il segno piccolo %d ha la distanza" % s.id)
-		if s.id == BOMBA or s.id == BATTERIA:
+		if s.id == BOMBA or (s.id == BATTERIA and s.specie != Segni.Specie.BARRA):
 			male.append("segnata una bomba o una batteria (%d)" % s.id)
-		if s.id == INSTALLAZIONE and not segni.difesi.has(s.id):
+		if s.id == INSTALLAZIONE and s.specie != Segni.Specie.BARRA and not segni.difesi.has(s.id):
 			male.append("segnata un'installazione che non si difende")
 		var piccolo: bool = s.specie == Segni.Specie.PUNTO or s.specie == Segni.Specie.AMICO
 		if piccolo and s.dist > Segni.PORTATA_SEGNI and not segni.obiettivi.has(s.id):
@@ -114,7 +114,9 @@ func prova_riquadri_solo_a_chi_conta() -> void:
 	verifica(b.hud.segni.bersaglio >= 0 and _del(b, b.hud.segni.bersaglio, Segni.Specie.RIQUADRO) != null, "il bersaglio ha il riquadro")
 	verifica(_del(b, NAVE, Segni.Specie.RIQUADRO) != null, "la nave obiettivo ha il riquadro anche a 5 km")
 	verifica(_del(b, LONTANO) == null, "un nemico qualunque a 4 km non si segna")
-	verifica(_del(b, BOMBA) == null and _del(b, BATTERIA) == null and _del(b, INSTALLAZIONE) == null, "cose di `altri` non segnate")
+	verifica(_del(b, BOMBA) == null, "le bombe non si segnano")
+	for id: int in [BATTERIA, INSTALLAZIONE]:
+		verifica(_del(b, id) != null and _del(b, id).specie == Segni.Specie.BARRA, "cose a terra: niente sagoma, la sola barretta (%d)" % id)
 	var piccoli: int = 0
 	for i: int in b.hud.segni.quanti:
 		piccoli += 1 if b.hud.segni.segni[i].specie == Segni.Specie.PUNTO else 0
@@ -130,6 +132,42 @@ func prova_riquadri_solo_a_chi_conta() -> void:
 
 
 ## sul telefono e sul tablet pochi segni, e nessuno addosso agli aerei (Davide, 22/12: «troppo caos dentro lo schermo»)
+## Davide, 25/12: navi, mezzi, cannoni, edifici e aerei mostrano tutti quanto gli resta
+func prova_la_barra_della_salute_su_tutto() -> void:
+	for formato: String in ["mac", "iphone-di-lato"]:
+		var b: Banco = _schieramento(formato)
+		var p: Partita = b.partita
+		var bordo: Batteria = Batteria.new()        # la contraerea di una nave: risponde la barra della nave
+		bordo.id = 301
+		bordo.squadra = Mezzo.GIAPPONE
+		bordo.a_bordo = Nave.new()
+		bordo.pos = p.giocatore.pos + Vector3(60, -200, -900)
+		p.altri.append(bordo)
+		_rifai_segni(b, [])
+		verifica(_del(b, 301) == null, "%s: la batteria di bordo non ha una barra sua" % formato)
+		var terra: RefCounted = _del(b, INSTALLAZIONE, Segni.Specie.BARRA)
+		verifica(terra != null and terra.vita == 1.0 and terra.colore == TemaUI.nemico(), "%s: ciò che sta a terra ha la barra piena, rossa se nemico" % formato)
+		for i: int in b.hud.segni.quanti:
+			var s: RefCounted = b.hud.segni.segni[i]
+			if s.specie in [Segni.Specie.RIQUADRO, Segni.Specie.PUNTO, Segni.Specie.AMICO, Segni.Specie.BARRA]:
+				verifica(s.vita >= 0.0, "%s: il segno %d sa quanto gli resta" % [formato, s.id])
+		# ciò che sta dietro il mio aereo non gli scrive addosso la barretta; spostato di lato ce l'ha
+		var occhio: Vector3 = b.camera.global_position + p.giocatore.pos - Mondo.in_scena(p.giocatore.pos)
+		var dietro: Installazione = Installazione.new()
+		dietro.id = 302
+		dietro.squadra = Mezzo.GIAPPONE
+		# la barretta si disegna sopra il suo posto: è lei, non il posto, a dover stare fuori dalle ali
+		var sotto: Vector2 = b.hud.segni._schermo(b.camera, Mondo.in_scena(p.giocatore.pos)) + Vector2.DOWN * (Segni.MARCA + 5.0)
+		dietro.pos = occhio + b.camera.project_ray_normal(sotto * b.hud.segni.k) * 700.0
+		p.altri.append(dietro)
+		_rifai_segni(b, [])
+		verifica(_del(b, 302) == null, "%s: sul mio aereo niente barretta di terra" % formato)
+		dietro.pos.x += 600.0
+		_rifai_segni(b, [])
+		verifica(_del(b, 302, Segni.Specie.BARRA) != null, "%s: di lato la barretta torna" % formato)
+		b.smonta()
+
+
 func prova_col_tocco_pochi_segni() -> void:
 	for formato: String in ["iphone-di-lato", "iphone-in-piedi", "ipad-di-lato"]:
 		var b: Banco = _schieramento(formato)
@@ -145,7 +183,7 @@ func prova_col_tocco_pochi_segni() -> void:
 			var suo: Mezzo = b.partita.aerei[s.id - 1] if s.id > 0 and s.id <= b.partita.aerei.size() else null
 			if s.specie == Segni.Specie.PUNTO and suo != null:
 				var qui: Vector2 = b.hud.segni._schermo(b.camera, Mondo.in_scena(suo.pos))
-				verifica(s.p.y < qui.y - 8.0, "%s: il segnetto sta sopra l'aereo, non addosso" % formato)
+				verifica(s.p.distance_to(qui) < 0.5, "%s: il segnetto, vuoto in mezzo, sta attorno all'aereo" % formato)
 		verifica(_del(b, NAVE, Segni.Specie.RIQUADRO) != null, "%s: la nave da colpire ha il riquadro" % formato)
 		for caso: Array in [[Segni.Specie.RIQUADRO, 3], [Segni.Specie.PUNTO, 4], [Segni.Specie.AMICO, 2], [Segni.Specie.FRECCIA, 1], [Segni.Specie.OBIETTIVO_FUORI, 1]]:
 			verifica(conto.get(caso[0], 0) <= caso[1], "%s: %d segni di specie %d, al massimo %d" % [formato, conto.get(caso[0], 0), caso[0], caso[1]])
@@ -176,6 +214,34 @@ func prova_rosso_i_nemici_blu_gli_amici() -> void:
 			var s: RefCounted = _del(b, dietro.id, Segni.Specie.OBIETTIVO_FUORI)
 			verifica(s != null and s.colore == (TemaUI.nemico() if loro else TemaUI.amico()), "%s: fuori vista, %s" % [formato, "rosso" if loro else "blu"])
 			b.smonta()
+
+
+## Davide, 24/12: «quando l'aereo è lontano, io non vedo l'aereo, vedo solo il rombo rosso e sembra che sto giocando contro un rombo»,
+## «il rombo deve essere sempre della stessa dimensione, così come il quadrato». Una misura sola a ogni distanza, piccola e a fili sottili,
+## attorno all'aereo
+func prova_segni_di_una_misura_sola() -> void:
+	for formato: String in ["iphone-di-lato", "iphone-in-piedi", "mac"]:
+		for loro: bool in [true, false]:
+			var b: Banco = Banco.new(radice, formato, Deserto.new())
+			b.passi()
+			var p: Partita = b.partita
+			var m: Aereo = Aereo.new()
+			m.id = 302
+			m.tipo = &"a6m" if loro else &"f6f"
+			m.squadra = Mezzo.GIAPPONE if loro else Mezzo.USA
+			p.aerei.append(m)
+			var chi: String = "%s, %s" % [formato, "nemico" if loro else "amico"]
+			for d: float in [20.0, 500.0, 1500.0, 2900.0]:
+				m.pos = p.giocatore.pos + p.giocatore.avanti() * d
+				_rifai_segni(b, [m.id] if loro else ([] as PackedInt32Array))
+				var segno: RefCounted = _del(b, m.id)
+				if d > Segni.DA_VICINO:
+					verifica(segno != null, "%s: a %.0f m il segno c'è" % [chi, d])
+				if segno != null:
+					uguale(segno.lato, Segni.MARCA * 2.0, "%s: a %.0f m la stessa misura" % [chi, d])
+			b.smonta()
+	verifica(Segni.MARCA * 2.0 <= 20.0 and Segni.FILO <= 0.7 and Segni.FILO_FORTE <= 1.1 and Segni.MIRINO <= 1.0, "segni piccoli e sottili")
+	verifica(Segni.VELO >= 0.6 and Segni.VELO <= 0.75 and Segni.VELO_ALONE <= 0.16 and Segni.VELO_OMBRA <= 0.12, "e trasparenti, ma trovabili sul mare (Davide, 25/12)")
 
 
 ## l'aereo che si insegue si deve vedere: sotto i 400 m niente riquadro, frecce o distanza, resta dove mirare
@@ -399,8 +465,6 @@ func prova_niente_segni_sotto_i_pulsanti() -> void:
 ## Una freccia sotto il pollice che tiene la leva non la vede nessuno (foto di op2-m2, op2-m3 e op2-s1, 22/12)
 func prova_niente_frecce_sotto_il_pollice() -> void:
 	for formato: String in ["iphone-di-lato", "iphone-in-piedi", "ipad-in-piedi", "ipad-di-lato"]:
-		if not Banco.FORMATI.has(formato):
-			continue
 		var b: Banco = Banco.new(radice, formato, Tappeto.new())
 		b.passi(2)
 		var segni: Node = b.hud.segni
@@ -551,7 +615,7 @@ class Deserto extends "res://prove/interfaccia/finta_volo.gd":
 		super.prepara(dati, s)
 
 
-## Davide, 24/12: nessun aiuto al tiro. Il mirino si fa rosso solo col muso davvero sull'anticipo; avere un nemico nel cerchio
+## Davide, 24/12: il mirino non promette più di ciò che fa l'aiuto minimo. Si fa rosso solo col muso davvero sull'anticipo; avere un nemico nel cerchio
 ## non lo cambia
 func prova_il_mirino_si_accende_solo_sull_anticipo() -> void:
 	var b: Banco = Banco.new(radice, "iphone-di-lato")
@@ -616,3 +680,32 @@ func prova_sulla_mappa_gli_stessi_segni() -> void:
 	attesi.sort()
 	uguale(conta.call(), attesi, "avversari rombo, amici quadrato, da colpire in giallo")
 	b.smonta()
+
+
+## battaglia aperta: ogni obiettivo ha la sua lettera, sopra il posto se si vede e sul bordo, con la punta verso di lui, se non si vede. Quella
+## scelta è piena, le altre più leggere; e chi non ha lettere (tutti gli altri voli) non vede niente di nuovo
+func prova_le_lettere_degli_obiettivi() -> void:
+	for formato: String in ["mac", "iphone-di-lato", "iphone-in-piedi"]:
+		var b: Banco = _schieramento(formato)
+		_rifai_segni(b, [NAVE])
+		for i: int in b.hud.segni.quanti:
+			verifica(b.hud.segni.segni[i].specie != Segni.Specie.FRONTE, "%s: senza obiettivi facoltativi nessuna lettera" % formato)
+		var io: Aereo = b.partita.giocatore
+		var fronti: Array[Dictionary] = [
+			{"id": "x", "lettera": "A", "pos": io.pos + io.avanti() * 2500.0, "nemico": true, "dist": 2500.0},
+			{"id": "y", "lettera": "B", "pos": io.pos - io.avanti() * 4000.0, "nemico": false, "dist": 4000.0}]
+		b.hud.segni.fronti = fronti
+		b.hud.segni.fronte = "x"
+		_rifai_segni(b, [NAVE])
+		var viste: Dictionary[String, RefCounted] = {}
+		for i: int in b.hud.segni.quanti:
+			var s: RefCounted = b.hud.segni.segni[i]
+			if s.specie == Segni.Specie.FRONTE:
+				viste[s.lettera] = s
+				verifica(b.hud.area.grow(1.0).has_point(s.p), "%s: la lettera %s sta nello schermo" % [formato, s.lettera])
+		uguale(viste.size(), 2, "%s: una lettera per obiettivo" % formato)
+		if viste.size() == 2:
+			verifica(viste["A"].scritta and not viste["B"].scritta, "%s: davanti sta sul posto, dietro sul bordo" % formato)
+			verifica(viste["A"].alfa > viste["B"].alfa, "%s: quella scelta si vede di più" % formato)
+			verifica(viste["A"].colore == TemaUI.nemico() and viste["B"].colore == TemaUI.amico(), "%s: rosso da attaccare, blu da difendere" % formato)
+		b.smonta()

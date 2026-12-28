@@ -52,7 +52,7 @@ func decidi(b: Battaglia) -> ComandiVolo:
 
 const QUASI_SUL_MIRINO: float = 0.15     ## rad: oltre, il colpo va dove punta il muso
 
-## Il pilota finto è uno che mira bene. Fino al 23/12 ci pensava l'aiuto al tiro del gioco, che Davide ha tolto («mai»): per le prove, e
+## Il pilota finto è uno che mira bene. Fino al 23/12 ci pensava l'aiuto al tiro del gioco; dal 24/12 quello è minimo, e per le prove,
 ## solo qui, i colpi appena usciti vanno sull'anticipo di chi è nel cerchio del mirino, se il muso è già quasi lì. Le prove di campagna
 ## controllano che le missioni funzionino (gruppi, inneschi, esiti), non quanto è difficile mirare: quello lo giudica chi gioca.
 ## Si chiama prima di ogni passo: i colpi sparati nel passo prima hanno ancora tutta la loro vita, non si sono mossi

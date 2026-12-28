@@ -96,6 +96,7 @@ func _process(_delta: float) -> void:
 	# nel browser il tempo della scheda non c'è (WebGL): si va sul tempo del fotogramma, mai su un numero a caso che
 	# farebbe credere la scheda scarica
 	var scheda: float = 0.0 if OS.has_feature("web") else RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
+	regola.obiettivo = 1000.0 / (Ritmo.fps if Ritmo.fps > 0 else profilo.fps_obiettivo)    # a ritmo fisso 33 ms non sono lentezza
 	if regola.senti(ms, scheda):
 		metti(get_viewport(), profilo, regola.scala)
 

@@ -170,8 +170,81 @@ func prova_colpi_e_fiamme_cadono_sul_modello() -> void:
 	fx.queue_free()
 
 
+## conta le proteste per un materiale già tolto. L'ascolto di tutte le prove (AscoltoErrori) le lascia passare: qui sono la cosa da guardare
+class MaterialiPersi:
+	extends Logger
+	var quanti: int = 0
+
+	func _log_error(_f: String, _file: String, _riga: int, codice: String, _perche: String, _avvisa: bool, _genere: int, _tracce: Array[ScriptBacktrace]) -> void:
+		quanti += int(codice.contains("\"material\" is null"))
+
+
+## finito il volo o chiuso il gioco, gli effetti se ne vanno prima degli aerei: chi è stato colpito deve aver già ripreso la sua vernice
+func prova_finito_il_volo_gli_aerei_colpiti_riprendono_la_vernice() -> void:
+	var fx: Effetti = _effetti()
+	var a: Aereo = _aereo(7)
+	var maglie: Array[Node] = _viste[7].find_children("*", "MeshInstance3D", true, false)
+	var prima: Array = maglie.map(func(m: MeshInstance3D) -> Material: return m.get_active_material(0) if m.mesh != null else null)
+	var e: Evento = _evento(Evento.Tipo.COLPO_AEREO, 7)
+	var s: Sagome.Sagoma = Sagome.new().di(&"a6m")
+	for i: int in s.quante:
+		e.pos = a.pos + a.assetto * s.centro(i)
+		fx.evento(e)
+	var cambiate: int = 0
+	for i: int in maglie.size():
+		cambiate += int(prima[i] != null and (maglie[i] as MeshInstance3D).get_active_material(0) != prima[i])
+	verifica(fx.danni.quanti() == 1 and cambiate > 0, "l'aereo colpito ha la vernice coi buchi (%d parti)" % cambiate)
+	var ascolto := MaterialiPersi.new()
+	OS.add_logger(ascolto)
+	radice.remove_child(fx)
+	var diverse: int = 0
+	for i: int in maglie.size():
+		diverse += int(prima[i] != null and (maglie[i] as MeshInstance3D).get_active_material(0) != prima[i])
+	uguale(diverse, 0, "via gli effetti, ogni parte ha di nuovo la sua vernice")
+	fx.free()
+	radice.remove_child(_palco)
+	_palco.free()
+	OS.remove_logger(ascolto)
+	_viste.clear()
+	uguale(ascolto.quanti, 0, "nessun aereo resta con una vernice che non c'è più")
+
+
 ## Davide, 23/12: la contraerea fa tremare lo schermo, di più se colpisce, poco e solo da vicino se sfiora; la mira non si tocca
+## Davide, 25/12: «ogni nave ne fa partire tipo 4-5 max in base a quanto sono grandi», e meno fitti anche le postazioni a terra.
+## Il nucleo spara quanto vuole: in cielo se ne disegnano al più questi per tiratore
+func prova_pochi_colpi_in_cielo_per_nave() -> void:
+	for caso: Array in [[&"portaerei", 5], [&"incrociatore", 4], [&"cacciatorpediniere", 3], [&"trasporto", 2], [&"", 2]]:
+		var fx: Effetti = _effetti()
+		var nave := Nave.new()
+		nave.id = 700
+		nave.classe = caso[0]
+		var arma := Batteria.new()
+		arma.id = 900
+		arma.a_bordo = nave if caso[0] != &"" else null     # senza classe: una postazione a terra
+		fx._batterie = [arma] as Array[Batteria]
+		var insieme: int = 0
+		for i: int in 600:                                    # dieci secondi, quattro colpi traccianti a ogni passo
+			Mondo.tempo += 1.0 / 60.0
+			for c: int in 4:
+				var colpo: Evento = _evento(Evento.Tipo.SPARO, arma.id, 1.0, &"tipo96")
+				colpo.pos = POSTO + Vector3(float(c) * 3.0, 0.0, 0.0)
+				colpo.verso = Vector3.UP
+				fx.evento(colpo)
+			insieme = maxi(insieme, fx.traccianti.in_volo())
+		var chi: String = String(caso[0]) if caso[0] != &"" else "postazione a terra"
+		var partiti: int = fx.traccianti._numero
+		verifica(insieme <= int(caso[1]), "%s: al più %d colpi insieme (%d)" % [chi, caso[1], insieme])
+		verifica(insieme >= int(caso[1]) - 1 and partiti >= int(caso[1]) * 3 and partiti <= int(caso[1]) * 7,
+			"%s: e continua a sparare (%d in dieci secondi)" % [chi, partiti])
+		fx.queue_free()
+		_palco.queue_free()
+
+
 func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
+	# Davide, 24/12: «la vibrazione è eccessiva, quasi da impedire di giocare»: a colpo pieno al massimo 3 punti sui 390 di un iPhone di lato
+	var regia: GDScript = load("res://regia/regia.gd")
+	verifica(regia.COLPO_SCHERMO * 390.0 <= 3.0 and regia.COLPO_SCHERMO * 390.0 >= 1.0, "si sente ma non disturba la mira (%.1f punti)" % (regia.COLPO_SCHERMO * 390.0))
+	verifica(regia.COLPO_DURA <= 0.35, "e finisce subito")
 	verifica(Effetti.tremito(5.0, 26.0) > 0.85 and Effetti.tremito(25.0, 26.0) >= 0.75, "colpito: tremito pieno")
 	verifica(Effetti.tremito(40.0, 26.0) < 0.6 and Effetti.tremito(40.0, 26.0) > Effetti.tremito(70.0, 26.0), "sfiorato: meno, e sempre meno con la distanza")
 	uguale(Effetti.tremito(200.0, 26.0), 0.0, "lontano: niente")
@@ -189,6 +262,7 @@ func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
 	colpo.verso = Vector3.UP
 	fx.evento(colpo)
 	uguale(fx.traccianti._vampa_n, 1, "un lampo anche senza modello")
+	uguale(fx.traccianti._sbuffo_n, 0, "e nessuno sbuffo di fumo: di navi e terra ne sparano a decine")
 	# una 12,7 di bordo puntata su di lui: tracciante delle armi di bordo, teso
 	var f4f: Aereo = _aereo(1, &"f4f")
 	fx.aerei.giocatore = 1
@@ -224,7 +298,7 @@ func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
 		scena.regia.aggiorna(1.0 / 30.0)
 		massimo = maxf(massimo, ferma.basis.z.angle_to(scena.regia.camera.global_transform.basis.z))
 	var punti: float = massimo / (2.0 * tan(deg_to_rad(scena.regia.camera.fov) * 0.5)) * 390.0
-	verifica(punti > 2.5 and punti < 9.0, "su un iPhone coricato si muove di %.1f punti: si sente e non dà fastidio" % punti)
+	verifica(punti > 0.8 and punti < 2.2, "su un iPhone coricato si muove di %.1f punti: si sente, leggero (Davide 24/12 e 25/12)" % punti)
 	for i: int in 90:                                     # anche il brontolio dello scoppio, più lento, si spegne
 		scena.regia.aggiorna(1.0 / 30.0)
 	verifica(ferma.basis.z.angle_to(scena.regia.camera.global_transform.basis.z) < 0.001, "e dopo tre secondi è di nuovo fermo")
@@ -237,7 +311,7 @@ func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
 		scena.regia.aggiorna(1.0 / 30.0)
 		massimo = maxf(massimo, ferma.basis.z.angle_to(scena.regia.camera.global_transform.basis.z))
 	punti = massimo / (2.0 * tan(deg_to_rad(scena.regia.camera.fov) * 0.5)) * 390.0
-	verifica(punti > 3.5 and punti < 9.0, "colpito dalla contraerea si muove di %.1f punti: si deve vedere" % punti)
+	verifica(punti > 1.0 and punti < 2.2, "colpito dalla contraerea si muove di %.1f punti: si capisce e non disturba la mira" % punti)
 	e._scena = null
 	scena.regia.free()
 	scena.free()
@@ -437,14 +511,14 @@ func prova_gli_spari_si_contano() -> void:
 	verifica(codice.contains("return da + vel * s;") and not codice.contains("t * t"), "dritta: nessuna caduta disegnata")
 	for t: Dictionary in Traccianti.TIPI:
 		var di_bordo: bool = String(t["nome"]).begins_with("contraerea")
-		verifica(float(t["lungo"]) <= (50.0 if di_bordo else 30.0), "%s: colpo e scia brevi (%.0f m)" % [t["nome"], t["lungo"]])
+		verifica(float(t["lungo"]) <= (20.0 if di_bordo else 8.0), "%s: un puntino, non una riga (%.0f m)" % [t["nome"], t["lungo"]])
 
 
 ## Davide, 24/12: «allontanandosi dall'aereo non c'è prospettiva» e «più sottili». La riga si stringe con la distanza, e dove è più sottile
 ## di un punto si fa trasparente; vicino non passa mai il suo tetto. Una sola larghezza per riga: niente coni
 func prova_il_colpo_ha_la_prospettiva() -> void:
 	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
-	verifica(codice.contains("float vera = misura[tipo].x * mix(1.0, 0.5, dopo) / (length(t + h) * 0.5 * px1);"), "la larghezza dipende dalla distanza, la stessa per tutta la riga")
+	verifica(codice.contains("float vera = misura[tipo].x / (length(t + h) * 0.5 * px1);"), "la larghezza dipende dalla distanza, la stessa per tutta la riga")
 	verifica(codice.contains("float mezza = clamp(vera, minima, max(minima, PX_MAX * VIEWPORT_SIZE.y));"), "col suo tetto vicino alla camera")
 	for tipo: int in Traccianti.DI_BORDO_AEREI:
 		var vicino_: Vector2 = Traccianti.aspetto(tipo, 25.0, 780.0, 60.0)
@@ -453,21 +527,42 @@ func prova_il_colpo_ha_la_prospettiva() -> void:
 		var nome: StringName = Traccianti.TIPI[tipo]["nome"]
 		verifica(vicino_.x <= 780.0 * Traccianti.PX_MAX + 1e-4 and vicino_.x >= medio.x and medio.x >= lontano.x, "%s: si stringe allontanandosi (%.1f, %.1f, %.1f)" % [nome, vicino_.x, medio.x, lontano.x])
 		verifica(lontano.y < 0.6 and lontano.y < vicino_.y, "%s: e sbiadisce (%.2f, %.2f)" % [nome, vicino_.y, lontano.y])
+	# 25/12, vicino a una corazzata: i suoi colpi accanto alla camera erano raggi lunghi mezzo schermo. Si guarda anche la scena `nave-passa`
+	verifica(Traccianti.aspetto(Traccianti.DI_BORDO_AEREI, 3.0, 780.0, 60.0).x <= 1.0, "quelli di navi e terra restano un filo anche a tre metri")
+	# 25/12 22:07: «sembrano aghi, poco poco più spessi ma proprio poco». Larghezza intera in punti su un iPhone di lato
+	var filo: float = 2.0 * Traccianti.aspetto(Traccianti.DI_BORDO_AEREI, 400.0, 585.0, 60.0).x
+	verifica(filo >= 1.5 and filo <= 2.0, "né aghi né bastoni (%.2f punti)" % filo)
+	verifica(Traccianti.CORTA_BORDO <= 0.1 and codice.contains("t = mix(h, t, q * h.z / mix(t.z, h.z, q));"), "e non sono mai più lunghi di un decimo di schermo")
 	verifica(Traccianti.aspetto(Traccianti.DI_BORDO_AEREI, 3000.0, 780.0, 60.0).y >= Traccianti.PIENA_BORDO - 1e-4, "la contraerea lontana si vede ancora")
 
 
-## l'aspetto è la tavola di Davide: l'alone delle scie delle mitragliatrici è rosso, non giallo
-func prova_il_foglio_dello_sparo_e_rosso() -> void:
-	var im: Image = (load("res://effetti/fogli/sparo.webp") as Texture2D).get_image()
-	uguale(im.get_size(), Vector2i(512, 512), "il foglio")
-	for riga: int in 2:
-		var somma := Vector3.ZERO
-		for y: int in range(riga * 64, riga * 64 + 64):
-			for x: int in range(256, 512, 2):
-				var p: Color = im.get_pixel(x, y)
-				if p.a > 0.15:
-					somma += Vector3(p.r, p.g, p.b) * p.a
-		verifica(somma.x > somma.y * 1.35 and somma.x > somma.z * 1.6, "scia %d: rossa (%s)" % [riga, somma.normalized()])
+## Davide, 24/12 (12:52): «non sul tracciante, sulla luce, ma sulla scia del sibilo del proiettile», «più fumo e movimento d'aria che flash», via
+## «le linee gialle». Annulla il giallo chiaro del mattino: di un colpo si vede il fumo che lascia, la luce è bianca e piccola
+func prova_lo_sparo_e_aria_e_fumo_non_una_linea_gialla() -> void:
+	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
+	verifica(not codice.contains("GIALLO"), "nessun giallo nello shader dei colpi")
+	for nome: String in ["LUCE_PUNTA", "LUCE_CODA"]:
+		var c: PackedFloat64Array = codice.get_slice("const vec3 %s = vec3(" % nome, 1).get_slice(")", 0).split_floats(",")
+		verifica(c.size() == 3 and c[0] >= 0.95 and c[1] >= 0.85 and c[2] >= 0.65, "%s è un bianco caldo, non giallo %s" % [nome, c])
+	uguale(codice.count("texture(foglio"), 1, "dal foglio si prende solo lo sbuffo di fumo")
+	verifica(codice.contains("c * a * clamp(tinta.r * 1.5, tinta.g, 0.8)") and codice.contains("c * a * clamp(tinta.r * 2.0, 0.14, 1.0)"),
+			"proiettile e vampa seguono la luce dell'ora: all'alba, com'è a Midway, non sono mattoncini bianchi")
+	verifica(codice.contains("classe < 0.5 && VERTEX.z < 0.5") and codice.contains("if (classe > 2.5) {"), "ogni colpo ha la sua scia")
+	var piena: float = codice.get_slice("const float SCIA_PIENA = ", 1).to_float()
+	verifica(piena >= 0.45 and piena <= 0.6, "si vede, ma il bersaglio si legge attraverso (%.2f)" % piena)
+	var rete: PackedVector3Array = _effetti().traccianti._mm.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	uguale(rete.size(), (Traccianti.TRATTI + 1) * 2 + 6, "nel disegno c'è la striscia della scia")
+	for t: Dictionary in Traccianti.TIPI:
+		var di_bordo: bool = String(t["nome"]).begins_with("contraerea")
+		if di_bordo:      # Davide, 25/12: «quelli delle navi molto più sottili e semplici, senza fumi»
+			uguale(float(t["scia"]), 0.0, "%s: niente scia di fumo" % t["nome"])
+		else:
+			verifica(float(t["scia"]) >= float(t["raggio"]) * 4.0, "%s: conta il fumo, non la luce" % t["nome"])
+		verifica(float(t["raggio"]) <= 0.06, "%s: sottile (%.3f m)" % [t["nome"], t["raggio"]])
+		verifica(float(t["vampa"]) <= (0.8 if di_bordo else 0.35), "%s: vampa delicata (%.2f m)" % [t["nome"], t["vampa"]])
+		if not di_bordo:                  # con gli scarti del seme
+			var tutto: float = float(t["brucia"]) * 1.2 + float(t["resta"]) * 1.15
+			verifica(tutto <= 1.6 and float(t["resta"]) >= 0.5, "%s: la scia si scioglie presto (%.2f s in tutto)" % [t["nome"], tutto])
 
 
 ## il colpo si disegna con la stessa resistenza dell'aria del nucleo, se no la riga di luce resta indietro rispetto a dove colpisce
@@ -475,8 +570,8 @@ func prova_la_resistenza_disegnata_e_quella_dei_dati() -> void:
 	var arma: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/armi/m2_50.json"))
 	var vista: ArmiViste.Vista = ArmiViste.new().di(&"m2_50", Mezzo.USA)
 	var nucleo: Armi.Arma = Armi.new().arma(&"m2_50")
-	vicino(vista.resistenza, float(arma["resistenza"]), 1e-9, "gli altri aerei: l'arma com'è")
-	vicino(vista.resistenza_tesa, float(arma["resistenza"]) * ArmiViste.resistenza_volo(), 1e-9, "chi gioca: arma per volo_colpi")
+	vicino(vista.resistenza, float(arma["resistenza"]) / ArmiViste.volo_colpi("gittata"), 1e-9, "gli altri aerei: l'arma con la gittata più lunga")
+	vicino(vista.resistenza_tesa, float(arma["resistenza"]) / ArmiViste.volo_colpi("gittata") * ArmiViste.volo_colpi("resistenza"), 1e-9, "chi gioca: arma per volo_colpi")
 	vicino(vista.resistenza, nucleo.resistenza, 1e-9, "come il nucleo")
 	vicino(vista.resistenza_tesa, nucleo.resistenza_tesa, 1e-9, "come il nucleo, colpi di chi gioca")
 
@@ -488,7 +583,7 @@ func prova_i_traccianti_si_spengono() -> void:
 	for i: int in 40:
 		var id: int = e.traccianti.spara(POSTO, Vector3(0.0, 0.0, -900.0), 2.2, &"usa_50", 2)
 		durate.append(e.traccianti._vita[id % Traccianti.COLPI] / Traccianti.LENTO)      # secondi veri, da guardare
-	verifica(durate.min() > 0.6 and durate.max() < 1.1, "un .50 si disegna meno di un secondo abbondante (da %.2f a %.2f)" % [durate.min(), durate.max()])
+	verifica(durate.min() > 0.3 and durate.max() <= 0.601, "un .50 si disegna per poco più di mezzo secondo (da %.2f a %.2f)" % [durate.min(), durate.max()])
 	verifica(durate.max() - durate.min() > 0.1, "e non si spengono tutti insieme")
 	Mondo.tempo += 1.3
 	uguale(e.traccianti.in_volo(), 0, "dopo un secondo e tre decimi nel cielo non ne resta nessuno")
@@ -496,12 +591,9 @@ func prova_i_traccianti_si_spengono() -> void:
 	for t: Dictionary in Traccianti.TIPI:
 		var di_bordo: bool = String(t["nome"]).begins_with("contraerea")
 		verifica(float(t["brucia"]) / Traccianti.LENTO <= (2.5 if di_bordo else 1.0), "%s si spegne presto" % t["nome"])
-		# Davide, 24/12: la luce colorata è il tracciante, solo per un tratto breve vicino alla canna; poi resta il proiettile minuscolo
-		verifica(float(t["tratto"]) <= (250.0 if di_bordo else 160.0), "%s: tracciante solo vicino alla canna (%.0f m)" % [t["nome"], t["tratto"]])
 	# lo shader fa gli stessi conti di traccianti.gd: il numero scritto due volte deve essere lo stesso
 	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
-	verifica(codice.contains("float dopo = smoothstep(corsa * 0.6, corsa, length(vel) * min(eta, fine));"), "passato il tratto la riga diventa il proiettile")
-	for n: Array in [["LENTO", Traccianti.LENTO], ["PX_MIN", Traccianti.PX_MIN], ["PX_MAX", Traccianti.PX_MAX], ["PIENA_BORDO", Traccianti.PIENA_BORDO], ["PALLOTTOLA", Traccianti.PALLOTTOLA], ["PX_QUOTA", Traccianti.PX_QUOTA]]:
+	for n: Array in [["LENTO", Traccianti.LENTO], ["PX_MIN", Traccianti.PX_MIN], ["PX_MAX", Traccianti.PX_MAX], ["PIENA_BORDO", Traccianti.PIENA_BORDO], ["FINE_BORDO", Traccianti.FINE_BORDO], ["CORTA_BORDO", Traccianti.CORTA_BORDO], ["PX_QUOTA", Traccianti.PX_QUOTA]]:
 		vicino(codice.get_slice("const float %s = " % n[0], 1).to_float(), n[1], 1e-6, "%s è uguale nello shader" % n[0])
 
 
@@ -593,7 +685,7 @@ func prova_la_palla_di_fuoco_spenta_sfuma() -> void:
 ## Davide, 23/12: «il fumo dei proiettili mi piace ma fallo meno evidente, così si vede dove va il colpo e come colpisce»
 func prova_il_fumo_degli_spari_non_copre_il_bersaglio() -> void:
 	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
-	verifica(codice.contains("float forte = tipo == 3 || tipo >= 4 ? 0.6 : 0.4;") and codice.contains("cosa.z = forte * (1.0 - f) * (1.0 - f)"), "lo sbuffo alla canna è leggero")
+	verifica(codice.contains("float forte = tipo >= 3 ? 0.7 : 0.55;") and codice.contains("cosa.z = forte * (1.0 - f) * (1.0 - f)"), "lo sbuffo alla canna è leggero")
 	for strato: Dictionary in RicetteScoppi.COLPETTI[&"granata"]["strati"] + RicetteScoppi.COLPETTI[&"strappo"]["strati"]:
 		if str(strato["disegno"]) == "b":
 			verifica(float(strato["opacita"]) <= 0.45, "il fumo di un colpo a segno lascia vedere l'aereo (%.2f)" % strato["opacita"])
@@ -776,8 +868,12 @@ func prova_una_raffica_a_segno_non_copre_il_bersaglio() -> void:
 			colpo.da = 2
 			e.evento(colpo)
 			_passa(e, 0.05)
-		# un lampo e quattro scintille a colpo: il resto è ciò che si vede ogni tanto
-		var resto: int = e.scoppi._colpetto_n - 20 * 5
+		# un lampo e le scintille a colpo: il resto è ciò che si vede ogni tanto
+		var comune: int = 0
+		for s: Dictionary in RicetteScoppi.COLPETTI[&"lamiera"]["strati"]:
+			comune += int(s["n"])
+		verifica(comune <= 8, "un colpo comune resta leggero (%d particelle)" % comune)
+		var resto: int = e.scoppi._colpetto_n - 20 * comune
 		nota("venti centri in un secondo, forza %.1f: %d particelle, di cui %d di fumo, pezzetti e granate" % [forza, e.scoppi._colpetto_n, resto])
 		verifica(resto > 0, "ogni tanto si vede la lamiera strapparsi")
 		verifica(resto <= 24, "ma non a ogni colpo (%d particelle in più)" % resto)
@@ -807,3 +903,51 @@ func prova_le_granate_giapponesi_colorano_l_acqua() -> void:
 	e.scoppi.lancia(&"bomba_mare", POSTO, 1.0, Vector3.UP, Vector3.ZERO, 0.0, 0.0, visti[0])
 	var tinta: Vector3 = Vector3(e.scoppi._dati[12], e.scoppi._dati[13], e.scoppi._dati[14])
 	verifica(tinta.is_equal_approx(bianca * Vector3(visti[0].r, visti[0].g, visti[0].b)), "l'acqua prende il colore della nave")
+
+
+## Davide, 24/12 (12:52): «l'esplosione, il rumore che fa piacere… deve tutto stimolare». Chi cadeva prendeva fuoco e basta: ora il motore scoppia
+func prova_chi_cade_scoppia() -> void:
+	for caso: Array in [[Danni.Stato.CADUTA_FUMO, 1], [Danni.Stato.VITE, 1], [Danni.Stato.ESPLOSO, 0], [Danni.Stato.SCHIANTATO, 0]]:
+		var e: Effetti = _effetti()
+		var a: Aereo = _aereo(1)
+		a.danni = Danni.new()
+		(a.danni as Danni).stato = caso[0]
+		a.vivo = false                       # la battaglia lo segna perduto anche mentre sta ancora cadendo
+		e.aerei.giocatore = 2
+		e.evento(_evento(Evento.Tipo.ABBATTUTO, 1))
+		var quante: int = e.scoppi._posti.filter(func(p: Scoppi.Posto) -> bool: return p.nome == &"vampata").size()
+		uguale(quante, caso[1], "stato %d: vampata" % caso[0])
+		e.queue_free()
+	# la ripresa dell'abbattimento ci sta accanto: fuoco e fumo si diradano, se no lo schermo diventa tutto arancio
+	for strato: Dictionary in RicetteScoppi.TUTTE[&"vampata"]["strati"]:
+		if str(strato["disegno"]) in ["a", "b"]:
+			verifica(float(strato.get("dirada", 0.0)) >= 0.7, "da vicino si dirada")
+			verifica(float(strato["r1"][1]) <= 6.0, "ed è grande quanto l'aereo: cresce solo con la distanza")
+	verifica(float(RicetteScoppi.TUTTE[&"vampata"].get("cresce", 1.0)) >= 3.0, "da trecento metri su un telefono non è un puntino")
+
+
+## 25/12, vicino a una portaerei: la contraerea occupava tutti i posti e la bomba appena scoppiata spariva
+func prova_la_contraerea_non_ruba_il_posto_a_uno_scoppio() -> void:
+	var e: Effetti = _effetti()
+	e.scoppi._camera.global_position = Mondo.in_scena(POSTO)
+	var bomba: int = e.scoppi.lancia(&"bomba_mare", POSTO + Vector3(1500.0, 0.0, 0.0))
+	for i: int in 60:
+		e.scoppi.lancia(&"flak", POSTO + Vector3(0.0, 0.0, -200.0 - i))
+	verifica(e.scoppi.acceso(bomba), "la bomba di un attimo fa si vede ancora")
+	verifica(float(RicetteScoppi.TUTTE[&"flak"]["strati"][0].get("dirada", 0.0)) > 0.0, "e lo sbuffo che si attraversa si dirada")
+
+
+## 25/12: le righe bianche accanto alla camera erano il vapore delle ali e la benzina degli aerei vicini. Si sciolgono a ogni età
+func prova_vapore_e_benzina_non_coprono_la_vista() -> void:
+	var codice: String = (load("res://effetti/nastri/nastri.gdshader") as Shader).code
+	verifica(codice.contains("smoothstep(CHIARO_VICINO.x, CHIARO_VICINO.y, r / d * abs(PROJECTION_MATRIX[1][1]))"), "si guarda quanto sono larghi sullo schermo")
+	for stile: Dictionary in Nastri.STILI:
+		var chiaro: bool = (stile["da"] as Color).srgb_to_linear().r > 0.8
+		uguale(chiaro, stile["nome"] in [&"condensa", &"alta_quota", &"carburante"], "%s: filo chiaro" % stile["nome"])
+
+
+func prova_i_colpi_degli_altri_si_riconoscono() -> void:
+	var e: Effetti = _effetti()
+	e.traccianti.giocatore = 2
+	verifica(e.traccianti.classe_di(2) < 0.1, "i suoi hanno la scia intera, quella approvata")
+	verifica(e.traccianti.classe_di(5) > 0.1, "quelli degli altri no: accanto alla camera erano raggi")
