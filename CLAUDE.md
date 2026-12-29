@@ -1,5 +1,12 @@
 # Aurora Squadron: Pacific 1942 — per chi lavora al codice
 
+## Prima di tutto: la regola di Davide (29/12)
+
+- Si fa **ciò che chiede Davide**, alla lettera, non ciò che decide Claude. Il gate è lui: niente lavori non chiesti (collaudi generali compresi) senza il suo ok.
+- Prima le sue richieste aperte (`docs/godot/RICHIESTE-DAVIDE.md`), poi il resto. Il banco di prova è la Battaglia aperta: ciò che chiede si deve vedere lì, non solo nella campagna.
+- Il lavoro si distribuisce fra gli agenti fissi (`.claude/agents`) secondo `godot/PROPRIETA.json`, in modo equilibrato.
+- Si finisce una cosa prima di cominciare la successiva; mai lo stesso lavoro due volte; niente token sprecati.
+
 Repository pubblico (così le Actions sono gratis): **mai password, chiavi, token o dati personali in nessun file**, nemmeno nei documenti o nei commit.
 
 **Richieste di Davide**: `docs/godot/RICHIESTE-DAVIDE.md`. Ogni richiesta nuova ci entra quando arriva, prima di lavorarci; si rilegge dopo ogni compattazione.
