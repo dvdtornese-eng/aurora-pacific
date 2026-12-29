@@ -42,6 +42,7 @@
     "margine_minima_ms": 2
   },
   "sotto_tiro": {
+    "cima_m": 500,
     "nota": "Chi è colpito, o ha chi gioca che gli spara entro pochi gradi e a questa distanza, scarta subito: caccia, bombardieri, chi mitraglia. Fra uno scarto e l'altro resta un momento per colpirlo",
     "entro_m": 700,
     "cos": 0.985,
