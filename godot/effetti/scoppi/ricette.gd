@@ -43,7 +43,7 @@ const PELLE: Dictionary[StringName, Color] = {
 const PELLE_PARTE: Array[Color] = [Color("#354a3c"), Color("#5a717e")]        ## Giappone, Stati Uniti
 const PELLE_NAVE: Color = Color("#6b747a")
 const BAGLIORE: int = 8
-## l'alone di lampi, scoppi e fuochi (Davide, 29/12: «emissive bloom», «a parità di costo di peso»): il bagliore a schermo intero nel browser resta
+## l'alone di lampi, scoppi e fuochi (29/12, a parità di costo): il bagliore a schermo intero nel browser resta
 ## spento per la fluidità, qui è una particella sola dell'effetto, al posto di una scintilla o di una fiamma
 const ALONE: Color = Color(1.0, 0.66, 0.36)
 
@@ -89,7 +89,7 @@ const TUTTE: Dictionary[StringName, Dictionary] = {
 	&"flak": {
 		"fogli": [&"flak", &"fumo"], "durata": 9.0, "lampo": {"colore": Color(1.0, 0.7, 0.4), "forza": 4.0, "raggio": 60.0, "secondi": 0.16}, "scossa": 0.5, "raggio_scossa": 160.0,
 		"strati": [
-			# Davide, 29/12, riferimento la scena del ponte di «Devotion»: un lampo piccolo e secco, poi fumo grigio spento che si allarga morbido e si
+			# (29/12) riferimento la scena del ponte di «Devotion»: un lampo piccolo e secco, poi fumo grigio spento che si allarga morbido e si
 			# scioglie. Prima era una zolla marrone e nera coi bordi netti, ferma in aria per dieci secondi
 			{"disegno": "b", "primo": 0.3, "n": 5, "ritardo": [0.02, 0.14], "vita": [4.0, 7.0], "r0": [2.6, 3.6], "r1": [8.5, 12.5], "posto": 2.2, "vel": [1.0, 4.5], "attrito": 1.4, "spinta": 0.1, "vento": 1.0,
 				"compare": 0.03, "sparisce": 0.06, "tinta": Color("#48494b"), "tinta2": Color("#85878b"), "opacita": 0.5, "dirada": 0.9, "angolo": [-3.1, 3.1], "giro": [-0.14, 0.14]},

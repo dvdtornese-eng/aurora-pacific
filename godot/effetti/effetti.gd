@@ -38,7 +38,7 @@ const PASSA_S: float = 0.12                ## la linea continua un attimo oltre 
 const CORTINA_DA_M: float = 700.0        ## oltre questi metri da chi guarda uno scoppio contraereo è un punto della cortina
 const SCOPPIO_INTERO_M: float = 260.0    ## più vicino di così lo scoppio è un effetto intero, con schegge e luce
 const SCOPPIO_NELLA_CORTINA: float = 0.3 ## le particelle della cortina sono grandi per vedersi a 5 km: qui tornano grandi come nell'effetto intero
-## Davide, 29/12: la contraerea come nella scena del ponte di «Devotion». Chi vola basso si vede cadere i colpi attorno: file di schizzi
+## (29/12) la contraerea come nella scena del ponte di «Devotion». Chi vola basso si vede cadere i colpi attorno: file di schizzi
 ## nell'acqua (sabbia sulla terra) davanti e di lato, mai sul mirino. Solo da vedere: sono i colpi che il nucleo ha già sparato e mancato
 const SCHIZZI_FINO_A: Vector2 = Vector2(35.0, 120.0)    ## m di quota: tutti sotto la prima, nessuno sopra la seconda
 const SCHIZZI_OGNI: float = 0.07                        ## s fra due schizzi, con quante navi si vuole

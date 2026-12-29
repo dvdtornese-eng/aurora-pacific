@@ -13,7 +13,7 @@ const PESANTI_M: float = Batteria.PESANTI_M      ## m: da qui i pezzi grossi del
 const VICINO_M: float = 700.0          ## m: più vicino di così il fuoco è al massimo
 const CANNE: int = 48                  ## postazioni che sparano insieme al massimo, navi e terra: le più vicine prima [scelta di gioco]
 const CANNE_TERRA: int = 5             ## attorno a ogni mitragliera di terra
-## Davide, 29/12 (fuoco incrociato da più lati): prima di riempire le più vicine, a ognuna a tiro va questa quota delle stesse 48 bocche
+## (29/12) fuoco incrociato da più lati: prima di riempire le più vicine, a ognuna a tiro va questa quota delle stesse 48 bocche
 const QUOTA_NAVE: int = 4
 const QUOTA_TERRA: int = 2
 const POSTI: Dictionary[StringName, int] = {&"portaerei": 16, &"corazzata": 16, &"incrociatore": 12, &"cacciatorpediniere": 8, &"trasporto": 4,

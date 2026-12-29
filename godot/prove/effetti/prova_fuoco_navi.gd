@@ -180,7 +180,7 @@ func prova_polvere_dietro_ai_mezzi_in_marcia() -> void:
 	camera.queue_free()
 
 
-## Davide, 29/12, la scena del ponte di «Devotion»: chi passa basso fra le navi vede i colpi cadere in acqua attorno a sé; chi vola alto no
+## (29/12) la scena del ponte di «Devotion»: chi passa basso fra le navi vede i colpi cadere in acqua attorno a sé; chi vola alto no
 func prova_basso_sull_acqua_i_colpi_cadono_attorno() -> void:
 	_minuto(1200.0, false, false, 25.0)
 	verifica(schizzi / SECONDI >= 5.0 and schizzi / SECONDI <= 1.0 / Effetti.SCHIZZI_OGNI, "schizzi attorno (%.1f al secondo)" % (schizzi / SECONDI))
@@ -206,7 +206,7 @@ func prova_aspetto_della_contraerea() -> void:
 	verifica(codice.contains("0.009 * min(VIEWPORT_SIZE.x, VIEWPORT_SIZE.y)"), "il lampo cresce coi punti del lato corto dello schermo")
 
 
-## Davide, 29/12: «emissive bloom», ma «a parità di costo di peso». L'alone è una particella dell'effetto, al posto di un'altra: il totale non cresce
+## (29/12) a parità di costo. L'alone è una particella dell'effetto, al posto di un'altra: il totale non cresce
 func prova_l_alone_a_parita_di_peso() -> void:
 	var prima: Dictionary[StringName, int] = {&"flak": 14, &"vampata": 22, &"bomba_terra": 41, &"bomba_nave": 64, &"incendio": 45, &"fuoco_mare": 24, &"rogo": 42}
 	for nome: StringName in prima:
@@ -220,7 +220,8 @@ func prova_l_alone_a_parita_di_peso() -> void:
 		verifica(quante <= prima[nome], "%s: particelle %d, non più di %d" % [nome, quante, prima[nome]])
 
 
-## Il fuoco da terra si vede come quello delle navi. Nave, postazione, cannone di un aeroporto e carro: lo stesso lampo, senza sbuffo, una linea al massimo per chi sta a terra; dove arriva il colpo di un carro schizza terra
+## Il fuoco da terra si vede come quello delle navi. Nave, postazione, cannone di un aeroporto e carro:
+## lo stesso lampo, senza sbuffo, una linea al massimo per chi sta a terra; dove arriva il colpo di un carro schizza terra
 func prova_a_terra_come_sulle_navi() -> void:
 	Mondo.scorre = false
 	Mondo.metti_origine(Vector3.ZERO)
