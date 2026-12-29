@@ -50,7 +50,8 @@ func _volo(seme: int) -> Dictionary:
 					chiusi[a.id] = true
 				elif d > SEMPRE_ENTRO_M * 1.5:
 					chiusi[a.id] = true
-					via_presto += int(b.secondi() - duelli[a.id] < 60.0)
+					# chi è stato mezzo distrutto dalla contraerea non riesce più a virare e scivola via: non se n'è andato lui (29/12)
+					via_presto += int(b.secondi() - duelli[a.id] < 60.0 and (a.danni as Danni).salute() > 0.6)
 			if not vivo:
 				continue
 			primo = minf(primo, d)
