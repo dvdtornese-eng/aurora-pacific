@@ -174,7 +174,7 @@ static func _regia(q: Dictionary, noi: String, loro: String, episodi: Array) -> 
 				case[n["id"]] = f["id"]
 	case.merge(q["piste"])
 	return {
-		"tetto_aerei": q["tetto_aerei"], "quota_massima_m": q["quota_caccia_m"], "piste": q["fronti"], "facoltativi": true,
+		"tetto_aerei": q["tetto_aerei"], "fetta_nemica": q.get("fetta_nemica", 0.0), "quota_massima_m": q["quota_caccia_m"], "piste": q["fronti"], "facoltativi": true,
 		"case": case, "ondate": q["ondate"], "ronde": q["ronde"],
 		"strati": [{"gruppo": "gregario", "quanti": [1, 0, 1], "da": q["cacciatori"][noi]["da"], "m": 2600, "su": 30, "largo": 40, "pausa_s": [0, 0]}],
 		"cacciatori": {"gruppi": ["cacciatori", "altri_cacciatori", "terzi_cacciatori"], "quanti": q["cacciatori"][loro]["quanti"], "da": q["cacciatori"][loro]["da"], "m": 2300, "su": 30, "largo": 100,
