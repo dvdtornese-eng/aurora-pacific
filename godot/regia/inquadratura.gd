@@ -23,6 +23,7 @@ const PIEGA_QUOTA: float = 0.25          ## quanta parte della bancata prende la
 const PIEGA_MAX: float = 0.2618          ## rad (15 gradi)
 const PIEGA_SEGUE: float = 3.5           ## 1/s: quanto in fretta ci arriva
 const TREMOLIO_FUOCO: float = 0.002      ## frazione dell'altezza dello schermo
+const STRETTA_SU: float = 0.15           ## vista vicina: di quanto la camera sale mentre arretra (esponente)
 
 # rettangolo sicuro, in frazioni dello schermo (telefono di lato: pulsanti e minimappa occupano circa 190 punti per lato)
 const LARG_ALTEZZE: float = 1.1
@@ -39,6 +40,17 @@ const PUNTI_LATI: float = 209.0
 ## dell'allargamento: tutto lo ingrandirebbe la coda, a due passi dalla camera, fin sotto i pulsanti; niente lo farebbe piccolo
 static func arretra(da: float, a: float) -> float:
 	return sqrt(tan(deg_to_rad(da) * 0.5) / tan(deg_to_rad(a) * 0.5))
+
+
+## la stessa cosa per la vista vicina, dal campo `prima` a uno più stretto `a`: il proprio aereo resta grande come col campo `prima`
+## (la camera arretra di tutto quello che il campo stringe) e sale solo un filo, così i colpi restano al centro e sopra la coda.
+## Largo quanto `prima` o di più è la camera di `arretra`. Ritorna (volte la distanza, volte l'altezza)
+static func stretta(misura: float, prima: float, a: float) -> Vector2:
+	var volte: float = tan(deg_to_rad(prima) * 0.5) / tan(deg_to_rad(a) * 0.5)
+	if volte <= 1.0:
+		return Vector2.ONE * arretra(misura, a)
+	var k: float = arretra(misura, prima)
+	return Vector2(k * volte, k * pow(volte, STRETTA_SU))
 
 
 ## di quanto si inclina la camera, rad (+ = come l'ala destra giù). `ala` è l'altezza del vettore dell'ala destra: continua
