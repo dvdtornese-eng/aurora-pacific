@@ -9,12 +9,13 @@ extends RefCounted
 ##   INCROCIA  gli viene incontro sparando, poi si rovescia (Immelmann, split-S) e resta lì davanti
 ##   FINESTRA  gli sta davanti e vola quasi pulito: è il momento di sparargli
 ##   MANOVRA   una figura intera, scelta per distanza, quota, bravura e carattere; colpito, ne comincia subito una secca
+##   ALLARGA   chi gioca gli è passato accanto: si allontana dalla parte opposta, poi torna
 ##   ATTACCA   gli è finito dietro: gli si mette in coda e spara
 ## Figure, tempi e distanze stanno in dati/volo/manovre.json. Vola con VoloAcrobatico finché è nel duello, poi torna a VoloLontano.
 
-enum Fase { VIENE, INCROCIA, FINESTRA, MANOVRA, ATTACCA }
+enum Fase { VIENE, INCROCIA, FINESTRA, MANOVRA, ATTACCA, ALLARGA }
 const FILE: String = "res://dati/volo/manovre.json"
-const NOTE: Array[StringName] = [&"arrivo", &"gli vado incontro", &"davanti a lui", &"manovro", &"gli sto in coda"]
+const NOTE: Array[StringName] = [&"arrivo", &"gli vado incontro", &"davanti a lui", &"manovro", &"gli sto in coda", &"mi allargo"]
 
 
 class Duellante extends RefCounted:
@@ -32,6 +33,8 @@ class Duellante extends RefCounted:
 	var colpito_a: float = -100.0
 	var posto: int = 0
 	var sotto: int = 0                  ## passi di fila col fuoco di chi gioca addosso
+	var via: Vector3 = Vector3.FORWARD  ## da che parte si allarga
+	var largo_a: int = 0                ## fino a questo passo non si allarga di nuovo
 	var quota: float = 0.0              ## a che quota è cominciato il duello
 	var caso: Caso
 
@@ -180,6 +183,10 @@ func _conduci(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 		q.sotto = 0
 		_comincia(b, io, a, q, _scegli(b, io, a, q, true))
 	var quota: float = float(n["ingaggiato"] if d < float(n["viene_m"]) else b.duello["velocita"]["normale"])
+	# troppo addosso: smette di girare in tondo con lui, tira via di lato quanto basta per avere spazio e poi ricomincia
+	if d < float(n["allarga_m"]) and q.fase != Fase.ALLARGA and b.passo_n > q.largo_a:
+		_fase(b, q, Fase.ALLARGA)
+		q.via = (_via_da_lui(io, a) + Vector3.UP * clampf((q.quota - a.pos.y) / 200.0, -0.4, 0.4)).normalized()
 	match q.fase:
 		Fase.VIENE:
 			# taglia la strada: punta dove chi gioca sarà fra poco
@@ -219,10 +226,15 @@ func _conduci(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 				_dopo(b, a, q, avanti, stessa)
 			elif tempo > float(n["attacca_s"][liv]) or d < 70.0:
 				_comincia(b, io, a, q, _scegli(b, io, a, q, false))
+		Fase.ALLARGA:
+			var di_lato: Vector3 = q.via.cross(Vector3.UP).normalized()
+			_verso(it, a, a.pos + q.via + di_lato * 0.35 * Numeri.sen(tempo * 5.0) + Vector3.UP * 0.3 * Numeri.coseno(tempo * 5.0), passo_suo * quota)
+			if tempo > float(n["allarga_s"]) or d > float(n["allarga_fino_m"]):
+				q.largo_a = b.passo_n + int(1.5 / Battaglia.DT)
+				_dopo(b, a, q, avanti, stessa)
 	# la regola di tutto il duello: mai più di `ingaggiato`, qualunque cosa faccia. Chi sta ancora arrivando va come i nemici vicini
 	it.vel = minf(it.vel, passo_suo * quota)
-	# lontano: chi gioca tiene almeno la crociera, e gli arriva addosso. A ridosso e in coda si regola da sé su di lui, e il duello dura
-	a.passo_coda = it.vel if d > float(n["accosta_m"]) else 0.0
+	a.passo_coda = it.vel             # l'aereo di chi gioca non rallenta da solo per stargli dietro (Battaglia._passo_di_chi_e_davanti)
 	_non_urtare(b, io, a, float(n["urto_m"]))
 
 
@@ -286,14 +298,27 @@ func _non_urtare(b: Battaglia, io: Aereo, a: Aereo, largo: float) -> void:
 		if r.length_squared() > 260.0 * 260.0:
 			continue
 		var w: Vector3 = a.vel - altro.vel
-		var t: float = clampf(-r.dot(w) / maxf(w.length_squared(), 1.0), 0.0, 1.3)
+		var t: float = clampf(-r.dot(w) / maxf(w.length_squared(), 1.0), 0.0, 1.8 if altro == io else 1.3)
 		var passa: Vector3 = r + w * t
 		if passa.length_squared() > largo * largo or t <= 0.0 and r.length_squared() > largo * largo:
 			continue
 		var via: Vector3 = passa if passa.length_squared() > 4.0 else a.destra() * (1.0 if (a.id & 1) == 0 else -1.0)
 		a.intento.barra = false
+		if altro == io:
+			a.intento.dir = _via_da_lui(io, a)
+			return
 		a.intento.dir = (a.avanti() + via.normalized() * 0.9).normalized()
 		return
+
+
+## di lato e contro la sua corsa: chi gioca è più veloce, e chi gli scappa davanti se lo ritrova addosso
+static func _via_da_lui(io: Aereo, a: Aereo) -> Vector3:
+	var muso: Vector3 = io.vel.normalized()
+	var r: Vector3 = a.pos - io.pos
+	var lato: Vector3 = r - muso * r.dot(muso)
+	if lato.length_squared() < 9.0:
+		lato = a.destra() * (1.0 if (a.id & 1) == 0 else -1.0)
+	return (lato.normalized() - muso * 0.6).normalized()
 
 
 # ---------------------------------------------------------------- le figure
