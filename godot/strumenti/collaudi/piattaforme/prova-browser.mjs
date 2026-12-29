@@ -493,9 +493,16 @@ async function tappa(motore, server, quale, nome, dove) {
   };
   /** tocca «Vola» dove si vede, come il pollice, e aspetta la scena dopo */
   const vola = async (da, verso) => {
-    await pagina.valuta(() => { window.__spia.vola = null; window.__spia.cercaVola = true; });
-    await pausa(3000);
-    const dove = await pagina.valuta(() => window.__spia.vola);
+    const cerca = async () => {
+      await pagina.valuta(() => { window.__spia.vola = null; window.__spia.cercaVola = true; });
+      await pausa(3000);
+      return pagina.valuta(() => window.__spia.vola);
+    };
+    // «SCENA menu» dice che la scena c'è, non che si vede: sopra può stare ancora la schermata d'attesa (Safari, al ritorno dal volo)
+    // e le carte entrano scivolando. Si guarda finché il tasto ambra non compare, poi ancora una volta per toccarlo dove è arrivato
+    let dove = null;
+    for (const fine = Date.now() + 45000; !dove && Date.now() < fine;) dove = await cerca();
+    if (dove) dove = await cerca() || dove;
     if (!dove) throw new Error(`nella scena «${da}» non trovo il pulsante «Vola»`);
     await pagina.valuta(leggiCronometro);
     await pagina.tocca(...dove);
