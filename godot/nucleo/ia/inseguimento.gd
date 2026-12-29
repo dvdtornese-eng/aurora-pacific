@@ -100,6 +100,7 @@ func passo(b: Battaglia) -> void:
 		var p: PilotaIA = a.pilota as PilotaIA
 		a.intento.segno = false        # la piroetta dura finché la comanda qualcuno (chi saluta lo riscrive subito dopo)
 		a.passo_coda = 0.0
+		a.agile = false
 		p.addosso_m = n["addosso_m"] if b.duello_vivo else Manovre.DANZA_ADDOSSO
 		p.figure_virata = n["figure_virata"] if b.duello_vivo else 1.0
 		var g: GruppoMissione = b.gruppi.get(b.gruppo_di(a.id))
@@ -498,6 +499,7 @@ func _tetto_velocita(b: Battaglia, io: Aereo) -> void:
 		if a.pos.distance_to(io.pos) > float(n["entro_m"]):
 			continue
 		var tetto: float = maxf(io.tas * float(n["ingaggiato" if ingaggiati.has(a.id) else "normale"]), float(VoloLontano.scheda(a.tipo)[5]) + float(n["margine_minima_ms"]))
+		a.agile = true
 		if a.passo_coda > tetto or a.passo_coda <= 0.0 and a.tas > tetto:
 			a.passo_coda = tetto
 
