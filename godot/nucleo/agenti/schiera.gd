@@ -110,6 +110,13 @@ func passo(b: Battaglia, dt: float) -> void:
 	if _compiti.is_empty():
 		return
 	var t: float = b.secondi()
+	# chi precede chi nelle colonne, in un giro solo: cercarlo mezzo per mezzo costava 0,5 ms a fotogramma sopra i campi nemici
+	var precede: Dictionary[Veicolo, Veicolo] = {}
+	var ultimo: Dictionary[StringName, Veicolo] = {}
+	for o: Veicolo in veicoli:
+		if o.vivo and _compiti.get(o.squadra_agenti, {}).get("colonna", false):
+			precede[o] = ultimo.get(o.squadra_agenti)
+			ultimo[o.squadra_agenti] = o
 	var i: int = veicoli.size() - 1
 	while i >= 0:
 		var x: Veicolo = veicoli[i]
@@ -124,7 +131,10 @@ func passo(b: Battaglia, dt: float) -> void:
 			if x.cosa == &"sbarco":
 				sbarchi.muovi(b, x, dt, t)
 			elif x.velocita > 0.0:
-				_muovi(b, x, dt)
+				var avanti: Veicolo = precede.get(x)
+				if avanti != null and not avanti.vivo:          # caduto in questo stesso passo
+					avanti = _davanti(_compiti[x.squadra_agenti], x.squadra_agenti, x)
+				_muovi(b, x, dt, avanti)
 			if x.batteria != null:
 				x.batteria.pos = x.pos
 				x.batteria.vel = x.vel
@@ -255,8 +265,7 @@ func _davanti(v: Dictionary, id: StringName, x: Veicolo) -> Veicolo:
 	return prima
 
 
-func _muovi(b: Battaglia, x: Veicolo, dt: float) -> void:
-	var davanti_a: Veicolo = _davanti(_compiti[x.squadra_agenti], x.squadra_agenti, x)
+func _muovi(b: Battaglia, x: Veicolo, dt: float, davanti_a: Veicolo) -> void:
 	var passo_m: float = x.velocita
 	if davanti_a != null:
 		x.meta = davanti_a.pos - davanti_a.verso * IN_COLONNA_M
