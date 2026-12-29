@@ -16,11 +16,6 @@
   "gittata": 1.15,
   "nota_gittata": "Davide, 25/12: gittata leggermente più lunga per i proiettili di tutti gli aerei. Ogni arma arriva «gittata» volte più lontano con la stessa forza (vive di più, l'aria la frena di meno) vale anche per la portata dei mitraglieri. Di altrettanto sono cresciute le distanze da cui si apre il fuoco in presa.gd (chi gioca), postazioni.gd (torrette) e profili_ia.gd (piloti dell'IA); le distanze di passaggi e fianchi in pilota_ia.gd no, o lo Zero batteva sempre il Corsair"
  },
- "esposizione": {
-  "nota": "Il fuoco di navi, terra e aeroporti su chi gioca, coi danni accesi: niente per «grazia_s» secondi sotto tiro, poi la probabilità di un danno cresce fino a «massimo_s»; fuori dal tiro torna a zero in «zero_s». «tiene_s»: fra due salve si è ancora sotto tiro. «p_colpo» e «p_scoppio»: probabilità al massimo per un colpo leggero e per uno scoppio. «punti»: danno di ogni volta, su tre parti a caso, poi per la difficoltà. [scelta di gioco]",
-  "grazia_s": 8, "massimo_s": 45, "zero_s": 15, "tiene_s": 3,
-  "p_colpo": 0.12, "p_scoppio": 0.012, "punti": 14
- },
  "giocatore": {
   "nota": "Quanto fanno male i colpi di chi gioca. «presa»: quando c'è il cerchio del mirino (volo arcade o a dito); «senza_presa»: «Realistico» senza dito; in più col cerchio: «caccia» sui caccia nemici (più basso = reggono di più), «bombardiere» su chi non è un caccia",
   "aiuto": {"quota": 0.6, "gradi": 3.0},

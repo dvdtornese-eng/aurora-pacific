@@ -5,8 +5,8 @@ extends RefCounted
 ## Oltre ai pezzi della missione (Batteria: sono loro che decidono la partita), ogni nave e ogni postazione di terra che ha aperto il
 ## fuoco spara con molte canne insieme, sfalsate, più fitto quanto più chi gioca è vicino. Sono colpi che si vedono e si sentono:
 ## partono dalle armi vere, qualcuno lo prende (scintille, lamiera, scossa), e i pezzi grossi di navi, terra e aeroporti scoppiano
-## davanti a lui, dentro la visuale (è scena): ci vola in mezzo. Coi danni dei nemici accesi fanno male solo a chi ci resta
-## a lungo (Battaglia.da_terra) e non toccano nient'altro. Così il telefono non simula centinaia di proiettili. Il caso è suo.
+## davanti a lui, dentro la visuale («deve essere tutto scenico»): ci vola in mezzo. Non fanno danno e non toccano nient'altro. Così la
+## missione resta com'era e il telefono non simula centinaia di proiettili. Il caso è suo.
 
 const LEGGERE_M: float = Batteria.LEGGERE_M      ## m: da qui aprono mitragliere e cannoncini
 const PESANTI_M: float = Batteria.PESANTI_M      ## m: da qui i pezzi grossi delle navi
@@ -99,7 +99,6 @@ func _arrivi(b: Battaglia, io: Aereo, t: float) -> void:
 			if io.vivo and Batteria.sopra_il_suolo(b.mondo, io.pos) >= b.quota_scoppi:
 				b.evento(Evento.Tipo.SCOPPIO_FLAK, davanti(b, io)).forza = Batteria.RAGGIO_SCOPPIO
 				scoppiati += 1
-				b.da_terra(true)
 			_quando.remove_at(i)
 		else:
 			i += 1
@@ -114,7 +113,6 @@ func _arrivi(b: Battaglia, io: Aereo, t: float) -> void:
 				e.vel = io.vel
 				e.forza = 0.15
 				presi += 1
-				b.da_terra(false)
 			_colpo_quando.remove_at(i)
 			_colpo_da.remove_at(i)
 			_colpo_verso.remove_at(i)
@@ -260,7 +258,6 @@ func _colpo(b: Battaglia, bocca: Vector3, da: int, squadra: int, io: Aereo, lont
 	var v: Vector3 = dritto if preso else Batteria.storta(mira_tesa(bocca, io.pos, io.vel * (1.0 + errore.x), w.velocita), errore)
 	v = Armi.disperdi(v, 0.01 if preso else 0.032, caso)
 	sparati += 1
-	b.esposizione.tira(t)
 	var e: Evento = b.evento(Evento.Tipo.SPARO, bocca, da)
 	e.nome = w.chiave
 	e.verso = v
@@ -301,7 +298,6 @@ func _grossi(dt: float, b: Battaglia, io: Aereo, t: float) -> void:
 		al_secondo += lerpf(SCOPPI_PEZZO_VICINO, SCOPPI_PEZZO_LONTANO, quanto)
 	manca_scoppio = caso.tra(0.7, 1.3) / minf(al_secondo, SCOPPI_MASSIMI)
 	var i: int = vicine[mini(int(caso.numero() * float(vicine.size())), vicine.size() - 1)]
-	b.esposizione.tira(t)
 	_quando.append(t + clampf(bocche[i].distance_to(io.pos) / Batteria.VEL_GRANATA, 0.2, 6.0))
 	var e: Evento = b.evento(Evento.Tipo.SPARO, bocche[i], chi[i])
 	e.nome = &"cannone_navale_127"

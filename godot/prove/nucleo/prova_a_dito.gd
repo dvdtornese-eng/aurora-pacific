@@ -283,21 +283,11 @@ func prova_chi_si_scorta_aspetta() -> void:
 		vicino(Compiti._passo_col_giocatore(b, g, c), g.velocita, 0.1, "%s: chi non è da proteggere non aspetta nessuno" % x[0])
 
 
-## un posto solo per deciderlo, l'opzione «Danni dei nemici», e chi la legge la legge davvero
+## un posto solo per spegnerla, e chi la legge la legge davvero
 func prova_l_interruttore() -> void:
-	uguale(Impostazioni.PARTENZA["gioco/danni_nemici"], false, "di partenza i nemici non rompono")
-	var prima: bool = Impostazioni.leggi("gioco/danni_nemici")
 	var m: Dictionary = {}
-	for attivi: bool in [false, true, false]:
-		Impostazioni.scrivi("gioco/danni_nemici", attivi)
-		FaseProva.metti(m)
-		uguale(m.get("senza_danni", false), not attivi, "la missione sa la scelta")
-	var b: Battaglia = _apri(_missione([]))
-	for attivi: bool in [false, true]:
-		Impostazioni.scrivi("gioco/danni_nemici", attivi)
-		FaseProva.applica(b)
-		uguale((b.giocatore.danni as Danni).intoccabile, not attivi, "e vale anche a partita cominciata")
-	Impostazioni.scrivi("gioco/danni_nemici", prima)
+	FaseProva.metti(m)
+	uguale(m.get("senza_danni", false), FaseProva.SENZA_DANNI, "la missione sa se è la fase di prova")
 	for f: String in ["res://avvio/principale.gd", "res://interfaccia/attesa/preparazione.gd"]:
 		verifica(FileAccess.get_file_as_string(f).contains("FaseProva.metti("), "%s lo mette nella missione" % f)
 

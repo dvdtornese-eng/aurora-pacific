@@ -5,7 +5,7 @@ extends RefCounted
 ## Regole: passo fisso, stesso seme e stessi comandi = stessa partita su ogni dispositivo (replay e classifiche).
 
 ## Cresce a ogni modifica che cambia l'esito di una partita: i replay fatti con un altro numero non si riproducono.
-const VERSIONE_REGOLE: int = 72   ## 72: navi distanziate; il fuoco di navi, terra e aeroporti su chi gioca fa danno solo restandoci sotto (Esposizione)
+const VERSIONE_REGOLE: int = 71
 ## I formati di missione che il motore sa giocare (FORMATO-MISSIONI.md). Una missione con un altro formato resta fuori dal menu.
 const FORMATI: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 19, 20, 22]
 const DT: float = 1.0 / 60.0
@@ -43,11 +43,6 @@ func istantanea() -> Partita:
 ## i comandi di chi non può toccarli (filmati, salti di tempo): l'aereo va dritto da solo
 func tieni_dritto(c: ComandiVolo) -> void:
 	c.azzera()
-
-
-## chi gioca accende o spegne i danni dei nemici a partita in corso (Impostazioni «gioco/danni_nemici»)
-func metti_danni(_attivi: bool) -> void:
-	pass
 
 
 ## quanti gruppi amici sentono un ordine del giocatore adesso: 0 = il tasto degli ordini non serve

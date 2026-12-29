@@ -45,7 +45,6 @@ var ordigni: Array[Ordigno] = []
 var storia: MotoreMissione = MotoreMissione.new()
 var conto: Resoconto = Resoconto.new()
 var caso: Caso = Caso.new()
-var esposizione: Esposizione = Esposizione.new()   ## quanto chi gioca è stato sotto il fuoco di navi e terra
 var sit: Situazione = Situazione.new()
 var coordinatore: Coordinatore = Coordinatore.new()   ## gli attacchi in squadra (Insieme)
 var armi: Armi = null
@@ -176,7 +175,6 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 		_metti_installazione(x)
 	for x: Dictionary in _dati.get("contraerea", []):
 		_metti_batteria(x)
-	esposizione.leggi(armi.esposizione)
 	fuoco_bordo.prepara(seme_partita)
 	fuoco_bordo.spento = not _dati.get("fuoco_di_bordo", true)
 	sorpresa = _dati.get("sorpresa_contraerea", false)
@@ -678,13 +676,7 @@ func passo(c: ComandiVolo) -> void:
 	Portaerei.passo(self)
 	_file()
 	_bombe()
-	if (giocatore.danni as Danni).intoccabile:
-		esposizione.azzera()
-	else:
-		esposizione.passo(DT, secondi())
 	colpi.passo(DT, aerei, mondo, _ev, caso, navi)
-	for i: int in colpi.segni_da_terra:
-		da_terra(false)
 	_mirino(c)
 	for a: Aereo in aerei:
 		if a.vivo:
@@ -1401,23 +1393,7 @@ func scoppio_flak(dove: Vector3, raggio: float, di: int, a_tutti: bool) -> void:
 			continue
 		var d: float = (a.pos - dove).length()
 		if d < raggio:
-			if a == giocatore:
-				da_terra(true)
-			else:
-				(a.danni as Danni).schegge(a, 150.0 * (1.0 - d / raggio), _ev, caso)
-
-
-## un colpo o uno scoppio di navi, terra o aeroporti è arrivato a chi gioca: è l'unica via per cui gli fanno danno
-func da_terra(scoppio: bool) -> void:
-	esposizione.tira(secondi())
-	var d: Danni = giocatore.danni as Danni
-	if giocatore.vivo and not d.intoccabile and esposizione.ferisce(scoppio, caso):
-		d.schegge(giocatore, esposizione.punti, _ev, caso)
-
-
-## chi gioca cambia «Danni dei nemici» a partita in corso
-func metti_danni(attivi: bool) -> void:
-	(giocatore.danni as Danni).intoccabile = not attivi
+			(a.danni as Danni).schegge(a, 150.0 * (1.0 - d / raggio), _ev, caso)
 
 
 # ---- eventi ----

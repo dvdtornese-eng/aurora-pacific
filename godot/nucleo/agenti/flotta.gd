@@ -34,11 +34,6 @@ const GIRO_DRITTO: float = 1200.0       ## m di ognuno dei due lati lunghi del g
 const GIRO_CURVA: float = 270.0         ## m di raggio in fondo
 const GIRO_NODI: float = 14.0
 const GUARDA_AVANTI: float = 330.0      ## m lungo il giro: verso dove si mette la prua
-const DRITTA: float = 0.35              ## rad fra la prua e la rotta ordinata: sotto, la nave va dritta
-const FILA_ENTRO: float = 250.0         ## m dal suo posto: la portaerei schierata che lancia tira dritto fin qui, poi rientra in formazione
-const DISTANZIA_S: float = 20.0         ## s avanti in cui si guarda se due navi si avvicinano troppo
-const DISTANZIA_VIRA: float = 3.0       ## quanto pesa stare larghi rispetto alla rotta voluta
-const DISTANZIA_NODI: float = 12.0      ## nodi in più o in meno per lasciare spazio a chi è dietro o davanti
 const POSTI: Array = [[0, 0], [650, -520], [350, 600], [-600, -480], [-650, 560], [-1200, 0]]   ## m dalla guida: avanti, a destra
 
 class Plancia:
@@ -131,7 +126,6 @@ func _comanda(b: Battaglia, p: Plancia) -> void:
 	_scegli(b, p, n, t)
 	_decidi(b, p, n, v, t)
 	_esegui(b, p, n, v, t)
-	_distanzia(b, n, v)
 	_fuoco(b, p, n, t)
 
 
@@ -244,8 +238,7 @@ func _esegui(b: Battaglia, p: Plancia, n: Nave, v: Dictionary, t: float) -> void
 	var nodi: Array = NODI.get(n.classe, [v.get("nodi", 12.0), float(v.get("nodi", 12.0)) + 3.0])
 	var svelti: float = nodi[1]
 	n.nodi_ordinati = nodi[0]
-	var fila: bool = p.stato != &"schiera" or Compiti.piano(n.pos, posto_schierata(v, p.posto, t * GIRO_NODI * Navigazione.NODO)) < FILA_ENTRO
-	if fila and n.classe == &"portaerei" and puo_filare(b, n) and Ondate.decolla_da(b, p.nave) and acque.libera(n.pos, n.pos + Navigazione._prua(n.rotta) * MARGINE):
+	if n.classe == &"portaerei" and puo_filare(b, n) and Ondate.decolla_da(b, p.nave) and acque.libera(n.pos, n.pos + Navigazione._prua(n.rotta) * MARGINE):
 		n.nodi_ordinati = svelti               # chi sta correndo sul ponte ha bisogno di una nave dritta e veloce
 		n.rotta_ordinata = n.rotta
 		return
@@ -356,33 +349,6 @@ func _accanto(b: Battaglia, p: Plancia, n: Nave, v: Dictionary) -> void:
 	_verso(b, p, n, posto + f * 900.0)
 
 
-## con «distanza_m» nella voce la nave si tiene larga da tutte le altre: vira e cambia passo prima di averne una più vicina di così
-func _distanzia(b: Battaglia, n: Nave, v: Dictionary) -> void:
-	var larga: float = v.get("distanza_m", 0.0)
-	if larga <= 0.0 or n.nodi_ordinati <= 0.0:
-		return
-	var spinta: Vector3 = Vector3.ZERO
-	for o: Nave in b.navi:
-		if o == n or not _a_galla(o):
-			continue
-		var via: Vector3 = n.pos - o.pos
-		via.y = 0.0
-		var poi: Vector3 = via + (n.vel - o.vel) * DISTANZIA_S
-		poi.y = 0.0
-		if poi.length() < via.length():
-			via = poi
-		var lontano: float = via.length()
-		if lontano < larga and lontano > 1.0:
-			spinta += via / lontano * (1.0 - lontano / larga)
-	if spinta == Vector3.ZERO:
-		return
-	var dir: Vector3 = Navigazione._prua(n.rotta_ordinata) + spinta * DISTANZIA_VIRA
-	var rotta: float = Numeri.arcotan2(dir.x, -dir.z)
-	if dir.length() > 0.1 and acque.libera(n.pos, n.pos + Navigazione._prua(rotta) * MARGINE):
-		n.rotta_ordinata = rotta
-	n.nodi_ordinati = clampf(n.nodi_ordinati + spinta.dot(Navigazione._prua(n.rotta)) * DISTANZIA_NODI, 5.0 if _dritta(n) else GIRO_NODI, (NODI.get(n.classe, [0.0, 20.0]) as Array)[1])
-
-
 ## il posto di una nave schierata si sposta su un giro lungo e stretto, lo stesso per tutte alla stessa ora: la flotta va avanti e indietro senza
 ## disfarsi e senza uscire dal suo mare. Chi torna da lontano ci arriva a tutta forza
 func _al_posto(b: Battaglia, p: Plancia, n: Nave, v: Dictionary, t: float) -> void:
@@ -393,14 +359,9 @@ func _al_posto(b: Battaglia, p: Plancia, n: Nave, v: Dictionary, t: float) -> vo
 		_verso(b, p, n, qui)
 		return
 	# troppo avanti rallenta; ma chi ha perso il posto e se lo trova alle spalle non si ferma: da fermi non si vira (la Hornet, 29/12)
-	_verso(b, p, n, posto_schierata(v, p.posto, t * GIRO_NODI * Navigazione.NODO + GUARDA_AVANTI))
-	var piano: float = 5.0 if Compiti.piano(n.pos, qui) < GIRO_CURVA and _dritta(n) else GIRO_NODI
+	var piano: float = 5.0 if Compiti.piano(n.pos, qui) < GIRO_CURVA else GIRO_NODI
 	n.nodi_ordinati = clampf(GIRO_NODI + (qui - n.pos).dot(f) * 0.03, piano, GIRO_NODI + 10.0)
-
-
-## ha già la prua dove deve andare: solo allora può rallentare. Metà velocità vuol dire metà virata: chi rallentava in curva usciva dal giro
-func _dritta(n: Nave) -> bool:
-	return absf(Navigazione._giro(n.rotta_ordinata - n.rotta)) < DRITTA
+	_verso(b, p, n, posto_schierata(v, p.posto, t * GIRO_NODI * Navigazione.NODO + GUARDA_AVANTI))
 
 
 ## dove sta la nave numero `posto` dopo `strada` metri di giro

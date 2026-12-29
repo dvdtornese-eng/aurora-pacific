@@ -52,9 +52,6 @@ var _marchio: CanvasLayer = null           ## la scritta «bozza», finché se n
 
 func _ready() -> void:
 	Sessione.partita_finita.connect(_partita_finita)
-	Impostazioni.cambiata.connect(func(gruppo: StringName, chiave: StringName) -> void:
-		if gruppo == &"gioco" and chiave == &"danni_nemici":
-			FaseProva.applica(Sessione.partita))
 	var opzioni: Dictionary[String, String] = {}
 	for a: String in argomenti:
 		opzioni[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
@@ -315,7 +312,6 @@ func _comincia_il_volo() -> void:
 	if _da_ripresa:                         # niente apertura: si è già in volo
 		_da_ripresa = false
 		if Sessione.riprendi(comandi):
-			FaseProva.applica(Sessione.partita)     # il punto di ripresa può avere la scelta di prima
 			return
 	var p: Partita = nuova_partita.call() as Partita
 	if p == null:
