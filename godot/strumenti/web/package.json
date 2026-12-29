@@ -1,0 +1,8 @@
+{
+  "name": "carica-il-gioco",
+  "private": true,
+  "description": "Il collegamento FTP di carica.mjs",
+  "dependencies": {
+    "basic-ftp": "6.2.8"
+  }
+}
