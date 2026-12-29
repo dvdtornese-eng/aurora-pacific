@@ -5,6 +5,10 @@ extends Prova
 const SPENTE: Dictionary = {
 	"op4-m4": ["resistenza_nuova"], "op7-s2": ["resistenza_nuova"], "op8-s1": ["resistenza_nuova"], "op8-s2": ["resistenza_nuova"],
 	"op9-m2": ["resistenza_nuova"], "op9-m3": ["resistenza_nuova"],     # navi che in scena non devono affondare o passano da «colpita»
+	# il duello ravvicinato: dove, acceso, le prove della missione non reggono più (scene saltate, abbattimenti non suoi, partita persa)
+	"op1-m3": ["duello_ravvicinato"], "op1-m4": ["duello_ravvicinato"], "op1-g2": ["duello_ravvicinato"], "op4-g1": ["duello_ravvicinato"],
+	"op6-g2": ["duello_ravvicinato"], "op6-m3": ["duello_ravvicinato"], "op9-s1": ["duello_ravvicinato"], "op9-s2": ["duello_ravvicinato"],
+	"op9-m1": ["duello_ravvicinato"], "op10-m2": ["duello_ravvicinato"],
 }
 
 
@@ -20,6 +24,6 @@ func prova_la_campagna_ha_la_giocabilita_nuova_salvo_le_eccezioni_scritte() -> v
 		viste += 1
 		var spente: Array = SPENTE.get(m, [])
 		uguale(b.resistenza_nuova, not spente.has("resistenza_nuova"), m + ": resistenza")
-		verifica(not b.duello_ravvicinato, m + ": il duello ravvicinato in campagna si accende missione per missione, non ancora")
+		uguale(b.duello_ravvicinato, not spente.has("duello_ravvicinato"), m + ": duello ravvicinato")
 		uguale(b.limite_bot, not spente.has("limite_bot"), m + ": limite ai compagni e ai nemici")
 	uguale(viste, 80, "tutte le missioni")
