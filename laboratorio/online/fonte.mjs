@@ -5,7 +5,6 @@ import DATI, { ELENCO } from './dati.mjs';
 
 const giri = new Map();          // quale salvataggio si è letto: il sito non lascia coprire il lavoro fatto altrove
 let gettone = null, locale = false;
-export const PER_TUTTI = 'Regia: per tutti';                       // la campagna delle scene salvate per chi gioca (godot/avvio/regia.gd)
 const QUI = 'aurora_regia_bozze';                                   // { numero: documento }, solo per chi non è l'amministratore
 const nelBrowser = () => { try { return JSON.parse(localStorage.getItem(QUI)) || {}; } catch { return {}; } };
 
@@ -37,11 +36,8 @@ export async function elenco() {
     }
   }
   // le scene salvate per chi gioca non stanno fra le bozze: si aprono dalla scena del gioco
-  const tutti = mie.filter(m => m.campagna === PER_TUTTI);
-  mie = mie.filter(m => m.campagna !== PER_TUTTI);
   return {
     ...ELENCO,
-    perTutti: Object.fromEntries(tutti.map(m => [m.capitolo, { file: `bozze/${m.id}`, pubblicata: m.pubblicata || 0 }])),
     file: [...mie.map(m => `bozze/${m.id}`), ...ELENCO.file],
     titoli: { ...ELENCO.titoli, ...Object.fromEntries(mie.map(m => [`bozze/${m.id}`, m.titolo])) },
     pubblicate: Object.fromEntries(mie.filter(m => m.pubblicata).map(m => [`bozze/${m.id}`, m.pubblicata])),
@@ -87,3 +83,15 @@ export function gioca(documento) {
 }
 export const pubblica = async file => (await api('studio.pubblica', { id: numero(file) })).versione;
 export const ritira = file => api('studio.ritira', { id: numero(file) });
+
+// ---- le scene per chi gioca: stanno nella repo pubblica del gioco (regia/scene/), che le pubblica da sé ----
+/** come sono adesso sul sito (.github/workflows/regia-scene.yml): { scenario: differenze } */
+export async function pubblicate() {
+  try {
+    const r = await fetch(`../scene/scene.txt?v=${Date.now()}`, { cache: 'no-store' });
+    return r.ok ? (await r.json()).scene || {} : {};
+  } catch { return {}; }
+}
+/** la pagina di GitHub che crea il file della scena: la conferma chi può scrivere nella repo, qui non ci sono chiavi */
+export const suGitHub = (nome, testo) => `https://github.com/dvdtornese-eng/aurora-pacific/new/main?filename=regia/scene/${nome}.json`
+  + (testo === undefined ? '' : `&value=${encodeURIComponent(testo)}`);
