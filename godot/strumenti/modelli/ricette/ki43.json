@@ -1229,6 +1229,9 @@
    }
   ]
  },
+ "ritocchi_pelle": [
+  {"nota": "piastre del carrello: più chiare della pancia, da sotto sembravano staccate dall'ala", "fai": "vernicia", "nodi": ["Carrello"], "scatola": [[1.6, 1.9], [-1.72, -0.36], [-1.0, -0.36]], "al_posto_di": "#B1B4AE", "colore": "#949B93", "specchio": true, "sfuma": 0.001}
+ ],
  "risorse": [
   {
    "file": "*.glb",
