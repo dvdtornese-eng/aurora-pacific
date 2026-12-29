@@ -1,0 +1,28 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/shinden-fighter-airplane-0265d202c69f4c5d85c79f7d8a7a38cf «Shinden fighter airplane»",
+   "autore": "jkillgore (Sketchfab)",
+   "licenza": "cc-by-4.0",
+   "prova_licenza": "Pagina del modello su Sketchfab e dati nel file: CC BY 4.0, scaricato il 29/12/2026",
+   "modifiche": "Modificato: in Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta j7w.json: elica ridotta a 3,4 m, tagliati alettoni, flap, equilibratori del canard e timoni, aperto l'abitacolo, aggiunti carrello e interni di cabina da altri modelli CC0, nuova vernice, meno triangoli, versione da lontano."
+  },
+  {
+   "file": "*.glb",
+   "origine": "Carrello dal Lockheed P-38 (https://sketchfab.com/3d-models/da49677724f04f71a5c02d08af382b56) e abitacolo dal Mitsubishi J2M Raiden (https://sketchfab.com/3d-models/87078bfbdb4e40b19d5aeafd4eb26513), di mgg8",
+   "prova_licenza": "Pagine dei modelli su Sketchfab: CC0 1.0, lette il 22/12/2026",
+   "modifiche": "Pezzi scalati, spostati e ritinti dalla ricetta j7w.json.",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0"
+  },
+  {
+   "file": "*.webp",
+   "origine": "Vernici, giunti e insegne disegnati dallo script (strumenti/modelli/livrea.py) sul modello di jkillgore; colori degli interni dai modelli di mgg8; occlusione calcolata in Blender",
+   "autore": "jkillgore (Sketchfab), mgg8 (Sketchfab)",
+   "licenza": "cc-by-4.0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC BY 4.0, scaricato il 29/12/2026",
+   "modifiche": "Modificato: vernice nuova."
+  }
+ ]
+}
