@@ -105,11 +105,11 @@ static func apri_misure() -> void:
 		(pagina as Object).call(&"misure")
 
 
-## va allo studio delle missioni, accanto al gioco
+## va alla Regia (lo studio delle missioni), accanto al gioco
 static func apri_studio() -> void:
 	var posto: Variant = _oggetto("location")
 	if posto != null:
-		posto.assign(ChiamateTornil.STUDIO)
+		posto.assign(ChiamateTornil.REGIA)
 
 
 ## torna al Portale di tornil.it

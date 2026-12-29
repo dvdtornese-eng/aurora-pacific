@@ -48,10 +48,18 @@ async function avvia() {
   // un file guasto non lascia la pagina vuota: si apre la prima missione del gioco
   await apri(primo).catch(async e => { messaggio(`Non si apre: ${e.message}`); $('#file').value = s.elenco.file.find(f => !f.startsWith('bozze/')); await apri($('#file').value); });
   if (s.elenco.guasto) messaggio('Le tue missioni non si leggono: ' + s.elenco.guasto);
+  if (!foto) guida();
+}
+/** la prima volta si spiega in quattro righe che cosa si fa qui */
+function guida() {
+  try { if (localStorage.getItem('aurora_regia_guida')) return; } catch { return; }
+  $('#guida-qui').hidden = !s.elenco.locale;
+  $('#guida').onclose = () => localStorage.setItem('aurora_regia_guida', '1');
+  $('#guida').showModal();
 }
 
 const opzioneFile = f => new Option(
-  f.startsWith('bozze/') ? `${s.elenco.pubblicate?.[f] ? 'pubblicata' : 'bozza'}: ${s.elenco.titoli?.[f] || f}` : f.startsWith('modi/') ? `scenario ${f.slice(5, -5)}` : s.elenco.titoli?.[f] || f, f);
+  f.startsWith('bozze/') ? `${s.elenco.pubblicate?.[f] ? 'pubblicata' : 'bozza'}: ${s.elenco.titoli?.[f] || f}` : f === 'modi/midway.json' ? 'Battaglia aperta' : f.startsWith('modi/') ? `scenario ${f.slice(5, -5)}` : s.elenco.titoli?.[f] || f, f);
 
 async function apri(file) {
   window.pronto = false;
@@ -161,7 +169,7 @@ function bottoni() {
   $('#prova').hidden = !missione || !s.scrive;
   $('#copia').hidden = !s.scrive;
   $('#gioca').hidden = !fonte.gioca;
-  $('#pubblica').hidden = !fonte.pubblica || !s.bozza || !s.scrive;
+  $('#pubblica').hidden = !fonte.pubblica || !s.bozza || !s.scrive || !!s.elenco.locale;
   $('#ritira').hidden = !fonte.ritira || !s.elenco.pubblicate?.[s.file];
 }
 /** vero se ciò che c'è sulla carta ora è salvato */
@@ -172,7 +180,7 @@ async function salva(eProva = true) {
   if (!await scrivi(s.file, testo)) return false;
   s.testo = s.salvato = testo; s.bozza = JSON.parse(testo); s.doc = contenuto(s.bozza);
   s.scelto = null; s.prima = [];
-  messaggio('Salvato');
+  messaggio(s.elenco.locale ? 'Salvato su questo dispositivo' : 'Salvato');
   rileggi();
   if (eProva && genereFile(s.doc) === 'missione') prova();
   return true;

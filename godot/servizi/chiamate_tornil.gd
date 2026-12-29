@@ -7,7 +7,8 @@ extends RefCounted
 const INDIRIZZO: String = "https://www.tornil.it"
 const APP: String = "aurora-pacifico"
 const NOME_IN_CLASSIFICA: int = 24
-const STUDIO: String = "/apps/aurora-pacific-3d/studio/"      ## lo studio delle missioni (laboratorio/, docs/godot/STUDIO.md)
+const STUDIO: String = "/apps/aurora-pacific-3d/studio/"      ## lo studio delle missioni (laboratorio/, docs/godot/STUDIO.md): solo amministratore
+const REGIA: String = "/apps/aurora-pacific-3d/regia/"        ## la stessa pagina, aperta a chi apre il gioco col suo account
 
 ## l'app è tornata in primo piano / sta per andare sotto
 signal sveglia
@@ -171,6 +172,11 @@ func classifica() -> Dictionary:
 func segna(punti: int) -> Dictionary:
 	var r: Dictionary = await _scrivi("giochi.punteggio", {"app": APP, "punti": punti})
 	return {"codice": 200 if r["codice"] == 200 and r["json"].has("record") else _strana(r["codice"])}
+
+
+## la Regia c'è sul sito, per chi è entrato; non sul link pubblico, dove il server non la apre
+func ha_regia() -> bool:
+	return web and not pubblico
 
 
 ## il sito serve lo studio solo all'amministratore (gate.php): se risponde, il menu mostra la sua porta. Nascondere la voce
