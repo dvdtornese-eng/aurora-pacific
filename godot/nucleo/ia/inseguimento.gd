@@ -59,6 +59,8 @@ const RITORNO_LONTANO: float = 1.8   ## e da oltre FUORI_VISTA_M, dove è un pun
 const FUORI_VISTA_M: float = 1300.0
 
 var accesa: bool = true             ## spenta: la battaglia di prima (serve alle prove, per misurare la differenza)
+var quanti: int = SUOI              ## una missione può volerne meno (regole «duello_suoi»)
+var chiama_m: float = CHIAMA_M      ## e andare a prendere solo chi è già vicino (regole «duello_chiama_m»)
 var _puntato: int = -1              ## il caccia nemico più vicino al muso di chi gioca, e da quanti passi
 var _puntato_da: int = 0
 var _sciolti: Dictionary[int, bool] = {}   ## chi ha lasciato il suo ordine perché inseguito: finito l'inseguimento, lo riprende
@@ -118,14 +120,14 @@ func _scegli_suoi(b: Battaglia, io: Aereo) -> void:
 		var va: bool = a.pilota != null and a.vivo and not a.a_terra and not a.modello is Rullaggio and a.ruolo == &"caccia" \
 				and a.squadra != io.squadra and not (a.danni as Danni).fuori_combattimento() \
 				and (suo or a.secondi_carrello <= 0.0 or a.carrello < 0.05) \
-				and a.pos.distance_squared_to(io.pos) < (MOLLA_M * MOLLA_M if suo else CHIAMA_M * CHIAMA_M)
+				and a.pos.distance_squared_to(io.pos) < (MOLLA_M * MOLLA_M if suo else chiama_m * chiama_m)
 		if suo and not va:
 			suoi.erase(a.id)
 		elif not suo and va:
 			liberi.append(a)
-	if suoi.size() < SUOI:
+	if suoi.size() < quanti:
 		liberi.sort_custom(func(x: Aereo, y: Aereo) -> bool: return x.pos.distance_squared_to(io.pos) < y.pos.distance_squared_to(io.pos))
-		for a: Aereo in liberi.slice(0, SUOI - suoi.size()):
+		for a: Aereo in liberi.slice(0, quanti - suoi.size()):
 			suoi[a.id] = true
 
 

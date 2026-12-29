@@ -6,7 +6,7 @@
  "apertura_s": 15,
  "ambiente": { "mappa": "mare", "data": "1942-02-20", "fuso": 11, "lat": -2.8, "lon": 157.5, "ora": 16.67, "livello": 0.4, "foschia": 0.15, "vento": [0, 0, 0] },
  "area": { "centro": [-2500, 0], "raggio_m": 18000, "tetto_m": 5500, "richiamo": "op1-m4.radio.torna" },
- "regole": { "duello_ravvicinato": false, "attaccanti_sul_giocatore_max": 2 },
+ "regole": { "duello_suoi": 1, "duello_chiama_m": 900, "attaccanti_sul_giocatore_max": 2 },
  "ripiego_modelli": {"indianapolis": "northampton", "clark": "porter", "bagley": "sims"},
 
  "punti": {

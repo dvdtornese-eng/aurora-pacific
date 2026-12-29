@@ -188,8 +188,11 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	resistenza_nuova = infinita != null or bool(regole.get("resistenza_nuova", campagna))
 	duello_ravvicinato = infinita != null or bool(regole.get("duello_ravvicinato", campagna))
 	limite_bot = infinita != null or bool(regole.get("limite_bot", campagna))
+	if infinita == null:
+		inseguimento.quanti = int(regole.get("duello_suoi", Inseguimento.SUOI))
+		inseguimento.chiama_m = float(regole.get("duello_chiama_m", Inseguimento.CHIAMA_M))
 	if resistenza_nuova:
-		colpi.letalita /= float(armi.aperta["resistenza_aerei"])   # gli aerei reggono di più (Davide, 29/12), l'aiuto al tiro no
+		colpi.letalita /= float((_dati.get("regole", {}) as Dictionary).get("resistenza_aerei", armi.aperta["resistenza_aerei"]))   # gli aerei reggono di più (Davide, 29/12), l'aiuto al tiro no
 	benzina.prepara(self, _dati)          # dopo ponti, batterie e installazioni: «casa» vuol dire una pista dei nostri
 
 
@@ -506,6 +509,7 @@ func _metti_nave(d: Dictionary) -> void:
 	n.nodi = d["nodi"]
 	n.nodi_ordinati = n.nodi
 	n.resiste = int(d.get("resiste", 0))
+	n.come_prima = bool(d.get("come_prima", (_dati.get("regole", {}) as Dictionary).get("navi_come_prima", false)))
 	n.visto_come = StringName(d.get("visto_come", ""))
 	n.insegna = d.get("insegna", "")
 	n.esplode = d.get("esplode", false)
@@ -1250,7 +1254,7 @@ func _nave_presa(n: Nave, quante: int, dove: Vector3, chi: int, vale: float = 1.
 	if mio:
 		_apri_al_giocatore(n)
 	var bombe: float = quante
-	if mio and resistenza_nuova:
+	if mio and resistenza_nuova and not n.come_prima:
 		bombe = vale / float(armi.aperta["bombe_per_affondare"].get(String(n.classe), 3)) * n.resiste
 		if n.integrita <= float(armi.aperta["raffiche_fondo"]) + 0.001:
 			bombe = n.resiste                 # ridotta fin dove arrivano le raffiche, ne basta una

@@ -1,31 +1,49 @@
 extends Prova
-## Davide, 29/12: la giocabilità della Battaglia aperta vale in tutta la campagna. Le eccezioni sono scritte nelle «regole» della missione
-## (dove la mano da telefono non finiva più): qui sta l'elenco, perché nessuna si spenga o si accenda senza accorgersene.
+## Davide, 29/12: la giocabilità della Battaglia aperta vale in tutta la campagna, in tutte le 80 missioni. In venti è regolata (le «regole»
+## della missione): duello con un solo caccia che ti sta addosso, navi di scena che prendono i colpi di una volta, aerei duri come prima.
+## Qui sta l'elenco, perché nessuna cambi senza accorgersene.
 
-const SPENTE: Dictionary = {
-	"op4-m4": ["resistenza_nuova", "duello_ravvicinato"], "op7-s2": ["resistenza_nuova"], "op8-s1": ["resistenza_nuova"], "op8-s2": ["resistenza_nuova"],
-	"op9-m2": ["resistenza_nuova"], "op9-m3": ["resistenza_nuova"],     # navi che in scena non devono affondare o passano da «colpita»
-	# il duello ravvicinato: dove, acceso, le prove della missione non reggono più (scene saltate, abbattimenti non suoi, partita persa)
-	"op1-m3": ["duello_ravvicinato"], "op1-m4": ["duello_ravvicinato"], "op1-g2": ["duello_ravvicinato"], "op4-g1": ["duello_ravvicinato"],
-	"op6-g2": ["duello_ravvicinato"], "op6-m3": ["duello_ravvicinato"], "op9-s1": ["duello_ravvicinato"], "op9-s2": ["duello_ravvicinato"],
-	"op9-m1": ["duello_ravvicinato"], "op10-m2": ["duello_ravvicinato"],
-	"op3-m1": ["duello_ravvicinato"], "op7-g2": ["duello_ravvicinato"],
-	"op2-g2": ["duello_ravvicinato", "resistenza_nuova"], "op7-m2": ["duello_ravvicinato"],     # col duello si vinceva anche a mani ferme
+const REGOLATE: Dictionary = {
+	"op1-g2": {"duello_suoi": 1, "duello_chiama_m": 900},
+	"op1-m3": {"duello_suoi": 1, "duello_chiama_m": 1800},
+	"op1-m4": {"duello_suoi": 1, "duello_chiama_m": 900},
+	"op10-m2": {"duello_suoi": 1, "duello_chiama_m": 1800},
+	"op2-g2": {"duello_suoi": 1, "duello_chiama_m": 900, "navi_come_prima": true},
+	"op3-m1": {"duello_suoi": 1, "duello_chiama_m": 1800},
+	"op4-g1": {"duello_suoi": 1, "duello_chiama_m": 900},
+	"op4-m4": {"duello_suoi": 1, "duello_chiama_m": 1800, "navi_come_prima": true},
+	"op6-g2": {"duello_suoi": 1, "duello_chiama_m": 1800},
+	"op6-m3": {"duello_suoi": 1, "duello_chiama_m": 1800},
+	"op7-g2": {"duello_suoi": 1, "duello_chiama_m": 1800},
+	"op7-m2": {"duello_suoi": 1, "duello_chiama_m": 1800},
+	"op7-s2": {"navi_come_prima": true},
+	"op8-s1": {"resistenza_aerei": 1.0},
+	"op8-s2": {"resistenza_aerei": 1.0},
+	"op9-m1": {"duello_suoi": 1, "duello_chiama_m": 1800},
+	"op9-m2": {"navi_come_prima": true},
+	"op9-m3": {"resistenza_aerei": 1.0},
+	"op9-s1": {"duello_suoi": 1, "duello_chiama_m": 1800},
+	"op9-s2": {"duello_suoi": 1, "duello_chiama_m": 1800},
 }
+const CHIAVI: Array[String] = ["duello_suoi", "duello_chiama_m", "navi_come_prima", "resistenza_aerei"]
 
 
-func prova_la_campagna_ha_la_giocabilita_nuova_salvo_le_eccezioni_scritte() -> void:
+func prova_tutta_la_campagna_ha_la_giocabilita_nuova_con_le_regolazioni_scritte() -> void:
 	var viste: int = 0
 	for nome: String in DirAccess.get_files_at("res://dati/campagna/missioni"):
 		if not nome.ends_with(".json"):
 			continue
 		var m: String = nome.get_basename()
+		var dati: Dictionary = Campagna.missione(StringName(m)).duplicate(true)
 		var b: Battaglia = Battaglia.new()
 		b.missione = StringName(m)
-		b.prepara(Campagna.missione(StringName(m)).duplicate(true), 1)
+		b.prepara(dati, 1)
 		viste += 1
-		var spente: Array = SPENTE.get(m, [])
-		uguale(b.resistenza_nuova, not spente.has("resistenza_nuova"), m + ": resistenza")
-		uguale(b.duello_ravvicinato, not spente.has("duello_ravvicinato"), m + ": duello ravvicinato")
-		uguale(b.limite_bot, not spente.has("limite_bot"), m + ": limite ai compagni e ai nemici")
+		var regole: Dictionary = dati.get("regole", {})
+		var attese: Dictionary = REGOLATE.get(m, {})
+		verifica(b.resistenza_nuova and b.duello_ravvicinato and b.limite_bot, m + ": resistenza, duello e limite ai compagni")
+		for k: String in CHIAVI:
+			uguale(float(regole.get(k, -1)), float(attese.get(k, -1)), m + ": " + k)
+		uguale(b.inseguimento.quanti, int(attese.get("duello_suoi", Inseguimento.SUOI)), m + ": quanti stanno addosso")
+		uguale(b.navi.any(func(n: Nave) -> bool: return n.come_prima), bool(attese.get("navi_come_prima", false)), m + ": navi di scena")
 	uguale(viste, 80, "tutte le missioni")
