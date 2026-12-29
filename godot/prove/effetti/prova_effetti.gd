@@ -563,13 +563,14 @@ func prova_il_colpo_ha_la_prospettiva() -> void:
 ## Davide, 24/12 (12:52): «non sul tracciante, sulla luce, ma sulla scia del sibilo del proiettile», «più fumo e movimento d'aria che flash», via
 ## «le linee gialle». Annulla il giallo chiaro del mattino: di un colpo si vede il fumo che lascia, la luce è bianca e piccola
 func prova_lo_sparo_e_aria_e_fumo_non_una_linea_gialla() -> void:
+	# il minimo al buio dei lampi di navi e terra è più alto (Davide, 29/12: «un po' più i lampi»): guardato alle 5:24 e alle 21:30, è 1/3 della luce piena
 	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
 	verifica(not codice.contains("GIALLO"), "nessun giallo nello shader dei colpi")
 	for nome: String in ["LUCE_PUNTA", "LUCE_CODA"]:
 		var c: PackedFloat64Array = codice.get_slice("const vec3 %s = vec3(" % nome, 1).get_slice(")", 0).split_floats(",")
 		verifica(c.size() == 3 and c[0] >= 0.95 and c[1] >= 0.85 and c[2] >= 0.65, "%s è un bianco caldo, non giallo %s" % [nome, c])
 	uguale(codice.count("texture(foglio"), 1, "dal foglio si prende solo lo sbuffo di fumo")
-	verifica(codice.contains("c * a * clamp(tinta.r * 1.5, tinta.g, 0.8)") and codice.contains("c * a * clamp(tinta.r * 2.0, 0.14, 1.0)"),
+	verifica(codice.contains("c * a * clamp(tinta.r * 1.5, tinta.g, 0.8)") and codice.contains("c * a * clamp(tinta.r * 2.0, classe > 1.1 ? 0.32 : 0.14, 1.0)"),
 			"proiettile e vampa seguono la luce dell'ora: all'alba, com'è a Midway, non sono mattoncini bianchi")
 	verifica(codice.contains("classe < 0.5 && VERTEX.z < 0.5") and codice.contains("if (classe > 2.5) {"), "ogni colpo ha la sua scia")
 	var piena: float = codice.get_slice("const float SCIA_PIENA = ", 1).to_float()
