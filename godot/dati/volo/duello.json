@@ -37,7 +37,8 @@
     "nota": "Chi è colpito, o ha chi gioca che gli spara entro pochi gradi e a questa distanza, scarta subito: caccia, bombardieri, chi mitraglia. Fra uno scarto e l'altro resta un momento per colpirlo",
     "entro_m": 700,
     "cos": 0.985,
-    "pausa_s": 0.5
+    "pausa_s": 0.5,
+    "dura_s": 1.4
   },
   "inseguimento": {
     "nota": "coda_m: a questa distanza l'aereo di chi gioca va alla velocità di chi insegue; vicino_m e lontano_m: più addosso il nemico allunga, più indietro aspetta; addosso_m: più vicino di così smette di volare dritto e fa la figura dopo; figure_virata: quanto sono strette le sue virate (1 = come prima: meno, esce meno dallo schermo); coda_fretta: m/s in più per ogni metro di troppo; aspetta e aspetta_max: di quanto rallenta il nemico rimasto avanti; ritorno: volte la velocità di chi gioca, tornando",

@@ -76,6 +76,7 @@ var ingaggiati: Dictionary[int, int] = {}
 var _inquadrato: int = -1          ## il caccia più vicino al muso di chi gioca, e da quanti passi
 var _inquadrato_da: int = 0
 var stacco_fino: Dictionary[int, int] = {}   ## chi nel duello sta facendo uno stacco secco, fino a che passo
+var _sparato: Dictionary[int, int] = {}      ## sotto il fuoco: fino a che passo dura lo scarto in corso
 var _stacchi: Dictionary[int, int] = {}      ## quanti ne ha fatti: si alternano
 
 
@@ -240,13 +241,16 @@ func _rinnova_stacchi(b: Battaglia, io: Aereo) -> void:
 ## chi gioca lo ha colpito, o gli sta sparando addosso: scarta subito, e finché il fuoco dura continua a cambiare
 func _sotto_il_fuoco(b: Battaglia, io: Aereo, a: Aereo, p: PilotaIA) -> bool:
 	var n: Dictionary = b.duello["sotto_tiro"]
-	var fino: int = stacco_fino.get(a.id, 0)
+	var fino: int = _sparato.get(a.id, -100000)
 	if b.passo_n >= fino + int(float(n["pausa_s"]) / Battaglia.DT):
 		var r: Vector3 = a.pos - io.pos
 		var mirato: bool = io.comandi.fuoco and r.length() < float(n["entro_m"]) and r.dot(io.avanti()) > float(n["cos"]) * r.length()
 		if mirato or p.colpito_da == io.id and p.tempo - p.colpito_a < 0.1:
-			_stacca(b, a.id)
-			fino = stacco_fino[a.id]
+			# il primo è la cabrata, che si vede subito (per virare di lato deve prima rollare); poi si alternano
+			_stacchi[a.id] = _stacchi[a.id] + 1 if _sparato.has(a.id) else posmod(1 - a.id, 3)
+			fino = b.passo_n + int(float(n["dura_s"]) / Battaglia.DT)
+			_sparato[a.id] = fino
+			stacco_fino[a.id] = maxi(stacco_fino.get(a.id, 0), fino)
 	return b.passo_n < fino
 
 
