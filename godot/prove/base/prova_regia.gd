@@ -149,79 +149,21 @@ func prova_i_colpi_vanno_al_centro_staccati_dalla_coda() -> void:
 	var peggio: float = 1.0
 	for s: String in SCHERMI:
 		var sch: Vector2 = SCHERMI[s]
-		var casi: Array = []        # [gradi, (volte la distanza, volte l'altezza)]: la camera di prima e la vista vicina
 		for scelto: float in [Regia.GRANDANGOLO_MIN, Regia.FOV[Regia.Vista.INSEGUI], Regia.GRANDANGOLO_MAX]:
-			var g: float = Regia.campo_di(Regia.Vista.INSEGUI, sch, scelto)
-			casi.append([g, Vector2.ONE * Inquadratura.arretra(Regia.CAMPO_MISURA, g)])
-		var i: int = 1 if sch.x < sch.y else 0
-		for g: float in [Regia.VISTA_MIN[i], Regia.VISTA_MAX[i], Regia.VISTA_DUELLO[i]]:
-			casi.append([g, Inquadratura.stretta(Regia.CAMPO_MISURA, Regia.campo_di(Regia.Vista.INSEGUI, sch), g)])
-		for caso: Array in casi:
-			var gradi: float = caso[0]
-			var scala: Vector2 = caso[1]
+			var gradi: float = Regia.campo_di(Regia.Vista.INSEGUI, sch, scelto)
 			var campo: float = tan(deg_to_rad(gradi) * 0.5)
 			for a: String in AEREI:
-				var k: float = Inquadratura.allontana(AEREI[a], 82.0, Regia.CAMPO_MISURA, sch)
-				var lontana: float = Inquadratura.distanza(82.0) * k * scala.x
-				var su: float = Inquadratura.SOPRA * k * scala.y
-				var aereo: Rect2 = Inquadratura.proietta(Inquadratura.sagoma(AEREI[a]), lontana, su, campo, sch.aspect())
+				var k: float = Inquadratura.allontana(AEREI[a], 82.0, Regia.CAMPO_MISURA, sch) * Inquadratura.arretra(Regia.CAMPO_MISURA, gradi)
+				var lontana: float = Inquadratura.distanza(82.0) * k
+				var aereo: Rect2 = Inquadratura.proietta(Inquadratura.sagoma(AEREI[a]), lontana, Inquadratura.SOPRA * k, campo, sch.aspect())
 				var chi: String = "%s a %d gradi, %s" % [s, int(gradi), a]
 				verifica(aereo.end.y < 0.78, "%s: l'aereo non scende sotto gli strumenti (%.3f)" % [chi, aereo.end.y])
 				for d: float in [150.0, 300.0, 860.0]:
-					var colpo: float = Inquadratura.proietta(PackedVector3Array([Vector3(0.0, 0.0, -d)]), lontana, su, campo, sch.aspect()).position.y
+					var colpo: float = Inquadratura.proietta(PackedVector3Array([Vector3(0.0, 0.0, -d)]), lontana, Inquadratura.SOPRA * k, campo, sch.aspect()).position.y
 					verifica(absf(colpo - 0.5) < 0.05, "%s: a %d m il colpo arriva a metà schermo (%.3f)" % [chi, int(d), colpo])
 					verifica(aereo.position.y - colpo > 0.025, "%s: a %d m il colpo sta sopra la coda (%.3f, coda %.3f)" % [chi, int(d), colpo, aereo.position.y])
 					peggio = minf(peggio, aereo.position.y - colpo)
 	nota("fra il punto d'arrivo dei colpi e la coda c'è almeno il %.1f%% dello schermo" % (peggio * 100.0))
-
-
-## La vista vicina (dove il duello nuovo è acceso): di base il campo è stretto, si può solo allargare, nel duello si stringe ancora.
-## L'aereo di chi gioca resta grande e al suo posto: è il mondo attorno a ingrandirsi
-func prova_vista_vicina() -> void:
-	var largo: Vector2 = Vector2(844, 390)
-	var in_piedi: Vector2 = Vector2(390, 844)
-	uguale(Regia.campo_vicino(largo, 56.0), 56.0, "base, schermo largo")
-	uguale(Regia.campo_vicino(in_piedi, 56.0), 72.0, "base, telefono in piedi")
-	uguale(Regia.campo_vicino(largo, 86.0), 86.0, "il massimo")
-	uguale(Regia.campo_vicino(in_piedi, 86.0), 92.0, "il massimo in piedi")
-	uguale(Regia.campo_vicino(largo, 20.0), 56.0, "non si stringe oltre la base")
-	var salvava: bool = Impostazioni.salva_su_disco
-	Impostazioni.salva_su_disco = false
-	var scelta: float = Impostazioni.leggi("volo/vista")
-	var schermo: Vector2 = radice.get_viewport().get_visible_rect().size
-	var i: int = 1 if schermo.x < schermo.y else 0
-	var visto: Dictionary[String, Array] = {}     # [aereo, punto d'arrivo dei colpi, nemico], ciascuno [altezza, grandezza]
-	for caso: Array in [["prima", false, 1500.0, 56.0], ["vicina", true, 1500.0, 56.0], ["larga", true, 1500.0, 86.0],
-			["duello di prima", false, 200.0, 56.0], ["duello", true, 200.0, 56.0]]:
-		Impostazioni.scrivi("volo/vista", caso[3])
-		var s: ScenaVolo = _scena(ConLente.new())
-		var p: Partita = Sessione.partita
-		p.set(&"regole", {"sensazioni": true, "duello_vivo": caso[1]})
-		var lui: Aereo = p.aerei[1]
-		lui.squadra = Mezzo.GIAPPONE
-		lui.pos = p.giocatore.pos + p.giocatore.avanti() * float(caso[2])
-		_avanza(s, 120)
-		visto[caso[0]] = _tre_punti(s, lui.id)
-		if caso[0] == "vicina":
-			vicino(s.regia.camera.fov, Regia.campo_vicino(schermo, 56.0), 0.01, "di base il campo è quello stretto")
-		elif caso[0] == "larga":
-			vicino(s.regia.camera.fov, Regia.campo_vicino(schermo, 86.0), 0.01, "il cursore lo allarga")
-		elif caso[0] == "duello":
-			vicino(s.regia.camera.fov, Regia.VISTA_DUELLO[i], 0.01, "nel duello si stringe ancora")
-		Sessione.chiudi()
-		s.queue_free()
-		Mondo.metti_origine(Vector3.ZERO)
-	var prima: Array = visto["prima"]
-	for quale: String in ["vicina", "larga", "duello"]:
-		var v: Array = visto[quale]
-		vicino(v[0][1] / prima[0][1], 1.0, 0.06, "%s: il proprio aereo resta grande uguale" % quale)
-		vicino(v[0][0], prima[0][0], 0.04, "%s: e al suo posto" % quale)
-		vicino(v[1][0], prima[1][0], 0.05, "%s: i colpi arrivano dove arrivavano" % quale)
-	verifica(visto["vicina"][2][1] / prima[2][1] > 1.45, "il mondo attorno si ingrandisce (%.2f volte)" % (visto["vicina"][2][1] / prima[2][1]))
-	var piu: float = visto["duello"][2][1] / visto["duello di prima"][2][1]
-	verifica(piu > 1.15 and piu < 1.4, "nel duello il nemico si vede più grande di prima (%.2f volte)" % piu)
-	Impostazioni.scrivi("volo/vista", scelta)
-	Impostazioni.salva_su_disco = salvava
 
 
 ## Davide, 24/12: più grandangolo, per una cosa più da cinema, e chi gioca lo regola nelle Impostazioni, sempre dal lato largo. Il campo

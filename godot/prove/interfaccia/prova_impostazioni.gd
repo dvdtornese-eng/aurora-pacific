@@ -2,9 +2,8 @@ extends AiutoMenu
 ## Le impostazioni vere: ogni voce si scrive e si rilegge (anche da disco), si chiudono con Esc, B e «×», funzionano a
 ## gioco in pausa, i riconoscimenti si generano dai RISORSE.json e dalla licenza di Godot.
 
-## voci che non si scelgono qui: gli aiuti del profilo «personalizzata» vivono in dati/volo/, «sblocca tutto» si accende dall'officina,
-## «volo/grandangolo» resta solo per le partite che non hanno ancora la vista vicina
-const NON_QUI: Array[String] = ["volo/aiuti", "grafica/pixel_3d_trovati", "gioco/tutto_sbloccato", "gioco/mano_battaglia", "volo/grandangolo"]
+## voci che non si scelgono qui: gli aiuti del profilo «personalizzata» vivono in dati/volo/, «sblocca tutto» si accende dall'officina
+const NON_QUI: Array[String] = ["volo/aiuti", "grafica/pixel_3d_trovati", "gioco/tutto_sbloccato", "gioco/mano_battaglia"]
 
 
 func _scheda(vista: SubViewport) -> SchedaImpostazioni:
