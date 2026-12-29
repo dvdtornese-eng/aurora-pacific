@@ -45,6 +45,7 @@ var ordigni: Array[Ordigno] = []
 var storia: MotoreMissione = MotoreMissione.new()
 var conto: Resoconto = Resoconto.new()
 var caso: Caso = Caso.new()
+var esposizione: Esposizione = Esposizione.new()   ## quanto chi gioca è stato sotto il fuoco di navi e terra
 var sit: Situazione = Situazione.new()
 var coordinatore: Coordinatore = Coordinatore.new()   ## gli attacchi in squadra (Insieme)
 var armi: Armi = null
@@ -175,6 +176,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 		_metti_installazione(x)
 	for x: Dictionary in _dati.get("contraerea", []):
 		_metti_batteria(x)
+	esposizione.leggi(armi.esposizione)
 	fuoco_bordo.prepara(seme_partita)
 	fuoco_bordo.spento = not _dati.get("fuoco_di_bordo", true)
 	sorpresa = _dati.get("sorpresa_contraerea", false)
@@ -574,6 +576,7 @@ func _metti_batteria(d: Dictionary) -> void:
 # ---- stare dietro a qualcuno ----
 
 const CODA_LONTANO: float = 1300.0     ## m: fin qui ci si regola su chi si insegue
+const SUOI_PRIMA_M: float = 900.0      ## m di vantaggio nel turno a chi è del duello di chi gioca
 const CODA_NEMICO: float = 230.0       ## m: a questa distanza si va alla sua stessa velocità, e si spara
 const CODA_AMICO: float = 140.0
 const CODA_APERTA: float = 180.0      ## m: col duello ravvicinato il nemico lo si tiene più vicino (Davide, 29/12: fra 120 e 250)
@@ -676,7 +679,13 @@ func passo(c: ComandiVolo) -> void:
 	Portaerei.passo(self)
 	_file()
 	_bombe()
+	if (giocatore.danni as Danni).intoccabile:
+		esposizione.azzera()
+	else:
+		esposizione.passo(DT, secondi())
 	colpi.passo(DT, aerei, mondo, _ev, caso, navi)
+	for i: int in colpi.segni_da_terra:
+		da_terra(false)
 	_mirino(c)
 	for a: Aereo in aerei:
 		if a.vivo:
@@ -901,9 +910,10 @@ func _turni() -> void:
 		(vicini[i].pilota as PilotaIA).vietato = -1 if i < _max_assalitori else giocatore.id
 
 
-## chi lo sta già attaccando ha la precedenza, così il turno non cambia di continuo
+## chi lo sta già attaccando ha la precedenza, così il turno non cambia di continuo. Nella Battaglia aperta viene prima chi sta con lui
+## (Inseguimento.suoi): uno di passaggio gli toglierebbe il posto e dopo un giro se ne andrebbe
 func _distanza_turno(a: Aereo) -> float:
-	var d: float = (a.pos - giocatore.pos).length()
+	var d: float = (a.pos - giocatore.pos).length() - (SUOI_PRIMA_M if infinita != null and inseguimento.suoi.has(a.id) else 0.0)
 	return d - (900.0 if (a.pilota as PilotaIA).bersaglio_corrente == giocatore.id else 0.0) + 0.001 * a.id
 
 
@@ -1393,7 +1403,23 @@ func scoppio_flak(dove: Vector3, raggio: float, di: int, a_tutti: bool) -> void:
 			continue
 		var d: float = (a.pos - dove).length()
 		if d < raggio:
-			(a.danni as Danni).schegge(a, 150.0 * (1.0 - d / raggio), _ev, caso)
+			if a == giocatore:
+				da_terra(true)
+			else:
+				(a.danni as Danni).schegge(a, 150.0 * (1.0 - d / raggio), _ev, caso)
+
+
+## un colpo o uno scoppio di navi, terra o aeroporti è arrivato a chi gioca: è l'unica via per cui gli fanno danno
+func da_terra(scoppio: bool) -> void:
+	esposizione.tira(secondi())
+	var d: Danni = giocatore.danni as Danni
+	if giocatore.vivo and not d.intoccabile and esposizione.ferisce(scoppio, caso):
+		d.schegge(giocatore, esposizione.punti, _ev, caso)
+
+
+## chi gioca cambia «Danni dei nemici» a partita in corso
+func metti_danni(attivi: bool) -> void:
+	(giocatore.danni as Danni).intoccabile = not attivi
 
 
 # ---- eventi ----
