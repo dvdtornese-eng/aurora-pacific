@@ -12,8 +12,6 @@ extends RefCounted
 ##    attorno, e nessuno di loro se ne va finché è in volo (_scegli_suoi, _stai_addosso).
 ## Vale solo col volo semplice: chi ha scelto il «Realistico» ha davanti la battaglia di prima.
 ## «Nella Battaglia aperta» vuol dire con Battaglia.duello_ravvicinato: lì è sempre acceso, una missione lo chiede con regole["duello_ravvicinato"].
-## Il duello vivo, molto ravvicinato, è della Battaglia aperta, o di una missione con
-## regole["duello_vivo"]: i suoi numeri stanno in dati/volo/duello.json, parte «inseguimento».
 
 const ENTRA_M: float = 750.0        ## m: da qui il pilota si accorge di averlo dietro
 const RESTA_M: float = 1100.0       ## m: fin qui l'inseguimento continua
@@ -28,7 +26,7 @@ const PASSO_MIN: float = 0.93
 const PASSO_MAX: float = 1.15
 const VICINO_M: float = 170.0       ## più addosso di così, lui allunga: non lo si tampona
 const LONTANO_M: float = 330.0      ## più indietro di così, lui aspetta
-const VICINO_APERTA_M: float = 170.0   ## col duello ravvicinato della campagna; il duello vivo tiene i suoi in duello.json
+const VICINO_APERTA_M: float = 170.0   ## nella Battaglia aperta lo si insegue fra 120 e 250 m (Davide, 29/12)
 const LONTANO_APERTA_M: float = 230.0
 const ALLUNGA: float = 0.2          ## m/s per metro
 const ASPETTA: float = 0.05
@@ -56,9 +54,12 @@ const CHIAMA_M: float = 7000.0       ## m: fin qui si va a prendere chi manca
 const MOLLA_M: float = 9000.0        ## m: oltre, non è più dei suoi
 const TORNA_M: float = 650.0         ## m: più lontano di così torna verso di lui
 const GIRO_M: float = 180.0          ## m: il punto a cui mira chi aspetta il turno; girando largo finisce fra 500 e 650 (da 300, fra tante navi, finiva a 717)
-## col duello vivo chi aspetta il turno fa la giostra: va avanti, si volta e gli viene incontro;
-## in campagna gira lì attorno
-const STACCHI: Array[int] = [5, 1, 3]   ## posti in Manovre.FIGURE: rottura, cabrata, botte
+## nella Battaglia aperta chi aspetta il turno fa la giostra: va avanti, si volta e gli viene incontro (Davide, 29/12: «nemici che ti vengono
+## incontro»); in campagna gira lì attorno
+const INCONTRO_M: float = 500.0      ## m davanti a lui: da qui si volta
+const FIANCO_M: float = 90.0         ## m: gli passa di lato
+const PASSO_AVANTI: float = 1.6      ## volte la crociera di chi gioca, per sorpassarlo
+const MIRATO_COS: float = 0.975      ## 13 gradi attorno al muso di chi gioca
 const RITORNO: float = 1.3           ## volte la crociera di chi gioca, tornando
 const RITORNO_LONTANO: float = 1.8   ## e da oltre FUORI_VISTA_M, dove è un puntino
 const FUORI_VISTA_M: float = 1300.0
@@ -71,12 +72,6 @@ var _puntato_da: int = 0
 var _sciolti: Dictionary[int, bool] = {}   ## chi ha lasciato il suo ordine perché inseguito: finito l'inseguimento, lo riprende
 var suoi: Dictionary[int, bool] = {}       ## i caccia nemici del duello ravvicinato
 var incontro: Dictionary[int, bool] = {}   ## chi di loro gli sta venendo incontro
-## chi gioca inquadra un caccia o gli spara e parte il duello: id -> passo fin cui ci resta
-var ingaggiati: Dictionary[int, int] = {}
-var _inquadrato: int = -1          ## il caccia più vicino al muso di chi gioca, e da quanti passi
-var _inquadrato_da: int = 0
-var stacco_fino: Dictionary[int, int] = {}   ## chi nel duello sta facendo uno stacco secco, fino a che passo
-var _stacchi: Dictionary[int, int] = {}      ## quanti ne ha fatti: si alternano
 
 
 func _attivo(b: Battaglia) -> Aereo:
@@ -89,18 +84,12 @@ func passo(b: Battaglia) -> void:
 	var io: Aereo = _attivo(b)
 	_punta(b, io)
 	_scegli_suoi(b, io)
-	_innesca(b, io)
-	if b.duello_vivo and io != null:
-		_rinnova_stacchi(b, io)
-	var n: Dictionary = b.duello["inseguimento"]
 	for a: Aereo in b.aerei:
 		if a.pilota == null:
 			continue
 		var p: PilotaIA = a.pilota as PilotaIA
 		a.intento.segno = false        # la piroetta dura finché la comanda qualcuno (chi saluta lo riscrive subito dopo)
 		a.passo_coda = 0.0
-		p.addosso_m = n["addosso_m"] if b.duello_vivo else Manovre.DANZA_ADDOSSO
-		p.figure_virata = n["figure_virata"] if b.duello_vivo else 1.0
 		var g: GruppoMissione = b.gruppi.get(b.gruppo_di(a.id))
 		# chi gira di pattuglia o in cerchio, o la missione lo vuole, tiene la sua quota: le figure restano quasi in piano
 		p.figure_basse = g != null and (g.figure_piane or g.compito.get("tipo", "") == "pattuglia")
@@ -118,38 +107,24 @@ func passo(b: Battaglia) -> void:
 			p.dietro_fino = p.tempo + TIENE_S
 		elif p.tempo >= p.dietro_fino or d > RESTA_M:
 			p.dietro = null
-		var ingaggiato: bool = ingaggiati.has(a.id)
-		if ingaggiato:                  # fa le figure come se lo avesse in coda, anche se gli arriva di muso
-			p.dietro = io
-			p.dietro_fino = p.tempo + TIENE_S
-		p.figure_durata = float(b.duello["innesco"]["figure_durata"]) if ingaggiato else 1.0
 		var colpito: bool = p.colpito_da == io.id and p.tempo - p.colpito_a < COLPITO_S
-		var giostra: bool = b.duello_vivo and not ingaggiato and suoi.has(a.id) and _in_giostra(b, io, a, p, d)
-		if ingaggiato and _fuori_dal_duello(b, io, a):      # lontano o finito alle spalle: torna davanti di corsa
-			# mentre si volta va piano (gira stretto); voltato, di corsa, di più se deve risalire da dietro
-			var n_in: Dictionary = b.duello["innesco"]
-			var si_volta: bool = a.avanti().dot((_davanti_a(b, io, a) - a.pos).normalized()) < 0.5
-			a.passo_coda = maxf(_crociera(io), io.tas) * float(n_in["voltando" if si_volta else "fretta_dietro" if davanti < 0.0 else "fretta"])
-		elif (p.dietro != null and not giostra or colpito) and d < RESTA_M and davanti > 0.0:
-			a.passo_coda = passo_per(b, d)
+		var giostra: bool = b.infinita != null and suoi.has(a.id) and _in_giostra(io, a, p, d)
+		if (p.dietro != null and not giostra or colpito) and d < RESTA_M and davanti > 0.0:
+			a.passo_coda = passo_per(io, d, b.duello_ravvicinato)
 		elif giostra:
-			# piano mentre viene incontro e mentre si volta (gira più stretto e resta lì), poi di corsa per passargli davanti
-			var si_volta: bool = incontro.has(a.id) or a.avanti().dot(io.avanti()) < 0.3
-			a.passo_coda = _crociera(io) * (0.9 if si_volta else float(n["passo_avanti"]))
+			a.passo_coda = _crociera(io) * (0.9 if incontro.has(a.id) else PASSO_AVANTI)
 		elif suoi.has(a.id) and d > TORNA_M:
 			a.passo_coda = _crociera(io) * (RITORNO_LONTANO if d > FUORI_VISTA_M else RITORNO)
-			if b.duello_vivo:      # se chi gioca corre (in picchiata, col TURBO) lo raggiungono lo stesso
-				a.passo_coda = maxf(a.passo_coda, io.tas * float(n["ritorno"]))
 		elif suoi.has(a.id) and p.vietato == io.id:
 			a.passo_coda = clampf(io.tas * 1.1, _crociera(io) * 0.95, _crociera(io) * RITORNO)
 
 
 ## tocca a lui fare la giostra: aspetta il turno, non è lontano e chi gioca non lo sta prendendo di mira. Chi ha il muso di chi
 ## gioca addosso non scappa avanti: si fa inseguire come gli altri
-func _in_giostra(b: Battaglia, io: Aereo, a: Aereo, p: PilotaIA, d: float) -> bool:
+func _in_giostra(io: Aereo, a: Aereo, p: PilotaIA, d: float) -> bool:
 	if p.vietato != io.id or d >= TORNA_M + 300.0 or p.colpito_da == io.id and p.tempo - p.colpito_a < COLPITO_S:
 		return false
-	return incontro.has(a.id) or (a.pos - io.pos).dot(io.avanti()) < float(b.duello["inseguimento"]["mirato_cos"]) * d
+	return incontro.has(a.id) or (a.pos - io.pos).dot(io.avanti()) < MIRATO_COS * d
 
 
 ## chi sono i suoi: restano finché volano; chi manca è il caccia nemico più vicino, che lascia il suo ordine. Mai chi ha ancora le ruote
@@ -174,167 +149,26 @@ func _scegli_suoi(b: Battaglia, io: Aereo) -> void:
 			suoi[a.id] = true
 
 
-## solo col duello vivo: il caccia che chi gioca inquadra per un attimo, o a cui spara, o che colpisce, entra nel duello. Viene con i
-## suoi (al posto del più lontano), stacca subito e fa le sue figure finché lo si guarda, e un poco oltre
-func _innesca(b: Battaglia, io: Aereo) -> void:
-	for id: int in ingaggiati.keys():
-		if b.passo_n > ingaggiati[id]:
-			ingaggiati.erase(id)
-	if not b.duello_vivo or io == null:
-		return
-	var n: Dictionary = b.duello["innesco"]
-	var spara: bool = io.comandi.fuoco
-	var meglio: float = float(n["spara_cos"] if spara else n["guarda_cos"])
-	var chi: Aereo = null
-	var presi: Array[Aereo] = []
-	for a: Aereo in b.aerei:
-		if a.pilota == null or not a.vivo or a.a_terra or a.ruolo != &"caccia" or a.squadra == io.squadra or a.modello is Rullaggio:
-			continue
-		var p: PilotaIA = a.pilota as PilotaIA
-		if p.colpito_da == io.id and p.tempo - p.colpito_a < 0.1:
-			presi.append(a)
-		var r: Vector3 = a.pos - io.pos
-		var d: float = r.length()
-		if d > float(n["entro_m"]) or d < 1.0 or r.dot(io.avanti()) <= meglio * d:
-			continue
-		meglio = r.dot(io.avanti()) / d
-		chi = a
-	_inquadrato_da = _inquadrato_da + 1 if chi != null and chi.id == _inquadrato else 0
-	_inquadrato = chi.id if chi != null else -1
-	if chi != null and (spara or ingaggiati.has(chi.id) or _inquadrato_da * Battaglia.DT >= float(n["guarda_s"])):
-		presi.append(chi)
-	for a: Aereo in b.aerei:           # finché resta lì attorno il duello non si chiude, anche se per un attimo non lo si guarda
-		if ingaggiati.has(a.id) and a.vivo and a.pos.distance_to(io.pos) < float(n["resta_m"]):
-			ingaggiati[a.id] = b.passo_n + int(float(n["dura_s"]) / Battaglia.DT)
-	for a: Aereo in presi:
-		if not ingaggiati.has(a.id):
-			_stacco(a.pilota as PilotaIA, a.id)
-			_stacca(b, a.id)
-		ingaggiati[a.id] = b.passo_n + int(float(n["dura_s"]) / Battaglia.DT)
-		incontro.erase(a.id)
-		if not suoi.has(a.id):
-			_al_posto_del_piu_lontano(b, io)
-			suoi[a.id] = true
-
-
-func _al_posto_del_piu_lontano(b: Battaglia, io: Aereo) -> void:
-	if suoi.size() < quanti:
-		return
-	var via: Aereo = null
-	for a: Aereo in b.aerei:
-		if suoi.has(a.id) and not ingaggiati.has(a.id) and (via == null or a.pos.distance_squared_to(io.pos) > via.pos.distance_squared_to(io.pos)):
-			via = a
-	if via != null:
-		suoi.erase(via.id)
-
-
-## chi è nel duello ogni tanto cambia direzione di colpo, finché è a tiro d'occhio
-func _rinnova_stacchi(b: Battaglia, io: Aereo) -> void:
-	var n: Dictionary = b.duello["innesco"]
-	for a: Aereo in b.aerei:
-		if ingaggiati.has(a.id) and b.passo_n >= stacco_fino.get(a.id, 0) + int(float(n["ogni_s"]) / Battaglia.DT) \
-				and _in_vista(b, io, a):        # solo quando lo si vede: mentre torna non perde tempo
-			_stacca(b, a.id)
-
-
-## davanti e abbastanza vicino perché uno stacco si noti
-func _in_vista(b: Battaglia, io: Aereo, a: Aereo) -> bool:
-	var r: Vector3 = a.pos - io.pos
-	return r.length() < float(b.duello["innesco"]["vieni_m"]) + 150.0 and r.dot(Vector3(io.vel.x, 0.0, io.vel.z)) > 0.0
-
-
-func _stacca(b: Battaglia, id: int) -> void:
-	stacco_fino[id] = b.passo_n + int(float(b.duello["innesco"]["stacco_s"]) / Battaglia.DT)
-	_stacchi[id] = _stacchi.get(id, -1) + 1
-
-
-## lo stacco sul comando del pilota: virata secca, cabrata o rovescio in giù, una volta di qua e una di là
-func _scarto_secco(b: Battaglia, a: Aereo) -> void:
-	var n: int = _stacchi[a.id]
-	var muso: Vector3 = a.avanti()
-	var destra: Vector3 = muso.cross(Vector3.UP).normalized() * (1.0 if ((n + a.id) / 3) % 2 == 0 else -1.0)
-	var alto: float = a.pos.y - b.mondo.quota_suolo(a.pos.x, a.pos.z)
-	var dir: Vector3 = muso * 0.3 + destra * 0.95 + Vector3.UP * 0.25
-	match (n + a.id) % 3:
-		1:
-			dir = muso * 0.45 + destra * 0.3 + Vector3.UP * 0.85
-		2:
-			dir = muso * 0.45 + destra * 0.75 + Vector3.UP * (-0.55 if alto > 350.0 else 0.4)
-	a.intento.dir = dir.normalized()
-	a.intento.virata_max = maxf(a.intento.virata_max, float(b.duello["innesco"]["stacco_vira"]))
-	a.intento.bancata = NAN
-	a.intento.segno = false
-
-
-## il punto davanti a chi gioca dove torna chi nel duello è lontano o gli è finito alle spalle
-func _davanti_a(b: Battaglia, io: Aereo, a: Aereo) -> Vector3:
-	var n: Dictionary = b.duello["innesco"]
-	var muso: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
-	var lato: Vector3 = muso.cross(Vector3.UP) * (float(n["fianco_m"]) if (a.id & 1) == 0 else -float(n["fianco_m"]))
-	return io.pos + muso * float(n["davanti_m"]) + lato
-
-
-func _fuori_dal_duello(b: Battaglia, io: Aereo, a: Aereo) -> bool:
-	var r: Vector3 = a.pos - io.pos
-	var muso: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
-	var n: Dictionary = b.duello["innesco"]
-	# chi gli sta già davanti e va per la sua stessa strada è da inseguire: lo aspetta (passo_per) invece di voltarsi a cercarlo
-	var si_fa_inseguire: bool = a.avanti().dot(muso) > 0.3
-	return r.dot(muso) < 0.0 or r.length() > float(n["vieni_fuga_m" if si_fa_inseguire else "vieni_m"])
-
-
-## lo stacco con cui comincia: una rottura, una cabrata o una botte, secondo chi è
-func _stacco(p: PilotaIA, id: int) -> void:
-	p.sveglia()
-	p.figura = STACCHI[id % STACCHI.size()]
-	if p.manovra == Manovre.Tipo.DANZA:
-		p.fase = 0
-
-
 ## dopo che il pilota ha deciso: chi è lontano torna verso di lui (un po' avanti a dove va), chi aspetta il turno fa la giostra o gli gira attorno.
 ## Chi è inseguito, colpito da poco o sta attaccando da vicino fa di testa sua
 func _stai_addosso(b: Battaglia, io: Aereo, a: Aereo, p: PilotaIA) -> void:
 	var r: Vector3 = a.pos - io.pos
 	var d: float = r.length()
 	var meta: Vector3
-	var vira: float = 1.4
-	# nel duello vivo chi è colpito o malconcio non se la batte: appena non ha più chi gioca in coda resta lì a girare
-	var se_ne_va: bool = b.duello_vivo and p.dietro == null and (p.obiettivo == PilotaIA.Obiettivo.DISIMPEGNO or p.obiettivo == PilotaIA.Obiettivo.RIENTRO)
-	if ingaggiati.has(a.id):
-		var n_in: Dictionary = b.duello["innesco"]
-		var lungo: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
-		if r.dot(lungo) > 0.0 and d < float(n_in["inverti_m"]) and a.avanti().dot(lungo) < -0.2:
-			# viene di muso: si rovescia davanti a lui e gli resta in vista, invece di passargli e sparire dietro
-			var fuori: Vector3 = lungo.cross(Vector3.UP) * (0.7 if (a.id & 1) == 0 else -0.7)
-			a.intento.dir = (lungo + fuori + Vector3.UP * clampf((io.pos.y - a.pos.y) / 250.0, -0.3, 0.6)).normalized()
-			a.intento.virata_max = maxf(a.intento.virata_max, float(n_in["vira_ritorno"]))
-			a.intento.bancata = NAN
-			a.intento.segno = false
-			a.passo_coda = io.tas * float(n_in["voltando"])
-			return
-		if not _fuori_dal_duello(b, io, a):
-			if absf(a.pos.y - io.pos.y) > 90.0:      # vicino e davanti: fa le sue figure, ma alla sua altezza, se no non lo vede
-				a.intento.dir.y = 0.45 * signf(io.pos.y - a.pos.y)
-				a.intento.dir = a.intento.dir.normalized()
-			return
-		meta = _davanti_a(b, io, a)
-		var voltato: bool = a.avanti().dot((meta - a.pos).normalized()) >= 0.5
-		vira = float(n_in["vira" if voltato else "vira_ritorno"])
-	elif b.duello_vivo and _in_giostra(b, io, a, p, d):
-		var n: Dictionary = b.duello["inseguimento"]
+	if b.infinita != null and _in_giostra(io, a, p, d):
 		var muso: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
-		var lato: Vector3 = muso.cross(Vector3.UP) * (float(n["fianco_m"]) if (a.id & 1) == 0 else -float(n["fianco_m"]))
+		var lato: Vector3 = muso.cross(Vector3.UP) * (FIANCO_M if (a.id & 1) == 0 else -FIANCO_M)
 		var oltre: float = r.dot(muso)
-		if oltre > float(n["incontro_m"]):
+		if oltre > INCONTRO_M:
 			incontro[a.id] = true
 		elif oltre < 0.0:
 			incontro.erase(a.id)
-		meta = io.pos + lato if incontro.has(a.id) else io.pos + muso * (float(n["incontro_m"]) + 150.0) + lato * 2.0
-	elif p.dietro != null or p.colpito_da == io.id and p.tempo - p.colpito_a < COLPITO_S and not se_ne_va:
+		meta = io.pos + lato if incontro.has(a.id) else io.pos + muso * (INCONTRO_M + 150.0) + lato * 2.0
+	elif p.dietro != null or p.colpito_da == io.id and p.tempo - p.colpito_a < COLPITO_S:
 		return
 	elif d > TORNA_M:
 		meta = io.pos + io.vel * clampf(d / 300.0, 0.0, 5.0)
-	elif p.vietato == io.id or se_ne_va:
+	elif p.vietato == io.id:
 		var piano: Vector3 = Vector3(r.x, 0.0, r.z).normalized() if Vector3(r.x, 0.0, r.z).length_squared() > 1.0 else io.destra()
 		var gira: float = 1.0 if (a.id & 1) == 0 else -1.0
 		meta = io.pos + (piano * 0.8 + Vector3(-piano.z, 0.0, piano.x) * 0.6 * gira) * GIRO_M + io.vel
@@ -342,11 +176,9 @@ func _stai_addosso(b: Battaglia, io: Aereo, a: Aereo, p: PilotaIA) -> void:
 		return
 	# sotto le nuvole come chi viene a cercarlo (Infinita); se lui sale parecchio, lo seguono da sotto
 	var tetto: float = maxf(b.infinita.dati.get("quota_massima_m", INF) if b.infinita != null else INF, io.pos.y - 300.0)
-	if ingaggiati.has(a.id):
-		tetto = INF                              # nel duello sale fin dove sta lui
 	meta.y = maxf(minf(io.pos.y + 60.0 * float(a.id % 3 - 1), tetto), b.mondo.quota_suolo(meta.x, meta.z) + 120.0)
 	a.intento.dir = (meta - a.pos).normalized()
-	a.intento.virata_max = maxf(a.intento.virata_max, vira)
+	a.intento.virata_max = maxf(a.intento.virata_max, 1.4)
 	a.intento.bancata = NAN
 	a.intento.segno = false
 
@@ -401,26 +233,16 @@ func rompe(b: Battaglia, g: GruppoMissione) -> void:
 			g.libera(i, 0)
 
 
-## m/s che deve fare chi sta d metri davanti a chi gioca: col duello ravvicinato lo si tiene più vicino, col duello vivo ancora di più
-static func passo_per(b: Battaglia, d: float) -> float:
-	var io: Aereo = b.giocatore
-	var stretto: bool = b.duello_ravvicinato
+## m/s che deve fare chi sta d metri davanti a chi gioca; `stretto`: nella Battaglia aperta, dove lo si tiene più vicino
+static func passo_per(io: Aereo, d: float, stretto: bool = false) -> float:
 	var crociera: float = _crociera(io)
 	var v: float = clampf(io.tas, crociera * PASSO_MIN, crociera * PASSO_MAX)
 	var vicino: float = VICINO_APERTA_M if stretto else VICINO_M
 	var lontano: float = LONTANO_APERTA_M if stretto else LONTANO_M
-	var aspetta: float = ASPETTA * 2.0 if stretto else ASPETTA
-	var aspetta_max: float = ASPETTA_MAX * 2.0 if stretto else ASPETTA_MAX
-	if b.duello_vivo:
-		var n: Dictionary = b.duello["inseguimento"]
-		vicino = n["vicino_m"]
-		lontano = n["lontano_m"]
-		aspetta = n["aspetta"]
-		aspetta_max = n["aspetta_max"]
 	if d < vicino:
 		v += minf((vicino - d) * ALLUNGA, ALLUNGA_MAX)
 	elif d > lontano:
-		v -= minf((d - lontano) * aspetta, aspetta_max)
+		v -= minf((d - lontano) * (ASPETTA * 2.0 if stretto else ASPETTA), ASPETTA_MAX * (2.0 if stretto else 1.0))
 	return v
 
 
@@ -438,8 +260,6 @@ func scansa(b: Battaglia) -> void:
 			continue
 		if suoi.has(a.id):
 			_stai_addosso(b, io, a, p)
-		if ingaggiati.has(a.id) and b.passo_n < stacco_fino.get(a.id, 0):
-			_scarto_secco(b, a)
 		var r: Vector3 = a.pos - io.pos
 		var d: float = r.length()
 		if d > SCANSA_M or d < 1.0:

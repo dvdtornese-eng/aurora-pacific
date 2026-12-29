@@ -165,7 +165,7 @@ func prova_chi_ha_un_ordine_lo_lascia() -> void:
 	const CHE: Array[String] = ["mitraglia", "scorta", "appena decollato"]
 	var ordini: Dictionary[String, int] = {}
 	var tira_dritto: Array[String] = []             # una lista vera: un PackedStringArray passato a una funzione è una copia
-	for seme: int in [1, 2, 3, 4, 5, 6, 7]:         # chi parte per primo cambia da una partita all'altra: si va avanti finché non si sono visti tutti e tre
+	for seme: int in [1, 2, 3, 4]:                  # chi parte per primo cambia da una partita all'altra: si va avanti finché non si sono visti tutti e tre
 		if not ordini.has_all(CHE):
 			_insegui_chi_ha_un_ordine(seme, ordini, tira_dritto)
 	nota("inseguiti mentre eseguivano un ordine: %s" % ordini)

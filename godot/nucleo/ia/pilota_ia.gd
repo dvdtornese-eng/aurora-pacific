@@ -48,9 +48,6 @@ var schiva_fino: float = -1.0      ## fin qui si scansa chi va per il suo compit
 var figura: int = -1               ## a che punto è delle figure di chi è inseguito (Manovre.DANZA)
 var quota_figure: float = NAN      ## m: la quota a cui sono cominciate; le figure restano in quella fascia
 var figure_basse: bool = false    ## chi va per la sua rotta o gira in cerchio fa le figure quasi in piano (Inseguimento)
-var addosso_m: float = 0.0        ## m: con chi gioca più vicino di così la finestra delle figure si chiude (Inseguimento)
-var figure_virata: float = 1.0   ## quanto sono strette le virate delle figure (Inseguimento)
-var figure_durata: float = 1.0   ## quanto dura ognuna: meno di 1, una dopo l'altra più in fretta (Inseguimento)
 var chiede_sgancio: bool = false
 
 # missione (aerei da attacco, siluranti, bombardieri) e casa

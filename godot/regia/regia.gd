@@ -80,8 +80,6 @@ var _k: float = 1.0
 var _terra: float = 0.0                       ## 0..1, quanto si è nell'inquadratura di decollo e atterraggio
 var _piega: float = 0.0                       ## rad, inclinazione della camera nel duello
 var _raffica: float = 0.0                     ## 0..1, quanto si sta sparando: per il tremolio del duello
-var _stretto: float = 0.0                     ## 0..1, quanto il campo è quello del duello
-var _tiene: float = 0.0                       ## s per cui lo resta ancora
 var _allontana: PackedFloat32Array           ## _k a ogni velocità, per lo schermo e il soggetto di _k_per
 var _k_per: Vector3 = Vector3.ZERO
 var _passaggio: Vector3 = Vector3.INF
@@ -278,8 +276,6 @@ func _camera_scelta(delta: float) -> Vector3:
 	_soggettiva(v == Vista.CABINA)
 	camera.fov = campo_di(v, get_viewport().get_visible_rect().size, Impostazioni.leggi("volo/grandangolo"))
 	camera.near = VICINO_ATTACCATA if PUNTO.has(v) else VICINO
-	if v == Vista.INSEGUI:
-		camera.fov = _campo_nel_duello(camera.fov, delta)
 	if v != Vista.INSEGUI:
 		_piega = 0.0
 		_raffica = 0.0
@@ -330,38 +326,6 @@ func _sopra_le_viste(delta: float, centro: Vector3) -> Vector3:
 		_metti_vista_sopra(v[0], v[1], aereo, smoothstep(0.0, 1.0, bersaglio.quanto))
 		return aereo
 	return centro
-
-
-## Col grandangolo un nemico
-## alla stessa distanza si vede un terzo più piccolo che là (campo 56). Nella Battaglia aperta, finché un aereo nemico è lì davanti,
-## il campo si stringe a quello; il proprio aereo resta grande uguale, perché la camera arretra (`Inquadratura.arretra`).
-## I numeri stanno in dati/volo/duello.json, parte «lente».
-func _campo_nel_duello(campo: float, delta: float) -> float:
-	var p: Partita = Sessione.partita
-	if p == null or p.get(&"duello_vivo") != true or p.giocatore == null:
-		_stretto = 0.0
-		_tiene = 0.0
-		return campo
-	var n: Dictionary = (p.get(&"duello") as Dictionary)["lente"]
-	var vede: bool = p.giocatore.vivo and soggetto.mezzo == p.giocatore and not Sessione.in_ripresa()
-	if vede and nemico_davanti(p.giocatore, p.aerei, _stretto > 0.0, n):
-		_tiene = float(n["tiene_s"])
-	else:
-		_tiene = maxf(0.0, _tiene - delta)
-	_stretto = move_toward(_stretto, 1.0 if _tiene > 0.0 else 0.0, delta * (1.6 if _tiene > 0.0 else 0.8))
-	var in_piedi: bool = get_viewport().get_visible_rect().size.aspect() < 1.0
-	return lerpf(campo, minf(campo, float(n["campo_in_piedi" if in_piedi else "campo"])), smoothstep(0.0, 1.0, _stretto))
-
-
-## c'è un aereo nemico in volo lì davanti? `dentro`: il duello è già cominciato, si lascia andare più tardi
-static func nemico_davanti(io: Aereo, aerei: Array[Aereo], dentro: bool, n: Dictionary) -> bool:
-	var fino: float = n["esce_m" if dentro else "entra_m"]
-	var stretto: float = n["esce_cos" if dentro else "entra_cos"]
-	for a: Aereo in aerei:
-		var r: Vector3 = a.pos - io.pos
-		if a.vivo and not a.a_terra and a.squadra != io.squadra and r.length() < fino and r.dot(io.avanti()) > stretto * r.length():
-			return true
-	return false
 
 
 ## dalla camera di adesso (k = 0) a quella voluta (k = 1), girando attorno all'aereo dalla parte più corta
