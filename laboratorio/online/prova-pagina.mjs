@@ -86,7 +86,9 @@ for (const motore of MOTORI) {
       // la battaglia aperta: «Salva» vale per chi gioca, si riapre com'è adesso per loro, «Torna all'originale» annulla
       await p.selectOption('#file', 'modi/midway.json');
       await pronta();
-      const prima = await p.evaluate(() => { const d = window.lab.s.doc, ora = d.ambiente.ora; d.ambiente.ora = 12; d.flotte[0].navi[0].posto = [321, 123]; return { ora, flotta: d.flotte[0].id }; });
+      const prima = await p.evaluate(() => { const d = window.lab.s.doc; d.flotte[0].navi[0].posto = [321, 123]; return { ora: d.ambiente.ora, flotta: d.flotte[0].id }; });
+      await p.fill('[data-i=ora]', '12');
+      assert.match(await p.textContent('#cielo'), /12:00 · sole a 84°/);
       await p.click('#salva');
       await p.waitForFunction(() => document.querySelector('#messaggio').textContent.startsWith('Salvata'), null, { timeout: 120000 });
       const scritta = JSON.parse(missioni[1].documento);

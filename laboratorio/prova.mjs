@@ -10,6 +10,7 @@ import { elenco, risorse, servi, catalogo } from './lab.mjs';
 import { STRUMENTI, scelte, aggiungi, nuovoAttacco, compitoNuovo, COMPITI } from './strumenti.mjs';
 import { IMPOSTAZIONI } from './regole.mjs';
 import { differenze, applica } from './differenze.mjs';
+import { altezzaSole, disegnoCielo } from './cielo.mjs';
 import { controllaGioco } from './gioco.mjs';
 import { RIPRESE, inquadrature, durata, soggetti, apertura, nuovaFrase, togliFrase, mie, seNuovo, quandi, radioUsata, corta } from './scena.mjs';
 import { nuovaMissione, nemiciPer, obiettiviPer, OBIETTIVI, CARICHI_DI, SGANCI } from './nuova.mjs';
@@ -144,6 +145,14 @@ await prova('«Salva» per chi gioca: le differenze ridanno la scena e i miglior
   assert.deepEqual([q.ambiente.ora, q.ambiente.foschia, q.flotte[0].navi[0].posto, q.flotte[0].navi.at(-1).id, q.edifici.some(e => e.id === via)],
     [12, .5, [321, 123], 'nave_di_altri', false]);
   if (process.env.AGGIORNA) writeFileSync(join(DATI, '..', 'prove', 'base', 'regia_midway.json'), JSON.stringify({ cambi, via }) + '\n');
+});
+
+await prova('il sole del disegno è quello del gioco (godot/cielo/sole_vero.gd)', () => {
+  const a = JSON.parse(readFileSync(join(DATI, 'modi/midway.json'), 'utf8')).ambiente;
+  for (const [ora, alto] of [[0, -39.31], [6.6, 20.57], [12, 83.59], [17.05, 19.76]]) assert.ok(Math.abs(altezzaSole({ ...a, ora }) - alto) < .02, `alle ${ora}: ${altezzaSole({ ...a, ora })}`);
+  assert.equal(disegnoCielo({ ...a, ora: 12 }).riga, '12:00 · sole a 84° sopra l’orizzonte');
+  assert.match(disegnoCielo({ ...a, ora: 0 }).riga, /notte/);
+  assert.ok(disegnoCielo({ ...a, ora: 12, livello: 2.5 }).svg.includes('<line'), 'col temporale piove');
 });
 
 await prova('gli strumenti valgono anche per le missioni', () => {
