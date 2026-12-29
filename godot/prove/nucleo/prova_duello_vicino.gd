@@ -229,14 +229,14 @@ func prova_inquadrando_o_sparando_parte_il_duello() -> void:
 				colpi_di_scena += int(un_secondo_fa.angle_to(lui.avanti()) > deg_to_rad(35.0))
 				un_secondo_fa = lui.avanti()
 			minima = minf(minima, d)
-			if i >= 4 * 60 and i % 60 == 0 and d > 150.0:        # il tempo di frenare
+			if i >= 6 * 60 and i % 60 == 0:        # il tempo di frenare
 				guardati += 1
-				piu_lento += int(lui.tas <= b.giocatore.tas * 0.95)
+				piu_lento += int(lui.tas <= maxf(b.giocatore.tas * 0.6, float(VoloLontano.scheda(lui.tipo)[5]) + 5.0))
 		nota("%s: subito %.0f gradi, %d cambi secchi in 20 s, al più vicino %.0f m, più lento di lui il %d%% del tempo" % [come, rad_to_deg(subito), colpi_di_scena, minima, piu_lento * 100 / maxi(guardati, 1)])
 		verifica(subito > deg_to_rad(30.0), "%s: reagisce subito (%.0f gradi in 1,5 s)" % [come, rad_to_deg(subito)])
 		verifica(colpi_di_scena >= 5, "%s: cambia direzione di colpo (%d volte in 20 s)" % [come, colpi_di_scena])
 		verifica(minima < 350.0, "%s: chi gioca gli arriva vicino (%.0f m)" % [come, minima])
-		verifica(piu_lento * 100 >= guardati * 90, "%s: va più piano di chi gioca (%d su %d)" % [come, piu_lento, guardati])
+		verifica(piu_lento * 100 >= guardati * 90, "%s: ingaggiato va al 55%% di chi gioca, o alla sua minima (%d su %d)" % [come, piu_lento, guardati])
 
 
 ## Colpito o sotto il fuoco, chiunque scarta subito: anche un bombardiere e chi sta eseguendo un compito (mitraglia, scorta)
