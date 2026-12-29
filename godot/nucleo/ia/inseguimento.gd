@@ -106,7 +106,8 @@ func passo(b: Battaglia) -> void:
 			a.passo_coda = clampf(io.tas * 1.1, _crociera(io) * 0.95, _crociera(io) * RITORNO)
 
 
-## chi sono i suoi: restano finché volano; chi manca è il caccia nemico più vicino, che lascia il suo ordine
+## chi sono i suoi: restano finché volano; chi manca è il caccia nemico più vicino, che lascia il suo ordine. Mai chi ha ancora le ruote
+## fuori: appena staccato dal ponte saliva subito verso chi gioca, e a 350 m le ruote non erano ancora dentro (29/12)
 func _scegli_suoi(b: Battaglia, io: Aereo) -> void:
 	if b.infinita == null or io == null or b.passo_n % Compiti.GUARDA != 0:
 		return
@@ -115,6 +116,7 @@ func _scegli_suoi(b: Battaglia, io: Aereo) -> void:
 		var suo: bool = suoi.has(a.id)
 		var va: bool = a.pilota != null and a.vivo and not a.a_terra and not a.modello is Rullaggio and a.ruolo == &"caccia" \
 				and a.squadra != io.squadra and not (a.danni as Danni).fuori_combattimento() \
+				and (suo or a.secondi_carrello <= 0.0 or a.carrello < 0.05) \
 				and a.pos.distance_squared_to(io.pos) < (MOLLA_M * MOLLA_M if suo else CHIAMA_M * CHIAMA_M)
 		if suo and not va:
 			suoi.erase(a.id)

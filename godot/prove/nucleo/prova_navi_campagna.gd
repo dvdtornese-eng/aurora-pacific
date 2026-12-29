@@ -64,6 +64,10 @@ func _una(id: String, dati: Dictionary, attaccate: bool) -> void:
 			b.aerei[i].pos = finti[i].pos + Navigazione._prua(angoli[i]) * 250.0
 		b.eventi.clear()
 		b.storia.passo(b)
+		for i: int in PASSI:                            # nella battaglia aperta le flotte girano, come in partita: con la rotta di partenza andavano sei minuti dritte
+			b.passo_n += 1
+			b.schiera.flotta.passo(b)
+		b.passo_n -= PASSI
 		for n: Nave in b.navi:
 			Navigazione.passo(b, n, Partita.DT * PASSI, PASSI)
 		b.passo_n += PASSI
