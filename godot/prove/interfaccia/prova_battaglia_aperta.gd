@@ -162,3 +162,23 @@ func prova_confini() -> void:
 	uguale(HudVolo.limite_vicino(g, io), "", "tornando dentro no")
 	io.metti(Vector3(c["centro"].x, c["tetto"] - 50.0, c["centro"].y), Vector3(1, 0, 0), 120.0)
 	uguale(HudVolo.limite_vicino(g, io), "MAX ALTITUDE", "vicino alla quota massima si avvisa")
+
+
+## ogni missione della campagna ha la sua mappa: confini veri, e chi gioca dentro
+func prova_ogni_missione_ha_la_mappa() -> void:
+	var viste: int = 0
+	for file: String in DirAccess.get_files_at("res://dati/campagna/missioni"):
+		if not file.ends_with(".json"):
+			continue
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/campagna/missioni/" + file))
+		if not d.has("area"):
+			continue
+		var g: Battaglia = Battaglia.new()
+		g._metti_area(d["area"])
+		var c: Dictionary = HudVolo.confini(g)
+		verifica(HudVolo.battaglia_vera(g) and not c.is_empty() and c["raggio"] > 5000.0 and c["tetto"] > 1000.0, "%s: i confini" % file)
+		var p: Dictionary = d.get("giocatore", {}).get("partenza", {})
+		if p.get("pos") is Array:
+			verifica(Vector2(p["pos"][0], p["pos"][-1]).distance_to(c["centro"]) < c["raggio"], "%s: si parte dentro" % file)
+		viste += 1
+	verifica(viste >= 80, "tutte le missioni guardate (%d)" % viste)

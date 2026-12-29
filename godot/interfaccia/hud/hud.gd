@@ -830,7 +830,7 @@ func _di_chi(m: Mezzo, io: Aereo) -> int:
 # ---------------------------------------------------------------- Battaglia aperta (Davide, 29/12)
 
 static func battaglia_vera(p: Partita) -> bool:
-	return aperta_prova == 1 if aperta_prova >= 0 else (p is Battaglia and (p as Battaglia).infinita != null)
+	return aperta_prova == 1 if aperta_prova >= 0 else p is Battaglia
 
 
 func _apri(si: bool) -> void:
