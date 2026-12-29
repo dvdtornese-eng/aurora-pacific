@@ -120,6 +120,7 @@ class Mobile:
 	var torretta: Node3D
 	var canne: Node3D
 	var occhio: Vector3              ## (su, indietro, di lato) dal perno delle canne: da lì guarda chi ci sta
+	var fuori: float = 0.0           ## quanto si sporge in avanti quando mira molto in alto o in basso (finestrini)
 	var riposo: Vector3              ## assi dell'aereo
 	var verso: Vector3
 	var giro: float = 0.0
@@ -280,6 +281,7 @@ func _monta_torrette() -> void:
 		var occhi: Array = scheda.grezza.get("torrette_occhi", [])
 		if i < occhi.size() and occhi[i] != null:
 			m.occhio = Vector3(float(occhi[i][0]), float(occhi[i][1]), float(occhi[i][2]) if (occhi[i] as Array).size() > 2 else 0.0)
+			m.fuori = float(occhi[i][3]) if (occhi[i] as Array).size() > 3 else 0.0
 		else:                                              # con la cupola che gira si guarda da più in alto
 			m.occhio = Vector3(0.34, 0.5, 0.0) if t.get_child_count() > 1 else Vector3(0.17, 0.62, 0.0)
 		m.riposo = (t.basis * c.basis * Vector3.FORWARD).normalized()
@@ -324,7 +326,8 @@ func occhio_alle_canne(nome: String, dove: Vector3) -> Vector3:
 			# puntando in alto «dietro le canne» sarebbe dentro la fusoliera e lo schermo resterebbe nero: l'occhio non scende (29/12)
 			var su: Vector3 = global_basis.y.normalized()
 			var dietro: Vector3 = b.z - su * minf(0.0, b.z.dot(su)) * 0.8
-			return m.canne.global_position + b.y * m.occhio.x + dietro * m.occhio.y + b.x * m.occhio.z
+			var sporto: float = m.fuori * clampf((absf(dove.dot(su)) - 0.1) / 0.4, 0.0, 1.0)      # se no vede solo il tetto del finestrino
+			return m.canne.global_position + b.y * m.occhio.x + dietro * m.occhio.y + b.x * m.occhio.z + (global_basis * m.riposo).normalized() * sporto
 	return Vector3.INF
 
 
