@@ -11,6 +11,7 @@ extends RefCounted
 ##  - e lì il duello è ravvicinato (Davide, 29/12): alcuni caccia sono «suoi», tornano quando si allontanano, chi aspetta il turno gli gira
 ##    attorno, e nessuno di loro se ne va finché è in volo (_scegli_suoi, _stai_addosso).
 ## Vale solo col volo semplice: chi ha scelto il «Realistico» ha davanti la battaglia di prima.
+## «Nella Battaglia aperta» vuol dire con Battaglia.duello_ravvicinato: lì è sempre acceso, una missione lo chiede con regole["duello_ravvicinato"].
 
 const ENTRA_M: float = 750.0        ## m: da qui il pilota si accorge di averlo dietro
 const RESTA_M: float = 1100.0       ## m: fin qui l'inseguimento continua
@@ -99,7 +100,7 @@ func passo(b: Battaglia) -> void:
 			p.dietro = null
 		var colpito: bool = p.colpito_da == io.id and p.tempo - p.colpito_a < COLPITO_S
 		if (p.dietro != null or colpito) and d < RESTA_M and davanti > 0.0:
-			a.passo_coda = passo_per(io, d, b.infinita != null)
+			a.passo_coda = passo_per(io, d, b.duello_ravvicinato)
 		elif suoi.has(a.id) and d > TORNA_M:
 			a.passo_coda = _crociera(io) * (RITORNO_LONTANO if d > FUORI_VISTA_M else RITORNO)
 		elif suoi.has(a.id) and p.vietato == io.id:
@@ -109,7 +110,7 @@ func passo(b: Battaglia) -> void:
 ## chi sono i suoi: restano finché volano; chi manca è il caccia nemico più vicino, che lascia il suo ordine. Mai chi ha ancora le ruote
 ## fuori: appena staccato dal ponte saliva subito verso chi gioca, e a 350 m le ruote non erano ancora dentro (29/12)
 func _scegli_suoi(b: Battaglia, io: Aereo) -> void:
-	if b.infinita == null or io == null or b.passo_n % Compiti.GUARDA != 0:
+	if not b.duello_ravvicinato or io == null or b.passo_n % Compiti.GUARDA != 0:
 		return
 	var liberi: Array[Aereo] = []
 	for a: Aereo in b.aerei:
@@ -145,7 +146,7 @@ func _stai_addosso(b: Battaglia, io: Aereo, a: Aereo, p: PilotaIA) -> void:
 	else:
 		return
 	# sotto le nuvole come chi viene a cercarlo (Infinita); se lui sale parecchio, lo seguono da sotto
-	var tetto: float = maxf(b.infinita.dati.get("quota_massima_m", INF), io.pos.y - 300.0)
+	var tetto: float = maxf(b.infinita.dati.get("quota_massima_m", INF) if b.infinita != null else INF, io.pos.y - 300.0)
 	meta.y = maxf(minf(io.pos.y + 60.0 * float(a.id % 3 - 1), tetto), b.mondo.quota_suolo(meta.x, meta.z) + 120.0)
 	a.intento.dir = (meta - a.pos).normalized()
 	a.intento.virata_max = maxf(a.intento.virata_max, 1.4)
@@ -158,11 +159,11 @@ static func _crociera(io: Aereo) -> float:
 	return volo.crociera() if volo != null else VoloArcade.VEL_CROCIERA
 
 
-## il caccia nemico che chi gioca sta puntando da dietro. Solo nella Battaglia aperta: nelle campagne la scorta stretta è scritta nella missione
+## il caccia nemico che chi gioca sta puntando da dietro. Solo col duello ravvicinato: senza, la scorta stretta è scritta nella missione
 func _punta(b: Battaglia, io: Aereo) -> void:
 	var chi: int = -1
 	var meglio: float = PUNTATO_COS
-	if io != null and b.infinita != null:
+	if io != null and b.duello_ravvicinato:
 		for a: Aereo in b.aerei:
 			if not a.vivo or a.a_terra or a.ruolo != &"caccia" or a.squadra == io.squadra or a.pilota == null:
 				continue
@@ -181,7 +182,7 @@ func _punta(b: Battaglia, io: Aereo) -> void:
 ## dopo l'ordine del gruppo e prima che i piloti decidano: chi è puntato da dietro, o appena colpito, pensa a sé finché è inseguito
 func rompe(b: Battaglia, g: GruppoMissione) -> void:
 	var io: Aereo = b.giocatore
-	if b.infinita == null or g.squadra == io.squadra:
+	if not b.duello_ravvicinato or g.squadra == io.squadra:
 		return
 	for i: int in g.sq.membri.size():
 		var a: Aereo = g.sq.membri[i]

@@ -113,3 +113,20 @@ func prova_lo_si_insegue_da_vicino() -> void:
 		return
 	print("DUELLO coda: %d campioni, quartili %.0f %.0f %.0f m" % [n, distanze[n / 4], distanze[n / 2], distanze[3 * n / 4]])
 	verifica(distanze[n / 2] > 120.0 and distanze[n / 2] < 250.0, "di solito è fra 120 e 250 m (%.0f)" % distanze[n / 2])
+
+
+## la campagna lo accende con la sua regola: stessi caccia addosso, senza la regia della Battaglia aperta
+func prova_una_missione_lo_accende_con_la_sua_regola() -> void:
+	for acceso: bool in [false, true]:
+		var m: Dictionary = Modi.missione(&"dogfight", {"aereo": "f6f", "seme": 1})
+		m["senza_danni"] = true
+		m["regole"] = (m.get("regole", {}) as Dictionary).merged({"duello_ravvicinato": acceso}, true)
+		var b: Battaglia = Battaglia.new()
+		b.prepara(m, 1)
+		for k: int in 60 * 30:
+			b.eventi.clear()
+			b.passo(ComandiVolo.new())
+			b.passo_n += 1
+		verifica(b.infinita == null and b.duello_ravvicinato == acceso, "la regola non accende il duello ravvicinato")
+		verifica(b.inseguimento.suoi.is_empty() != acceso, "regola %s: i caccia addosso sono %d" % [acceso, b.inseguimento.suoi.size()])
+
