@@ -22,7 +22,7 @@
   "op10-m4.obiettivo.fermo": {"en": "The Evans is dead in the water: stay over her", "it": "L'Evans è fermo: restagli sopra"},
   "op10-m4.stella.1": {"en": "Both ships still afloat", "it": "Le due navi sono ancora a galla"},
   "op10-m4.stella.2": {"en": "Both ships with more than 40% of their hull", "it": "Evans e Hadley restano entrambi a galla con scafo oltre il 40%"},
-  "op10-m4.stella.3": {"en": "Stop 6 attackers yourself", "it": "Ferma 6 attaccanti entro 2 km dalle navi"},
+  "op10-m4.stella.3": {"en": "Stop 6 attackers yourself", "it": "Ferma 6 attaccanti entro un miglio dalle navi"},
   "op10-m4.radio.restate": {"voce": "hadley", "en": "Ruby One, Ruby Two, this is Hadley. Everybody else is busy. You're what I've got left.", "it": "Ruby Uno, Ruby Due, qui Hadley. Gli altri sono tutti impegnati. Mi restate voi due."},
   "op10-m4.radio.conto": {"voce": "io", "en": "Two ships. Two of us. At least the math is easy.", "it": "Due navi. Due aerei. Almeno il conto è facile."},
   "op10-m4.radio.regola": {"voce": "rubino", "en": "One rule, Two. We don't chase anybody. We stay over the ships.", "it": "Una regola sola, Due. Non si insegue nessuno. Si sta sopra le navi."},
