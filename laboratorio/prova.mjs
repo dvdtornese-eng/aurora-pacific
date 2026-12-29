@@ -9,6 +9,7 @@ import { leggi, controlla, genereFile, distanza, contenuto } from './modello.mjs
 import { elenco, risorse, servi, catalogo } from './lab.mjs';
 import { STRUMENTI, scelte, aggiungi, nuovoAttacco, compitoNuovo, COMPITI } from './strumenti.mjs';
 import { IMPOSTAZIONI } from './regole.mjs';
+import { differenze, applica } from './differenze.mjs';
 import { controllaGioco } from './gioco.mjs';
 import { RIPRESE, inquadrature, durata, soggetti, apertura, nuovaFrase, togliFrase, mie, seNuovo, quandi, radioUsata, corta } from './scena.mjs';
 import { nuovaMissione, nemiciPer, obiettiviPer, OBIETTIVI, CARICHI_DI, SGANCI } from './nuova.mjs';
@@ -122,6 +123,27 @@ await prova('lo scenario di Midway si cambia dallo studio e non perde niente', (
   assert.equal(scritto.scenario.cannoni.at(-2).respiro, 3);
   const file = join(DATI, '..', 'prove', 'base', 'bozza_midway.json');
   if (process.env.AGGIORNA) writeFileSync(file, JSON.stringify(bozza) + '\n');
+});
+
+// «Salva» per chi gioca tiene solo le differenze: rimesse sopra ridanno la scena, e ciò che altri aggiungono dopo resta.
+// AGGIORNA=1 riscrive l'esemplare che il gioco rimette sopra con la sua regola (godot/avvio/regia.gd)
+await prova('«Salva» per chi gioca: le differenze ridanno la scena e i miglioramenti altrui restano', () => {
+  const prima = JSON.parse(readFileSync(join(DATI, 'modi/midway.json'), 'utf8')), d = structuredClone(prima);
+  d.ambiente.ora = 12;
+  d.flotte[0].navi[0].posto = [321, 123];
+  const via = d.edifici.shift().id;
+  assert.ok(aggiungi(d, 'edificio', { parte: 'usa', tipo: 'hangar_caccia' }, [-2400, 250], { cat, mappa: risorse(d).mappa }).dati);
+  const cambi = differenze(prima, d);
+  assert.equal(differenze(prima, structuredClone(prima)), undefined);
+  assert.deepEqual(applica(prima, cambi), d);
+  assert.ok(JSON.stringify(cambi).length < 2000, `si salva più delle differenze: ${JSON.stringify(cambi).length}`);
+  const dopo = structuredClone(prima);
+  dopo.ambiente.foschia = .5;
+  dopo.flotte[0].navi.push({ ...dopo.flotte[0].navi[1], id: 'nave_di_altri' });
+  const q = applica(dopo, cambi);
+  assert.deepEqual([q.ambiente.ora, q.ambiente.foschia, q.flotte[0].navi[0].posto, q.flotte[0].navi.at(-1).id, q.edifici.some(e => e.id === via)],
+    [12, .5, [321, 123], 'nave_di_altri', false]);
+  if (process.env.AGGIORNA) writeFileSync(join(DATI, '..', 'prove', 'base', 'regia_midway.json'), JSON.stringify({ cambi, via }) + '\n');
 });
 
 await prova('gli strumenti valgono anche per le missioni', () => {

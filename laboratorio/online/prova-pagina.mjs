@@ -1,7 +1,7 @@
 // Prova la pagina costruita (pubblica.mjs) come su tornil.it, con un sito finto: stessa CSP, API studio.* in memoria.
 //   node laboratorio/online/prova-pagina.mjs <cartella costruita> [chromium webkit]
 // Su iPhone e iPad: si apre, si riscrive il briefing, si salva la copia, «Pubblica», «Gioca» apre il gioco con la bozza,
-// «‹ Gioco» torna al gioco di sempre. Poi lo stesso con lo scenario di Midway, e da ultimo chi non è l'amministratore.
+// «‹ Gioco» torna al gioco di sempre. Poi la Battaglia aperta («Salva» per chi gioca), e da ultimo chi non è l'amministratore.
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -25,7 +25,7 @@ const sito = http.createServer(async (q, r) => {
     for await (const p of q) corpo += p;
     const d = corpo ? JSON.parse(corpo) : {}, azione = u.searchParams.get('azione');
     const m = missioni.find(x => x.id === Number(d.id || u.searchParams.get('id')));
-    if (azione === 'studio.elenco') return json({ ok: true, missioni: missioni.map(x => ({ id: x.id, titolo: JSON.parse(x.documento).titolo, pubblicata: x.pubblicata })) });
+    if (azione === 'studio.elenco') return json({ ok: true, missioni: missioni.map(x => { const d = JSON.parse(x.documento); return { id: x.id, titolo: d.titolo, campagna: d.campagna || '', capitolo: d.capitolo || '', pubblicata: x.pubblicata }; }) });
     if (azione === 'studio.leggi') return json({ ok: true, ...m });
     if (azione === 'studio.salva') {
       const x = m || missioni[missioni.push({ id: missioni.length + 1, giro: 0, pubblicata: 0 }) - 1];
@@ -33,6 +33,7 @@ const sito = http.createServer(async (q, r) => {
       return json({ ok: true, id: x.id, giro: x.giro });
     }
     if (azione === 'studio.pubblica') return json({ ok: true, versione: ++m.pubblicata });
+    if (azione === 'studio.ritira') { m.pubblicata = 0; return json({ ok: true }); }
   }
   if (u.pathname.startsWith(GIOCO)) { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<!DOCTYPE html><title>gioco</title>'); }
   const f = u.pathname.startsWith(STUDIO) && path.join(IN, path.normalize('/' + (u.pathname.slice(STUDIO.length) || 'index.html')));
@@ -82,21 +83,31 @@ for (const motore of MOTORI) {
       await p.goto(base + STUDIO);
       await pronta();
       assert.equal(await p.inputValue('[data-t="op3-m1.briefing"]'), 'Prima frase.\nSeconda frase.');
-      // lo scenario della battaglia aperta: copia, «Pubblica», «Gioca»
+      // la battaglia aperta: «Salva» vale per chi gioca, si riapre com'è adesso per loro, «Torna all'originale» annulla
       await p.selectOption('#file', 'modi/midway.json');
       await pronta();
+      const prima = await p.evaluate(() => { const d = window.lab.s.doc, ora = d.ambiente.ora; d.ambiente.ora = 12; d.flotte[0].navi[0].posto = [321, 123]; return { ora, flotta: d.flotte[0].id }; });
       await p.click('#salva');
-      await p.waitForFunction(() => window.lab.s.file === 'bozze/2' && window.pronto);
-      await p.click('#pubblica');
-      await p.waitForFunction(() => document.querySelector('#messaggio').textContent.startsWith('Pubblicata'), null, { timeout: 120000 });
+      await p.waitForFunction(() => document.querySelector('#messaggio').textContent.startsWith('Salvata'), null, { timeout: 120000 });
+      const scritta = JSON.parse(missioni[1].documento);
+      assert.deepEqual([scritta.campagna, scritta.capitolo, scritta.cambi.ambiente, Object.keys(scritta.cambi.flotte['§id'].per), missioni[1].pubblicata],
+        ['Regia: per tutti', 'midway', { ora: 12 }, [prima.flotta], 1]);
+      await p.reload();
+      await pronta();
+      assert.deepEqual(await p.evaluate(() => [window.lab.s.file, window.lab.s.doc.ambiente.ora, [...document.querySelectorAll('#file option')].some(o => o.value === 'bozze/2')]), ['modi/midway.json', 12, false]);
       await p.click('#gioca');
       await p.waitForURL(`${base}${GIOCO}?bozza=1`);
       const scenario = await p.evaluate(() => JSON.parse(localStorage.getItem('aurora_bozza')));
-      assert.equal(scenario.base, 'midway');
-      assert.ok(scenario.scenario.flotte.length && scenario.missione, 'la bozza dello scenario è incompleta');
+      assert.deepEqual([scenario.base, scenario.scenario.ambiente.ora, !!scenario.missione], ['midway', 12, true]);
       await p.goto(base + STUDIO);
       await pronta();
-      assert.equal(await p.evaluate(() => window.lab.s.doc.flotte.length), scenario.scenario.flotte.length, 'lo scenario salvato non si riapre');
+      p.once('dialog', d => d.accept());
+      await p.click('#ritira');
+      await p.waitForFunction(ora => window.pronto && window.lab.s.doc.ambiente.ora === ora, prima.ora);
+      assert.deepEqual([missioni[1].pubblicata, await p.isVisible('#ritira')], [0, false]);
+      await p.click('#salva');
+      await p.waitForFunction(() => document.querySelector('#messaggio').textContent.startsWith('Salvata'), null, { timeout: 120000 });
+      assert.deepEqual([missioni.length, missioni[1].pubblicata], [2, 1], 'il secondo «Salva» deve riusare la stessa scheda');
       // «Nuova» a Midway: un aeroporto sull'isola (l'area di volo si allarga fin lì), poi «Pubblica»
       await p.click('#nuova');
       await p.selectOption('#crea [name=mappa]', 'midway');

@@ -118,6 +118,7 @@ func _cerca_studio() -> void:
 	if conto is ServizioTornil and (conto as ServizioTornil).chiamate.ha_regia():
 		casa.mostra_studio()
 		impagina()
+		SceneSalvate.aggiorna((conto as ServizioTornil).chiamate)     # le scene salvate nella Regia: si chiede senza far aspettare
 	if not _studio and conto is ServizioTornil:
 		_studio = await (conto as ServizioTornil).chiamate.ha_studio()
 	if _studio and is_inside_tree():

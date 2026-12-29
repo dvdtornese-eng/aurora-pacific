@@ -47,7 +47,7 @@ static func scenario(nome: String) -> Dictionary:
 	if not mio.is_empty() and mio["id"] == nome:
 		return mio.duplicate(true)
 	var d: Dictionary = _leggi(nome)
-	return _sopra(scenario(d["da"]), d) if d.has("da") else d
+	return SceneSalvate.sopra(nome, _sopra(scenario(d["da"]), d) if d.has("da") else d)      # ciò che è stato salvato nella Regia
 
 
 ## i cambi di un'occasione sopra lo scenario da cui parte: le tabelle si fondono, il resto si sostituisce; un elenco con «+» davanti al
