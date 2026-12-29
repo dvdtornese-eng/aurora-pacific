@@ -6,9 +6,6 @@ extends Installazione
 const VEL_GRANATA: float = 620.0    ## m/s, media lungo la traiettoria [DA VERIFICARE]
 const RAGGIO_SCOPPIO: float = 26.0  ## m: entro qui le schegge fanno danno [scelta di gioco]
 const VOLA_PER: float = 1.8         ## quante volte il tempo che ci metterebbe senza l'aria: così il proiettile arriva alla portata dichiarata
-## m sopra la terra o il mare: più in basso di così non scoppia nessuna granata, di nessuno, e i pezzi grossi non tirano a chi ci vola
-## Le mitragliere sì [scelta di gioco]. Vale dove la missione ha `quota_scoppi`: la Battaglia aperta; altrove le partite restano com'erano
-const QUOTA_SCOPPI: float = 150.0
 const SOPRA_M: float = 160.0         ## m sopra il bersaglio: dove tira chi fa solo scena («efficacia» zero)
 const SALVA: float = 1.7            ## s fra una salva e la successiva della batteria [scelta di gioco]
 

@@ -65,7 +65,7 @@ func _process(_delta: float) -> void:
 	var visto: Dictionary = misure(get_parent() as ScenaVolo, b)
 	visto["momento"] = _momento
 	_momento = ""
-	JavaScriptBridge.eval("window.auroraVisto = %s;" % JSON.stringify(visto))
+	JavaScriptBridge.get_interface("window").auroraVisto = JavaScriptBridge.get_interface("JSON").parse(JSON.stringify(visto))
 
 
 ## ciò che di un quadro si può misurare senza guardarlo: carrelli fuori in volo e le due navi più vicine
