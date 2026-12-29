@@ -49,6 +49,13 @@ const SCOSSA_ATTACCO: float = 8.0
 const COLPO_SCHERMO: float = 0.004           ## frazione dell'altezza dello schermo a colpo pieno (390 punti di iPhone: 1,6)
 const COLPO_OGNI: float = 1.2                 ## s: Davide, 25/12, «ancora troppa vibrazione»: una scossetta ogni tanto, mai un tremito continuo
 const COLPO_DURA: float = 0.3                ## secondi
+## decollo e atterraggio: la camera scende e si mette un poco di lato, a sinistra (l'isola delle portaerei è a destra), così si vedono le
+## ruote che toccano, il fumo, la coda e i flap. In volo, e appena si spara, torna quella di sempre
+const TERRA_SU: float = 0.55                  ## quanta parte dell'altezza di sempre
+const TERRA_LATO: float = 0.24                ## rad attorno all'aereo (14 gradi)
+const TERRA_ENTRA: float = 1.1                ## 1/s
+const TERRA_BASSO: float = 35.0               ## m sul suolo o sul mare: sotto, col carrello fuori, si sta atterrando
+const TERRA_PIANO: float = 72.0               ## m/s
 const RIPOSO_RIPRESE: float = 40.0           ## secondi fra una ripresa di abbattimento e l'altra: di più stanca
 const LONTANO_RIPRESE: float = 1500.0
 
@@ -70,6 +77,7 @@ var _voluta: Vector3                         ## dove dovrebbe stare la camera da
 var _pos: Vector3
 var _pronta: bool = false
 var _k: float = 1.0
+var _terra: float = 0.0                       ## 0..1, quanto si è nell'inquadratura di decollo e atterraggio
 var _piega: float = 0.0                       ## rad, inclinazione della camera nel duello
 var _raffica: float = 0.0                     ## 0..1, quanto si sta sparando: per il tremolio del duello
 var _allontana: PackedFloat32Array           ## _k a ogni velocità, per lo schermo e il soggetto di _k_per
@@ -186,6 +194,9 @@ func colpo_secco(forza: float) -> void:
 ## ciò che succede nella partita, come a tutti gli altri. Qui conta solo chi viene abbattuto dal giocatore
 func evento(e: Evento) -> void:
 	_bombe(e)
+	# le ruote che toccano il proprio aereo: un colpo, più forte se si è venuti giù di brutto
+	if e.tipo == Evento.Tipo.TOCCO and soggetto != null and soggetto.mezzo != null and e.chi == soggetto.mezzo.id and e.nome != &"mancato":
+		colpo_secco(clampf(0.35 + e.forza * 0.2, 0.35, 1.0))
 	if e.tipo != Evento.Tipo.ABBATTUTO or soggetto == null or e.da != soggetto.mezzo.id or not viste.has(e.chi):
 		return
 	if bomba.attiva or bersaglio.aperta:
@@ -360,6 +371,11 @@ func _da_dietro(t: Transform3D, delta: float) -> void:
 	_k = Inquadratura.quanto_a(_allontana, vel)
 	var lontana: float = Inquadratura.distanza(vel) * _k
 	var su: float = Inquadratura.SOPRA * _k
+	var io_giu: Aereo = soggetto.mezzo as Aereo
+	var vuole: float = 1.0 if io_giu != null and al_suolo(io_giu, io_giu.pos.y - _suolo_vero(io_giu.pos)) else 0.0
+	_terra = vuole if not _pronta else move_toward(_terra, vuole, delta * TERRA_ENTRA)      # chi comincia sul ponte è già così
+	var basso: float = smoothstep(0.0, 1.0, _terra)
+	su *= lerpf(1.0, TERRA_SU, basso)
 	var ritardo: float = vel / Inquadratura.SEGUE
 	var voluta: Vector3 = t.origin - avanti * (lontana - ritardo) + _su * su
 	# la prima volta, e dopo un salto, si parte già dove si starebbe in volo dritto
@@ -378,6 +394,11 @@ func _da_dietro(t: Transform3D, delta: float) -> void:
 	su *= vicina
 	var giu: float = Inquadratura.giu(lontana, su, tan(deg_to_rad(camera.fov) * 0.5))
 	var mira: Vector3 = t.origin + avanti * Inquadratura.MIRA - _su * (tan(giu) * (lontana + Inquadratura.MIRA) - su)
+	if basso > 0.0:
+		var di_lato: Basis = Basis(_su, -TERRA_LATO * basso)
+		posto = t.origin + di_lato * (posto - t.origin)
+		mira = t.origin + di_lato * (mira - t.origin)
+		posto.y = maxf(posto.y, _suolo(posto) + SOPRA_SUOLO)
 	if sguardo != Vector2.ZERO:      # il dito libero (o V e le frecce): la camera gira attorno all'aereo, poi torna dietro da sé
 		var giro: Basis = Basis(_su, -sguardo.x) * Basis(avanti.cross(_su).normalized(), sguardo.y)
 		posto = t.origin + giro * (posto - t.origin)
@@ -385,6 +406,15 @@ func _da_dietro(t: Transform3D, delta: float) -> void:
 		posto.y = maxf(posto.y, _suolo(posto) + SOPRA_SUOLO)
 	_metti(posto, mira, _su)
 	_duello(t, delta)
+
+
+## il proprio aereo è sulle ruote, o ci sta arrivando o le ha appena lasciate (`alto`: m sul suolo o sul mare). Chi spara guarda la mira
+static func al_suolo(a: Aereo, alto: float) -> bool:
+	if not a.vivo or a.comandi.fuoco:
+		return false
+	if a.modello is Rullaggio:
+		return true
+	return a.comandi.carrello and a.carrello > 0.5 and a.vel.length() < TERRA_PIANO and alto < TERRA_BASSO
 
 
 ## nel duello la camera gira di poco attorno alla linea di volo, che passa per l'aereo: l'aereo e il mirino restano al loro posto
