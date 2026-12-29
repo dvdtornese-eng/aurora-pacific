@@ -367,27 +367,31 @@ def rovina_composta(r, o, di_chi, cadono, via):
     return R.unisci(q)
 
 
-def visibili(o, soglia=2):
-    """le facce che si vedono da fuori, dall'aria: le altre in lontananza sono solo peso"""
+def visibili(o, soglia=2, alzate=(4, 14, 28, 50, 80), maschera=False, pesi=((1 / 3, 1 / 3, 1 / 3),)):
+    """le facce che si vedono da fuori, dall'aria (o dalle «alzate» date, in gradi): le altre in lontananza sono solo peso.
+    Con «maschera» torna quali triangoli si vedono, invece della maglia; «pesi» sono i punti di ogni triangolo da cui si guarda"""
     m = B.leggi(o)
     dg = bpy.context.evaluated_depsgraph_get()
     from mathutils.bvhtree import BVHTree
     bvh = BVHTree.FromObject(o, dg)
     n, _ = m.normali()
-    c = m.centri()
+    punti = np.einsum('pk,tkx->tpx', np.array(pesi), m.v[m.t])
     versi = [Vector((np.sin(az) * np.cos(al), np.cos(az) * np.cos(al), np.sin(al)))
-             for al in np.radians((4, 14, 28, 50, 80)) for az in np.radians(np.arange(0, 360, 24) + al * 400)]
+             for al in np.radians(alzate) for az in np.radians(np.arange(0, 360, 24) + al * 400)]
     si = np.zeros(len(m.t), bool)
     for i in range(len(m.t)):
-        liberi = 0
         nn = Vector(n[i])
-        for w in versi:
-            if w.dot(nn) > .05 and bvh.ray_cast(Vector(c[i]) + nn * .02, w)[0] is None:
-                liberi += 1
-                if liberi >= soglia:
-                    si[i] = True
-                    break
-    return m.prendi(si)
+        for c in punti[i]:
+            liberi = 0
+            for w in versi:
+                if w.dot(nn) > .05 and bvh.ray_cast(Vector(c) + nn * .02, w)[0] is None:
+                    liberi += 1
+                    if liberi >= soglia:
+                        si[i] = True
+                        break
+            if si[i]:
+                break
+    return si if maschera else m.prendi(si)
 
 
 def forma(r, a, lav):
@@ -412,7 +416,7 @@ def forma(r, a, lav):
         if 'leviga' in r:                                        # un originale troppo squadrato: spigoli arrotondati per suddivisione
             B.applica(o, 'WELD', merge_threshold=1e-3)
             B.applica(o, 'SUBSURF', levels=r['leviga'], render_levels=r['leviga'])
-        B.riduci(o, T['vicino'])
+        B.riduci(o, T['vicino'], r.get('salda', 1e-4))     # «salda» (metri): un originale a pezzi aperti non scende se non lo si cuce
         if 'involucri_lontano' in r:
             di_involucri(m, r['involucri_lontano']).crea('Lontano', B.materiale('Lontano'))
         if 'lontano_voxel' in r:                                 # la copia lontana da una pelle sola: fili e antenne spariscono interi

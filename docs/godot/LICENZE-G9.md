@@ -18,9 +18,8 @@ Se vengono dalla Community sono CC0, ma il repository non lo dimostra. Per chiud
 - `mezzi/terra/flak_76`: «Iron Bulwark Cannon» del 29/10, 2.265.916 triangoli. `mezzi/terra/mitragliere_25`: «Fortress Twin Cannons».
 - `mezzi/edifici/deposito_munizioni` e i sacchi di `deposito_carburante`: «Sandbag Fortress Set» (candidato: samaneh138201, https://www.meshy.ai/posts/01a1e2a6-5c0a-71f8-bbcb-b6087cd76995, stesso titolo e giorno, triangoli da confrontare) e «World War II Ammo Crate» (candidato: emberdune876, dubbio per la data).
 - La roccia delle isole (`isole/modelli/piante`).
-- `mezzi/edifici/aerei_parcheggiati` e `bimotore_parcheggiato`: derivano dai vecchi modelli Meshy di Zero e G4M; da rifare dagli aerei CC0 del gioco.
 
-Trovati il 28/12 (stesso numero di triangoli, CC0): corazzata (Fiona Ford: `ncarolina`, `sdakota`, `corazzata_in_porto`), hangar dei caccia e degli idrovolanti (federic20), centrale (msbsbkdjmkhshsowk), cannone da 127 (hogemin), fabbrica e ciminiera (SonicBadger796).
+Trovati il 28/12 (stesso numero di triangoli, CC0): corazzata (Fiona Ford: `ncarolina`, `sdakota`, `corazzata_in_porto`), hangar dei caccia e degli idrovolanti (federic20), centrale (msbsbkdjmkhshsowk), cannone da 127 (hogemin), fabbrica e ciminiera (SonicBadger796). Zero e G4M parcheggiati rifatti dagli aerei CC0 di mgg8.
 
 ## 3. Non definitivo (il G9 chiede audio e modelli definitivi)
 - A5M: controfigura ricavata dal Ki-27.

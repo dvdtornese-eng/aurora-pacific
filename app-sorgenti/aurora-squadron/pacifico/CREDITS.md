@@ -295,6 +295,7 @@ Le modifiche a ogni originale sono scritte nel suo `RISORSE.json`; le fa `godot/
 | `godot/mezzi/terra/mitragliere_127` | hogemin (Community di Meshy), «Mossy Battery», https://www.meshy.ai/posts/019d4a4d-3230-7913-9c57-9550c8d600c9, stesso numero di triangoli — modificato | CC0 |
 | `godot/mezzi/aerei/sbd` | mgg8 (Sketchfab), https://sketchfab.com/3d-models/85bce7afc5f04c049f5eed527ca54401 — modificato | CC0 |
 | `godot/mezzi/aerei/a6m` | mgg8 (Sketchfab), https://sketchfab.com/3d-models/d4c7c301d2754e9da0a37e9992886a2a — modificato | CC0 |
+| `godot/mezzi/edifici/aerei_parcheggiati`, `godot/mezzi/edifici/bimotore_parcheggiato` | mgg8 (Sketchfab): Zero https://sketchfab.com/3d-models/d4c7c301d2754e9da0a37e9992886a2a e G4M https://sketchfab.com/3d-models/52df65347ae54a028586dbf90e2492a3 — modificati, fermi a terra | CC0 |
 | `godot/mezzi/aerei/b25` | mgg8 (Sketchfab), https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798 — modificato | CC0 |
 | `godot/mezzi/ordigni/bomba_100`, `godot/mezzi/ordigni/bomba_1000`, `godot/mezzi/ordigni/bomba_500` | theanh75, con Meshy, https://www.meshy.ai/posts/Depth-Charge-019fbd5f-1487-758f-a4ad-7e08ac926376 — modificato | CC0 |
 | `godot/mezzi/ordigni/razzo_127` | «Tiny Tim Rocket» di jokesforboats (https://sketchfab.com/jokesforboats), https://sketchfab.com/3d-models/tiny-tim-rocket-79ce5209fb184708b21d92a91a7eee02 — modificato: misure dell'HVAR da 5 pollici, tinte rifatte, alleggerito | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
