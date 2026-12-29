@@ -21,6 +21,7 @@ const LATO_AREE := 2048.0
 const CELLA_COSTA := 40.0
 ## entro questa distanza (e sotto questa quota) la riva delle aree con le quote fini ha la maglia più fitta di tutte
 const RIVA_VICINA := 900.0
+const RIVA_LONTANA := 2500.0
 ## sopra questa quota minima (della piastrella e delle vicine) non serve lo scarto del mare nello shader: vedi ASCIUTTO in
 ## oahu.gdshader, che ha lo stesso numero
 const ASCIUTTA := 1.0
@@ -181,11 +182,13 @@ func _infittisci(occhio: Vector3) -> void:
 		if n.x >= 0.0 or n.y <= 0.0 or not _rive.any(func(a: Rect2) -> bool: return a.encloses(r)):
 			continue
 		var d: float = Vector2(occhio.x, occhio.z).distance_to(Vector2(occhio.x, occhio.z).clamp(r.position, r.end))
-		var volte: int = 4 if maxf(d, occhio.y) < RIVA_VICINA else 2
-		if int(m.get_meta(&"volte", 0)) == volte:
+		var lontano: float = maxf(d, occhio.y)
+		var di_suo: int = 2 if lungo / _celle > CELLA_COSTA else 1       # com'è nata la piastrella: da lontano resta così
+		var volte: int = 4 if lontano < RIVA_VICINA else (2 if lontano < RIVA_LONTANA else di_suo)
+		if int(m.get_meta(&"volte", di_suo)) == volte:
 			continue
 		m.set_meta(&"volte", volte)
-		m.mesh = _maglia_riva if volte == 4 else _maglia_costa
+		m.mesh = _maglia_riva if volte == 4 else (_maglia_costa if volte == 2 else _maglia)
 		var quante: int = _celle * volte
 		_triangoli -= int(m.get_meta(&"triangoli"))
 		m.set_meta(&"triangoli", quante * quante * 2 + quante * 8)
