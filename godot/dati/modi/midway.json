@@ -73,7 +73,7 @@
       "navi": [
         {"id": "kiyosumi", "tipo": "trasporto", "classe": "trasporto", "posto": [0, 0], "nomi": ["Kiyosumi", "Keiyo", "Zenyo"], "resiste": 3}
       ]},
-    {"id": "kurita", "nome": "Incrociatori d'appoggio", "parte": "giappone", "compito": "pattuglia", "vira_m": 250, "punto": [-7400, 1700], "raggio_m": 900, "inizio": [-7000, 1500], "rotta": 60, "nodi": 16, "base": [-9600, 2600], "rinascono": [[-9900, 2900], [-10600, 900]], "rinasce_s": 150,
+    {"id": "kurita", "nome": "Incrociatori d'appoggio", "parte": "giappone", "compito": "pattuglia", "vira_m": 250, "punto": [-7400, 1700], "raggio_m": 900, "caccia_entro_m": 3500, "inizio": [-7000, 1500], "rotta": 60, "nodi": 16, "base": [-9600, 2600], "rinascono": [[-9900, 2900], [-10600, 900]], "rinasce_s": 150,
       "navi": [
         {"id": "mogami", "tipo": "mogami", "classe": "incrociatore", "posto": [0, 0], "nomi": ["Mogami", "Suzuya", "Ashigara"], "resiste": 5},
         {"id": "mikuma", "tipo": "mogami", "classe": "incrociatore", "posto": [-800, 250], "nomi": ["Mikuma", "Kumano", "Nachi"], "resiste": 5},

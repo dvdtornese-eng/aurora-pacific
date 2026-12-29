@@ -51,7 +51,8 @@ La storia non vincola le posizioni: [scelta di gioco].
 | Sbarco americano a `base_ovest`: Turner | -6500, -5000 |
 
 Compito `schiera`: ogni nave gira attorno al suo posto (`posto`, metri avanti e a destra di `rotta`), tutte insieme, su un anello lungo 1200 m e stretto 540: la flotta si
-muove sempre e resta nel suo mare. `vira_m` è il raggio di virata delle sue navi, `schiva_m` a che distanza si scansano, `mira` per quanto si moltiplica il danno dei loro
+muove sempre e resta nel suo mare. `vira_m` è il raggio di virata delle sue navi, `schiva_m` a che distanza si scansano, `caccia_entro_m` fin dove dal centro delle
+sue acque un cacciatorpediniere va a silurare (senza, fino a 6,5 km: finiva nelle secche di base ovest), `mira` per quanto si moltiplica il danno dei loro
 cannoni contro altre navi (0,25: vicine come sono, si affonderebbero in due minuti). Per Midway i giapponesi partono dalle piste a terra e attraversano la laguna.
 
 ## Le basi sulle isole attorno (25/12, spostate il 29/12)

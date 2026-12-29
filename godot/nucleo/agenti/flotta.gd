@@ -214,11 +214,12 @@ func _decidi(b: Battaglia, p: Plancia, n: Nave, v: Dictionary, t: float) -> void
 		_cambia(p, &"pattuglia" if sola else &"scorta", t)
 		return
 	var lontano: float = Compiti.piano(contro.pos, n.pos)
-	if n.classe == &"cacciatorpediniere" and t >= p.siluri_a and lontano < LANCIA_DA and (sola or Compiti.piano(guida.pos, contro.pos) < LANCIA_DA * 1.2):
+	var attorno: Vector3 = b._centro if not v.has("punto") else _p(v["punto"])
+	var in_zona: bool = Compiti.piano(contro.pos, attorno) < float(v.get("caccia_entro_m", INF))     # in poco mare non si va a silurare fra le secche degli altri
+	if n.classe == &"cacciatorpediniere" and in_zona and t >= p.siluri_a and lontano < LANCIA_DA and (sola or Compiti.piano(guida.pos, contro.pos) < LANCIA_DA * 1.2):
 		_cambia(p, &"silura", t)
 		return
 	# una scorta si stacca solo se la nemica minaccia la sua guida, e solo se la guida non sa difendersi
-	var attorno: Vector3 = b._centro if not v.has("punto") else _p(v["punto"])
 	var qui: bool = Compiti.piano(contro.pos, attorno) < float(v.get("raggio_m", 2000.0)) + FUORI_ACQUE
 	if (sola and v["compito"] == "caccia" and qui) or (not sola and not TIRA.has(guida.classe) and Compiti.piano(guida.pos, contro.pos) < ALLARME * 1.2):
 		_cambia(p, &"ingaggia", t)
