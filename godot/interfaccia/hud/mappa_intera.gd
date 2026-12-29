@@ -17,6 +17,7 @@ const VOCE: float = 21.0         ## punti: una riga della legenda
 const PASSO_RILIEVO: float = 2400.0   ## il chiaroscuro del terreno, come su una carta di questa portata
 ## punti: aereo, nave, ciò che sta a terra
 const MISURE: Array[float] = [5.0, 6.5, 3.0]
+const VICINE: float = 20.0       ## punti: mete più vicine di così hanno un anello solo
 const SOTTO_LUOGO: float = 22.0  ## punti fra il posto e il suo nome
 const MARE: Color = Color(0.055, 0.13, 0.19)
 
@@ -221,8 +222,12 @@ func _draw() -> void:
 		for v: Dictionary in contatti:
 			if v["genere"] == genere:
 				_segno(sullo_schermo(v["pos"]), v["chi"], MISURE[genere] * (Minimappa.A_COLPIRE if v["chi"] == Minimappa.BERSAGLIO else 1.0))
+	var segnate: PackedVector2Array = []
 	for w: Vector2 in mete:
-		_meta(sullo_schermo(w))
+		var p: Vector2 = sullo_schermo(w)
+		if not Array(segnate).any(func(q: Vector2) -> bool: return q.distance_to(p) < VICINE):      # una flotta ha un anello, non quindici
+			segnate.append(p)
+			_meta(p)
 	for o: Dictionary in fronti:
 		var p: Vector2 = sullo_schermo(Vector2(o["pos"].x, o["pos"].z))
 		_targa_obiettivo(p + Vector2(0, -17), o["lettera"], o["nemico"], o["id"] == fronte)
