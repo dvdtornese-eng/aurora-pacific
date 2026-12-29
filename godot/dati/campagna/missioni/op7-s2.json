@@ -6,7 +6,7 @@
  "apertura_s": 13,
  "ambiente": { "mappa": "truk", "data": "1944-02-18", "fuso": 12, "lat": 7.42, "lon": 151.78, "ora": 5.1, "livello": 0.2, "foschia": 0.1, "vento": [0, 0, 0] },
  "area": { "centro": [18800, -4500], "raggio_m": 13500, "tetto_m": 2500, "richiamo": "op7-s2.radio.torna" },
- "regole": { "attaccanti_sul_giocatore_max": 2 },
+ "regole": {"resistenza_nuova": false, "attaccanti_sul_giocatore_max": 2 },
  "ripiego_modelli": {"mercantile": "trasporto"},
 
  "punti": {
