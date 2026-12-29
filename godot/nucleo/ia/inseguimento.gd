@@ -277,7 +277,10 @@ func _davanti_a(b: Battaglia, io: Aereo, a: Aereo) -> Vector3:
 func _fuori_dal_duello(b: Battaglia, io: Aereo, a: Aereo) -> bool:
 	var r: Vector3 = a.pos - io.pos
 	var muso: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
-	return r.length() > float(b.duello["innesco"]["vieni_m"]) or r.dot(muso) < 0.0
+	var n: Dictionary = b.duello["innesco"]
+	# chi gli sta già davanti e va per la sua stessa strada è da inseguire: lo aspetta (passo_per) invece di voltarsi a cercarlo
+	var si_fa_inseguire: bool = a.avanti().dot(muso) > 0.3
+	return r.dot(muso) < 0.0 or r.length() > float(n["vieni_fuga_m" if si_fa_inseguire else "vieni_m"])
 
 
 ## lo stacco con cui comincia: una rottura, una cabrata o una botte, secondo chi è
@@ -298,11 +301,25 @@ func _stai_addosso(b: Battaglia, io: Aereo, a: Aereo, p: PilotaIA) -> void:
 	# nel duello vivo chi è colpito o malconcio non se la batte: appena non ha più chi gioca in coda resta lì a girare
 	var se_ne_va: bool = b.duello_vivo and p.dietro == null and (p.obiettivo == PilotaIA.Obiettivo.DISIMPEGNO or p.obiettivo == PilotaIA.Obiettivo.RIENTRO)
 	if ingaggiati.has(a.id):
+		var n_in: Dictionary = b.duello["innesco"]
+		var lungo: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
+		if r.dot(lungo) > 0.0 and d < float(n_in["inverti_m"]) and a.avanti().dot(lungo) < -0.2:
+			# viene di muso: si rovescia davanti a lui e gli resta in vista, invece di passargli e sparire dietro
+			var fuori: Vector3 = lungo.cross(Vector3.UP) * (0.7 if (a.id & 1) == 0 else -0.7)
+			a.intento.dir = (lungo + fuori + Vector3.UP * clampf((io.pos.y - a.pos.y) / 250.0, -0.3, 0.6)).normalized()
+			a.intento.virata_max = maxf(a.intento.virata_max, float(n_in["vira_ritorno"]))
+			a.intento.bancata = NAN
+			a.intento.segno = false
+			a.passo_coda = io.tas * float(n_in["voltando"])
+			return
 		if not _fuori_dal_duello(b, io, a):
-			return                               # vicino e davanti: fa le sue figure
+			if absf(a.pos.y - io.pos.y) > 90.0:      # vicino e davanti: fa le sue figure, ma alla sua altezza, se no non lo vede
+				a.intento.dir.y = 0.45 * signf(io.pos.y - a.pos.y)
+				a.intento.dir = a.intento.dir.normalized()
+			return
 		meta = _davanti_a(b, io, a)
 		var voltato: bool = a.avanti().dot((meta - a.pos).normalized()) >= 0.5
-		vira = float(b.duello["innesco"]["vira" if voltato else "vira_ritorno"])
+		vira = float(n_in["vira" if voltato else "vira_ritorno"])
 	elif b.duello_vivo and _in_giostra(b, io, a, p, d):
 		var n: Dictionary = b.duello["inseguimento"]
 		var muso: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
@@ -325,6 +342,8 @@ func _stai_addosso(b: Battaglia, io: Aereo, a: Aereo, p: PilotaIA) -> void:
 		return
 	# sotto le nuvole come chi viene a cercarlo (Infinita); se lui sale parecchio, lo seguono da sotto
 	var tetto: float = maxf(b.infinita.dati.get("quota_massima_m", INF) if b.infinita != null else INF, io.pos.y - 300.0)
+	if ingaggiati.has(a.id):
+		tetto = INF                              # nel duello sale fin dove sta lui
 	meta.y = maxf(minf(io.pos.y + 60.0 * float(a.id % 3 - 1), tetto), b.mondo.quota_suolo(meta.x, meta.z) + 120.0)
 	a.intento.dir = (meta - a.pos).normalized()
 	a.intento.virata_max = maxf(a.intento.virata_max, vira)
