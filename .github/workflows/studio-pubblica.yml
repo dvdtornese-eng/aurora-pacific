@@ -41,6 +41,8 @@ jobs:
           node-version: 22
       - name: La pagina con i dati del gioco
         run: node laboratorio/online/pubblica.mjs uscita-studio
+      - name: Campagne e missioni pubblicate dalla repo
+        run: node laboratorio/prova-campagne.mjs
       - name: La pagina controlla le missioni come il gioco
         run: node laboratorio/online/controlla.mjs uscita-studio
       - name: Nel browser, come su tornil.it (Safari e Chrome, iPhone e iPad)

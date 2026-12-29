@@ -11,6 +11,7 @@
   <button id="al-gioco" hidden>‹ Gioco</button>
   <select id="file" aria-label="File"></select>
   <button id="nuova" hidden>Nuova</button>
+  <button id="campagne" hidden>Campagne</button>
   <button id="annulla">Annulla</button>
   <button id="adatta">Tutto</button>
   <button id="salva">Salva</button>
@@ -39,8 +40,8 @@
 <!-- la guida del primo ingresso -->
 <dialog id="github">
   <h2>Ultimo passo su GitHub</h2>
-  <p>Si apre la pagina con la scena già scritta: premi «Commit changes». Dopo un paio di minuti la giocano tutti.</p>
-  <p class="muto" id="github-incolla" hidden>La scena è grande: copia il testo qui sotto e incollalo nel riquadro di GitHub.</p>
+  <p>Si apre GitHub con il file già scritto: premi «Commit changes». Dopo un paio di minuti vale per chi gioca.</p>
+  <p class="muto" id="github-incolla" hidden>Il file è grande: copia il testo qui sotto e incollalo nel riquadro di GitHub.</p>
   <textarea id="github-testo" rows="4" readonly hidden></textarea>
   <a class="vai" id="github-vai" target="_blank" rel="noopener">Apri GitHub</a>
   <form method="dialog"><button>Annulla</button></form>
@@ -50,11 +51,12 @@
   <h2 id="guida-titolo">Regia</h2>
   <ul>
     <li>In alto scegli la scena: la Battaglia aperta o una missione.</li>
-    <li>Tocca un oggetto per cambiarlo, trascinalo per spostarlo. Trascina il mare per girare la carta, due dita per ingrandire.</li>
+    <li>Tocca un oggetto per sceglierlo, poi trascinalo per spostarlo; «Togli» lo cancella. Trascina il mare per girare la carta, due dita per ingrandire.</li>
     <li>La barra degli strumenti aggiunge flotte, navi, aerei e basi.</li>
     <li>«Salva» tiene il tuo lavoro, «Gioca» lo fa volare subito.</li>
+    <li>«Nuova» crea una missione, «Campagne» le mette in fila.</li>
   </ul>
-  <p class="muto" id="guida-tutti" hidden>Sulla Battaglia aperta «Salva» porta su GitHub: premi «Commit changes» e la giocano tutti. «Torna all’originale» annulla.</p>
+  <p class="muto" id="guida-tutti" hidden>Sulla Battaglia aperta e sulle missioni «Salva» porta su GitHub: premi «Commit changes» e le giocano tutti così. «Torna all’originale» annulla, «Copia» ne fa una tua.</p>
   <p class="muto" id="guida-qui" hidden>Le tue bozze restano su questo dispositivo.</p>
   <form method="dialog"><button class="crea">Ho capito</button></form>
 </dialog>

@@ -149,7 +149,7 @@ func impagina() -> void:
 		b.clip_text = true
 		KitMenu.vesti(b, p)
 		b.custom_minimum_size = Vector2(largo_tasto, 44.0 * p)
-		KitMenu.adatta(b, Traduzioni.t(sch[1]), TemaUI.voci(), 18.0, largo_tasto - 22.0 * p, p)
+		KitMenu.adatta(b, Traduzioni.t(sch[1]), TemaUI.forte(), 19.0, largo_tasto - 22.0 * p, p)
 		b.pressed.connect(apri_scheda.bind(sch[0]))
 		griglia.add_child(b)
 		tasti_schede[sch[0]] = b
@@ -172,7 +172,7 @@ func impagina() -> void:
 	tasto_chiudi.position = Vector2(carta.end.x - 52.0 * p, carta.position.y + 3.0 * p)
 	_titolo.position = Vector2(x_titolo, carta.position.y + 4.0 * p)
 	var largo_titolo: float = tasto_chiudi.position.x - x_titolo - 8.0 * p
-	KitMenu.adatta(_titolo, Traduzioni.t("SETTINGS"), TemaUI.voci(), 24.0, largo_titolo, p)
+	KitMenu.adatta(_titolo, Traduzioni.t("SETTINGS"), TemaUI.azione(), 30.0, largo_titolo, p)
 	_titolo.size = Vector2(largo_titolo, 48.0 * p)
 	_riempi()
 	if not fuoco_nome.is_empty():

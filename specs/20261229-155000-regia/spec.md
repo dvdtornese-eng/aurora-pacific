@@ -7,7 +7,7 @@ Richiesta del 29/12/2026. Riusa lo studio delle missioni (`laboratorio/`, `docs/
 2. Scegliere la scena (Battaglia aperta o una missione) e spostare, aggiungere, togliere navi, mezzi, aerei e basi.
 3. Cambiare ora del giorno (e quindi altezza del sole), nuvole, foschia e vento, vedendone un'anteprima.
 4. Provare subito in volo ciò che ha cambiato.
-5. «Salva»: da quel momento chi gioca quella scena la gioca così. Le versioni di prima restano; «Torna all'originale» annulla.
+5. «Salva»: da quel momento chi gioca quella scena la gioca così. La scena salvata è un file in `regia/scene/`, confermato su GitHub e pubblicato dalla repo (`regia-scene.yml`); le versioni di prima restano; «Torna all'originale» annulla.
 6. Partendo dalla mappa a tutto schermo della battaglia, entrare nella modifica di quella scena.
 7. Creare missioni e campagne nuove.
 
@@ -16,7 +16,7 @@ Richiesta del 29/12/2026. Riusa lo studio delle missioni (`laboratorio/`, `docs/
 - Si salvano solo le differenze dalla scena originale: ciò che altri migliorano dopo continua ad arrivare.
 - Se una modifica salvata non è più leggibile dal gioco, si gioca l'originale.
 - Le isole sono parte del terreno cotto: non si spostano dalla Regia.
-- Nessuna modifica al sito (tornil) senza approvazione.
+- Niente passa dal sito privato: si pubblica solo da questa repo. Nessuna chiave nella pagina.
 
 ## Consegne
 | n. | Cosa | Si prova con |

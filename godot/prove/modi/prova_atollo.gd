@@ -136,7 +136,7 @@ func prova_le_flotte_girano_solo_sul_mare() -> void:
 					if b.mondo.fondale(c.x, c.z) > -4.0:
 						secche.append("%s [%d, %d]" % [f["navi"][i]["id"], c.x, c.z])
 		verifica(secche.is_empty(), "%s: acqua fonda lungo tutto il giro (%s)" % [f["id"], secche.slice(0, 3)])
-	verifica(viste == 3, "le tre flotte schierate (%d)" % viste)
+	verifica(viste == 4, "le quattro flotte schierate (%d)" % viste)
 
 
 ## «deve essere uno scenario sempre uguale»: cambia chi arriva e quando, non lo schieramento. E sono le navi di quel giorno
@@ -262,7 +262,8 @@ func prova_ogni_gruppo_ha_il_suo_compito() -> void:
 
 
 ## Davide, 25/12: «che io possa vedere sia aerei avversari che aerei miei, ma un po' tutti i tipi di aerei». In una battaglia tanti, ma non così
-## tanti da riempire il telefono; in poche battaglie di fila tutti quelli del gioco. Lo stesso volo riscritto ha gli stessi
+## tanti da riempire il telefono; in poche battaglie di fila tutti quelli del gioco, tranne i due con le ruote sempre fuori. Lo stesso volo
+## riscritto ha gli stessi
 func prova_si_vedono_tutti_gli_aerei() -> void:
 	var del_gioco: Array[String] = []
 	var solo_hangar: Array[String] = []      # prototipi e dopoguerra: li vola solo chi li sceglie, mai i bot (Davide, 28/12)
@@ -279,8 +280,11 @@ func prova_si_vedono_tutti_gli_aerei() -> void:
 			uguale(tipi, _tipi(mio, mano), "lo stesso volo ha gli stessi aerei")
 			for t: String in tipi:
 				visti[t] = true
-		uguale(del_gioco.filter(func(t: String) -> bool: return not visti.has(t)), [] as Array[String], "%s: in quattro battaglie si vedono tutti" % mio)
+		uguale(del_gioco.filter(func(t: String) -> bool: return visti.has(t) == RUOTE_FISSE.has(t)), [] as Array[String], "%s: in quattro battaglie si vedono tutti, mai quelli con le ruote fisse" % mio)
 		uguale(solo_hangar.filter(func(t: String) -> bool: return visti.has(t)), [] as Array[String], "%s: quelli dell'hangar non li vola nessun altro" % mio)
+
+
+const RUOTE_FISSE: Array[String] = ["a5m", "d3a"]
 
 
 func _tipi(mio: String, mano: int) -> Array[String]:
