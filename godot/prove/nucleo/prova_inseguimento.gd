@@ -182,13 +182,18 @@ func _insegui_chi_ha_un_ordine(seme: int, ordini: Dictionary[String, int], tira_
 	var c: ComandiVolo = ComandiVolo.new()
 	var provati: Dictionary[int, bool] = {}
 	while b.secondi() < 215.0:
-		var a: Aereo = _con_un_ordine(b, provati) if b.secondi() > 20.0 else null
+		# si comincia presto: con tanti aerei insieme la scorta dei primi bombardieri passa dall'ordine alla mischia già al secondo 17
+		var a: Aereo = _con_un_ordine(b, provati, ordini) if b.secondi() > 6.0 else null
 		if a == null:
+			# fra un inseguimento e l'altro nessuno lo pilota: senza rimetterlo in quota prima o poi finisce in mare o contro una nave
+			if b.giocatore.pos.y < 900.0 or b.giocatore.pos.y > 2500.0:
+				b.giocatore.metti(Vector3(b.giocatore.pos.x, 1500.0, b.giocatore.pos.z), Vector3.FORWARD, 100.0)
+				(b.giocatore.modello as VoloArcade).inizia(b.giocatore)
 			_un_passo(b, c)
 			continue
 		provati[a.id] = true
 		var g: GruppoMissione = b.gruppi[b.gruppo_di(a.id)]
-		var ordine: String = "appena decollato" if g.partenza == GruppoMissione.Partenza.SUL_PONTE else String(g.compito["tipo"])
+		var ordine: String = _ordine(g)
 		var figure: int = 0
 		for i: int in 4 * 60:
 			if not a.vivo:
@@ -212,14 +217,20 @@ func _un_passo(b: Battaglia, c: ComandiVolo) -> void:
 	b.passo_n += 1
 
 
-## prima chi si è appena staccato dal ponte: fra pochi secondi non lo è più
-func _con_un_ordine(b: Battaglia, provati: Dictionary[int, bool]) -> Aereo:
+func _ordine(g: GruppoMissione) -> String:
+	return "appena decollato" if g.partenza == GruppoMissione.Partenza.SUL_PONTE else String(g.compito["tipo"])
+
+
+## prima chi si è appena staccato dal ponte: fra pochi secondi non lo è più. Poi chi esegue un ordine non ancora visto: anche la scorta dura poco,
+## appena i bombardieri hanno sganciato torna a casa con loro
+func _con_un_ordine(b: Battaglia, provati: Dictionary[int, bool], ordini: Dictionary[String, int]) -> Aereo:
 	var altro: Aereo = null
 	for a: Aereo in b.aerei:
 		if a.vivo and not a.a_terra and a.squadra != b.giocatore.squadra and a.ruolo == &"caccia" and a.pilota != null and not (a.modello is Rullaggio) \
 				and not provati.has(a.id) and not (a.pilota as PilotaIA).libero and a.pos.y > 100.0:
-			if b.gruppi[b.gruppo_di(a.id)].partenza == GruppoMissione.Partenza.SUL_PONTE:
+			var g: GruppoMissione = b.gruppi[b.gruppo_di(a.id)]
+			if g.partenza == GruppoMissione.Partenza.SUL_PONTE:
 				return a
-			if altro == null:
+			if altro == null or (ordini.has(_ordine(b.gruppi[b.gruppo_di(altro.id)])) and not ordini.has(_ordine(g))):
 				altro = a
 	return altro
