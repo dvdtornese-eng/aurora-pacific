@@ -143,6 +143,8 @@ func imposta_contorno(id: String) -> void:
 		a.imposta_camera(_camera)
 	for f: Array in a.mappa.get("fumi", []):
 		a._suolo.add_child(FumoVulcano.di(Vector3(f[0], f[1], f[2])))
+	if a.mappa.has("scogli"):
+		a._suolo.add_child(ScogliIsole.di(a.mappa["scogli"]))
 
 
 ## un'isola alta e grande: quote e normali di tutta la mappa, colori larghi e, dove si vola basso, fitti
