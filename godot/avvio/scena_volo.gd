@@ -187,6 +187,8 @@ static func _vista_per(m: Mezzo) -> VistaMezzo:
 	if m is Ordigno:
 		return VistaOrdigno.new()
 	# carri e jeep degli agenti non hanno una scena loro. Qui non si nomina Veicolo: si porterebbe dietro la battaglia prima della barra
+	if VistaParcheggio.ha(m.tipo):
+		return VistaParcheggio.new()
 	return VistaVeicolo.new() if m.tipo in TipiAgenti.LEGGERI else VistaTerra.new()
 
 
