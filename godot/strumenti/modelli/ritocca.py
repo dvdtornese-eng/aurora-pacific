@@ -15,7 +15,6 @@ Voce «ritocchi_pelle» della ricetta (metri, sistema del gioco; valgono anche p
             "cuci"     nei «nodi» salda i bordi aperti che combaciano a meno di «presa» metri (0,0025), anche dove a un lato lungo ne
                        corrispondono tanti corti: da lontano Godot semplifica i due lati ognuno a modo suo e si apre una fessura
             "fondo"    chiude di nero un muso cavo che si vede dalla presa d'aria: tubo fra le due «sezioni» z della fusoliera, tappo dietro
-            "schiarisci" toglie le chiazze nere dell'ombra cotta: nella mappa orm l'ombra non scende sotto «minimo» (0,85)
             "tappo"    mette un pezzo di pelle liscia dietro un buco tagliato male sotto l'ala («dentro» metri all'interno, colore preso lì intorno)
   affusola  {"z": […], "k": […]} facoltativo: stringe la scatola in x lungo z (k = 1 larga intera), come nei pezzi
   sfuma     metri di passaggio al bordo della scatola (0,03)
@@ -123,16 +122,6 @@ def vernicia(img, pos, uv, voce, tinta, glb):
     a[r, c] = np.where(np.array(tinta) < 0, a[r, c], tinta)          # -1 = lascia com'è (l'ombra nella mappa orm)
     allarga(a, r, c, uv)
     return Image.fromarray(a.astype(np.uint8)), len(r)
-
-
-def schiarisci(img, pos, uv, voce):
-    """toglie le chiazze nere dell'ombra cotta (mappa orm, canale rosso): sotto «minimo» (0,85) non scende"""
-    a = np.asarray(img).copy()
-    r, c, _ = punti(pos, uv, img.width, voce['scatola'], voce.get('verso'), voce.get('affusola'))
-    if not len(r): raise SystemExit(f'ritocca: nessun punto nella scatola {voce["scatola"]}')
-    a[r, c, 0] = np.maximum(a[r, c, 0], round(voce.get('minimo', .85) * 255))
-    allarga(a, r, c, uv)
-    return Image.fromarray(a), len(r)
 
 
 def tinta_di(voce, file):
@@ -318,6 +307,3 @@ if __name__ == '__main__':
                 img, n = vernicia(img, pos, uv, v, tinta_di(v, f), cartella / f'{nome}.glb') if fai == 'vernicia' else (spiana if fai == 'spiana' else copia)(img, pos, uv, v)
                 print(f'{f.name}: {fai} {n} punti')
             salva(img, f, f.stem.endswith('_normali') and ricetta.get('normali_esatte'))
-    for v in voci(ricetta, 'schiarisci'):                 # per ultimo: vale sulla mappa orm, anche dopo «vernicia»
-        f = cartella / f'{nome}_orm.webp'; img, n = schiarisci(Image.open(f).convert('RGB'), pos, uv, v)
-        print(f'{f.name}: schiarisci {n} punti'); salva(img, f, False)

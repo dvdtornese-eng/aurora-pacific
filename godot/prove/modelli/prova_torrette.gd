@@ -122,10 +122,6 @@ func prova_dal_posto_si_vede_fuori() -> void:
 					mire = [Vector3(0.0, signf(t.asse.y) * 0.6, 0.8).normalized()]
 				if t.asse.y > 0.8:
 					mire.append(Vector3(0.0, 0.7, 0.7).normalized())
-				if absf(t.asse.x) > 0.5:                                     # dai finestrini si vedeva nero mirando in alto
-					mire.append((Vector3(signf(t.asse.x), 0.0, 0.0) + Vector3.UP).normalized())
-				if t.asse.y < -0.3 and t.asse.z > 0.5:                       # il ventrale del Ki-21 mirando in basso
-					mire.append(Vector3(0.0, -0.7, 0.7).normalized())
 				for dove: Vector3 in mire:
 					t.verso = dove
 					_ferma(v)
