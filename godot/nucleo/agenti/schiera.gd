@@ -262,11 +262,15 @@ func _tira(b: Battaglia, x: Veicolo, t: float) -> void:
 	var s: Dictionary = SCHEDE[x.cosa]
 	x.prossimo_tiro = t + (s["ogni"] as float) * caso.tra(0.7, 1.3)
 	var meglio: Veicolo = null
-	var vicino: float = x.portata * x.portata
+	var vicino: float = INF
 	for o: Veicolo in veicoli:
 		if o.squadra == x.squadra or not o.vivo:
 			continue
 		var q: float = x.pos.distance_squared_to(o.pos)
+		if q >= x.portata * x.portata:
+			continue
+		if o.tenuta <= 1 and o.cosa != &"sbarco" and not b.bot_puo_finire(o):
+			q += x.portata * x.portata       # già conciato e non lo si può finire: gli si tira solo se non c'è altro
 		if q < vicino:
 			vicino = q
 			meglio = o
