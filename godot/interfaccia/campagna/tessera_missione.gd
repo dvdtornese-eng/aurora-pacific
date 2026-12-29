@@ -105,39 +105,31 @@ static func _larga(testo: String, font: Font, corpo: int) -> float:
 
 func _draw() -> void:
 	var c: Vector2 = Vector2((SEGNO * 0.5 + 7.0) * punto, size.y * 0.5)
+	var r: float = SEGNO * 0.5 * punto
 	var spenta: bool = not StatoCampagna.si_gioca(id)
 	var forte: float = 0.45 if spenta else 1.0
-	segno(self, c, SEGNO * 0.5 * punto, ruolo, forte, punto)
+	match ruolo:
+		"giapponese":
+			draw_circle(c, r, Color(TemaUI.CARTA, forte), true, -1.0, true)
+			draw_circle(c, r * 0.58, Color(TemaUI.ROSSO.darkened(0.25), forte), true, -1.0, true)
+		"secondaria":
+			var rombo: PackedVector2Array = [c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)]
+			draw_colored_polygon(rombo, Color(TemaUI.OTTONE, 0.35 * forte))
+			rombo.append(rombo[0])
+			draw_polyline(rombo, Color(TemaUI.OTTONE.lightened(0.2), forte), 1.5 * punto, true)
+		_:
+			draw_circle(c, r, Color(TemaUI.NOTTE, 0.9), true, -1.0, true)
+			draw_circle(c, r, Color(TemaUI.OTTONE, forte), false, 1.5 * punto, true)
+			if ruolo == "finale":   # il finale ha il doppio bordo
+				draw_circle(c, r - 3.0 * punto, Color(TemaUI.OTTONE, forte), false, 1.0 * punto, true)
 	if stato == StatoCampagna.Stato.CHIUSA:
 		_lucchetto(c)
 	elif ruolo in ["principale", "finale"]:
-		numero(self, c, String(id).right(1), forte, punto)
-
-
-## il segno di una strada (principale, finale, secondaria, giapponese): lo stesso sulle tessere e nella legenda
-static func segno(su: CanvasItem, c: Vector2, r: float, strada: String, forte: float, p: float) -> void:
-	match strada:
-		"giapponese":
-			su.draw_circle(c, r, Color(TemaUI.CARTA, forte), true, -1.0, true)
-			su.draw_circle(c, r * 0.58, Color(TemaUI.ROSSO.darkened(0.25), forte), true, -1.0, true)
-		"secondaria":
-			var rombo: PackedVector2Array = [c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)]
-			su.draw_colored_polygon(rombo, Color(TemaUI.OTTONE, 0.35 * forte))
-			rombo.append(rombo[0])
-			su.draw_polyline(rombo, Color(TemaUI.OTTONE.lightened(0.2), forte), 1.5 * p, true)
-		_:
-			su.draw_circle(c, r, Color(TemaUI.NOTTE, 0.9), true, -1.0, true)
-			su.draw_circle(c, r, Color(TemaUI.OTTONE, forte), false, 1.5 * p, true)
-			if strada == "finale":   # il finale ha il doppio bordo
-				su.draw_circle(c, r * 0.75, Color(TemaUI.OTTONE, forte), false, 1.0 * p, true)
-
-
-## il numero della missione dentro il tondo
-static func numero(su: CanvasItem, c: Vector2, testo: String, forte: float, p: float, corpo_punti: float = 14.0) -> void:
-	var font: Font = TemaUI.voci()
-	var corpo: int = int(corpo_punti * p)
-	var misura: Vector2 = font.get_string_size(testo, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo)
-	su.draw_string(font, c + Vector2(-misura.x * 0.5, font.get_ascent(corpo) - misura.y * 0.5), testo, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo, Color(TemaUI.CREMA, maxf(forte, 0.7)))
+		var font: Font = TemaUI.voci()
+		var corpo: int = int(14.0 * punto)
+		var testo: String = String(id).right(1)
+		var misura: Vector2 = font.get_string_size(testo, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo)
+		draw_string(font, c + Vector2(-misura.x * 0.5, font.get_ascent(corpo) - misura.y * 0.5), testo, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo, Color(TemaUI.CREMA, maxf(forte, 0.7)))
 
 
 func _lucchetto(c: Vector2) -> void:

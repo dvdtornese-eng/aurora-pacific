@@ -11,7 +11,6 @@ const LARGO: float = 300.0             ## m
 const PIU_IN_LA: float = 1.7
 const APRE_S: float = 2.0              ## s: il volo si sta aprendo, chi c'è c'è già
 const VICINO: float = 2200.0           ## m: più vicino di così non compare niente, nemmeno alle spalle
-const RIFATTO: float = 5000.0          ## m: un edificio torna in piedi solo se chi gioca è ben lontano. Lì accanto le macerie le ha viste adesso
 const VISTA: float = 0.35              ## coseno: più di lato di così è fuori dallo schermo
 const PROVE: int = 9                   ## posti provati ogni volta, si tiene il migliore
 const SOPRA_TERRA: float = 350.0       ## m
@@ -100,8 +99,7 @@ static func nave(b: Battaglia, nome: StringName, p: Vector3, rotta_gradi: float)
 	var prima: Nave = b.per_nave[nome]
 	b.navi.erase(prima)
 	b._gruppo_di.erase(prima.id)
-	var d: Dictionary = Campagna.gruppo(b._dati, nome)
-	b._metti_nave(d.merged({"pos": [p.x, 0.0, p.z], "rotta": rotta_gradi, "insegna": _prossimo_nome(d.get("nomi", []), prima.insegna)}, true))
+	b._metti_nave(Campagna.gruppo(b._dati, nome).merged({"pos": [p.x, 0.0, p.z], "rotta": rotta_gradi}, true))
 	b.rinnovi += 1
 	var n: Nave = b.per_nave[nome]
 	for x: Batteria in b.batterie:
@@ -113,14 +111,6 @@ static func nave(b: Battaglia, nome: StringName, p: Vector3, rotta_gradi: float)
 		if x.nave == prima:
 			x.nave = n
 			x.aggiorna()
-
-
-## chi arriva al posto di una nave affondata è un'altra nave, con un altro nome: rivedere la Akagi appena mandata a fondo direbbe che è tutto finto
-static func _prossimo_nome(nomi: Array, era: String) -> String:
-	for k: int in nomi.size():
-		if (nomi[k] as String).to_upper() == era:
-			return (nomi[(k + 1) % nomi.size()] as String).to_upper()
-	return era
 
 
 ## una cosa a terra ricostruita: il fuoco si spegne, la rovina lascia il posto all'edificio

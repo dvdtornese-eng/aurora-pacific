@@ -366,7 +366,7 @@ func _segui(b: Battaglia, v: Volo, t: float) -> void:
 				v.tornano = g.vivi()
 			elif t - v.partita_a > TROPPO_S and not g.via:
 				b.ordina(v.id, {"tipo": "rientra", "verso": casa(v)})
-			if g.attivi() == 0 and not _in_arrivo(b, v.id):
+			if g.attivi() == 0 and b.ordigni_di(v.id) == 0:
 				v.stato = &"finita"
 				v.tornano = g.vivi()
 		&"finita":
@@ -376,18 +376,6 @@ func _segui(b: Battaglia, v: Volo, t: float) -> void:
 				Riserve.congeda(b, v.id)             # resta parcheggiato finché qualcuno lo guarda; poi la pista serve al prossimo
 			if Riserve.pronto(b, v.id) and (s == null or Riserve.pronto(b, s.nome)):
 				voli.erase(v)
-
-
-## una bomba in caduta, o un siluro che non ha ancora passato la nave a cui era diretto. Quello che l'ha mancata corre altri quattro minuti (il Mk 13 fa
-## 5 km a 33 nodi): chi l'ha lanciato ha finito lo stesso, e il suo obiettivo e il suo posto fra le ondate non lo aspettano
-static func _in_arrivo(b: Battaglia, id: StringName) -> bool:
-	for o: Ordigno in b.ordigni:
-		if o.gruppo != id:
-			continue
-		var n: Nave = o.mirato as Nave
-		if not o.in_acqua or (n != null and not n.affonda and (n.pos - o.pos).dot(o.vel.normalized()) > -n.lunga()):
-			return true
-	return false
 
 
 ## chi scorta un trasporto non gli va dietro fino a terra, dove resterebbe senza velocità: mentre scende gli gira sopra, alla sua quota

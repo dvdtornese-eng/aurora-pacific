@@ -133,26 +133,6 @@ func prova_disposizione_nei_formati_e_nelle_lingue() -> void:
 	Traduzioni.imposta("it")
 
 
-## la Battaglia aperta ha la carta più larga, nodi e piedi e due spie in più: niente si tocca, in nessuna lingua (Davide, 29/12)
-func prova_disposizione_nella_battaglia_aperta() -> void:
-	HudVolo.aperta_prova = 1
-	for lato: String in ["destra", "sinistra"]:
-		Impostazioni.scrivi("comandi/disposizione_tocco", lato)
-		for formato: String in Banco.FORMATI:
-			var b: Banco = Banco.new(radice, formato, Piena.new())
-			for lingua: String in ["en", "de", "ja", "it", "fr", "es", "pt"]:
-				Traduzioni.imposta(lingua)
-				b.hud.radio.zitta()
-				_accendi(b)
-				await fotogrammi(1)
-				var difetti: PackedStringArray = _difetti(b, formato)
-				verifica(difetti.is_empty(), "%s %s %s: %s" % [formato, lingua, lato, "; ".join(difetti)])
-			b.smonta()
-	HudVolo.aperta_prova = -1
-	Impostazioni.scrivi("comandi/disposizione_tocco", "destra")
-	Traduzioni.imposta("it")
-
-
 ## i pezzi dell'aereo del giocatore (ali, fusoliera, coda, deriva) dove li mette la camera da dietro, in punti dello schermo
 static func _aereo_sullo_schermo(b: Banco, tipo: StringName, vel: float) -> Array[Rect2]:
 	var scheda: SchedaMezzo = SchedaMezzo.di(tipo)

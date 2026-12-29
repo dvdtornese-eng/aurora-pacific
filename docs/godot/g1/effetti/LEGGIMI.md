@@ -162,21 +162,6 @@ Visti nei fotogrammi del video (22/12, sera):
 - **La contraerea appena nata** era una stella: nel filmato `flak` i disegni dal secondo al nono hanno le punte. `primo` negativo vuol dire «prima il
   lampo, poi salta fin lì». Foto: `flak-nasce`, `porto-contraerea`.
 
-## Acqua, fiamme e fumo all'alba (28/12, «riattiva tutto»: ciò che si vedeva ancora finto)
-
-- **Acqua sollevata** (`"acqua": true` in `ricette.gd`, `emissione` negativa nello shader): con la luce del fumo una colonna usciva dallo schermo tutta bianca,
-  senza pieghe, e all'alba color sabbia. Ora le pieghe contano il doppio, l'ombra prende il cielo e ciò che ha dietro (`ACQUA_*` in `particelle.gdshader`).
-  Le colonne si sciolgono al 70% della vita: gli ultimi disegni sono una tenda coi lati dritti. Controllo: `poco bianco pieno` su `bomba-mare`.
-- **Fiamme che toccano qualcosa** (asse, ciclano, `contatto` sopra zero): il filmato è un getto dal fondo piatto e da lontano era una fila di cubetti gialli. Lo shader
-  le stringe salendo, le fa ondeggiare e sfuma la base a lingue. Quella attaccata a un aereo (contatto zero) resta com'era.
-- **Bomba sulla nave**: uno strato di fumo in più, alto quanto la palla di fuoco, che c'è già quando lei si spegne: prima dopo tre secondi spariva di colpo.
-- **Fumo color mattone all'alba**: `neutro` in una ricetta toglie al sole parte della tinta, a parità di luce. Solo bomba sulla nave e incendio: sull'aereo che scoppia
-  controsole il fumo diventava nero (lo ferma `poco nero` di `scoppio-in-mare`), e la contraerea è approvata com'è.
-- **Schiuma**: meno sole (a mezzogiorno era una lastra bianca) e tinta quasi neutra (all'alba era viola).
-- **Affondamento**: vapore largo quanto il fuoco invece di quattro sbuffi nello stesso punto; le bolle crescono e si fanno più fitte con l'allagamento.
-- **Fiamma dietro un aereo** (`nastri.gdshader`, `fili`): filamenti tra giallo e arancio, perché da vicino era una pennellata liscia. Mai fino al bruno.
-- Nessun disegno nuovo e nessuna chiamata in più: sul telefono cambiano poche istruzioni dello shader.
-
 ## Scoppi grossi (23/12, Davide: «effetti da Call of Duty»)
 
 - Bomba sulla nave: palla di fuoco grossa e colonna di fumo che nasce per 8 secondi dallo stesso punto (`bomba_nave` in `scoppi/ricette.gd`).

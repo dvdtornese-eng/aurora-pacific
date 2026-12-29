@@ -42,14 +42,6 @@ static func metti(radice: Node, scheda: SchedaMezzo, profilo: ProfiloGrafico, li
 				n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-## sposta a `stacco` metri lo scambio fra il modello vicino e quello da lontano di un mezzo già vestito
-static func stacchi(radice: Node, stacco: float) -> void:
-	for quale: String in ["Vicino", "Lontano"]:
-		var n: Node = radice.get_node_or_null(quale)
-		if n != null:
-			_distanze(n, 0.0 if quale == "Vicino" else stacco, stacco if quale == "Vicino" else 0.0)
-
-
 ## una sagoma senza il suo modello vicino si vede a ogni distanza
 static func sempre(radice: Node) -> void:
 	_distanze(radice, 0.0, 0.0)

@@ -66,10 +66,6 @@ COMING SOON,COMING SOON,IN ARRIVO,PRÓXIMAMENTE,À VENIR,KOMMT BALD,近日登場
 ALL OPEN,ALL OPEN,TUTTO APERTO,TODO ABIERTO,TOUT OUVERT,ALLES OFFEN,全任務開放,TUDO ABERTO
 LATER,LATER,PIÙ AVANTI,MÁS ADELANTE,PLUS TARD,SPÄTER,後で,MAIS TARDE
 Opens after {},Opens after {0},Si apre dopo {0},Se abre tras {0},S'ouvre après {0},Öffnet nach {0},{0}の後に開放,Abre depois de {0}
-Main,Main,Principale,Principal,Principale,Hauptmission,主任務,Principal
-Final,Final,Finale,Final,Finale,Finale,最終,Final
-Side,Side,Secondaria,Secundaria,Secondaire,Nebenmission,サブ,Secundária
-Japanese,Japanese,Giapponese,Japonés,Japonais,Japan,日本側,Japonês
 "Rudder, and engine power up and down","Rudder, and engine power up and down","Pedali, e motore più forte o più piano","Pedales, y motor más o menos fuerte","Palonnier, et puissance du moteur","Seitenruder, und mehr oder weniger Motor",ラダーとエンジン出力,"Pedais, e motor mais ou menos forte"
 Engine boost (hold),Engine boost (hold),Spinta extra del motore (tieni premuto),Impulso extra del motor (mantén),Surpuissance du moteur (maintiens),Motor-Notleistung (halten),エンジンのブースト（長押し）,Potência extra do motor (segure)
 Flaps,Flaps,Ipersostentatori (flap),Flaps,Volets,Landeklappen,フラップ,Flaps
@@ -88,7 +84,7 @@ Nobody here yet: finish a mission and be the first.,Nobody here yet: finish a mi
 YOUR POINTS: {},YOUR POINTS: {0},I TUOI PUNTI: {0},TUS PUNTOS: {0},TES POINTS : {0},DEINE PUNKTE: {0},あなたのポイント：{0},SEUS PONTOS: {0}
 A friendly board: you are on it from the first time you open this page.,A friendly board: you are on it from the first time you open this page.,È una classifica fra amici: ci sei da quando apri questa pagina la prima volta.,Es una clasificación entre amigos: estás en ella desde la primera vez que abres esta página.,Un classement entre amis : tu y es dès la première fois que tu ouvres cette page.,"Eine Rangliste unter Freunden: Du stehst darin, sobald du diese Seite zum ersten Mal öffnest.",仲間うちのランキングです。このページを初めて開いた時から載ります。,Uma classificação entre amigos: você entra nela na primeira vez que abre esta página.
 Automatic fire (touch),Automatic fire (touch),Sparo automatico (col tocco),Disparo automático (táctil),Tir automatique (tactile),Automatisches Feuer (Touch),自動射撃（タッチ操作）,Tiro automático (toque)
-Enlarge the map,Enlarge the map,Ingrandisci la mappa,Amplía el mapa,Agrandir la carte,Karte vergrößern,地図を拡大,Ampliar o mapa
+Enlarge the map and the instruments,Enlarge the map and the instruments,Ingrandisci la mappa e gli strumenti,Amplía el mapa y los instrumentos,Agrandir la carte et les instruments,Karte und Instrumente vergrößern,地図と計器を拡大,Ampliar o mapa e os instrumentos
 NEW RECORD,NEW RECORD,NUOVO RECORD,NUEVO RÉCORD,NOUVEAU RECORD,NEUER REKORD,新記録,NOVO RECORDE
 Three waves and an ace.,Three waves and an ace.,Tre ondate e un asso.,Tres oleadas y un as.,Trois vagues et un as.,Drei Wellen und ein Ass.,三つの波とエース一人。,Três ondas e um ás.
 Keep your carrier afloat.,Keep your carrier afloat.,Tieni a galla la portaerei.,Mantén a flote tu portaaviones.,Garde ton porte-avions à flot.,Halte deinen Träger über Wasser.,味方の空母を守り抜け。,Mantenha seu porta-aviões à tona.

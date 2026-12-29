@@ -19,7 +19,7 @@ const SCATTO_MEDIA: float = 1.2           ## differenza media ammessa fra le due
 ## quanta parte dello schermo, in millesimi, deve avere quel colore. Un terzo di quel che si vede quando va bene (Mobile e Chrome, 22/12):
 ## con le esplosioni nere, la scia sparita o il fumo viola che il browser ha avuto si scende sotto
 const VEDE: Dictionary[String, float] = {"fuoco vivo": 0.8, "arancio": 0.8, "fumo scuro": 2.0, "luce calda": 0.05, "cuore di fiamma": 4.0, "scia": 1.0}
-const POCO: Dictionary[String, float] = {"fumo scuro": 4.0, "marrone": 25.0, "nero": 1.0, "scia": 0.5, "bianco pieno": 5.0}      ## «poco fumo scuro»: il massimo
+const POCO: Dictionary[String, float] = {"fumo scuro": 4.0, "marrone": 25.0, "nero": 1.0, "scia": 0.5}      ## «poco fumo scuro»: il massimo
 const NIENTE: float = 0.01               ## «niente luce calda»: a fuoco finito nel cielo non deve restare neanche una riga di luce
 
 var _opzioni: Dictionary[String, String] = {}
@@ -264,7 +264,6 @@ func _colore(im: Image, cosa: String) -> float:
 			"arancio": quanti += int(r > 190 and g > 60 and g < 170 and b < 90)
 			"fumo scuro": quanti += int(maxi(maxi(r, g), b) < 110 and absi(b - r) < 35)   # 23/12: col cielo nuovo il sole batte di più sul fumo (era 95)
 			"nero": quanti += int(maxi(maxi(r, g), b) < 45)     # una zolla ritagliata, non fumo
-			"bianco pieno": quanti += int(mini(mini(r, g), b) > 224)     # una colonna d'acqua senza pieghe: prima del 28/12 erano 22-33 millesimi, ora 1
 			"cuore di fiamma": quanti += int(r > 235 and g > 150 and b < 190 and b < r - 50)
 			"marrone": quanti += int(r > 45 and r < 170 and r > b * 1.9 and g < r * 0.62)     # i fili scuri nel fuoco, che da vicino lo fanno sembrare marmo
 			"luce calda": quanti += int(r > 150 and r > b + 20)          # contro il cielo: più rosso che azzurro

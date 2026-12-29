@@ -23,7 +23,6 @@ const VistaBersaglio := preload("res://regia/vista_bersaglio.gd")
 const RadioRotta := preload("res://interfaccia/hud/radio_rotta.gd")
 const Obiettivi := preload("res://interfaccia/hud/obiettivi.gd")
 const Guida := preload("res://interfaccia/hud/guida.gd")
-const MappaIntera := preload("res://interfaccia/hud/mappa_intera.gd")
 
 const STRUMENTI: Array[StringName] = [&"bussola", &"mappa", &"velocita", &"quota", &"radio"]
 const QUOTA_RADENTE: float = 100.0     ## m dal suolo: sotto, velocità e quota col numero grande
@@ -33,11 +32,6 @@ const NOMI_POSTI: Dictionary[StringName, String] = {
 	&"fianco_sx": "LEFT", &"fianco_dx": "RIGHT", &"puntamento": "BOMB SIGHT",
 }
 const QUOTA_RADENTE_VIA: float = 130.0
-## i raggi di carta e quadranti, in punti: telefono, tablet, computer. Nella Battaglia aperta la carta è due millimetri più larga (Davide, 29/12)
-const RAGGI: Array[Vector2] = [Vector2(46, 21), Vector2(62, 28), Vector2(78, 34)]
-const RAGGI_APERTA: Array[Vector2] = [Vector2(52, 21), Vector2(67, 28), Vector2(82, 34)]
-const AVVISO_CONFINE: float = 1000.0  ## m prima del bordo della mappa, andandoci incontro
-const AVVISO_TETTO: float = 150.0     ## m sotto la quota massima
 const INGRANDITA: float = 1.6         ## quanto cresce la carta toccata, coi suoi quadranti
 const INGRANDITA_COMPUTER: float = 1.5
 const CRESCE: float = 0.16            ## s
@@ -58,7 +52,6 @@ const PULSANTI: Dictionary[StringName, Array] = {
 static var punto_prova: float = 0.0
 static var sicura_prova: Array[float] = []
 static var tocco_prova: int = -1
-static var aperta_prova: int = -1     ## la Battaglia aperta: 1 sì, 0 no
 
 var camera: Camera3D
 var scena: ScenaVolo
@@ -87,7 +80,6 @@ var radio_rotta: RadioRotta
 var obiettivi: Obiettivi = Obiettivi.new()
 var tela: TelaHud                    ## l'immagine comune
 var radente: bool = false
-var aperta: bool = false             ## Battaglia aperta: nodi e piedi, barre grandi, mappa a tutto schermo. Il resto del gioco aspetta il sì di Davide
 var grande: bool = false             ## la carta è stata toccata: lei e i quadranti sono ingranditi
 var filmato: bool = false            ## c'è un filmato: l'HUD sparisce (lo scrive InterfacciaVolo)
 var coperto: bool = false            ## c'è il taccuino aperto: l'HUD gli lascia il posto (lo scrive InterfacciaVolo)
@@ -282,7 +274,7 @@ func disponi() -> void:
 
 	# la carta coi tre quadranti attaccati. Col tocco sta in alto, dalla parte dove il pollice che vola non arriva: sotto la leva
 	# virtuale sparirebbe (22/12: anche sui tablet). Senza tocco, in basso a sinistra come sul cruscotto
-	var raggi: Vector2 = (RAGGI_APERTA if aperta else RAGGI)[0 if telefono else (1 if a_tocco else 2)]
+	var raggi: Vector2 = Vector2(46.0, 21.0) if telefono else (Vector2(62.0, 28.0) if a_tocco else Vector2(78.0, 34.0))
 	_base_carta = raggi
 	var pausa_sopra: bool = stretto or not a_tocco
 	if grande:
@@ -416,7 +408,7 @@ func _pixel_per_unita() -> float:
 ## l'immagine comune si rifà solo se è cambiato qualcosa di ciò per cui è disegnata
 func _disegna_tela() -> void:
 	var u: float = _pixel_per_unita()
-	var firma: Array = [k * u, u, Traduzioni.lingua, Impostazioni.leggi("accesso/colori"), _base_carta, con_tocco, aperta]
+	var firma: Array = [k * u, u, Traduzioni.lingua, Impostazioni.leggi("accesso/colori"), _base_carta, con_tocco]
 	if firma == _firma:
 		return
 	_firma = firma
@@ -538,7 +530,6 @@ func aggiorna(delta: float) -> void:
 		_suolo_m = float((_dati.get("ambiente", {}) as Dictionary).get("suolo_m", 0.0))
 		_sagome = sagome_del_carico(carico_adesso(_dati, {}))
 		_scattati = 0
-		_apri(battaglia_aperta(p))
 		ogni_obiettivi = 6 if Pacchetti.sul_telefono else 1
 		_quadro = []
 	if comandi != null:
@@ -598,8 +589,6 @@ func aggiorna(delta: float) -> void:
 			allarme = "FIRE"
 		elif io.stallo > 0.35:
 			allarme = "STALL"
-		elif aperta:
-			allarme = limite_vicino(p, io)
 		picchiata = io.vel.y < -15.0 and io.avanti().y < -0.45 if picchiata else io.vel.y < -25.0 and io.avanti().y < -0.6
 	else:
 		picchiata = false
@@ -690,9 +679,9 @@ func _strumenti(p: Partita, io: Aereo) -> void:
 	if io == null:
 		return
 	var c: ComandiVolo = Sessione.comandi
-	kmh.metti(roundi(io.tas * (Strumento.NODI if aperta else 3.6)))
+	kmh.metti(roundi(io.tas * 3.6))
 	# sopra terra si legge l'altezza dal suolo, sul mare quella sul mare
-	quota.metti(maxi(0, roundi((io.pos.y - Segni.suolo_sotto(p, io.pos, _suolo_m)) * (Strumento.PIEDI if aperta else 1.0))))
+	quota.metti(maxi(0, roundi(io.pos.y - Segni.suolo_sotto(p, io.pos, _suolo_m))))
 	# col volo arcade la manetta non c'è: il quadrante dice quanto spinge il motore, che si regola da sé
 	var manetta: float = io.giri if not io.modello is VoloFisico else (comandi.manetta if comandi != null else c.manetta)
 	motore.metti(roundi(manetta * 100.0), c.emergenza and p.passo_n > 0)
@@ -821,75 +810,6 @@ func _carta_terra(p: Partita) -> void:
 		carta.metti_contorno(attorno)
 
 
-func _di_chi(m: Mezzo, io: Aereo) -> int:
-	if m.visto_come == &"ignoto":
-		return Minimappa.IGNOTO
-	return Minimappa.AMICO if not m.pare_nemico(io) else (Minimappa.BERSAGLIO if segni.obiettivi.has(m.id) else Minimappa.NEMICO)
-
-
-# ---------------------------------------------------------------- Battaglia aperta (Davide, 29/12)
-
-static func battaglia_aperta(p: Partita) -> bool:
-	return aperta_prova == 1 if aperta_prova >= 0 else (p is Battaglia and (p as Battaglia).infinita != null)
-
-
-func _apri(si: bool) -> void:
-	if si == aperta:
-		return
-	aperta = si
-	segni.aperta = si
-	kmh.metti_anglo(si)
-	quota.metti_anglo(si)
-	disponi()
-
-
-## fin dove si vola: { centro (x, z), raggio, tetto } in metri; vuoto se la partita non ha confini
-static func confini(p: Partita) -> Dictionary:
-	if not p is Battaglia or (p as Battaglia).raggio() <= 0.0:
-		return {}
-	var c: Vector3 = (p as Battaglia).centro()
-	return {"centro": Vector2(c.x, c.z), "raggio": (p as Battaglia).raggio() + Battaglia.RAGGIO_GUARDIA, "tetto": c.y}
-
-
-## la spia prima che l'aereo giri da sé: il bordo della mappa, se ci si va incontro, o la quota massima
-static func limite_vicino(p: Partita, io: Aereo) -> String:
-	var c: Dictionary = confini(p)
-	if c.is_empty():
-		return ""
-	if io.pos.y > c["tetto"] - AVVISO_TETTO:
-		return "MAX ALTITUDE"
-	var v: Vector2 = Vector2(io.pos.x, io.pos.z) - (c["centro"] as Vector2)
-	return "MAP LIMIT" if v.length() > c["raggio"] - AVVISO_CONFINE and v.dot(Vector2(io.vel.x, io.vel.z)) > 0.0 else ""
-
-
-## la mappa a tutto schermo, com'è la battaglia in questo momento
-func mappa_intera() -> MappaIntera:
-	var p: Partita = Sessione.partita
-	var io: Aereo = p.giocatore
-	var m: MappaIntera = MappaIntera.new()
-	m.k = k
-	m.area = area
-	m.col_dito = schermo_a_tocco()
-	m.metti_terra(carta)
-	var c: Dictionary = confini(p)
-	if not c.is_empty():
-		m.centro = c["centro"]
-		m.raggio = c["raggio"]
-		m.tetto = c["tetto"]
-	m.qui = Vector2(io.pos.x, io.pos.z)
-	var verso: Vector2 = Vector2(io.avanti().x, io.avanti().z)
-	if verso.length() > 0.01:
-		m.avanti = verso.normalized()
-	for lista: Array in [p.altri, p.navi, p.aerei]:
-		for x: Mezzo in lista:
-			if x == io or not x.vivo or x.visto_come == &"niente" or x is Ordigno or (x is Batteria and (x as Batteria).a_bordo != null):
-				continue
-			m.contatti.append({"pos": Vector2(x.pos.x, x.pos.z), "chi": _di_chi(x, io), "genere": Segni.genere(x)})
-	m.fronti = obiettivi.fronti
-	m.fronte = segni.fronte
-	return m
-
-
 func _carta_nautica(p: Partita, io: Aereo) -> void:
 	var avanti: Vector3 = io.avanti()
 	var f: Vector2 = Vector2(avanti.x, avanti.z)
@@ -902,7 +822,10 @@ func _carta_nautica(p: Partita, io: Aereo) -> void:
 			if m == io or not m.vivo or m.visto_come == &"niente" or (lista == p.altri and not segni.segnabile(m)):
 				continue
 			var v: Vector2 = Vector2(m.pos.x - io.pos.x, m.pos.z - io.pos.z) / carta.portata
-			contatti.append(Vector3(v.dot(d), v.dot(f), _di_chi(m, io) + Minimappa.DI_CHI * Segni.genere(m)))
+			var chi: int = Minimappa.IGNOTO
+			if m.visto_come != &"ignoto":
+				chi = Minimappa.AMICO if not m.pare_nemico(io) else (Minimappa.BERSAGLIO if segni.obiettivi.has(m.id) else Minimappa.NEMICO)
+			contatti.append(Vector3(v.dot(d), v.dot(f), chi + Minimappa.DI_CHI * Segni.genere(m)))
 	var lettere: PackedVector3Array = PackedVector3Array()
 	for o: Dictionary in obiettivi.fronti:
 		var q: Vector2 = Vector2(o["pos"].x - io.pos.x, o["pos"].z - io.pos.z) / carta.portata

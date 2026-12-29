@@ -1,14 +1,10 @@
 extends "res://interfaccia/hud/pezzo.gd"
-## Strumenti tondi di bordo: anemometro (km/h, o nodi), manetta del motore e altimetro (metri, o piedi; due lancette).
+## Strumenti tondi di bordo: anemometro (km/h), manetta del motore e altimetro (metri, due lancette).
 
-const NODI: float = 1.943844     ## da m/s a nodi
-const PIEDI: float = 3.28084     ## da m a piedi
-const NODI_FONDO: int = 500      ## nodi in fondo alla scala
 const PICCOLO: float = 26.0     ## sotto questo raggio (telefono, attaccato alla carta) restano lancetta e numero
 
 var tipo: StringName = &"kmh"   ## kmh, motore, alt
-var anglo: bool = false         ## Battaglia aperta (Davide, 29/12): velocità in nodi e quota in piedi. `valore` arriva già convertito
-var valore: int = -1            ## km/h o nodi, percento, metri o piedi: si ridisegna solo quando cambia
+var valore: int = -1            ## km/h, percento o metri: si ridisegna solo quando cambia
 var rosso: bool = false         ## potenza d'emergenza
 var grande: bool = false        ## altimetro in picchiata: il numero a tutto quadrante
 var pericolo: bool = false      ## altimetro: troppo vicino al suolo, la ghiera si accende
@@ -25,13 +21,6 @@ func metti(v: int, r: bool = false) -> void:
 	if guasto < 0.0 and (v != valore or r != rosso):
 		valore = v
 		rosso = r
-		queue_redraw()
-
-
-func metti_anglo(si: bool) -> void:
-	if si != anglo:
-		anglo = si
-		valore = -1
 		queue_redraw()
 
 
@@ -82,8 +71,7 @@ func _ago(lunga: float, coda: float, mezza: float, ombra: bool) -> TelaHud.Figur
 ## tutto ciò che nel quadrante non si muove
 func _faccia(r: float) -> TelaHud.Figura:
 	var tp: StringName = tipo
-	var nodi: bool = anglo
-	return figura("faccia|%s|%d|%.2f" % [tp, int(nodi), r], Rect2(-r * 1.12, -r * 1.12, r * 2.24, r * 2.24 + 3.0), func(p: Control) -> void:
+	return figura("faccia|%s|%.2f" % [tp, r], Rect2(-r * 1.12, -r * 1.12, r * 2.24, r * 2.24 + 3.0), func(p: Control) -> void:
 		var c: Vector2 = Vector2.ZERO
 		p.call(&"disco", c + Vector2(0, 2.0), r * 1.1, Color(0, 0, 0, 0.28))
 		p.call(&"disco", c, r * 1.1, TemaUI.OTTONE_SCURO)
@@ -92,7 +80,7 @@ func _faccia(r: float) -> TelaHud.Figura:
 		# gli angoli: velocità e motore su tre quarti di giro, altimetro sul giro intero
 		var a0: float = 0.0 if tp == &"alt" else -PI * 0.75
 		var a1: float = TAU if tp == &"alt" else PI * 0.75
-		var tacche: int = 50 if tp == &"alt" else ((NODI_FONDO / 25 if nodi else 14) if tp == &"kmh" else 10)
+		var tacche: int = 50 if tp == &"alt" else (14 if tp == &"kmh" else 10)
 		var ogni: int = 5 if tp == &"alt" else 2
 		if tp == &"alt" and r < 34.0:
 			tacche = 20
@@ -109,15 +97,13 @@ func _faccia(r: float) -> TelaHud.Figura:
 				var v: Vector2 = Vector2.UP.rotated(i * TAU / 3.0)
 				p.call(&"poli", PackedVector2Array([e, e + v * r * 0.24 + v.orthogonal() * r * 0.07, e + v * r * 0.27, e + v * r * 0.22 - v.orthogonal() * r * 0.03]), Color(CREMA, 0.75))
 			p.call(&"disco", e, r * 0.05, OTTONE)
-		elif nodi and r < PICCOLO:   # sul telefono dietro la lancetta: nodi e piedi sono nuovi, bisogna sapere che cosa si legge
-			p.call(&"scritta", "KN" if tp == &"kmh" else "FT", c + Vector2(0, -r * 0.4), 11, Color(CREMA, 0.75), r * 1.4, null, false)
 		elif r >= PICCOLO:   # attaccato alla carta la lancetta coprirebbe l'unità: la si legge ingrandendo
-			p.call(&"scritta", ("KN" if nodi else "KM/H") if tp == &"kmh" else ("FT" if nodi else "M"), c + Vector2(0, -r * (0.34 if tp == &"kmh" else 0.24)), 11, Color(CREMA, 0.75), r * 1.4, null, false)
+			p.call(&"scritta", "KM/H" if tp == &"kmh" else "M", c + Vector2(0, -r * (0.34 if tp == &"kmh" else 0.24)), 11, Color(CREMA, 0.75), r * 1.4, null, false)
 		# i numeri sul giro solo negli strumenti grandi, e solo dove non coprono l'unità e la finestrella
 		if r >= 40.0 and tp != &"motore":
-			var quali: PackedInt32Array = ([4, 16] if nodi else [2, 12]) if tp == &"kmh" else [0, 10, 40]
+			var quali: PackedInt32Array = [2, 12] if tp == &"kmh" else [0, 10, 40]
 			for i: int in quali:
-				p.call(&"scritta", str(i * (25 if nodi else 50)) if tp == &"kmh" else str(i / 5), _p(c, lerpf(a0, a1, float(i) / tacche), r * 0.57), 11, CREMA, r, null, false)
+				p.call(&"scritta", str(i * 50) if tp == &"kmh" else str(i / 5), _p(c, lerpf(a0, a1, float(i) / tacche), r * 0.57), 11, CREMA, r, null, false)
 		p.call(&"arco", c, r * 0.9, PI * 1.05, PI * 1.45, Color(1, 1, 1, 0.07), r * 0.12))   # il riflesso del vetro
 
 
@@ -169,7 +155,7 @@ func _draw() -> void:
 	var v: float = maxf(0.0, valore)
 	match tipo:
 		&"kmh":
-			_lancetta(c, lerpf(a0, a1, clampf(v / (float(NODI_FONDO) if anglo else 700.0), 0.0, 1.0)), r * 0.8, r * 0.16, r * 0.07, TemaUI.LANCETTA)
+			_lancetta(c, lerpf(a0, a1, clampf(v / 700.0, 0.0, 1.0)), r * 0.8, r * 0.16, r * 0.07, TemaUI.LANCETTA)
 		&"motore":
 			_lancetta(c, lerpf(a0, a1, clampf(v / 100.0 * 0.8 + (0.2 if rosso else 0.0), 0.0, 1.0)), r * 0.8, r * 0.16, r * 0.07, TemaUI.ROSSO if rosso else TemaUI.LANCETTA)
 		&"alt":

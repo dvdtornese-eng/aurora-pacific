@@ -90,7 +90,7 @@ func _monta(nome: StringName) -> void:
 		n.call(&"imposta_contorno", AmbienteMissione.contorno(missione))
 	add_child(n)
 	pezzi[nome] = n
-	_chiama(n, &"imposta_profilo", AmbienteMissione.per_le_piante(missione, profilo) if nome == &"isole" else profilo)
+	_chiama(n, &"imposta_profilo", profilo)
 	_chiama(n, &"imposta_camera", regia.camera)
 	_chiama(n, &"imposta_scena", self)
 
@@ -288,9 +288,6 @@ func _process(delta: float) -> void:
 ## gli aerei lontani, a camera ferma al suo posto, si disegnano un po' più grandi (`VistaAereo.da_lontano`)
 func _ingrandisci_i_lontani(p: Partita) -> void:
 	var occhio: Vector3 = regia.camera.global_position
-	var altri: Array[VistaAereo] = []
 	for v: VistaMezzo in viste.values():
 		if v is VistaAereo and v.mezzo != p.giocatore:
 			(v as VistaAereo).da_lontano(occhio.distance_to(v.global_position))
-			altri.append(v as VistaAereo)
-	VistaAereo.scegli_interi(altri, occhio)

@@ -9,7 +9,6 @@ const OMBRA_PX: int = 96
 var id: StringName
 var scheda: SchedaMezzo
 var punti: PackedVector3Array = PackedVector3Array()   ## vertici estremi, con l'aereo al suo posto
-var pale: PackedVector3Array = PackedVector3Array()    ## le punte delle eliche ferme, nello stesso posto: la prima schermata non le taglia
 var ingombro: AABB
 var assetto: float = 0.0                               ## muso su quando poggia a terra, radianti
 var livree: Array[Dictionary] = []                     ## solo quelle che la scheda dichiara
@@ -26,7 +25,6 @@ var _posa: Node3D = Node3D.new()
 var _dipinte: Array[Dictionary] = []                   # {mesh, superficie, originale, copie}
 var _faccette: PackedVector3Array = PackedVector3Array()
 var _guscio: PackedVector3Array = PackedVector3Array()   # i soli vertici esterni: quelli che possono essere estremi
-var _guscio_pale: PackedVector3Array = PackedVector3Array()   # e quelli delle eliche, che non contano per l'appoggio
 
 ## La posa (assetto, ingombro, punti, ombra) di un modello si calcola una volta sola.
 static var _pose: Dictionary[String, Posa] = {}
@@ -39,7 +37,6 @@ class Posa:
 	var trasformata: Transform3D
 	var ingombro: AABB
 	var punti: PackedVector3Array
-	var pale: PackedVector3Array
 	var ombra_img: Image
 	var ombra: ImageTexture
 	var ombra_rett: Vector4
@@ -65,10 +62,9 @@ func prepara(s: SchedaMezzo, scena: PackedScene, imbardata: float) -> void:
 	_leggi_maglie(modello, not _pose.has(chiave))
 	if not _pose.has(chiave):
 		_pose[chiave] = Posa.new()
-		_appoggia(_faccette, _guscio, _guscio_pale, imbardata, _pose[chiave])
+		_appoggia(_faccette, _guscio, imbardata, _pose[chiave])
 	_faccette = PackedVector3Array()
 	_guscio = PackedVector3Array()
-	_guscio_pale = PackedVector3Array()
 	_metti_in_posa(_pose[chiave])
 	for v: Variant in s.grezza.get("livree", []):
 		if v is Dictionary and (v as Dictionary).has("id"):
@@ -83,7 +79,7 @@ func personalizza(scritte: Dictionary, pilota_in_cabina: bool) -> void:
 		return
 	var squadra: int = Mezzo.GIAPPONE if ScritturaModi.parte_di(id) == "giappone" else Mezzo.USA
 	ScritteAereo.metti(_modello, scheda, scritte, squadra, true)
-	if _pilota == null and pilota_in_cabina and scheda.punti.has(&"occhi") and ResourceLoader.exists(PilotaInCabina.MODELLI[squadra]) and not Pacchetti.deve_arrivare(PilotaInCabina.MODELLI[squadra]):
+	if _pilota == null and pilota_in_cabina and scheda.punti.has(&"occhi") and ResourceLoader.exists(PilotaInCabina.MODELLI[squadra]) and Pacchetti.mancano([Taglio.VOLO]).is_empty():
 		_pilota = PilotaInCabina.per_squadra(squadra)
 		_modello.add_child(_pilota)
 		_pilota.siedi(scheda.punti[&"occhi"][0], 1000.0)
@@ -185,12 +181,8 @@ func _leggi_maglie(modello: Node3D, vertici_servono: bool) -> void:
 			elica = elica or String(su.name).begins_with("Elica")
 			su = su.get_parent()
 		var t: Transform3D = _rispetto_a(m, _posa)
-		if vertici_servono:   # l'involucro lo calcola il motore: provare ogni vertice qui fermava il gioco 0,7 secondi
-			var esterni: PackedVector3Array = t * m.mesh.create_convex_shape(true, false).points
-			if elica:
-				_guscio_pale.append_array(esterni)
-			else:
-				_guscio.append_array(esterni)
+		if vertici_servono and not elica:   # l'involucro lo calcola il motore: provare ogni vertice qui fermava il gioco 0,7 secondi
+			_guscio.append_array(t * m.mesh.create_convex_shape(true, false).points)
 		for i: int in m.mesh.get_surface_count():
 			superfici += 1
 			# quanti indici, senza leggere i vertici (lo sanno le maglie importate; per le altre si leggono)
@@ -285,14 +277,13 @@ static func prepara_posa(dove: Node, s: SchedaMezzo, scena: PackedScene, imbarda
 	a._leggi_maglie(modello, true)
 	var faccette: PackedVector3Array = a._faccette
 	var guscio: PackedVector3Array = a._guscio
-	var pale_sue: PackedVector3Array = a._guscio_pale
 	a.free()
 	var p: Posa = Posa.new()
 	_in_arrivo[chiave] = p
-	_lavori[chiave] = WorkerThreadPool.add_task(func() -> void: _appoggia(faccette, guscio, pale_sue, imbardata, p))
+	_lavori[chiave] = WorkerThreadPool.add_task(func() -> void: _appoggia(faccette, guscio, imbardata, p))
 
 
-static func _appoggia(faccette: PackedVector3Array, guscio: PackedVector3Array, eliche: PackedVector3Array, imbardata: float, posa: Posa) -> void:
+static func _appoggia(faccette: PackedVector3Array, guscio: PackedVector3Array, imbardata: float, posa: Posa) -> void:
 	# assetto, ingombro ed estremi stanno tutti sull'involucro: qualche centinaio di punti invece di 150 mila
 	posa.assetto = assetto_di_terra(guscio)
 	var giro: Basis = Basis(Vector3.UP, imbardata) * Basis(Vector3.RIGHT, posa.assetto)
@@ -305,7 +296,6 @@ static func _appoggia(faccette: PackedVector3Array, guscio: PackedVector3Array, 
 	posa.trasformata = Transform3D(giro, sposta)
 	posa.ingombro = AABB(scatola.position + sposta, scatola.size)
 	posa.punti = _cerca_estremi(posa.trasformata * guscio)
-	posa.pale = _cerca_estremi(posa.trasformata * eliche) if not eliche.is_empty() else PackedVector3Array()
 	_cuoci_ombra(posa.trasformata * faccette, posa)
 
 
@@ -315,7 +305,6 @@ func _metti_in_posa(p: Posa) -> void:
 	_a_terra = _posa.position.y
 	ingombro = p.ingombro
 	punti = p.punti
-	pale = p.pale
 	if p.ombra == null:
 		p.ombra = ImageTexture.create_from_image(p.ombra_img)
 	ombra = p.ombra

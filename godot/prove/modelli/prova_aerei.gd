@@ -691,8 +691,6 @@ func prova_leggeri_sul_telefono() -> void:
 		for n: Node in v.find_child("Vicino", true, false).find_children("*", "MeshInstance3D", true, false):
 			var m: MeshInstance3D = n as MeshInstance3D
 			fino_a = maxf(fino_a, m.visibility_range_end)
-			if m.mesh is QuadMesh:
-				continue                     # il disco delle pale si vede a ogni distanza: prova_eliche_lontane
 			verifica(m.visibility_range_end > 0.0, "%s: %s non sparisce mai da lontano" % [id, m.name])
 			if m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 				ombre.append(String(m.name))

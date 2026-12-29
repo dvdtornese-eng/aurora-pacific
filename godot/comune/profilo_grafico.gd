@@ -43,7 +43,6 @@ extends Resource
 @export var terreno_anelli: int = 6
 @export var piante_raggio: float = 1500.0
 @export_range(0.0, 1.0) var piante_densita: float = 1.0
-@export_range(0.0, 1.0) var vegetazione: float = 1.0   ## quanta se ne pianta sulle isole alte (`AmbienteMissione.per_le_piante`)
 @export var erba_raggio: float = 120.0
 
 @export_group("Luce")

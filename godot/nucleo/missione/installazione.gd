@@ -5,7 +5,6 @@ extends Mezzo
 
 var nome: StringName = &""          ## l'id nella missione
 var raggio: float = 50.0            ## m: una bomba che scoppia entro questa distanza conta
-var grandezza: float = 1.0          ## quante volte mezzi e cannoni sono disegnati, e larghi da colpire (`Battaglia.scala_terra`)
 var bombe_per_cadere: int = 2
 var raffiche_per_cadere: int = 0    ## 0 = non si può mitragliare
 var brucia: StringName = &""        ## che fuoco fa: grande, medio, nero, piccolo

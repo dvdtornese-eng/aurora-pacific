@@ -41,10 +41,8 @@ func prepara(m: Mezzo, p: ProfiloGrafico, scritte: Dictionary = {}) -> void:
 	name = "%s_%d" % [m.tipo, m.id]
 	scheda = SchedaMezzo.di(m.tipo, categoria())
 	_scritte = scritte if not scritte.is_empty() else m.scritte
-	sagoma = scheda != null and _deve_aspettare()
-	if sagoma:
-		_metti_sagoma()                  # se non c'è ancora neanche lei la mette il rifornimento appena arriva
-	else:
+	sagoma = scheda != null and _deve_aspettare() and _metti_sagoma()
+	if not sagoma:
 		if scheda != null and ResourceLoader.exists(scheda.scena):
 			_metti_modello()
 		elif not _avvisati.has(m.tipo):          # una volta per tipo: le bombe sono centinaia
@@ -68,11 +66,6 @@ func _deve_aspettare() -> bool:
 	return Pacchetti.in_attesa(serve)
 
 
-## vero se la sagoma è attesa e non ancora messa
-func senza_niente() -> bool:
-	return sagoma and get_node_or_null(^"Sagoma") == null
-
-
 ## il modello da lontano, da solo e visibile a ogni distanza. Falso se non c'è neanche quello
 func _metti_sagoma() -> bool:
 	var via: String = "%s/%s_lontano.glb" % [scheda.scena.get_base_dir(), scheda.id]
@@ -86,7 +79,6 @@ func _metti_sagoma() -> bool:
 	Vestito.metti(modello, scheda, profilo, mezzo.livrea)
 	Vestito.sempre(lontano)
 	add_child(modello)
-	_montata_sagoma(modello)
 	return true
 
 
@@ -117,10 +109,6 @@ func categoria() -> StringName:
 
 
 ## agganci per le viste particolari
-func _montata_sagoma(_modello: Node3D) -> void:
-	pass
-
-
 func _montato() -> void:
 	pass
 
@@ -137,6 +125,7 @@ func _monta_eliche() -> void:
 		if d != null:
 			n.get_parent().add_child(d)
 			d.position = (n as Node3D).position
+			d.visibility_range_end = Vestito.stacco_di(scheda, profilo)
 			_dischi.append(d)
 			_mosse.append(-1.0)
 

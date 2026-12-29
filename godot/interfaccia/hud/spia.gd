@@ -5,9 +5,7 @@ extends "res://interfaccia/hud/pezzo.gd"
 
 const FUOCO: Color = Color(1.0, 0.5, 0.16)
 
-const PAROLE: Array[String] = ["STALL", "MAP LIMIT", "MAX ALTITUDE"]
-
-var allarme: String = ""      ## "", STALL, PULL UP, FIRE; nella Battaglia aperta anche MAP LIMIT e MAX ALTITUDE
+var allarme: String = ""      ## "", STALL, PULL UP, FIRE
 var _fase: int = -1
 
 
@@ -26,11 +24,9 @@ func metti(a: String, tempo: float) -> void:
 
 
 func testi_stretti() -> PackedStringArray:
-	var v: PackedStringArray = []
-	for p: String in PAROLE:
-		if corpo_per(Traduzioni.t(p), TemaUI.titoli(), 14, dim().x - 34.0) < 0:
-			v.append("«%s» non sta nella spia" % Traduzioni.t(p))
-	return v
+	if corpo_per(Traduzioni.t("STALL"), TemaUI.titoli(), 14, dim().x - 34.0) < 0:
+		return PackedStringArray(["«%s» non sta nella spia" % Traduzioni.t("STALL")])
+	return PackedStringArray()
 
 
 ## tre frecce in su, una sopra l'altra, da tingere di rosso
@@ -59,10 +55,9 @@ func cataloga() -> void:
 	targa_figura(h / 2.0, 0.7)
 	_frecce()
 	tondo_figura(5.0)
-	for parola_sua: String in PAROLE:
-		var t: String = Traduzioni.t(parola_sua)
-		var c: int = corpo_per(t, TemaUI.titoli(), 14, minf(dim().x - 34.0, largo(t, 14, TemaUI.titoli())) + 1.0)
-		tela.parola(t, c if c > 0 else int(TemaUI.CORPO_MINIMO), TemaUI.titoli(), true)
+	var t: String = Traduzioni.t("STALL")
+	var c: int = corpo_per(t, TemaUI.titoli(), 14, minf(dim().x - 34.0, largo(t, 14, TemaUI.titoli())) + 1.0)
+	tela.parola(t, c if c > 0 else int(TemaUI.CORPO_MINIMO), TemaUI.titoli(), true)
 
 
 func _draw() -> void:

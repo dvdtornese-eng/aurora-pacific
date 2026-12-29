@@ -22,13 +22,6 @@ const SCURO_PIENO: float = 0.75           ## quanto copre al più la tinta scura
 const SCURO_PASSI: int = 8                ## a gradini: pochi materiali, buoni per tutti gli aerei
 static var _scuri: Array[StandardMaterial3D] = []
 
-## i più vicini restano interi (pilota, superfici, immagini) fino a questa distanza anche dove il telefono cambierebbe prima (29/12)
-const INTERI: int = 3
-const INTERO_FINO: float = 350.0
-const INTERO_MARGINE: float = 30.0        ## chi è già intero lo resta un poco oltre: senza, sul confine sfarfalla
-
-var intero_fino: float = 0.0              ## m: fin dove si vede il modello intero per scelta di `scegli_interi`; 0 = come da scheda
-var _dischi_sagoma: Array[MeshInstance3D] = []
 var _parti: Dictionary[StringName, Node3D] = {}
 var _riposo: Dictionary[StringName, Basis] = {}
 var _angoli: Vector4 = Vector4.ZERO       ## rollio, beccheggio, imbardata, flap smorzati
@@ -92,14 +85,6 @@ func da_lontano(d: float) -> void:
 	if absf(quanto - _grande) > 0.005 or (quanto == 1.0 and _grande != 1.0):
 		_grande = quanto
 		_nodo_lontano.scale = Vector3.ONE * quanto
-		# le eliche stanno fuori dal modello da lontano (che si scurisce): crescono con lui
-		for i: int in _dischi.size():
-			_dischi[i].position = _eliche[i].position * quanto
-			_dischi[i].scale = Vector3.ONE * quanto
-		if sagoma:
-			for disco: MeshInstance3D in _dischi_sagoma:
-				disco.position = (disco.get_meta(&"posto") as Vector3) * quanto
-				disco.scale = Vector3.ONE * quanto
 	var g: int = roundi(smoothstep(GRANDE_DA, GRANDE_A, d) * SCURO_PASSI)
 	if g != _gradino:
 		var coi_suoi_colori: bool = _gradino == 0
@@ -140,64 +125,11 @@ class Mobile:
 		canne.basis = Basis.looking_at(torretta.basis.inverse() * nuovo, Vector3.UP)
 
 
-## il modello da lontano non ha eliche: finché quello intero non è arrivato, un disco che gira per motore, dove lo dice la sagoma
-func _montata_sagoma(modello: Node3D) -> void:
-	_dischi_sagoma.clear()
-	for p: Vector3 in motori_di(mezzo.tipo):
-		var d: MeshInstance3D = Vestito.disco(scheda)
-		if d == null:
-			return
-		d.set_meta(&"posto", p)
-		d.position = p
-		d.visible = true
-		d.set_instance_shader_parameter(&"forza", 1.0)
-		modello.add_child(d)
-		_dischi_sagoma.append(d)
-
-
-## dove stanno le eliche di un tipo, secondo i volumi dei motori della sua sagoma (il davanti del motore, un poco avanti)
-static func motori_di(tipo: StringName) -> PackedVector3Array:
-	var sagoma_sua: Dictionary = DatiAerei.di(tipo).get("sagoma", {})
-	var posti: PackedVector3Array = PackedVector3Array()
-	for parte: Dictionary in sagoma_sua.get("parti", []):
-		if parte.get("parte") == "motore" and parte.has("p0"):
-			posti.append(Vector3(parte["p0"][0], parte["p0"][1], float(parte["p0"][2]) - 0.15))
-	if posti.is_empty():
-		for m: Dictionary in sagoma_sua.get("geometria", {}).get("motori", []):
-			posti.append(Vector3(float(m.get("x", 0.0)), float(m.get("y", 0.0)), float(m["z"][0]) - 0.15))
-	return posti
-
-
-## il modello intero fino a INTERO_FINO per i più vicini, a prescindere dal dispositivo (`scegli_interi`)
-func tieni_intero(si: bool) -> void:
-	var vuole: float = INTERO_FINO + INTERO_MARGINE if si else 0.0
-	if vuole == intero_fino or sagoma or scheda == null or get_child_count() == 0:
-		return
-	intero_fino = vuole
-	Vestito.stacchi(get_child(0), maxf(Vestito.stacco_di(scheda, profilo), intero_fino))
-
-
-## i tre aerei in vista più vicini all'occhio restano interi fino a INTERO_FINO metri
-static func scegli_interi(aerei: Array[VistaAereo], occhio: Vector3) -> void:
-	var voluti: Array[Array] = []
-	for v: VistaAereo in aerei:
-		var d: float = occhio.distance_to(v.global_position) - (INTERO_MARGINE if v.intero_fino > 0.0 else 0.0)
-		if v.animata and not v.sagoma and d < INTERO_FINO:
-			voluti.append([d, v])
-		else:
-			v.tieni_intero(false)
-	voluti.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	for i: int in voluti.size():
-		(voluti[i][1] as VistaAereo).tieni_intero(i < INTERI)
-
-
 func categoria() -> StringName:
 	return &"aereo"
 
 
 func _montato() -> void:
-	intero_fino = 0.0                     # il modello è nuovo: gli stacchi sono quelli della scheda
-	_dischi_sagoma.clear()
 	_monta_eliche()
 	for n: Node in find_children("*", "Node3D", true, false):
 		var nome_parte: StringName = n.name

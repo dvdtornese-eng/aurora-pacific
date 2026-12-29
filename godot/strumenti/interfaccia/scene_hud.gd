@@ -3,9 +3,9 @@ extends RefCounted
 
 const Banco := preload("res://prove/interfaccia/banco_volo.gd")
 
-const MISURATE: Array[String] = ["volo", "pieno", "radio", "bomba", "siluro", "aperta"]
-const COL_TETTO: Array[String] = ["volo", "pieno", "radio", "bomba", "siluro", "aperta"]
-const FOTOGRAFATE: Array[String] = ["volo", "pieno", "radio", "bassa", "rotto", "ingrandita", "premuti", "bomba", "bomba_piano", "siluro", "aperta", "aperta_stallo", "mappa"]
+const MISURATE: Array[String] = ["volo", "pieno", "radio", "bomba", "siluro"]
+const COL_TETTO: Array[String] = ["volo", "pieno", "radio", "bomba", "siluro"]
+const FOTOGRAFATE: Array[String] = ["volo", "pieno", "radio", "bassa", "rotto", "ingrandita", "premuti", "bomba", "bomba_piano", "siluro"]
 const FRASE: String = "Bomb run, Leader: stay low and level, tap BOMB as the target passes under you."
 
 
@@ -65,7 +65,7 @@ func _init(r: Node, formato: String, scena: String) -> void:
 	nome = scena
 	var p: Semplice = Semplice.new()
 	match scena:
-		"pieno", "radio", "aperta", "mappa":
+		"pieno", "radio":
 			p.folla = true
 			p.ricco = true
 			p.quota_mia = 250.0
@@ -81,19 +81,7 @@ func _init(r: Node, formato: String, scena: String) -> void:
 			p.tipo_mio = &"tbd" if scena == "siluro" else &"sbd"
 			p.quota_mia = {"bomba": 900.0, "bomba_piano": 600.0, "siluro": 40.0}[scena]
 	Impostazioni.scrivi("accesso/sottotitoli", scena == "radio")
-	HudVolo.aperta_prova = 1 if scena.begins_with("aperta") or scena == "mappa" else 0      # la Battaglia aperta: nodi, piedi, barre grandi
 	banco = Banco.new(r, formato, p)
-	if HudVolo.aperta_prova == 1:
-		p.mondo.apri("midway")
-		p.mondo.mappa["contorno"] = "midway_isole"
-		p.navi[0].pos = p.giocatore.pos * Vector3(1, 0, 1) + Vector3(-700, 0, -3200)
-		p.navi[0].integrita = 0.55
-		for i: int in 14:
-			var x: Installazione = Installazione.new()
-			x.id = 400 + i
-			x.squadra = Mezzo.GIAPPONE if i % 3 else Mezzo.USA
-			x.pos = p.giocatore.pos * Vector3(1, 0, 1) + Vector3(-500.0 + (i % 5) * 240.0, 0.0, -900.0 - (i / 5) * 330.0)
-			p.altri.append(x)
 
 
 ## con qualcosa appeso e una nave da colpire: in picchiata (a segno), in piano (il punto è sotto il muso), basso col siluro (fuori di poco)
@@ -149,17 +137,6 @@ func accendi() -> void:
 			for i: int in 20:
 				fotogramma()
 			banco.hud.segni.a_segno(true)
-		"aperta_stallo":
-			io.stallo = 0.6
-		"mappa":
-			for i: int in 40:
-				passo()
-				fotogramma()
-			banco.hud.obiettivi.fronti.assign([{"id": "a", "lettera": "A", "pos": Vector3(-5200, 0, -6100), "nemico": true, "dist": 900.0},
-				{"id": "b", "lettera": "B", "pos": Vector3(3000, 0, 1500), "nemico": false, "dist": 900.0}])
-			banco.hud.segni.fronte = "a"
-			banco.ui.apri_mappa()
-			banco.ui.mappa._process(1.0)
 		"premuti":
 			banco.comandi.freni_aperti = true
 			banco.comandi.carrello = true
@@ -218,6 +195,4 @@ func guasta() -> void:
 
 func smonta() -> void:
 	Impostazioni.scrivi("accesso/sottotitoli", false)
-	HudVolo.aperta_prova = -1
-	banco.ui.chiudi_mappa()
 	banco.smonta()

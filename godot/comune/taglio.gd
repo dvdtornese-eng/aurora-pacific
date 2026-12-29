@@ -8,18 +8,10 @@ const PARTENZA: StringName = &""
 ## ciò che menu e hangar non usano e ogni missione sì: mare, cielo, nuvole, scoppi, suoni di battaglia, piloti. Arriva mentre si guarda
 ## il menu (Pacchetti.anticipa): chi apre il gioco aspetta solo ciò che vede
 const VOLO: StringName = &"volo"
-## lo stesso, in pezzi per argomento: un aggiornamento che tocca un suono o un effetto fa riscaricare quel pezzo, non tutti i 24 MB
-const PARTI_DEL_VOLO: Array[StringName] = [VOLO, &"volo-mare", &"volo-cielo", &"volo-effetti", &"volo-suoni", &"volo-piloti"]
-## cartella → pezzo; ciò che non è elencato sta nel primo
-const PEZZI: Dictionary[String, StringName] = {"oceano/": &"volo-mare", "nuvole/": &"volo-cielo", "cielo/": &"volo-cielo",
-		"effetti/": &"volo-effetti", "audio/": &"volo-suoni", "personaggi/": &"volo-piloti"}
-## le battute recitate che valgono per tutte le missioni esistono in inglese e in giapponese: si sente solo la parte di chi vola
-const COMUNI: Array[String] = ["radio_", "comune_"]
 ## ciò che serve solo alle missioni di campagna (le frasi dei briefing, la radio di Honolulu): una battaglia libera non lo scarica
 const CAMPAGNA: StringName = &"campagna"
 const SOLO_CAMPAGNA: Array[String] = ["personaggi/voci/battute.json", "audio/suoni/radio_honolulu.ogg"]
-## i sottotitoli della radio e dei briefing: un pacchetto per lingua, e scende solo quella di chi gioca (li aggiunge Traduzioni.voci
-## appena il pacchetto c'è)
+## i sottotitoli della radio e dei briefing, in sette lingue: nel menu nessuno parla (li aggiunge Traduzioni.voci appena il pacchetto c'è)
 const SOTTOTITOLI: String = "lingue/voci."
 const SOLO_IN_VOLO: Array[String] = ["oceano/", "nuvole/", "cielo/", "effetti/", "isole/", "personaggi/", "mezzi/ordigni/", "audio/suoni/", "mezzi/materiali/abitacolo_"]
 ## di quelle cartelle viaggia ciò che pesa; script, scene, shader e tabelle restano in partenza, perché il gioco li cita dappertutto
@@ -73,19 +65,9 @@ static func di(via: String) -> StringName:
 	if v in SOLO_CAMPAGNA:
 		return CAMPAGNA
 	if v.begins_with(SOTTOTITOLI):
-		return StringName("lingua-" + v.get_slice(".", 1))
+		return VOLO
 	var n: StringName = _di(v)
-	return _parte_del_volo(v) if n == PARTENZA and _solo_in_volo(v) else n
-
-
-static func _parte_del_volo(v: String) -> StringName:
-	var p: PackedStringArray = v.split("/")
-	if p.size() == 4 and p[1] == "voci" and COMUNI.any(func(c: String) -> bool: return p[3].begins_with(c)):
-		return StringName("comuni-" + p[2])
-	for c: String in PEZZI:
-		if v.begins_with(c):
-			return PEZZI[c]
-	return VOLO
+	return VOLO if n == PARTENZA and _solo_in_volo(v) else n
 
 
 static func _solo_in_volo(v: String) -> bool:

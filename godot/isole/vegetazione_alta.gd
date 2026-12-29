@@ -80,7 +80,6 @@ var _blocchi: Dictionary[Vector2i, Node3D] = {}       ## quartiere -> il nodo co
 var _da_rifare: Dictionary[Vector2i, bool] = {}       ## quartieri di cui è cambiata qualche cella
 var _radenti: Dictionary[Vector2i, Array] = {}        ## cella -> [[canna o erba alta, scatola dei cespi, fin dove si vedono], …]
 var _leggero: bool = false
-var _rade: float = 1.0                  ## parte di alberi e cespugli che si pianta (`ProfiloGrafico.vegetazione`)
 var _ultima := Vector3(1e9, 0, 0)
 var _primo_giro: bool = true
 var _saltato: bool = false
@@ -158,7 +157,6 @@ func aggiungi_mappa(r: Rect2, maglia: float, codici: PackedByteArray) -> void:
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	_rade = p.vegetazione
 	_scelta = SCELTE.get(p.nome, SCELTE[p.come()])
 	_leggero = p.leggero()
 	for nome: StringName in TONI:
@@ -535,7 +533,7 @@ func _muri_di(c: Vector2i) -> PackedVector3Array:
 
 ## quanto è fitto qui: 0 = radura, 1 = come di solito, fino a 1,7 = macchia. Vale per le piante vicine e per quelle lontane
 func fittezza(x: float, z: float) -> float:
-	return clampf(1.0 + 2.2 * _fittezza.get_noise_2d(x, z), 0.0, 1.7) * _rade
+	return clampf(1.0 + 2.2 * _fittezza.get_noise_2d(x, z), 0.0, 1.7)
 
 
 ## quanto sono alte qui (0,7 = giovani, 1,35 = vecchie)

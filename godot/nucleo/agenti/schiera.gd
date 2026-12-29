@@ -8,7 +8,7 @@ const RELITTO: float = 40.0          ## s: quanto resta a terra un mezzo distrut
 const VISTA_DA_TERRA: float = 1200.0 ## m: più vicino di così, e davanti, un mezzo nuovo non compare
 const VISTA_IN_ARIA: float = 3000.0
 const ASCIUTTO: float = 0.6          ## m di quota: sotto è acqua
-const IN_ACQUA: float = 0.15         ## un mezzo da sbarco balla sulle onde: quanto è più difficile da prendere di un carro
+const IN_ACQUA: float = 0.3          ## un mezzo da sbarco balla sulle onde: quanto è più difficile da prendere di un carro
 const CONTRO_CASE: float = 0.12      ## e quante cannonate su quelle «buone» fanno davvero danno a un edificio
 const SCHEDE: Dictionary[StringName, Dictionary] = {
 	&"carro": {"velocita": 7.0, "portata": 900.0, "tenuta": 3, "raffiche": 3, "raggio": 10.0, "ogni": 3.5, "mira": 0.16},
@@ -184,10 +184,7 @@ func _nasce(b: Battaglia, id: StringName, dove: Vector3 = Vector3.INF) -> void:
 	x.squadra_agenti = id
 	x.squadra = Mezzo.USA if v["parte"] == "usa" else Mezzo.GIAPPONE
 	x.tipo = TipiAgenti.di(v)
-	x.grandezza = b.scala_terra()
-	if x.tipo in TipiAgenti.LEGGERI and x.grandezza > 1.0:
-		x.grandezza = Battaglia.CARRI_GRANDI
-	x.raggio = float(s["raggio"]) * x.grandezza
+	x.raggio = s["raggio"]
 	x.bombe_per_cadere = 1
 	x.raffiche_per_cadere = s["raffiche"]
 	x.brucia = &"piccolo"
@@ -281,11 +278,10 @@ func _tira(b: Battaglia, x: Veicolo, t: float) -> void:
 	e.verso = (meglio.pos - x.pos).normalized()
 	e.forza = 1.0
 	var in_acqua: bool = meglio.cosa == &"sbarco"
-	if caso.numero() < (s["mira"] as float) * (IN_ACQUA if in_acqua else 1.0) and (not in_acqua or sbarchi.puo_affondare()):
+	if caso.numero() < (s["mira"] as float) * (IN_ACQUA if in_acqua else 1.0):
 		meglio.tenuta -= 1
 		if meglio.tenuta <= 0:
 			meglio.vivo = false
-			sbarchi.affondati += int(in_acqua)
 			var boom: Evento = b.evento(Evento.Tipo.ESPLOSIONE, meglio.pos, meglio.id, x.id)
 			boom.nome = meglio.tipo
 			boom.forza = 1.2

@@ -21,7 +21,7 @@ if (!op.da || !op.in) { console.error('uso: impacchetta.mjs --da <esportazione> 
 const DA = path.resolve(op.da), IN = path.resolve(op.in);
 // Tetti in MB [da scaricare, aperto in memoria], per la partenza e per tipo di pacchetto: Davide gioca dall'iPhone, col telefono in rete e
 // poca memoria. Sopra il tetto non si pubblica: si alleggerisce la risorsa, il tetto non si alza per farla passare.
-const TETTI = { partenza: [21, 46], volo: [40, 58], campagna: [1.6, 4], comuni: [0.6, 1], lingua: [0.4, 1.2], mappa: [14.5, 21.5], aerei: [7.5, 11.5], livrea: [1.8, 3.2], navi: [7.6, 9], edifici: [2.8, 3.1], terra: [2.6, 2.8], citta: [1, 1], voci: [1.6, 2], volti: [6, 8.5],
+const TETTI = { partenza: [21, 46], volo: [40, 58], campagna: [1.6, 4], mappa: [14.5, 21.5], aerei: [7.5, 11.5], livrea: [1.8, 3.2], navi: [7.6, 9], edifici: [2.8, 3.1], terra: [2.6, 2.8], citta: [1, 1], voci: [1.6, 2], volti: [6, 8.5],
   'edifici-corazzata_in_porto': [7.6, 9] };   // questa è una nave
 const gzip = promisify(zlib.gzip), brotli = promisify(zlib.brotliCompress), { BROTLI_PARAM_LGWIN, BROTLI_PARAM_SIZE_HINT } = zlib.constants;
 const impronta = (b) => crypto.createHash('sha256').update(b).digest('hex').slice(0, 10);
@@ -68,14 +68,11 @@ const altri = path.join(DA, 'pacchetti'), nomi = !fs.existsSync(altri) ? []
 const storto = nomi.find((n) => !/^[a-z0-9_-]+$/.test(n));
 if (storto) { console.error(`nome di pacchetto non ammesso: ${storto}.pck`); process.exit(1); }
 const partono = [spezza(path.join(DA, 'index.wasm'), 'motore', true), spezza(path.join(DA, 'index.pck'), 'gioco', true)];
-// i pezzi del volo li scaricano tutti: copia brotli sempre, come per motore e gioco
-const delVolo = (n) => n === 'volo' || n.startsWith('volo-');
-const volo = nomi.filter(delVolo);
-const fatti = {}, fila = nomi.filter((n) => !delVolo(n));
-for (const n of volo) partono.push(spezza(path.join(altri, `${n}.pck`), n, true));   // i lunghi subito, gli altri quattro alla volta
+if (nomi.includes('volo')) partono.push(spezza(path.join(altri, 'volo.pck'), 'volo', true));   // i lunghi subito, gli altri quattro alla volta
+const fatti = {}, fila = nomi.filter((n) => n !== 'volo');
 await Promise.all([0, 1, 2, 3].map(async () => { for (let n; (n = fila.shift());) fatti[n] = await spezza(path.join(altri, `${n}.pck`), n, DISPENSA ? 'se_serve' : false); }));
-const [motore, gioco, ...pezziDelVolo] = await Promise.all(partono);
-volo.forEach((n, i) => { fatti[n] = pezziDelVolo[i]; });
+const [motore, gioco, volo] = await Promise.all(partono);
+if (volo) fatti.volo = volo;
 // nella dispensa resta solo ciò che questo giro ha usato: senza, crescerebbe a ogni modello cambiato
 if (DISPENSA && fs.existsSync(DISPENSA)) for (const f of fs.readdirSync(DISPENSA)) if (!usate.has(f)) fs.rmSync(path.join(DISPENSA, f));
 const file = { 'index.wasm': motore, 'index.pck': gioco };
