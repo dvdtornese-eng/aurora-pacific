@@ -57,23 +57,18 @@ static func direzione(altezza_gradi: float, azimut_gradi: float) -> Vector3:
 ## sola tavola del sole (un giorno d'estate ai tropici): il 4 giugno 1942 a Midway le 6:16 dell'orologio sono le 6,75 della tavola.
 ## L'azimut della tavola a Midway in giugno sbaglia di meno di 2 gradi, d'inverno anche di 40: quello vero (posizione().y) si dà a
 ## Mondo.imposta come quarto valore.
-static func ora_di_tavola(anno: int, mese: int, giorno: int, ora_locale: float, fuso_ore: float, lat: float, lon: float,
-		massimo: float = 90.0) -> float:
+static func ora_di_tavola(anno: int, mese: int, giorno: int, ora_locale: float, fuso_ore: float, lat: float, lon: float) -> float:
 	var sole: Vector2 = posizione(anno, mese, giorno, ora_locale, fuso_ore, lat, lon)
-	return ora_ad_altezza(minf(sole.x, massimo), sole.y < 180.0)
-
-
-## l'ora della tavola di Mondo in cui il sole sta a `gradi`, di mattina o di pomeriggio
-static func ora_ad_altezza(gradi: float, mattina: bool) -> float:
+	var mattina: bool = sole.y < 180.0
 	var prima: float = altezza_di_tavola(6.0 if mattina else 18.0)
-	if gradi < prima:      # sotto la tavola il cielo scende di 11,3 gradi all'ora, come aria_sole_vero()
-		var ore: float = (prima - gradi) / 11.3
+	if sole.x < prima:      # sotto la tavola il cielo scende di 11,3 gradi all'ora, come aria_sole_vero()
+		var ore: float = (prima - sole.x) / 11.3
 		return 6.0 - ore if mattina else 18.0 + ore
 	var bassa: float = 6.0 if mattina else 18.0
 	var alta: float = 12.0
 	for i: int in 24:
 		var mezzo: float = (bassa + alta) * 0.5
-		if altezza_di_tavola(mezzo) < gradi:
+		if altezza_di_tavola(mezzo) < sole.x:
 			bassa = mezzo
 		else:
 			alta = mezzo

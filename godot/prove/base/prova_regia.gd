@@ -69,30 +69,11 @@ func prova_sopra_del_volo() -> void:
 	verifica(rad_to_deg(lontano) < 5.0, "nel giro della morte su resta su (scarto %.1f°)" % rad_to_deg(lontano))
 
 
-## la Battaglia aperta per la regia: conta solo che il duello sia vivo
-class ApertaFinta:
-	extends PartitaFinta
-	var duello_vivo: bool = true
-	var duello: Dictionary = DatiAerei.leggi_json("res://dati/volo/duello.json")
-
-
-func prova_nella_battaglia_aperta_sparando_trema() -> void:
-	var s: ScenaVolo = _scena(ApertaFinta.new())
-	_avanza(s, 60)
-	var zitto: float = _girata(s, 60)
-	Sessione.partita.giocatore.comandi.fuoco = true
-	var girata: float = _girata(s, 60)
-	verifica(girata > zitto + 0.0008 and girata < 0.008, "sparando trema appena (%.4f rad, senza sparare %.4f)" % [girata, zitto])
-	Sessione.chiudi()
-	s.queue_free()
-	Mondo.metti_origine(Vector3.ZERO)
-
-
-func _scena(partita: Partita = null) -> ScenaVolo:
+func _scena() -> ScenaVolo:
 	var s: ScenaVolo = (load("res://avvio/scena_volo.tscn") as PackedScene).instantiate() as ScenaVolo
 	radice.add_child(s)
 	Mondo.metti_origine(Vector3.ZERO)
-	Sessione.inizia(partita if partita != null else PartitaFinta.new(), {}, 7, null)
+	Sessione.inizia(PartitaFinta.new(), {}, 7, null)
 	return s
 
 

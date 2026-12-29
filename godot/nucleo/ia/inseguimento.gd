@@ -100,7 +100,6 @@ func passo(b: Battaglia) -> void:
 		var p: PilotaIA = a.pilota as PilotaIA
 		a.intento.segno = false        # la piroetta dura finché la comanda qualcuno (chi saluta lo riscrive subito dopo)
 		a.passo_coda = 0.0
-		a.agile = false
 		p.addosso_m = n["addosso_m"] if b.duello_vivo else Manovre.DANZA_ADDOSSO
 		p.figure_virata = n["figure_virata"] if b.duello_vivo else 1.0
 		var g: GruppoMissione = b.gruppi.get(b.gruppo_di(a.id))
@@ -485,23 +484,6 @@ func scansa(b: Battaglia) -> void:
 		a.intento.virata_max = maxf(a.intento.virata_max, 1.6)
 		a.intento.bancata = NAN
 		a.intento.segno = false
-	if b.duello_vivo:
-		_tetto_velocita(b, io)
-
-
-## i nemici vicini vanno più piano del giocatore, e ingaggiati ancora di più, così si raggiungono sempre. Se lui va
-## molto piano restano alla minima velocità che li tiene in aria. Frena soltanto: non fa mai correre nessuno
-func _tetto_velocita(b: Battaglia, io: Aereo) -> void:
-	var n: Dictionary = b.duello["velocita"]
-	for a: Aereo in b.aerei:
-		if a.pilota == null or not a.vivo or a.a_terra or a.squadra == io.squadra or a.modello is Rullaggio:
-			continue
-		if a.pos.distance_to(io.pos) > float(n["entro_m"]):
-			continue
-		var tetto: float = maxf(io.tas * float(n["ingaggiato" if ingaggiati.has(a.id) else "normale"]), float(VoloLontano.scheda(a.tipo)[5]) + float(n["margine_minima_ms"]))
-		a.agile = true
-		if a.passo_coda > tetto or a.passo_coda <= 0.0 and a.tas > tetto:
-			a.passo_coda = tetto
 
 
 ## un caccia abbattuto davanti a chi gioca lascia la sua linea di volo invece di restargli sul muso

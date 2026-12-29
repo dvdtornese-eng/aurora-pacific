@@ -51,19 +51,13 @@ func rigenera() -> void:
 
 ## quanto si vedono i raggi: sole sopra l'orizzonte (di più se basso), cielo non coperto, niente tempesta né notte
 static func quanto() -> float:
-	return sereno() * lerpf(1.0, 0.6, smoothstep(0.30, 0.65, Cielo.sole_vero().y))
-
-
-## c'è il sole: 0 sotto l'orizzonte, di notte, col coperto e in tempesta. La usa anche l'abbaglio (abbaglio.gd)
-static func sereno() -> float:
-	return smoothstep(0.02, 0.10, Cielo.sole_vero().y) * (1.0 - smoothstep(0.0, 0.3, Mondo.buio())) \
+	var alto: float = Cielo.sole_vero().y
+	return smoothstep(0.02, 0.10, alto) * lerpf(1.0, 0.6, smoothstep(0.30, 0.65, alto)) * (1.0 - smoothstep(0.0, 0.3, Mondo.buio())) \
 			* (1.0 - smoothstep(0.45, 0.75, Mondo.copertura_qui())) * (1.0 - smoothstep(0.10, 0.45, Mondo.tempesta_qui()))
 
 
 func _process(_delta: float) -> void:
 	aggiorna()
-	if visible:       # dietro un'ala, un'isola o una nuvola la striscia dell'obiettivo si spegne con l'abbaglio
-		_materiale.set_shader_parameter(&"striscia", striscia * Abbaglio.libero_ora)
 
 
 func aggiorna() -> void:

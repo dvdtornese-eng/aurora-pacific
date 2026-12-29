@@ -63,8 +63,8 @@ func prova_barre_e_bersagli_a_terra() -> void:
 		verifica(terra == null or not terra.grande, "%s: fuori dalla Battaglia aperta la sola barretta" % formato)
 		verifica(_del(b, NAVE) == null, "%s: e la nave a 4,3 km niente" % formato)
 		_via(b)
-	uguale(Segni.BARRA_APERTA, [Vector2(20, 1.5), Vector2(22, 1.5), Vector2(26, 2)] as Array[Vector2], "barre degli aerei: telefono, tablet, computer")
-	uguale(Segni.BARRA_APERTA_NAVE, [Vector2(28, 1.5), Vector2(32, 1.5), Vector2(38, 2)] as Array[Vector2], "barre delle navi vicine")
+	uguale(Segni.BARRA_APERTA, [Vector2(30, 3), Vector2(36, 4), Vector2(45, 5)] as Array[Vector2], "barre degli aerei: telefono, tablet, computer")
+	uguale(Segni.BARRA_APERTA_NAVE, [Vector2(48, 4), Vector2(58, 5), Vector2(70, 6)] as Array[Vector2], "barre delle navi vicine")
 
 
 ## una flotta lontana: le barre non si sovrappongono in una striscia sola, e chi è già colpito tiene la sua

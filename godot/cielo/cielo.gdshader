@@ -8,7 +8,7 @@ shader_type sky;
 uniform int versione = 0;          // cambiarla fa rifare la radianza (la scrive cielo.gd quando il mondo cambia)
 uniform vec3 disco_sole = vec3(30.0, 28.0, 24.0);   // luminosità del disco, già col colore dell'ora
 
-const float RAGGIO_SOLE = 0.016;   // radianti: più del vero (0,0046), per leggerlo sul telefono
+const float RAGGIO_SOLE = 0.0095;  // radianti: un poco più del vero, per leggerlo sul telefono
 const float RAGGIO_LUNA = 0.0170;
 const vec3 LUNA_LUCE = vec3(0.744, 0.198, 0.638);    // da dove è illuminata la luna: gibbosa
 const vec3 ASSE_LATTEA = vec3(0.566, 0.424, -0.707); // perpendicolare alla fascia della Via Lattea
@@ -74,9 +74,8 @@ void sky() {
 		if (cs > 0.9) {
 			float ang = acos(min(cs, 1.0));
 			float r = ang / RAGGIO_SOLE;
-			// cuore pieno e orlo che si scioglie nell'alone: mai una palla dai bordi netti
-			float disco = smoothstep(1.45, 0.45, r);
-			vec3 alone = disco_sole * (0.090 * exp(-ang * 48.0) + 0.014 * exp(-ang * 12.0));
+			float disco = smoothstep(1.06, 0.86, r) * (0.45 + 0.55 * sqrt(max(1.0 - r * r, 0.0)));
+			vec3 alone = disco_sole * (0.060 * exp(-ang * 80.0) + 0.009 * exp(-ang * 16.0));
 			c += (disco_sole * disco + alone) * sereno * orizzonte * (1.0 - buio);
 		}
 		if (buio > 0.0) {

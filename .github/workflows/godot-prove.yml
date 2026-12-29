@@ -376,10 +376,9 @@ jobs:
           path: godot-prove/uscite/
           retention-days: 7
 
-  # Appena il controllo breve è verde (la prova completa continua per conto suo): la pagina intera, coi programmi raccolti dai due motori. Chi pubblica la ritrova dall'impronta (gia-provato.sh) e la carica
+  # Solo se tutto è verde: la pagina intera, coi programmi raccolti dai due motori. Chi pubblica la ritrova dall'impronta (gia-provato.sh) e la carica
   pronta:
-    needs: [gia, pacco, missioni, pagina, web]
-    if: inputs.solo != 'browser' && inputs.solo != 'safari'
+    needs: [gia, prove, controlli, controprove, pacco, missioni, pagina, web]
     name: Pagina pronta da caricare
     runs-on: ubuntu-24.04
     timeout-minutes: 10

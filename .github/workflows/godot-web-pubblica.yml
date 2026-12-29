@@ -39,7 +39,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          bash godot/strumenti/collaudi/gia-provato.sh pagina || echo 'giro=' >> "$GITHUB_OUTPUT"   # se non si riesce a sapere, si rifà tutto
+          bash godot/strumenti/collaudi/gia-provato.sh || echo 'giro=' >> "$GITHUB_OUTPUT"   # se non si riesce a sapere, si rifà tutto
       - name: Prende la pagina già provata
         if: steps.cerca.outputs.giro != ''
         uses: actions/download-artifact@v6
