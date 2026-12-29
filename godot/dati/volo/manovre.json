@@ -2,15 +2,24 @@
   "nota": "Il duello da vicino, uguale in ogni battaglia che accende la regola «duello_vivo». Distanze in metri, tempi in secondi, angoli in gradi. Le liste di quattro numeri vanno da novellino ad asso.",
   "volo": {
     "nota": "virata e rollio: rad/s di chi combatte. Chi gioca vira a 1,3",
-    "virata": [1.25, 1.4, 1.55, 1.7],
-    "rollio": [3.6, 4.3, 5.0, 5.6]
+    "virata": [1.45, 1.55, 1.65, 1.8],
+    "rollio": [4.2, 4.8, 5.4, 6.0]
   },
   "duello": {
     "nota": "quanti gli stanno addosso, dove si mettono davanti a lui (avanti, di fianco, in alto), quando lasciano perdere",
+    "nota_velocita": "volte la crociera di chi gioca. davanti e manovrando: sempre meno di 1, così lo si raggiunge; aspetta_al_m: quanto rallenta per ogni metro oltre il suo posto; torna e sorpasso: solo chi è rimasto dietro o lontano",
+    "davanti": 0.86,
+    "davanti_min": 0.66,
+    "aspetta_al_m": 0.0011,
+    "manovrando": 0.9,
+    "incontro": 0.95,
+    "torna": 1.5,
+    "sorpasso": 1.4,
+    "addosso_m": 46,
     "entra_m": 1600,
     "esce_m": 2600,
     "viene_m": 650,
-    "posti": [[115, 0, 4], [185, 60, 28], [250, -85, 45]],
+    "posti": [[82, 0, 4], [150, 55, 25], [215, -80, 40]],
     "finestra_s": [1.9, 1.5, 1.15, 0.85],
     "molla": 0.75,
     "ondeggia_m": 13,
@@ -28,19 +37,19 @@
   },
   "manovre": {
     "nota": "Ogni tratto: rolla_a = bancata da prendere, dal lato scelto; rolla = gradi di rollio da fare; tira = quanto della virata; gradi = fin quando il muso ha girato così; s = al massimo; vel = volte la velocità di chi gioca. peso, liv (esperienza minima), quota_m (minima), da_m e a_m (distanza da chi gioca), alto (+1 meglio se sta sotto, -1 meglio se sta sopra), secca = anche come scarto quando arrivano i colpi",
-    "rottura": {"peso": 1.3, "secca": true, "tratti": [{"rolla_a": 80, "tira": 1.0, "gradi": 65}, {"rolla_a": -80, "tira": 1.0, "gradi": 80}]},
-    "forbici": {"peso": 1.0, "a_m": 260, "tratti": [{"rolla_a": 82, "tira": 1.0, "gradi": 45, "vel": 0.85}, {"rolla_a": -82, "tira": 1.0, "gradi": 85, "vel": 0.8}, {"rolla_a": 82, "tira": 1.0, "gradi": 85, "vel": 0.8}, {"rolla_a": -82, "tira": 1.0, "gradi": 45, "vel": 0.95}]},
+    "rottura": {"peso": 1.3, "secca": true, "tratti": [{"rolla_a": 92, "tira": 1.0, "gradi": 65}, {"rolla_a": -92, "tira": 1.0, "gradi": 80}]},
+    "forbici": {"peso": 1.0, "a_m": 260, "tratti": [{"rolla_a": 92, "tira": 1.0, "gradi": 45, "vel": 0.85}, {"rolla_a": -92, "tira": 1.0, "gradi": 85, "vel": 0.8}, {"rolla_a": 92, "tira": 1.0, "gradi": 85, "vel": 0.8}, {"rolla_a": -92, "tira": 1.0, "gradi": 45, "vel": 0.95}]},
     "botte": {"peso": 1.2, "secca": true, "tratti": [{"rolla_a": -25, "tira": 0.7, "gradi": 14}, {"rolla": 350, "tira": 0.62}]},
     "doppia_botte": {"peso": 0.6, "liv": 2, "tratti": [{"rolla": 720, "tira": 0.3, "vel": 1.1}]},
     "yo_yo_alto": {"peso": 1.0, "alto": 0.6, "tratti": [{"rolla_a": 40, "tira": 1.0, "gradi": 55, "vel": 0.9}, {"rolla_a": -125, "tira": 0.95, "gradi": 85}, {"rolla_a": 0, "tira": 0.7, "gradi": 30}]},
     "affondo": {"peso": 1.0, "secca": true, "quota_m": 260, "alto": -1, "tratti": [{"rolla_a": 150, "tira": 1.0, "gradi": 50, "vel": 1.15}, {"rolla_a": -15, "tira": 1.0, "gradi": 95, "vel": 1.1}, {"rolla_a": -165, "tira": 0.8, "gradi": 40}]},
     "cabrata": {"peso": 0.9, "secca": true, "alto": 1, "tratti": [{"rolla_a": 25, "tira": 1.0, "gradi": 62, "vel": 0.95}, {"rolla_a": -120, "tira": 1.0, "gradi": 75}]},
-    "virata": {"peso": 0.8, "tratti": [{"rolla_a": 74, "tira": 0.72, "gradi": 150}, {"rolla_a": -80, "tira": 0.95, "gradi": 60}]},
+    "virata": {"peso": 0.8, "tratti": [{"rolla_a": 88, "tira": 0.72, "gradi": 150}, {"rolla_a": -94, "tira": 0.95, "gradi": 60}]},
     "spirale": {"peso": 0.5, "quota_m": 420, "alto": -1, "tratti": [{"rolla_a": 112, "tira": 0.85, "gradi": 300, "vel": 1.1, "s": 5.0}]},
-    "gran_volta": {"peso": 0.45, "liv": 1, "a_m": 220, "tratti": [{"rolla_a": 8, "tira": 1.0, "gradi": 350, "s": 6.0}]},
+    "gran_volta": {"peso": 0.45, "alto": 0.3, "liv": 1, "a_m": 220, "tratti": [{"rolla_a": 8, "tira": 1.0, "gradi": 350, "s": 6.0}]},
     "freno": {"peso": 0.5, "liv": 1, "a_m": 170, "tratti": [{"rolla": 360, "tira": 0.75, "vel": 0.5}, {"rolla_a": 0, "tira": 0.0, "s": 0.4, "vel": 0.5}]},
-    "immelmann": {"peso": 0.0, "tratti": [{"rolla_a": 32, "tira": 1.0, "gradi": 165}, {"rolla": 170, "tira": 0.1}]},
-    "split_s": {"peso": 0.0, "quota_m": 300, "tratti": [{"rolla_a": 148, "tira": 0.35, "gradi": 6}, {"tira": 1.0, "gradi": 165}]},
+    "immelmann": {"peso": 0.0, "alto": 1, "tratti": [{"rolla_a": 32, "tira": 1.0, "gradi": 165}, {"rolla": 170, "tira": 0.1}]},
+    "split_s": {"peso": 0.0, "alto": -1, "quota_m": 300, "tratti": [{"rolla_a": 148, "tira": 0.35, "gradi": 6}, {"tira": 1.0, "gradi": 165}]},
     "rovesciata": {"peso": 0.0, "tratti": [{"rolla_a": 82, "tira": 1.0, "gradi": 165}]}
   },
   "rovesci": ["immelmann", "split_s", "rovesciata"],
@@ -55,10 +64,10 @@
     "nota": "Chi non è un caccia e si trova sotto tiro. agili: un motore solo; pesanti: più motori. dura_s: quanto continua dopo l'ultimo colpo",
     "spara_m": 750,
     "spara_cos": 0.975,
-    "guarda_m": 450,
-    "guarda_s": 0.7,
+    "guarda_m": 650,
+    "guarda_s": 0.4,
     "dura_s": 5.0,
-    "agili": {"virata": 1.0, "rollio": 2.8, "bancata": 78, "tratto_s": 1.35, "giu": 0.3, "vel": 1.15},
-    "pesanti": {"virata": 0.42, "rollio": 1.15, "bancata": 52, "tratto_s": 2.4, "giu": 0.22, "vel": 1.12}
+    "agili": {"virata": 1.0, "rollio": 2.8, "bancata": 78, "tratto_s": 1.35, "giu": 0.3, "vel": 0.88, "suolo_m": 16},
+    "pesanti": {"virata": 0.42, "rollio": 1.15, "bancata": 52, "tratto_s": 2.4, "giu": 0.22, "vel": 0.85, "suolo_m": 40}
   }
 }

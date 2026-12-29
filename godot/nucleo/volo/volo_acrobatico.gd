@@ -15,10 +15,10 @@ const PEDALIERA: float = 0.5         ## rad/s
 const PESO: float = 0.45             ## quanto conta la gravità sulla velocità
 const ACCELERA: float = 22.0         ## m/s²
 const FRENA: float = 26.0
-const SUOLO_M: float = 45.0          ## m sotto cui non scende
 
 var virata: float = 1.5              ## rad/s di muso, il massimo
 var rollio: float = 4.5              ## rad/s d'ali
+var suolo_m: float = 45.0            ## m sopra terra e mare sotto cui non scende
 var bancata_max: float = 4.0         ## rad: i grandi non si rovesciano
 
 var f: Vector3 = Vector3.FORWARD     ## muso
@@ -62,10 +62,10 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	var piano: float = sqrt(f.x * f.x + f.z * f.z)
 	var h: Vector3 = Vector3(f.x / piano, 0.0, f.z / piano) if piano > 0.05 else Vector3(su.x, 0.0, su.z).normalized()
 	if m.pilota > 0.0:
-		if a.pos.y - perde < suolo + SUOLO_M:
+		if a.pos.y - perde < suolo + suolo_m:
 			barra = false
 			dir = Vector3(h.x, 0.55, h.z).normalized()
-		elif not barra and a.pos.y < suolo + SUOLO_M * 2.0:
+		elif not barra and a.pos.y < suolo + suolo_m * 2.0:
 			dir = Vector3(dir.x, maxf(dir.y, 0.05), dir.z).normalized()
 		var via: Vector2 = mondo.aggira(a.pos.x, a.pos.y, a.pos.z, h.x, h.z, v)
 		if via != Vector2.ZERO:
