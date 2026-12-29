@@ -71,7 +71,8 @@ jobs:
             [ "${{ inputs.solo }}" = safari ] || echo ' {"motore":"webkit","schermo":"iphone-lato","programmi":true}, {"motore":"webkit","schermo":"ipad-lato"},'
             [ "${{ inputs.solo }}" = safari ] || echo ' {"motore":"chromium","schermo":"iphone","programmi":true}, {"motore":"chromium","schermo":"mac","tappe":"menu"}, {"motore":"chromium","schermo":"mac","tappe":"volo"}, {"motore":"chromium","schermo":"mac-quadro","tappe":"menu"}, {"motore":"chromium","schermo":"mac-quadro","tappe":"volo"}, {"motore":"chromium","schermo":"android"}, {"motore":"chromium","schermo":"android-lato"},'
             [ "${{ inputs.simulatori }}" != true ] || echo ' {"motore":"safari","schermo":"iphone"}, {"motore":"safari","schermo":"ipad"},'
-            echo ' {"motore":"safari","schermo":"mac"}]'
+            echo ' {"motore":"webkit","schermo":"iphone-lato","tappe":"giro"}, {"motore":"webkit","schermo":"ipad-lato","tappe":"giro"},'   # il giro di controllo: anche con solo=safari
+            echo ' {"motore":"safari","schermo":"mac","tappe":"giro"}, {"motore":"safari","schermo":"mac"}]'
             echo FINE
           } >> "$GITHUB_OUTPUT"
 
@@ -364,10 +365,10 @@ jobs:
         if: ${{ !cancelled() && !matrix.missioni && matrix.schermo == 'iphone-lato' }}
         run: node godot/strumenti/effetti/prova-browser.mjs --pagina godot-prove/pacchi/pagina-effetti --motore webkit --formati iphone-lato
       - name: Foto nel diario   # comodità, non un controllo: le stesse foto stanno nell'allegato
-        if: failure()   # con tutto verde nessuno le guarda, e il 22/12 facevano aspettare fino a tre minuti
+        if: failure() || matrix.tappe == 'giro'   # con tutto verde nessuno le guarda (22/12: fino a tre minuti), tranne quelle del giro di controllo
         continue-on-error: true
         timeout-minutes: 3
-        run: ${{ matrix.motore == 'safari' && 'brew install --quiet imagemagick > /dev/null 2>&1' || 'bash godot/strumenti/collaudi/piattaforme/installa-pacchetti.sh imagemagick' }}; godot/strumenti/collaudi/immagini/foglio.sh tutte
+        run: ${{ matrix.motore == 'safari' && 'brew install --quiet imagemagick > /dev/null 2>&1' || 'bash godot/strumenti/collaudi/piattaforme/installa-pacchetti.sh imagemagick' }}; godot/strumenti/collaudi/immagini/foglio.sh tutte ${{ matrix.tappe == 'giro' && '640x400+4+4 2x' || '' }}
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
         with:

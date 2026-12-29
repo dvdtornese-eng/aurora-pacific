@@ -11,6 +11,7 @@ import { STRUMENTI, scelte, aggiungi, nuovoAttacco, compitoNuovo, COMPITI } from
 import { IMPOSTAZIONI } from './regole.mjs';
 import { differenze, applica } from './differenze.mjs';
 import { altezzaSole, disegnoCielo } from './cielo.mjs';
+import { insieme } from './online/scene.mjs';
 import { controllaGioco } from './gioco.mjs';
 import { RIPRESE, inquadrature, durata, soggetti, apertura, nuovaFrase, togliFrase, mie, seNuovo, quandi, radioUsata, corta } from './scena.mjs';
 import { nuovaMissione, nemiciPer, obiettiviPer, OBIETTIVI, CARICHI_DI, SGANCI } from './nuova.mjs';
@@ -145,6 +146,20 @@ await prova('«Salva» per chi gioca: le differenze ridanno la scena e i miglior
   assert.deepEqual([q.ambiente.ora, q.ambiente.foschia, q.flotte[0].navi[0].posto, q.flotte[0].navi.at(-1).id, q.edifici.some(e => e.id === via)],
     [12, .5, [321, 123], 'nave_di_altri', false]);
   if (process.env.AGGIORNA) writeFileSync(join(DATI, '..', 'prove', 'base', 'regia_midway.json'), JSON.stringify({ cambi, via }) + '\n');
+});
+
+await prova('le scene salvate si mettono insieme: per scenario vale l’ultima, i file guasti si saltano', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'scene-'));
+  const metti = (nome, testo) => writeFileSync(join(dir, nome), typeof testo === 'string' ? testo : JSON.stringify(testo));
+  metti('midway-20261229160000.json', { base: 'midway', cambi: { ambiente: { ora: 12 } } });
+  metti('midway-20261229170000.json', { base: 'midway', cambi: {} });
+  metti('midway-20261229180000.json', '{ rotto');
+  metti('natale-20261229160000.json', { base: 'midway', cambi: {} });
+  metti('LEGGIMI.md', 'niente');
+  const avvisi = console.warn;
+  console.warn = () => {};
+  try { assert.deepEqual(insieme(dir), { scene: { midway: {} } }); assert.deepEqual(insieme(join(dir, 'non_c_è')), { scene: {} }); }
+  finally { console.warn = avvisi; }
 });
 
 await prova('il sole del disegno è quello del gioco (godot/cielo/sole_vero.gd)', () => {
