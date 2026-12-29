@@ -112,7 +112,7 @@
    },
    {
     "da": 0.5,
-    "colore": "#5A6066"
+    "colore": "#676C71"
    }
   ],
   "coperta": {
@@ -120,7 +120,33 @@
    "sopra": 4.0,
    "sotto": 9.5,
    "colore": "#8B7B60"
-  }
+  },
+  "bordi": 0.2,
+  "spigoli_da": 50,
+  "dettaglio": 0.4,
+  "ombra": 0.22,
+  "doghe": {
+   "passo": 1.4,
+   "largo": 0.07,
+   "colore": "#4F4535",
+   "forza": 0.55
+  },
+  "oblo": [
+   {
+    "z": 3.6,
+    "passo": 3.2,
+    "raggio": 0.27,
+    "da": -80,
+    "a": 80
+   },
+   {
+    "z": 5.8,
+    "passo": 3.2,
+    "raggio": 0.27,
+    "da": -80,
+    "a": 80
+   }
+  ]
  },
  "punti": {
   "occhi": [
@@ -205,5 +231,24 @@
   "livrea": "grigio d'arsenale e coperta di teak; tinte [DA VERIFICARE]",
   "torri": "posizione presa dal modello di Meshy"
  },
- "taglio": "EXACT"
+ "taglio": "EXACT",
+ "finestre": [
+  {
+   "x": [
+    -8.0,
+    8.0
+   ],
+   "y": [
+    0.0,
+    16.0
+   ],
+   "z": [
+    33.0,
+    39.0
+   ],
+   "quota": 36.0,
+   "alte": 0.55,
+   "passo": 0.85
+  }
+ ]
 }
