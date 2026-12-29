@@ -29,6 +29,7 @@ const MODELLI_BY: Array = [
 	["JesperLandin", [["Type 95 Ha-Go", SF + "9ebd80d2ea12441dae8e41ad695d939d"]]],
 	["Dezryelle", [["Low Poly M4A3(75)W Sherman Tank", SF + "0d5533e114bf4849bc8c9213e4ee9cf9"]]],
 	["BedoyaCamilo", [["Willys MB Jeep Low Poly", SF + "1320959ea88c445fbe3add44e02411d3"]]],
+	["Celezt", [["North American T-28 Trojan", SF + "north-american-t-28-trojan-edde4f8b63164e4fa1138fde42619234"]]],
 	["jkillgore", [["Shinden fighter airplane", SF + "shinden-fighter-airplane-0265d202c69f4c5d85c79f7d8a7a38cf"]]],
 ]
 const MAC: String = "https://incompetech.com/music/royalty-free/index.html?isrc="

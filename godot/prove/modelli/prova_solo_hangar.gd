@@ -10,6 +10,7 @@ func _soli() -> Array[StringName]:
 func prova_quelli_dell_hangar_non_stanno_nelle_missioni() -> void:
 	var soli: Array[StringName] = _soli()
 	verifica(soli.has(&"j7w"), "lo Shinden è solo per l'hangar")
+	verifica(soli.has(&"t28"), "il T-28 è solo per l'hangar")
 	var file: PackedStringArray = []
 	for cartella: String in ["res://dati/campagna", "res://dati/campagna/missioni", "res://dati/campagna/filmati", "res://dati/modi"]:
 		for f: String in ResourceLoader.list_directory(cartella):
