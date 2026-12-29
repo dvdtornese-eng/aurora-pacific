@@ -6,6 +6,9 @@ extends RefCounted
 ## Lo schieramento è un file di dati/modi/ (midway.json): cambiarlo, o farne un altro per un'altra isola, non tocca questo codice, che lo
 ## traduce in una missione come le altre. Chi parte e quando lo decide Ondate, che cosa chiedere a chi gioca Infinita (nucleo/missione/).
 
+## m sopra la terra o il mare: più in basso di così non scoppia nessuna granata, di nessuno, e i pezzi grossi non tirano a chi ci vola
+## Le mitragliere sì [scelta di gioco]. Solo qui: altrove le partite restano com'erano
+const QUOTA_SCOPPI: float = 150.0
 const CARTELLA: String = "res://dati/modi/"
 const MAI: float = 1.0e9
 ## stelle del debriefing: episodi vinti
@@ -47,7 +50,7 @@ static func scenario(nome: String) -> Dictionary:
 	if not mio.is_empty() and mio["id"] == nome:
 		return mio.duplicate(true)
 	var d: Dictionary = _leggi(nome)
-	return _sopra(scenario(d["da"]), d) if d.has("da") else d
+	return SceneSalvate.sopra(nome, _sopra(scenario(d["da"]), d) if d.has("da") else d)      # ciò che è stato salvato nella Regia
 
 
 ## i cambi di un'occasione sopra lo scenario da cui parte: le tabelle si fondono, il resto si sostituisce; un elenco con «+» davanti al
@@ -140,6 +143,7 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	return {
 		"teatro": q["luogo"], "ambiente": amb, "durata_prevista_s": [300, 3600],
 		"area": (q["area"] as Dictionary).merged({"richiamo": "atollo.radio.torna"}),
+		"quota_scoppi": QUOTA_SCOPPI,
 		"regole": {"attaccanti_sul_giocatore_max": 2, "bombe_giocatore": q["bombe_giocatore"]},
 		"punti": q["punti"], "luoghi": q.get("luoghi", []), "giocatore": io, "gruppi": _gruppi(s, q, noi, loro), "navi": navi, "bersagli": q["edifici"], "contraerea": cannoni, "agenti": agenti,
 		"obiettivi": obiettivi,

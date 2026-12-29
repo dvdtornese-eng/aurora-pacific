@@ -30,8 +30,10 @@ func passa(secondi: float = 0.55, verso: float = 1.0, soffio: bool = false) -> v
 	var m: ShaderMaterial = material as ShaderMaterial
 	m.set_shader_parameter("misura", size)
 	var larga: float = m.get_shader_parameter("larga")
-	var da: float = -2.0 * larga - 0.11
-	var a: float = 1.0 + 2.0 * larga + 0.11
+	var sporge: Variant = m.get_shader_parameter("sporge")          # la lama di traverso deve arrivare più in là
+	var oltre: float = 0.11 if sporge == null else float(sporge)
+	var da: float = -2.0 * larga - oltre
+	var a: float = 1.0 + 2.0 * larga + oltre
 	_t = create_tween()
 	_t.tween_method(func(x: float) -> void: m.set_shader_parameter("t", x), da if verso > 0.0 else a, a if verso > 0.0 else da, secondi)
 	_t.tween_callback(hide)

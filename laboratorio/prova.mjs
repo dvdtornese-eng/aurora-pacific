@@ -5,10 +5,13 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { riscrivi, uguale } from './json.mjs';
-import { leggi, controlla, genereFile, distanza, contenuto } from './modello.mjs';
+import { leggi, controlla, genereFile, distanza, contenuto, sciogliRiferimenti } from './modello.mjs';
 import { elenco, risorse, servi, catalogo } from './lab.mjs';
 import { STRUMENTI, scelte, aggiungi, nuovoAttacco, compitoNuovo, COMPITI } from './strumenti.mjs';
 import { IMPOSTAZIONI } from './regole.mjs';
+import { differenze, applica } from './differenze.mjs';
+import { altezzaSole, disegnoCielo } from './cielo.mjs';
+import { insieme } from './online/scene.mjs';
 import { controllaGioco } from './gioco.mjs';
 import { RIPRESE, inquadrature, durata, soggetti, apertura, nuovaFrase, togliFrase, mie, seNuovo, quandi, radioUsata, corta } from './scena.mjs';
 import { nuovaMissione, nemiciPer, obiettiviPer, OBIETTIVI, CARICHI_DI, SGANCI } from './nuova.mjs';
@@ -122,6 +125,74 @@ await prova('lo scenario di Midway si cambia dallo studio e non perde niente', (
   assert.equal(scritto.scenario.cannoni.at(-2).respiro, 3);
   const file = join(DATI, '..', 'prove', 'base', 'bozza_midway.json');
   if (process.env.AGGIORNA) writeFileSync(file, JSON.stringify(bozza) + '\n');
+});
+
+// «Salva» per chi gioca tiene solo le differenze: rimesse sopra ridanno la scena, e ciò che altri aggiungono dopo resta.
+// AGGIORNA=1 riscrive l'esemplare che il gioco rimette sopra con la sua regola (godot/avvio/regia.gd)
+await prova('«Salva» per chi gioca: le differenze ridanno la scena e i miglioramenti altrui restano', () => {
+  const prima = JSON.parse(readFileSync(join(DATI, 'modi/midway.json'), 'utf8')), d = structuredClone(prima);
+  d.ambiente.ora = 9;
+  d.flotte[0].navi[0].posto = [321, 123];
+  const via = d.edifici.shift().id;
+  assert.ok(aggiungi(d, 'edificio', { parte: 'usa', tipo: 'hangar_caccia' }, [-2400, 250], { cat, mappa: risorse(d).mappa }).dati);
+  const cambi = differenze(prima, d);
+  assert.equal(differenze(prima, structuredClone(prima)), undefined);
+  assert.deepEqual(applica(prima, cambi), d);
+  assert.ok(JSON.stringify(cambi).length < 2000, `si salva più delle differenze: ${JSON.stringify(cambi).length}`);
+  const dopo = structuredClone(prima);
+  dopo.ambiente.foschia = .5;
+  dopo.flotte[0].navi.push({ ...dopo.flotte[0].navi[1], id: 'nave_di_altri' });
+  const q = applica(dopo, cambi);
+  assert.deepEqual([q.ambiente.ora, q.ambiente.foschia, q.flotte[0].navi[0].posto, q.flotte[0].navi.at(-1).id, q.edifici.some(e => e.id === via)],
+    [9, .5, [321, 123], 'nave_di_altri', false]);
+  if (process.env.AGGIORNA) writeFileSync(join(DATI, '..', 'prove', 'base', 'regia_midway.json'), JSON.stringify({ cambi, via }) + '\n');
+});
+
+// «Togli»: chiunque si tolga, attacchi, ronde ed episodi non restano appesi. AGGIORNA=1 riscrive l'esemplare che il gioco vola
+await prova('togliendo dalla battaglia niente resta appeso', () => {
+  const prima = JSON.parse(readFileSync(join(DATI, 'modi/midway.json'), 'utf8'));
+  const gravi = d => controlla(d, risorse(d)).filter(a => a.grado === 'errore').map(a => a.testo);
+  const liste = d => [d.flotte, ...d.flotte.map(f => f.navi), d.edifici, d.cannoni, d.ronde, d.a_terra].filter(Boolean);
+  const nomi = v => [v, ...(v.navi || [])].map(q => q.id).filter(Boolean);
+  liste(prima).forEach((l, i) => l.forEach((x, j) => {
+    const d = structuredClone(prima);
+    liste(d)[i].splice(j, 1);
+    sciogliRiferimenti(d, new Set(nomi(x)));
+    assert.deepEqual(gravi(d), [], `togliendo ${x.id || `${i}/${j}`}`);
+  }));
+  // il caso peggiore: via le portaerei giapponesi, i trasporti, una portaerei americana e un edificio su due
+  const d = structuredClone(prima);
+  const via = [...d.flotte.filter(f => ['nagumo', 'tanaka', 'turner'].includes(f.id)), ...d.edifici.filter((_, i) => i % 2)];
+  d.flotte = d.flotte.filter(f => !via.includes(f));
+  d.edifici = d.edifici.filter(e => !via.includes(e));
+  for (const f of d.flotte) f.navi = f.navi.filter(n => n.id !== 'enterprise' || !via.push(n));
+  const spariti = sciogliRiferimenti(d, new Set(via.flatMap(nomi)));
+  assert.ok(via.length > 40 && spariti.length > 3, `tolti ${via.length}, spariti ${spariti}`);
+  assert.deepEqual(gravi(d), []);
+  if (process.env.AGGIORNA) writeFileSync(join(DATI, '..', 'prove', 'base', 'regia_tolti.json'), JSON.stringify({ cambi: differenze(prima, d) }) + '\n');
+});
+
+await prova('le scene salvate si mettono insieme: per scenario vale l’ultima, i file guasti si saltano', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'scene-'));
+  const metti = (nome, testo) => writeFileSync(join(dir, nome), typeof testo === 'string' ? testo : JSON.stringify(testo));
+  metti('midway-20261229160000.json', { base: 'midway', cambi: { ambiente: { ora: 12 } } });
+  metti('midway-20261229170000.json', { base: 'midway', cambi: {} });
+  metti('midway-20261229180000.json', '{ rotto');
+  metti('natale-20261229160000.json', { base: 'midway', cambi: {} });
+  metti('op3-m1-20261229160000.json', { base: 'op3-m1', cambi: { missione: { ambiente: { ora: 9 } } } });
+  metti('LEGGIMI.md', 'niente');
+  const avvisi = console.warn;
+  console.warn = () => {};
+  try { assert.deepEqual(insieme(dir), { scene: { midway: {}, 'op3-m1': { missione: { ambiente: { ora: 9 } } } } }); assert.deepEqual(insieme(join(dir, 'non_c_è')), { scene: {} }); }
+  finally { console.warn = avvisi; }
+});
+
+await prova('il sole del disegno è quello del gioco (godot/cielo/sole_vero.gd)', () => {
+  const a = JSON.parse(readFileSync(join(DATI, 'modi/midway.json'), 'utf8')).ambiente;
+  for (const [ora, alto] of [[0, -39.31], [6.6, 20.57], [12, 83.59], [17.05, 19.76]]) assert.ok(Math.abs(altezzaSole({ ...a, ora }) - alto) < .02, `alle ${ora}: ${altezzaSole({ ...a, ora })}`);
+  assert.equal(disegnoCielo({ ...a, ora: 12 }).riga, '12:00 · sole a 84° sopra l’orizzonte');
+  assert.match(disegnoCielo({ ...a, ora: 0 }).riga, /notte/);
+  assert.ok(disegnoCielo({ ...a, ora: 12, livello: 2.5 }).svg.includes('<line'), 'col temporale piove');
 });
 
 await prova('gli strumenti valgono anche per le missioni', () => {
@@ -319,6 +390,7 @@ if (process.argv.includes('--pagina')) await prova('la pagina: trascinare, copia
       const p = await b.newPage({ viewport: misura, hasTouch: misura.width < 500 }), errori = [];
       p.on('pageerror', e => errori.push(e.message));
       p.on('console', m => m.type() === 'error' && errori.push(m.text()));
+      await p.addInitScript(() => localStorage.setItem('aurora_regia_guida', '1'));      // la guida la prova la pagina online
       // l'elenco vero più il file di prova, che sta solo nella cartella temporanea
       await p.route('**/api/elenco', async r => { const j = await (await r.fetch()).json(); j.file.push('modi/_prova.json'); await r.fulfill({ json: j }); });
       await p.goto(`${base}/laboratorio/index.html?file=${file}`);
@@ -455,6 +527,7 @@ if (process.argv.includes('--pagina')) await prova('la pagina: trascinare, copia
     for (const [width, height] of [[390, 750], [844, 340]]) {
       const c = await b.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true }), p = await c.newPage(), errori = [];
       p.on('pageerror', e => errori.push(e.message));
+      await p.addInitScript(() => localStorage.setItem('aurora_regia_guida', '1'));
       await p.goto(`${base}/laboratorio/index.html?file=${file}`);
       await p.waitForFunction(() => window.pronto);
       const piccoli = await p.evaluate(() => {

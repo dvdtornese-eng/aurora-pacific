@@ -14,8 +14,8 @@ static func vive() -> bool:
 	return attive and not is_zero_approx(Impostazioni.leggi("accesso/scossa_camera"))
 
 
-## `da` è lo scostamento di partenza, in unità dell'interfaccia
-static func entra(c: Control, da: Vector2, ritardo: float = 0.0, secondi: float = ARRIVO) -> void:
+## `da` è lo scostamento di partenza, in unità dell'interfaccia; con TRANS_BACK il pezzo passa di poco il suo posto e torna
+static func entra(c: Control, da: Vector2, ritardo: float = 0.0, secondi: float = ARRIVO, curva: Tween.TransitionType = Tween.TRANS_QUINT) -> void:
 	_ferma(c)
 	if not vive() or not c.is_inside_tree():
 		_a_posto(c)
@@ -23,7 +23,7 @@ static func entra(c: Control, da: Vector2, ritardo: float = 0.0, secondi: float 
 	c.offset_transform_enabled = true
 	c.offset_transform_position = da
 	c.modulate.a = 0.0
-	var t: Tween = c.create_tween().set_parallel(true).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
+	var t: Tween = c.create_tween().set_parallel(true).set_trans(curva).set_ease(Tween.EASE_OUT)
 	t.tween_property(c, ^"offset_transform_position", Vector2.ZERO, secondi).set_delay(ritardo)
 	t.tween_property(c, ^"modulate:a", 1.0, secondi * 0.6).set_delay(ritardo).set_trans(Tween.TRANS_SINE)
 	t.chain().tween_callback(_a_posto.bind(c))
