@@ -216,7 +216,8 @@ func _draw() -> void:
 	for capi: PackedVector2Array in piste:
 		linea(sullo_schermo(capi[0]), sullo_schermo(capi[1]), Color(0.90, 0.88, 0.80, 0.95), 2.0)
 	for l: Dictionary in luoghi:
-		scritta(Traduzioni.t(l["nome"]), sullo_schermo(Vector2(l["pos"][0], l["pos"][1])) + Vector2(0, SOTTO_LUOGO), 12, Color(CARTA, 0.85), 120.0)
+		var r: Rect2 = posto_nome(l)
+		scritta(Traduzioni.t(l["nome"]), r.get_center(), 12, Color(CARTA, 0.85), 120.0)
 	# prima ciò che sta sotto: a terra, navi, aerei
 	for genere: int in [2, 1, 0]:
 		for v: Dictionary in contatti:
@@ -255,6 +256,25 @@ func _draw() -> void:
 		scritta(Traduzioni.t("MAX ALTITUDE"), Vector2(cx, b.get_center().y - 10.0), 13, CREMA, b.size.x)
 		scritta(quota_massima().get_slice("  ", 1), Vector2(cx, b.get_center().y + 10.0), 18, CREMA, b.size.x)
 	scritta(_tocca(), Vector2(cx, b.end.y - 18.0), 15, AMBRA, b.size.x)
+
+
+## dove va il nome di un luogo: sotto, se no sopra o più giù, dove non lo copre la lettera di un obiettivo o chi gioca
+func posto_nome(l: Dictionary) -> Rect2:
+	var p: Vector2 = sullo_schermo(Vector2(l["pos"][0], l["pos"][1]))
+	var d: Vector2 = Vector2(minf(120.0, largo(Traduzioni.t(l["nome"]), 12, TemaUI.titoli())), 14.0)
+	var primo: Rect2 = Rect2(p + Vector2(0, SOTTO_LUOGO) - d / 2.0, d)
+	for y: float in [SOTTO_LUOGO, -30.0, 38.0]:
+		var r: Rect2 = Rect2(p + Vector2(0, y) - d / 2.0, d)
+		if not _coperti().any(func(q: Rect2) -> bool: return q.intersects(r)):
+			return r
+	return primo
+
+
+func _coperti() -> Array:
+	var v: Array = [Rect2(sullo_schermo(qui) - Vector2(15, 15), Vector2(30, 30))]
+	for o: Dictionary in fronti:
+		v.append(Rect2(sullo_schermo(Vector2(o["pos"].x, o["pos"].z)) + Vector2(-10, -27), Vector2(20, 20)))
+	return v
 
 
 func testi_stretti() -> PackedStringArray:
