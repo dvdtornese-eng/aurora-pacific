@@ -345,7 +345,10 @@ func prova_la_pelle_ferita_e_la_stessa_vernice() -> void:
 		uguale(_uniforme(pelle, nome), _uniforme(vernice, nome), "l'uniforme «%s» è uguale" % nome)
 	for riga: String in ["texture(orm, UV).rgb", "ALBEDO = texture(colore, UV).rgb;", "ROUGHNESS = max(m.g, ruvidita_minima);", "METALLIC = m.b;", "AO = m.r;", "AO_LIGHT_AFFECT = 0.15;", "FOG = v_aria;", "NORMAL_MAP_DEPTH = rilievo;", "BROWSER_VERTICE(MODEL_NORMAL_MATRIX * NORMAL)", "BROWSER_RIEMPI(rilievo)", "BROWSER_SOLE"]:
 		verifica(vernice.contains(riga), "la vernice fa ancora «%s»: se no va cambiata anche effetti/danni/pelle.gdshaderinc" % riga)
-	verifica(vernice.count(";\n") == 16, "la vernice non ha righe nuove (%d): se servono, vanno anche nella pelle ferita" % vernice.count(";\n"))
+	# la «velatura» (schiarire o annerire gli aerei fermi) vale 1 per chi vola: la pelle ferita non ne ha bisogno, se resta così di partenza
+	verifica(vernice.contains("uniform vec3 velatura = vec3(1.0);"), "di partenza la velatura non cambia il colore")
+	var righe: int = vernice.count(";\n") - vernice.count("ALBEDO *= velatura;\n")
+	verifica(righe == 16, "la vernice non ha righe nuove (%d): se servono, vanno anche nella pelle ferita" % righe)
 	for via: String in ["res://effetti/danni/ferita.gdshader", "res://effetti/rottami/monco.gdshader"]:
 		var testo: String = FileAccess.get_file_as_string(via)
 		verifica(testo.contains("diffuse_burley") and testo.contains("specular_schlick_ggx"), "%s: la stessa luce della vernice" % via)

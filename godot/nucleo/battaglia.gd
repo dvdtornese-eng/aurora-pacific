@@ -68,6 +68,8 @@ var postazioni: Postazioni = Postazioni.new()  ## le torrette e il traguardo dei
 var infinita: Infinita = null                 ## la regia delle battaglie che non finiscono; null in tutte le altre
 var resistenza_nuova: bool = false                     ## quanto reggono aerei e navi dal 29/12 (tiro.json «battaglia_aperta»): nella Battaglia aperta, e dove la missione la chiede
 var duello_ravvicinato: bool = false                   ## i nemici ti vengono addosso e restano (29/12): come sopra
+var duello_vivo: bool = false                          ## il duello molto ravvicinato, per ora solo della Battaglia aperta (29/12)
+var duello: Dictionary                                 ## i suoi numeri e la lente: dati/volo/duello.json
 var limite_bot: bool = false                           ## chi non è chi gioca distrugge al massimo uno su tre (29/12): come sopra
 var _giu_dai_bot: Dictionary[StringName, int] = {}        ## per gruppo, quanti ne hanno distrutti gli altri (bot_puo_finire)
 var congedati: Array[Aereo] = []              ## chi è caduto e il cui posto è stato ripreso da altri (Riserve), finché qualcuno può averlo in mente
@@ -190,7 +192,9 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	var regole: Dictionary = _dati.get("regole", {})
 	var campagna: bool = str(_dati.get("id", "")).begins_with("op")
 	resistenza_nuova = infinita != null or bool(regole.get("resistenza_nuova", campagna))
-	duello_ravvicinato = infinita != null or bool(regole.get("duello_ravvicinato", campagna))
+	duello = DatiAerei.leggi_json("res://dati/volo/duello.json")
+	duello_vivo = infinita != null or bool(regole.get("duello_vivo", false))
+	duello_ravvicinato = duello_vivo or bool(regole.get("duello_ravvicinato", campagna))
 	limite_bot = infinita != null or bool(regole.get("limite_bot", campagna))
 	if infinita == null:
 		inseguimento.quanti = int(regole.get("duello_suoi", Inseguimento.SUOI))
@@ -530,10 +534,10 @@ func _metti_nave(d: Dictionary) -> void:
 const CANNONE_RAGGIO: float = 10.0      ## m: quanto è larga una postazione contraerea [scelta di gioco]
 ## nella Battaglia aperta mezzi e cannoni a terra sono una volta e mezza, da vedere e da colpire: prima si notavano solo quando
 ## sparavano (Davide, 29/12). Le missioni aspettano il suo ok
-const TERRA_GRANDI: float = 1.5
-## carri e jeep si disegnano già 1,7 volte il vero (`ModelliLeggeri.GRANDI_A_TERRA`): sopra quello arrivano a 2 in tutto. A 1,7 × 1,5
-## un carro era più lungo di un caccia parcheggiato (foto del 29/12)
-const CARRI_GRANDI: float = 2.0 / 1.7
+const TERRA_GRANDI: float = 2.0
+## carri e jeep si disegnano già 1,7 volte il vero (`ModelliLeggeri.GRANDI_A_TERRA`): sopra quello arrivano a 2,6 in tutto. Gli aerei
+## fermi sono 1,9 volte il vero (`VistaParcheggio`): un carro resta più piccolo di un caccia
+const CARRI_GRANDI: float = 2.6 / 1.7
 
 ## hangar, baracche e file di aerei fermi: un terzo in più, se no da un chilometro erano sassolini in mezzo al verde
 const EDIFICI_GRANDI: float = 1.3
@@ -579,7 +583,7 @@ const CODA_LONTANO: float = 1300.0     ## m: fin qui ci si regola su chi si inse
 const SUOI_PRIMA_M: float = 900.0      ## m di vantaggio nel turno a chi è del duello di chi gioca
 const CODA_NEMICO: float = 230.0       ## m: a questa distanza si va alla sua stessa velocità, e si spara
 const CODA_AMICO: float = 140.0
-const CODA_APERTA: float = 180.0      ## m: col duello ravvicinato il nemico lo si tiene più vicino (Davide, 29/12: fra 120 e 250)
+const CODA_APERTA: float = 180.0      ## m: col duello ravvicinato della campagna; il duello vivo tiene il suo in duello.json (coda_m)
 const CODA_FRETTA: float = 0.05        ## m/s in più per ogni metro di troppo
 const CODA_TURBO: float = 12.0         ## m/s: vicino a chi si insegue TURBO non dà di più, se no lo si passa in due secondi
 const CODA_SCATTO: float = 0.2         ## …e per ogni metro di distanza in più
@@ -626,7 +630,10 @@ func _passo_di_chi_e_davanti() -> float:
 	_davanti = meglio.id if meglio != null else -1
 	if meglio == null:
 		return 0.0
-	var giusta: float = (CODA_APERTA if duello_ravvicinato else CODA_NEMICO) if meglio.pare_nemico(io) else CODA_AMICO
+	var coda_nemico: float = CODA_APERTA if duello_ravvicinato else CODA_NEMICO
+	if duello_vivo:
+		coda_nemico = duello["inseguimento"]["coda_m"]
+	var giusta: float = coda_nemico if meglio.pare_nemico(io) else CODA_AMICO
 	var troppo: float = io.pos.distance_to(meglio.pos) - giusta
 	volo.serrato = clampf((-troppo / giusta - 0.25) * 2.0, 0.0, 1.0)
 	if meglio.pare_nemico(io):
@@ -634,7 +641,10 @@ func _passo_di_chi_e_davanti() -> float:
 	if meglio.passo_coda > 0.0:
 		# è lui che tiene il nostro passo (Inseguimento): qui si va almeno di crociera e non si frena perché sta virando, se no
 		# ci si rallenta a vicenda un giro dopo l'altro fino a stare tutti e due appesi
-		return maxf(meglio.tas, volo.crociera()) + clampf(troppo * CODA_FRETTA, -10.0, 24.0)
+		var fretta: float = CODA_FRETTA
+		if duello_vivo:
+			fretta = duello["inseguimento"]["coda_fretta"]
+		return maxf(meglio.tas, volo.crociera()) + clampf(troppo * fretta, -10.0, 24.0)
 	return maxf(1.0, meglio.vel.dot(muso) + clampf(troppo * CODA_FRETTA * (1.0 if troppo > 0.0 else 2.0), -14.0, 24.0))
 
 

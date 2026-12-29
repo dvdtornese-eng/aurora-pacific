@@ -1,0 +1,59 @@
+{
+  "nota": "Il duello ravvicinato. Acceso nella Battaglia aperta; una missione lo accende con la regola «duello_vivo».",
+  "lente": {
+    "nota": "Col grandangolo un nemico si vede un terzo più piccolo che nel gioco di prima: con un aereo nemico davanti il campo si stringe al suo (56 gradi).",
+    "campo": 56,
+    "campo_in_piedi": 72,
+    "entra_m": 450,
+    "esce_m": 650,
+    "entra_cos": 0.8,
+    "esce_cos": 0.55,
+    "tiene_s": 1.5
+  },
+  "innesco": {
+    "nota": "Inquadrato per guarda_s entro 15 gradi dal muso, subito se si spara entro 20 gradi o lo si colpisce: il caccia entra nel duello, ci resta dura_s e le sue figure durano figure_durata volte quelle normali",
+    "entro_m": 900,
+    "guarda_cos": 0.966,
+    "spara_cos": 0.94,
+    "guarda_s": 0.4,
+    "dura_s": 12,
+    "resta_m": 600,
+    "figure_durata": 0.75,
+    "vieni_m": 300,
+    "vieni_fuga_m": 450,
+    "davanti_m": 150,
+    "fianco_m": 85,
+    "vira": 1.7,
+    "vira_ritorno": 2.8,
+    "inverti_m": 300,
+    "fretta": 1.3,
+    "voltando": 1.1,
+    "fretta_dietro": 1.7,
+    "stacco_s": 0.9,
+    "ogni_s": 2.0,
+    "stacco_vira": 2.6
+  },
+  "sotto_tiro": {
+    "nota": "Chi è colpito, o ha chi gioca che gli spara entro pochi gradi e a questa distanza, scarta subito: caccia, bombardieri, chi mitraglia. Fra uno scarto e l'altro resta un momento per colpirlo",
+    "entro_m": 700,
+    "cos": 0.985,
+    "pausa_s": 0.5,
+    "dura_s": 1.4
+  },
+  "inseguimento": {
+    "nota": "coda_m: a questa distanza l'aereo di chi gioca va alla velocità di chi insegue; vicino_m e lontano_m: più addosso il nemico allunga, più indietro aspetta; addosso_m: più vicino di così smette di volare dritto e fa la figura dopo; figure_virata: quanto sono strette le sue virate (1 = come prima: meno, esce meno dallo schermo); coda_fretta: m/s in più per ogni metro di troppo; aspetta e aspetta_max: di quanto rallenta il nemico rimasto avanti; ritorno: volte la velocità di chi gioca, tornando",
+    "coda_m": 90,
+    "vicino_m": 70,
+    "lontano_m": 105,
+    "addosso_m": 55,
+    "figure_virata": 0.82,
+    "coda_fretta": 0.12,
+    "aspetta": 0.16,
+    "aspetta_max": 24,
+    "ritorno": 1.25,
+    "incontro_m": 420,
+    "fianco_m": 90,
+    "passo_avanti": 1.6,
+    "mirato_cos": 0.975
+  }
+}
