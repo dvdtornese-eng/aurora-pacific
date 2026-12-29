@@ -58,8 +58,9 @@ func _affonda(io: bool) -> Dictionary:
 	var b: Battaglia = Battaglia.new()
 	b.prepara(Campagna.missione(&"op3-m3"), 1)
 	b.per_nave[&"kaga"].resiste = 2
-	for i: int in 2:
-		b.colpisci(&"kaga", b.giocatore.id if io else -1)
+	for i: int in 8:                                  # quanti colpi servono lo dicono le regole in vigore
+		if not b.per_nave[&"kaga"].affonda:
+			b.colpisci(&"kaga", b.giocatore.id if io else -1)
 	verifica(b.per_nave[&"kaga"].affonda, "la Kaga affonda")
 	b.passo(ComandiVolo.new())
 	return b.resoconto()
