@@ -255,8 +255,10 @@ la schiacciava e il mondo non tornava al suo volume.
 
 **La Battaglia aperta (28/12).** L'allarme dei tuoi non dipende dalla distanza: nave o base a 8-16 km erano mute (oltre
 `max`) o sotto il motore. `sirena_mia` e `allarme_mio` (`"sempre": true`, evento `ALLARME` → `ai_miei`) stanno alla loro
-`unit` sulla direzione vera e calano al massimo di 8 dB, con una pausa loro: la sirena di un nemico non le mangia. Le
-conferme (`a_segno`, `abbattuto`) stanno sul bus Interfaccia: un radiogramma le abbassava di 16 dB. La scena `atollo`
+`unit` sulla direzione vera e calano al massimo di 8 dB, con una pausa loro: la sirena di un nemico non le mangia.
+L'abbattimento sotto un radiogramma scende di 4 dB e non di 16 (`conferme.radio_db`); i colpi a segno restano com'erano,
+alzati coprivano le voci. Il caccia che cade ancora intero si vede scoppiare e ora si sente dal suo posto, col ritardo del
+suono (`ABBATTUTO` → `scoppia`, scheda `scoppio_caduto`). La scena `atollo`
 registra la partita vera col pilota delle prove e `analizza.py` ci guarda picco e volume, motore contro tutto il resto dal
 telefono, musica dall'inizio e al passo, abbattimenti che si staccano (`--solo atollo`; guasti `conferme_fioche`,
 `sirena_corta`).

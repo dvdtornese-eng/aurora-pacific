@@ -130,6 +130,11 @@ func evento(e: Evento) -> void:
 		# l'aereo che esplode l'ha già detto l'abbattimento; un amico non è un bersaglio
 		if not (e.tipo == Evento.Tipo.ESPLOSIONE and e.nome == &"aereo") and not _amico(e, p, io):
 			_metti_in_coda(riga["da_me"], e, true)
+	# chi cade ancora intero si vede scoppiare (effetti._abbattuto): lo si sente da lì. Chi è andato in pezzi ha già la sua
+	if riga.has("scoppia") and not mio:
+		var cade: Aereo = p.mezzo(e.chi) as Aereo
+		if cade != null and not (cade.danni != null and (cade.danni as Danni).stato in [Danni.Stato.ESPLOSO, Danni.Stato.SCHIANTATO]):
+			_metti_in_coda(riga["scoppia"], e, false)
 	# le pallottole su un cannone, un carro o un mezzo da sbarco: il nucleo non dice chi è stato preso, lo si guarda qui
 	if riga.has("da_me_su_bersaglio") and io != null and e.da == io.id and e.chi < 0 and _su_un_bersaglio(e, p, io):
 		_metti_in_coda(riga["da_me_su_bersaglio"], e, true)
@@ -252,6 +257,11 @@ func _suona(v: Dictionary, nel_mondo: bool, distanza: float) -> void:
 		var conferme: Dictionary = tab.grezza.get("conferme", {})
 		if voce_nuova != null and conferme.has(chiave):
 			_botta_s = maxf(_botta_s, float(conferme[chiave]))
+			# la radio abbassa il mondo di 16 dB: l'abbattimento scende molto meno
+			var ridato: float = float((conferme.get("radio_db", {}) as Dictionary).get(chiave, -INF)) - abbassamento
+			if ridato > 0.0 and abbassamento < 0.0:
+				voce_nuova.db += ridato
+				voci.applica(voce_nuova)
 
 
 func _senti_combattimento(e: Evento, io: Aereo, mio: bool) -> void:

@@ -118,13 +118,40 @@ func prova_l_allarme_dei_tuoi_arriva_da_ogni_distanza() -> void:
 	verifica(_voce(&"sirena") == null and _voce(&"sirena_mia") != null, "la sirena di una base nemica a 15 km non si sente")
 
 
-## «esplosione e suono che danno gusto»: i radiogrammi abbassano il mondo di 16 dB, ma non il colpo a segno né l'abbattimento
-func prova_la_radio_non_abbassa_le_conferme() -> void:
-	var t: TabellaSuoni = TabellaSuoni.unica()
-	for chiave: String in (t.grezza["conferme"] as Dictionary):
-		if t.schede.has(StringName(chiave)):
-			verifica(not BusAudio.MONDO.has(t.scheda(StringName(chiave)).bus) and t.scheda(StringName(chiave)).bus != &"Voci",
-					"%s sta su un bus che la radio non abbassa (%s)" % [chiave, t.scheda(StringName(chiave)).bus])
+## «esplosione e suono che danno gusto»: la radio abbassa il mondo di 16 dB, l'abbattimento molto meno
+func prova_la_radio_non_abbassa_l_abbattimento() -> void:
+	_monta()
+	var zero: Aereo = _nemico(80, p.giocatore.pos + Vector3(300.0, 0.0, 0.0), Vector3(100.0, 0.0, 0.0))
+	_avanti(0.1)
+	d.abbassamento = -16.0      # come mentre parla la radio
+	var giu: Evento = Evento.new(Evento.Tipo.ABBATTUTO, zero.pos)
+	giu.chi = zero.id
+	giu.da = p.giocatore.id
+	d.evento(giu)
+	var suo: VoceAudio = _voce(&"abbattuto")
+	verifica(suo != null and suo.db - 16.0 > suo.scheda.db - 6.0, "l'abbattimento sotto la radio perde pochi dB (%.1f)" % (suo.db - 16.0 - suo.scheda.db if suo != null else -99.0))
+
+
+## chi cade scoppia (si vede la vampata): lo si sente dal suo posto, dopo il tempo che ci mette il suono
+func prova_chi_cade_scoppia_e_si_sente() -> void:
+	_monta()
+	var zero: Aereo = _nemico(80, p.giocatore.pos + Vector3(300.0, 0.0, 0.0), Vector3(100.0, 0.0, 0.0))
+	_avanti(0.1)
+	var giu: Evento = Evento.new(Evento.Tipo.ABBATTUTO, zero.pos)
+	giu.chi = zero.id
+	giu.da = p.giocatore.id
+	d.evento(giu)
+	verifica(_voce(&"abbattuto") != null and _in_viaggio().has("scoppio_caduto"), "la conferma subito, lo scoppio è in viaggio")
+	_avanti(1.2)
+	verifica(_voce(&"scoppio_caduto") != null, "e poi arriva")
+	# chi è andato in pezzi ha già la sua esplosione: non due
+	var pezzi: Aereo = _nemico(81, p.giocatore.pos + Vector3(300.0, 0.0, 0.0), Vector3(100.0, 0.0, 0.0))
+	pezzi.danni = Danni.new()
+	(pezzi.danni as Danni).stato = Danni.Stato.ESPLOSO
+	var botto: Evento = Evento.new(Evento.Tipo.ABBATTUTO, pezzi.pos)
+	botto.chi = pezzi.id
+	d.evento(botto)
+	verifica(not _in_viaggio().has("scoppio_caduto"), "per chi è esploso non si raddoppia")
 
 
 func _voce(chiave: StringName) -> VoceAudio:
