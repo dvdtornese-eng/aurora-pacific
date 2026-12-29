@@ -13,6 +13,10 @@ func _apri() -> Battaglia:
 func prova_nella_battaglia_aperta_mezzi_e_cannoni_sono_una_volta_e_mezza() -> void:
 	var b: Battaglia = _apri()
 	uguale(b.scala_terra(), Battaglia.TERRA_GRANDI, "è la Battaglia aperta")
+	var carri: Array = b.installazioni.values().filter(func(x: Installazione) -> bool: return x is Veicolo and x.tipo in TipiAgenti.LEGGERI)
+	verifica(not carri.is_empty(), "ci sono carri e jeep")
+	for x: Veicolo in carri:
+		vicino(x.grandezza * ModelliLeggeri.GRANDI_A_TERRA, 2.0, 0.001, "%s: due volte il vero in tutto" % x.nome)
 	var cannoni: int = 0
 	var edifici: int = 0
 	for x: Installazione in b.installazioni.values():
