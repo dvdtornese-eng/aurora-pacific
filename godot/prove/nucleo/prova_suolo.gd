@@ -88,3 +88,35 @@ func prova_addosso_alla_nave() -> void:
 			break
 	verifica(b.storia.scattati.has(&"tocca"), "arriva sul ponte")
 	verifica(b.storia.scattati.has(&"sentito"), "e i colpi del copione contano per le condizioni")
+
+
+## la scorciatoia del terreno (`tetto_suolo`) non cambia una quota né una scelta di rotta: si confronta col conto lungo, a tappeto
+## sulle mappe della Battaglia aperta e fitto attorno alle isole
+func prova_la_scorciatoia_del_terreno_non_cambia_niente() -> void:
+	var mondo: MondoSim = MondoSim.new()
+	mondo.apri("midway", "midway_isole")
+	var caso: RandomNumberGenerator = RandomNumberGenerator.new()
+	caso.seed = 7
+	var diversi: int = 0
+	var in_terra: int = 0
+	for n: int in 40000:
+		var largo: float = 24000.0 if n % 2 == 0 else 6000.0
+		var x: float = caso.randf_range(-largo, largo) - 3000.0 * float(n % 2)
+		var z: float = caso.randf_range(-largo, largo) - 3000.0 * float(n % 2)
+		var lungo: float = maxf(maxf(mondo._terra.quota(x, z), 0.0), mondo._attorno.quota(x, z))
+		if mondo.quota_suolo(x, z) != lungo or mondo.tetto_suolo(x, z) < lungo:
+			diversi += 1
+		if lungo > 0.0:
+			in_terra += 1
+		var y: float = caso.randf_range(5.0, 900.0)
+		var vx: float = caso.randf_range(-150.0, 150.0)
+		var vz: float = caso.randf_range(-150.0, 150.0)
+		var libera: bool = true
+		for i: int in range(1, 13):
+			var q: float = mondo._attorno.quota(x + vx * i, z + vz * i)
+			if q > 1.0 and q > y - 90.0:
+				libera = false
+		if mondo._libera(x, y, z, vx, vz) != libera:
+			diversi += 1
+	uguale(diversi, 0, "quote e strade uguali al conto lungo")
+	verifica(in_terra > 1000, "le domande toccano anche la terra (%d)" % in_terra)

@@ -211,11 +211,10 @@ func _traguardato(partita: Partita, io: Aereo, muso: Vector3) -> Mezzo:
 	var scarto: float = CONO_SGUARDO
 	for lista: Array in [partita.aerei, partita.navi, partita.altri]:
 		for m: Mezzo in lista:
-			if m == io or not m.vivo or m is Ordigno or m.visto_come == &"niente" or _sul_ponte(m):
-				continue
 			var v: Vector3 = m.pos - io.pos
 			var d: float = v.length()
-			if d < 1.0 or d > SGUARDO_M[genere(m)]:
+			# prima la distanza: scarta quasi tutto senza altre domande (9000 = la portata più lunga di SGUARDO_M)
+			if d > 9000.0 or d < 1.0 or m == io or not m.vivo or m is Ordigno or m.visto_come == &"niente" or _sul_ponte(m) or d > SGUARDO_M[genere(m)]:
 				continue
 			var a: float = muso.angle_to(v / d)
 			if a < scarto:
@@ -375,7 +374,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	var lasciati: Dictionary[int, bool] = {}      # nemici che se ne vanno: un puntino sbiadito, né cerchio né freccia
 	for lista: Array in [partita.aerei, partita.navi, partita.altri]:
 		for m: Mezzo in lista:
-			if m == io or not m.vivo or not segnabile(m):
+			if m is Batteria or m is Ordigno or m == io or not m.vivo or not segnabile(m):     # le armi delle navi: centinaia, mai segnate
 				continue
 			var mio_obiettivo: bool = obiettivi.has(m.id)
 			# chi è ben oltre la portata non costa nemmeno il calcolo della posizione sullo schermo
