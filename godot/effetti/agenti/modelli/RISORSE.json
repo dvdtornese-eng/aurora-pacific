@@ -77,6 +77,62 @@
    "autore": "BedoyaCamilo (Sketchfab)",
    "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab",
    "modifiche": "Modificato: triangoli ridotti, orientato, portato a 3.33 m e texture ridotta a 128 px"
+  },
+  {
+   "file": "fermo_f4f.res",
+   "origine": "Copia alleggerita di mezzi/aerei/f4f/f4f_lontano.glb (cotta il 29/12 con strumenti/mondo/cuoci_fermi.gd), per gli aerei fermi sul campo. Originale: https://sketchfab.com/3d-models/grumman-f4f-wildcat-airplane-ac26b8bf6be44ba7b903ca7fbdedf7e4 «Grumman F4F Wildcat Airplane». Sedile, cruscotto e manetta da https://sketchfab.com/3d-models/douglas-tbd-devastator-5e8ae7e285d74f59b77fcbbd6a351f96 «Douglas TBD Devastator»",
+   "licenza": "cc-by-4.0",
+   "autore": "Kohl 3D (Sketchfab: rojatsu); sedile, cruscotto e manetta: helijah (Sketchfab)",
+   "modifiche": "Modificato: vertici saldati e triangoli ridotti",
+   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab"
+  },
+  {
+   "file": "fermo_sbd.res",
+   "origine": "Copia alleggerita di mezzi/aerei/sbd/sbd_lontano.glb (cotta il 29/12 con strumenti/mondo/cuoci_fermi.gd), per gli aerei fermi sul campo. Originale: https://sketchfab.com/3d-models/85bce7afc5f04c049f5eed527ca54401 «Douglas SBD Dauntless — 2106»",
+   "licenza": "cc0",
+   "autore": "mgg8 (Sketchfab)",
+   "modifiche": "Modificato: vertici saldati e triangoli ridotti",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
+  },
+  {
+   "file": "fermo_tbf.res",
+   "origine": "Copia alleggerita di mezzi/aerei/tbf/tbf_lontano.glb (cotta il 29/12 con strumenti/mondo/cuoci_fermi.gd), per gli aerei fermi sul campo. Originale: https://sketchfab.com/3d-models/4db814ed356a498cabe4badafd06ff6c «Grumman Tbm Avenger»; la mitragliatrice della torretta da https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798 «North American B-25 Mitchell» di mgg8 (CC0)",
+   "licenza": "cc-by-4.0",
+   "autore": "helijah (https://sketchfab.com/helijah); mitragliatrice: mgg8",
+   "modifiche": "Modificato: vertici saldati e triangoli ridotti",
+   "prova_licenza": "Pagina di Sketchfab e dati dentro il file, letti il 22/12/2026: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+   "file": "fermo_pby.res",
+   "origine": "Copia alleggerita di mezzi/aerei/pby/pby_lontano.glb (cotta il 29/12 con strumenti/mondo/cuoci_fermi.gd), per gli aerei fermi sul campo. Originale: https://sketchfab.com/3d-models/3d59b109c8b741ebad48cb9bc346679a «PBY-6A Catalina»",
+   "licenza": "cc0",
+   "autore": "mgg8 (Sketchfab)",
+   "modifiche": "Modificato: vertici saldati e triangoli ridotti",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
+  },
+  {
+   "file": "fermo_c47.res",
+   "origine": "Copia alleggerita di mezzi/aerei/c47/c47_lontano.glb (cotta il 29/12 con strumenti/mondo/cuoci_fermi.gd), per gli aerei fermi sul campo. Originale: https://sketchfab.com/3d-models/35da2958566f421593bcc2dac9c3b762 «Douglas C-47B Dakota IV — KN645»",
+   "licenza": "cc0",
+   "autore": "mgg8 (Sketchfab)",
+   "modifiche": "Modificato: vertici saldati e triangoli ridotti",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
+  },
+  {
+   "file": "fermo_a6m.res",
+   "origine": "Copia alleggerita di mezzi/aerei/a6m/a6m_lontano.glb (cotta il 29/12 con strumenti/mondo/cuoci_fermi.gd), per gli aerei fermi sul campo. Originale: https://sketchfab.com/3d-models/d4c7c301d2754e9da0a37e9992886a2a «Mitsubishi A6M5 Zero — 61-120»",
+   "licenza": "cc0",
+   "autore": "mgg8 (Sketchfab)",
+   "modifiche": "Modificato: vertici saldati e triangoli ridotti",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
+  },
+  {
+   "file": "fermo_b5n.res",
+   "origine": "Copia alleggerita di mezzi/aerei/b5n/b5n_lontano.glb (cotta il 29/12 con strumenti/mondo/cuoci_fermi.gd), per gli aerei fermi sul campo. Originale: https://sketchfab.com/3d-models/030b98bbffd6481ebc86f6133e42ebcd «Nakajima B5N \"Kate\"»; sedili e cloche da https://sketchfab.com/3d-models/d4c7c301d2754e9da0a37e9992886a2a «Mitsubishi Zero», mitragliatrice da https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798 «North American B-25 Mitchell», tutti e due di mgg8 (CC0)",
+   "licenza": "cc-by-4.0",
+   "autore": "helijah (https://sketchfab.com/helijah); sedili, cloche e mitragliatrice: mgg8",
+   "modifiche": "Modificato: vertici saldati e triangoli ridotti",
+   "prova_licenza": "Pagina di Sketchfab e dati dentro il file, letti il 22/12/2026: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"
   }
  ]
 }
