@@ -37,7 +37,7 @@ fs.mkdirSync(IN, { recursive: true });
 const aperto = fs.mkdtempSync(path.join(os.tmpdir(), 'risorse-web-'));
 esegui('zip aperto', 'unzip', ['-q', ZIP, '-d', aperto]);
 if (op.strette !== 'false') {      // false: come le lascia Godot, per misurare la differenza o per capire se un difetto viene da lì
-  const strette = await stringiCartella(aperto);
+  const strette = stringiCartella(aperto);
   if (!strette.quanti) { console.error('STRETTE: FAIL · nessuna risorsa ripacchettata: Godot ha cambiato formato?'); process.exit(1); }
   if (!strette.fissi) { console.error('STRETTE: FAIL · nessun numero di nodo trovato: ogni aggiornamento farebbe riscaricare tutti i modelli'); process.exit(1); }
   console.log(`STRETTE: PASS · ${strette.quanti} risorse, da ${(strette.prima / 1048576).toFixed(1)} a ${(strette.dopo / 1048576).toFixed(1)} MB, ${strette.fissi} numeri di nodo resi fissi`);

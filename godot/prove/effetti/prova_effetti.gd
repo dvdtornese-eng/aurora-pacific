@@ -277,7 +277,7 @@ func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
 	# (senza schermo il disegno non tiene i numeri: si guarda ciò che resta nello script)
 	vicino(fx.traccianti._vampa_fino[0], Mondo.tempo + Traccianti.DURATA_VAMPA_NAVE, 0.001, "dura abbastanza da vederlo")
 	verifica(fx.traccianti._accese.is_empty(), "e resta sul ponte, non segue nessun muso")
-	verifica((load("res://effetti/traccianti/traccianti.gdshader") as Shader).code.contains("gr = max(gr, length(p) * px1 * 1.3);"), "da lontano resta grande qualche punto")
+	verifica((load("res://effetti/traccianti/traccianti.gdshader") as Shader).code.contains("classe > 1.1) gr = max("), "da lontano resta grande qualche punto")
 	fx.queue_free()
 	var e: Effetti = _effetti()
 	var a: Aereo = _aereo(1, &"f4f")
@@ -570,8 +570,7 @@ func prova_lo_sparo_e_aria_e_fumo_non_una_linea_gialla() -> void:
 		var c: PackedFloat64Array = codice.get_slice("const vec3 %s = vec3(" % nome, 1).get_slice(")", 0).split_floats(",")
 		verifica(c.size() == 3 and c[0] >= 0.95 and c[1] >= 0.85 and c[2] >= 0.65, "%s è un bianco caldo, non giallo %s" % [nome, c])
 	uguale(codice.count("texture(foglio"), 1, "dal foglio si prende solo lo sbuffo di fumo")
-	verifica(codice.contains("c * a * clamp(tinta.r * 1.5, tinta.g, 0.8)") and codice.contains("c * a * clamp(tinta.r * 2.0, 0.32, 1.0)")
-			and codice.contains("c * a * clamp(tinta.r * 2.0, 0.14, 1.0)"),
+	verifica(codice.contains("c * a * clamp(tinta.r * 1.5, tinta.g, 0.8)") and codice.contains("c * a * clamp(tinta.r * 2.0, classe > 1.1 ? 0.32 : 0.14, 1.0)"),
 			"proiettile e vampa seguono la luce dell'ora: all'alba, com'è a Midway, non sono mattoncini bianchi")
 	verifica(codice.contains("classe < 0.5 && VERTEX.z < 0.5") and codice.contains("if (classe > 2.5) {"), "ogni colpo ha la sua scia")
 	var piena: float = codice.get_slice("const float SCIA_PIENA = ", 1).to_float()

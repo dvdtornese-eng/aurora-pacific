@@ -75,7 +75,7 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	return {
 		"teatro": t["id"], "ambiente": amb, "durata_prevista_s": [150, 330],
 		"area": {"centro": t["centro"], "raggio_m": RAGGIO, "tetto_m": 5000, "richiamo": "dogfight.radio.torna"},
-		"regole": {"attaccanti_sul_giocatore_max": 2, "benzina": false}, "punti": {"lontano": ScritturaModi.punto([t["centro"][0], 2500, t["centro"][1]], rotta, RAGGIO + 4000.0)},
+		"regole": {"attaccanti_sul_giocatore_max": 2}, "punti": {"lontano": ScritturaModi.punto([t["centro"][0], 2500, t["centro"][1]], rotta, RAGGIO + 4000.0)},
 		"giocatore": ScritturaModi.giocatore(s, qui, rotta),
 		"gruppi": gruppi, "navi": [], "bersagli": [], "contraerea": [],
 		"obiettivi": [{"id": "cielo", "genere": "principale", "testo": "dogfight.obiettivo.cielo", "segna": tutti,

@@ -203,43 +203,7 @@ func prova_aspetto_della_contraerea() -> void:
 			if strato["disegno"] is int and strato["disegno"] == RicetteScoppi.BAGLIORE:
 				verifica(float(strato["r0"][1]) <= 15.0 and float(strato["vita"][1]) <= 0.2, "da lontano, di giorno, un punto che scatta")
 	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
-	verifica(codice.contains("0.0065 * min(VIEWPORT_SIZE.x, VIEWPORT_SIZE.y)"), "il lampo cresce coi punti del lato corto dello schermo")
-
-
-## (29/12, sera) i lampi erano più grandi della nave, tagliati dallo scafo e sospesi sopra il ponte: misura con un tetto, quadro davanti a ciò che
-## illumina, forma che cambia con l'angolo, e ogni vampa su un'arma del modello
-func prova_lampi_dentro_la_nave() -> void:
-	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
-	var tetto: float = float(codice.get_slice("const float LAMPO_MAX = ", 1).get_slice(";", 0))
-	verifica(tetto >= 3.0 and tetto <= 7.0 and codice.contains(", LAMPO_MAX));"), "da lontano il lampo resta sotto i sette metri")
-	verifica(not codice.contains("ALONE_LAMPO"), "niente alone largo il doppio attorno al lampo")
-	verifica(codice.contains("p = (p + di_lato * gr * 0.45) * stretto;"), "il quadro sta davanti allo scafo, non dentro")
-	var particelle: String = (load("res://effetti/scoppi/particelle.gdshader") as Shader).code
-	verifica(particelle.contains("centro += n * via;"), "e così gli aloni degli scoppi")
-	for nome: StringName in RicetteScoppi.TUTTE:
-		for strato: Dictionary in RicetteScoppi.TUTTE[nome]["strati"]:
-			if strato["disegno"] is int and strato["disegno"] == RicetteScoppi.BAGLIORE:
-				verifica(float(strato["r0"][1]) <= 34.0, "%s: l'alone non è più largo di una portaerei" % nome)
-	var nave := Nave.new()
-	nave.tipo = &"akagi"
-	nave.pos = Vector3(500.0, 0.0, -900.0)
-	nave.assetto = Basis(Vector3.UP, 0.7)
-	var bordo := Batteria.new()
-	bordo.a_bordo = nave
-	var s: SchedaMezzo = SchedaMezzo.di(&"akagi", &"nave")
-	for p: int in 16:
-		var dove: Vector3 = Effetti.alla_bocca(FuocoDiBordo.postazione(nave, p, 16), Vector3.UP, bordo)
-		var qui: Vector3 = nave.assetto.inverse() * (dove - nave.pos)
-		var vicina: float = INF
-		for i: int in s.punti[&"bocche"].size():
-			vicina = minf(vicina, qui.distance_to(s.punto(&"bocche", i)))
-		verifica(vicina < 0.01, "canna %d: su un'arma del modello" % p)
-	var terra := Batteria.new()
-	terra.pos = Vector3(100.0, 3.0, 40.0)
-	verifica(Effetti.alla_bocca(terra.pos + Vector3(7.0, 1.6, 0.0), Vector3.FORWARD, terra).distance_to(terra.pos) < 3.5, "a terra il lampo esce dalla postazione, non dall'erba attorno")
-	var spoglia := Nave.new()
-	spoglia.tipo = &"nessuna"
-	uguale(Effetti.alla_bocca(Vector3.ONE, Vector3.UP, spoglia), Vector3.ONE, "senza armi nella scheda resta dov'era")
+	verifica(codice.contains("0.009 * min(VIEWPORT_SIZE.x, VIEWPORT_SIZE.y)"), "il lampo cresce coi punti del lato corto dello schermo")
 
 
 ## (29/12) a parità di costo. L'alone è una particella dell'effetto, al posto di un'altra: il totale non cresce

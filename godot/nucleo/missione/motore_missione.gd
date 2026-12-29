@@ -176,8 +176,7 @@ func aspetta(b: Battaglia) -> Dictionary:
 
 
 ## i gruppi che, ridotti a troppo pochi, fanno perdere la missione: direttamente, o attraverso l'obiettivo o l'innesco che la sconfitta nomina
-## `a_terra`: anche gli edifici da tenere in piedi
-func preziosi(a_terra: bool = false) -> Array[StringName]:
+func preziosi() -> Array[StringName]:
 	var r: Array[StringName] = []
 	var da_vedere: Array = [((dati["esito"] as Dictionary)["sconfitta"] as Dictionary)["se"]]
 	var visti: Array[String] = []
@@ -201,10 +200,6 @@ func preziosi(a_terra: bool = false) -> Array[StringName]:
 				if c.has("al_massimo"):
 					for g: Variant in _nomi(c["gruppo"]):
 						r.append(StringName(g))
-			"bersagli":
-				if a_terra:
-					for x: Variant in c["elenco"]:
-						r.append(StringName(x))
 	return r
 
 

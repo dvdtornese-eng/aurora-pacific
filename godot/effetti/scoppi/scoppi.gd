@@ -527,7 +527,7 @@ func _materiale(strati: Array, fogli: Array) -> ShaderMaterial:
 		foglio.append(Vector4(s["foglio_n"], s["tempo"], s["posa"] if s["forma"] == "scintilla" else s["dirada"], 1.0 if s["ripete"] else 0.0))
 		luce.append(Vector4(-1.0 if s["acqua"] else float(s["emissione"]), s["spegne"], s["giorno"], s["sotto"]))
 		altro.append(Vector4(s["primo"], s["cala"], s["sparpaglia"], s["lontano"] if float(s["lontano"]) > 0.0 else -float(s["senza_aria"])))
-	assert(strati.size() <= 15, "Scoppi: troppi strati")
+	assert(strati.size() <= 13, "Scoppi: troppi strati")
 	m.set_shader_parameter(&"moto", moto)
 	m.set_shader_parameter(&"misura", misura)
 	m.set_shader_parameter(&"foglio", foglio)

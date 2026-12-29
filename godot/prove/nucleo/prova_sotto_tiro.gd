@@ -77,51 +77,6 @@ func prova_nessuno_tira_dritto_sotto_tiro() -> void:
 	verifica(svelto * 10 <= davanti, "chi sta davanti va più svelto di chi gioca per %d passi su %d" % [svelto, davanti])
 
 
-## chi va a cercare i nemici ne ha sempre uno addosso, lo vede e può sparargli
-func prova_chi_cerca_un_nemico_lo_trova() -> void:
-	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f6f", "seme": 2})
-	m["difficolta"] = "medio"
-	m["senza_danni"] = true
-	var b: Battaglia = Battaglia.new()
-	b.prepara(m, 2)
-	var chi: Pollice = Pollice.new()
-	var da: float = 0.0
-	var prima: int = -1
-	var guardati: int = 0
-	var vicini: int = 0
-	var vuoto: float = 0.0
-	var vuoto_max: float = 0.0
-	while b.secondi() < 90.0 and not b.finita:
-		var io: Aereo = b.giocatore
-		if chi.preda == null or not chi.preda.vivo or b.secondi() - da > 25.0:
-			var voto: float = INF
-			chi.preda = null
-			for a: Aereo in b.aerei:
-				var d: float = a.pos.distance_to(io.pos)
-				if a.vivo and not a.a_terra and a.squadra != io.squadra and not a.modello is Rullaggio and a.pos.y > 120.0 and a.id != prima and d < voto:
-					voto = d
-					chi.preda = a
-			prima = chi.preda.id if chi.preda != null else -1
-			da = b.secondi()
-		var c: ComandiVolo = chi.decidi(b)
-		b.eventi.clear()
-		b.passo(c)
-		b.passo_n += 1
-		if b.passo_n % 15 != 0 or b.secondi() < 15.0:
-			continue
-		var primo: float = INF
-		for a: Aereo in b.aerei:
-			if a.vivo and not a.a_terra and a.squadra != io.squadra:
-				primo = minf(primo, a.pos.distance_to(io.pos))
-		guardati += 1
-		vicini += int(primo < 400.0)
-		vuoto = 0.0 if primo < 700.0 else vuoto + 0.25
-		vuoto_max = maxf(vuoto_max, vuoto)
-	nota("un nemico entro 400 m per il %d%% del tempo, il vuoto più lungo %.0f s" % [vicini * 100 / guardati, vuoto_max])
-	verifica(vicini * 10 >= guardati * 6, "ha un nemico entro 400 m solo per il %d%% del tempo" % (vicini * 100 / guardati))
-	verifica(vuoto_max <= 15.0, "resta senza nessuno attorno per %.0f s" % vuoto_max)
-
-
 ## ogni figura dei dati si può eseguire: ha i tratti, ogni tratto finisce, i caratteri nominano solo figure che esistono
 func prova_le_figure_sono_scritte_bene() -> void:
 	var d: Dictionary = Battaglia.new().vicino.dati

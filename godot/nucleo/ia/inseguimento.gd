@@ -166,18 +166,12 @@ func _scegli_suoi(b: Battaglia, io: Aereo) -> void:
 				and a.squadra != io.squadra and not (a.danni as Danni).fuori_combattimento() \
 				and (suo or a.secondi_carrello <= 0.0 or a.carrello < 0.05) \
 				and a.pos.distance_squared_to(io.pos) < (MOLLA_M * MOLLA_M if suo else chiama_m * chiama_m)
-		# nel duello vivo i nemici vanno più piano di chi gioca: chi gli resta alle spalle lascia il posto a uno che ha davanti
-		if suo and b.duello_vivo and not ingaggiati.has(a.id) and DuelloVicino.rimasto_indietro(io, a, float(b.duello["inseguimento"]["lascia_m"])):
-			va = false
 		if suo and not va:
 			suoi.erase(a.id)
 		elif not suo and va:
 			liberi.append(a)
 	if suoi.size() < quanti:
-		var voto: Callable = func(a: Aereo) -> float:
-			var r: Vector3 = a.pos - io.pos
-			return r.length() * (1.6 - r.normalized().dot(io.avanti())) if b.duello_vivo else r.length()      # meglio chi è davanti
-		liberi.sort_custom(func(x: Aereo, y: Aereo) -> bool: return voto.call(x) < voto.call(y))
+		liberi.sort_custom(func(x: Aereo, y: Aereo) -> bool: return x.pos.distance_squared_to(io.pos) < y.pos.distance_squared_to(io.pos))
 		for a: Aereo in liberi.slice(0, quanti - suoi.size()):
 			suoi[a.id] = true
 
@@ -278,10 +272,8 @@ func _scarto_secco(b: Battaglia, a: Aereo) -> void:
 	var muso: Vector3 = a.avanti()
 	var destra: Vector3 = muso.cross(Vector3.UP).normalized() * (1.0 if ((n + a.id) / 3) % 2 == 0 else -1.0)
 	var alto: float = a.pos.y - b.mondo.quota_suolo(a.pos.x, a.pos.z)
-	# vicino alle nuvole non si sale più, si scarta di lato e giù: di cabrata in cabrata il duello finiva sopra le nuvole
-	var alta: bool = a.pos.y > float(b.duello["sotto_tiro"]["cima_m"]) and alto > 350.0
-	var dir: Vector3 = muso * 0.3 + destra * 0.95 + Vector3.UP * (-0.3 if alta else 0.25)
-	match 2 if alta and (n + a.id) % 3 == 1 else (n + a.id) % 3:
+	var dir: Vector3 = muso * 0.3 + destra * 0.95 + Vector3.UP * 0.25
+	match (n + a.id) % 3:
 		1:
 			dir = muso * 0.45 + destra * 0.3 + Vector3.UP * 0.85
 		2:

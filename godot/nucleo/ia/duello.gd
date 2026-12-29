@@ -31,7 +31,6 @@ class Duellante extends RefCounted:
 	var scarto_a: int = -100000         ## passo dell'ultimo scarto per un colpo
 	var colpito_a: float = -100.0
 	var posto: int = 0
-	var sotto: int = 0                  ## passi di fila col fuoco di chi gioca addosso
 	var quota: float = 0.0              ## a che quota è cominciato il duello
 	var caso: Caso
 
@@ -72,14 +71,14 @@ func _arruola(b: Battaglia, io: Aereo) -> void:
 	for id: int in duellanti.keys():
 		var a: Aereo = b.aereo_di(id)
 		if a == null or not a.vivo or io == null or not b.inseguimento.suoi.has(id) or a.pos.distance_to(io.pos) > float(n["esce_m"]) \
-				or rimasto_indietro(io, a, float(n["dietro_m"]) * 1.5):
+				or _rimasto_indietro(io, a, float(n["dietro_m"]) * 1.5):
 			duellanti.erase(id)
 			_lascia(a)
 	if io == null:
 		return
 	for a: Aereo in b.aerei:
 		if duellanti.has(a.id) or not b.inseguimento.suoi.has(a.id) or not a.vivo or a.a_terra or a.modello is Rullaggio \
-				or a.pos.distance_to(io.pos) > float(n["entra_m"]) or rimasto_indietro(io, a, float(n["dietro_m"])):
+				or a.pos.distance_to(io.pos) > float(n["entra_m"]) or _rimasto_indietro(io, a, float(n["dietro_m"])):
 			continue
 		var q: Duellante = Duellante.new()
 		q.caso = Caso.new((a.id * 7331 + b.passo_n * 17 + 5) & Numeri.M32)
@@ -140,7 +139,7 @@ func carattere(a: Aereo) -> String:
 
 
 ## chi gioca se n'è andato dritto e l'ha lasciato alle spalle: il duello è finito, tocca a chi ha davanti
-static func rimasto_indietro(io: Aereo, a: Aereo, oltre: float) -> bool:
+static func _rimasto_indietro(io: Aereo, a: Aereo, oltre: float) -> bool:
 	var r: Vector3 = a.pos - io.pos
 	return r.dot(io.avanti()) < 0.0 and r.length() > oltre
 
@@ -174,16 +173,10 @@ func _conduci(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 		if (b.passo_n - q.scarto_a) * Battaglia.DT > float(n["scarta_ogni_s"][liv]) and q.fase != Fase.MANOVRA:
 			q.scarto_a = b.passo_n
 			_comincia(b, io, a, q, _scegli(b, io, a, q, true))
-	# gli sta sparando addosso, anche se manca: un attimo per mirarlo, poi scarta
-	q.sotto = q.sotto + 1 if io.comandi.fuoco and avanti > float(dati["scarti"]["spara_cos"]) * d and d < float(dati["scarti"]["spara_m"]) else 0
-	if q.fase == Fase.FINESTRA and q.sotto * Battaglia.DT > float(n["sotto_tiro_s"][liv]):
-		q.sotto = 0
-		_comincia(b, io, a, q, _scegli(b, io, a, q, true))
-	var quota: float = float(n["ingaggiato"] if d < float(n["viene_m"]) else b.duello["velocita"]["normale"])
 	match q.fase:
 		Fase.VIENE:
-			# taglia la strada: punta dove chi gioca sarà fra poco
-			_verso(it, a, io.pos + io.vel * clampf(d / 260.0, 0.0, 3.0) + muso * 60.0, passo_suo * quota)
+			# chi è davanti e gli va incontro non ha fretta; chi è rimasto dietro o lontano corre per tornare
+			_verso(it, a, io.pos + io.vel * clampf(d / 260.0, 0.0, 3.0) + muso * 60.0, passo_suo * float(n["ingaggiato"]))
 			if d < float(n["viene_m"]):
 				_dopo(b, a, q, avanti, stessa)
 		Fase.INCROCIA:
@@ -219,8 +212,8 @@ func _conduci(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 				_dopo(b, a, q, avanti, stessa)
 			elif tempo > float(n["attacca_s"][liv]) or d < 70.0:
 				_comincia(b, io, a, q, _scegli(b, io, a, q, false))
-	# la regola di tutto il duello: mai più di `ingaggiato`, qualunque cosa faccia. Chi sta ancora arrivando va come i nemici vicini
-	it.vel = minf(it.vel, passo_suo * quota)
+	# la regola di tutto il duello: mai più di `ingaggiato`, qualunque cosa faccia
+	it.vel = minf(it.vel, passo_suo * float(n["ingaggiato"]))
 	# lontano: chi gioca tiene almeno la crociera, e gli arriva addosso. A ridosso e in coda si regola da sé su di lui, e il duello dura
 	a.passo_coda = it.vel if d > float(n["accosta_m"]) else 0.0
 	_non_urtare(b, io, a, float(n["urto_m"]))
