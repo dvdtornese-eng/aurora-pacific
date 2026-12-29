@@ -6,6 +6,13 @@ extends Node3D
 const POSTI: int = 24          ## per modello
 const SCIA := Vector2(13.0, 110.0)          ## m, larga e lunga
 const IN_CORSA: float = 2.0    ## m/s: sotto non lascia scia
+## la polvere dietro a carri e jeep in marcia (Davide, 29/12: i mezzi a terra si devono notare di più): uno sbuffo leggero ogni tanto, fra i
+## colpetti di Scoppi, quindi senza un disegno in più
+const POLVERE_OGNI_S: float = 0.24
+const POLVERE_FINO_M: float = 1800.0
+
+var scoppi: Scoppi
+var _polveri: Dictionary[int, float] = {}       ## mezzo → ora del prossimo sbuffo
 
 var _mm: Dictionary[StringName, MultiMesh] = {}
 var _scie: MultiMesh
@@ -43,10 +50,22 @@ func _process(_delta: float) -> void:
 		if m.tipo == TipiAgenti.DA_SBARCO and m.vivo and m.vel.length() > IN_CORSA and scie < POSTI:
 			_scia(scie, m)
 			scie += 1
+		elif m.tipo != TipiAgenti.DA_SBARCO and m.vivo:
+			_polvere(m)
 	for tipo: StringName in _mm:
 		_mm[tipo].visible_instance_count = quanti.get(tipo, 0)
 	if _scie != null:
 		_scie.visible_instance_count = scie
+
+
+func _polvere(m: Mezzo) -> void:
+	var via: Vector3 = Vector3(m.vel.x, 0.0, m.vel.z)
+	var prossimo: float = _polveri.get(m.id, 0.0)
+	if scoppi == null or via.length() < IN_CORSA or (Mondo.tempo < prossimo and Mondo.tempo > prossimo - 1.0):       # nel replay il tempo torna indietro
+		return
+	_polveri[m.id] = Mondo.tempo + POLVERE_OGNI_S
+	if scoppi.distanza(m.pos) < POLVERE_FINO_M:
+		scoppi.colpetto(&"polvere", m.pos - via.normalized() * 6.0 + Vector3.UP * 0.8, ModelliLeggeri.GRANDI_A_TERRA, Vector3.UP, via * 0.3, m.pos.y, 1.6)
 
 
 func _scia(i: int, m: Mezzo) -> void:

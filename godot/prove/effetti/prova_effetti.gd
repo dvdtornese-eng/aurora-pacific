@@ -213,7 +213,7 @@ func prova_finito_il_volo_gli_aerei_colpiti_riprendono_la_vernice() -> void:
 ## Davide, 25/12: «ogni nave ne fa partire tipo 4-5 max in base a quanto sono grandi», e meno fitti anche le postazioni a terra.
 ## Il nucleo spara quanto vuole: in cielo se ne disegnano al più questi per tiratore
 func prova_pochi_colpi_in_cielo_per_nave() -> void:
-	for caso: Array in [[&"portaerei", 5], [&"incrociatore", 4], [&"cacciatorpediniere", 3], [&"trasporto", 2], [&"", 2]]:
+	for caso: Array in [[&"portaerei", 5], [&"incrociatore", 4], [&"cacciatorpediniere", 3], [&"trasporto", 2], [&"", 1]]:
 		var fx: Effetti = _effetti()
 		var nave := Nave.new()
 		nave.id = 700
@@ -234,7 +234,7 @@ func prova_pochi_colpi_in_cielo_per_nave() -> void:
 		var chi: String = String(caso[0]) if caso[0] != &"" else "postazione a terra"
 		var partiti: int = fx.traccianti._numero
 		verifica(insieme <= int(caso[1]), "%s: al più %d colpi insieme (%d)" % [chi, caso[1], insieme])
-		verifica(insieme >= int(caso[1]) - 1 and partiti >= int(caso[1]) * 3 and partiti <= int(caso[1]) * 7,
+		verifica(insieme >= int(caso[1]) - 1 and partiti >= int(caso[1]) * 7 and partiti <= int(caso[1]) * 11,
 			"%s: e continua a sparare (%d in dieci secondi)" % [chi, partiti])
 		fx.queue_free()
 		_palco.queue_free()

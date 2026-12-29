@@ -19,14 +19,14 @@ const RAFFICA_COLPI: int = 3           ## in media: ogni raffica ne ha da 2 a 5
 const CADENZA: float = 0.1             ## s fra due colpi della raffica
 const PAUSA_VICINO: float = 0.35       ## s fra due raffiche di una canna, da vicino
 const PAUSA_LONTANO: float = 1.0       ## s, al limite della portata
-const SCOPPI_PEZZO_VICINO: float = 0.55     ## scoppi al secondo davanti a lui per ogni nave o cannone che lo tiene sotto tiro, da vicino
-const SCOPPI_PEZZO_LONTANO: float = 0.2     ## lo stesso al limite della portata dei pezzi grossi
-const SCOPPI_MASSIMI: float = 3.5           ## al secondo, con quante navi e cannoni si vuole: oltre coprono tutto [scelta di gioco]
+const SCOPPI_PEZZO_VICINO: float = 1.1     ## scoppi al secondo davanti a lui per ogni nave o cannone che lo tiene sotto tiro, da vicino
+const SCOPPI_PEZZO_LONTANO: float = 0.4     ## lo stesso al limite della portata dei pezzi grossi
+const SCOPPI_MASSIMI: float = 7.0           ## al secondo, con quante navi e cannoni si vuole (Davide, 29/12: fuoco delle navi «almeno del doppio»; erano 3,5)
 ## Davide, 25/12: «la contraerea mi seguiva anche quando ero molto lontano dalle navi». Gli scoppi messi davanti a lui ci sono solo se almeno una
 ## nave o un cannone è entro questa distanza; più in là restano le salve vere dei pezzi (portata loro: 4200 m le navi, 4500 i cannoni di terra)
 const SCOPPI_FINO_M: float = 2500.0
 const DAVANTI_M: Vector2 = Vector2(55.0, 550.0)   ## quanto avanti a lui nascono: mai attaccati al muso
-const APPRESSO: float = 0.25           ## quota di scoppi vicini (entro 110 m): lo schermo trema
+const APPRESSO: float = 0.125          ## quota di scoppi vicini (entro 110 m): lo schermo trema, non più di quando gli scoppi erano la metà
 const LIBERO_GRADI: float = 6.0        ## il mirino, i bersagli e i segni restano scoperti
 const VERTICALE_GRADI: float = 15.0    ## in piedi il telefono vede quasi solo questo di lato
 const LARGO_GRADI: float = 30.0        ## per traverso si vede anche più in là
