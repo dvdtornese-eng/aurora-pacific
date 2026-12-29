@@ -4,6 +4,8 @@ extends Prova
 const NAVI: String = "res://mezzi/navi/"
 const TETTO_VICINO: int = 150000
 const TETTO_LONTANO: int = 6000
+## luminanza media minima (0-255) della vernice delle navi che danno la veste anche alle sorelle
+const VERNICE_MINIMA: Dictionary = {"fletcher": 80.0, "minneapolis": 78.0, "fubuki": 73.0, "mogami": 71.0, "haruna": 76.0}
 
 
 func _navi() -> Array[SchedaMezzo]:
@@ -237,3 +239,22 @@ func _giri(v: VistaNave, elica: Node3D) -> float:
 	var prima: Basis = elica.basis
 	v.disegna(1.0, 0.004)
 	return prima.x.angle_to(elica.basis.x) / 0.004
+
+
+## Da vicino non devono tornare una massa scura e liscia: vernice leggibile, oblò e vetri di plancia nella ricetta
+func prova_le_navi_da_vicino_non_tornano_scure_e_lisce() -> void:
+	for id: String in VERNICE_MINIMA:
+		var img: Image = Image.load_from_file(ProjectSettings.globalize_path(NAVI + id + "/" + id + "_colore.webp"))
+		img.resize(256, 256, Image.INTERPOLATE_NEAREST)
+		var somma: float = 0.0
+		var n: int = 0
+		for y: int in 256:
+			for x: int in 256:
+				var l: float = img.get_pixel(x, y).get_luminance() * 255.0
+				if l > 2.0:
+					somma += l
+					n += 1
+		var media: float = somma / maxi(n, 1)
+		verifica(media >= float(VERNICE_MINIMA[id]), "%s: vernice troppo scura (%.0f)" % [id, media])
+		var ricetta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://strumenti/modelli/ricette/%s.json" % id))
+		verifica((ricetta["livrea"] as Dictionary).has("oblo") and ricetta.has("finestre"), "%s: la ricetta ha perso oblò o vetri di plancia" % id)
