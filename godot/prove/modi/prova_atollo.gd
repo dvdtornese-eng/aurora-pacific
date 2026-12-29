@@ -462,7 +462,8 @@ func prova_il_gregario_attacca_senza_sparire() -> void:
 				var ora: float = lui.pos.distance_to(b.giocatore.pos)
 				verifica(ora < 2000.0, "%s: con «copri» torna accanto (%.0f m)" % [tipo, ora])
 		verifica(attacchi > 5 * 60, "%s: con «attacca» attacca (%.0f s)" % [tipo, attacchi / 60.0])
-		verifica(massimo < Ordini.IN_VISTA + 1000.0, "%s: ma non sparisce (al massimo a %.0f m)" % [tipo, massimo])
+		# richiamato a 3 km si deve ancora girare: se vanno in versi opposti, in sei secondi si allontanano di altri 1400 m
+		verifica(massimo < Ordini.IN_VISTA + 1400.0, "%s: ma non sparisce (al massimo a %.0f m)" % [tipo, massimo])
 		uguale(sordo, 0, "%s: e sente sempre gli ordini" % tipo)
 
 
