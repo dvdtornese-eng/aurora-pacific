@@ -202,6 +202,32 @@ func prova_la_freccia_solo_se_non_si_vede_niente() -> void:
 		b.smonta()
 
 
+class ConRegole extends "res://prove/interfaccia/finta_volo.gd":
+	var regole: Dictionary = {}
+
+
+## L'avversario non si perde: uscito dallo schermo, la freccia resta su di lui anche se un altro nemico è più
+## vicino; nelle partite in attesa del suo ok va al più vicino, come prima
+func prova_la_freccia_resta_sull_avversario() -> void:
+	for acceso: bool in [true, false]:
+		var vuota: ConRegole = ConRegole.new()         # solo i due che contano: nessun altro nemico gli passa sul muso
+		vuota.zeri = []
+		var b: Banco = Banco.new(radice, "iphone-di-lato", vuota)
+		b.passi()
+		var p: ConRegole = b.partita as ConRegole
+		p.regole = {"sensazioni": acceso}
+		var io: Aereo = p.giocatore
+		var lui: Aereo = p.aggiungi(&"a6m", Mezzo.GIAPPONE, io.pos + Vector3(0, 0, -150), 110.0)
+		_rifai_segni(b, [])
+		uguale(b.hud.segni.preda, lui.id, "chi sta sul muso è l'avversario")
+		lui.pos = io.pos + Vector3(300, 0, 900)         # passa alle spalle, e un altro gli si mette in mezzo
+		var altro: Aereo = p.aggiungi(&"a6m", Mezzo.GIAPPONE, io.pos + Vector3(-200, 0, 300), 110.0)
+		_rifai_segni(b, [])
+		uguale(_del(b, lui.id, Segni.Specie.FRECCIA) != null, acceso, "sensazioni %s: la freccia sull'avversario" % acceso)
+		uguale(_del(b, altro.id, Segni.Specie.FRECCIA) != null, not acceso, "sensazioni %s: la freccia sul più vicino" % acceso)
+		b.smonta()
+
+
 ## Davide, 24/12: «il nemico ha i rombi rossi e la salute del nemico non la mettere verde, mettila rossa, mentre quella amica la metti
 ## blu». Il colore del segno è anche quello della sua barra; fuori vista l'indicatore dell'obiettivo ha lo stesso colore
 func prova_rosso_i_nemici_blu_gli_amici() -> void:

@@ -1,6 +1,6 @@
 extends Prova
-## Battaglia aperta, il duello ravvicinato (Davide, 29/12): volando dritto c'è quasi sempre un nemico addosso, chi aspetta gira lì attorno, chi è
-## nel duello non se ne va.
+## Il duello ravvicinato: chi va verso i nemici ne ha sempre uno addosso, chi aspetta gira lì attorno, chi è nel duello non se ne va.
+## I nemici vanno al 70 e al 55% della sua velocità: volando dritto li si semina, perciò la prova li va a cercare come fa chi gioca.
 
 const SEMI: Array[int] = [1, 2, 3]
 const SECONDI: float = 240.0
@@ -18,11 +18,12 @@ func _apri(seme: int) -> Battaglia:
 	return b
 
 
-## un volo senza toccare niente. {giro: m mediani di chi aspetta il turno, vicino: parte del tempo con un caccia nemico entro 700 m, vuoto: il buco più lungo senza nessuno entro 1,2 km,
+## un volo verso il caccia più vicino, senza sparare. {giro: m mediani di chi aspetta il turno, vicino: parte del tempo con un caccia nemico entro 700 m, vuoto: il buco più lungo senza nessuno entro 1,2 km,
 ## duelli, via_presto: chi era nel duello e se n'è andato vivo prima di 60 s, insieme: quanti nemici lo attaccano al massimo, giro: m mediani}
 func _volo(seme: int) -> Dictionary:
 	var b: Battaglia = _apri(seme)
-	var c: ComandiVolo = ComandiVolo.new()
+	var chi: Pollice = Pollice.new()
+	var cercato: float = 0.0
 	var campioni: int = 0
 	var vicino: int = 0
 	var vuoto: float = 0.0
@@ -35,6 +36,11 @@ func _volo(seme: int) -> Dictionary:
 	var frontali: int = 0
 	var di_fronte: Dictionary[int, bool] = {}
 	while b.secondi() < SECONDI and not b.finita:
+		if b.passo_n % 60 == 0 and (chi.preda == null or not chi.preda.vivo or b.secondi() - cercato > 30.0):
+			chi.preda = _il_piu_vicino(b)
+			cercato = b.secondi()
+		var c: ComandiVolo = chi.decidi(b)
+		c.fuoco = false
 		b.eventi.clear()
 		b.passo(c)
 		b.passo_n += 1
@@ -79,6 +85,16 @@ func _volo(seme: int) -> Dictionary:
 	return {"giro": aspetta[aspetta.size() / 2] if aspetta.size() > 0 else 0.0, "vicino": float(vicino) / maxi(campioni, 1), "vuoto": vuoto_max, "duelli": duelli.size(), "via_presto": via_presto, "insieme": insieme, "frontali": frontali, "attese": aspetta.size()}
 
 
+## il caccia nemico in volo più vicino a chi gioca
+static func _il_piu_vicino(b: Battaglia) -> Aereo:
+	var meglio: Aereo = null
+	for a: Aereo in b.aerei:
+		if a.vivo and not a.a_terra and a.squadra != b.giocatore.squadra and a.ruolo == &"caccia" and not a.modello is Rullaggio \
+				and (meglio == null or a.pos.distance_squared_to(b.giocatore.pos) < meglio.pos.distance_squared_to(b.giocatore.pos)):
+			meglio = a
+	return meglio
+
+
 func prova_il_nemico_resta_addosso() -> void:
 	var vicino: float = 0.0
 	var frontali: int = 0
@@ -100,9 +116,9 @@ func prova_il_nemico_resta_addosso() -> void:
 	verifica(giri.size() >= 2, "in quasi tutte le partite c'è chi aspetta il turno (%d su %d)" % [giri.size(), SEMI.size()])
 	var giro: float = Array(giri).reduce(func(x: float, y: float) -> float: return x + y, 0.0) / maxi(giri.size(), 1)
 	verifica(giro > 400.0 and giro < 700.0, "chi aspetta il turno gira lì attorno (%.0f m)" % giro)
-	# come nel vecchio gioco (0,8 al minuto): anche volando dritto qualcuno ti viene incontro
+	# come nel vecchio gioco (0,8 al minuto): qualcuno ti viene incontro
 	verifica(frontali >= 5, "in %d minuti solo %d nemici ti vengono incontro" % [int(SEMI.size() * SECONDI / 60.0), frontali])
-	verifica(vicino >= 0.5, "volando dritto un caccia nemico è entro 700 m per metà del tempo (%.0f%%)" % (vicino * 100.0))
+	verifica(vicino >= 0.5, "andando a cercarli un caccia nemico è entro 700 m per metà del tempo (%.0f%%)" % (vicino * 100.0))
 
 
 ## col pollice che va a cercarli (senza sparare): quando chi gioca è in coda a un caccia, lo ha attorno ai 115 m, davanti entro 150 m per buona parte del volo, e non

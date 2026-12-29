@@ -102,7 +102,7 @@ func _chiama(n: Node, metodo: StringName, valore: Variant) -> void:
 
 func _partita_iniziata(p: Partita) -> void:
 	_svuota()
-	Ritmo.metti(Ritmo.per(p.missione))
+	Ritmo.metti(Ritmo.per(p))
 	_scorreva = Mondo.scorre
 	Mondo.scorre = false
 	_tempo_che_fa(p)
@@ -224,13 +224,21 @@ func _taglio(e: Evento) -> void:
 		_nero.layer = 90                      # sopra strumenti e comandi, sotto il sipario fra una schermata e l'altra
 		_nero.lascia_passare = true           # il pollice appoggiato nel buio è già sullo stick quando si riapre
 		add_child(_nero)
+	var ponte: bool = e.nome == &"ponte"  # solo rimesso in cima al ponte: un velo breve, senza scritta, e i comandi restano in mano
 	if e.forza < 0.5:
 		regia.salta()
-		Sessione.comandi_fermi = true
-		_nero.chiudi(TestiMissione.testo(e.nome))
+		if not ponte:
+			Sessione.comandi_fermi = true
+		_nero.chiudi("" if ponte else TestiMissione.testo(e.nome))
 		return
 	var p: Partita = Sessione.partita
 	regia.salta()
+	if ponte:
+		_nero.copri()
+		viste[p.giocatore.id].stacca()    # disegnato lassù, non a metà strada; la camera riparte già al suo posto
+		regia.inquadra(viste[p.giocatore.id])
+		_nero.apri()
+		return
 	Sessione.comandi_fermi = true
 	_nero.copri()
 	_tempo_che_fa(p)
