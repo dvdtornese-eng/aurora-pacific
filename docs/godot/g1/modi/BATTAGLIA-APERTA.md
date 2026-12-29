@@ -42,7 +42,7 @@ La storia non vincola le posizioni: [scelta di gioco].
 | Che cosa | Dove (x, z) |
 |---|---|
 | Midway: aeroporto, porto, spiaggia | attorno a 0, 0 |
-| Isola nemica `base_nord`, a 13 km da Midway: due piste, 18 edifici, 8 cannoni | -10100, -10750 |
+| Isola nemica `base_nord`, a 13 km da Midway: due piste, 45 edifici, 10 cannoni | -10100, -10750 |
 | Avamposto giapponese `base_ovest`, con pista | -8200, -3500 |
 | Avamposto americano `base_est` | 1500, -11500 |
 | Portaerei di Nagumo | -7910, -8950 |
@@ -51,7 +51,8 @@ La storia non vincola le posizioni: [scelta di gioco].
 | Sbarco americano a `base_ovest`: Turner | -6500, -5000 |
 
 Compito `schiera`: ogni nave gira attorno al suo posto (`posto`, metri avanti e a destra di `rotta`), tutte insieme, su un anello lungo 1200 m e stretto 540: la flotta si
-muove sempre e resta nel suo mare. `vira_m` è il raggio di virata delle sue navi, `schiva_m` a che distanza si scansano, `mira` per quanto si moltiplica il danno dei loro
+muove sempre e resta nel suo mare. `vira_m` è il raggio di virata delle sue navi, `schiva_m` a che distanza si scansano, `caccia_entro_m` fin dove dal centro delle
+sue acque un cacciatorpediniere va a silurare (senza, fino a 6,5 km: finiva nelle secche di base ovest), `mira` per quanto si moltiplica il danno dei loro
 cannoni contro altre navi (0,25: vicine come sono, si affonderebbero in due minuti). Per Midway i giapponesi partono dalle piste a terra e attraversano la laguna.
 
 ## Le basi sulle isole attorno (25/12, spostate il 29/12)
@@ -65,7 +66,9 @@ quelli del gioco: si colpiscono, si distruggono e tornano dopo un po' quando nes
 | `base_est` | Stati Uniti | comando, serbatoi, baracca, cannoni: la difende chi vola americano, la attacca chi vola giapponese |
 
 Obiettivi facoltativi, sulle piste che ci sono già: `base_ovest`, `base_nord`, `copri_sbarco_ovest` (americani), `base_est`, `affonda_harris`, `sbarco_ovest` (giapponesi).
-Gli edifici stanno in spiazzi senza alberi, larghi abbastanza da riconoscerli dall'alto. Gli aerei in volo restano quelli di prima (`tetto_aerei`): una ronda aspetta
+Attorno a piste, edifici e cannoni l'erba è rasa, fra l'uno e l'altro resta il bosco (`spiazzi` nel copione che cuoce le isole, che legge gli edifici da qui e si ferma
+se uno non poggia in piano o sta a meno di 40 m dalla riva). In questa modalità si disegnano un terzo più grandi del vero (`Battaglia.EDIFICI_GRANDI`). Quantità dal 29/12 (consegna 3, edifici rifatti la mattina dopo): 34 navi, 119 edifici (45 isola nemica, 28 Eastern, 19 Sand, 15 avamposto ovest, 12 est), 32 cannoni e mitragliere, 36 mezzi a terra (14 in giro), 12 mezzi da sbarco insieme da quattro
+trasporti (`tanaka`, `tanaka_2`, `turner`, `turner_2`); le controlla `prova_le_quantita_approvate`. Gli aerei in volo restano quelli di prima (`tetto_aerei`): una ronda aspetta
 se c'è un'ondata in ritardo (`Ondate._in_ritardo`). Che su quelle isole ci fossero basi, e lo sbarco americano, è [scelta di gioco].
 
 ## Natale (`natale.json`, spento dal 24/12)
@@ -92,13 +95,14 @@ Posizioni in metri `[x, z]` (x est, z sud), quote in `[x, quota, z]`, rotte in g
 | `a_terra[]` | voci `agenti`: carri, jeep, mezzi da sbarco |
 | `ondate{parte}` | `prima_s`, `ogni_s`, `in_volo_insieme`, `giro[]`: a turno `id, compito` (`bombarda`, `picchiata`, `silura`, `mitraglia`, `atterra`, `ricognizione`), `contro` (`navi`, `stazioni`, `aeroporto`, `zona`), `bersagli[]` in ordine, `da[]` (ponti o piste), `tipo, carico, velocita, quota_m, scorta`, `quanti` = [di partenza, in più a ogni grado, al massimo], `gia_per_strada` = a che punto del viaggio è quando si comincia |
 | `giro[]` con `atterra` | un trasporto, uno per volta: parte da un ponte, passa per `punti[]`, si posa su `pista` e rulla a `posto` (metri oltre il centro, metri a destra). `insidia` = chi viene a cercarlo quando tocca a chi gioca scortarlo, `peso` = quanto spesso si chiede. Una pista che nessun'altra ondata usa. Mentre scende, la sua scorta smette di seguirlo e gli gira sopra |
-| `giro[]` con `dal_largo` | al posto di `da[]`: il nome di un punto in mare aperto da cui il gruppo entra già in volo, solo se chi gioca non lo vede e in quanti ci stanno. Per chi viene da una base lontana (bombardieri pesanti, trasporti, idrovolanti); a lavoro finito torna lì |
+| `giro[]` con `dal_largo` | al posto di `da[]`: il nome di un punto in mare aperto (o una lista: vale il primo che chi gioca non sta guardando) da cui il gruppo entra già in volo, solo se chi gioca non lo vede e in quanti ci stanno. Per chi viene da una base lontana (bombardieri pesanti, trasporti, idrovolanti); a lavoro finito torna lì |
 | `giro[]` con `ricognizione` | un aereo solo: passa per `punti[]`, gira `dura_s` attorno all'ultimo e torna. `fila` = quanti posti più indietro si mette sul ponte chi ha bisogno di più corsa |
 | `rose` | nome → tipi di aereo. Dove c'è un `tipo` si può scrivere `"@nome"`: ogni battaglia prende i successivi della rosa (il conto delle battaglie è `gioco/mano_battaglia`), così in quattro battaglie si vedono tutti e 28 i tipi senza averne mai più di 20 da scaricare in una |
 | `ronde[]` | i caccia sopra una flotta o un'isola: `da[], dove, raggio_m, quanti, pausa_s` |
 | `cacciatori`, `assi` | chi viene a cercare chi gioca; `altri` = {gruppo: tipo} per dare a un gruppo di cacciatori un aereo suo |
 | `episodi{parte}` | gli obiettivi: `che` (`affonda`, `distruggi_edifici`, `distruggi_squadra`, `difendi_squadra`), `su[]`, `pista` (una di `fronti`), `peso, punti, entro_s`, `carico: true` = solo con le bombe. Fermare le ondate loro e scortare le nostre nascono da sole da `ondate` |
 | `piste`, `tetto_aerei`, `quota_caccia_m` | di chi è ogni pista, quanti aerei insieme, fin dove salgono i caccia |
+| `computer` | solo sul computer: `tetto_aerei` più alto, `ogni_s` delle ondate, quante ondate in più insieme. Telefono e iPad restano a 26 aerei (Davide, 29/12). Lo decide `modi.gd` con `Schermo.e_telefono()` e resta nelle scelte della partita |
 
 ## Regole
 - Chi gioca non deve accorgersi che si ricomincia (24/12): niente compare o sparisce dentro lo schermo (`prove/giocate/testimone.gd`), una nave affondata torna con un altro

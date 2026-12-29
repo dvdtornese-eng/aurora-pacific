@@ -1,6 +1,7 @@
 shader_type spatial;
 // L'elica vera, da ferma e a pochi giri: stessa vernice dell'aereo. Quando gira forte le pale si sciolgono a grana fine e resta
 // il mozzo; al loro posto c'è il disco (elica_disco.gdshader). Solo qui c'è un `discard`: sul resto dell'aereo costerebbe.
+// Il taglio al mozzo è netto: sfumato a grana lasciava quadretti neri attorno all'ogiva, visibili da vicino (29/12).
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 render_mode cull_back, ambient_light_disabled, fog_disabled;       // la luce la fa browser.gdshaderinc
 #else
@@ -29,7 +30,7 @@ void vertex() {
 
 void fragment() {
 	float grana = fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))));
-	if (grana < sparita * smoothstep(mozzo, mozzo * 1.35, v_raggio) * 1.001) {
+	if (grana < sparita * step(mozzo * 1.15, v_raggio) * 1.001) {
 		discard;
 	}
 	vec3 m = texture(orm, UV).rgb;

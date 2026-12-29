@@ -12,6 +12,7 @@ const TENUTA: int = 1                   ## colpi da terra per affondarlo (Davide
 const GIA_IN_CORSA: float = 3.0         ## s dall'inizio della partita
 const RIVA: float = 0.25                ## m di quota: da qui è spiaggia
 const RAGGIO: float = 9.0               ## m
+const VISTA_M: float = 1600.0           ## m: più vicino di così un mezzo si vede bene: non si cala e non si issa sotto gli occhi di chi gioca
 
 var voci: Dictionary[StringName, Dictionary] = {}
 var _ondata_a: Dictionary[StringName, float] = {}     ## voce → quando parte la prossima fila
@@ -49,7 +50,8 @@ func passo(b: Battaglia, t: float) -> void:
 			_ondate[id] = 0
 			_ondata_a[id] = t + (0.0 if t < GIA_IN_CORSA else 4.0)
 			continue
-		if (_conto[id] if v.get("fila_intera", false) else in_corsa(b, id)) == 0 and t >= _ondata_a[id] and _ondate[id] < int(v.get("ondate", 3)):
+		if (_conto[id] if v.get("fila_intera", false) else in_corsa(b, id)) == 0 and t >= _ondata_a[id] and _ondate[id] < int(v.get("ondate", 3)) \
+				and (t < GIA_IN_CORSA or _non_visto(b, nave.pos)):
 			_cala(b, id, v, nave)
 			_ondate[id] += 1
 			_ondata_a[id] = t + float(v.get("ogni_s", 20.0))
@@ -133,8 +135,12 @@ func muovi(b: Battaglia, x: Veicolo, dt: float, t: float) -> void:
 				x.fase = &"corre"                    # la nave non c'è più: di nuovo a riva
 				return
 			var via: Vector3 = Vector3(x.riva.x - nave.pos.x, 0.0, x.riva.z - nave.pos.z).normalized()
-			if _va(b, x, Vector3(nave.pos.x, 0.0, nave.pos.z) + via * (nave.larga() * 0.5 + 12.0), dt):
+			if _va(b, x, Vector3(nave.pos.x, 0.0, nave.pos.z) + via * (nave.larga() * 0.5 + 12.0), dt) and _non_visto(b, x.pos):
 				b.schiera.togli(b, x)                # lo issano a bordo
+
+
+static func _non_visto(b: Battaglia, p: Vector3) -> bool:
+	return Riserve.fuori_vista(b, p, VISTA_M, 200.0)
 
 
 ## un passo verso `meta` sull'acqua. Vero quando ci è arrivato

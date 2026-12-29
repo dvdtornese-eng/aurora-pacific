@@ -17,6 +17,8 @@ extends "res://interfaccia/hud/pezzo.gd"
 ##   segnetti sopra e non addosso agli aerei, una freccia per i nemici e una per l'obiettivo, solo la distanza;
 ## - quattro trattini scattano attorno al collimatore quando un colpo entra, rossi e più grandi quando l'aereo va giù.
 
+const Strumento := preload("res://interfaccia/hud/strumento.gd")
+
 const PORTATA_MIRA: float = 1500.0     ## fin qui il nemico principale ha l'anticipo
 const CONO: float = 0.7                ## rad dal muso entro cui si sceglie il principale
 const RAGGIO_MIRA: float = 6.0 + 2.6   ## m: entro questo scarto i colpi prendono un caccia
@@ -65,6 +67,15 @@ const BARRE_POCHE: int = 10            ## su telefono e tablet
 const BARRE_FITTE: float = 14.0        ## punti: più vicine di così ne resta una
 const BARRA_INTERA: float = 0.5        ## la barretta di chi è intero sta indietro, quella di chi è colpito si fa notare
 const BARRA_COLPITA: float = 0.75
+## Battaglia aperta (Davide, 29/12: le barre della salute non si vedevano): più grandi, piene e su fondo scuro. [larga, alta] in punti
+const BARRA_APERTA: Vector2 = Vector2(30, 3)
+const BARRA_APERTA_NAVE: Vector2 = Vector2(48, 4)
+const NAVE_VICINA: float = 2000.0      ## m: più lontana, la barra della nave è come quella degli aerei: le flotte stanno strette
+const BARRA_VELO: float = 0.95
+const BARRA_FONDO: float = 0.6
+const BARRE_LARGHE: Vector2 = Vector2(34, 20)   ## punti: cose a terra più vicine di così sullo schermo hanno una barra sola
+const PORTATA_NAVI: float = 5000.0     ## m: fin qui una nave ha il suo segno e la sua barra
+const SEGNO_A_TERRA: float = 2500.0    ## m: fin qui un bersaglio a terra ha anche il rombo, non la sola barra
 const TARGA_VELO: float = 0.55         ## la targa con la lettera dell'obiettivo sta in mezzo agli aerei: si vede attraverso
 const ADDOSSO: float = 12.0            ## punti: entro tanto dalle mie ali e dalla fusoliera niente barrette di terra
 const CONO_SGUARDO: float = 0.12       ## rad attorno al muso: ciò che si sta traguardando ha sempre il suo segno (direttiva R12)
@@ -102,6 +113,7 @@ class Segno extends RefCounted:
 	var nave: bool = false
 	var forma: int = Forma.CERCHIO
 	var vita: float = -1.0             ## 0..1 quanto le resta; -1 = senza barra
+	var coperta: bool = false          ## la sua barra finirebbe sopra quella di uno più importante: non si disegna
 	var grande: bool = false           ## un amico che si sta traguardando: sagoma intera e non il segnetto
 	var gregario: bool = false         ## il tuo gregario: una punta sopra il suo segno, e non si toglie mai
 	var ingaggiato: bool = false       ## il bersaglio che il gregario sta attaccando per tuo ordine: quattro angoli del suo colore
@@ -135,6 +147,7 @@ var rifornimento: Dictionary = {}      ## { id, pos } della casa dove fare benzi
 var muto: float = 0.0                  ## s da quando sullo schermo non c'è un segno da seguire
 var difesi: PackedInt32Array = []      ## installazioni da difendere
 var suolo_m: float = 0.0               ## terreno scritto nella missione (vedi `suolo_sotto`)
+var aperta: bool = false               ## Battaglia aperta: barre grandi, bersagli a terra col rombo, quote in piedi
 var pochi: bool = false                ## schermo a tocco: lo spazio è poco e si guarda il cielo
 var senza_frecce: bool = false         ## bussola e carta guaste: niente frecce verso ciò che non si vede
 var _spari: Dictionary[int, float] = {}  ## id -> secondi che gli restano da «sta sparando»
@@ -198,11 +211,10 @@ func _traguardato(partita: Partita, io: Aereo, muso: Vector3) -> Mezzo:
 	var scarto: float = CONO_SGUARDO
 	for lista: Array in [partita.aerei, partita.navi, partita.altri]:
 		for m: Mezzo in lista:
-			if m == io or not m.vivo or m is Ordigno or m.visto_come == &"niente" or _sul_ponte(m):
-				continue
 			var v: Vector3 = m.pos - io.pos
 			var d: float = v.length()
-			if d < 1.0 or d > SGUARDO_M[genere(m)]:
+			# prima la distanza: scarta quasi tutto senza altre domande (9000 = la portata più lunga di SGUARDO_M)
+			if d > 9000.0 or d < 1.0 or m == io or not m.vivo or m is Ordigno or m.visto_come == &"niente" or _sul_ponte(m) or d > SGUARDO_M[genere(m)]:
 				continue
 			var a: float = muso.angle_to(v / d)
 			if a < scarto:
@@ -268,6 +280,7 @@ func _segno(specie: int, id: int, p: Vector2) -> Segno:
 	s.nave = false
 	s.forma = Forma.CERCHIO
 	s.vita = -1.0
+	s.coperta = false
 	s.grande = false
 	s.gregario = false
 	s.ingaggiato = false
@@ -361,11 +374,11 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	var lasciati: Dictionary[int, bool] = {}      # nemici che se ne vanno: un puntino sbiadito, né cerchio né freccia
 	for lista: Array in [partita.aerei, partita.navi, partita.altri]:
 		for m: Mezzo in lista:
-			if m == io or not m.vivo or not segnabile(m):
+			if m is Batteria or m is Ordigno or m == io or not m.vivo or not segnabile(m):     # le armi delle navi: centinaia, mai segnate
 				continue
 			var mio_obiettivo: bool = obiettivi.has(m.id)
 			# chi è ben oltre la portata non costa nemmeno il calcolo della posizione sullo schermo
-			if not mio_obiettivo and m.id != scelto and io.pos.distance_squared_to(m.pos) > (PORTATA_SEGNI + 100.0) * (PORTATA_SEGNI + 100.0):
+			if not mio_obiettivo and m.id != scelto and io.pos.distance_squared_to(m.pos) > pow(_portata(m) + 100.0, 2.0):
 				continue
 			var p: Vector3 = _in_scena(m, scena)
 			var v: Vector3 = p - qui
@@ -432,7 +445,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 		var nemico: bool = m.pare_nemico(io)
 		var intero: bool = interi.has(m.id)
 		var mio_obiettivo: bool = obiettivi.has(m.id)
-		if d > PORTATA_SEGNI and not intero and not mio_obiettivo and m != guardato:
+		if d > _portata(m) and not intero and not mio_obiettivo and m != guardato:
 			continue
 		var davanti: bool = not camera.is_position_behind(p)
 		var s2: Vector2 = _schermo(camera, p) if davanti else Vector2.ZERO
@@ -519,6 +532,8 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	if rifornimento.has("pos"):
 		_di_riserva(rifornimento, io, camera, dentro, occhio, riquadri)
 	_attenua()
+	if aperta:
+		_sfoltisci_barre()
 	# collimatore e anticipo: prima delle scritte, che se possono gli stanno fuori
 	var reticolo: Rect2 = Rect2()
 	var alla_torretta: Battaglia = partita as Battaglia
@@ -543,6 +558,8 @@ func _barre(partita: Partita, io: Aereo, camera: Camera3D, scena: ScenaVolo, sch
 		if d2 <= PORTATA_SEGNI * PORTATA_SEGNI:
 			vicine.append([sqrt(d2), m])
 	vicine.sort_custom(_piu_vicino)
+	if aperta:                         # i posti sono pochi: prima ciò che si può colpire, poi le cose nostre
+		vicine = vicine.filter(func(v: Array) -> bool: return v[1].pare_nemico(io)) + vicine.filter(func(v: Array) -> bool: return not v[1].pare_nemico(io))
 	var gia: Dictionary[int, bool] = {}
 	for i: int in quanti:
 		gia[segni[i].id] = true
@@ -556,7 +573,7 @@ func _barre(partita: Partita, io: Aereo, camera: Camera3D, scena: ScenaVolo, sch
 		if gia.has(m.id) or camera.is_position_behind(p):
 			continue
 		var s2: Vector2 = _schermo(camera, p)
-		if not schermo.has_point(s2) or _addosso(s2 + Vector2.UP * (MARCA + 5.0), ali) or Array(messe).any(func(q: Vector2) -> bool: return q.distance_squared_to(s2) < BARRE_FITTE * BARRE_FITTE):
+		if not schermo.has_point(s2) or _addosso(s2 + Vector2.UP * (MARCA + 5.0), ali) or Array(messe).any(_troppo_vicine.bind(s2)):
 			continue
 		messe.append(s2)
 		var s: Segno = _segno(Specie.BARRA, m.id, s2)
@@ -565,7 +582,19 @@ func _barre(partita: Partita, io: Aereo, camera: Camera3D, scena: ScenaVolo, sch
 		s.vita = vita(m)
 		s.colore = CREMA if m.visto_come == &"ignoto" else (rosso if m.pare_nemico(io) else blu)
 		s.dist = voce[0]
+		s.grande = aperta and voce[0] < SEGNO_A_TERRA and s.colore == rosso
 		s.alfa = maxf(ALFA_AMICO, sfuma(voce[0]))     # è un filo di pochi punti: se sbiadisce non c'è più
+
+
+func _troppo_vicine(a: Vector2, b: Vector2) -> bool:
+	if aperta:
+		return absf(a.x - b.x) < BARRE_LARGHE.x and absf(a.y - b.y) < BARRE_LARGHE.y
+	return a.distance_squared_to(b) < BARRE_FITTE * BARRE_FITTE
+
+
+## fin dove si segna un mezzo
+func _portata(m: Mezzo) -> float:
+	return PORTATA_NAVI if aperta and m is Nave else PORTATA_SEGNI
 
 
 ## le ali e la fusoliera del mio aereo sullo schermo, a due punti per volta: una barretta di terra lì sopra gli resterebbe scritta addosso
@@ -629,6 +658,8 @@ func _sfoltisci(riquadri: Array[Segno]) -> void:
 
 
 func _doppione(s: Segno, tenuti: int, riquadri: Array[Segno]) -> bool:
+	if aperta and s.vita >= 0.0 and s.vita < 0.999:
+		return false                   # chi è già colpito tiene il suo segno: quanto gli resta serve
 	for r: Segno in riquadri:
 		if maxf(absf(r.p.x - s.p.x), absf(r.p.y - s.p.y)) < r.lato * 0.5 + 4.0:
 			return true
@@ -1140,14 +1171,50 @@ func _trattini_di_lato(s: Segno, tinta: Color) -> void:
 
 
 ## la barretta di quanto gli resta, sopra la sagoma: un filo, lungo uguale per tutti, del colore di chi è (rossa i nemici, blu gli amici)
-func _barra_vita(p: Vector2, r: float, resta: float, tinta: Color) -> void:
-	if resta < 0.0:
+func _barra_vita(s: Segno, r: float, tinta: Color) -> void:
+	var p: Vector2 = s.p
+	var resta: float = s.vita
+	if resta < 0.0 or s.coperta:
+		return
+	if aperta:
+		var q: Rect2 = _dove_barra(s, r)
+		# lontana o vicina si legge uguale; sotto uno strumento sbiadisce col suo segno
+		var a: float = tinta.a if tinta.a <= SOTTO_HUD else maxf(tinta.a, ALFA_AMICO)
+		barra(q.grow(1.0), Color(0, 0, 0, BARRA_FONDO * a))
+		barra(Rect2(q.position, Vector2(maxf(1.5, q.size.x * resta), q.size.y)), Color(tinta, BARRA_VELO * a))
 		return
 	var larga: float = MARCA * 1.6
 	var b: Rect2 = Rect2(p.x - larga / 2.0, p.y - r - 5.0, larga, 1.0)
 	barra(b.grow(0.4), Color(0, 0, 0, 0.25 * tinta.a))
 	var pieno: float = BARRA_INTERA if resta >= 0.999 else BARRA_COLPITA
 	barra(Rect2(b.position, Vector2(maxf(1.0, larga * resta), b.size.y)), Color(tinta, pieno * tinta.a))
+
+
+func _dove_barra(s: Segno, r: float) -> Rect2:
+	var m: Vector2 = BARRA_APERTA_NAVE if s.nave and s.dist < NAVE_VICINA else BARRA_APERTA
+	return Rect2(s.p.x - m.x / 2.0, s.p.y - r - 4.0 - m.y, m.x, m.y)
+
+
+## in una flotta lontana le barre una sull'altra diventano una striscia rossa sola: resta quella che conta di più, cioè il bersaglio,
+## poi chi è già colpito, poi il più vicino
+func _sfoltisci_barre() -> void:
+	var chi: Array[Segno] = []
+	for i: int in quanti:
+		var s: Segno = segni[i]
+		var doppio: bool = (s.specie == Specie.OBIETTIVO and _nemico_segnato(s.id)) or (s.specie == Specie.AMICO and obiettivi.has(s.id))
+		if s.vita >= 0.0 and s.alfa > 0.0 and not doppio and s.specie in [Specie.RIQUADRO, Specie.PUNTO, Specie.AMICO, Specie.OBIETTIVO, Specie.BARRA]:
+			chi.append(s)
+	chi.sort_custom(func(a: Segno, b: Segno) -> bool:
+		var pa: int = 0 if a.id == bersaglio else (1 if a.vita < 0.999 else 2)
+		var pb: int = 0 if b.id == bersaglio else (1 if b.vita < 0.999 else 2)
+		return pa < pb or (pa == pb and a.dist < b.dist))
+	var messe: Array[Rect2] = []
+	for s: Segno in chi:
+		var q: Rect2 = _dove_barra(s, _cima(s.forma, MARCA)).grow(1.5)
+		for o: Rect2 in messe:
+			s.coperta = s.coperta or o.intersects(q)
+		if not s.coperta:
+			messe.append(q)
 
 
 ## la distanza scritta di un segno, rifatta solo quando cambia
@@ -1165,13 +1232,13 @@ func _metri(s: Segno) -> String:
 func _etichetta(s: Segno, centro: Vector2, alfa: float) -> void:
 	var c: Array = _scritte.get_or_add(s.id, [-1, -1, "", ""])
 	var d: int = roundi(s.dist / 10.0)
-	var q: int = roundi(s.quota / 10.0)
+	var q: int = roundi(s.quota * Strumento.PIEDI / 100.0) if aperta else roundi(s.quota / 10.0)
 	if c[0] != d:
 		c[0] = d
 		c[2] = distanza(s.dist)
 	if c[1] != q:
 		c[1] = q
-		c[3] = str(q * 10)
+		c[3] = str(q * (100 if aperta else 10))
 	var due: bool = s.alta > 20.0
 	if s.id == asso:
 		due = s.alta - NOME_ALTO > 20.0
@@ -1237,19 +1304,19 @@ func _draw() -> void:
 			Specie.RIQUADRO:
 				_sagoma(p, s.forma, MARCA, tinta, FILO_FORTE if s.id == bersaglio else FILO)
 				_trattini_di_lato(s, tinta)
-				_barra_vita(p, _cima(s.forma, MARCA), s.vita, tinta)
+				_barra_vita(s, _cima(s.forma, MARCA), tinta)
 				if s.scritta and s.alfa_scritta > 0.0:
 					_etichetta(s, p + s.dove, s.alfa_scritta)
 			Specie.PUNTO:
 				_sagoma(p, s.forma, MARCA, tinta, FILO)
 				_trattini_di_lato(s, tinta)
-				_barra_vita(p, _cima(s.forma, MARCA), s.vita, tinta)
+				_barra_vita(s, _cima(s.forma, MARCA), tinta)
 			Specie.OBIETTIVO:
 				# un bersaglio nemico ha già il suo rombo coi trattini; chi si scorta ha il quadrato blu col tratto più forte
 				if not _nemico_segnato(s.id):
 					_sagoma(p, s.forma, MARCA, tinta, FILO if s.da_colpire else FILO_SCORTA)
 					_trattini_di_lato(s, tinta)
-					_barra_vita(p, _cima(s.forma, MARCA), s.vita, tinta)
+					_barra_vita(s, _cima(s.forma, MARCA), tinta)
 			Specie.LUOGO:
 				cerchio_vuoto(p, 9.0, Color(SCURO, 0.55 * s.alfa), FILO + 1.4)
 				cerchio_vuoto(p, 9.0, Color(AMBRA, s.alfa), FILO)
@@ -1272,9 +1339,11 @@ func _draw() -> void:
 				if obiettivi.has(s.id):
 					continue
 				_sagoma(p, s.forma, MARCA, tinta, FILO)
-				_barra_vita(p, _cima(s.forma, MARCA), s.vita, tinta)
+				_barra_vita(s, _cima(s.forma, MARCA), tinta)
 			Specie.BARRA:
-				_barra_vita(p, MARCA, s.vita, tinta)
+				if s.grande:
+					_sagoma(p, s.forma, MARCA, tinta, FILO)
+				_barra_vita(s, _cima(s.forma, MARCA) if s.grande else MARCA, tinta)
 			Specie.FRECCIA:
 				girato(_figura(&"freccia"), p, s.angolo, s.colore, s.lato)
 			Specie.CODA:

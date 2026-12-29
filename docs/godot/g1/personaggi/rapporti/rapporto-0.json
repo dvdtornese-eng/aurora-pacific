@@ -1,0 +1,17 @@
+{
+ "battute": 5,
+ "dubbie": [
+  {
+   "battuta": "en/op2-m1_radio_poco",
+   "voto": 0.73,
+   "scritto": "Four hundred and sixty feet. After that, there's the ocean.",
+   "udito": "460 feet. After that, there's the ocean."
+  },
+  {
+   "battuta": "en/op2-m1_radio_su",
+   "voto": 0.6,
+   "scritto": "Now climb! Thirteen hundred feet!",
+   "udito": "Now climb, 1300 feet!"
+  }
+ ]
+}

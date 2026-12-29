@@ -70,15 +70,15 @@ func prova_la_regola() -> void:
 	uguale(Taglio.di("res://personaggi/voci/en/op3-m1_briefing.res"), &"voci-op3-m1", "le voci di una missione")
 	uguale(Taglio.di("res://effetti/rottami/maglie/a6m.res"), Taglio.MAI, "i rottami pieni sono dei computer")
 	uguale(Taglio.di("res://personaggi/pilota-usa/pilota-usa_normali.webp"), &"volti-pilota-usa", "chi parla al briefing viaggia da solo")
-	uguale(Taglio.di("res://personaggi/pilota-cabina/pilota-cabina.glb"), Taglio.VOLO, "chi sta in cabina no")
-	uguale(Taglio.di("res://personaggi/voci/en/comune_sei.res"), Taglio.VOLO, "le voci di tutte le missioni")
-	uguale(Taglio.di("res://oceano/dati/onde.bin"), Taglio.VOLO, "il mare")
-	uguale(Taglio.di("res://lingue/voci.it.translation"), Taglio.VOLO, "i sottotitoli: nel menu nessuno parla")
+	uguale(Taglio.di("res://personaggi/pilota-cabina/pilota-cabina.glb"), &"volo-piloti", "chi sta in cabina no")
+	uguale(Taglio.di("res://personaggi/voci/en/comune_sei.res"), &"comuni-en", "le voci di tutte le missioni, una lingua per parte")
+	uguale(Taglio.di("res://oceano/dati/onde.bin"), &"volo-mare", "il mare")
+	uguale(Taglio.di("res://lingue/voci.it.translation"), &"lingua-it", "i sottotitoli, ognuno nella sua lingua")
 	uguale(Taglio.di("res://lingue/menu.it.translation"), Taglio.PARTENZA, "i testi del menu no")
 	uguale(Taglio.di("res://personaggi/voci/battute.json"), Taglio.CAMPAGNA, "le frasi dei briefing")
 	uguale(Taglio.di("res://audio/suoni/radio_honolulu.ogg"), Taglio.CAMPAGNA, "la radio che si sente in una sola missione")
 	uguale(Taglio.di("res://oceano/mare.gdshader"), Taglio.PARTENZA, "script e shader si citano dappertutto")
-	uguale(Taglio.di("res://audio/suoni/esplosione1.ogg"), Taglio.VOLO, "gli scoppi")
+	uguale(Taglio.di("res://audio/suoni/esplosione1.ogg"), &"volo-suoni", "gli scoppi")
 	uguale(Taglio.di("res://audio/suoni/musica_menu.ogg"), Taglio.PARTENZA, "la musica del menu")
 	uguale(Taglio.di("res://audio/suoni/ui_clic1.ogg"), Taglio.PARTENZA, "i tasti del menu")
 	for id: StringName in Taglio.IN_CASA:
@@ -99,9 +99,11 @@ func prova_a_nessuna_missione_manca_un_file() -> void:
 	var tutto: PackedStringArray = []
 	for est: String in [".tscn", ".gdshader", ".tres"]:
 		tutto.append_array(Preparazione.file_del_gioco(est))
-	_dentro(tutto, [Taglio.PARTENZA, Taglio.VOLO], "partenza e volo", true)
+	var di_ogni_volo: Array[StringName] = [Taglio.PARTENZA, &"comuni-en", &"comuni-ja"]
+	di_ogni_volo.append_array(Taglio.PARTI_DEL_VOLO)
+	_dentro(tutto, di_ogni_volo, "partenza e volo", true)
 	for volto: String in Taglio.VOLTI:
-		_dentro(tutto, [Taglio.PARTENZA, Taglio.VOLO, StringName("volti-" + volto)], volto, true)
+		_dentro(tutto, di_ogni_volo + ([StringName("volti-" + volto)] as Array[StringName]), volto, true)
 	# il menu si apre con la partenza sola: né le sue scene né gli script che nominano possono pretendere qualcosa del volo
 	_dentro(Preparazione.del_menu() + Preparazione.file_del_gioco(".tscn", "res://interfaccia"), [Taglio.PARTENZA], "menu", true)
 	_dentro(Preparazione.file_del_gioco(".gd"), [Taglio.PARTENZA], "script", true)
@@ -162,7 +164,7 @@ func prova_il_clic_del_menu_non_zittisce_la_battaglia() -> void:
 	p.flush()
 	var di_prima: TabellaSuoni = TabellaSuoni._unica
 	TabellaSuoni._unica = null
-	Pacchetti.usa(PaginaFinta.new([Taglio.VOLO] as Array[StringName], via))
+	Pacchetti.usa(PaginaFinta.new([&"volo-suoni"] as Array[StringName], via))
 	var lettore: AudioStreamPlayer = SuoniUI.suona(&"clic")
 	var tab: TabellaSuoni = TabellaSuoni.unica()
 	verifica(lettore != null and lettore.stream != null, "il tasto suona")
@@ -170,7 +172,7 @@ func prova_il_clic_del_menu_non_zittisce_la_battaglia() -> void:
 	tab.carica()
 	var muti: Array = tab.schede.values().filter(func(s: SchedaSuono) -> bool: return s.flussi.is_empty())
 	verifica(muti.size() > 20, "la battaglia non è ancora arrivata (%d suoni)" % muti.size())
-	verifica(await Pacchetti.prendi([Taglio.VOLO] as Array[StringName]), "arriva")
+	verifica(await Pacchetti.prendi([&"volo-suoni"] as Array[StringName]), "arriva")
 	tab.carica()
 	uguale(muti.filter(func(s: SchedaSuono) -> bool: return s.flussi.is_empty()).map(func(s: SchedaSuono) -> StringName: return s.chiave), [], "e ogni suono ha il suo file")
 	uguale(TabellaSuoni.unica(), tab, "con la stessa tabella")
@@ -205,6 +207,59 @@ func prova_dal_menu_scende_solo_il_volo() -> void:
 	Pacchetti.anticipa_dal_menu()
 	uguale(pagina.anticipati, String(Taglio.VOLO), "solo ciò che serve a ogni volo")
 	Pacchetti.usa(null)
+
+
+## di voci e sottotitoli scende solo ciò che chi gioca sente e legge
+func prova_una_lingua_sola() -> void:
+	var lingua: String = Traduzioni.lingua
+	Traduzioni.imposta("it")
+	var suoi: Array[StringName] = Pacchetti.della_missione(Modi.missione(&"atollo", {"seme": 7}))
+	verifica(&"lingua-it" in suoi and not &"lingua-fr" in suoi and not &"lingua-en" in suoi, "i sottotitoli in italiano e basta")
+	verifica(&"comuni-en" in suoi and not &"comuni-ja" in suoi, "da americani si sentono le voci americane")
+	Traduzioni.imposta(lingua)
+
+
+## in una battaglia libera la sagoma di chi entra dopo non ferma il decollo: chi compare prima che arrivi la riceve appena c'è
+func prova_le_sagome_di_chi_entra_dopo() -> void:
+	var via: String = "user://prova_pacchetto6.pck"
+	var p: PCKPacker = PCKPacker.new()
+	p.pck_start(via)
+	p.add_file_from_buffer("res://prova_pacchetto_finto6.txt", "sei".to_utf8_buffer())
+	p.flush()
+	var m: Dictionary = Modi.missione(&"atollo", {"seme": 7})
+	Pacchetti.usa(null)
+	var tutti: Array[StringName] = Pacchetti.della_missione(m)
+	for n: StringName in tutti.duplicate() as Array[StringName]:
+		if String(n).ends_with(Taglio.PIENE):
+			tutti.append(StringName(String(n).trim_suffix(Taglio.PIENE) + Taglio.RIDOTTE))
+	Pacchetti.usa(PaginaTelefono.new(tutti, via))
+	var tempi: Array[Array] = Pacchetti.in_due_tempi(m)
+	verifica(&"aerei-a6m-lontano" in tempi[1], "gli Zero entrano dopo")
+	verifica(&"navi-akagi-lontano" in tempi[0] and &"navi-yorktown-lontano" in tempi[0], "le navi vicine si vedono dal primo istante")
+	verifica(&"edifici-hangar_idrovolanti-lontano" in tempi[1] and &"navi-mogami-lontano" in tempi[1], "ciò che sta oltre i 3800 m arriva in volo")
+	await Pacchetti.prendi(tempi[0])
+	Pacchetti.dopo = tempi[1]
+	var zero: Aereo = Aereo.new()
+	zero.tipo = &"a6m"
+	zero.squadra = Mezzo.GIAPPONE
+	var v: VistaAereo = VistaAereo.new()
+	radice.add_child(v)
+	v.prepara(zero, load("res://profili/web.tres") as ProfiloGrafico)
+	verifica(v.sagoma and v.senza_niente(), "comparso prima dei suoi file: aspetta, senza errori")
+	var viste: Dictionary[int, VistaMezzo] = {zero.id: v}
+	var r: Rifornimento = Rifornimento.new(viste)
+	radice.add_child(r)
+	r.set_process(false)
+	for i: int in 400:
+		if not v.senza_niente():
+			break
+		r.giro()
+	verifica(not v.senza_niente(), "appena arriva la sagoma si vede")
+	r.free()
+	v.free()
+	Pacchetti.dopo = []
+	Pacchetti.usa(null)
+	DirAccess.remove_absolute(via)
 
 
 func prova_dove_il_gioco_e_intero_non_si_aspetta() -> void:
@@ -452,7 +507,7 @@ func prova_sul_telefono_prima_la_sagoma_poi_il_modello() -> void:
 	verifica(not poi.is_empty(), "sul telefono qualcosa arriva in volo")
 	verifica(StringName("aerei-%s" % mio) in subito and StringName("aerei-%s-piene" % mio) in subito, "il proprio aereo parte intero")
 	verifica(&"aerei-a6m-lontano" in subito and &"aerei-a6m" in poi and &"aerei-a6m-ridotte" in poi, "degli altri prima la sagoma, poi il resto")
-	verifica(not poi.any(func(n: StringName) -> bool: return String(n).begins_with("mappa-") or n == Taglio.VOLO or String(n).ends_with(Taglio.LONTANO)), "mare, terreno e sagome non aspettano")
+	verifica(not poi.any(func(n: StringName) -> bool: return String(n).begins_with("mappa-") or n in Taglio.PARTI_DEL_VOLO or String(n).ends_with(Taglio.LONTANO)), "mare, terreno e sagome non aspettano")
 	await Pacchetti.prendi(tempi[0])
 	Pacchetti.dopo = tempi[1]
 	var partita: Partita = Preparazione.partita_di(m)

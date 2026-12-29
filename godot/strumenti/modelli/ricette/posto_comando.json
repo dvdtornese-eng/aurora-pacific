@@ -5,119 +5,104 @@
  "versione": 1,
  "dal": "1941-12-07",
  "al": "1945-08-15",
- "licenza": "meshy",
+ "licenza": "cc0",
  "uso": "Bersaglio di op3-m1 a Midway; va bene per ogni base avanzata americana del Pacifico.",
- "origine": {
-  "avanti": "-y",
-  "destra": "-x",
-  "alto": "z"
- },
- "scala": 7.2,
- "triangoli": {
-  "vicino": 11900,
-  "lontano": 790,
-  "rovina_base": 7000,
-  "rovina": 11900
- },
- "texture": {
-  "vicino": 2048,
-  "lontano": 512
- },
+ "origine": {"avanti": "y", "destra": "x", "alto": "z"},
+ "triangoli": {"vicino": 5900, "lontano": 330, "rovina_base": 6500, "rovina": 11900},
+ "texture": {"vicino": 2048, "lontano": 512},
  "lontano_da": 500,
  "sporge": 0.08,
  "raggio": 0.4,
  "ombra_m": 2,
- "lontano_cuoci": [
-  0.4,
-  1.5
- ],
- "lontano_unisci": 0.12,
+ "lontano_cuoci": [0.4, 1.5],
  "livrea": {
-  "chiaro": 1.0,
-  "dettaglio": 0.9,
+  "chiaro": 0.95,
+  "dettaglio": 0.85,
   "zone": [
-   {
-    "colore": "#C2B28C",
-    "su": [
-     0.6,
-     1.1
-    ],
-    "z": [
-     -1,
-     0.5
-    ],
-    "forza": 0.35,
-    "ruvido": 0.95
-   }
+   {"colore": "#A79A7B", "luce": [0.05, 2], "ruvido": 0.92},
+   {"colore": "#6F6B4E", "su": [0.3, 1.1], "z": [4.6, 12], "ruvido": 0.9},
+   {"colore": "#C2B28C", "su": [0.6, 1.1], "z": [-1, 0.5], "forza": 0.35, "ruvido": 0.95}
   ],
+  "macchie": [{"colore": "#66603F", "passo": [4.5, 4.5, 3], "soglia": 0.56, "forza": 0.85, "z": [2.0, 12]}],
   "colature": "#57432F",
   "sabbia": "#C9BD9F"
  },
  "rovina": {
-  "seme": 42,
-  "colpi": [
-   [
-    0.5,
-    1.5,
-    5.5
-   ],
-   [
-    -4,
-    -4,
-    3
-   ]
-  ],
-  "tetto_da": 2.2,
-  "spessore": 0.12,
-  "celle": [
-   1.1,
-   1.1,
-   0.9
-  ],
-  "soglia": 0.12,
-  "muri": 0.85,
-  "travi": {
-   "asse": 1,
-   "passo": 1.9,
-   "mezza": 0.07,
-   "passo_corto": 1.6,
-   "mezza_corta": 0.05,
-   "alta": 0.14,
-   "tratto": 3
-  },
-  "rompe_trave": 0.8,
-  "rompe_arcareccio": 0.6,
-  "cede": 1.2,
+  "seme": 242,
+  "guscio": 0.4,
+  "colpi": [[-1.5, 0.5, 6], [2.5, -2, 3.5]],
+  "tetto_da": 4.6,
+  "spessore": 0.45,
+  "celle": [1.9, 1.9, 1.6],
+  "soglia": 0.2,
+  "muri": 0.7,
+  "muro_minimo": 0.28,
+  "travi": {"asse": 0, "passo": 2.6, "mezza": 0.14, "passo_corto": 3, "mezza_corta": 0.09, "alta": 0.3, "tratto": 4},
+  "rompe_trave": 0.9,
+  "rompe_arcareccio": 0.9,
+  "cede": 1.4,
   "storce": 0.5,
-  "macerie": 0.6,
-  "macerie_sparse": 0.7,
-  "cadono": true
+  "macerie": 0.8,
+  "macerie_misura": 0.75,
+  "macerie_sparse": 1.0,
+  "storte": 0.6,
+  "cadono": true,
+  "nero": 0.65,
+  "scoperto": "#7C6F60"
  },
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "«WWI fortified field HQ», creato con Meshy, file del Mac di Davide del 20/11/2026; originale di 4,42 milioni di triangoli, 154 MB, fuori dal repository; autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]",
-   "autore": "Autore non trovato; modello creato con Meshy",
-   "licenza": "meshy",
-   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): misure, riduzione, copia da lontano, rovina tagliata dallo stesso modello."
+   "origine": "«Fortified Barracks» di msbsbkdjmkhshsowk, il modello di mezzi/edifici/centrale_elettrica (https://www.meshy.ai/posts/01a22400-2143-758a-91f3-39b40d65757e, CC0); muretti di sacchi: un sacco di «Frontier Supply Depot» di rg6166328, il modello di mezzi/edifici/magazzini (https://www.meshy.ai/posts/01a22200-8a82-7207-bbc2-9a34cd90bc16, CC0)",
+   "autore": "msbsbkdjmkhshsowk e rg6166328 (Community di Meshy)",
+   "licenza": "cc0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/pezzi_liberi.py e prepara_edificio.py): la caserma accorciata (le due testate unite), quattro muretti di sacchi messi insieme un sacco alla volta, tinte sabbia e mimetica, copia da lontano, rovina."
   },
   {
    "file": "*.webp",
-   "origine": "Dettaglio dell'originale; tinte, sporco e bruciature dati dallo script",
-   "autore": "Autore non trovato; modello creato con Meshy",
-   "licenza": "meshy"
+   "origine": "Immagini degli stessi modelli; tinte, sporco e bruciature dati dallo script",
+   "autore": "msbsbkdjmkhshsowk e rg6166328 (Community di Meshy)",
+   "licenza": "cc0"
   }
  ],
  "da_rifare": [
-  "Il vero posto di comando dei Marines a Midway era interrato e mimetizzato: questo è un posto di comando da campo con sacchi di sabbia, tenda e reti, e una torretta d'avvistamento."
+  "Il vero posto di comando dei Marines a Midway era interrato e mimetizzato: questo è un piccolo edificio in muratura con i muretti di sacchi.",
+  "Mancano antenne, bandiera e persone."
  ],
  "fonti": {
-  "misure": "scala presa dalla porta della tenda, 2,1 m [DA VERIFICARE]",
+  "misure": "quelle di prima, scelte per la missione [DA VERIFICARE]",
   "danni": "docs/godot/modelli/riferimenti-midway.md, capitolo 5: colpito in pieno alla fine dell'attacco del 4 giugno 1942",
   "colore": "[DA VERIFICARE]"
  },
- "voxel": {
-  "vicino": 0.05,
-  "lontano": 0.2
- }
+ "scatola_fissa": [[-6.398, -0.046, -6.791], [6.374, 6.671, 6.788]],
+ "misure": {"larghezza": 11.1, "lunghezza": 11.8, "altezza": 6.72},
+ "fessure": 0.14,
+ "normali_sorgente": true,
+ "involucri_lontano": [{"z": [-1, 5.0], "triangoli": 70}, {"z": [4.7, 9], "triangoli": 40}],
+ "unisci": [
+  {
+   "nome": "sacchi",
+   "origine": {"avanti": "y", "destra": "x", "alto": "z"},
+   "scala": 1.0,
+   "alto": 8000,
+   "pelle": 0.1,
+   "vicino": 1100,
+   "normali_sorgente": false,
+   "lontano": 24,
+   "posti": [[6.03, 0, 0, 90], [-6.03, 0, 0, 90]],
+   "posti_rovina": [[6.03, 0, 0, 90], [-6.03, 0, 0, 90]]
+  },
+  {
+   "nome": "porta",
+   "origine": {"avanti": "y", "destra": "x", "alto": "z"},
+   "scala": 1.0,
+   "alto": 8000,
+   "pelle": 0.1,
+   "vicino": 500,
+   "normali_sorgente": false,
+   "lontano": 20,
+   "posti": [[2.0, -6.44, 0, 0], [2.0, 6.44, 0, 0]],
+   "posti_rovina": [[2.0, -6.44, 0, 0], [2.0, 6.44, 0, 0]]
+  }
+ ]
 }

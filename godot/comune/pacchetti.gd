@@ -76,8 +76,13 @@ static func della_missione(missione: Dictionary) -> Array[StringName]:
 	if attorno != "":
 		vie.append(MondoSim.MAPPE % [attorno, "bin"])
 	vie.append(Scorta.VOLTO % [Scorta.volto(missione), Scorta.volto(missione)])
-	var nomi: Array[StringName] = [Taglio.VOLO, StringName("voci-%s" % missione.get("id", ""))]
+	var nomi: Array[StringName] = Taglio.PARTI_DEL_VOLO.duplicate()
+	nomi.append_array([StringName("voci-%s" % missione.get("id", "")), _sottotitoli()])
+	# in battaglia libera si sente solo chi sta dalla propria parte; in campagna si prendono tutte e due, per sicurezza
+	var parte: String = "ja" if str((missione.get("giocatore", {}) as Dictionary).get("parte", "usa")) == "giappone" else "en"
+	nomi.append(StringName("comuni-" + parte))
 	if not Modi.ha(StringName(missione.get("id", ""))):
+		nomi.append(StringName("comuni-" + ("en" if parte == "ja" else "ja")))
 		nomi.append(Taglio.CAMPAGNA)
 	for v: String in vie:
 		var n: StringName = Taglio.di(v)
@@ -109,10 +114,12 @@ static func in_due_tempi(missione: Dictionary) -> Array[Array]:
 	var poi: Array[StringName] = []
 	if not sul_telefono:
 		return [tutti, poi]
+	# nelle battaglie libere ciò che al via è lontano o non è ancora in volo non ha fretta nemmeno per la sagoma
+	var libera_dopo: Array[StringName] = _sagome_che_possono_aspettare(missione)
 	# nelle battaglie libere non c'è il briefing: il volto del pilota serve solo al rapporto finale
 	var libera: bool = Modi.ha(StringName(missione.get("id", "")))
 	for n: StringName in tutti:
-		if (_puo_aspettare(n, interi) or libera and String(n).begins_with("volti-")) and not mancano([n]).is_empty() and int(fonte.call(&"daScaricare", String(n))) > 0:
+		if (_puo_aspettare(n, interi) or n in libera_dopo or libera and String(n).begins_with("volti-")) and not mancano([n]).is_empty() and int(fonte.call(&"daScaricare", String(n))) > 0:
 			poi.append(n)
 		else:
 			subito.append(n)
@@ -125,6 +132,42 @@ static func in_ordine(missione: Dictionary) -> Array[StringName]:
 	var nomi: Array[StringName] = []
 	nomi.assign(t[0] + t[1])
 	return nomi
+
+
+## oltre questa distanza dal via, in metri, navi edifici e cannoni sono pochi punti sullo schermo: la sagoma può arrivare in volo
+const LONTANI: float = 3800.0
+
+
+## le sagome che in una battaglia libera al via non servono: gli aerei di cui nessuno è in volo, e navi, edifici e cannoni che stanno
+## tutti oltre LONTANI. Si chiedono per prime appena si vola: chi ha poca rete decolla prima e le vede comparire da lontano
+static func _sagome_che_possono_aspettare(missione: Dictionary) -> Array[StringName]:
+	var t: Array[StringName] = []
+	if not Modi.ha(StringName(missione.get("id", ""))):
+		return t
+	var giocatore: Dictionary = missione.get("giocatore", {})
+	var subito: Array[String] = [String(Scorta.aereo_di_chi_gioca(missione))]
+	for g: Dictionary in missione.get("gruppi", []):
+		if not g.get("in_attesa", false):
+			subito.append(str(g.get("tipo", "")))
+	for g: Dictionary in missione.get("gruppi", []):
+		var s: SchedaMezzo = SchedaMezzo.di(StringName(g.get("tipo", "")))
+		if s != null and g.get("in_attesa", false) and not String(s.id) in subito:
+			t.append(StringName("aerei-%s%s" % [s.id, Taglio.LONTANO]))
+	var via: Array = giocatore.get("pos", [])
+	if via.size() != 3:
+		return t
+	var vicini: Dictionary[String, bool] = {}
+	var lontani: Dictionary[String, bool] = {}
+	for elenco: String in ["navi", "bersagli", "contraerea"]:
+		for x: Dictionary in missione.get(elenco, []):
+			var q: Array = x.get("pos", [])
+			var lontano: bool = q.size() >= 2 and Vector2(float(q[0]) - float(via[0]), float(q[-1]) - float(via[2])).length() > LONTANI
+			(lontani if lontano else vicini)[str(x.get("tipo", ""))] = true
+	for id: String in lontani:
+		if not vicini.has(id):
+			for famiglia: String in ["navi", "edifici", "terra"]:
+				t.append(StringName("%s-%s%s" % [famiglia, id, Taglio.LONTANO]))
+	return t
 
 
 ## il modello intero e le immagini di un mezzo degli altri: la sagoma, le livree e tutto il resto servono prima
@@ -162,7 +205,7 @@ static func monta(n: StringName) -> int:
 		push_error("pacchetto illeggibile: " + n)
 		return -1
 	montati[n] = true
-	if n == Taglio.VOLO:
+	if String(n).begins_with("lingua-"):
 		Traduzioni.voci()
 	return 1
 
@@ -218,7 +261,7 @@ static func prendi(nomi: Array[StringName], avanza: Callable = Callable()) -> bo
 				push_error("pacchetto illeggibile: " + n)
 				return false
 			montati[n] = true
-			if n == Taglio.VOLO:
+			if String(n).begins_with("lingua-"):
 				Traduzioni.voci()
 			fatto += pesi[n]
 			da_fare.erase(n)
@@ -239,7 +282,14 @@ static func anticipa(nomi: Array[StringName]) -> void:
 ## ciò che scende mentre si guarda il menu: solo quello che serve a qualunque volo. Quale battaglia si giocherà non si sa ancora, e con
 ## poca rete i file di una missione non scelta rubavano banda a quella scelta dopo (Davide, 25/12)
 static func anticipa_dal_menu() -> void:
-	anticipa([Taglio.VOLO] as Array[StringName])
+	var nomi: Array[StringName] = Taglio.PARTI_DEL_VOLO.duplicate()
+	nomi.append(_sottotitoli())
+	anticipa(nomi)
+
+
+static func _sottotitoli() -> StringName:
+	Traduzioni.prepara()
+	return StringName("lingua-" + Traduzioni.lingua)
 
 
 ## toglie dalla memoria tutto ciò che non sta in `tranne`: sull'iPhone è lei che finisce per prima. Un pacchetto lasciato torna fra

@@ -18,7 +18,7 @@
    {"en": "Four of ours go for his bomber. You and I keep the Zeros off them.", "it": "Quattro dei nostri vanno sul suo bombardiere. Io e te gli leviamo di dosso gli Zero."},
    {"en": "And nobody asks me how we know.", "it": "E nessuno mi chieda come lo sappiamo."} ] },
   "op6-m2.obiettivo.copri": {"en": "Bring home at least three of the four attack planes", "it": "Riporta a casa almeno tre dei quattro aerei d'attacco"},
-  "op6-m2.obiettivo.basso": {"en": "Stay low, under 60 meters, until you see them", "it": "Resta basso, sotto i 60 metri, finché non li vedi"},
+  "op6-m2.obiettivo.basso": {"en": "Stay low, under 200 feet, until you see them", "it": "Resta basso, sotto i 200 piedi, finché non li vedi"},
   "op6-m2.obiettivo.scorta": {"en": "Keep the Zeros off the attack section", "it": "Tieni gli Zero lontani dalla sezione d'attacco"},
   "op6-m2.obiettivo.quattro": {"en": "Stay with the slow ones until open sea", "it": "Resta con chi è lento fino al mare aperto"},
   "op6-m2.stella.1": {"en": "At least three attack planes come home", "it": "Almeno tre aerei d'attacco tornano"},

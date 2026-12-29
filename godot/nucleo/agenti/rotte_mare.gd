@@ -8,6 +8,7 @@ const PASSO: float = 250.0             ## m, il lato di una casella
 const SONDA: float = 125.0             ## m fra una misura e l'altra: un'isoletta più piccola di così non c'è in nessuna mappa
 const LARGO: float = 260.0             ## m d'acqua che si vogliono fra il centro della nave e la terra
 const SECCA: float = -5.0              ## m: dove l'acqua è meno fonda di così non si passa, anche se la terra è lontana
+const LARGO_SECCA: float = 180.0       ## m fra il centro della nave e l'acqua bassa
 const CASELLE_MAX: int = 5000          ## guardate in una ricerca: oltre si va verso il punto migliore trovato, senza fermare il gioco
 const VICINI: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
 const DRITTO: int = 10                 ## il costo di un passo, e di uno in diagonale
@@ -42,15 +43,17 @@ func _misura(mondo: MondoSim, centro: Vector3, raggio: float) -> void:
 		for k: int in quante:
 			var p: Vector2 = Vector2(i, k) * SONDA
 			var c: Vector2i = Vector2i(p / PASSO)
-			if mondo.quota_suolo(_da.x + p.x, _da.y + p.y) <= 0.0:
-				if mondo.fondale(_da.x + p.x, _da.y + p.y) > SECCA:
-					_chiusa[c.y * _lato + c.x] = 1
+			var largo: float = LARGO
+			if mondo.quota_suolo(_da.x + p.x, _da.y + p.y) > 0.0:
+				_terra[c.y * _lato + c.x] = 1
+			elif mondo.fondale(_da.x + p.x, _da.y + p.y) > SECCA:
+				largo = LARGO_SECCA
+			else:
 				continue
-			_terra[c.y * _lato + c.x] = 1
 			for dx: int in range(-attorno, attorno + 1):
 				for dy: int in range(-attorno, attorno + 1):
 					var v: Vector2i = c + Vector2i(dx, dy)
-					if _dentro(v) and _mezzo(v).distance_to(p) < LARGO + PASSO * 0.5:
+					if _dentro(v) and _mezzo(v).distance_to(p) < largo + PASSO * 0.5:
 						_chiusa[v.y * _lato + v.x] = 1
 
 

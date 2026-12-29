@@ -46,6 +46,24 @@ static func esce(c: Control, verso: Vector2, secondi: float = 0.24, poi: Callabl
 	c.set_meta(&"mossa", t)
 
 
+## risposta al tocco: il tasto si schiaccia sotto il dito e rimbalza quando lo lascia (solo il disegno, il tocco resta lì)
+static func premi(b: BaseButton) -> void:
+	if b.has_meta(&"premi"):
+		return
+	b.set_meta(&"premi", true)
+	b.button_down.connect(_schiaccia.bind(b, 0.94, 0.07, Tween.TRANS_SINE))
+	b.button_up.connect(_schiaccia.bind(b, 1.0, 0.28, Tween.TRANS_BACK))
+
+
+static func _schiaccia(b: Control, quanto: float, secondi: float, curva: Tween.TransitionType) -> void:
+	if not vive() or not b.is_inside_tree():
+		b.offset_transform_scale = Vector2.ONE
+		return
+	b.offset_transform_enabled = true
+	b.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+	b.create_tween().tween_property(b, ^"offset_transform_scale", Vector2.ONE * quanto, secondi).set_trans(curva).set_ease(Tween.EASE_OUT)
+
+
 static func in_corso(c: Control) -> bool:
 	return c.has_meta(&"mossa") and (c.get_meta(&"mossa") as Tween).is_running()
 

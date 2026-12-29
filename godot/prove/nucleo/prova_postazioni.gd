@@ -246,3 +246,15 @@ func prova_stessi_comandi_stessa_partita() -> void:
 		_passi(copia, 120, c)
 		impronte.append(_impronta(copia))
 	uguale(impronte[1], impronte[0], "anche ripartendo da un ritratto")
+
+
+## Davide, 29/12: «non posso cambiare la visuale delle mitragliatrici». Chi ha torrette nel modello di volo ha almeno un posto da occupare
+func prova_chi_ha_un_mitragliere_ha_anche_il_suo_posto() -> void:
+	var con_torrette: int = 0
+	for tipo: StringName in DatiAerei.elenco(DatiAerei.CARTELLA):
+		if (DatiAerei.parte(tipo, "armamento").get("torrette", []) as Array).is_empty():
+			continue
+		con_torrette += 1
+		var posti: Array = DatiAerei.di(tipo).get("postazioni", [])
+		verifica(posti.any(func(p: Dictionary) -> bool: return p.has("torretta")), "%s: ha le torrette ma nessun posto da mitragliere" % tipo)
+	verifica(con_torrette >= 14, "gli aerei con torrette (%d)" % con_torrette)

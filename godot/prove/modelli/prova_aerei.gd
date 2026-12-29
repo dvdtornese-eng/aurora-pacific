@@ -6,7 +6,7 @@ const CARTELLA: String = "res://mezzi/aerei/"
 const TETTO_GIOCATORE: int = 60000
 const TETTO_ALTRI: int = 40000
 const TETTO_LONTANO: int = 3000
-const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd", "b6n", "d4y", "a5m", "b26", "p47", "b25", "tbf", "b5n", "p38", "g4m", "j2m", "pb4y", "b29", "b17"]        ## fatti con strumenti/modelli/monta_pezzi.py
+const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd", "b6n", "d4y", "a5m", "b26", "p47", "b25", "tbf", "b5n", "p38", "g4m", "j2m", "pb4y", "b29", "b17", "j7w", "t28"]        ## fatti con strumenti/modelli/monta_pezzi.py
 const APPESI_ALLA_PANCIA: Array[String] = ["p47", "j2m"]        ## anche nel vero il portello di dentro pende dalla pancia, lontano dalla gamba
 const TEXTURE_PIENA: float = 0.3        ## parte della texture coperta dalla pelle
 const AFFONDA: float = 0.05                 ## m: sotto il peso Rullaggio fa scendere le gambe di 6,5 cm; la gomma si schiaccia di uno o due
@@ -100,7 +100,8 @@ func prova_parti_mobili() -> void:
 				verifica(prima[nome].origin.is_equal_approx(dopo[nome].origin), "%s: «%s» si stacca dalla cerniera" % [id, nome])
 		# tirando su: bordo d'uscita dell'equilibratore in alto. A destra: alettone destro su, sinistro giù. Flap giù
 		if prima.size() > 6:
-			verifica(_sale(prima, dopo, "Equilibratore") > 0.05, "%s: l'equilibratore va dalla parte sbagliata" % id)
+			var verso: float = -1.0 if v.scheda.grezza.get("canard", false) else 1.0      # davanti (J7W) va al contrario
+			verifica(_sale(prima, dopo, "Equilibratore") * verso > 0.05, "%s: l'equilibratore va dalla parte sbagliata" % id)
 			verifica(_sale(prima, dopo, "Alettone_dx") > 0.05, "%s: l'alettone destro va dalla parte sbagliata" % id)
 			verifica(_sale(prima, dopo, "Alettone_sx") < -0.05, "%s: l'alettone sinistro va dalla parte sbagliata" % id)
 			verifica(flap.is_empty() or _sale(prima, dopo, "Flap_dx") < -0.2 and _sale(prima, dopo, "Flap_sx") < -0.2, "%s: i flap non scendono" % id)
@@ -116,6 +117,36 @@ func _gemelli(id: String) -> Array[String]:
 	if s.grezza.get("due_derive", false):
 		suoi.append("Timone_2")
 	return suoi
+
+
+## il taglio delle pale al mozzo è netto: sfumato a grana lasciava quadretti neri attorno all'ogiva, visibili da vicino (29/12)
+func prova_mozzo_senza_quadretti() -> void:
+	verifica(not Vestito.ELICA.code.contains("smoothstep(mozzo"), "le pale si sgranano attorno al mozzo")
+
+
+## l'ombra cotta lasciava chiazze nere sotto la fusoliera del B-25 (29/12): sulla pancia che guarda in giù non scende sotto 0,75
+func prova_pancia_senza_chiazze() -> void:
+	var ombra: Image = Image.new()
+	ombra.load_webp_from_buffer(FileAccess.get_file_as_bytes(CARTELLA + "b25/b25_orm.webp"))
+	var m: Node = (load(CARTELLA + "b25/b25.glb") as PackedScene).instantiate()
+	var guardati: int = 0
+	var neri: int = 0
+	for n: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+		for s: int in n.mesh.get_surface_count():
+			var a: Array = n.mesh.surface_get_arrays(s)
+			var p: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV] if a[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+			var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+			for i: int in range(0, idx.size() if not uv.is_empty() else 0, 3):
+				var dove: Vector3 = n.position + (p[idx[i]] + p[idx[i + 1]] + p[idx[i + 2]]) / 3.0
+				var fuori: Vector3 = (p[idx[i + 2]] - p[idx[i]]).cross(p[idx[i + 1]] - p[idx[i]]).normalized()
+				if absf(dove.x) > 0.8 or dove.y > 0.0 or dove.z < -4.0 or dove.z > 10.0 or fuori.y > -0.7:
+					continue
+				var t: Vector2 = (uv[idx[i]] + uv[idx[i + 1]] + uv[idx[i + 2]]) / 3.0
+				guardati += 1
+				neri += 1 if ombra.get_pixel(int(t.x * ombra.get_width()) % ombra.get_width(), int(t.y * ombra.get_height()) % ombra.get_height()).r < 0.75 else 0
+	m.free()
+	verifica(guardati > 100 and neri <= guardati / 50, "B-25: %d triangoli neri su %d sotto la pancia" % [neri, guardati])
 
 
 ## le pale in moto spariscono oltre il «mozzo»: se l'ogiva è più larga di così, sparisce a puntini anche lei (P-38, 22/12)
@@ -691,6 +722,8 @@ func prova_leggeri_sul_telefono() -> void:
 		for n: Node in v.find_child("Vicino", true, false).find_children("*", "MeshInstance3D", true, false):
 			var m: MeshInstance3D = n as MeshInstance3D
 			fino_a = maxf(fino_a, m.visibility_range_end)
+			if m.mesh is QuadMesh:
+				continue                     # il disco delle pale si vede a ogni distanza: prova_eliche_lontane
 			verifica(m.visibility_range_end > 0.0, "%s: %s non sparisce mai da lontano" % [id, m.name])
 			if m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 				ombre.append(String(m.name))

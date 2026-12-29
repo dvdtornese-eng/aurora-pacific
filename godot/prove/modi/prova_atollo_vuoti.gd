@@ -3,7 +3,7 @@ extends Prova
 
 
 func _apri(seme: int, scelte: Dictionary = {}) -> Battaglia:
-	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f6f", "seme": seme}.merged(scelte, true))
+	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f6f", "seme": seme, "computer": false}.merged(scelte, true))
 	m["difficolta"] = "medio"
 	m["senza_danni"] = true
 	var b: Battaglia = Battaglia.new()
@@ -55,7 +55,7 @@ func prova_mai_un_momento_vuoto() -> void:
 ## alle sue spalle e non lo raggiungeva mai, e bastava a dire che «un nemico c'è». Adesso gli vengono incontro, e la radio non lo ripete ogni sei secondi
 func prova_chi_vola_dritto_trova_chi_lo_affronta() -> void:
 	for caso: Array in [["a6m", 32, 0.0], ["f4f", 14, 90.0]]:
-		var m: Dictionary = Modi.missione(&"atollo", {"aereo": caso[0], "seme": caso[1]})
+		var m: Dictionary = Modi.missione(&"atollo", {"aereo": caso[0], "seme": caso[1], "computer": false})
 		(m["giocatore"] as Dictionary).merge({"pos": [-4000, 500, -6000], "rotta": caso[2]}, true)
 		m["difficolta"] = "medio"
 		m["senza_danni"] = true
@@ -63,6 +63,7 @@ func prova_chi_vola_dritto_trova_chi_lo_affronta() -> void:
 		b.prepara(m, caso[1])
 		var da: float = 0.0
 		var peggio: float = 0.0
+		var primo: float = -1.0
 		var detto: float = -INF
 		var disco: float = INF
 		while b.secondi() < 110.0:
@@ -75,6 +76,9 @@ func prova_chi_vola_dritto_trova_chi_lo_affronta() -> void:
 					detto = b.secondi()
 			if b.aerei.any(func(a: Aereo) -> bool: return a.vivo and a.squadra != b.giocatore.squadra and a.pos.distance_to(b.giocatore.pos) < Infinita.ADDOSSO):
 				da = b.secondi()
+				if primo < 0.0:
+					primo = b.secondi()
 			peggio = maxf(peggio, b.secondi() - da)
-		verifica(peggio <= 40.0, "%s: %.0f s senza nessuno addosso" % [caso[0], peggio])
+		verifica(primo >= 0.0 and primo <= 30.0, "%s: il primo gli è addosso entro 30 s (%.0f)" % [caso[0], primo])
+		verifica(peggio <= 20.0, "%s: %.0f s senza nessuno addosso" % [caso[0], peggio])
 		verifica(disco >= Infinita.FRA_CACCIA, "%s: «Caccia in arrivo!» al più ogni %.0f s (%.0f)" % [caso[0], Infinita.FRA_CACCIA, disco])

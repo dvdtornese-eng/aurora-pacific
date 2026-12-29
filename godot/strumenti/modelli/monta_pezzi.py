@@ -139,20 +139,40 @@ def orienta(o, trasparenti, raggi=24):
 
 
 def innesta(o, cartella, e):
-    """un pezzo da un altro originale nostro (la mitragliatrice nella torretta vuota): si apre come il primo e ne resta ciò che sta nella scatola"""
+    """un pezzo da un altro originale nostro (la mitragliatrice nella torretta vuota): si apre come il primo e ne resta ciò che sta nella scatola
+    (o, con «pezzi», in una delle scatole, anche per materiale). «volte» posa una copia per voce, scalata e spostata (assi del gioco)"""
     if not (cartella / e['file']).exists():
         raise SystemExit(f"innesti: manca {cartella / e['file']} ({e.get('nota', '')})")
-    n = apri(cartella / e['file'], e, False); z = Grezzo(n); s = np.array(e['scatola'], float)
-    presi = np.flatnonzero((z.giu >= s[:, 0]).all(1) & (z.su <= s[:, 1]).all(1) & (z.quante >= e.get('facce', [0])[0]) & (z.quante <= e.get('facce', [0, 1e9])[1]))
-    if not len(presi):
-        raise SystemExit(f"innesti: in {e['file']} la scatola {e['scatola']} è vuota")
+    n = apri(cartella / e['file'], e, False); z = Grezzo(n); buone = np.zeros(len(z.quante), bool)
+    nomi = [m.name for m in n.data.materials]; mat = [set() for _ in z.quante]
+    for i, m in set(zip(z.isola.tolist(), z.mat.tolist())):
+        mat[i].add(nomi[m])
+    for q in e.get('pezzi', [e]):
+        s = np.array(q['scatola'], float); f = q.get('facce', [0, 1e9])
+        quali = (z.giu >= s[:, 0]).all(1) & (z.su <= s[:, 1]).all(1) & (z.quante >= f[0]) & (z.quante <= f[-1] if len(f) > 1 else True)
+        if 'materiale' in q and 'pezzi' in e:
+            quali &= np.array([all(re.search(q['materiale'], x) for x in k) for k in mat])
+        if not quali.any():
+            raise SystemExit(f"innesti: in {e['file']} la scatola {q['scatola']} è vuota")
+        buone |= quali
+    presi = np.flatnonzero(buone)
+    if 'pezzi' in e and 'nome' in e:                                              # i pezzi innestati si riconoscono dal materiale: «cabina…»
+        for m in n.data.materials:
+            m.name = e['nome']
     bm = bmesh.new(); bm.from_mesh(n.data); via = ~np.isin(z.isola, presi); bm.faces.ensure_lookup_table()
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if via[f.index]], context='FACES'); bm.to_mesh(n.data); bm.free()
-    m = Matrix.Translation(P.B(e.get('sposta', [0, 0, 0])))
-    if 'gira' in e:
-        a, b = P.B(e['gira']['a']), P.B(e['gira']['b']); m = m @ Matrix.Translation(a) @ Matrix.Rotation(math.radians(e['gira']['gradi']), 4, b - a) @ Matrix.Translation(-a)
-    n.data.transform(m); B.di(f"innesto da {e['file']}: {len(presi)} isole, {len(n.data.polygons)} facce")
-    return B.fondi([o, n], 'Originale')
+    B.di(f"innesto da {e['file']}: {len(presi)} isole, {len(n.data.polygons)} facce")
+    copie = []
+    for v in e.get('volte', [e]):
+        c = n.copy(); c.data = n.data.copy(); bpy.context.scene.collection.objects.link(c)
+        m = Matrix.Translation(P.B(v.get('sposta', [0, 0, 0])))
+        if 'gira' in v:
+            a, b = P.B(v['gira']['a']), P.B(v['gira']['b']); m = m @ Matrix.Translation(a) @ Matrix.Rotation(math.radians(v['gira']['gradi']), 4, b - a) @ Matrix.Translation(-a)
+        if 'scala' in v:
+            x, y, k = v['scala']; m = m @ Matrix.Diagonal((x, k, y, 1.0))
+        c.data.transform(m); copie.append(c)
+    bpy.data.objects.remove(n)
+    return B.fondi([o, *copie], 'Originale')
 
 
 def apri(file, r, primo=True):
@@ -892,6 +912,8 @@ def scrivi_scheda(fuori, r, finali, lont, lato):
     angoli = lambda via: [o.matrix_world @ v.co for o in finali if not o.name.startswith(via) for v in o.data.vertices]      # i punti veri: la scatola di un timone girato sul perno è più grande di lui
     pt = angoli(('Elica', 'Carrello', 'Portello', 'Ruotino')); giu = [min(p[i] for p in pt) for i in range(3)]; su = [max(p[i] for p in pt) for i in range(3)]
     su[1] = max(p[1] for p in angoli(('Carrello', 'Portello', 'Ruotino')))
+    if e.get('spingente'):                        # elica dietro: la lunghezza vera arriva alla punta dell'ogiva, non alla coda della fusoliera
+        giu[1] = min(p[1] for p in angoli(('Carrello', 'Portello', 'Ruotino')))
     scatola = [[round(v, 3) for v in P.G(Vector((giu[0], su[1], giu[2])))], [round(v, 3) for v in P.G(Vector((su[0], giu[1], su[2])))]]
     s = {'id': nome, 'categoria': r.get('categoria', 'aereo'), 'nome': r['nome'], 'versione': r['scheda'].get('versione', 1), 'misure': [round(scatola[1][i] - scatola[0][i], 2) for i in range(3)], 'scatola': scatola,
          'scena': f"res://mezzi/{'navi' if r.get('categoria') == 'nave' else 'aerei'}/{nome}/{nome}.tscn", **{k: v for k, v in r['scheda'].items() if k != 'versione'}, 'materiali': ['vernice', 'vetro'],

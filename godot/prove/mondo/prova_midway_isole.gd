@@ -31,6 +31,26 @@ func prova_stanno_solo_nella_battaglia_aperta() -> void:
 	uguale(senza.mappa["piste"].size(), 3, "e le piste di Midway sono tre")
 
 
+func prova_nella_battaglia_aperta_ci_sono_meno_piante() -> void:
+	var web: ProfiloGrafico = load("res://profili/web.tres") as ProfiloGrafico
+	var poche: ProfiloGrafico = AmbienteMissione.per_le_piante(Modi.missione(&"atollo"), web)
+	uguale([poche.piante_raggio, poche.nome], [600.0, web.nome], "si disegnano fino a 600 m")
+	uguale([roundi(poche.vegetazione * 100.0), roundi(poche.piante_densita * 100.0)], [67, 50], "un terzo in meno, atollo e isole")
+	uguale(web.piante_raggio, 900.0, "il profilo di tutti non si tocca")
+	uguale(AmbienteMissione.per_le_piante(Campagna.missione(&"op3-m1"), web) == web, true, "la campagna di Midway resta com'era")
+	var veg: VegetazioneAlta = VegetazioneAlta.new()
+	veg.prepara(func(_x: float, _z: float) -> float: return 0.0)
+	var piena: float = 0.0
+	var rada: float = 0.0
+	for i: int in 200:
+		piena += veg.fittezza(i * 37.0, i * -53.0)
+	veg.imposta_profilo(poche)
+	for i: int in 200:
+		rada += veg.fittezza(i * 37.0, i * -53.0)
+	verifica(piena > 0.0 and absf(rada / piena - 0.67) < 0.01, "le chiazze restano, con meno piante dentro (%.2f)" % (rada / maxf(piena, 0.01)))
+	veg.free()
+
+
 func prova_terra_piste_e_punti() -> void:
 	var m: MondoSim = _mondo()
 	verifica(m.quota_suolo(-15000, -2750) > 600.0 or m.quota_suolo(-15300, -2000) > 600.0, "il vulcano è alto")
@@ -109,6 +129,42 @@ func prova_si_urta_cio_che_si_vede() -> void:
 	uguale(isole.fondale_vicino_rettangoli.size(), 4, "quattro riquadri")
 	isole.free()
 	verifica(FumoVulcano.di(Vector3.ZERO).multimesh.instance_count <= 32, "il fumo è leggero")
+
+
+## fino al 29/12 la costa era un setaccio: migliaia di pozzette in una fascia di 250 m, quindi sabbia nuda e acqua a macchie. E gli
+## ovali erano perfetti. La terra delle basi non ha buchi, e la costa è più lunga di quella di un ovale con la stessa area
+func prova_le_coste_non_sono_un_setaccio() -> void:
+	var m: MondoSim = _mondo()
+	for a: Array in [[-10100.0, -10750.0, 2400.0], [-8600.0, -3480.0, 1290.0], [1500.0, -11500.0, 700.0]]:
+		var lato: int = int(a[2] * 2.0 / 20.0)
+		var terra: PackedByteArray = []
+		for j: int in lato:
+			for i: int in lato:
+				terra.append(int(m._attorno.quota(a[0] - a[2] + i * 20.0, a[1] - a[2] + j * 20.0) > 0.0))
+		# dal centro, a macchia d'olio: quanta terra è unita e quanta riva ha
+		var viste: Dictionary[int, bool] = {}
+		var coda: PackedInt32Array = [lato / 2 * lato + lato / 2]
+		viste[coda[0]] = true
+		var riva: int = 0
+		while not coda.is_empty():
+			var q: int = coda[coda.size() - 1]
+			coda.remove_at(coda.size() - 1)
+			for d: int in [1, -1, lato, -lato]:
+				var p: int = q + d
+				if p < 0 or p >= terra.size() or terra[p] == 0:
+					riva += 1
+				elif not viste.has(p):
+					viste[p] = true
+					coda.append(p)
+		var tonda: float = 4.0 * sqrt(viste.size() * 4.0 / PI)      # i lati a scalini di un cerchio con la stessa area
+		verifica(riva > tonda * 1.02 and riva < tonda * 1.9, "costa di (%d, %d): %d lati contro %d di un cerchio" % [a[0], a[1], riva, tonda])
+
+
+## fuori dal rettangolo di Midway la mappa della barriera non dice niente: letta sul bordo diceva «ciglio» e metteva schiuma a
+## macchie su tutto il bassofondo delle isole nuove
+func prova_la_schiuma_del_ciglio_solo_a_midway() -> void:
+	var mare: String = FileAccess.get_file_as_string("res://oceano/mare.gdshader")
+	verifica(mare.contains("all(greaterThan(uv_b, vec2(0.0))) && all(lessThan(uv_b, vec2(1.0)))"), "il mare guarda la barriera solo dove c'è")
 
 
 func prova_pesano_poco() -> void:

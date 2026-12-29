@@ -22,7 +22,8 @@ const ARRIVA_S: float = 10.0           ## s: chi ci arriva entro tanto conta com
 const VUOTO_S: float = 0.5             ## s senza nessuno prima che qualcuno venga a cercare chi gioca
 const RINCALZO_S: float = 6.0          ## s con un nemico solo: i prossimi partono già, così arrivano prima che finisca
 const INTANTO_S: float = 9.0           ## s dati a chi è appena partito per arrivare
-const DAVANTI_M: float = 3700.0        ## m: chi viene incontro parte da qui, dove è ancora due punti; a 230 m/s in due è addosso in dieci secondi
+const SUBITO_S: float = 3.0            ## s, se nel frattempo non c'è più nessuno: chi è partito sta andando dalla parte sbagliata
+const DAVANTI_M: float = 3400.0        ## m: chi viene incontro parte da qui, dove è ancora due punti; a 230 m/s in due è addosso in nove secondi (da 3700, con chi gioca lento, si restava soli 6,5 s)
 const FIANCO_M: float = 1900.0          ## m: se non c'è nessuno si entra da qui, appena fuori dallo schermo e davanti alle ali: tagliando la strada ci vogliono cinque secondi
 const FIANCO: float = 84.0             ## gradi dalla prua di chi gioca
 const DUELLO_S: float = 60.0           ## s: chi si sta battendo con chi gioca non se ne va prima
@@ -256,7 +257,7 @@ func _nessun_vuoto(b: Battaglia, t: float) -> void:
 	for x: String in c["gruppi"]:
 		if not duello_da.has(x) and _piu_vicino_di(b, b.gruppi[StringName(x)]) < ADDOSSO:
 			duello_da[x] = t
-	if (t - _visto < VUOTO_S and t - _in_tanti < RINCALZO_S) or t - _mandati < INTANTO_S:
+	if (t - _visto < VUOTO_S and t - _in_tanti < RINCALZO_S) or t - _mandati < (INTANTO_S if vicini > 0 else SUBITO_S):
 		return
 	for x: String in c["gruppi"]:
 		var nome: StringName = StringName(x)
