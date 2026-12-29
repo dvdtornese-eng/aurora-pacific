@@ -200,7 +200,7 @@ func _disponi() -> void:
 		l.add_theme_constant_override("shadow_offset_x", 0)
 		l.add_theme_constant_override("shadow_offset_y", int(2.0 * p))
 		l.add_theme_constant_override("shadow_outline_size", int(5.0 * p))
-	KitMenu.adatta(_nome, _nome_aereo, TemaUI.forte(), 28.0, larga - 16.0 * p, p)
+	KitMenu.adatta(_nome, _nome_aereo, TemaUI.voci(), 26.0, larga - 16.0 * p, p)
 	_nome.position = Vector2(8.0 * p, 3.0 * p)
 	_nome.size = Vector2(larga - 16.0 * p, 27.0 * p)
 	_nome_livrea = ""
@@ -226,13 +226,13 @@ func _disponi() -> void:
 	var w_off: float = area.size.x - 2.0 * (lato + spazio) if in_piedi else _targa.position.x - x_off - spazio
 	tasto_officina.size = Vector2(minf(w_off, 200.0 * p), lato)
 	tasto_officina.position = Vector2(area.get_center().x - tasto_officina.size.x * 0.5 if in_piedi else x_off, area.position.y)
-	KitMenu.adatta(tasto_officina, Traduzioni.t("WORKSHOP"), TemaUI.forte(), 20.0, tasto_officina.size.x - 28.0 * p, p)
+	KitMenu.adatta(tasto_officina, Traduzioni.t("WORKSHOP"), TemaUI.voci(), 19.0, tasto_officina.size.x - 16.0 * p, p)
 	# in fondo: VOLA, vernici, carico
 	var h_vola: float = 60.0 * p
 	tasto_vola.size = Vector2(minf(area.size.x, 460.0 * p), h_vola) if in_piedi else Vector2(clampf(area.size.x * 0.2 / p, 160.0, 260.0) * p, h_vola)
 	tasto_vola.position = Vector2(area.get_center().x - tasto_vola.size.x * 0.5, area.end.y - h_vola) if in_piedi else area.end - tasto_vola.size
 	tasto_vola.clip_text = true
-	KitMenu.adatta(tasto_vola, Traduzioni.t("FLY"), TemaUI.azione(), 34.0, tasto_vola.size.x - 24.0 * p, p)
+	KitMenu.adatta(tasto_vola, Traduzioni.t("FLY"), TemaUI.voci(), 28.0, tasto_vola.size.x - 24.0 * p, p)
 	var y_campioni: float = tasto_vola.position.y - lato - spazio if in_piedi else area.end.y - lato
 	_disponi_vernici(area, p, lato, y_campioni, in_piedi)
 	var fondo: float = y_campioni if campioni.size() > 1 else (tasto_vola.position.y if in_piedi else area.end.y - 8.0 * p)
@@ -245,7 +245,7 @@ func _disponi() -> void:
 			fondo = tasto_carico.position.y
 		else:
 			tasto_carico.position = Vector2(area.position.x, area.end.y - lato)
-		KitMenu.adatta(tasto_carico, Traduzioni.t("LOADOUT") + ": " + Traduzioni.t(SceltaVolo.nome_carico()), TemaUI.forte(), 19.0, tasto_carico.size.x - 24.0 * p, p)
+		KitMenu.adatta(tasto_carico, Traduzioni.t("LOADOUT") + ": " + Traduzioni.t(SceltaVolo.nome_carico()), TemaUI.voci(), 18.0, tasto_carico.size.x - 24.0 * p, p)
 	_vuoto.text = Traduzioni.t("The hangar is empty: no aircraft yet.")
 	KitMenu.carattere(_vuoto, TemaUI.note(), 17.0 * p)
 	var fondino: StyleBoxFlat = KitMenu.carta(p, 0.78)

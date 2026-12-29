@@ -44,16 +44,6 @@ export function dipingiTerreno(t, salto = 2) {
   return tela;
 }
 
-/** le frecce come si vedono: una sola per gruppo (da dove parte in media a dove arriva), quella scelta aperta in tutte le sue */
-export function frecceViste(s) {
-  const perCapo = new Map(), media = (l, k) => [0, 1].map(i => l.reduce((a, f) => a + f[k][i], 0) / l.length);
-  for (const f of s.frecce) { if (!perCapo.has(f.sorgente)) perCapo.set(f.sorgente, []); perCapo.get(f.sorgente).push(f); }
-  return [...perCapo].map(([sorgente, sue]) => {
-    const acceso = !!s.scelto && s.scelto === sorgente, mezzo = { ...sue[0], da: media(sue, 'da'), a: media(sue, 'a') };
-    return { sorgente, sue, mezzo, acceso, tratti: acceso || !sorgente?.bersagli ? sue : [mezzo] };
-  });
-}
-
 export function disegna(c, vista, s) {
   const { larga, alta } = vista, k = vista.k;
   const sx = x => larga / 2 + (x - vista.cx) * k, sy = z => alta / 2 + (z - vista.cz) * k;
@@ -80,10 +70,15 @@ export function disegna(c, vista, s) {
   const scelto = o => s.scelto && o.dati === s.scelto;
   const viste = s.strati;
 
+  // una freccia sola per gruppo di frecce (da dove parte in media a dove arriva); quella scelta si apre in tutte le sue
   const nomi = [];
   if (viste.frecce) {
+    const perCapo = new Map();
+    for (const f of s.frecce) { const k = f.sorgente; if (!perCapo.has(k)) perCapo.set(k, []); perCapo.get(k).push(f); }
+    const media = (l, k) => [0, 1].map(i => l.reduce((a, f) => a + f[k][i], 0) / l.length);
     let n = 0;
-    for (const { sorgente, sue, mezzo, acceso, tratti } of frecceViste(s)) {
+    for (const [sorgente, sue] of perCapo) {
+      const acceso = s.scelto && s.scelto === sorgente, tratti = acceso || !sorgente?.bersagli ? sue : [{ ...sue[0], da: media(sue, 'da'), a: media(sue, 'a') }];
       c.strokeStyle = c.fillStyle = colore(sue[0].parte); c.globalAlpha = acceso ? 1 : s.scelto ? .2 : .6; c.lineWidth = acceso ? 2.5 : 1.6;
       for (const f of tratti) {
         const [x1, y1, x2, y2] = [sx(f.da[0]), sy(f.da[1]), sx(f.a[0]), sy(f.a[1])], a = Math.atan2(y2 - y1, x2 - x1);
@@ -92,7 +87,7 @@ export function disegna(c, vista, s) {
       }
       c.globalAlpha = 1;
       if (sorgente?.bersagli && (acceso || !s.scelto)) { // il nome a un terzo, mezzo, due terzi della strada: così non si coprono
-        const f = acceso ? mezzo : tratti[0], t = .32 + (n++ % 4) * .12;
+        const f = acceso ? { da: media(sue, 'da'), a: media(sue, 'a') } : tratti[0], t = .32 + (n++ % 4) * .12;
         nomi.push([sorgente.id, sx(f.da[0] + (f.a[0] - f.da[0]) * t), sy(f.da[1] + (f.a[1] - f.da[1]) * t), colore(sue[0].parte), 11, 'center']);
       }
     }

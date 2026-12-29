@@ -16,11 +16,11 @@ segue: **tutto ciò che definisce una missione sta nei dati**, non nel codice. L
 | Titolo, luogo, briefing, obiettivi, stelle, finale | testi della missione (`testi` nella bozza) | sì, con parole tue in ogni lingua (il finale solo nelle missioni nuove, per ora) |
 | Filmato d'apertura | `apertura` nella bozza | sì: nessuno, quello della missione, o fino a quattro riprese scelte (di chi, come, quanti secondi); l'ultima passa ai comandi |
 | Radio | `testi` (frasi del gioco riscritte), `radio` + inneschi (frasi nuove) | sì: chi parla, parole (16 al massimo), quando (secondi, nemici caduti, vicino a, obiettivo); le frasi tue si leggono senza voce |
-| Battaglia aperta di Midway | `dati/modi/midway.json` | sì: «Gioca» la prova; «Salva» la cambia per tutti (dalla repo, `regia/scene/`) |
+| Battaglia aperta di Midway | `dati/modi/midway.json` | sì: la tua versione si gioca con «Gioca» o pubblicata; quella del gioco per tutti non cambia |
 
 ## Che cosa è ancora nel codice
 
-- La campagna del gioco è fissa a 10 operazioni e 80 missioni: le campagne nuove stanno a parte, in Campagna, tasto «Nuove».
+- La campagna del gioco è fissa a 10 operazioni e 80 missioni: le tue campagne stanno a parte, nel menu «Studio».
 - I voli liberi (duello, sopravvivenza, battaglia libera) si generano da codice.
 
 ## Che cosa resta a noi
@@ -32,9 +32,9 @@ Mappe nuove, aerei e navi nuovi, voci registrate (una frase nuova si legge a sch
 1. **Bozza**: una copia nello studio. L'originale non si tocca.
 2. **Prova**: il controllo del gioco (lo stesso delle 80) e i piloti automatici, che dicono se si vince.
 3. **Giocala**: il gioco apre la bozza nel tuo browser. Non salva progressi né punti.
-4. **Pubblica**: la missione diventa un file della repo pubblica (`regia/missioni/`), con una conferma su GitHub; il workflow la carica
-   accanto al gioco, per tutti: niente codice, niente IA. Compare in Campagna, tasto «Nuove», per campagna e capitolo, e non salva
-   progressi né punti. «Ritira» la toglie. Le bozze restano sul sito (amministratore) o nel browser.
+4. **Pubblica**: lo studio sta su tornil.it dietro l'accesso, solo per te. Il server salva la missione e tiene le versioni di prima.
+   Il gioco la scarica da lì: niente codice, niente IA. Compare nel menu del gioco (tasto con la matita, «Le tue missioni»),
+   per campagna e capitolo, fuori dalla campagna del gioco, e non salva progressi né punti. «Ritira» la toglie.
 
 Sul sito non c'è Node: il controllo del punto 2 gira nel browser, e il server controlla chi sei e la forma del file.
 
@@ -44,7 +44,7 @@ Sul sito non c'è Node: il controllo del punto 2 gira nel browser, e il server c
 2. **Fatto**: giocare la bozza nel browser (`godot/avvio/bozza.gd`).
 3. **Fatto**: scrivere titolo, luogo, briefing, obiettivi e stelle dalla pagina. Obiettivi nuovi (condizioni diverse) più avanti.
 4. **Fatto**: studio su tornil.it con il tuo accesso, «Gioca» e «Pubblica», e il tasto con la matita nel menu del gioco (solo per te).
-5. **Fatto**: missione nuova da zero, capitoli e campagne (finestra «Campagne»), e il tasto «Nuove» nella Campagna del gioco.
+5. **Fatto**: missione nuova da zero, capitoli e campagne tue, e «Le tue missioni» nel menu del gioco.
 6. **Fatto** (prima versione): partite singole con «Nuova»: mappa, aerei, nemici, quanti, bravura, compagni, ora, tempo. Una
    missione senza campagna sta sotto «Partite singole».
 7. **Fatto**: obiettivi delle missioni nuove: abbattere, scortare, difendere una nave o l'aeroporto, affondare, colpire a terra,

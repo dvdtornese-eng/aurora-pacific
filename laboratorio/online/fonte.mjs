@@ -40,7 +40,7 @@ export async function elenco() {
     ...ELENCO,
     file: [...mie.map(m => `bozze/${m.id}`), ...ELENCO.file],
     titoli: { ...ELENCO.titoli, ...Object.fromEntries(mie.map(m => [`bozze/${m.id}`, m.titolo])) },
-    pubblicate: {},                  // le dice missioni.txt (la pagina le segna da sé)
+    pubblicate: Object.fromEntries(mie.filter(m => m.pubblicata).map(m => [`bozze/${m.id}`, m.pubblicata])),
     campagne: mie.map(m => ({ campagna: m.campagna, capitolo: m.capitolo })),
     scrive: !guasto, guasto, locale,
   };
@@ -81,8 +81,10 @@ export function gioca(documento) {
   localStorage.setItem('aurora_bozza', JSON.stringify(documento));
   location.href = '../gioco/?bozza=1';
 }
+export const pubblica = async file => (await api('studio.pubblica', { id: numero(file) })).versione;
+export const ritira = file => api('studio.ritira', { id: numero(file) });
 
-// ---- ciò che va a chi gioca (scene e missioni) sta nella repo pubblica del gioco (regia/), che lo pubblica da sé ----
+// ---- le scene per chi gioca: stanno nella repo pubblica del gioco (regia/scene/), che le pubblica da sé ----
 /** come sono adesso sul sito (.github/workflows/regia-scene.yml): { scenario: differenze } */
 export async function pubblicate() {
   try {
@@ -90,13 +92,6 @@ export async function pubblicate() {
     return r.ok ? (await r.json()).scene || {} : {};
   } catch { return {}; }
 }
-/** le missioni e le campagne pubblicate adesso, con il loro posto */
-export async function missioniPubblicate() {
-  try {
-    const r = await fetch(`../scene/missioni.txt?v=${Date.now()}`, { cache: 'no-store' });
-    return r.ok ? (await r.json()).missioni || [] : [];
-  } catch { return []; }
-}
-/** la pagina di GitHub che crea il file (regia/scene/ o regia/missioni/): lo conferma chi può scrivere nella repo, qui non ci sono chiavi */
-export const suGitHub = (cartella, nome, testo) => `https://github.com/dvdtornese-eng/aurora-pacific/new/main?filename=regia/${cartella}/${nome}.json`
+/** la pagina di GitHub che crea il file della scena: la conferma chi può scrivere nella repo, qui non ci sono chiavi */
+export const suGitHub = (nome, testo) => `https://github.com/dvdtornese-eng/aurora-pacific/new/main?filename=regia/scene/${nome}.json`
   + (testo === undefined ? '' : `&value=${encodeURIComponent(testo)}`);

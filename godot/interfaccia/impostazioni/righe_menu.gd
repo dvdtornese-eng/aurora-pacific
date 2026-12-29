@@ -59,7 +59,7 @@ static func voce(testo: String, sotto: String, scelta: bool, azione: Callable, p
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_theme_constant_override("separation", int(1.0 * p))
 	dentro.add_child(v)
-	var t: Label = _testo(testo, TemaUI.forte(), 21.0, TemaUI.AMBRA if scelta else TemaUI.CREMA, p)
+	var t: Label = _testo(testo, TemaUI.voci(), 20.0, TemaUI.AMBRA if scelta else TemaUI.CREMA, p)
 	v.add_child(t)
 	if not sotto.is_empty():
 		v.add_child(_testo(sotto, TemaUI.note(), 15.0, TemaUI.SPENTO, p))
@@ -84,7 +84,7 @@ static func testo(frase: String, p: float, corpo: float = 13.0, colore: Color = 
 
 
 static func titoletto(frase: String, p: float) -> Label:
-	var l: Label = _testo(frase, TemaUI.forte(), 18.0, TemaUI.AMBRA, p)
+	var l: Label = _testo(frase, TemaUI.voci(), 17.0, TemaUI.AMBRA, p)
 	# una stanghetta d'ambra sotto il titolo segna dove comincia un gruppo
 	l.draw.connect(func() -> void: l.draw_rect(Rect2(0.0, l.size.y + 1.0 * p, 28.0 * p, 2.0 * p), TemaUI.AMBRA))
 	return l

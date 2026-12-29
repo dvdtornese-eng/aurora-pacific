@@ -6,7 +6,7 @@ extends Node
 
 ## formato -> margini dell'area sicura in punti (sinistra, sopra, destra, sotto): valori tipici
 const FORMATI: Dictionary = {"375x667": Vector4(0, 20, 0, 0), "667x375": Vector4(0, 0, 0, 0), "390x844": Vector4(0, 47, 0, 34), "844x390": Vector4(47, 0, 47, 21), "820x1180": Vector4(0, 24, 0, 20),
-	"1180x820": Vector4(0, 24, 0, 20), "1440x900": Vector4(0, 0, 0, 0), "800x1120": Vector4(0, 0, 0, 0), "1120x800": Vector4(0, 0, 0, 0)}
+	"1180x820": Vector4(0, 24, 0, 20), "1440x900": Vector4(0, 0, 0, 0)}
 
 var _o: Dictionary = {"uscita": "/tmp/foto-menu", "formati": ",".join(FORMATI.keys()), "casi": "casa,hangar,impostazioni", "lingua": "it",
 	"aerei": "res://uscite/aerei_prova/", "profilo": "auto"}
@@ -33,9 +33,7 @@ func _formato(formato: String) -> void:
 	KitMenu.sicura_finta = FORMATI[formato]
 	await _attendi(3)
 	for caso: String in String(_o["casi"]).split(","):
-		# la prima schermata di partenza mostra la battaglia aperta; «casa_campagna» quella con la missione scelta
-		var in_casa: bool = caso.begins_with("casa") and not caso.ends_with("campagna")
-		SceltaVolo.scegli(&"libera" if caso.ends_with("carico") else (&"atollo" if in_casa else &"campagna"))
+		SceltaVolo.scegli(&"libera" if caso.ends_with("carico") else &"campagna")
 		SceltaVolo.aereo = &""
 		SceltaVolo.livrea = &""
 		_menu = (load("res://interfaccia/menu.tscn") as PackedScene).instantiate() as MenuPrincipale
@@ -61,11 +59,6 @@ func _cambia(dove: int) -> void:
 
 func _prepara(caso: String) -> void:
 	match caso.get_slice("_", 0):
-		"web":       # la fila in alto com'è nel browser: esci e Regia accanto alle opzioni
-			if not _menu.casa.angoli.has(&"esci"):
-				_menu.casa.angoli[&"esci"] = _menu.casa._tasto(&"esci", "tondo", "esci")
-			_menu.casa.mostra_studio()
-			_menu.impagina()
 		"hangar":
 			_menu.apri_hangar()
 			if caso.begins_with("hangar_2"):
@@ -99,20 +92,6 @@ func _prepara(caso: String) -> void:
 			_menu.hangar.metti_in_moto()
 			for i: int in 24:
 				_menu.hangar.avanza(0.05)
-		"sala":       # la sala senza interfaccia (sala_2 = il secondo aereo): da qui si ritaglia la figura della carta HANGAR
-			_menu.apri_hangar()
-			for i: int in int(caso.get_slice("_", 1)) if caso.contains("_") else 0:
-				_cambia(1)
-			_menu._ui.visible = false
-		"casa":       # l'aereo proposto finisce di entrare; «casa_vivo» con scintille, frecce e figure in moto
-			for i: int in 40:
-				_menu.hangar.avanza(0.1)
-			if caso.ends_with("vivo"):
-				MosseUI.attive = true
-				_menu.casa.veglia(true)
-				await _attendi(20)
-				_menu.hangar.set_process(false)
-				MosseUI.attive = false
 		"volo", "pilota":
 			_menu.apri_voce(StringName(caso))
 		"passaggio":  # gli aerei amici a metà del cielo del portone (passaggio_3.0 = dopo tanti secondi)

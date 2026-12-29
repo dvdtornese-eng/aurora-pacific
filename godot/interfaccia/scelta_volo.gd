@@ -21,15 +21,14 @@ const SPIEGA: Dictionary[StringName, String] = {
 ## la sfida del giorno è una sopravvivenza: la stessa per tutti fino a mezzanotte (UTC), e ogni giorno con una difficoltà diversa
 const SPIEGA_GIORNO: Dictionary[String, String] = {"notte": "Today: survive the night.", "tempesta": "Today: survive the storm.", "assi": "Today: survive the aces."}
 
-static var modalita: StringName = &"atollo"   ## di partenza la battaglia aperta: è la carta in primo piano
-static var missione: StringName = &"atollo"   ## chiave in dati/campagna/missioni/: opN-mN, oppure un volo libero (Modi.TUTTI). La sfida del giorno vola in «sopravvivenza»
+static var modalita: StringName = &"campagna"
+static var missione: StringName = &"op3-m1"   ## chiave in dati/campagna/missioni/: opN-mN, oppure un volo libero (Modi.TUTTI). La sfida del giorno vola in «sopravvivenza»
 static var aereo: StringName = &""             ## chiave in mezzi/aerei/; vuota = lo decide chi prepara la partita
 static var livrea: StringName = &""            ## id di una livrea della scheda; vuota = quella di fabbrica
 static var carico: StringName = &"pulito"
 static var missione_campagna: StringName = &""   ## l'ultima scelta in campagna, anche mentre si fa altro; vuota = la prossima da volare
 static var _pronte: Array[StringName] = []
 static var _proposto: bool = false             ## l'aereo della battaglia aperta si propone una volta: poi vale quello che si è scelto
-static var _aperto: bool = false               ## il menu è già stato aperto una volta
 
 
 ## gli aerei propri, e nella battaglia aperta anche quello della battaglia (`aereo` dello scenario): lo presta la portaerei, come in campagna
@@ -130,15 +129,6 @@ static func proposta() -> StringName:
 		return &""
 	_proposto = true
 	return suo
-
-
-## alla prima apertura, se è ancora la battaglia aperta, il suo aereo e il suo carico valgono senza doverla scegliere. Poi mai più: chi
-## torna da un volo ritrova ciò che aveva
-static func all_apertura() -> StringName:
-	if _aperto:
-		return &""
-	_aperto = true
-	return proposta()
 
 
 ## razzi e bombe: solo nelle missioni d'attacco della campagna, nella battaglia libera e in quella infinita, mai nel dogfight

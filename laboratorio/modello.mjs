@@ -219,35 +219,3 @@ export function tempi(d, r) {
     return { parte, id: w.id, tipo: w.tipo, da: w.da, bersagli: w.bersagli, km: +(s / 1000).toFixed(1), minuti: +(s * resta / v / 60).toFixed(1) };
   }));
 }
-
-/**
- * Tolto qualcosa da una battaglia, chi lo nominava non deve restare appeso (il gioco si romperebbe): attacchi, ronde, sbarchi,
- * cacciatori ed episodi perdono quel nome, e spariscono se restano senza bersaglio o senza partenza. `via` = i nomi tolti.
- * Ritorna i nomi di attacchi e ronde spariti insieme. Le missioni non si toccano: lì lo dicono i controlli.
- */
-export function sciogliRiferimenti(d, via) {
-  const spariti = [];
-  if (genereFile(d) !== 'battaglia' || !via.size) return spariti;
-  const senza = l => l.filter(x => !via.has(x));
-  /** toglie i nomi dall'elenco `k`; vero se l'elenco c'era ed è rimasto vuoto */
-  const sfoltisci = (v, k) => { if (!Array.isArray(v[k]) || !v[k].length) return false; v[k] = senza(v[k]); return !v[k].length; };
-  const resta = (v, va) => { if (!va) spariti.push(v.id); return va; };
-  for (const o of Object.values(d.ondate || {})) o.giro = (o.giro || []).filter(w => {
-    if (w.insidia && sfoltisci(w.insidia, 'da')) delete w.insidia;
-    const senzaBersagli = sfoltisci(w, 'bersagli'), senzaPartenza = sfoltisci(w, 'da');
-    if (senzaPartenza) delete w.da;
-    return resta(w, !senzaBersagli && !(senzaPartenza && !w.dal_largo && !w.pista));
-  });
-  if (d.ronde) d.ronde = d.ronde.filter(v => resta(v, !sfoltisci(v, 'da')));
-  if (d.a_terra) d.a_terra = d.a_terra.filter(v => resta(v, !via.has(v.da)));
-  for (const c of Object.values(d.cacciatori || {})) sfoltisci(c, 'da');
-  const tolti = new Set([...via, ...spariti]);
-  for (const [parte, l] of Object.entries(d.episodi || {})) d.episodi[parte] = l.filter(e => {
-    // il primo di «su» è quello di cui l'episodio parla; chi gli serve, da dove parte e l'ondata devono esserci
-    if (e.su?.length && tolti.has(e.su[0]) || e.servono?.some(x => tolti.has(x)) || tolti.has(e.ondata)) return false;
-    if (Object.keys(e.agenti || {}).some(x => tolti.has(x)) || e.corrono && tolti.has(e.corrono[0])) return false;
-    if (e.su) e.su = senza(e.su);
-    return !sfoltisci(e, 'da');
-  });
-  return spariti;
-}

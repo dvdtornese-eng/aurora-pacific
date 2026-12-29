@@ -161,7 +161,7 @@ func scegli(id_missione: StringName, scelte: Dictionary = {}) -> bool:
 		return true
 	var via: String = MISSIONI % id_missione
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(via)) if FileAccess.file_exists(via) else null
-	missione = SceneSalvate.missione(String(id_missione), d) if d is Dictionary else { "id": String(id_missione) }      # come salvata nella Regia
+	missione = d if d is Dictionary else { "id": String(id_missione) }
 	return d is Dictionary
 
 
@@ -336,9 +336,6 @@ func _comincia_il_volo() -> void:
 static func apertura_di(id: String) -> Filmato:
 	if Bozza.aperta and Bozza.apertura is Dictionary:
 		return Filmato.da_dizionario({"id": id, "comandi_fermi": true, "inquadrature": Bozza.apertura["inquadrature"]})
-	var scelto: Dictionary = SceneSalvate.filmato(id)      # quello scelto nella Regia per la missione salvata, o nessuno
-	if scelto.has("apertura"):
-		return Filmato.da_dizionario({"id": id, "comandi_fermi": true, "inquadrature": scelto["apertura"]["inquadrature"]}) if scelto["apertura"] is Dictionary else null
 	var via: String = FILMATI % id
 	if (Bozza.aperta and Bozza.apertura != "originale") or not FileAccess.file_exists(via):
 		return null

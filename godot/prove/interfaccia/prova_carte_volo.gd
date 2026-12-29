@@ -22,7 +22,7 @@ func prova_la_carta_dei_bombardieri_e_chiara_come_le_altre() -> void:
 		verifica(sua >= mediana * 0.85, "taglio %.2f: la carta dei bombardieri è scura (%.0f contro %.0f)" % [taglio, sua * 255.0, mediana * 255.0])
 
 
-## la luminosità media di ciò che la carta mostra, con lo stesso ritaglio di taglio.gdshader
+## la luminosità media di ciò che la carta mostra, con lo stesso ritaglio di carta.gdshader
 func _luce(m: StringName, taglio: float) -> float:
 	var img: Image = Image.new()
 	if img.load_webp_from_buffer(FileAccess.get_file_as_bytes(CartaVolo.QUI + "carte/%s.webp" % m)) != OK:

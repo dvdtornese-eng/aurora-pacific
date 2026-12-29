@@ -26,8 +26,7 @@ var sopra: Control = null          ## ciò che è aperto sopra la pagina, o ness
 var cartoncino: PannelloMenu = null  ## i dati dell'aereo, nell'hangar
 var officina: PannelloMenu = null    ## l'officina del pilota, nell'hangar
 
-var lampo: Riflesso = Lama.new()                 ## la lama d'ambra che passa quando si cambia schermata
-var bagliore: ColorRect = ColorRect.new()        ## il lampo pieno di VOLA
+var lampo: Riflesso = Riflesso.new(0.12, 0.16)   ## la luce che passa quando si cambia schermata
 var _ui: Control = Control.new()
 var _velo: ColorRect = ColorRect.new()
 var _ritorno: Control = null       # chi aveva il fuoco prima di aprire sopra
@@ -90,14 +89,7 @@ func _ready() -> void:
 	_ui.add_child(_velo)
 	lampo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	strato.add_child(lampo)
-	bagliore.name = "Bagliore"
-	bagliore.color = Color(1.0, 0.93, 0.76, 0.0)
-	bagliore.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bagliore.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bagliore.visible = false
-	strato.add_child(bagliore)
 	SceltaVolo.scegli(SceltaVolo.modalita)
-	var da_proporre: StringName = SceltaVolo.all_apertura()
 	hangar.aereo_montato.connect(func(_id: StringName) -> void: _aereo_cambiato())
 	hangar.in_arrivo.connect(func(id: StringName, parte: float) -> void:
 		if parte < 0.0:
@@ -109,9 +101,6 @@ func _ready() -> void:
 	impagina()
 	hangar.imposta_riquadri(casa.riquadro, vista.riquadro, true)
 	hangar.mostra(SceltaVolo.aereo)
-	var suo: int = hangar.elenco.find(da_proporre)
-	if suo >= 0 and suo != hangar.voluto:            # la battaglia in primo piano ha il suo aereo (nel browser può arrivare dopo)
-		hangar.cambia(suo - hangar.voluto)
 	_aereo_cambiato()
 	KitMenu.fuoco(casa.tasto_vola)
 	if not _gia_aperto and not apre_hangar:
@@ -130,7 +119,6 @@ func _cerca_studio() -> void:
 		casa.mostra_studio()
 		impagina()
 		SceneSalvate.aggiorna((conto as ServizioTornil).chiamate)     # le scene salvate nella Regia: si chiede senza far aspettare
-		_aggiorna_missioni((conto as ServizioTornil).chiamate)
 	if not _studio and conto is ServizioTornil:
 		_studio = await (conto as ServizioTornil).chiamate.ha_studio()
 	if _studio and is_inside_tree():
@@ -139,13 +127,6 @@ func _cerca_studio() -> void:
 	if apre_hangar:
 		apri_hangar()
 		hangar.vai_vicino(true, true)
-
-
-## anche le missioni nuove si chiedono senza far aspettare: se arrivano a Campagna già aperta, il tasto «Nuove» compare lì
-func _aggiorna_missioni(chiamate: ChiamateTornil) -> void:
-	await MissioniSalvate.aggiorna(chiamate)
-	if sopra is SchermoCampagna:
-		(sopra as SchermoCampagna).impagina(true)
 
 
 func _exit_tree() -> void:
@@ -158,12 +139,6 @@ func _profilo() -> void:
 	hangar.imposta_profilo(p)
 	# sui telefoni, a menu fermo, lo schermo si ridisegna solo se cambia qualcosa
 	OS.low_processor_usage_mode = hangar.leggera
-	casa.leggera = hangar.leggera
-
-
-## figure delle carte, frecce e scintille si muovono con la sala: quando lei dorme, lo schermo non si ridisegna
-func _process(_dt: float) -> void:
-	casa.veglia(hangar.visible and hangar.in_moto())
 
 
 func _impostazione(gruppo: StringName, chiave: StringName) -> void:
@@ -266,14 +241,7 @@ func apri_voce(quale: StringName) -> void:
 			var campagna: SchermoCampagna = SchermoCampagna.new()
 			campagna.vola.connect(vola)
 			campagna.missione_scelta.connect(_scrivi_casa)
-			campagna.nuove.connect(func() -> void:
-				chiudi_sopra()
-				apri_voce(&"nuove"))
 			_apri(campagna, quale)
-		&"nuove":
-			var nuove: SchermoStudio = SchermoStudio.new()
-			nuove.scelta.connect(func(documento: String) -> void: chiede.emit(&"mia", {"testo": documento}))
-			_apri(nuove, &"pilota")
 		&"pilota":
 			_apri(PannelloMenu.new("PILOT", _righe_pilota), quale)
 		&"classifica":
@@ -339,7 +307,6 @@ func chiudi_sopra() -> void:
 	if sopra == null:
 		return
 	lampo.passa(0.55, -1.0, true)
-	var alla_campagna: bool = sopra is SchermoStudio      # le missioni nuove stanno dentro la Campagna: si torna lì
 	_ui.remove_child(sopra)
 	sopra.queue_free()
 	sopra = null
@@ -357,8 +324,6 @@ func chiudi_sopra() -> void:
 		KitMenu.fuoco(_ritorno)
 	else:
 		KitMenu.fuoco(casa.tasto_vola if pagina == &"casa" else vista.tasto_vola)
-	if alla_campagna:
-		apri_voce(&"campagna")
 
 
 ## «indietro» (Esc, B): chiude ciò che sta sopra, poi torna alla prima schermata
@@ -543,7 +508,6 @@ func vola() -> void:
 		return
 	_in_partenza = true
 	KitMenu.suono(&"conferma")
-	_lampo_pieno()
 	_metti_in_moto()
 	await get_tree().create_timer(AVVIAMENTO).timeout
 	if not is_inside_tree():
@@ -553,15 +517,6 @@ func vola() -> void:
 	await get_tree().create_timer(1.5).timeout
 	if is_inside_tree():
 		_torna_in_sala()
-
-
-## VOLA risponde subito: un lampo su tutto lo schermo, poi la camera va sull'elica
-func _lampo_pieno() -> void:
-	bagliore.visible = true
-	var t: Tween = bagliore.create_tween()
-	t.tween_property(bagliore, ^"color:a", 0.80, 0.07)
-	t.tween_property(bagliore, ^"color:a", 0.0, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	t.tween_callback(bagliore.hide)
 
 
 func _metti_in_moto() -> void:

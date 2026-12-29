@@ -20,8 +20,6 @@ node laboratorio/prova.mjs [--pagina]             # le prove (--pagina: la pagin
   scortare i bombardieri, difendere una nave o l'aeroporto, affondare, colpire a terra, atterrare, appontare), i nemici, quanti e
   quanto bravi, i compagni, l'ora, il tempo e il nome; si vedono solo gli obiettivi possibili su quella mappa con quell'aereo. Poi
   la si cambia come le altre. Campagna, capitolo e numero la mettono in ordine nel menu.
-- **Campagne**: le tue missioni in ordine, campagna per campagna (su, giù, togli, aggiungi, rinomina, «Salva l'ordine»).
-  «Pubblica» e «Ritira» passano da `regia/missioni/` in questa repo, con una conferma su GitHub (`node laboratorio/prova-campagne.mjs`).
 - **Col dito** (telefono): un oggetto si sposta solo dopo averlo toccato; trascinando altrove si gira la carta, con due dita si
   stringe e si sposta.
 - **Sul telefono diritto** il pannello sotto la carta si allarga col tasto in cima (e da solo quando si scrive).
@@ -49,7 +47,7 @@ quella di `godot/dati/modi/midway.json`. Non c'è la prova automatica: con un er
 `/apps/aurora-pacific-3d/studio/`, solo per l'amministratore. La costruisce `online/pubblica.mjs` e la carica
 `.github/workflows/studio-pubblica.yml`: è la stessa pagina, con `online/fonte.mjs` al posto di `fonte.mjs`. I dati del gioco
 stanno dentro la pagina, il controllo delle missioni gira nel browser (`online/controlla.mjs` verifica che dica le stesse cose),
-le bozze le tiene il sito (repository `tornil`, azioni `studio.*`). «Gioca» apre il gioco con la bozza,
+le missioni salvate e pubblicate le tiene il sito (repository `tornil`, azioni `studio.*`). «Gioca» apre il gioco con la bozza,
 senza salvare progressi. Ci si arriva anche dal menu del gioco (tasto con la matita, solo se il sito apre lo studio), e
 «‹ Gioco» torna indietro. Lo stesso tasto del menu elenca le missioni pubblicate (`godot/interfaccia/conto/studio.gd`) e le fa
 volare. `online/prova-pagina.mjs` la prova in Chromium e WebKit con un sito finto, prima di pubblicarla.

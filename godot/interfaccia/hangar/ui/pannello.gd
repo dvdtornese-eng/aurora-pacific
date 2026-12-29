@@ -42,7 +42,7 @@ func impagina(r: Rect2, p: float, dove: Dove = Dove.SU) -> void:
 	KitMenu.icona(_chiudi, "chiudi", p, 18.0, "nudo")
 	_chiudi.size = Vector2(alto, alto)   # dopo lo stile: prima avrebbe i margini larghi del tema
 	var largo: float = r.size.x - alto - 28.0 * p
-	KitMenu.adatta(_titolo, Traduzioni.t(_titolo_chiave), TemaUI.azione(), 28.0, largo, p)
+	KitMenu.adatta(_titolo, Traduzioni.t(_titolo_chiave), TemaUI.voci(), 22.0, largo, p)
 	_titolo.size = Vector2(largo, alto)
 	aggiorna()
 

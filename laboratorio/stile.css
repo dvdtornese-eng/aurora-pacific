@@ -20,10 +20,6 @@ button.acceso { background: #2f6df0; border-color: #7aa7ff; color: #fff; }
 .parte.giappone.acceso { background: #c23c32; border-color: #ff8a80; }
 .crea { background: #1f7a4d; border-color: #4cc38a; }
 canvas { flex: 1; width: 100%; min-height: 0; touch-action: none; }
-#centro { position: relative; }
-#scelta { position: absolute; z-index: 1; left: 50%; bottom: 34px; transform: translateX(-50%); display: flex; gap: 6px; align-items: center; max-width: calc(100% - 16px); padding: 4px 6px 4px 10px; background: #17283a; border: 1px solid #31485f; border-radius: 8px; white-space: nowrap; }
-#scelta[hidden] { display: none; }
-#scelta span { overflow: hidden; text-overflow: ellipsis; }
 aside { width: 320px; overflow: auto; padding: 8px 10px; border-left: 1px solid #24364a; }
 h2 { font-size: 16px; margin: 4px 0; }
 h3 { font-size: 12px; margin: 12px 0 4px; color: #93a8bd; text-transform: uppercase; }
@@ -106,26 +102,9 @@ button, select, summary { touch-action: manipulation; }
   dialog form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; }
   dialog label { min-width: 0; }
   dialog form > h2, dialog form > p, dialog form > .riga { grid-column: 1 / -1; }
-  #crea form > .riga { grid-column: auto; margin: 3px 0; position: sticky; bottom: -12px; background: #0d1722; }
 }
 #cielo { margin: 4px 0 10px; }
 #cielo svg { display: block; border-radius: 8px; }
 #scheda input[type=range] { padding: 0; min-height: 34px; }
 #github a.vai { display: block; text-align: center; background: #1f7a4d; border-radius: 6px; padding: 10px; margin: 10px 0; color: inherit; text-decoration: none; }
 #github textarea { width: 100%; }
-
-/* la finestra «Campagne»: una riga per missione, i tasti accanto, «Salva l'ordine» sempre in vista */
-#campagne-finestra form.riga { display: flex; }
-#campagne-finestra .riga { flex-wrap: wrap; align-items: center; }
-#campagne-finestra form input, #campagne-finestra .riga select { flex: 1 1 140px; min-width: 0; }
-#campagne-finestra .capo { display: flex; gap: 6px; align-items: center; margin-top: 12px; }
-#campagne-finestra .capo h3, #campagne-finestra section > h3 { margin: 12px 0 4px; }
-#campagne-finestra .capo h3 { flex: 1; margin: 0; text-transform: none; font-size: 15px; color: inherit; overflow-wrap: anywhere; min-width: 0; }
-#campagne-finestra ol { list-style: none; margin: 0; padding: 0; }
-#campagne-finestra li { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid #24364a; }
-#campagne-finestra .nome { flex: 1 1 130px; min-width: 0; overflow-wrap: anywhere; }
-#campagne-finestra .nome small { display: block; color: #93a8bd; }
-#campagne-finestra .mosse { display: flex; gap: 4px; }
-#campagne-finestra button, #campagne-finestra select, #campagne-finestra input { min-width: 40px; min-height: 40px; }
-#campagne-finestra .piede { position: sticky; bottom: -12px; margin: 10px 0 -12px; padding: 8px 0 12px; background: #0d1722; }
-#campagne-finestra button:disabled { opacity: .4; cursor: default; }
