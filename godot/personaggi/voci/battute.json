@@ -5484,12 +5484,12 @@
    "velocita": 0.92,
    "frasi": [
     {"en": "One drops, the rest close up. They won't turn an inch.",
-     "it": "Ne cade uno e gli altri stringono le file. Non deviano di un metro.",
-     "es": "Cae uno y los demás cierran filas. No se desvían ni un metro.",
-     "fr": "Il en tombe un, et les autres serrent les rangs. Ils ne dévient pas d’un mètre.",
-     "de": "Einer fällt, die anderen schließen auf. Die weichen keinen Meter ab.",
+     "it": "Ne cade uno e gli altri stringono le file. Non deviano di un filo.",
+     "es": "Cae uno y los demás cierran filas. No se desvían ni un palmo.",
+     "fr": "Il en tombe un, et les autres serrent les rangs. Ils ne dévient pas d’un pouce.",
+     "de": "Einer fällt, die anderen schließen auf. Die weichen keinen Fingerbreit ab.",
      "ja": "一機落ちても、残りが間を詰める。一歩も曲がらない。",
-     "pt": "Cai um e os outros fecham a formação. Não desviam um metro."}
+     "pt": "Cai um e os outros fecham a formação. Não desviam um palmo."}
    ]
   },
   "op1-m4_radio_ancora_troppi": {
@@ -5731,12 +5731,12 @@
    "sforzo": 0.1,
    "frasi": [
     {"en": "One Wildcat, coming back. Whoever you are: eleven thousand feet, right over us.",
-     "it": "Un Wildcat torna indietro. Chiunque tu sia: tremilatrecento metri, dritto sopra di noi.",
-     "es": "Un Wildcat regresa. Seas quien seas: tres mil trescientos metros, justo encima de nosotros.",
-     "fr": "Un Wildcat revient. Qui que tu sois : trois mille trois cents mètres, juste au-dessus de nous.",
-     "de": "Eine Wildcat kommt zurück. Wer du auch bist: dreitausenddreihundert Meter, genau über uns.",
-     "ja": "ワイルドキャットが一機、戻ってくる。誰でもいい、高度三千三百、真上だ。",
-     "pt": "Um Wildcat está voltando. Seja quem for: três mil e trezentos metros, bem em cima de nós."}
+     "it": "Un Wildcat torna indietro. Chiunque tu sia: undicimila piedi, dritto sopra di noi.",
+     "es": "Un Wildcat regresa. Seas quien seas: once mil pies, justo encima de nosotros.",
+     "fr": "Un Wildcat revient. Qui que tu sois : onze mille pieds, juste au-dessus de nous.",
+     "de": "Eine Wildcat kommt zurück. Wer du auch bist: elftausend Fuß, genau über uns.",
+     "ja": "ワイルドキャットが一機、戻ってくる。誰でもいい、高度一万一千フィート、真上だ。",
+     "pt": "Um Wildcat está voltando. Seja quem for: onze mil pés, bem em cima de nós."}
    ]
   },
   "op1-m4_radio_nessuno": {
@@ -5976,12 +5976,12 @@
    "sforzo": 0.4,
    "frasi": [
     {"en": "Astern! All of them astern! The nearest was a hundred feet!",
-     "it": "A poppa! Tutte a poppa! La più vicina a trenta metri!",
-     "es": "¡A popa! ¡Todas a popa! ¡La más cercana, a treinta metros!",
-     "fr": "Derrière ! Toutes derrière ! La plus proche à trente mètres !",
-     "de": "Achteraus! Alle achteraus! Die nächste keine dreißig Meter!",
-     "ja": "艦尾だ！全部艦尾に外れた！一番近いので三十メートル！",
-     "pt": "Na popa! Todas na popa! A mais perto, a trinta metros!"}
+     "it": "A poppa! Tutte a poppa! La più vicina a cento piedi!",
+     "es": "¡A popa! ¡Todas a popa! ¡La más cercana, a cien pies!",
+     "fr": "Derrière ! Toutes derrière ! La plus proche à cent pieds !",
+     "de": "Achteraus! Alle achteraus! Die nächste keine hundert Fuß!",
+     "ja": "艦尾だ！全部艦尾に外れた！一番近いので百フィート！",
+     "pt": "Na popa! Todas na popa! A mais perto, a cem pés!"}
    ]
   },
   "op1-m4_radio_gira": {
@@ -6853,12 +6853,12 @@
    "sforzo": 0.05,
    "frasi": [
     {"en": "They can't hear us down here. Take me up to thirteen hundred feet and hold steady.",
-     "it": "Da quaggiù non ci sentono. Portami a quattrocento metri e tieni dritto.",
-     "es": "Desde aquí abajo no nos oyen. Súbeme a cuatrocientos metros y mantenlo firme.",
-     "fr": "D’ici, on ne nous entend pas. Monte à quatre cents mètres et reste bien droit.",
-     "de": "Hier unten hört uns keiner. Bring mich auf vierhundert Meter und halt sie ruhig.",
-     "ja": "この高さじゃ届かない。四百メートルまで上げて、まっすぐ飛んでくれ。",
-     "pt": "Daqui de baixo não nos ouvem. Suba para quatrocentos metros e mantenha firme."}
+     "it": "Da quaggiù non ci sentono. Portami a milletrecento piedi e tieni dritto.",
+     "es": "Desde aquí abajo no nos oyen. Súbeme a mil trescientos pies y mantenlo firme.",
+     "fr": "D’ici, on ne nous entend pas. Monte à mille trois cents pieds et reste bien droit.",
+     "de": "Hier unten hört uns keiner. Bring mich auf dreizehnhundert Fuß und halt sie ruhig.",
+     "ja": "この高さじゃ届かない。千三百フィートまで上げて、まっすぐ飛んでくれ。",
+     "pt": "Daqui de baixo não nos ouvem. Suba para mil e trezentos pés e mantenha firme."}
    ]
   },
   "op1-s1_radio_da_quaggiu": {
@@ -7530,13 +7530,13 @@
    "sforzo": -0.35,
    "velocita": 0.93,
    "frasi": [
-    {"en": "He didn't fire. He caught it himself, a hundred meters out.",
-     "it": "Non ha sparato. Se n'è accorto da solo, a cento metri.",
-     "es": "No disparó. Se dio cuenta solo, a cien metros.",
-     "fr": "Il n’a pas tiré. Il s’en est aperçu tout seul, à cent mètres.",
-     "de": "Er hat nicht geschossen. Er hat es selbst gemerkt, auf hundert Meter.",
-     "ja": "撃たなかった。百メートルで、自分で気づいた。",
-     "pt": "Ele não atirou. Percebeu sozinho, a cem metros."}
+    {"en": "He didn't fire. He caught it himself, three hundred feet out.",
+     "it": "Non ha sparato. Se n'è accorto da solo, a trecento piedi.",
+     "es": "No disparó. Se dio cuenta solo, a trescientos pies.",
+     "fr": "Il n’a pas tiré. Il s’en est aperçu tout seul, à trois cents pieds.",
+     "de": "Er hat nicht geschossen. Er hat es selbst gemerkt, auf dreihundert Fuß.",
+     "ja": "撃たなかった。三百フィートで、自分で気づいた。",
+     "pt": "Ele não atirou. Percebeu sozinho, a trezentos pés."}
    ]
   },
   "op1-g1_radio_sui_nostri": {
@@ -8219,12 +8219,12 @@
    "voci": {"en": "am_michael"},
    "frasi": [
     {"en": "Two, go take a look. Under six hundred feet, or you'll see nothing.",
-     "it": "Due, vai a vedere. Sotto i duecento metri, o non vedi niente.",
-     "es": "Dos, ve a mirar. Por debajo de doscientos metros, o no verás nada.",
-     "fr": "Deux, va voir. Sous deux cents mètres, sinon tu ne verras rien.",
-     "de": "Zwei, sieh nach. Unter zweihundert Meter, sonst siehst du nichts.",
-     "ja": "二番機、見てこい。二百メートルより下だ。でないと何も見えん。",
-     "pt": "Dois, vá dar uma olhada. Abaixo de duzentos metros, ou não vai ver nada."}
+     "it": "Due, vai a vedere. Sotto i seicento piedi, o non vedi niente.",
+     "es": "Dos, ve a mirar. Por debajo de seiscientos pies, o no verás nada.",
+     "fr": "Deux, va voir. Sous six cents pieds, sinon tu ne verras rien.",
+     "de": "Zwei, sieh nach. Unter sechshundert Fuß, sonst siehst du nichts.",
+     "ja": "二番機、見てこい。六百フィートより下だ。でないと何も見えん。",
+     "pt": "Dois, vá dar uma olhada. Abaixo de seiscentos pés, ou não vai ver nada."}
    ]
   },
   "op1-s2_radio_piu_basso": {
@@ -8597,12 +8597,12 @@
    "voci": {"en": "am_michael"},
    "frasi": [
     {"en": "Two, climb to three thousand feet, starboard side. We wait here.",
-     "it": "Due, sali a mille metri, a dritta della nave. Noi li aspettiamo qui.",
-     "es": "Dos, sube a mil metros, por estribor. Esperamos aquí.",
-     "fr": "Deux, monte à mille mètres, côté tribord. On attend ici.",
-     "de": "Zwei, steig auf tausend Meter, Steuerbordseite. Wir warten hier.",
-     "ja": "二番機、右舷側で高度千メートルまで上がれ。ここで待つ。",
-     "pt": "Dois, suba a mil metros, a boreste. Esperamos aqui."}
+     "it": "Due, sali a tremila piedi, a dritta della nave. Noi li aspettiamo qui.",
+     "es": "Dos, sube a tres mil pies, por estribor. Esperamos aquí.",
+     "fr": "Deux, monte à trois mille pieds, côté tribord. On attend ici.",
+     "de": "Zwei, steig auf dreitausend Fuß, Steuerbordseite. Wir warten hier.",
+     "ja": "二番機、右舷側で高度三千フィートまで上がれ。ここで待つ。",
+     "pt": "Dois, suba a três mil pés, a boreste. Esperamos aqui."}
    ]
   },
   "op1-s2_radio_inceppate": {
@@ -8766,12 +8766,12 @@
    "sforzo": 0.2,
    "frasi": [
     {"en": "Thirty yards to port. Fire at one gun, they're on it.",
-     "it": "Trenta metri a sinistra. Fuoco a una mitragliera, lo spengono.",
-     "es": "A treinta metros por babor. Hay fuego en un cañón, lo están apagando.",
-     "fr": "Trente mètres à bâbord. Le feu à un canon, ils s’en occupent.",
-     "de": "Dreißig Meter an Backbord. Feuer an einem Geschütz, sie löschen es.",
-     "ja": "左舷三十メートルに落ちた。機銃座で火災、消火中だ。",
-     "pt": "A trinta metros a bombordo. Fogo em um canhão, já estão apagando."}
+     "it": "Trenta iarde a sinistra. Fuoco a una mitragliera, lo spengono.",
+     "es": "A treinta yardas por babor. Hay fuego en un cañón, lo están apagando.",
+     "fr": "Trente yards à bâbord. Le feu à un canon, ils s’en occupent.",
+     "de": "Dreißig Yards an Backbord. Feuer an einem Geschütz, sie löschen es.",
+     "ja": "左舷三十ヤードに落ちた。機銃座で火災、消火中だ。",
+     "pt": "A trinta jardas a bombordo. Fogo em um canhão, já estão apagando."}
    ]
   },
   "op1-s2_radio_colpiti": {
@@ -10043,12 +10043,12 @@
    "voci": {"en": "am_michael"},
    "frasi": [
     {"en": "We've drifted too far out. Back toward the ship, and stay under two thousand feet.",
-     "it": "Ci siamo allontanati troppo. Torniamo verso la nave, e restate sotto i seicento metri.",
-     "es": "Nos alejamos demasiado. Volvamos hacia el barco, y quédense por debajo de seiscientos metros.",
-     "fr": "On s’est trop éloignés. On revient vers le navire, et restez sous six cents mètres.",
-     "de": "Wir sind zu weit abgetrieben. Zurück zum Schiff, und bleibt unter sechshundert Metern.",
-     "ja": "離れすぎた。艦のほうへ戻れ。高度は六百メートル以下を保て。",
-     "pt": "Nos afastamos demais. De volta para o navio, e fiquem abaixo de seiscentos metros."}
+     "it": "Ci siamo allontanati troppo. Torniamo verso la nave, e restate sotto i duemila piedi.",
+     "es": "Nos alejamos demasiado. Volvamos hacia el barco, y quédense por debajo de dos mil pies.",
+     "fr": "On s’est trop éloignés. On revient vers le navire, et restez sous deux mille pieds.",
+     "de": "Wir sind zu weit abgetrieben. Zurück zum Schiff, und bleibt unter zweitausend Fuß.",
+     "ja": "離れすぎた。艦のほうへ戻れ。高度は二千フィート以下を保て。",
+     "pt": "Nos afastamos demais. De volta para o navio, e fiquem abaixo de dois mil pés."}
    ]
   },
   "op2-m4_radio_perche": {
@@ -11075,12 +11075,12 @@
    "velocita": 0.95,
    "frasi": [
     {"en": "Three four zero. Ten thousand feet. There's nothing here. Empty sky.",
-     "it": "Tre quattro zero. Tremila metri. Qui non c'è niente. Cielo vuoto.",
-     "es": "Tres cuatro cero. Tres mil metros. Aquí no hay nada. Cielo vacío.",
-     "fr": "Trois quatre zéro. Trois mille mètres. Il n’y a rien ici. Ciel vide.",
-     "de": "Drei vier null. Dreitausend Meter. Hier ist nichts. Leerer Himmel.",
-     "ja": "方位三四〇。高度三千。何もいない。空っぽの空だ。",
-     "pt": "Três quatro zero. Três mil metros. Não tem nada aqui. Céu vazio."}
+     "it": "Tre quattro zero. Diecimila piedi. Qui non c'è niente. Cielo vuoto.",
+     "es": "Tres cuatro cero. Diez mil pies. Aquí no hay nada. Cielo vacío.",
+     "fr": "Trois quatre zéro. Dix mille pieds. Il n’y a rien ici. Ciel vide.",
+     "de": "Drei vier null. Zehntausend Fuß. Hier ist nichts. Leerer Himmel.",
+     "ja": "方位三四〇。高度一万フィート。何もいない。空っぽの空だ。",
+     "pt": "Três quatro zero. Dez mil pés. Não tem nada aqui. Céu vazio."}
    ]
   },
   "op3-m4_radio_sotto": {
@@ -11159,12 +11159,12 @@
    "sforzo": 0.2,
    "frasi": [
     {"en": "They're at sixty feet. Come in behind, from above, short bursts. Mind the water.",
-     "it": "Volano a venti metri. Vagli dietro dall'alto, Due, raffiche corte. Sotto c'è il mare.",
-     "es": "Vuelan a veinte metros. Entra por detrás, desde arriba, ráfagas cortas. Cuidado con el agua.",
-     "fr": "Ils sont à vingt mètres. Arrive par-derrière, d’en haut, rafales courtes. Attention à l’eau.",
-     "de": "Sie fliegen auf zwanzig Meter. Komm von hinten, von oben, kurze Feuerstöße. Pass aufs Wasser auf.",
-     "ja": "高度二十メートルだ。後ろの上から入れ、短く撃て。海面に気をつけろ。",
-     "pt": "Estão a vinte metros. Entre por trás, de cima, rajadas curtas. Cuidado com a água."}
+     "it": "Volano a sessanta piedi. Vagli dietro dall'alto, Due, raffiche corte. Sotto c'è il mare.",
+     "es": "Vuelan a sesenta pies. Entra por detrás, desde arriba, ráfagas cortas. Cuidado con el agua.",
+     "fr": "Ils sont à soixante pieds. Arrive par-derrière, d’en haut, rafales courtes. Attention à l’eau.",
+     "de": "Sie fliegen auf sechzig Fuß. Komm von hinten, von oben, kurze Feuerstöße. Pass aufs Wasser auf.",
+     "ja": "高度六十フィートだ。後ろの上から入れ、短く撃て。海面に気をつけろ。",
+     "pt": "Estão a sessenta pés. Entre por trás, de cima, rajadas curtas. Cuidado com a água."}
    ]
   },
   "op3-m4_radio_cortina": {
@@ -11391,12 +11391,12 @@
    "velocita": 0.92,
    "frasi": [
     {"en": "I watched the carpenters lay planks across a ten-foot hole. Twenty-five minutes.",
-     "it": "Ho visto i carpentieri mettere le assi su un buco di tre metri. Venticinque minuti.",
-     "es": "Vi a los carpinteros poner tablones sobre un agujero de tres metros. Veinticinco minutos.",
-     "fr": "J’ai vu les charpentiers poser des planches sur un trou de trois mètres. Vingt-cinq minutes.",
-     "de": "Ich habe zugesehen, wie die Zimmerleute Planken über ein Loch von drei Metern legten. Fünfundzwanzig Minuten.",
-     "ja": "工作兵たちが三メートルの穴に板を渡すのを見ていた。二十五分でやった。",
-     "pt": "Vi os carpinteiros colocarem tábuas sobre um buraco de três metros. Vinte e cinco minutos."},
+     "it": "Ho visto i carpentieri mettere le assi su un buco di dieci piedi. Venticinque minuti.",
+     "es": "Vi a los carpinteros poner tablones sobre un agujero de diez pies. Veinticinco minutos.",
+     "fr": "J’ai vu les charpentiers poser des planches sur un trou de dix pieds. Vingt-cinq minutes.",
+     "de": "Ich habe zugesehen, wie die Zimmerleute Planken über ein Loch von zehn Fuß legten. Fünfundzwanzig Minuten.",
+     "ja": "工作兵たちが十フィートの穴に板を渡すのを見ていた。二十五分でやった。",
+     "pt": "Vi os carpinteiros colocarem tábuas sobre um buraco de dez pés. Vinte e cinco minutos."},
     {"en": "When the second bunch came in, they thought she was a fresh ship.",
      "it": "Quando sono arrivati i secondi, l'hanno presa per una nave nuova.",
      "es": "Cuando llegó el segundo grupo, creyeron que era un barco nuevo.",
@@ -11500,12 +11500,12 @@
    "sforzo": -0.05,
    "frasi": [
     {"en": "Falcon One, vector two six five, angels eighteen. Many bogeys. Very many.",
-     "it": "Falco Uno, rotta due sei cinque, quota cinquemilacinque. Nemici. Tanti. Proprio tanti.",
-     "es": "Halcón Uno, rumbo dos seis cinco, altura cinco mil quinientos. Muchos enemigos. Muchísimos.",
-     "fr": "Faucon Un, cap deux six cinq, altitude cinq mille cinq cents. Beaucoup d’ennemis. Vraiment beaucoup.",
-     "de": "Falke Eins, Kurs zwei sechs fünf, Höhe fünftausendfünfhundert. Viele Feinde. Sehr viele.",
-     "ja": "ファルコン一番機、針路二六五、高度五千五百。敵機多数。とにかく多い。",
-     "pt": "Falcão Um, rumo dois seis cinco, altitude cinco mil e quinhentos. Muitos inimigos. Muitos mesmo."}
+     "it": "Falco Uno, rotta due sei cinque, quota diciottomila piedi. Nemici. Tanti. Proprio tanti.",
+     "es": "Halcón Uno, rumbo dos seis cinco, altura dieciocho mil pies. Muchos enemigos. Muchísimos.",
+     "fr": "Faucon Un, cap deux six cinq, altitude dix-huit mille pieds. Beaucoup d’ennemis. Vraiment beaucoup.",
+     "de": "Falke Eins, Kurs zwei sechs fünf, Höhe achtzehntausend Fuß. Viele Feinde. Sehr viele.",
+     "ja": "ファルコン一番機、針路二六五、高度一万八千フィート。敵機多数。とにかく多い。",
+     "pt": "Falcão Um, rumo dois seis cinco, altitude dezoito mil pés. Muitos inimigos. Muitos mesmo."}
    ]
   },
   "op8-m2_radio_dove_mi_metto": {
@@ -11844,12 +11844,12 @@
    "volume": 1,
    "frasi": [
     {"en": "Jills on the water, four miles! They got through! One, come back!",
-     "it": "Jill a pelo d'acqua, sei chilometri! Sono passati! Uno, torna indietro!",
-     "es": "¡Jill a ras del agua, a seis kilómetros! ¡Pasaron! ¡Uno, vuelve!",
-     "fr": "Des Jill au ras de l’eau, à six kilomètres ! Ils sont passés ! Un, reviens !",
-     "de": "Jills überm Wasser, sechs Kilometer! Sie sind durch! Eins, komm zurück!",
-     "ja": "天山、海面近く、六キロ！突破された！一番機、戻れ！",
-     "pt": "Jills rente à água, a seis quilômetros! Eles passaram! Um, volte!"}
+     "it": "Jill a pelo d'acqua, quattro miglia! Sono passati! Uno, torna indietro!",
+     "es": "¡Jill a ras del agua, a cuatro millas! ¡Pasaron! ¡Uno, vuelve!",
+     "fr": "Des Jill au ras de l’eau, à quatre milles ! Ils sont passés ! Un, reviens !",
+     "de": "Jills überm Wasser, vier Meilen! Sie sind durch! Eins, komm zurück!",
+     "ja": "天山、海面近く、四マイル！突破された！一番機、戻れ！",
+     "pt": "Jills rente à água, a quatro milhas! Eles passaram! Um, volte!"}
    ]
   },
   "op8-m2_radio_passano_alti": {
@@ -11861,12 +11861,12 @@
    "volume": 1,
    "frasi": [
     {"en": "Judys high, four miles! They got through! One, come back!",
-     "it": "Judy in alto, sei chilometri! Sono passati! Uno, torna indietro!",
-     "es": "¡Judy arriba, a seis kilómetros! ¡Pasaron! ¡Uno, vuelve!",
-     "fr": "Des Judy en haut, à six kilomètres ! Ils sont passés ! Un, reviens !",
-     "de": "Judys hoch oben, sechs Kilometer! Sie sind durch! Eins, komm zurück!",
-     "ja": "彗星、高空、六キロ！突破された！一番機、戻れ！",
-     "pt": "Judys no alto, a seis quilômetros! Eles passaram! Um, volte!"}
+     "it": "Judy in alto, quattro miglia! Sono passati! Uno, torna indietro!",
+     "es": "¡Judy arriba, a cuatro millas! ¡Pasaron! ¡Uno, vuelve!",
+     "fr": "Des Judy en haut, à quatre milles ! Ils sont passés ! Un, reviens !",
+     "de": "Judys hoch oben, vier Meilen! Sie sind durch! Eins, komm zurück!",
+     "ja": "彗星、高空、四マイル！突破された！一番機、戻れ！",
+     "pt": "Judys no alto, a quatro milhas! Eles passaram! Um, volte!"}
    ]
   },
   "op8-m2_radio_siluri": {
@@ -13512,12 +13512,12 @@
    "velocita": 0.97,
    "frasi": [
     {"en": "Falcons, that's Saipan. One rule today. Nobody goes below two thousand feet.",
-     "it": "Falchi, quella è Saipan. Oggi una regola sola. Nessuno scende sotto i seicento metri.",
-     "es": "Halcones, eso es Saipán. Hoy hay una sola regla. Nadie baja de seiscientos metros.",
-     "fr": "Faucons, voilà Saipan. Une seule règle aujourd’hui. Personne ne descend sous six cents mètres.",
-     "de": "Falken, das ist Saipan. Heute gilt eine Regel. Niemand geht unter sechshundert Meter.",
-     "ja": "ファルコン隊、あれがサイパンだ。今日の規則は一つ。誰も六百メートルより下に降りるな。",
-     "pt": "Falcões, aquela é Saipan. Hoje só tem uma regra. Ninguém desce abaixo de seiscentos metros."}
+     "it": "Falchi, quella è Saipan. Oggi una regola sola. Nessuno scende sotto i duemila piedi.",
+     "es": "Halcones, eso es Saipán. Hoy hay una sola regla. Nadie baja de dos mil pies.",
+     "fr": "Faucons, voilà Saipan. Une seule règle aujourd’hui. Personne ne descend sous deux mille pieds.",
+     "de": "Falken, das ist Saipan. Heute gilt eine Regel. Niemand geht unter zweitausend Fuß.",
+     "ja": "ファルコン隊、あれがサイパンだ。今日の規則は一つ。誰も二千フィートより下に降りるな。",
+     "pt": "Falcões, aquela é Saipan. Hoje só tem uma regra. Ninguém desce abaixo de dois mil pés."}
    ]
   },
   "op8-m1_radio_cosa_c_e": {
@@ -13528,12 +13528,12 @@
    "sforzo": 0.1,
    "frasi": [
     {"en": "What's below two thousand feet, One?",
-     "it": "Che cosa c'è sotto i seicento metri, Uno?",
-     "es": "¿Qué hay por debajo de seiscientos metros, Uno?",
-     "fr": "Qu’est-ce qu’il y a sous six cents mètres, Un ?",
-     "de": "Was ist denn unter sechshundert Metern, Eins?",
-     "ja": "六百メートルより下には何があるんです、一番機？",
-     "pt": "O que tem abaixo de seiscentos metros, Um?"}
+     "it": "Che cosa c'è sotto i duemila piedi, Uno?",
+     "es": "¿Qué hay por debajo de dos mil pies, Uno?",
+     "fr": "Qu’est-ce qu’il y a sous deux mille pieds, Un ?",
+     "de": "Was ist denn unter zweitausend Fuß, Eins?",
+     "ja": "二千フィートより下には何があるんです、一番機？",
+     "pt": "O que tem abaixo de dois mil pés, Um?"}
    ]
   },
   "op8-m1_radio_cannoni": {
@@ -13864,12 +13864,12 @@
    "volume": 1,
    "frasi": [
     {"en": "Two thousand feet, Two! Get back up here!",
-     "it": "Seicento metri, Due! Torna quassù!",
-     "es": "¡Seiscientos metros, Dos! ¡Vuelve aquí arriba!",
-     "fr": "Six cents mètres, Deux ! Remonte ici !",
-     "de": "Sechshundert Meter, Zwei! Komm wieder hoch!",
-     "ja": "六百メートルだぞ、二番機！上に戻れ！",
-     "pt": "Seiscentos metros, Dois! Volte aqui para cima!"}
+     "it": "Duemila piedi, Due! Torna quassù!",
+     "es": "¡Dos mil pies, Dos! ¡Vuelve aquí arriba!",
+     "fr": "Deux mille pieds, Deux ! Remonte ici !",
+     "de": "Zweitausend Fuß, Zwei! Komm wieder hoch!",
+     "ja": "二千フィートだぞ、二番機！上に戻れ！",
+     "pt": "Dois mil pés, Dois! Volte aqui para cima!"}
    ]
   },
   "op8-m1_radio_quattro_giu": {
@@ -17332,12 +17332,12 @@
      "ja": "出るのは六十九機だ。いちばん遅いのが、魚雷を抱えた連中だ。それを俺たちが守る。",
      "pt": "Vamos em sessenta e nove. Os mais lentos são os que levam o torpedo, e esses são nossos."},
     {"en": "Over the last few miles they can't turn and they can't fight.",
-     "it": "Negli ultimi chilometri non possono virare e non possono combattere.",
-     "es": "En los últimos kilómetros no pueden virar ni combatir.",
-     "fr": "Sur les derniers kilomètres, ils ne peuvent ni virer ni se battre.",
-     "de": "Auf den letzten Kilometern können sie weder drehen noch kämpfen.",
-     "ja": "最後の数キロは、曲がることも、戦うこともできない。",
-     "pt": "Nos últimos quilômetros eles não podem virar nem lutar."},
+     "it": "Nelle ultime miglia non possono virare e non possono combattere.",
+     "es": "En las últimas millas no pueden virar ni combatir.",
+     "fr": "Sur les derniers milles, ils ne peuvent ni virer ni se battre.",
+     "de": "Auf den letzten Meilen können sie weder drehen noch kämpfen.",
+     "ja": "最後の数マイルは、曲がることも、戦うこともできない。",
+     "pt": "Nas últimas milhas eles não podem virar nem lutar."},
     {"en": "So don't count your victories. Hit the enemy once and let them chase you.",
      "it": "Quindi non contate gli abbattuti. Colpite il nemico una volta e fatevi inseguire.",
      "es": "Así que no cuenten derribos. Golpeen una vez al enemigo y que los persiga.",
@@ -19782,12 +19782,12 @@
    "velocita": 0.95,
    "frasi": [
     {"en": "Three thousand feet! Drop it, drop it now!",
-     "it": "Novecento metri! Sgancia, sgancia adesso!",
-     "es": "¡Novecientos metros! ¡Suelte, suelte ya!",
-     "fr": "Neuf cents mètres ! Larguez, larguez maintenant !",
-     "de": "Neunhundert Meter! Abwerfen, jetzt abwerfen!",
-     "ja": "九百メートル！投下、いま投下！",
-     "pt": "Novecentos metros! Solte, solte agora!"}
+     "it": "Tremila piedi! Sgancia, sgancia adesso!",
+     "es": "¡Tres mil pies! ¡Suelte, suelte ya!",
+     "fr": "Trois mille pieds ! Larguez, larguez maintenant !",
+     "de": "Dreitausend Fuß! Abwerfen, jetzt abwerfen!",
+     "ja": "三千フィート！投下、いま投下！",
+     "pt": "Três mil pés! Solte, solte agora!"}
    ]
   },
   "op3-s2_radio_tira_su": {
@@ -19976,12 +19976,12 @@
    "sforzo": 0.1,
    "frasi": [
     {"en": "Get back above twenty-five hundred feet, and we'll shut them up again.",
-     "it": "Tornate sopra gli ottocento metri, e noi li facciamo tacere un'altra volta.",
-     "es": "Vuelvan por encima de ochocientos metros, y los callamos otra vez.",
-     "fr": "Remontez au-dessus de huit cents mètres, et on les fera taire encore une fois.",
-     "de": "Zurück über achthundert Meter, dann bringen wir sie noch mal zum Schweigen.",
-     "ja": "八百メートルより上に戻れ。もう一度黙らせてやる。",
-     "pt": "Voltem para cima de oitocentos metros, e a gente cala eles de novo."}
+     "it": "Tornate sopra i duemilacinquecento piedi, e noi li facciamo tacere un'altra volta.",
+     "es": "Vuelvan por encima de dos mil quinientos pies, y los callamos otra vez.",
+     "fr": "Remontez au-dessus de deux mille cinq cents pieds, et on les fera taire encore une fois.",
+     "de": "Zurück über zweitausendfünfhundert Fuß, dann bringen wir sie noch mal zum Schweigen.",
+     "ja": "二千五百フィートより上に戻れ。もう一度黙らせてやる。",
+     "pt": "Voltem para cima de dois mil e quinhentos pés, e a gente cala eles de novo."}
    ]
   },
   "op3-s2_radio_prendi_quota_2": {
@@ -20302,12 +20302,12 @@
    "sforzo": -0.15,
    "frasi": [
     {"en": "Camera's ready. Take us right past her, below a thousand feet.",
-     "it": "La macchina è pronta. Passale accanto, sotto i trecento metri.",
-     "es": "La cámara está lista. Páselo de cerca, por debajo de trescientos metros.",
-     "fr": "L’appareil est prêt. Passez tout près, sous les trois cents mètres.",
-     "de": "Kamera ist bereit. Dicht vorbei, unter dreihundert Meter.",
-     "ja": "カメラ準備よし。三百メートルより下で、すぐ横を通ってください。",
-     "pt": "A câmera está pronta. Passe bem ao lado, abaixo de trezentos metros."}
+     "it": "La macchina è pronta. Passale accanto, sotto i mille piedi.",
+     "es": "La cámara está lista. Páselo de cerca, por debajo de mil pies.",
+     "fr": "L’appareil est prêt. Passez tout près, sous les mille pieds.",
+     "de": "Kamera ist bereit. Dicht vorbei, unter tausend Fuß.",
+     "ja": "カメラ準備よし。千フィートより下で、すぐ横を通ってください。",
+     "pt": "A câmera está pronta. Passe bem ao lado, abaixo de mil pés."}
    ]
   },
   "op3-s2_radio_a_sinistra_1": {
@@ -21821,13 +21821,13 @@
      "de": "Sie haben mich an Bord gehievt und in den Tank geschaut. Ein halber Liter war noch drin.",
      "ja": "艦に引き上げられて、みんなで燃料タンクをのぞいた。残りは半リットルだった。",
      "pt": "Me içaram para bordo e olharam no tanque. Restava meio litro."},
-    {"en": "You people win the war at four hundred miles an hour. I do it at ninety.",
-     "it": "Voi la guerra la vincete a seicento all'ora. Io a centocinquanta.",
-     "es": "Ustedes ganan la guerra a seiscientos por hora. Yo, a ciento cincuenta.",
-     "fr": "Vous, vous gagnez la guerre à six cents à l’heure. Moi, à cent cinquante.",
-     "de": "Ihr gewinnt den Krieg mit sechshundert Sachen. Ich mit hundertfünfzig.",
-     "ja": "君たちは時速六百キロで戦争に勝つ。俺は百五十キロだ。",
-     "pt": "Vocês ganham a guerra a seiscentos por hora. Eu, a cento e cinquenta."},
+    {"en": "You people win the war at three hundred and fifty knots. I do it at eighty.",
+     "it": "Voi la guerra la vincete a trecentocinquanta nodi. Io a ottanta.",
+     "es": "Ustedes ganan la guerra a trescientos cincuenta nudos. Yo, a ochenta.",
+     "fr": "Vous, vous gagnez la guerre à trois cent cinquante nœuds. Moi, à quatre-vingts.",
+     "de": "Ihr gewinnt den Krieg mit dreihundertfünfzig Knoten. Ich mit achtzig.",
+     "ja": "君たちは三百五十ノットで戦争に勝つ。俺は八十ノットだ。",
+     "pt": "Vocês ganham a guerra a trezentos e cinquenta nós. Eu, a oitenta."},
     {"en": "But today there was one man in a very big lagoon, and somebody stayed.",
      "it": "Però oggi c'era un uomo solo in una laguna enorme, e qualcuno è rimasto.",
      "es": "Pero hoy había un hombre solo en una laguna enorme, y alguien se quedó.",
@@ -25428,13 +25428,13 @@
    "tono": 0.92,
    "sforzo": -0.05,
    "frasi": [
-    {"en": "Home. The strip is twenty-five meters wide. And it will be dark.",
-     "it": "A casa. La pista è larga venticinque metri. E sarà buio.",
-     "es": "A casa. La pista tiene veinticinco metros de ancho. Y estará oscuro.",
-     "fr": "On rentre. La piste fait vingt-cinq mètres de large. Et il fera nuit.",
-     "de": "Nach Hause. Die Bahn ist fünfundzwanzig Meter breit. Und es wird dunkel sein.",
-     "ja": "帰るぞ。滑走路の幅は二十五メートル。着くころには、真っ暗だ。",
-     "pt": "Para casa. A pista tem vinte e cinco metros de largura. E vai estar escuro."}
+    {"en": "Home. The strip is eighty feet wide. And it will be dark.",
+     "it": "A casa. La pista è larga ottanta piedi. E sarà buio.",
+     "es": "A casa. La pista tiene ochenta pies de ancho. Y estará oscuro.",
+     "fr": "On rentre. La piste fait quatre-vingts pieds de large. Et il fera nuit.",
+     "de": "Nach Hause. Die Bahn ist achtzig Fuß breit. Und es wird dunkel sein.",
+     "ja": "帰るぞ。滑走路の幅は八十フィート。着くころには、真っ暗だ。",
+     "pt": "Para casa. A pista tem oitenta pés de largura. E vai estar escuro."}
    ]
   },
   "op4-g2_radio_insegue": {
@@ -26554,12 +26554,12 @@
    "sforzo": -0.3,
    "frasi": [
     {"en": "The leader hasn't moved an inch. He flies as if nothing had happened.",
-     "it": "La guida non si è spostata di un metro. Vola come se niente fosse.",
-     "es": "El guía no se ha movido ni un metro. Vuela como si nada.",
-     "fr": "Le guide n’a pas dévié d’un mètre. Il vole comme si de rien n’était.",
-     "de": "Der Chef ist keinen Meter abgewichen. Er fliegt, als wäre nichts gewesen.",
+     "it": "La guida non si è spostata di un filo. Vola come se niente fosse.",
+     "es": "El guía no se ha movido ni un palmo. Vuela como si nada.",
+     "fr": "Le guide n’a pas dévié d’un pouce. Il vole comme si de rien n’était.",
+     "de": "Der Chef ist keinen Fingerbreit abgewichen. Er fliegt, als wäre nichts gewesen.",
      "ja": "隊長機は少しも動かない。何事もなかったように飛んでいる。",
-     "pt": "O guia não se desviou um metro. Voa como se nada fosse."}
+     "pt": "O guia não se desviou um palmo. Voa como se nada fosse."}
    ]
   },
   "op3-g1_radio_a_destra": {
@@ -27089,13 +27089,13 @@
    "tono": 1.05,
    "sforzo": -0.15,
    "frasi": [
-    {"en": "Two thousand meters. Nothing yet. Only clouds down there.",
-     "it": "Duemila metri. Ancora niente. Là sotto solo nuvole.",
-     "es": "Dos mil metros. Nada todavía. Ahí abajo solo hay nubes.",
-     "fr": "Deux mille mètres. Toujours rien. Que des nuages en bas.",
-     "de": "Zweitausend Meter. Noch nichts. Da unten nur Wolken.",
-     "ja": "高度二千。まだ何も見えません。下は雲だけです。",
-     "pt": "Dois mil metros. Ainda nada. Lá em baixo só nuvens."}
+    {"en": "Six thousand five hundred feet. Nothing yet. Only clouds down there.",
+     "it": "Seimilacinquecento piedi. Ancora niente. Là sotto solo nuvole.",
+     "es": "Seis mil quinientos pies. Nada todavía. Ahí abajo solo hay nubes.",
+     "fr": "Six mille cinq cents pieds. Toujours rien. Que des nuages en bas.",
+     "de": "Sechstausendfünfhundert Fuß. Noch nichts. Da unten nur Wolken.",
+     "ja": "高度六千五百フィート。まだ何も見えません。下は雲だけです。",
+     "pt": "Seis mil e quinhentos pés. Ainda nada. Lá em baixo só nuvens."}
    ]
   },
   "op1-g2_radio_nuvole": {
@@ -30008,12 +30008,12 @@
      "ja": "お前は、海の上の一本の筋を見た。それで十分だった。",
      "pt": "Viste uma linha na água, e chegou."},
     {"en": "One bomb fell thirty yards away. It took one of our men.",
-     "it": "Una bomba è caduta a trenta metri. Ci ha portato via un uomo.",
-     "es": "Una bomba cayó a treinta metros. Se llevó a uno de los nuestros.",
-     "fr": "Une bombe est tombée à trente mètres. Elle nous a pris un homme.",
-     "de": "Eine Bombe fiel dreißig Meter daneben. Sie hat uns einen Mann genommen.",
-     "ja": "爆弾が一発、三十メートル先に落ちた。仲間を一人、失った。",
-     "pt": "Uma bomba caiu a trinta metros. Levou-nos um homem."},
+     "it": "Una bomba è caduta a trenta iarde. Ci ha portato via un uomo.",
+     "es": "Una bomba cayó a treinta yardas. Se llevó a uno de los nuestros.",
+     "fr": "Une bombe est tombée à trente yards. Elle nous a pris un homme.",
+     "de": "Eine Bombe fiel dreißig Yards daneben. Sie hat uns einen Mann genommen.",
+     "ja": "爆弾が一発、三十ヤード先に落ちた。仲間を一人、失った。",
+     "pt": "Uma bomba caiu a trinta jardas. Levou-nos um homem."},
     {"en": "And down there a mechanic was firing from a parked plane. Go shake his hand.",
      "it": "E là sotto un meccanico sparava da un aereo fermo. Vai a stringergli la mano.",
      "es": "Y ahí abajo un mecánico disparaba desde un avión parado. Ve a darle la mano.",
@@ -30268,12 +30268,12 @@
    "volume": 1,
    "frasi": [
     {"en": "Down on the water! A hundred feet, slow and straight, or the torpedo breaks!",
-     "it": "Giù, sull'acqua! Trenta metri, piano e dritti, se no il siluro si rompe!",
-     "es": "¡Abajo, a ras de agua! ¡Treinta metros, lento y recto, o el torpedo se rompe!",
-     "fr": "En bas, au ras de l’eau ! Trente mètres, lentement et droit, sinon la torpille se casse !",
-     "de": "Runter aufs Wasser! Dreißig Meter, langsam und gerade, sonst bricht der Torpedo!",
-     "ja": "海面まで降りろ！三十メートル、遅く、まっすぐ！でないと魚雷が割れる！",
-     "pt": "Para baixo, junto à água! Trinta metros, devagar e a direito, senão o torpedo parte-se!"}
+     "it": "Giù, sull'acqua! Cento piedi, piano e dritti, se no il siluro si rompe!",
+     "es": "¡Abajo, a ras de agua! ¡Cien pies, lento y recto, o el torpedo se rompe!",
+     "fr": "En bas, au ras de l’eau ! Cent pieds, lentement et droit, sinon la torpille se casse !",
+     "de": "Runter aufs Wasser! Hundert Fuß, langsam und gerade, sonst bricht der Torpedo!",
+     "ja": "海面まで降りろ！百フィート、遅く、まっすぐ！でないと魚雷が割れる！",
+     "pt": "Para baixo, junto à água! Cem pés, devagar e a direito, senão o torpedo parte-se!"}
    ]
   },
   "op4-m4_radio_picchiano": {
@@ -31424,12 +31424,12 @@
    "velocita": 0.95,
    "frasi": [
     {"en": "There they are. Same course. They haven't moved off it one yard.",
-     "it": "Eccole. Stessa rotta. Non si sono spostate di un metro.",
-     "es": "Ahí están. El mismo rumbo. No se han desviado ni un metro.",
-     "fr": "Les voilà. Même cap. Ils n’ont pas dévié d’un mètre.",
-     "de": "Da sind sie. Derselbe Kurs. Keinen Meter davon abgewichen.",
-     "ja": "いました。同じ針路です。一メートルもずれてません。",
-     "pt": "Lá estão eles. O mesmo rumo. Não se desviaram um metro."}
+     "it": "Eccole. Stessa rotta. Non si sono spostate di un filo.",
+     "es": "Ahí están. El mismo rumbo. No se han desviado ni un palmo.",
+     "fr": "Les voilà. Même cap. Ils n’ont pas dévié d’un pouce.",
+     "de": "Da sind sie. Derselbe Kurs. Keinen Fingerbreit davon abgewichen.",
+     "ja": "いました。同じ針路です。少しもずれてません。",
+     "pt": "Lá estão eles. O mesmo rumo. Não se desviaram um palmo."}
    ]
   },
   "op4-m4_radio_ultima_luce": {
@@ -32350,13 +32350,13 @@
    "voci": {"en": "am_onyx"},
    "sforzo": -0.1,
    "frasi": [
-    {"en": "A hundred and forty meters. After that, there's the ocean.",
-     "it": "Centoquaranta metri. Poi c'è il mare.",
-     "es": "Ciento cuarenta metros. Después está el mar.",
-     "fr": "Cent quarante mètres. Après, c’est la mer.",
-     "de": "Hundertvierzig Meter. Danach kommt das Meer.",
-     "ja": "百四十メートル。その先は海だ。",
-     "pt": "Cento e quarenta metros. Depois é o mar."}
+    {"en": "Four hundred and sixty feet. After that, there's the ocean.",
+     "it": "Quattrocentosessanta piedi. Poi c'è il mare.",
+     "es": "Cuatrocientos sesenta pies. Después está el mar.",
+     "fr": "Quatre cent soixante pieds. Après, c’est la mer.",
+     "de": "Vierhundertsechzig Fuß. Danach kommt das Meer.",
+     "ja": "四百六十フィート。その先は海だ。",
+     "pt": "Quatrocentos e sessenta pés. Depois é o mar."}
    ]
   },
   "op2-m1_radio_guarda": {
@@ -32533,13 +32533,13 @@
    "voci": {"en": "am_onyx"},
    "sforzo": 0,
    "frasi": [
-    {"en": "Flaps all the way down. We need every meter.",
-     "it": "Flap giù, tutti. Ci serve ogni metro.",
-     "es": "Flaps abajo del todo. Nos hace falta cada metro.",
-     "fr": "Volets sortis à fond. Il nous faut chaque mètre.",
-     "de": "Klappen ganz raus. Wir brauchen jeden Meter.",
-     "ja": "フラップ全開。一メートルも無駄にできん。",
-     "pt": "Flaps todos em baixo. Precisamos de cada metro."}
+    {"en": "Flaps all the way down. We need every foot.",
+     "it": "Flap giù, tutti. Ci serve ogni palmo.",
+     "es": "Flaps abajo del todo. Nos hace falta cada palmo.",
+     "fr": "Volets sortis à fond. Il nous faut chaque pouce.",
+     "de": "Klappen ganz raus. Wir brauchen jeden Fuß.",
+     "ja": "フラップ全開。一フィートも無駄にできん。",
+     "pt": "Flaps todos em baixo. Precisamos de cada palmo."}
    ]
   },
   "op2-m1_radio_corre": {
@@ -32878,13 +32878,13 @@
    "sforzo": 0.4,
    "volume": 1,
    "frasi": [
-    {"en": "Now climb! Four hundred meters!",
-     "it": "Adesso su! Quattrocento metri!",
-     "es": "¡Ahora arriba! ¡Cuatrocientos metros!",
-     "fr": "Maintenant, monte ! Quatre cents mètres !",
-     "de": "Jetzt hoch! Vierhundert Meter!",
-     "ja": "さあ上がれ！四百メートル！",
-     "pt": "Agora para cima! Quatrocentos metros!"}
+    {"en": "Now climb! Thirteen hundred feet!",
+     "it": "Adesso su! Milletrecento piedi!",
+     "es": "¡Ahora arriba! ¡Mil trescientos pies!",
+     "fr": "Maintenant, monte ! Mille trois cents pieds !",
+     "de": "Jetzt hoch! Dreizehnhundert Fuß!",
+     "ja": "さあ上がれ！千三百フィート！",
+     "pt": "Agora para cima! Mil e trezentos pés!"}
    ]
   },
   "op2-m1_radio_nuvolette": {
@@ -37240,9 +37240,9 @@
    "velocita": 0.93,
    "frasi": [
     {"en": "He flew behind them for miles. Not one of them turned around.",
-     "it": "È stato dietro di loro per chilometri. Nessuno si è voltato.",
+     "it": "È stato dietro di loro per miglia. Nessuno si è voltato.",
      "es": "Voló detrás de ellos durante millas. Ni uno se volvió a mirar.",
-     "fr": "Il a volé derrière eux pendant des kilomètres. Pas un ne s’est retourné.",
+     "fr": "Il a volé derrière eux pendant des milles. Pas un ne s’est retourné.",
      "de": "Er flog meilenweit hinter ihnen her. Keiner hat sich umgedreht.",
      "ja": "何マイルも、すぐ後ろを飛んでいた。誰一人、振り向かなかった。",
      "pt": "Voou atrás deles durante milhas. Nem um se virou."}
@@ -41189,7 +41189,7 @@
    "velocita": 0.95,
    "frasi": [
     {"en": "Six miles. They're not turning back.",
-     "it": "Dieci chilometri. Non si voltano.",
+     "it": "Sei miglia. Non si voltano.",
      "es": "Seis millas. No se dan la vuelta.",
      "fr": "Six milles. Ils ne font pas demi-tour.",
      "de": "Sechs Meilen. Sie drehen nicht um.",
@@ -41222,7 +41222,7 @@
    "sforzo": 0.4,
    "frasi": [
     {"en": "Four miles from us! We can see them from the deck!",
-     "it": "Sono a sette chilometri da noi! Li vediamo dal ponte!",
+     "it": "Sono a quattro miglia da noi! Li vediamo dal ponte!",
      "es": "¡A cuatro millas de nosotros! ¡Los vemos desde la cubierta!",
      "fr": "À quatre milles de nous ! On les voit depuis le pont !",
      "de": "Vier Meilen vor uns! Wir können sie vom Deck aus sehen!",
@@ -41478,12 +41478,12 @@
      "ja": "まずオーストラリアのボーファイターが、船の砲を黙らせる。",
      "pt": "Primeiro vão os Beaufighter australianos, aos canhões dos navios."},
     {"en": "Then you: almost on the water, sweep the deck, let go four hundred yards out.",
-     "it": "Poi tocca a te: quasi sull'acqua, spazza il ponte, sgancia a quattrocento metri.",
-     "es": "Luego tú: casi tocando el agua, barre la cubierta, suelta a cuatrocientos metros.",
-     "fr": "Ensuite toi : presque sur l’eau, balaie le pont, largue à quatre cents mètres.",
-     "de": "Dann du: fast auf dem Wasser, das Deck bestreichen, bei vierhundert Metern ausklinken.",
-     "ja": "次がお前だ。水面すれすれで甲板を掃射し、四百メートルで落とせ。",
-     "pt": "Depois tu: quase na água, varre o convés, larga a quatrocentos metros."},
+     "it": "Poi tocca a te: quasi sull'acqua, spazza il ponte, sgancia a quattrocento iarde.",
+     "es": "Luego tú: casi tocando el agua, barre la cubierta, suelta a cuatrocientas yardas.",
+     "fr": "Ensuite toi : presque sur l’eau, balaie le pont, largue à quatre cents yards.",
+     "de": "Dann du: fast auf dem Wasser, das Deck bestreichen, bei vierhundert Yards ausklinken.",
+     "ja": "次がお前だ。水面すれすれで甲板を掃射し、四百ヤードで落とせ。",
+     "pt": "Depois tu: quase na água, varre o convés, larga a quatrocentas jardas."},
     {"en": "The bomb skips and hits the side. You go over the masts.",
      "it": "La bomba rimbalza e prende il fianco. Tu salti gli alberi.",
      "es": "La bomba rebota y da en el costado. Tú saltas por encima de los mástiles.",
@@ -44354,12 +44354,12 @@
    "velocita": 0.95,
    "frasi": [
     {"en": "Three thousand yards! They're nearly in torpedo range!",
-     "it": "Duemilacinquecento metri! Sono quasi a tiro di siluro!",
-     "es": "¡Dos mil quinientos metros! ¡Casi están a tiro de torpedo!",
-     "fr": "Deux mille cinq cents mètres ! Ils sont presque à portée de torpille !",
-     "de": "Zweieinhalbtausend Meter! Gleich sind sie in Torpedoreichweite!",
-     "ja": "距離二千五百！もうすぐ魚雷の射程だ！",
-     "pt": "Dois mil e quinhentos metros! Estão quase ao alcance de torpedo!"}
+     "it": "Tremila iarde! Sono quasi a tiro di siluro!",
+     "es": "¡Tres mil yardas! ¡Casi están a tiro de torpedo!",
+     "fr": "Trois mille yards ! Ils sont presque à portée de torpille !",
+     "de": "Dreitausend Yards! Gleich sind sie in Torpedoreichweite!",
+     "ja": "距離三千ヤード！もうすぐ魚雷の射程だ！",
+     "pt": "Três mil jardas! Estão quase ao alcance de torpedo!"}
    ]
   },
   "op7-m2_radio_siluri": {
@@ -46278,12 +46278,12 @@
    "velocita": 0.9,
    "frasi": [
     {"en": "Three thousand feet. She's a truck, not a plane. Give me time.",
-     "it": "Mille metri. È un camion, non un aereo. Dammi tempo.",
-     "es": "Mil metros. Esto es un camión, no un avión. Dame tiempo.",
-     "fr": "Mille mètres. C’est un camion, pas un avion. Donne-moi du temps.",
-     "de": "Tausend Meter. Das ist ein Laster, kein Flugzeug. Gib mir Zeit.",
-     "ja": "高度千メートル。こいつは飛行機じゃない、トラックだ。時間をくれ。",
-     "pt": "Mil metros. Isto é um camião, não é um avião. Dá-me tempo."}
+     "it": "Tremila piedi. È un camion, non un aereo. Dammi tempo.",
+     "es": "Tres mil pies. Esto es un camión, no un avión. Dame tiempo.",
+     "fr": "Trois mille pieds. C’est un camion, pas un avion. Donne-moi du temps.",
+     "de": "Dreitausend Fuß. Das ist ein Laster, kein Flugzeug. Gib mir Zeit.",
+     "ja": "高度三千フィート。こいつは飛行機じゃない、トラックだ。時間をくれ。",
+     "pt": "Três mil pés. Isto é um camião, não é um avião. Dá-me tempo."}
    ]
   },
   "op8-m3_radio_zero_b": {
@@ -47507,12 +47507,12 @@
      "ja": "大佐は、砂に腹をこすれと言っている。大佐の言葉だ。",
      "pt": "O coronel quer que raspemos a barriga na areia. Palavras dele."},
     {"en": "When I say lift, you lift. Right then. Five hundred yards further in.",
-     "it": "Quando dico di allungare, allunghi. Subito. Cinquecento metri più in là.",
-     "es": "Cuando diga que alarguéis, alargáis. En el acto. Quinientos metros más adentro.",
-     "fr": "Quand je dis d’allonger, vous allongez. Tout de suite. Cinq cents mètres plus loin.",
-     "de": "Wenn ich sage: Feuer vorverlegen, dann verlegt ihr vor. Sofort. Fünfhundert Meter weiter rein.",
-     "ja": "俺が「延ばせ」と言ったら延ばせ。すぐにだ。五百メートル奥へ。",
-     "pt": "Quando eu disser para alongar, alongam. Logo. Quinhentos metros mais para dentro."},
+     "it": "Quando dico di allungare, allunghi. Subito. Cinquecento iarde più in là.",
+     "es": "Cuando diga que alarguéis, alargáis. En el acto. Quinientas yardas más adentro.",
+     "fr": "Quand je dis d’allonger, vous allongez. Tout de suite. Cinq cents yards plus loin.",
+     "de": "Wenn ich sage: Feuer vorverlegen, dann verlegt ihr vor. Sofort. Fünfhundert Yards weiter rein.",
+     "ja": "俺が「延ばせ」と言ったら延ばせ。すぐにだ。五百ヤード奥へ。",
+     "pt": "Quando eu disser para alongar, alongam. Logo. Quinhentas jardas mais para dentro."},
     {"en": "Past the white smoke, it's them. This side of it, it's us.",
      "it": "Davanti al fumo bianco ci sono loro. Dietro, ci siamo noi.",
      "es": "Más allá del humo blanco están ellos. De este lado, nosotros.",
@@ -47667,12 +47667,12 @@
    "velocita": 0.93,
    "frasi": [
     {"en": "One hundred yards. Get your thumb ready to let go.",
-     "it": "Cento metri. Tenete il dito pronto a lasciare.",
-     "es": "Cien metros. Preparad el dedo para soltar.",
-     "fr": "Cent mètres. Préparez-vous à lâcher la détente.",
-     "de": "Hundert Meter. Haltet den Daumen bereit zum Loslassen.",
-     "ja": "百メートル。いつでも指を離せるようにしておけ。",
-     "pt": "Cem metros. Preparem o dedo para largar."}
+     "it": "Cento iarde. Tenete il dito pronto a lasciare.",
+     "es": "Cien yardas. Preparad el dedo para soltar.",
+     "fr": "Cent yards. Préparez-vous à lâcher la détente.",
+     "de": "Hundert Yards. Haltet den Daumen bereit zum Loslassen.",
+     "ja": "百ヤード。いつでも指を離せるようにしておけ。",
+     "pt": "Cem jardas. Preparem o dedo para largar."}
    ]
   },
   "op10-m1_radio_ordine": {
@@ -47684,12 +47684,12 @@
    "velocita": 0.92,
    "frasi": [
     {"en": "They're on the sand! LIFT! Five hundred yards in! LIFT!",
-     "it": "Sono sulla sabbia! ALLUNGARE! Cinquecento metri dentro! ALLUNGARE!",
-     "es": "¡Están en la arena! ¡ALARGAD! ¡Quinientos metros adentro! ¡ALARGAD!",
-     "fr": "Ils sont sur le sable ! ALLONGEZ ! Cinq cents mètres plus loin ! ALLONGEZ !",
-     "de": "Sie sind auf dem Sand! VORVERLEGEN! Fünfhundert Meter rein! VORVERLEGEN!",
-     "ja": "砂に上がった！延ばせ！五百メートル奥だ！延ばせ！",
-     "pt": "Estão na areia! ALONGAR! Quinhentos metros para dentro! ALONGAR!"}
+     "it": "Sono sulla sabbia! ALLUNGARE! Cinquecento iarde dentro! ALLUNGARE!",
+     "es": "¡Están en la arena! ¡ALARGAD! ¡Quinientas yardas adentro! ¡ALARGAD!",
+     "fr": "Ils sont sur le sable ! ALLONGEZ ! Cinq cents yards plus loin ! ALLONGEZ !",
+     "de": "Sie sind auf dem Sand! VORVERLEGEN! Fünfhundert Yards rein! VORVERLEGEN!",
+     "ja": "砂に上がった！延ばせ！五百ヤード奥だ！延ばせ！",
+     "pt": "Estão na areia! ALONGAR! Quinhentas jardas para dentro! ALONGAR!"}
    ]
   },
   "op10-m1_radio_smettere": {
@@ -52340,13 +52340,13 @@
    "sforzo": 0.2,
    "velocita": 0.95,
    "frasi": [
-    {"en": "Up to a thousand meters, then straight down. Come on!",
-     "it": "Su, a mille metri, e poi giù dritto. Dai!",
-     "es": "Sube a mil metros, y luego en picado. ¡Vamos!",
-     "fr": "Monte à mille mètres, puis pique tout droit. Allez !",
-     "de": "Rauf auf tausend Meter, dann senkrecht runter. Los!",
-     "ja": "千メートルまで上がって、真下へ突っ込め。行くぞ！",
-     "pt": "Sobe até aos mil metros, e depois a pique. Vamos!"}
+    {"en": "Up to three thousand feet, then straight down. Come on!",
+     "it": "Su, a tremila piedi, e poi giù dritto. Dai!",
+     "es": "Sube a tres mil pies, y luego en picado. ¡Vamos!",
+     "fr": "Monte à trois mille pieds, puis pique tout droit. Allez !",
+     "de": "Rauf auf dreitausend Fuß, dann senkrecht runter. Los!",
+     "ja": "三千フィートまで上がって、真下へ突っ込め。行くぞ！",
+     "pt": "Sobe até aos três mil pés, e depois a pique. Vamos!"}
    ]
   },
   "op9-m3_radio_sgancia": {
@@ -52881,13 +52881,13 @@
    "sforzo": -0.35,
    "velocita": 0.9,
    "frasi": [
-    {"en": "An empty deck, two hundred meters long. And I missed it.",
-     "it": "Un ponte vuoto, lungo duecento metri. E io l'ho mancato.",
-     "es": "Una cubierta vacía, de doscientos metros. Y fallé.",
-     "fr": "Un pont vide, long de deux cents mètres. Et je l’ai raté.",
-     "de": "Ein leeres Deck, zweihundert Meter lang. Und ich hab’s verfehlt.",
-     "ja": "空っぽの甲板だ、長さ二百メートルの。それを、俺は外した。",
-     "pt": "Um convés vazio, com duzentos metros. E eu falhei."},
+    {"en": "An empty deck, six hundred feet long. And I missed it.",
+     "it": "Un ponte vuoto, lungo seicento piedi. E io l'ho mancato.",
+     "es": "Una cubierta vacía, de seiscientos pies. Y fallé.",
+     "fr": "Un pont vide, long de six cents pieds. Et je l’ai raté.",
+     "de": "Ein leeres Deck, sechshundert Fuß lang. Und ich hab’s verfehlt.",
+     "ja": "空っぽの甲板だ、長さ六百フィートの。それを、俺は外した。",
+     "pt": "Um convés vazio, com seiscentos pés. E eu falhei."},
     {"en": "Somebody else got her, in the afternoon.",
      "it": "L'ha presa qualcun altro, nel pomeriggio.",
      "es": "Le dio otro, por la tarde.",
@@ -55379,13 +55379,13 @@
    "sforzo": 0,
    "velocita": 0.93,
    "frasi": [
-    {"en": "Under thirty meters. Aim ahead of her, not at her.",
-     "it": "Sotto i trenta metri. Mira davanti a lei, non su di lei.",
-     "es": "Menos de treinta metros. Apunte por delante del barco, no al barco.",
-     "fr": "Moins de trente mètres. Visez devant lui, pas lui.",
-     "de": "Unter dreißig Meter. Zielen Sie vor das Schiff, nicht aufs Schiff.",
-     "ja": "高さは三十メートルより下に。船じゃなく、船の前を狙ってください。",
-     "pt": "Abaixo dos trinta metros. Aponte à frente do navio, não ao navio."}
+    {"en": "Under ninety feet. Aim ahead of her, not at her.",
+     "it": "Sotto i novanta piedi. Mira davanti a lei, non su di lei.",
+     "es": "Menos de noventa pies. Apunte por delante del barco, no al barco.",
+     "fr": "Moins de quatre-vingt-dix pieds. Visez devant lui, pas lui.",
+     "de": "Unter neunzig Fuß. Zielen Sie vor das Schiff, nicht aufs Schiff.",
+     "ja": "高さは九十フィートより下に。船じゃなく、船の前を狙ってください。",
+     "pt": "Abaixo dos noventa pés. Aponte à frente do navio, não ao navio."}
    ]
   },
   "op7-g1_radio_adesso": {
@@ -57878,12 +57878,12 @@
    "velocita": 0.92,
    "frasi": [
     {"en": "Twenty yards. Mike's leaning out with the boat hook.",
-     "it": "Venti metri. Mike si sporge col mezzo marinaio.",
-     "es": "Veinte metros. Mike está asomado con el bichero.",
-     "fr": "Vingt mètres. Mike se penche avec la gaffe.",
-     "de": "Zwanzig Meter. Mike lehnt sich mit dem Bootshaken raus.",
-     "ja": "あと二十メートル。マイクが、鉤竿を持って身を乗り出してる。",
-     "pt": "Vinte metros. O Mike está debruçado com o croque."}
+     "it": "Venti iarde. Mike si sporge col mezzo marinaio.",
+     "es": "Veinte yardas. Mike está asomado con el bichero.",
+     "fr": "Vingt yards. Mike se penche avec la gaffe.",
+     "de": "Zwanzig Yards. Mike lehnt sich mit dem Bootshaken raus.",
+     "ja": "あと二十ヤード。マイクが、鉤竿を持って身を乗り出してる。",
+     "pt": "Vinte jardas. O Mike está debruçado com o croque."}
    ]
   },
   "op10-s1_radio_a_bordo": {
@@ -58200,12 +58200,12 @@
      "ja": "最初の波状攻撃を受けた。左に傾いている。",
      "pt": "As primeiras ondas já a atingiram. Ela está adernando para a esquerda."},
     {"en": "On that side there are sixteen inches of steel. On the other side her belly is coming out of the water.",
-     "it": "Da quella parte ci sono quaranta centimetri d'acciaio. Dall'altra le esce la pancia dall'acqua.",
-     "es": "De ese lado hay cuarenta centímetros de acero. Del otro, el vientre le sale del agua.",
-     "fr": "De ce côté, il y a quarante centimètres d'acier. De l'autre, son ventre sort de l'eau.",
-     "de": "Auf dieser Seite sind vierzig Zentimeter Stahl. Auf der anderen kommt ihr Bauch aus dem Wasser.",
-     "ja": "その側は四十センチの鋼鉄だ。反対側は腹が水面から出ている。",
-     "pt": "Desse lado há quarenta centímetros de aço. Do outro, a barriga dela sai da água."},
+     "it": "Da quella parte ci sono sedici pollici d'acciaio. Dall'altra le esce la pancia dall'acqua.",
+     "es": "De ese lado hay dieciséis pulgadas de acero. Del otro, el vientre le sale del agua.",
+     "fr": "De ce côté, il y a seize pouces d'acier. De l'autre, son ventre sort de l'eau.",
+     "de": "Auf dieser Seite sind sechzehn Zoll Stahl. Auf der anderen kommt ihr Bauch aus dem Wasser.",
+     "ja": "その側は十六インチの鋼鉄だ。反対側は腹が水面から出ている。",
+     "pt": "Desse lado há dezesseis polegadas de aço. Do outro, a barriga dela sai da água."},
     {"en": "Find the high side. She will turn, and it will move. Follow it.",
      "it": "Cercate il fianco che si alza. Lei virerà, e il fianco si sposterà. Seguitelo.",
      "es": "Buscad el costado que queda alto. Ella virará, y el costado se moverá. Seguidlo.",
@@ -58255,12 +58255,12 @@
    "sforzo": 0,
    "frasi": [
     {"en": "Approved. But set your torpedoes to twenty feet. Go in under the armor.",
-     "it": "Concesso. Ma regolate i siluri a sei metri. Passate sotto la corazza.",
-     "es": "Concedido. Pero ajustad los torpedos a seis metros. Pasad por debajo de la coraza.",
-     "fr": "Accordé. Mais réglez vos torpilles à six mètres. Passez sous le blindage.",
-     "de": "Genehmigt. Aber stellt die Torpedos auf sechs Meter ein. Unter den Panzer gehen.",
-     "ja": "許可する。ただし魚雷の深度は六メートルに設定しろ。装甲の下を狙え。",
-     "pt": "Autorizado. Mas regulem os torpedos para seis metros. Passem por baixo da couraça."}
+     "it": "Concesso. Ma regolate i siluri a venti piedi. Passate sotto la corazza.",
+     "es": "Concedido. Pero ajustad los torpedos a veinte pies. Pasad por debajo de la coraza.",
+     "fr": "Accordé. Mais réglez vos torpilles à vingt pieds. Passez sous le blindage.",
+     "de": "Genehmigt. Aber stellt die Torpedos auf zwanzig Fuß ein. Unter den Panzer gehen.",
+     "ja": "許可する。ただし魚雷の深度は二十フィートに設定しろ。装甲の下を狙え。",
+     "pt": "Autorizado. Mas regulem os torpedos para vinte pés. Passem por baixo da couraça."}
    ]
   },
   "op10-m3_radio_dall_altra_parte": {
@@ -58287,12 +58287,12 @@
    "sforzo": 0,
    "frasi": [
     {"en": "I'm resetting the depth. Fifteen. Twenty. Done, skipper!",
-     "it": "Cambio la profondità. Quattro metri. Sei. Fatto, capo!",
-     "es": "Ajusto la profundidad. Cuatro metros. Seis. ¡Listo, jefe!",
-     "fr": "Je règle la profondeur. Quatre mètres. Six. Fait, chef !",
-     "de": "Ich stelle die Tiefe um. Vier Meter. Sechs. Fertig, Chef!",
-     "ja": "深度を変えます。四メートル。六メートル。できました、隊長!",
-     "pt": "Ajustando a profundidade. Quatro metros. Seis. Feito, capitão!"}
+     "it": "Cambio la profondità. Quindici piedi. Venti. Fatto, capo!",
+     "es": "Ajusto la profundidad. Quince pies. Veinte. ¡Listo, jefe!",
+     "fr": "Je règle la profondeur. Quinze pieds. Vingt. Fait, chef !",
+     "de": "Ich stelle die Tiefe um. Fünfzehn Fuß. Zwanzig. Fertig, Chef!",
+     "ja": "深度を変えます。十五フィート。二十フィート。できました、隊長!",
+     "pt": "Ajustando a profundidade. Quinze pés. Vinte. Feito, capitão!"}
    ]
   },
   "op10-m3_radio_incrociatore": {
@@ -62928,11 +62928,11 @@
    "frasi": [
     {"en": "Screens are clear. Your island is sixty miles west. Thanks, Army.",
      "it": "Schermi puliti. La vostra isola è sessanta miglia a ovest. Grazie, Esercito.",
-     "es": "Pantallas despejadas. La isla está a unos noventa kilómetros al oeste. Gracias, Ejército.",
-     "fr": "Écrans dégagés. L'île est à cent kilomètres environ à l'ouest. Merci, l'Armée.",
-     "de": "Schirme sind frei. Die Insel liegt etwa hundert Kilometer westlich. Danke, Army.",
-     "ja": "レーダーはクリア。島は西へ約百キロだ。ありがとう、陸軍。",
-     "pt": "Telas limpas. A ilha fica a cento e poucos quilômetros a oeste. Obrigado, Exército."}
+     "es": "Pantallas despejadas. La isla está a unas sesenta millas al oeste. Gracias, Ejército.",
+     "fr": "Écrans dégagés. L'île est à soixante milles environ à l'ouest. Merci, l'Armée.",
+     "de": "Schirme sind frei. Die Insel liegt etwa sechzig Meilen westlich. Danke, Army.",
+     "ja": "レーダーはクリア。島は西へ約六十マイルだ。ありがとう、陸軍。",
+     "pt": "Telas limpas. A ilha fica a sessenta e poucas milhas a oeste. Obrigado, Exército."}
    ]
   },
   "op8-s1_radio_gancio": {
@@ -63371,12 +63371,12 @@
    "sfondo": "campo",
    "frasi": [
     {"en": "Tinian is three and a half miles from here. You can see it from the mess line.",
-     "it": "Tinian sta a cinque chilometri da qui. Si vede dalla fila per il rancio.",
-     "es": "Tinian está a cinco kilómetros de aquí. Se ve desde la cola del rancho.",
-     "fr": "Tinian est à cinq kilomètres d'ici. On le voit de la file de la cantine.",
-     "de": "Tinian ist fünf Kilometer von hier. Man sieht es von der Essensschlange aus.",
-     "ja": "ティニアンはここから五キロだ。食堂の列からも見える。",
-     "pt": "Tinian fica a cinco quilômetros daqui. Dá para ver da fila do rancho."},
+     "it": "Tinian sta a tre miglia e mezzo da qui. Si vede dalla fila per il rancio.",
+     "es": "Tinian está a tres millas y media de aquí. Se ve desde la cola del rancho.",
+     "fr": "Tinian est à trois milles et demi d'ici. On le voit de la file de la cantine.",
+     "de": "Tinian ist dreieinhalb Meilen von hier. Man sieht es von der Essensschlange aus.",
+     "ja": "ティニアンはここから三マイル半だ。食堂の列からも見える。",
+     "pt": "Tinian fica a três milhas e meia daqui. Dá para ver da fila do rancho."},
     {"en": "A runway is only good in one piece. Cut it, and nothing takes off.",
      "it": "Una pista serve solo intera. Tagliala, e non decolla più niente.",
      "es": "Una pista sirve solo si está entera. Córtala, y ya no despega nada.",
@@ -64060,12 +64060,12 @@
      "ja": "海側から、滑走路に沿って進入しろ。照準が目印に合ったところで投下せよ。早すぎるな。",
      "pt": "Entrem ao longo dela, pelo mar. Soltem quando a mira estiver na marca, não antes."},
     {"en": "It's three and a half miles. We go back this afternoon.",
-     "it": "Sono cinque chilometri. Ci torniamo nel pomeriggio.",
-     "es": "Son cinco kilómetros. Volvemos esta tarde.",
-     "fr": "Ça fait cinq kilomètres. On y retourne cet après-midi.",
-     "de": "Das sind fünf Kilometer. Wir fliegen heute Nachmittag wieder hin.",
-     "ja": "五キロだ。今日の午後、また行く。",
-     "pt": "São cinco quilômetros. Voltamos esta tarde."}
+     "it": "Sono tre miglia e mezzo. Ci torniamo nel pomeriggio.",
+     "es": "Son tres millas y media. Volvemos esta tarde.",
+     "fr": "Ça fait trois milles et demi. On y retourne cet après-midi.",
+     "de": "Das sind dreieinhalb Meilen. Wir fliegen heute Nachmittag wieder hin.",
+     "ja": "三マイル半だ。今日の午後、また行く。",
+     "pt": "São três milhas e meia. Voltamos esta tarde."}
    ]
   },
   "op6-s1_radio_altri_zero": {
