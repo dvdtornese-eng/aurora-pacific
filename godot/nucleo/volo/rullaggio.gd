@@ -34,6 +34,8 @@ const BOLTER_DOPO: float = 6.0         ## m oltre l'ultimo cavo: mancato
 const FERMA_IN: float = 60.0           ## m: il gioco web dice 55, 60, 66 e 72 secondo il cavo; qui uno per tutti
 const PRESA_MIN: float = 8.0           ## m/s
 const GANCIO_ALTO: float = 0.5         ## m: chi rimbalza più in alto passa sopra i cavi [scelta di gioco]
+const BORDO: float = 15.0              ## m dal bordo: senza motore il conto «ce la fa?» si fa solo da qui
+const PRENDE_CADENDO: float = 4.0      ## m/s che col motore si guadagnano ancora scendendo oltre il bordo [DA VERIFICARE]
 
 ## m/s² di spinta per ogni kW per chilo: il gioco web dà 6,5 a tutti gli aerei, tarato sul P-51D (1215 kW, 4427 kg). Chi è più pesante o
 ## ha meno motore accelera meno, in proporzione
@@ -73,6 +75,7 @@ var sale: float = 0.0                  ## m/s
 var assetto: float = 0.0               ## rad, muso su
 var cavo: int = 0                      ## quello che lo tiene, dal primo da poppa; 0 = nessuno
 var atterra: bool = false              ## è sceso dal cielo: il gancio cerca un cavo. Chi parte ha i cavi abbassati
+var sceso: bool = false                ## è arrivato dal cielo, e resta vero: chi è stato messo qui (in fila, in cima) no
 var successo: StringName = &""         ## che cosa è successo in questo passo: cavo, mancato, vola, urto, fuori. Lo legge Portaerei
 
 var catapulta: float = 0.0             ## m di corsa che restano sulla catapulta; 0 = non c'è, o ha già lasciato
@@ -160,8 +163,7 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	successo = &""
 	_vento = mondo.vento
 	var c: ComandiVolo = a.comandi
-	# nell'arcade la manetta è il turbo, come nel gioco web; col volo fisico c'è la leva
-	var gas: float = (1.0 if c.emergenza else (c.manetta if volo is VoloFisico and not c.freno else 0.0)) * a.menomazioni.spinta
+	var gas: float = _gas(a)
 	var destra: float = clampf(c.rollio + c.imbardata, -1.0, 1.0)
 	if atterra and not _toccato:
 		_toccato = true
@@ -172,6 +174,23 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 		_appeso(a, gas, destra, c.beccheggio, dt)
 	else:
 		_corre(a, gas, destra, c.beccheggio, c.freno and gas <= 0.0, dt)
+
+
+## quanto motore si sta dando, 0..1: nell'arcade la manetta è il turbo, come nel gioco web; col volo fisico c'è la leva
+func _gas(a: Aereo) -> float:
+	var c: ComandiVolo = a.comandi
+	return (1.0 if c.emergenza else (c.manetta if volo is VoloFisico and not c.freno else 0.0)) * a.menomazioni.spinta
+
+
+## in corsa, il ponte che resta davanti basta ancora per staccarsi? A fine ponte ci vuole la velocità per volare (ciò che si ha nell'aria
+## in più della corsa è nave e vento). Senza motore il conto si fa solo arrivati al bordo: prima si può ancora darlo
+func ce_la_fa(a: Aereo) -> bool:
+	var davanti: float = z - ponte.prua if Numeri.coseno(muso) >= 0.0 else ponte.poppa - z
+	var gas: float = _gas(a)
+	if gas <= 0.0 and davanti > BORDO:
+		return true
+	var spinta: float = maxf(0.0, _motore * gas - RESISTENZA * v - ATTRITO * 0.5)
+	return sqrt(v * v + 2.0 * spinta * maxf(0.0, davanti)) + a.tas - v >= _vola_da - (PRENDE_CADENDO if gas > 0.0 else 0.0)
 
 
 func _corre(a: Aereo, gas: float, destra: float, su_giu: float, frena: bool, dt: float) -> void:
