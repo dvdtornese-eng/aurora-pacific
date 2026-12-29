@@ -5,7 +5,7 @@
     "nota": "Col grandangolo un nemico si vede un terzo più piccolo che nel gioco di prima: con un aereo nemico davanti il campo si stringe al suo (56 gradi).",
     "campo": 56,
     "campo_in_piedi": 72,
-    "entra_m": 620,
+    "entra_m": 540,
     "esce_m": 800,
     "entra_cos": 0.8,
     "esce_cos": 0.55,
