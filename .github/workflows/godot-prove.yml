@@ -87,7 +87,14 @@ jobs:
       matrix:
         parte: [1, 2, 3, 4, 5, 6, 7]
     steps:
+      # di solito dura 25 s; il 29/12 due volte è rimasto fermo oltre 20 minuti: si taglia e si riprova una volta
       - uses: actions/checkout@v5
+        id: scarica
+        timeout-minutes: 3
+        continue-on-error: true
+      - if: steps.scarica.outcome == 'failure'
+        uses: actions/checkout@v5
+        timeout-minutes: 6
       - uses: ./.github/actions/godot-pronto
         id: pronto
         with:

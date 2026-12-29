@@ -54,6 +54,12 @@
    {"nome": "VENTRAL GUN", "arma": "an_30_dif", "pos": [0, -1.3, 7.2], "asse": [0, -1, 0.7], "cos": 0.5, "canne": 1, "colpi": 500, "portata": 480}
   ]
  },
+ "postazioni": [
+  {"nome": "muso", "torretta": "NOSE GUN", "occhi": [0, 0.4, -5.68], "asse": [0, 0.1, -1], "cos": 0.45},
+  {"nome": "fianco_sx", "torretta": "LEFT WAIST GUN", "occhi": [-0.84, 0.6, 4.4], "asse": [-1, 0.1, 0.4], "cos": 0.25},
+  {"nome": "fianco_dx", "torretta": "RIGHT WAIST GUN", "occhi": [0.84, 0.6, 4.4], "asse": [1, 0.1, 0.4], "cos": 0.25},
+  {"nome": "ventre", "torretta": "VENTRAL GUN", "occhi": [0, -0.95, 6.8], "asse": [0, -1, 0.7], "cos": 0.35}
+ ],
  "sagoma": {
   "geometria": {
    "nota": "misurata sul modello del gioco (mezzi/aerei/pby, 22/12), origine nel baricentro al 28% della corda media",

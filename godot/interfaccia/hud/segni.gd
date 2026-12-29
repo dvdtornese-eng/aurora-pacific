@@ -70,6 +70,7 @@ const BARRA_COLPITA: float = 0.75
 ## Battaglia aperta (Davide, 29/12: le barre della salute non si vedevano): più grandi, piene e su fondo scuro. [larga, alta] in punti
 const BARRA_APERTA: Vector2 = Vector2(30, 3)
 const BARRA_APERTA_NAVE: Vector2 = Vector2(48, 4)
+const NAVE_VICINA: float = 2000.0      ## m: più lontana, la barra della nave è come quella degli aerei: le flotte stanno strette
 const BARRA_VELO: float = 0.95
 const BARRA_FONDO: float = 0.6
 const BARRE_LARGHE: Vector2 = Vector2(34, 20)   ## punti: cose a terra più vicine di così sullo schermo hanno una barra sola
@@ -112,6 +113,7 @@ class Segno extends RefCounted:
 	var nave: bool = false
 	var forma: int = Forma.CERCHIO
 	var vita: float = -1.0             ## 0..1 quanto le resta; -1 = senza barra
+	var coperta: bool = false          ## la sua barra finirebbe sopra quella di uno più importante: non si disegna
 	var grande: bool = false           ## un amico che si sta traguardando: sagoma intera e non il segnetto
 	var gregario: bool = false         ## il tuo gregario: una punta sopra il suo segno, e non si toglie mai
 	var ingaggiato: bool = false       ## il bersaglio che il gregario sta attaccando per tuo ordine: quattro angoli del suo colore
@@ -209,11 +211,10 @@ func _traguardato(partita: Partita, io: Aereo, muso: Vector3) -> Mezzo:
 	var scarto: float = CONO_SGUARDO
 	for lista: Array in [partita.aerei, partita.navi, partita.altri]:
 		for m: Mezzo in lista:
-			if m == io or not m.vivo or m is Ordigno or m.visto_come == &"niente" or _sul_ponte(m):
-				continue
 			var v: Vector3 = m.pos - io.pos
 			var d: float = v.length()
-			if d < 1.0 or d > SGUARDO_M[genere(m)]:
+			# prima la distanza: scarta quasi tutto senza altre domande (9000 = la portata più lunga di SGUARDO_M)
+			if d > 9000.0 or d < 1.0 or m == io or not m.vivo or m is Ordigno or m.visto_come == &"niente" or _sul_ponte(m) or d > SGUARDO_M[genere(m)]:
 				continue
 			var a: float = muso.angle_to(v / d)
 			if a < scarto:
@@ -279,6 +280,7 @@ func _segno(specie: int, id: int, p: Vector2) -> Segno:
 	s.nave = false
 	s.forma = Forma.CERCHIO
 	s.vita = -1.0
+	s.coperta = false
 	s.grande = false
 	s.gregario = false
 	s.ingaggiato = false
@@ -372,7 +374,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	var lasciati: Dictionary[int, bool] = {}      # nemici che se ne vanno: un puntino sbiadito, né cerchio né freccia
 	for lista: Array in [partita.aerei, partita.navi, partita.altri]:
 		for m: Mezzo in lista:
-			if m == io or not m.vivo or not segnabile(m):
+			if m is Batteria or m is Ordigno or m == io or not m.vivo or not segnabile(m):     # le armi delle navi: centinaia, mai segnate
 				continue
 			var mio_obiettivo: bool = obiettivi.has(m.id)
 			# chi è ben oltre la portata non costa nemmeno il calcolo della posizione sullo schermo
@@ -530,6 +532,8 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	if rifornimento.has("pos"):
 		_di_riserva(rifornimento, io, camera, dentro, occhio, riquadri)
 	_attenua()
+	if aperta:
+		_sfoltisci_barre()
 	# collimatore e anticipo: prima delle scritte, che se possono gli stanno fuori
 	var reticolo: Rect2 = Rect2()
 	var alla_torretta: Battaglia = partita as Battaglia
@@ -654,6 +658,8 @@ func _sfoltisci(riquadri: Array[Segno]) -> void:
 
 
 func _doppione(s: Segno, tenuti: int, riquadri: Array[Segno]) -> bool:
+	if aperta and s.vita >= 0.0 and s.vita < 0.999:
+		return false                   # chi è già colpito tiene il suo segno: quanto gli resta serve
 	for r: Segno in riquadri:
 		if maxf(absf(r.p.x - s.p.x), absf(r.p.y - s.p.y)) < r.lato * 0.5 + 4.0:
 			return true
@@ -1168,21 +1174,47 @@ func _trattini_di_lato(s: Segno, tinta: Color) -> void:
 func _barra_vita(s: Segno, r: float, tinta: Color) -> void:
 	var p: Vector2 = s.p
 	var resta: float = s.vita
-	if resta < 0.0:
+	if resta < 0.0 or s.coperta:
 		return
 	if aperta:
-		var m: Vector2 = BARRA_APERTA_NAVE if s.nave else BARRA_APERTA
-		var q: Rect2 = Rect2(p.x - m.x / 2.0, p.y - r - 4.0 - m.y, m.x, m.y)
+		var q: Rect2 = _dove_barra(s, r)
 		# lontana o vicina si legge uguale; sotto uno strumento sbiadisce col suo segno
 		var a: float = tinta.a if tinta.a <= SOTTO_HUD else maxf(tinta.a, ALFA_AMICO)
 		barra(q.grow(1.0), Color(0, 0, 0, BARRA_FONDO * a))
-		barra(Rect2(q.position, Vector2(maxf(1.5, m.x * resta), m.y)), Color(tinta, BARRA_VELO * a))
+		barra(Rect2(q.position, Vector2(maxf(1.5, q.size.x * resta), q.size.y)), Color(tinta, BARRA_VELO * a))
 		return
 	var larga: float = MARCA * 1.6
 	var b: Rect2 = Rect2(p.x - larga / 2.0, p.y - r - 5.0, larga, 1.0)
 	barra(b.grow(0.4), Color(0, 0, 0, 0.25 * tinta.a))
 	var pieno: float = BARRA_INTERA if resta >= 0.999 else BARRA_COLPITA
 	barra(Rect2(b.position, Vector2(maxf(1.0, larga * resta), b.size.y)), Color(tinta, pieno * tinta.a))
+
+
+func _dove_barra(s: Segno, r: float) -> Rect2:
+	var m: Vector2 = BARRA_APERTA_NAVE if s.nave and s.dist < NAVE_VICINA else BARRA_APERTA
+	return Rect2(s.p.x - m.x / 2.0, s.p.y - r - 4.0 - m.y, m.x, m.y)
+
+
+## in una flotta lontana le barre una sull'altra diventano una striscia rossa sola: resta quella che conta di più, cioè il bersaglio,
+## poi chi è già colpito, poi il più vicino
+func _sfoltisci_barre() -> void:
+	var chi: Array[Segno] = []
+	for i: int in quanti:
+		var s: Segno = segni[i]
+		var doppio: bool = (s.specie == Specie.OBIETTIVO and _nemico_segnato(s.id)) or (s.specie == Specie.AMICO and obiettivi.has(s.id))
+		if s.vita >= 0.0 and s.alfa > 0.0 and not doppio and s.specie in [Specie.RIQUADRO, Specie.PUNTO, Specie.AMICO, Specie.OBIETTIVO, Specie.BARRA]:
+			chi.append(s)
+	chi.sort_custom(func(a: Segno, b: Segno) -> bool:
+		var pa: int = 0 if a.id == bersaglio else (1 if a.vita < 0.999 else 2)
+		var pb: int = 0 if b.id == bersaglio else (1 if b.vita < 0.999 else 2)
+		return pa < pb or (pa == pb and a.dist < b.dist))
+	var messe: Array[Rect2] = []
+	for s: Segno in chi:
+		var q: Rect2 = _dove_barra(s, _cima(s.forma, MARCA)).grow(1.5)
+		for o: Rect2 in messe:
+			s.coperta = s.coperta or o.intersects(q)
+		if not s.coperta:
+			messe.append(q)
 
 
 ## la distanza scritta di un segno, rifatta solo quando cambia

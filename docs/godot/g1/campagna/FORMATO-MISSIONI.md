@@ -127,6 +127,8 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 | `giocatore.carico` | solo nelle missioni d'attacco: `siluro_mk13`, `bombe_500_100_100` (una bomba da 500 libbre e due da 100: ogni tocco ne lascia una, prima la grossa), `bomba_1000`, `bombe_500_x4` (quattro da 500 libbre, una per tocco: il B-25), `bombe_100_100` (due da 100 libbre, una sotto ogni ala, una per tocco) |
 | `area` | centro, raggio e tetto del volo; `richiamo` è la battuta radio quando il giocatore ne esce. Sostituisce muri e tetto fissi del gioco web (2600 m sarebbero troppo pochi) |
 | `regole.attaccanti_sul_giocatore_max` | quanti nemici possono attaccare il giocatore nello stesso momento |
+| `regole.duello_suoi`, `regole.duello_chiama_m` | duello ravvicinato più leggero: quanti caccia gli stanno addosso (di serie 3) e da quanto lontano vengono a prenderlo (di serie 7000 m) |
+| `regole.navi_come_prima`, `regole.resistenza_aerei` | le navi prendono le bombe di una volta; quante volte reggono gli aerei (di serie 1.3) |
 | `regole.siluri_difettosi` | vero: il siluro del giocatore che arriva a segno non scoppia (evento `SILURO_A_SEGNO`, danno zero) |
 | `ripiego_modelli` | modello da usare finché quello giusto non c'è (`f4f` diventa `f6f`); vale per aerei, navi e bombe. Deve puntare a un modello che esiste in `godot/mezzi/`, se no il controllo si ferma; se non c'è niente di somigliante non si mette, e la missione resta fuori dal menu |
 | `punti` | luoghi con un nome. `partenza` c'è sempre, senza scriverlo: è dove il giocatore ha cominciato |

@@ -489,8 +489,11 @@ void fragment() {
 	// più dentro una seconda fila, rada. Tutte e due spezzate e storte, mai righe parallele
 	vec3 rompe = vec3(1.0);      // grumi di decine di metri che spezzano frangenti e risacca (solo sulla barriera)
 	if (prof < 9.0 && fondo.x < 1.2 && schiuma_accesa) {
-		vec4 b = textureLod(barriera_mappa, (p - fondale_rettangolo.xy) / fondale_rettangolo.zw, 0.0);
-		float largo_m = b.r * 510.0;
+		vec2 uv_b = (p - fondale_rettangolo.xy) / fondale_rettangolo.zw;
+		vec4 b = textureLod(barriera_mappa, uv_b, 0.0);
+		// fuori dalla carta il bordo si ripete e dice «ciglio» dappertutto: le isole attorno avevano la schiuma a macchie su tutto
+		// il bassofondo (29/12). Lì basta la risacca lungo la riva
+		float largo_m = all(greaterThan(uv_b, vec2(0.0))) && all(lessThan(uv_b, vec2(1.0))) ? b.r * 510.0 : 510.0;
 		if (largo_m < 300.0) {
 			float sfoca = smoothstep(9.0, 36.0, impronta);
 			rompe = vec3(grumo(p / 53.0, sfoca), grumo(p / 67.0 + 19.0, sfoca), grumo(p / 27.0 + 7.0, sfoca));

@@ -37,6 +37,7 @@ var _in_partenza: bool = false     # il motore sta partendo: si aspetta solo di 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Traduzioni.prepara()
+	FineVolo.recupera()      # il volo che la volta scorsa è rimasto a metà (gioco chiuso in volo)
 	KitMenu.azioni_controller()
 	_povero_di_prima = OS.low_processor_usage_mode
 	hangar = HangarScena.prendi()
@@ -624,7 +625,7 @@ func _righe_dati(c: VBoxContainer, p: float) -> void:
 		return
 	var d: Dictionary = CatalogoHangar.dati(a.id)
 	if d.has("vel_max_kmh"):
-		c.add_child(RigheMenu.dato(Traduzioni.t("Top speed"), Traduzioni.t("{} km/h", [roundi(d["vel_max_kmh"])]), p))
+		c.add_child(RigheMenu.dato(Traduzioni.t("Top speed"), Traduzioni.t("{} knots", [roundi(float(d["vel_max_kmh"]) / 1.852)]), p))
 	var armi: PackedStringArray = []
 	for v: Variant in d.get("armi", []):
 		if v is Dictionary:

@@ -5,7 +5,7 @@
  "versione": 1,
  "dal": "1941-04-09",
  "al": "1945-08-15",
- "licenza": "meshy",
+ "licenza": "cc0",
  "uso": "Corazzata veloce americana: scorta la Enterprise alle Salomone orientali (op4-m1); fa anche la South Dakota a Santa Cruz (op4-m3).",
  "origine": {
   "avanti": "-x",
@@ -282,16 +282,16 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "«Dreadnought Dawn», creato con Meshy, file del Mac di Davide; originale di 2,05 milioni di triangoli, 94 MB, fuori dal repository; autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]",
-   "autore": "Autore non trovato; modello creato con Meshy",
-   "licenza": "meshy",
+   "origine": "«Dreadnought Dawn», creato con Meshy, file del Mac di Davide; originale di 2,05 milioni di triangoli, 94 MB, fuori dal repository; dalla Community di Meshy (https://www.meshy.ai/posts/armored-dreadnought-dawn-01a23044-e30b-749f-9839-87b6bffa1adb, CC0; stesso numero di triangoli)",
+   "autore": "Fiona Ford (Community di Meshy)",
+   "licenza": "cc0",
    "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py e caccia.py): misure della North Carolina, sovrastrutture abbassate, terza canna copiata dalle altre in ogni torre, tre torri mobili, antenne tolte, riduzione. Sotto ogni torre il taglio resta chiuso da un piano."
   },
   {
    "file": "*.webp",
    "origine": "Rilievo e sporco dell'originale di Meshy, tinta Measure 21 data dallo script",
-   "autore": "Autore non trovato; modello creato con Meshy",
-   "licenza": "meshy"
+   "autore": "Fiona Ford (Community di Meshy)",
+   "licenza": "cc0"
   }
  ],
  "da_rifare": [

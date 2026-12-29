@@ -114,9 +114,8 @@ static func in_due_tempi(missione: Dictionary) -> Array[Array]:
 	var poi: Array[StringName] = []
 	if not sul_telefono:
 		return [tutti, poi]
-	# nelle battaglie libere gli aerei che entrano a partita iniziata non hanno fretta nemmeno per la sagoma: compaiono lontani, e le
-	# sagome sono la prima cosa che il rifornimento chiede
-	var libera_dopo: Array[StringName] = _aerei_che_entrano_dopo(missione)
+	# nelle battaglie libere ciò che al via è lontano o non è ancora in volo non ha fretta nemmeno per la sagoma
+	var libera_dopo: Array[StringName] = _sagome_che_possono_aspettare(missione)
 	# nelle battaglie libere non c'è il briefing: il volto del pilota serve solo al rapporto finale
 	var libera: bool = Modi.ha(StringName(missione.get("id", "")))
 	for n: StringName in tutti:
@@ -135,11 +134,17 @@ static func in_ordine(missione: Dictionary) -> Array[StringName]:
 	return nomi
 
 
-## le sagome degli aerei di cui, in una battaglia libera, nessuno è in volo al via
-static func _aerei_che_entrano_dopo(missione: Dictionary) -> Array[StringName]:
+## oltre questa distanza dal via, in metri, navi edifici e cannoni sono pochi punti sullo schermo: la sagoma può arrivare in volo
+const LONTANI: float = 3800.0
+
+
+## le sagome che in una battaglia libera al via non servono: gli aerei di cui nessuno è in volo, e navi, edifici e cannoni che stanno
+## tutti oltre LONTANI. Si chiedono per prime appena si vola: chi ha poca rete decolla prima e le vede comparire da lontano
+static func _sagome_che_possono_aspettare(missione: Dictionary) -> Array[StringName]:
 	var t: Array[StringName] = []
 	if not Modi.ha(StringName(missione.get("id", ""))):
 		return t
+	var giocatore: Dictionary = missione.get("giocatore", {})
 	var subito: Array[String] = [String(Scorta.aereo_di_chi_gioca(missione))]
 	for g: Dictionary in missione.get("gruppi", []):
 		if not g.get("in_attesa", false):
@@ -148,6 +153,20 @@ static func _aerei_che_entrano_dopo(missione: Dictionary) -> Array[StringName]:
 		var s: SchedaMezzo = SchedaMezzo.di(StringName(g.get("tipo", "")))
 		if s != null and g.get("in_attesa", false) and not String(s.id) in subito:
 			t.append(StringName("aerei-%s%s" % [s.id, Taglio.LONTANO]))
+	var via: Array = giocatore.get("pos", [])
+	if via.size() != 3:
+		return t
+	var vicini: Dictionary[String, bool] = {}
+	var lontani: Dictionary[String, bool] = {}
+	for elenco: String in ["navi", "bersagli", "contraerea"]:
+		for x: Dictionary in missione.get(elenco, []):
+			var q: Array = x.get("pos", [])
+			var lontano: bool = q.size() >= 2 and Vector2(float(q[0]) - float(via[0]), float(q[-1]) - float(via[2])).length() > LONTANI
+			(lontani if lontano else vicini)[str(x.get("tipo", ""))] = true
+	for id: String in lontani:
+		if not vicini.has(id):
+			for famiglia: String in ["navi", "edifici", "terra"]:
+				t.append(StringName("%s-%s%s" % [famiglia, id, Taglio.LONTANO]))
 	return t
 
 

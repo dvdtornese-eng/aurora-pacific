@@ -63,6 +63,7 @@ var nodi_ordinati: float = 0.0
 var urta: StringName = &""        ## la storia vuole che finisca addosso a questa (op5-m3, l'Arashio e la Nojima): fra le due non ci si scansa
 var scansa: bool = false           ## sta accostando per non finire addosso a un'altra (Navigazione)
 var resiste: int = 0               ## bombe che la affondano; 0 = non affonda
+var come_prima: bool = false       ## la scena vuole i colpi di una volta ("come_prima" sulla nave, o regole "navi_come_prima")
 var bombe: int = 0                 ## prese finora
 var mezze: float = 0.0             ## il resto sotto la bomba intera: nella Battaglia aperta i colpi di chi gioca contano a frazioni
 var raffiche: float = 0.0          ## parte di nave persa sotto le raffiche di chi gioca: zittiscono anche i pezzi (canne_vive)
@@ -80,6 +81,7 @@ var tira_ogni: float = 20.0        ## s fra una salva e l'altra
 var tira_errore: float = 150.0     ## m: quanto lontano dallo scafo può cadere la rosa
 var tira_quando: float = 0.0       ## quando parte la prossima salva
 var tira_da_prima: bool = false    ## sparava già: le granate partite prima stanno per cadere
+var vira_m: float = 0.0           ## raggio di virata voluto dalla missione, dove il mare è poco; 0 = quello della sua classe
 var tira_danno: float = 0.0        ## quante salve su una vanno a segno alla distanza `tira_bene`; 0 = mai da sole, decide la missione (Flotta)
 var tira_bene: float = 4500.0      ## m
 var a_segno_su: int = -1           ## la nave che sta per prendere un colpo, e quando
@@ -118,7 +120,7 @@ func alta() -> float:
 
 
 func raggio_virata() -> float:
-	return MISURE[classe][4]
+	return vira_m if vira_m > 0.0 else MISURE[classe][4]
 
 
 ## un punto del mondo visto dalla nave: x a dritta, y in su dal galleggiamento, z verso poppa

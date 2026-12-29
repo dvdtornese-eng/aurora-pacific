@@ -218,9 +218,9 @@ func colpetto(nome: StringName, pos: Vector3, scala: float = 1.0, verso: Vector3
 	_colpetto_n = _in_anello(_colpetti, COLPETTI, _colpetto_n, n)
 
 
-## uno scoppio contraereo lontano: una salva di tre in un disegno che è sempre quello, senza occupare i posti degli effetti interi. Il primo
+## uno scoppio contraereo lontano: una salva di tre (o `salva`) in un disegno che è sempre quello, senza occupare i posti degli effetti interi. Il primo
 ## è dove scoppia davvero; gli altri si aprono lì attorno e più in alto, così sopra le navi si forma la cortina che dice dove sono gli aerei
-func cortina(pos: Vector3, scala: float = 1.0) -> void:
+func cortina(pos: Vector3, scala: float = 1.0, salva: int = SALVA_COLPI) -> void:
 	if _cortina == null or not pos.is_finite():
 		return
 	_caso.seed = hash([&"cortina", _cortina_n, roundi(pos.x * 8.0), roundi(pos.z * 8.0)])
@@ -228,11 +228,13 @@ func cortina(pos: Vector3, scala: float = 1.0) -> void:
 	var lontano: float = distanza(pos)
 	var sera: float = maxf(Mondo.buio(), smoothstep(16.5, 17.5, Mondo.ora))     # al tramonto il fumo nero si vede già poco
 	var grande: float = scala * clampf(lontano / 2500.0, 1.0, 1.8)      # a chilometri di distanza si devono ancora contare
-	for colpo: int in SALVA_COLPI:
+	for colpo: int in salva:
 		var qui: Vector3 = pos
 		if colpo > 0:
 			qui += Vector3(_caso.randf_range(-110.0, 110.0), _caso.randf_range(0.0, 350.0), _caso.randf_range(-110.0, 110.0))
 		for s: Dictionary in _strati_cortina:
+			if salva == 1 and s["disegno"] is int:
+				continue                    # a mezza distanza il bagliore fatto per vedersi a 5 km è una pallina bianca
 			var primo: int = n
 			n = _riempi(s, n, qui, grande, Vector3.UP, Vector3.ZERO, -1.0e6, lontano, Mondo.tempo + 0.17 * colpo, 16)
 			if s["disegno"] is int:         # il bagliore: col buio la cortina sono le vampate, che restano di più
@@ -523,7 +525,7 @@ func _materiale(strati: Array, fogli: Array) -> ShaderMaterial:
 		foglio.append(Vector4(s["foglio_n"], s["tempo"], s["posa"] if s["forma"] == "scintilla" else s["dirada"], 1.0 if s["ripete"] else 0.0))
 		luce.append(Vector4(-1.0 if s["acqua"] else float(s["emissione"]), s["spegne"], s["giorno"], s["sotto"]))
 		altro.append(Vector4(s["primo"], s["cala"], s["sparpaglia"], s["lontano"] if float(s["lontano"]) > 0.0 else -float(s["senza_aria"])))
-	assert(strati.size() <= 12, "Scoppi: troppi strati")
+	assert(strati.size() <= 13, "Scoppi: troppi strati")
 	m.set_shader_parameter(&"moto", moto)
 	m.set_shader_parameter(&"misura", misura)
 	m.set_shader_parameter(&"foglio", foglio)

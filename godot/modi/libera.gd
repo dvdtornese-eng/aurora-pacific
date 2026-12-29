@@ -30,7 +30,7 @@ const CARICHI: Dictionary[String, String] = {"sbd": "bomba_1000", "tbf": "siluro
 	"p38": "bombe_500_500", "p51": "bombe_500_500", "pby": "bombe_500_500", "p40": "bomba_500", "b25": "bombe_500_x4", "b26": "bombe_500_x4",
 	"b17": "bombe_500_x4", "f4u": "razzi_x8", "f6f": "razzi_x6", "p47": "razzi_x8",
 	"b5n": "siluro_91", "b6n": "siluro_91", "g4m": "siluro_91", "g3m": "bombe_250_250", "ki21": "bombe_250_250", "ki43": "bombe_250_250",
-	"a6m": "bomba_250", "d3a": "bomba_250", "d4y": "bomba_250", "a5m": "bombe_60_60", "j2m": "bombe_60_60", "": "bombe_500_100_100"}
+	"a6m": "bomba_250", "d3a": "bomba_250", "d4y": "bomba_250", "a5m": "bombe_60_60", "j2m": "bombe_60_60", "j7w": "bombe_60_60", "": "bombe_500_100_100"}
 
 
 static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:

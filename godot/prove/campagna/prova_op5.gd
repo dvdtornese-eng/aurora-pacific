@@ -87,6 +87,30 @@ func prova_op5_m3_col_dito_si_scende_abbastanza() -> void:
 	verifica(b.storia.scattati.has(&"tacciono"), "op5-m3: lo sparo automatico fa tacere la contraerea della nave")
 
 
+## col pollice, senza BOOST (250 km/h), la bomba salta solo da una trentina di metri: da poco più su arriva dritta e vale uno. Quattro bombe
+## tutte a segno devono bastare lo stesso: due sulla nave grossa davanti («ce ne vorranno due») e due su un'altra
+func prova_op5_m3_quattro_bombe_dritte_bastano() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op5-m3"), 1)
+	var dritte: int = 0
+	for nome: StringName in [&"oigawa", &"oigawa", &"kembu", &"kembu"]:
+		var n: Nave = b.per_nave[nome]
+		var lato: Vector3 = Vector3(cos(n.rotta), 0.0, sin(n.rotta))             # al traverso: tutta la nave davanti
+		b.giocatore.metti(n.pos + lato * 215.0 + Vector3.UP * 55.0, -lato, 69.0)
+		for i: int in 60 * 8:
+			if i == 30:                          # lasciata la bomba si torna alti e lontani, fuori dai guai
+				b.giocatore.metti(Vector3(0.0, 1500.0, 6000.0), Vector3(0.0, 0.0, 1.0), 100.0)
+			var c: ComandiVolo = ComandiVolo.new()
+			c.sgancio = i == 0
+			b.eventi.clear()
+			b.passo(c)
+			b.passo_n += 1
+			for e: Evento in b.eventi:
+				dritte += int(e.tipo == Evento.Tipo.RIMBALZO and e.nome == &"diretta" and e.da == b.giocatore.id)
+	uguale(dritte, 4, "op5-m3: da 55 metri le bombe arrivano dritte sulla nave")
+	verifica(b.storia.scattati.has(&"due_giu"), "op5-m3: quattro bombe a segno affondano due trasporti")
+
+
 ## op5-g2: i P-38 non si inseguono in giù, si aspettano in cima; chi li ferma lì salva i bimotori, e i compagni da soli non bastano
 func prova_op5_g2_scorta_su_port_moresby() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op5-g2", 0.5, 3)

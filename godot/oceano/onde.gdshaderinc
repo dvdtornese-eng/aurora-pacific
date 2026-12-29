@@ -5,6 +5,9 @@ global uniform vec2 fondale_quote;
 // il fondale delle isole attorno alla mappa (Isole.fondale_largo): si legge solo fuori da quello sopra. Spento = rettangolo zero
 uniform sampler2D fondale_largo : repeat_disable, filter_linear, hint_default_black;
 uniform vec4 fondale_largo_rettangolo;
+// il fondale fitto presso le isole dove si vola basso (Isole.fondale_vicino): quattro riquadri in un'immagine. Spento = largo zero
+uniform sampler2D fondale_vicino : repeat_disable, filter_linear, hint_default_black;
+uniform vec4 fondale_vicino_rettangoli[4];
 
 const float FOTOGRAMMI = 32.0;
 const float TEXEL_SPOST = 64.0;            // texel per lato delle texture di spostamento
@@ -42,6 +45,18 @@ vec4 leggi_fondale_e_apertura(vec2 xz) {
 			vec4 l = textureLod(fondale_largo, (xz - fondale_largo_rettangolo.xy) / fondale_largo_rettangolo.zw, 0.0);
 			if (l.r > t.r) {
 				t = l;
+			}
+		}
+	}
+	// presso le isole nuove la riva si legge fitta; dentro il riquadro di Midway vince il fondale più alto dei due
+	bool dentro_mappa = all(greaterThan(xz, fondale_rettangolo.xy)) && all(lessThan(xz, fondale_rettangolo.xy + fondale_rettangolo.zw));
+	for (int i = 0; i < 4; i++) {
+		vec4 r = fondale_vicino_rettangoli[i];
+		if (r.z > 0.0 && all(greaterThan(xz, r.xy)) && all(lessThan(xz, r.xy + r.zw))) {
+			vec2 u = clamp((xz - r.xy) / r.zw, vec2(0.5 / 384.0), vec2(1.0 - 0.5 / 384.0));
+			vec4 v = textureLod(fondale_vicino, (vec2(float(i % 2), float(i / 2)) + u) * 0.5, 0.0);
+			if (!dentro_mappa || v.r > t.r) {
+				t = v;
 			}
 		}
 	}

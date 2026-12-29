@@ -167,6 +167,9 @@
    {"dove": {"x": [0, 0.6], "y": [-0.45, 0.9], "z": [-0.2, 6]}, "quanto": 0.07}
   ]
  },
+ "ritocchi_pelle": [
+  {"nota": "piastre del carrello: metallo chiaro, da sotto sembravano staccate dall'ala", "fai": "vernicia", "nodi": ["Carrello"], "scatola": [[1.915, 1.97], [-1.7, 0.05], [-1.0, 0.0]], "colore": "#8F8F76", "ruvido": 0.6, "specchio": true, "sfuma": 0.001}
+ ],
  "risorse": [
   {
    "file": "*.glb",
