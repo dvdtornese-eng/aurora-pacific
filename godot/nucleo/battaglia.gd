@@ -37,7 +37,7 @@ var ponti: Array[Ponte] = []                  ## dove si può stare con le ruote
 var batterie: Array[Batteria] = []
 var sorpresa: bool = false                              ## «sorpresa_contraerea»: il nemico non sa ancora che arriviamo, si sveglia con la missione
 var tacete: bool = false                                ## la missione ha dato il cessato allarme a tutti
-var quota_scoppi: float = 0.0            ## m sopra terra o mare sotto cui la contraerea non scoppia (vedi Batteria.QUOTA_SCOPPI); 0 = ovunque
+var quota_scoppi: float = 0.0            ## m sopra terra o mare sotto cui la contraerea non scoppia (vedi modi/atollo.gd); 0 = ovunque
 var fuoco_bordo: FuocoDiBordo = FuocoDiBordo.new()     ## il fuoco fitto di navi e terra che si vede attorno a chi gioca
 var schiera: Schiera = Schiera.new()   ## gli agenti autonomi (nucleo/agenti/)
 var mare_mosso: float = 1.0                   ## 1 = calmo: quanto ballano le navi

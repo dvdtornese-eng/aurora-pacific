@@ -65,7 +65,7 @@ func _spegni(b: Battaglia) -> void:
 		x.vivo = false
 
 
-## Nessuno scoppio sotto QUOTA_SCOPPI, da qualunque fonte (pezzi a
+## Nessuno scoppio sotto `quota_scoppi`, da qualunque fonte (pezzi a
 ## terra e di bordo, fuoco visto delle navi, carri), e chi ci vola sotto non se ne vede fare nessuno addosso
 func prova_quasi_a_terra_nessuno_scoppio() -> void:
 	for quota: float in [60.0, 500.0]:
@@ -85,10 +85,10 @@ func prova_quasi_a_terra_nessuno_scoppio() -> void:
 			for e: Evento in b.eventi:
 				if e.tipo == Evento.Tipo.SCOPPIO_FLAK:
 					scoppi += 1
-					bassi += int(Batteria.sopra_il_suolo(b.mondo, e.pos) < Batteria.QUOTA_SCOPPI - 0.5)
+					bassi += int(Batteria.sopra_il_suolo(b.mondo, e.pos) < b.quota_scoppi - 0.5)
 					suoi += int(e.pos.distance_to(b.giocatore.pos) < 90.0)
 		uguale(bassi, 0, "a %d m di quota: nessuno scoppio vicino a terra (%d in tutto)" % [int(quota), scoppi])
-		if quota < Batteria.QUOTA_SCOPPI:
+		if quota < b.quota_scoppi:
 			uguale(suoi, 0, "e nessuno addosso a chi vola basso")
 		else:
 			verifica(scoppi > 20, "più in alto la contraerea c'è (%d)" % scoppi)
