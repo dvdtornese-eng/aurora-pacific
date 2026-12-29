@@ -160,7 +160,7 @@ func prova_texture_e_facce_visibili() -> void:
 				for q: String in ["albedo_texture", "normal_texture"]:
 					verifica(mat.get(q) == null, "%s: il .glb si porta dentro un'immagine" % s.id)
 		for nome: String in nomi:
-			if nome == "vetro":                                              # il vetro non ha immagini (vestito.gd)
+			if nome in ["vetro", "cruscotto"]:       # il vetro non ha immagini; il cruscotto è quello di tutti gli aerei, senza copia da telefono (il PBY posato in acqua è lo stesso modello che vola)
 				continue
 			var b: String = Vestito.base_immagini(s, nome)                              # una nave ricavata veste le immagini della sua base
 			for mappa: String in (["colore"] if nome == "lontano" else ["colore", "orm", "normali"]):

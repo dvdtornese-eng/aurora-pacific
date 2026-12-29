@@ -20,7 +20,7 @@
   "op7-g1.obiettivo.basso": { "en": "They have you in the lights: get back down on the water", "it": "Ti tengono nei fari: torna giù, a pelo d'acqua" },
   "op7-g1.obiettivo.angolo": { "en": "She's showing you her bow: go around and find her side", "it": "Ti mostra la prua: gira largo e ritrova il fianco" },
   "op7-g1.stella.1": { "en": "Torpedo dropped on her side, and out of range", "it": "Siluro lanciato sul fianco, e fuori tiro" },
-  "op7-g1.stella.2": { "en": "Drop from below 30 meters", "it": "Lanciare sotto i 30 metri di quota" },
+  "op7-g1.stella.2": { "en": "Drop from below 90 feet", "it": "Lanciare sotto i 90 piedi di quota" },
   "op7-g1.stella.3": { "en": "Get home with less than 50% damage", "it": "Rientrare con meno del 50% di danni" },
 
   "op7-g1.radio.buio": { "voce": "capo", "en": "Lights out. Follow the flames from my engines, and stay on the water.", "it": "Luci spente. Seguite le fiammelle dei miei motori, e restate sull'acqua." },
@@ -40,7 +40,7 @@
   "op7-g1.radio.troppo_alti_2": { "voce": "osservatore", "en": "Get down! Down on the water!", "it": "Scendi! Giù sull'acqua!" },
   "op7-g1.radio.sta_girando": { "voce": "osservatore", "en": "She's turning. A little more. Wait.", "it": "Sta girando. Ancora un po'. Aspetta." },
   "op7-g1.radio.larga": { "voce": "capo", "en": "Now she's wide! Three, go in! Low and straight!", "it": "Adesso è larga! Tre, dentro! Basso e dritto!" },
-  "op7-g1.radio.trenta_metri": { "voce": "osservatore", "en": "Under thirty meters. Aim ahead of her, not at her.", "it": "Sotto i trenta metri. Mira davanti a lei, non su di lei." },
+  "op7-g1.radio.trenta_metri": { "voce": "osservatore", "en": "Under ninety feet. Aim ahead of her, not at her.", "it": "Sotto i novanta piedi. Mira davanti a lei, non su di lei." },
   "op7-g1.radio.adesso": { "voce": "osservatore", "en": "That's her side! Drop!", "it": "È il fianco! Lancia!" },
   "op7-g1.radio.di_prua": { "voce": "osservatore", "en": "She's turning into us! Break off, we go around!", "it": "Gira verso di noi! Via, rifacciamo il giro!" },
   "op7-g1.radio.di_prua_2": { "voce": "osservatore", "en": "Thin again. Don't drop. Go around her.", "it": "Di nuovo stretta. Non lanciare. Girale intorno." },

@@ -321,7 +321,7 @@ func prova_in_cabina_le_righe_del_cielo_si_spengono() -> void:
 func prova_gocce_solo_sul_vetro_della_cabina() -> void:
 	var e: Effetti = _effetti(11.0)
 	_aereo(1, Mezzo.USA, Vector3(0.0, 500.0, 0.0))
-	_aereo(4, Mezzo.USA, Vector3(0.0, 500.0, 90.0), &"c47")
+	_nave(4, Mezzo.USA, Vector3(0.0, 0.0, 900.0))   # tutti gli aerei hanno il vetro (anche il C-47): senza, c'è la nave
 	var g: GocceVetro = e.vetro
 	var bagna: Callable = func(v: VistaMezzo, cabina: bool, piove: float, secondi: float) -> void:
 		for i: int in roundi(secondi * 20.0):

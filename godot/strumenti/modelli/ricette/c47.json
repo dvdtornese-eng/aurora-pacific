@@ -49,6 +49,43 @@
  "pezzi": [
   {
    "nodo": "via",
+   "nota": "una leva del B-25 che qui resta per aria",
+   "materiale": "^cabina",
+   "scatola": [
+    [
+     -0.15,
+     0.17
+    ],
+    [
+     -0.4,
+     0.25
+    ],
+    [
+     -5.4,
+     -4.9
+    ]
+   ]
+  },
+  {
+   "gruppo": "cabina",
+   "scatola": [
+    [
+     -1.2,
+     1.2
+    ],
+    [
+     -1.2,
+     1.0
+    ],
+    [
+     -6.4,
+     -3.3
+    ]
+   ],
+   "materiale": "^cabina"
+  },
+  {
+   "nodo": "via",
    "scatola": [
     [
      8.4,
@@ -172,6 +209,29 @@
    "facce": [
     48,
     48
+   ]
+  },
+  {
+   "nodo": "via",
+   "nota": "finestrini di cabina solo dipinti: al loro posto il vetro ritagliato dalla pelle (vedi «nascoste»)",
+   "materiale": "PaletteMaterial001",
+   "facce": [
+    248,
+    1100
+   ],
+   "scatola": [
+    [
+     -1.0,
+     1.0
+    ],
+    [
+     0.2,
+     0.95
+    ],
+    [
+     -5.8,
+     -4.55
+    ]
    ]
   },
   {
@@ -757,7 +817,8 @@
     34000,
     34600
    ]
-  }
+  },
+  {"gruppo": "paratia", "materiale": "^paratia", "scatola": [[-1.8, 1.8], [-2.6, 1.8], [-3.40, -3.00]], "colore": "#46503A", "ruvido": 0.75}
  ],
  "elica": {
   "centro": [
@@ -787,9 +848,9 @@
    }
   }
  },
- "triangoli": {
+ "triangoli": {"paratia": 120, 
   "fusoliera": 7500,
-  "ali": 6500,
+  "ali": 6300,
   "raccordi": 900,
   "gondole": 1600,
   "coda": 1700,
@@ -801,20 +862,21 @@
   "flabelli": 480,
   "prese": 300,
   "scarichi": 200,
-  "motori": 2200,
-  "eliche": 1500,
+  "motori": 1700,
+  "eliche": 1300,
   "mozzi": 300,
-  "carrello": 1400,
+  "carrello": 1200,
   "vani": 24,
-  "ruotino": 900,
-  "porta": 700,
+  "ruotino": 700,
+  "porta": 600,
   "luci": 216,
-  "particolari": 600,
-  "finestrini": 2600,
+  "particolari": 500,
+  "finestrini": 1200,
   "cupolino": 300,
   "fari": 160,
-  "vetro": 100,
-  "lontano": 2600
+  "vetro": 400,
+  "lontano": 2600,
+  "cabina": 600
  },
  "lontano": [
   "fusoliera",
@@ -1278,7 +1340,7 @@
   "dal": "1942-10-01",
   "al": "1945-12-31",
   "licenza": "cc0",
-  "tettuccio": "opaco",
+  "tettuccio": "trasparente",
   "uso": "trasporto alleato da scortare: op5-m2 (Wau, 6 febbraio 1943)",
   "lontano_da": 425,
   "elica_raggio": 1.753,
@@ -1348,6 +1410,13 @@
      4.4,
      11.37
     ]
+   ],
+   "occhi": [
+    [
+     -0.36,
+     0.67,
+     -4.93
+    ]
    ]
   },
   "da_rifare": [
@@ -1363,7 +1432,7 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "https://sketchfab.com/3d-models/35da2958566f421593bcc2dac9c3b762 «Douglas C-47B Dakota IV — KN645»",
+   "origine": "https://sketchfab.com/3d-models/35da2958566f421593bcc2dac9c3b762 «Douglas C-47B Dakota IV — KN645»; sedili e cruscotto della cabina da https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798 «North American B-25J Mitchell»",
    "autore": "mgg8 (Sketchfab)",
    "licenza": "cc0",
    "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026",
@@ -1378,11 +1447,412 @@
   }
  ],
  "ritocchi_pelle": [
-  {"_": "raccordo fra ala e fusoliera e bordo d'attacco vicino: il grigio della pancia saliva a chiazze sul verde", "scatola": [[0.5, 1.5], [-1.3, -0.35], [-2.2, 4.4]], "verso": [0.3, 1, 0], "nodi": ["Corpo"], "fai": "vernicia", "colore": "#4E4A38", "ruvido": 0.65},
-  {"scatola": [[0.9, 1.95], [-1.3, -0.7], [-2.0, -1.55]], "verso": [0, 0.5, -1], "nodi": ["Corpo"], "fai": "vernicia", "colore": "#4E4A38", "ruvido": 0.65},
-  {"scatola": [[-1.5, -0.5], [-1.3, -0.35], [-2.2, 4.4]], "verso": [-0.3, 1, 0], "nodi": ["Corpo"], "fai": "vernicia", "colore": "#4E4A38", "ruvido": 0.65},
-  {"scatola": [[-1.95, -0.9], [-1.3, -0.7], [-2.0, -1.55]], "verso": [0, 0.5, -1], "nodi": ["Corpo"], "fai": "vernicia", "colore": "#4E4A38", "ruvido": 0.65},
-  {"scatola": [[0.62, 1.35], [-1.16, -0.6], [-2.2, -1.55]], "verso": [0.5, 0.3, -1], "nodi": ["Corpo"], "fai": "vernicia", "colore": "#4E4A38", "ruvido": 0.65},
-  {"scatola": [[-1.35, -0.62], [-1.16, -0.6], [-2.2, -1.55]], "verso": [-0.5, 0.3, -1], "nodi": ["Corpo"], "fai": "vernicia", "colore": "#4E4A38", "ruvido": 0.65}
- ]
+  {
+   "_": "raccordo fra ala e fusoliera e bordo d'attacco vicino: il grigio della pancia saliva a chiazze sul verde",
+   "scatola": [
+    [
+     0.5,
+     1.5
+    ],
+    [
+     -1.3,
+     -0.35
+    ],
+    [
+     -2.2,
+     4.4
+    ]
+   ],
+   "verso": [
+    0.3,
+    1,
+    0
+   ],
+   "nodi": [
+    "Corpo"
+   ],
+   "fai": "vernicia",
+   "colore": "#4E4A38",
+   "ruvido": 0.65
+  },
+  {
+   "scatola": [
+    [
+     0.9,
+     1.95
+    ],
+    [
+     -1.3,
+     -0.7
+    ],
+    [
+     -2.0,
+     -1.55
+    ]
+   ],
+   "verso": [
+    0,
+    0.5,
+    -1
+   ],
+   "nodi": [
+    "Corpo"
+   ],
+   "fai": "vernicia",
+   "colore": "#4E4A38",
+   "ruvido": 0.65
+  },
+  {
+   "scatola": [
+    [
+     -1.5,
+     -0.5
+    ],
+    [
+     -1.3,
+     -0.35
+    ],
+    [
+     -2.2,
+     4.4
+    ]
+   ],
+   "verso": [
+    -0.3,
+    1,
+    0
+   ],
+   "nodi": [
+    "Corpo"
+   ],
+   "fai": "vernicia",
+   "colore": "#4E4A38",
+   "ruvido": 0.65
+  },
+  {
+   "scatola": [
+    [
+     -1.95,
+     -0.9
+    ],
+    [
+     -1.3,
+     -0.7
+    ],
+    [
+     -2.0,
+     -1.55
+    ]
+   ],
+   "verso": [
+    0,
+    0.5,
+    -1
+   ],
+   "nodi": [
+    "Corpo"
+   ],
+   "fai": "vernicia",
+   "colore": "#4E4A38",
+   "ruvido": 0.65
+  },
+  {
+   "scatola": [
+    [
+     0.62,
+     1.35
+    ],
+    [
+     -1.16,
+     -0.6
+    ],
+    [
+     -2.2,
+     -1.55
+    ]
+   ],
+   "verso": [
+    0.5,
+    0.3,
+    -1
+   ],
+   "nodi": [
+    "Corpo"
+   ],
+   "fai": "vernicia",
+   "colore": "#4E4A38",
+   "ruvido": 0.65
+  },
+  {
+   "scatola": [
+    [
+     -1.35,
+     -0.62
+    ],
+    [
+     -1.16,
+     -0.6
+    ],
+    [
+     -2.2,
+     -1.55
+    ]
+   ],
+   "verso": [
+    -0.5,
+    0.3,
+    -1
+   ],
+   "nodi": [
+    "Corpo"
+   ],
+   "fai": "vernicia",
+   "colore": "#4E4A38",
+   "ruvido": 0.65
+  }
+ ],
+ "nascoste": [
+  {
+   "gruppo": "fusoliera",
+   "tutte": true,
+   "vetro": true,
+   "nota": "parabrezza centrale, i due lati",
+   "scatola": [
+    [
+     0.045,
+     0.4
+    ],
+    [
+     0.47,
+     0.89
+    ],
+    [
+     -5.75,
+     -5.47
+    ]
+   ],
+   "pianta": [
+    [
+     0.045,
+     -5.75
+    ],
+    [
+     0.4,
+     -5.75
+    ],
+    [
+     0.4,
+     -5.47
+    ],
+    [
+     0.045,
+     -5.47
+    ]
+   ]
+  },
+  {
+   "gruppo": "fusoliera",
+   "tutte": true,
+   "vetro": true,
+   "nota": "parabrezza di lato, i due lati",
+   "scatola": [
+    [
+     0.4,
+     0.79
+    ],
+    [
+     0.3,
+     0.89
+    ],
+    [
+     -5.75,
+     -5.25
+    ]
+   ],
+   "pianta": [
+    [
+     0.43,
+     -5.75
+    ],
+    [
+     0.63,
+     -5.75
+    ],
+    [
+     0.79,
+     -5.25
+    ],
+    [
+     0.55,
+     -5.25
+    ],
+    [
+     0.4,
+     -5.44
+    ]
+   ]
+  },
+  {
+   "gruppo": "fusoliera",
+   "tutte": true,
+   "vetro": true,
+   "nota": "finestrino del pilota, i due lati",
+   "scatola": [
+    [
+     0.7,
+     0.96
+    ],
+    [
+     0.5,
+     0.85
+    ],
+    [
+     -5.17,
+     -4.61
+    ]
+   ],
+   "pianta": [
+    [
+     0.7,
+     -5.17
+    ],
+    [
+     0.84,
+     -5.17
+    ],
+    [
+     0.96,
+     -4.61
+    ],
+    [
+     0.77,
+     -4.61
+    ]
+   ]
+  }
+ ],
+ "innesti": [
+  {
+   "file": "north-american-b-25-mitchell_aperto.glb",
+   "nome": "cabina",
+   "origine": {
+    "muso": "-y",
+    "apertura": 20.6,
+    "beccheggio": 0,
+    "centro": [
+     0,
+     2.14,
+     -1.68
+    ]
+   },
+   "nota": "pavimento, cruscotto e due sedili del B-25 di mgg8: l'originale non ha cabina",
+   "pezzi": [
+    {
+     "scatola": [
+      [
+       -0.62,
+       0.62
+      ],
+      [
+       0.1,
+       0.95
+      ],
+      [
+       -4.05,
+       -2.2
+      ]
+     ],
+     "facce": [
+      12,
+      12
+     ],
+     "materiale": "PaletteMaterial001"
+    },
+    {
+     "scatola": [
+      [
+       -0.6,
+       0.6
+      ],
+      [
+       0.15,
+       1.0
+      ],
+      [
+       -4.05,
+       -2.7
+      ]
+     ],
+     "facce": [
+      64,
+      108
+     ],
+     "materiale": "PaletteMaterial001"
+    }
+   ],
+   "volte": [
+    {
+     "sposta": [
+      0,
+      -0.66,
+      -1.68
+     ]
+    }
+   ]
+  },
+  {"file": "north-american-b-25-mitchell_aperto.glb", "nome": "paratia", "origine": {"muso": "-y", "apertura": 20.6, "beccheggio": 0, "centro": [0, 2.14, -1.68]}, "nota": "la paratia del B-25 dietro i sedili: girandosi si vedevano la coda e le ruote per aria", "pezzi": [{"scatola": [[-0.67, 0.67], [-0.82, 0.92], [-4.5, -4.42]], "facce": [188, 188], "materiale": "PaletteMaterial001"}], "volte": [{"sposta": [0, 0.02, 1.26], "scala": [1.62, 1.50, 1]}]}
+ ],
+ "fodera": [
+  {
+   "gruppo": "fusoliera",
+   "nota": "attorno ai piloti",
+   "scatola": [
+    [
+     0,
+     1.3
+    ],
+    [
+     -1.3,
+     1.8
+    ],
+    [
+     -6.8,
+     -3.2
+    ]
+   ],
+   "colore": "#5E6B4A",
+   "dentro": 0.007,
+   "triangoli": 2700
+  },
+  {"gruppo": "fusoliera", "nota": "l'anello attorno alla paratia: senza, fra lei e la fiancata si vedeva fuori", "scatola": [[0, 1.3], [-1.3, 1.8], [-3.25, -2.7]], "colore": "#4A5438", "dentro": 0.006}
+ ],
+ "cruscotto": {
+  "disegno": "usa",
+  "scatola": [
+   [
+    -0.72,
+    0.44
+   ],
+   [
+    -0.36,
+    0.35
+   ],
+   [
+    -5.6,
+    -5.3
+   ]
+  ],
+  "centro": -0.27,
+  "alto": 0.26,
+  "largo": 0.95
+ },
+ "luce_cabina": {
+  "centro": [
+   0,
+   0.35,
+   -4.8
+  ],
+  "raggio": 1.9,
+  "minimo": 0.6
+ }
 }

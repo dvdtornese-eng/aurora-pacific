@@ -2,8 +2,9 @@
 // Dall'esportazione «Web» di Godot alla cartella da mettere sul sito.
 //   node godot/strumenti/web/impacchetta.mjs --da <cartella con index.js, index.wasm, index.pck [e pacchetti/*.pck]> --in <cartella nuova>
 //     [--dispensa <cartella>]   copia brotli anche per ogni pacchetto (in CI); la cartella la tiene tra un giro e l'altro, se no sono minuti
-// Motore e pacchetti diventano gzip in pezzi piccoli (.bin): un file da 100 MB su un telefono si perde a metà, un pezzo si riprende.
-// Nel nome di ogni pezzo c'è l'impronta del contenuto: dopo un aggiornamento nessun browser mescola il vecchio col nuovo.
+// Motore e pacchetti sono tagliati in tratti, ognuno compresso per conto suo (.bin): un file da 100 MB su un telefono si perde a metà, un
+// pezzo si riprende. Il taglio cade dove lo dice il contenuto e il nome del pezzo è la sua impronta: dopo un aggiornamento si riscaricano
+// (e si ricaricano sul sito) solo i tratti cambiati, e nessun browser mescola il vecchio col nuovo.
 // La pagina esce senza script scritti dentro: le regole di sicurezza di tornil.it li bloccano.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,8 +14,25 @@ import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
 const QUI = path.dirname(fileURLToPath(import.meta.url));
-// pezzi piccoli: su una rete che cade si perde al più questo, il resto resta sul dispositivo. La misura sta nell'impronta del nome
-const PEZZO = 1.5 * 1024 * 1024;
+// [minimo, bit della parte a sorte, massimo], in byte del file aperto. Fini nel gioco, che cambia a ogni pubblicazione; larghi nei pacchetti,
+// se no i file sul sito diventano migliaia; larghissimi nel motore, che cambia di rado e spezzato fine pesa di più. Su una rete che cade si
+// perde al più un pezzo, il resto resta sul dispositivo
+const FINE = [256 * 1024, 18, 1024 * 1024], LARGO = [1024 * 1024, 20, 3 * 1024 * 1024], MOTORE = [4 * 1024 * 1024, 21, 8 * 1024 * 1024];
+const SALE = Uint32Array.from({ length: 256 }, (_, i) => crypto.createHash('sha256').update('taglio' + i).digest().readUInt32LE(0));
+/** taglia dove gli ultimi 32 byte hanno una certa impronta: un file cambiato in un punto ritrova uguali tutti gli altri tratti */
+function tagli(b, [minimo, bit, massimo]) {
+  const tratti = [];
+  for (let da = 0; da < b.length;) {
+    let a = Math.min(b.length, da + massimo), h = 0;
+    for (let i = da + minimo - 32; i < a; i++) {
+      h = ((h << 1) + SALE[b[i]]) >>> 0;
+      if (i >= da + minimo && h >>> (32 - bit) === 0) { a = i + 1; break; }
+    }
+    tratti.push(b.subarray(da, a));
+    da = a;
+  }
+  return tratti;
+}
 const op = {};
 for (let i = 2; i < process.argv.length; i += 2) op[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
 if (!op.da || !op.in) { console.error('uso: impacchetta.mjs --da <esportazione> --in <cartella>'); process.exit(2); }
@@ -25,7 +43,6 @@ const TETTI = { partenza: [21, 46], volo: [40, 58], campagna: [1.6, 4], comuni: 
   'edifici-corazzata_in_porto': [7.6, 9] };   // questa è una nave
 const gzip = promisify(zlib.gzip), brotli = promisify(zlib.brotliCompress), { BROTLI_PARAM_LGWIN, BROTLI_PARAM_SIZE_HINT } = zlib.constants;
 const impronta = (b) => crypto.createHash('sha256').update(b).digest('hex').slice(0, 10);
-const impronta_pezzi = (b) => crypto.createHash('sha256').update(String(PEZZO)).update(b).digest('hex').slice(0, 10);
 
 for (const f of ['index.js', 'index.wasm', 'index.pck']) if (!fs.existsSync(path.join(DA, f))) { console.error('manca ' + path.join(DA, f)); process.exit(1); }
 fs.rmSync(IN, { recursive: true, force: true });
@@ -46,20 +63,17 @@ async function con_brotli(intero) {
   return br;
 }
 async function spezza(file, etichetta, anche_br = false) {
-  const intero = fs.readFileSync(file), nome = `${etichetta}-${impronta_pezzi(intero)}`;
-  const taglia = (stretto, coda) => {
-    const pezzi = [];
-    for (let i = 0; i * PEZZO < stretto.length; i++) {
-      const p = stretto.subarray(i * PEZZO, (i + 1) * PEZZO);
-      const n = `pezzi/${nome}${coda}-${String(i).padStart(2, '0')}.bin`;
-      fs.writeFileSync(path.join(IN, n), p);
-      pezzi.push({ nome: n, byte: p.length });
-    }
-    return pezzi;
-  };
-  const [gz, br] = await Promise.all([gzip(intero, { level: 9 }), anche_br && con_brotli(intero)]);
-  const tieni = br && (anche_br !== 'se_serve' || br.length < gz.length * RENDE);
-  return { byte: intero.length, pezzi: taglia(gz, ''), ...(tieni && { br: taglia(br, '-br') }) };
+  const intero = fs.readFileSync(file), tratti = tagli(intero, etichetta === 'gioco' ? FINE : etichetta === 'motore' ? MOTORE : LARGO);
+  const nomi = tratti.map(impronta);
+  const scrivi = (stretti, coda) => stretti.map((p, i) => {
+    const n = `pezzi/${etichetta}-${nomi[i]}${coda}.bin`;
+    fs.writeFileSync(path.join(IN, n), p);
+    return { nome: n, byte: p.length };
+  });
+  const [gz, br] = await Promise.all([Promise.all(tratti.map((t) => gzip(t, { level: 9 }))), anche_br && Promise.all(tratti.map(con_brotli))]);
+  const somma = (l) => l.reduce((n, p) => n + p.length, 0);
+  const tieni = br && (anche_br !== 'se_serve' || somma(br) < somma(gz) * RENDE);
+  return { byte: intero.length, pezzi: scrivi(gz, ''), ...(tieni && { br: scrivi(br, '-br') }) };
 }
 
 const pacchetti = {};

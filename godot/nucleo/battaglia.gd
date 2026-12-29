@@ -37,6 +37,7 @@ var ponti: Array[Ponte] = []                  ## dove si può stare con le ruote
 var batterie: Array[Batteria] = []
 var sorpresa: bool = false                              ## «sorpresa_contraerea»: il nemico non sa ancora che arriviamo, si sveglia con la missione
 var tacete: bool = false                                ## la missione ha dato il cessato allarme a tutti
+var quota_scoppi: float = 0.0            ## m sopra terra o mare sotto cui la contraerea non scoppia (vedi Batteria.QUOTA_SCOPPI); 0 = ovunque
 var fuoco_bordo: FuocoDiBordo = FuocoDiBordo.new()     ## il fuoco fitto di navi e terra che si vede attorno a chi gioca
 var schiera: Schiera = Schiera.new()   ## gli agenti autonomi (nucleo/agenti/)
 var mare_mosso: float = 1.0                   ## 1 = calmo: quanto ballano le navi
@@ -177,6 +178,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	fuoco_bordo.prepara(seme_partita)
 	fuoco_bordo.spento = not _dati.get("fuoco_di_bordo", true)
 	sorpresa = _dati.get("sorpresa_contraerea", false)
+	quota_scoppi = _dati.get("quota_scoppi", 0.0)
 	schiera.prepara(self, _dati["agenti"] if _dati.has("agenti") else Contorno.agenti(self, _dati))
 	if _dati.has("infinita"):
 		infinita = Infinita.new()
@@ -188,8 +190,11 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	resistenza_nuova = infinita != null or bool(regole.get("resistenza_nuova", campagna))
 	duello_ravvicinato = infinita != null or bool(regole.get("duello_ravvicinato", campagna))
 	limite_bot = infinita != null or bool(regole.get("limite_bot", campagna))
+	if infinita == null:
+		inseguimento.quanti = int(regole.get("duello_suoi", Inseguimento.SUOI))
+		inseguimento.chiama_m = float(regole.get("duello_chiama_m", Inseguimento.CHIAMA_M))
 	if resistenza_nuova:
-		colpi.letalita /= float(armi.aperta["resistenza_aerei"])   # gli aerei reggono di più (Davide, 29/12), l'aiuto al tiro no
+		colpi.letalita /= float((_dati.get("regole", {}) as Dictionary).get("resistenza_aerei", armi.aperta["resistenza_aerei"]))   # gli aerei reggono di più (Davide, 29/12), l'aiuto al tiro no
 	benzina.prepara(self, _dati)          # dopo ponti, batterie e installazioni: «casa» vuol dire una pista dei nostri
 
 
@@ -481,6 +486,7 @@ func _metti_installazione(d: Dictionary) -> void:
 	x.tipo = StringName(d["tipo"])
 	x.riservato = x.nome in _riservati
 	x.raggio = d["raggio_m"]
+	x.grandezza = EDIFICI_GRANDI if _dati.has("infinita") else 1.0
 	x.bombe_per_cadere = int(d["bombe_per_cadere"])
 	x.raffiche_per_cadere = int(d.get("raffiche_per_cadere", 0))
 	x.brucia = StringName(d["brucia"])
@@ -506,6 +512,7 @@ func _metti_nave(d: Dictionary) -> void:
 	n.nodi = d["nodi"]
 	n.nodi_ordinati = n.nodi
 	n.resiste = int(d.get("resiste", 0))
+	n.come_prima = bool(d.get("come_prima", (_dati.get("regole", {}) as Dictionary).get("navi_come_prima", false)))
 	n.visto_come = StringName(d.get("visto_come", ""))
 	n.insegna = d.get("insegna", "")
 	n.esplode = d.get("esplode", false)
@@ -520,11 +527,14 @@ func _metti_nave(d: Dictionary) -> void:
 
 const CANNONE_RAGGIO: float = 10.0      ## m: quanto è larga una postazione contraerea [scelta di gioco]
 ## nella Battaglia aperta mezzi e cannoni a terra sono una volta e mezza, da vedere e da colpire: prima si notavano solo quando
-## sparavano (Davide, 29/12). Gli edifici restano veri. Le missioni aspettano il suo ok
+## sparavano (Davide, 29/12). Le missioni aspettano il suo ok
 const TERRA_GRANDI: float = 1.5
 ## carri e jeep si disegnano già 1,7 volte il vero (`ModelliLeggeri.GRANDI_A_TERRA`): sopra quello arrivano a 2 in tutto. A 1,7 × 1,5
 ## un carro era più lungo di un caccia parcheggiato (foto del 29/12)
 const CARRI_GRANDI: float = 2.0 / 1.7
+
+## hangar, baracche e file di aerei fermi: un terzo in più, se no da un chilometro erano sassolini in mezzo al verde
+const EDIFICI_GRANDI: float = 1.3
 
 
 func scala_terra() -> float:
@@ -1250,7 +1260,7 @@ func _nave_presa(n: Nave, quante: int, dove: Vector3, chi: int, vale: float = 1.
 	if mio:
 		_apri_al_giocatore(n)
 	var bombe: float = quante
-	if mio and resistenza_nuova:
+	if mio and resistenza_nuova and not n.come_prima:
 		bombe = vale / float(armi.aperta["bombe_per_affondare"].get(String(n.classe), 3)) * n.resiste
 		if n.integrita <= float(armi.aperta["raffiche_fondo"]) + 0.001:
 			bombe = n.resiste                 # ridotta fin dove arrivano le raffiche, ne basta una

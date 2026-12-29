@@ -53,6 +53,9 @@ piastrelle di costa vicine hanno celle di 10 m (`TerrenoAlto._infittisci`) e il 
 (`fondale_vicino.bin`, WebP). Edifici e cannoni delle basi: l'elenco è `EDIFICI` e `CANNONI` nel cuoco, che controlla che
 poggino in piano e che la riva non avanzi nel mare della flotta. La simulazione prende la quota più alta, l'IA scansa i monti
 (`monte_davanti`, `aggira`). Prova `mondo/prova_midway_isole`.
+Nel copione le misure dei rumori si danno in metri e `Campo` vuole cicli per mattonella: fino al 29/12 erano scambiati e la costa era un setaccio di
+pozzette (sabbia larga 250 m, isole ovali). `LOBI_NORD` dà la forma dell'isola nemica, `ISOLOTTI` gli isolotti bassi. Il mare legge la mappa della barriera solo
+dentro il rettangolo di Midway: fuori, il bordo ripetuto metteva schiuma a macchie su ogni bassofondo.
 
 ## Per le altre aree
 - Niente edifici: hangar, serbatoi, centrale, mensa, comando si posano sui punti di `midway.json` (spianati).

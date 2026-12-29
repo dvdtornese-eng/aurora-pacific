@@ -1,5 +1,12 @@
 # Aurora Squadron: Pacific 1942 — per chi lavora al codice
 
+## Prima di tutto (29/12)
+
+- Si fa **ciò che chiede**, non ciò che decide Claude: il gate è lui, niente lavori non chiesti (collaudi compresi).
+- Prima le sue richieste aperte; ciò che chiede si vede nella Battaglia aperta.
+- Lavoro distribuito fra gli agenti fissi (`.claude/agents`, `godot/PROPRIETA.json`).
+- Una cosa finita prima della successiva, mai due volte, niente token sprecati.
+
 Repository pubblico (così le Actions sono gratis): **mai password, chiavi, token o dati personali in nessun file**, nemmeno nei documenti o nei commit.
 
 **Richieste di Davide**: `docs/godot/RICHIESTE-DAVIDE.md`. Ogni richiesta nuova ci entra quando arriva, prima di lavorarci; si rilegge dopo ogni compattazione.

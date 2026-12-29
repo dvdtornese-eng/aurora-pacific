@@ -54,15 +54,24 @@ const CHIAMA_M: float = 7000.0       ## m: fin qui si va a prendere chi manca
 const MOLLA_M: float = 9000.0        ## m: oltre, non è più dei suoi
 const TORNA_M: float = 650.0         ## m: più lontano di così torna verso di lui
 const GIRO_M: float = 180.0          ## m: il punto a cui mira chi aspetta il turno; girando largo finisce fra 500 e 650 (da 300, fra tante navi, finiva a 717)
+## nella Battaglia aperta chi aspetta il turno fa la giostra: va avanti, si volta e gli viene incontro (Davide, 29/12: «nemici che ti vengono
+## incontro»); in campagna gira lì attorno
+const INCONTRO_M: float = 500.0      ## m davanti a lui: da qui si volta
+const FIANCO_M: float = 90.0         ## m: gli passa di lato
+const PASSO_AVANTI: float = 1.6      ## volte la crociera di chi gioca, per sorpassarlo
+const MIRATO_COS: float = 0.975      ## 13 gradi attorno al muso di chi gioca
 const RITORNO: float = 1.3           ## volte la crociera di chi gioca, tornando
 const RITORNO_LONTANO: float = 1.8   ## e da oltre FUORI_VISTA_M, dove è un puntino
 const FUORI_VISTA_M: float = 1300.0
 
 var accesa: bool = true             ## spenta: la battaglia di prima (serve alle prove, per misurare la differenza)
+var quanti: int = SUOI              ## una missione può volerne meno (regole «duello_suoi»)
+var chiama_m: float = CHIAMA_M      ## e andare a prendere solo chi è già vicino (regole «duello_chiama_m»)
 var _puntato: int = -1              ## il caccia nemico più vicino al muso di chi gioca, e da quanti passi
 var _puntato_da: int = 0
 var _sciolti: Dictionary[int, bool] = {}   ## chi ha lasciato il suo ordine perché inseguito: finito l'inseguimento, lo riprende
 var suoi: Dictionary[int, bool] = {}       ## i caccia nemici del duello ravvicinato
+var incontro: Dictionary[int, bool] = {}   ## chi di loro gli sta venendo incontro
 
 
 func _attivo(b: Battaglia) -> Aereo:
@@ -99,12 +108,23 @@ func passo(b: Battaglia) -> void:
 		elif p.tempo >= p.dietro_fino or d > RESTA_M:
 			p.dietro = null
 		var colpito: bool = p.colpito_da == io.id and p.tempo - p.colpito_a < COLPITO_S
-		if (p.dietro != null or colpito) and d < RESTA_M and davanti > 0.0:
+		var giostra: bool = b.infinita != null and suoi.has(a.id) and _in_giostra(io, a, p, d)
+		if (p.dietro != null and not giostra or colpito) and d < RESTA_M and davanti > 0.0:
 			a.passo_coda = passo_per(io, d, b.duello_ravvicinato)
+		elif giostra:
+			a.passo_coda = _crociera(io) * (0.9 if incontro.has(a.id) else PASSO_AVANTI)
 		elif suoi.has(a.id) and d > TORNA_M:
 			a.passo_coda = _crociera(io) * (RITORNO_LONTANO if d > FUORI_VISTA_M else RITORNO)
 		elif suoi.has(a.id) and p.vietato == io.id:
 			a.passo_coda = clampf(io.tas * 1.1, _crociera(io) * 0.95, _crociera(io) * RITORNO)
+
+
+## tocca a lui fare la giostra: aspetta il turno, non è lontano e chi gioca non lo sta prendendo di mira. Chi ha il muso di chi
+## gioca addosso non scappa avanti: si fa inseguire come gli altri
+func _in_giostra(io: Aereo, a: Aereo, p: PilotaIA, d: float) -> bool:
+	if p.vietato != io.id or d >= TORNA_M + 300.0 or p.colpito_da == io.id and p.tempo - p.colpito_a < COLPITO_S:
+		return false
+	return incontro.has(a.id) or (a.pos - io.pos).dot(io.avanti()) < MIRATO_COS * d
 
 
 ## chi sono i suoi: restano finché volano; chi manca è il caccia nemico più vicino, che lascia il suo ordine. Mai chi ha ancora le ruote
@@ -118,26 +138,35 @@ func _scegli_suoi(b: Battaglia, io: Aereo) -> void:
 		var va: bool = a.pilota != null and a.vivo and not a.a_terra and not a.modello is Rullaggio and a.ruolo == &"caccia" \
 				and a.squadra != io.squadra and not (a.danni as Danni).fuori_combattimento() \
 				and (suo or a.secondi_carrello <= 0.0 or a.carrello < 0.05) \
-				and a.pos.distance_squared_to(io.pos) < (MOLLA_M * MOLLA_M if suo else CHIAMA_M * CHIAMA_M)
+				and a.pos.distance_squared_to(io.pos) < (MOLLA_M * MOLLA_M if suo else chiama_m * chiama_m)
 		if suo and not va:
 			suoi.erase(a.id)
 		elif not suo and va:
 			liberi.append(a)
-	if suoi.size() < SUOI:
+	if suoi.size() < quanti:
 		liberi.sort_custom(func(x: Aereo, y: Aereo) -> bool: return x.pos.distance_squared_to(io.pos) < y.pos.distance_squared_to(io.pos))
-		for a: Aereo in liberi.slice(0, SUOI - suoi.size()):
+		for a: Aereo in liberi.slice(0, quanti - suoi.size()):
 			suoi[a.id] = true
 
 
-## dopo che il pilota ha deciso: chi è lontano torna verso di lui (un po' avanti a dove va), chi aspetta il turno gli gira attorno.
+## dopo che il pilota ha deciso: chi è lontano torna verso di lui (un po' avanti a dove va), chi aspetta il turno fa la giostra o gli gira attorno.
 ## Chi è inseguito, colpito da poco o sta attaccando da vicino fa di testa sua
 func _stai_addosso(b: Battaglia, io: Aereo, a: Aereo, p: PilotaIA) -> void:
-	if p.dietro != null or p.colpito_da == io.id and p.tempo - p.colpito_a < COLPITO_S:
-		return
 	var r: Vector3 = a.pos - io.pos
 	var d: float = r.length()
 	var meta: Vector3
-	if d > TORNA_M:
+	if b.infinita != null and _in_giostra(io, a, p, d):
+		var muso: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
+		var lato: Vector3 = muso.cross(Vector3.UP) * (FIANCO_M if (a.id & 1) == 0 else -FIANCO_M)
+		var oltre: float = r.dot(muso)
+		if oltre > INCONTRO_M:
+			incontro[a.id] = true
+		elif oltre < 0.0:
+			incontro.erase(a.id)
+		meta = io.pos + lato if incontro.has(a.id) else io.pos + muso * (INCONTRO_M + 150.0) + lato * 2.0
+	elif p.dietro != null or p.colpito_da == io.id and p.tempo - p.colpito_a < COLPITO_S:
+		return
+	elif d > TORNA_M:
 		meta = io.pos + io.vel * clampf(d / 300.0, 0.0, 5.0)
 	elif p.vietato == io.id:
 		var piano: Vector3 = Vector3(r.x, 0.0, r.z).normalized() if Vector3(r.x, 0.0, r.z).length_squared() > 1.0 else io.destra()
