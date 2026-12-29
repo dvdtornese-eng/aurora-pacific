@@ -1,6 +1,6 @@
 extends Prova
 ## Davide, 29/12: «gli elementi a terra sono troppo piccoli, diventano visibili solo quando ti sparano». Nella Battaglia aperta mezzi e
-## cannoni sono una volta e mezza, da vedere e da colpire; gli edifici e le missioni restano com'erano.
+## cannoni sono una volta e mezza, gli edifici un terzo in più; le missioni restano com'erano.
 
 
 func _apri() -> Battaglia:
@@ -27,7 +27,7 @@ func prova_nella_battaglia_aperta_mezzi_e_cannoni_sono_una_volta_e_mezza() -> vo
 			vicino(x.raggio, Battaglia.CANNONE_RAGGIO * 1.5, 0.001, "%s: e più largo da colpire" % x.nome)
 			cannoni += 1
 		else:
-			vicino(x.grandezza, 1.0, 0.001, "%s: l'edificio resta vero" % x.nome)
+			vicino(x.grandezza, Battaglia.EDIFICI_GRANDI, 0.001, "%s: un terzo in più" % x.nome)
 			edifici += 1
 	verifica(cannoni > 10 and edifici > 10, "cannoni %d, edifici %d" % [cannoni, edifici])
 	var v: VistaTerra = VistaTerra.new()

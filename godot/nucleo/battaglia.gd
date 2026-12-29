@@ -66,6 +66,7 @@ var postazioni: Postazioni = Postazioni.new()  ## le torrette e il traguardo dei
 var infinita: Infinita = null                 ## la regia delle battaglie che non finiscono; null in tutte le altre
 var resistenza_nuova: bool = false                     ## quanto reggono aerei e navi dal 29/12 (tiro.json «battaglia_aperta»): nella Battaglia aperta, e dove la missione la chiede
 var duello_ravvicinato: bool = false                   ## i nemici ti vengono addosso e restano (29/12): come sopra
+var limite_bot: bool = false                           ## chi non è chi gioca distrugge al massimo uno su tre (29/12): come sopra
 var _giu_dai_bot: Dictionary[StringName, int] = {}        ## per gruppo, quanti ne hanno distrutti gli altri (bot_puo_finire)
 var congedati: Array[Aereo] = []              ## chi è caduto e il cui posto è stato ripreso da altri (Riserve), finché qualcuno può averlo in mente
 var congedati_al: Array[int] = []
@@ -180,10 +181,18 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	if _dati.has("infinita"):
 		infinita = Infinita.new()
 		infinita.prepara(_dati["infinita"], seme)
-	resistenza_nuova = infinita != null or bool((_dati.get("regole", {}) as Dictionary).get("resistenza_nuova", false))
-	duello_ravvicinato = infinita != null or bool((_dati.get("regole", {}) as Dictionary).get("duello_ravvicinato", false))
+	# Davide, 29/12: la giocabilità della Battaglia aperta vale anche in campagna. Dove una missione diventa impossibile (o si vince stando
+	# fermi) tiene i numeri suoi, scrivendo false nelle sue «regole»
+	var regole: Dictionary = _dati.get("regole", {})
+	var campagna: bool = str(_dati.get("id", "")).begins_with("op")
+	resistenza_nuova = infinita != null or bool(regole.get("resistenza_nuova", campagna))
+	duello_ravvicinato = infinita != null or bool(regole.get("duello_ravvicinato", campagna))
+	limite_bot = infinita != null or bool(regole.get("limite_bot", campagna))
+	if infinita == null:
+		inseguimento.quanti = int(regole.get("duello_suoi", Inseguimento.SUOI))
+		inseguimento.chiama_m = float(regole.get("duello_chiama_m", Inseguimento.CHIAMA_M))
 	if resistenza_nuova:
-		colpi.letalita /= float(armi.aperta["resistenza_aerei"])   # gli aerei reggono di più (Davide, 29/12), l'aiuto al tiro no
+		colpi.letalita /= float((_dati.get("regole", {}) as Dictionary).get("resistenza_aerei", armi.aperta["resistenza_aerei"]))   # gli aerei reggono di più (Davide, 29/12), l'aiuto al tiro no
 	benzina.prepara(self, _dati)          # dopo ponti, batterie e installazioni: «casa» vuol dire una pista dei nostri
 
 
@@ -475,6 +484,7 @@ func _metti_installazione(d: Dictionary) -> void:
 	x.tipo = StringName(d["tipo"])
 	x.riservato = x.nome in _riservati
 	x.raggio = d["raggio_m"]
+	x.grandezza = EDIFICI_GRANDI if _dati.has("infinita") else 1.0
 	x.bombe_per_cadere = int(d["bombe_per_cadere"])
 	x.raffiche_per_cadere = int(d.get("raffiche_per_cadere", 0))
 	x.brucia = StringName(d["brucia"])
@@ -500,6 +510,7 @@ func _metti_nave(d: Dictionary) -> void:
 	n.nodi = d["nodi"]
 	n.nodi_ordinati = n.nodi
 	n.resiste = int(d.get("resiste", 0))
+	n.come_prima = bool(d.get("come_prima", (_dati.get("regole", {}) as Dictionary).get("navi_come_prima", false)))
 	n.visto_come = StringName(d.get("visto_come", ""))
 	n.insegna = d.get("insegna", "")
 	n.esplode = d.get("esplode", false)
@@ -514,11 +525,14 @@ func _metti_nave(d: Dictionary) -> void:
 
 const CANNONE_RAGGIO: float = 10.0      ## m: quanto è larga una postazione contraerea [scelta di gioco]
 ## nella Battaglia aperta mezzi e cannoni a terra sono una volta e mezza, da vedere e da colpire: prima si notavano solo quando
-## sparavano (Davide, 29/12). Gli edifici restano veri. Le missioni aspettano il suo ok
+## sparavano (Davide, 29/12). Le missioni aspettano il suo ok
 const TERRA_GRANDI: float = 1.5
 ## carri e jeep si disegnano già 1,7 volte il vero (`ModelliLeggeri.GRANDI_A_TERRA`): sopra quello arrivano a 2 in tutto. A 1,7 × 1,5
 ## un carro era più lungo di un caccia parcheggiato (foto del 29/12)
 const CARRI_GRANDI: float = 2.0 / 1.7
+
+## hangar, baracche e file di aerei fermi: un terzo in più, se no da un chilometro erano sassolini in mezzo al verde
+const EDIFICI_GRANDI: float = 1.3
 
 
 func scala_terra() -> float:
@@ -1244,7 +1258,7 @@ func _nave_presa(n: Nave, quante: int, dove: Vector3, chi: int, vale: float = 1.
 	if mio:
 		_apri_al_giocatore(n)
 	var bombe: float = quante
-	if mio and resistenza_nuova:
+	if mio and resistenza_nuova and not n.come_prima:
 		bombe = vale / float(armi.aperta["bombe_per_affondare"].get(String(n.classe), 3)) * n.resiste
 		if n.integrita <= float(armi.aperta["raffiche_fondo"]) + 0.001:
 			bombe = n.resiste                 # ridotta fin dove arrivano le raffiche, ne basta una
@@ -1266,18 +1280,18 @@ func _nave_presa(n: Nave, quante: int, dove: Vector3, chi: int, vale: float = 1.
 ## Davide, 29/12: nella Battaglia aperta chi non è chi gioca distrugge al massimo uno su tre di ogni gruppo (flotta, base, cannoni,
 ## colonna), e da lì in poi i suoi colpi non finiscono nessuno. Ciò che distrugge chi gioca non conta
 func bot_puo_finire(m: Mezzo) -> bool:
-	if infinita == null:
+	if not limite_bot or (infinita == null and m.squadra == giocatore.squadra):    # in missione le nostre cose il nemico le prende: è la sfida
 		return true
-	if m is Veicolo and (m as Veicolo).cosa == &"sbarco":       # i mezzi da sbarco hanno il loro conto, su quanti ne sono scesi
+	if infinita != null and m is Veicolo and (m as Veicolo).cosa == &"sbarco":       # i mezzi da sbarco hanno il loro conto, su quanti ne sono scesi
 		return schiera.sbarchi.puo_affondare()
 	var g: Array = _gruppo_scenario(m)
 	return g.is_empty() or (_giu_dai_bot.get(g[0], 0) + 1) * 3 <= g[1]
 
 
 func bot_ha_finito(m: Mezzo) -> void:
-	if infinita == null:
+	if not limite_bot or (infinita == null and m.squadra == giocatore.squadra):    # in missione le nostre cose il nemico le prende: è la sfida
 		return
-	if m is Veicolo and (m as Veicolo).cosa == &"sbarco":
+	if infinita != null and m is Veicolo and (m as Veicolo).cosa == &"sbarco":
 		schiera.sbarchi.affondati += 1
 		return
 	var g: Array = _gruppo_scenario(m)
@@ -1287,6 +1301,12 @@ func bot_ha_finito(m: Mezzo) -> void:
 
 ## [il nome del gruppo, quanti sono] secondo lo scenario; vuoto = di nessun gruppo
 func _gruppo_scenario(m: Mezzo) -> Array:
+	if m is Nave and infinita == null:                   # nelle missioni le navi di una parte sono un gruppo solo
+		var parte: String = ""
+		for d: Dictionary in _dati.get("navi", []):
+			if d["id"] == String((m as Nave).nome):
+				parte = str(d.get("parte", ""))
+		return [StringName("navi_" + parte), _dati.get("navi", []).filter(func(d: Dictionary) -> bool: return str(d.get("parte", "")) == parte).size()]
 	if m is Nave or m is Veicolo:
 		var chi: String = String((m as Nave).nome) if m is Nave else String((m as Veicolo).squadra_agenti)
 		for v: Dictionary in _dati.get("agenti", []):

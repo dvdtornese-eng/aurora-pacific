@@ -29,6 +29,9 @@
   "gruppi": [],
   "torrette": [{"nome": "REAR GUN", "arma": "tipo92", "pos": [0, 0.85, 2.9], "asse": [0, 0.25, 1], "cos": 0.2, "canne": 1, "colpi": 500, "portata": 480}]
  },
+ "postazioni": [
+  {"nome": "coda", "torretta": "REAR GUN", "occhi": [0, 1.45, 2.68], "asse": [0, 0.25, 1], "cos": 0.05}
+ ],
  "sagoma": {
   "misure": {"apertura": 15.52, "lunghezza": 10.3, "altezza": 3.7},
   "struttura": {

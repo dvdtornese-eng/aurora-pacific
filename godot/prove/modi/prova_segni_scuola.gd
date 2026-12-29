@@ -14,7 +14,8 @@ func prova_davanti_rossi_poi_verdi() -> void:
 	var b: Battaglia = Battaglia.new()
 	var mano: Mano = Mano.new()
 	Sessione.inizia(b, m, 1, mano)
-	var segni: SegniScuola = SegniScuola.new(_scena)
+	Sessione.set_physics_process(false)      # i passi li dà solo la prova: se no mentre si aspettano i fotogrammi la partita va avanti
+	var segni: SegniScuola = SegniScuola.new(_scena)          # quanto vuole il carico della macchina, e a volte il bersaglio è già caduto
 	_scena.add_child(segni)
 	var pilota: PilotaScuola = PilotaScuola.new()
 	var visti: Dictionary = {}
@@ -70,6 +71,7 @@ func prova_davanti_rossi_poi_verdi() -> void:
 		verifica(visti.has(id + "0") and visti.has(id + "1"), "«%s»: rosso se non si fa niente, verde mentre lo si fa" % id)
 		verifica(float(barre.get(id, 0.0)) > 0.2, "«%s»: facendolo la barra sale (%.2f)" % [id, float(barre.get(id, 0.0))])
 	verifica(festeggiati > 0, "quando un passo riesce si vede")
+	Sessione.set_physics_process(true)
 	Sessione.chiudi()
 	_scena.queue_free()
 	await radice.get_tree().process_frame

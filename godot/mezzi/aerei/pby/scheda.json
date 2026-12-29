@@ -6,7 +6,7 @@
  "misure": [
   31.7,
   6.29,
-  19.21
+  19.17
  ],
  "scatola": [
   [
@@ -17,14 +17,14 @@
   [
    15.85,
    3.836,
-   12.83
+   12.786
   ]
  ],
  "scena": "res://mezzi/aerei/pby/pby.tscn",
  "dal": "1942-05-15",
  "al": "1945-09-02",
  "licenza": "cc0",
- "tettuccio": "opaco",
+ "tettuccio": "trasparente",
  "carrello": "galleggianti: scendono dalle punte delle ali per ammarare; le ruote restano nei vani",
  "senza_flap": true,
  "uso": "Idrovolante da ricognizione e soccorso della Marina americana: Midway (operazione 3), Guadalcanal (operazione 4), soccorsi in mare (operazioni 8 e 9).",
@@ -135,6 +135,13 @@
     12.45
    ]
   ],
+  "occhi": [
+   [
+    -0.33,
+    -0.16,
+    -3.95
+   ]
+  ],
   "eliche": [
    [
     2.1,
@@ -159,11 +166,12 @@
  },
  "materiali": [
   "vernice",
-  "vetro"
+  "vetro",
+  "cruscotto"
  ],
  "triangoli": {
-  "vicino": 36950,
-  "lontano": 2799
+  "vicino": 39301,
+  "lontano": 2800
  },
  "texture_px": 4096,
  "elica_verso": 1,

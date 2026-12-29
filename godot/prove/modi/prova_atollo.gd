@@ -157,6 +157,17 @@ func prova_chi_scansa_non_va_sulle_secche() -> void:
 	verifica(absf(angle_difference(Navigazione._rotta(b, n), deg_to_rad(-90.0))) < 0.1, "vira dalla parte dell'acqua profonda (%.0f gradi)" % rad_to_deg(Navigazione._rotta(b, n)))
 
 
+func prova_chi_lancia_non_esce_dalla_zona() -> void:
+	var b: Battaglia = _apri(1)
+	var n: Nave = b.per_nave[&"akagi"]
+	n.pos = Vector3(b._centro.x, 0.0, b._centro.z - b._raggio + 600.0)   # a 600 m dal confine nord
+	n.rotta = 0.0
+	verifica(not Flotta.puo_filare(b, n), "verso fuori non tira dritto per finire il lancio")
+	n.rotta = deg_to_rad(180.0)
+	n.pos.z += 2000.0
+	verifica(Flotta.puo_filare(b, n), "dentro la zona sì")
+
+
 func prova_lo_schieramento_e_quello_di_midway() -> void:
 	var uno: Battaglia = _apri(1)
 	var due: Battaglia = _apri(77, {"aereo": "a6m"})
@@ -191,7 +202,12 @@ func prova_le_quantita_approvate() -> void:
 	var edifici: int = 0
 	for x: Mezzo in b.installazioni.values():
 		edifici += int(not x is Batteria and not x is Veicolo)
-	uguale(edifici, 44, "edifici")
+	uguale(edifici, 119, "edifici")
+	# «gli aeroporti devono essere molto più elaborati»: ogni campo ha le sue file di aerei, i suoi hangar e il suo villaggio
+	var scenario: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/modi/midway.json"))
+	for g: Array in [["base_nord", 40], ["aeroporto", 25], ["stazioni", 18], ["base_ovest", 14], ["base_est", 11]]:
+		var quanti: int = (scenario["edifici"] as Array).filter(func(e: Dictionary) -> bool: return e.get("gruppo", "") == g[0]).size()
+		verifica(quanti >= g[1], "%s: %d edifici" % [g[0], quanti])
 	var a_terra: int = 0
 	var in_giro: int = 0
 	var scialuppe: int = 0
@@ -249,9 +265,11 @@ func prova_ogni_gruppo_ha_il_suo_compito() -> void:
 ## tanti da riempire il telefono; in poche battaglie di fila tutti quelli del gioco. Lo stesso volo riscritto ha gli stessi
 func prova_si_vedono_tutti_gli_aerei() -> void:
 	var del_gioco: Array[String] = []
+	var solo_hangar: Array[String] = []      # prototipi e dopoguerra: li vola solo chi li sceglie, mai i bot (Davide, 28/12)
 	for f: String in ResourceLoader.list_directory("res://dati/aerei/"):
 		if f.ends_with(".json"):
-			del_gioco.append(f.trim_suffix(".json"))
+			var id: String = f.trim_suffix(".json")
+			(solo_hangar if DatiAerei.di(StringName(id)).get("solo_hangar", false) else del_gioco).append(id)
 	verifica(del_gioco.size() >= 28, "gli aerei del gioco (%d)" % del_gioco.size())
 	for mio: String in ["sbd", "a6m"]:
 		var visti: Dictionary[String, bool] = {}
@@ -262,6 +280,7 @@ func prova_si_vedono_tutti_gli_aerei() -> void:
 			for t: String in tipi:
 				visti[t] = true
 		uguale(del_gioco.filter(func(t: String) -> bool: return not visti.has(t)), [] as Array[String], "%s: in quattro battaglie si vedono tutti" % mio)
+		uguale(solo_hangar.filter(func(t: String) -> bool: return visti.has(t)), [] as Array[String], "%s: quelli dell'hangar non li vola nessun altro" % mio)
 
 
 func _tipi(mio: String, mano: int) -> Array[String]:
@@ -443,6 +462,8 @@ func prova_il_gregario_attacca_senza_sparire() -> void:
 		var b: Battaglia = _apri(4, {"aereo": tipo})
 		var attacchi: int = 0
 		var accanto: int = 0
+		var contati: int = 0
+		var senza: int = -30 * 60               # l'ultimo istante senza gregario
 		var massimo: float = 0.0
 		var sordo: int = 0
 		for i: int in 150 * 60:
@@ -454,15 +475,17 @@ func prova_il_gregario_attacca_senza_sparire() -> void:
 			_passo(b, c)
 			var lui: Aereo = b.primo_di(&"gregario")
 			if lui == null or not lui.vivo:
+				senza = i
 				continue
 			sordo += int(Ordini.gregari(b).is_empty())
 			if i < 80 * 60:
 				attacchi += int(Ordini.attacca_per_me(b))
 				massimo = maxf(massimo, lui.pos.distance_to(b.giocatore.pos))
-			elif i >= 100 * 60:
+			elif i >= 100 * 60 and i - senza > 30 * 60:       # se lo abbattono, il sostituto arriva da quasi tre chilometri: gli si dà mezzo minuto
+				contati += 1
 				# non un istante solo: mentre si batte per chi gioca prende la rincorsa e per qualche secondo passa i due chilometri (29/12)
 				accanto += int(lui.pos.distance_to(b.giocatore.pos) < 2000.0)
-		verifica(accanto > 50 * 60 * 8 / 10, "%s: con «copri» torna accanto e ci resta (%.0f s su 50)" % [tipo, accanto / 60.0])
+		verifica(contati > 10 * 60 and accanto > contati * 8 / 10, "%s: con «copri» torna accanto e ci resta (%.0f s su %.0f)" % [tipo, accanto / 60.0, contati / 60.0])
 		verifica(attacchi > 5 * 60, "%s: con «attacca» attacca (%.0f s)" % [tipo, attacchi / 60.0])
 		# richiamato a 3 km si deve ancora girare: se vanno in versi opposti, in sei secondi si allontanano di altri 1400 m
 		verifica(massimo < Ordini.IN_VISTA + 1400.0, "%s: ma non sparisce (al massimo a %.0f m)" % [tipo, massimo])

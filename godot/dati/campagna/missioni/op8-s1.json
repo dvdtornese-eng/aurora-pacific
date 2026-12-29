@@ -6,7 +6,7 @@
  "apertura_s": 14,
  "ambiente": {"mappa": "saipan", "data": "1944-06-23", "fuso": 10, "lat": 15.12, "lon": 145.73, "ora": 12.1, "livello": 0.25, "foschia": 0.1, "vento": [-6, 0, 1]},
  "area": {"centro": [15800, 2400], "raggio_m": 9500, "tetto_m": 3000, "richiamo": "op8-s1.radio.torna"},
- "regole": {"attaccanti_sul_giocatore_max": 2},
+ "regole": {"resistenza_aerei": 1.0, "attaccanti_sul_giocatore_max": 2},
  "punti": {"scia": [9133, 400, 3826], "sud": [15152, 300, 9162], "ovest": [-14000, 600, 5000], "aslito": [0, 65, 0], "soglia": [-1270, 115, 514]},
  "giocatore": {"tipo": "p47", "parte": "usa", "ruolo": "caccia", "sul_ponte": {"nave": "manila_bay", "catapulta": true}},
  "gruppi": [
