@@ -555,6 +555,8 @@ try {
       const tasto = l.locator('#attesa.guasto #riprova');
       await tasto.waitFor({ timeout: 20000 });
       prova('se brotli non si apre lo dice', chiesti.some((n) => n.includes('-br-')), await l.textContent('#nota'));
+      // i pezzi brotli del primo tentativo possono essere ancora in viaggio: si azzera quando tacciono, se no si contano nel secondo
+      for (let n = -1; n !== chiesti.length;) { n = chiesti.length; await l.waitForTimeout(500); }
       chiesti = [];
       await tasto.click();
     }
