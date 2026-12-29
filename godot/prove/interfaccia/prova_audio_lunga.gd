@@ -81,6 +81,9 @@ func prova_in_battaglia_niente_suoni_a_raffica_e_niente_silenzi() -> void:
 				for k: int in d.motori._altri:
 					if d.motori._altri[k].voce == v:
 						chiave = StringName("motore di un altro #%d" % k)
+				for k: int in d.ambiente._fuochi:            # e gli incendi, mezzo per mezzo: a Midway ne passano tanti vicino
+					if d.ambiente._fuochi[k].voce == v:
+						chiave = StringName("fuoco di #%d" % k)
 				for k: String in d.raffiche.in_corso:
 					if d.raffiche.in_corso[k].strato.voce == v:
 						chiave = StringName("%s di #%s" % [v.scheda.chiave, k.get_slice(":", 0)])
@@ -102,7 +105,7 @@ func prova_in_battaglia_niente_suoni_a_raffica_e_niente_silenzi() -> void:
 		var quante: int = _fitte(tempi, 10.0) if anelli[chiave] else _fitte(tempi, 1.0)
 		var tetto: int = AL_SECONDO
 		if anelli[chiave]:
-			tetto = DI_UN_AEREO if String(chiave).begins_with("motore di un altro") else ANELLI_IN_DIECI
+			tetto = DI_UN_AEREO if String(chiave).begins_with("motore di un altro") or String(chiave).begins_with("fuoco di #") else ANELLI_IN_DIECI
 		if quante > tetto:
 			a_raffica.append("%s: %d volte in %s" % [chiave, quante, "10 s" if anelli[chiave] else "1 s"])
 		if not String(chiave).begins_with("motore di un altro"):
