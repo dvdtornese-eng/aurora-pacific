@@ -115,6 +115,8 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	var noi: String = ScritturaModi.parte_di(s["aereo"])
 	var loro: String = ScritturaModi.contro(noi)
 	var q: Dictionary = coi_tipi(scenario(s["scenario"]), loro, int(s.get("mano", s["seme"])))
+	if s.get("computer", false):
+		q = _sul_computer(q)
 	var amb: Dictionary = q["ambiente"]
 	if q.has("cieli"):
 		amb = amb.merged(ScritturaModi.uno(q["cieli"], caso), true)
@@ -146,6 +148,18 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 		"inneschi": [ScritturaModi.innesco("via", {"tipo": "tempo", "secondi": 1.0}, [{"tipo": "contraerea", "stato": "fuoco"}, ScritturaModi.radio("atollo", "via_" + noi, "gregario")])],
 		"infinita": _regia(q, noi, loro, episodi),
 	}
+
+
+## sul computer c'è posto per più aerei che sul telefono: tetto più alto e ondate più fitte (Davide, 29/12)
+static func _sul_computer(q: Dictionary) -> Dictionary:
+	var c: Dictionary = q.get("computer", {})
+	if c.is_empty():
+		return q
+	var ondate: Dictionary = {}
+	for parte: String in q["ondate"]:
+		var o: Dictionary = q["ondate"][parte]
+		ondate[parte] = o.merged({"ogni_s": c["ogni_s"], "in_volo_insieme": int(o["in_volo_insieme"]) + int(c["in_volo_insieme"])}, true)
+	return q.merged({"tetto_aerei": c["tetto_aerei"], "ondate": ondate}, true)
 
 
 static func _regia(q: Dictionary, noi: String, loro: String, episodi: Array) -> Dictionary:

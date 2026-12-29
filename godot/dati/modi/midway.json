@@ -24,10 +24,12 @@
     "pattuglia_usa": [-11500, 620, 1900],
     "base_ovest": [-8200, 480, -3500],
     "base_ovest_spiaggia": [-7690, 0, -3800],
+    "base_ovest_spiaggia_2": [-7900, 0, -3980],
     "base_nord": [-10100, 480, -10750],
     "base_nord_spiaggia": [-8890, 0, -9730],
     "base_est": [1500, 450, -11500],
     "spiaggia": [-3420, 0, 1060],
+    "spiaggia_2": [-3560, 0, 640],
     "dentro": [-3180, 0, 620]
   },
   "luoghi": [
@@ -60,7 +62,8 @@
         {"id": "northampton", "tipo": "northampton", "classe": "incrociatore", "posto": [1000, 350], "nomi": ["Northampton", "Pensacola", "Vincennes"], "resiste": 6},
         {"id": "atlanta", "tipo": "atlanta", "classe": "incrociatore", "posto": [-1100, 350], "nomi": ["Atlanta", "San Juan", "San Diego"], "resiste": 5},
         {"id": "phelps", "tipo": "porter", "classe": "cacciatorpediniere", "posto": [-1250, -250], "nomi": ["Phelps", "Worden", "Monaghan"], "resiste": 3},
-        {"id": "balch", "tipo": "porter", "classe": "cacciatorpediniere", "posto": [100, -270], "nomi": ["Balch", "Conyngham", "Ellet"], "resiste": 3}
+        {"id": "balch", "tipo": "porter", "classe": "cacciatorpediniere", "posto": [100, -270], "nomi": ["Balch", "Conyngham", "Ellet"], "resiste": 3},
+        {"id": "blue", "tipo": "porter", "classe": "cacciatorpediniere", "posto": [1350, -250], "nomi": ["Blue", "Bagley", "Mugford"], "resiste": 3}
       ]},
     {"id": "fletcher", "nome": "Task Force 17", "parte": "usa", "compito": "schiera", "vira_m": 250, "schiva_m": 700, "mira": 0.25, "punto": [-6810, -6560], "raggio_m": 900, "inizio": [-7020, -6730], "rotta": 219.4, "nodi": 14, "base": [-2600, -10700], "rinascono": [[-2900, -11100], [-1500, -11900], [-900, -11500]], "rinasce_s": 150,
       "navi": [
@@ -73,6 +76,11 @@
       "navi": [
         {"id": "kiyosumi", "tipo": "trasporto", "classe": "trasporto", "posto": [0, 0], "nomi": ["Kiyosumi", "Keiyo", "Zenyo"], "resiste": 3}
       ]},
+    {"id": "tanaka_2", "nome": "Seconda ondata", "parte": "giappone", "compito": "sbarca", "vira_m": 250, "largo": [-5200, 1700], "inizio": [-5230, 1690], "rotta": 110, "nodi": 20, "base": [-7000, -900], "rinascono": [[-7200, -300], [-7700, -600]], "rinasce_s": 120,
+      "navi": [
+        {"id": "nankai", "tipo": "trasporto", "classe": "trasporto", "posto": [0, 0], "nomi": ["Nankai", "Toa", "Goshu"], "resiste": 3},
+        {"id": "kuroshio", "tipo": "fubuki", "classe": "cacciatorpediniere", "posto": [-350, 300], "nomi": ["Kuroshio", "Kagero", "Shiranui"], "resiste": 3}
+      ]},
     {"id": "kurita", "nome": "Incrociatori d'appoggio", "parte": "giappone", "compito": "pattuglia", "vira_m": 250, "punto": [-7400, 1700], "raggio_m": 900, "caccia_entro_m": 3500, "inizio": [-7000, 1500], "rotta": 60, "nodi": 16, "base": [-9600, 2600], "rinascono": [[-9900, 2900], [-10600, 900]], "rinasce_s": 150,
       "navi": [
         {"id": "mogami", "tipo": "mogami", "classe": "incrociatore", "posto": [0, 0], "nomi": ["Mogami", "Suzuya", "Ashigara"], "resiste": 5},
@@ -84,6 +92,10 @@
       "navi": [
         {"id": "harris", "tipo": "trasporto", "classe": "trasporto", "posto": [0, 0], "nomi": ["Harris", "Zeilin", "Heywood"], "resiste": 3},
         {"id": "benham", "tipo": "sims", "classe": "cacciatorpediniere", "posto": [350, -300], "nomi": ["Benham", "Maury", "Aylwin"], "resiste": 3}
+      ]},
+    {"id": "turner_2", "nome": "Secondo convoglio americano", "parte": "usa", "compito": "sbarca", "vira_m": 250, "largo": [-6700, -4350], "inizio": [-6690, -4370], "rotta": 215, "nodi": 20, "base": [-6700, -5300], "rinascono": [[-6500, -5600], [-6300, -5900]], "rinasce_s": 120,
+      "navi": [
+        {"id": "neville", "tipo": "trasporto", "classe": "trasporto", "posto": [0, 0], "nomi": ["Neville", "Fuller", "Barnett"], "resiste": 3}
       ]}
   ],
   "edifici": [
@@ -147,6 +159,7 @@
     {"id": "eastern_pista_sud", "parte": "usa", "arma": "mitragliere_127", "pos": [2067, 144], "portata_m": 1500, "efficacia": 0.016, "respiro": 2},
     {"id": "eastern_mensa", "parte": "usa", "arma": "mitragliere_127", "pos": [2026, -893], "portata_m": 1500, "efficacia": 0.016, "respiro": 2},
     {"id": "eastern_comando", "parte": "usa", "arma": "mitragliere_127", "pos": [1560, 254], "portata_m": 1500, "efficacia": 0.016, "respiro": 2},
+    {"id": "sand_spiaggia", "parte": "usa", "arma": "mitragliere_127", "pos": [-3480, 420], "portata_m": 1500, "efficacia": 0.016, "respiro": 2},
     {"id": "ovest_cannone_1", "parte": "giappone", "arma": "flak_76", "pos": [-8780, -3700], "portata_m": 4500, "efficacia": 0.02},
     {"id": "ovest_cannone_2", "parte": "giappone", "arma": "flak_76", "pos": [-7620, -3700], "portata_m": 4500, "efficacia": 0.02},
     {"id": "ovest_mitra_1", "parte": "giappone", "arma": "mitragliere_25", "pos": [-8600, -3180], "portata_m": 1500, "efficacia": 0.016, "respiro": 2},
@@ -159,6 +172,8 @@
     {"id": "nord_mitra_2", "parte": "giappone", "arma": "mitragliere_25", "pos": [-10760, -10750], "portata_m": 1500, "efficacia": 0.016, "respiro": 2},
     {"id": "nord_mitra_3", "parte": "giappone", "arma": "mitragliere_25", "pos": [-9800, -10430], "portata_m": 1500, "efficacia": 0.016, "respiro": 2},
     {"id": "nord_mitra_4", "parte": "giappone", "arma": "mitragliere_25", "pos": [-10400, -11220], "portata_m": 1500, "efficacia": 0.016, "respiro": 2},
+    {"id": "nord_mitra_5", "parte": "giappone", "arma": "mitragliere_25", "pos": [-9350, -11000], "portata_m": 1500, "efficacia": 0.016, "respiro": 2},
+    {"id": "nord_mitra_6", "parte": "giappone", "arma": "mitragliere_25", "pos": [-10600, -11100], "portata_m": 1500, "efficacia": 0.016, "respiro": 2},
     {"id": "est_cannone", "parte": "usa", "arma": "flak_76", "pos": [1150, -11650], "portata_m": 4500, "efficacia": 0.02},
     {"id": "est_mitra_1", "parte": "usa", "arma": "mitragliere_127", "pos": [1450, -11770], "portata_m": 1500, "efficacia": 0.016, "respiro": 2},
     {"id": "est_mitra_2", "parte": "usa", "arma": "mitragliere_127", "pos": [1850, -11720], "portata_m": 1500, "efficacia": 0.016, "respiro": 2}
@@ -168,11 +183,18 @@
     {"id": "marines_jeep", "parte": "usa", "cosa": "jeep", "quanti": 2, "punto": "dentro", "compito": "pattuglia", "raggio_m": 380, "sparsi_m": 260, "rinasce_s": 40},
     {"id": "aeroporto_carri", "parte": "usa", "cosa": "carro", "quanti": 2, "punto": "aeroporto", "compito": "pattuglia", "raggio_m": 380, "sparsi_m": 260, "rinasce_s": 70},
     {"id": "aeroporto_jeep", "parte": "usa", "cosa": "jeep", "quanti": 2, "punto": "aeroporto", "compito": "pattuglia", "raggio_m": 420, "sparsi_m": 260, "rinasce_s": 40},
-    {"id": "mezzi", "parte": "giappone", "cosa": "sbarco", "quanti": 3, "da": "kiyosumi", "punto": "spiaggia", "porta": ["sbarcati"], "ondate": 4, "ogni_s": 45},
-    {"id": "sbarcati", "parte": "giappone", "cosa": "carro", "quanti": 5, "subito": 2, "da": "spiaggia", "punto": "dentro", "compito": "attacca", "raggio_m": 200, "sparsi_m": 60, "distrugge_entro_m": 500},
-    {"id": "guarnigione", "parte": "giappone", "cosa": "carro", "quanti": 2, "punto": "base_ovest", "compito": "difendi", "raggio_m": 220, "sparsi_m": 120, "rinasce_s": 70},
+    {"id": "mezzi", "parte": "giappone", "cosa": "sbarco", "quanti": 4, "da": "kiyosumi", "punto": "spiaggia", "porta": ["sbarcati"], "ondate": 4, "ogni_s": 45},
+    {"id": "mezzi_2", "parte": "giappone", "cosa": "sbarco", "quanti": 4, "da": "nankai", "punto": "spiaggia_2", "porta": ["sbarcati"], "ondate": 4, "ogni_s": 45},
+    {"id": "sbarcati", "parte": "giappone", "cosa": "carro", "quanti": 6, "subito": 2, "da": "spiaggia", "punto": "dentro", "compito": "attacca", "raggio_m": 200, "sparsi_m": 60, "distrugge_entro_m": 500},
+    {"id": "guarnigione", "parte": "giappone", "cosa": "carro", "quanti": 3, "punto": "base_ovest", "compito": "difendi", "raggio_m": 220, "sparsi_m": 120, "rinasce_s": 70},
+    {"id": "ovest_jeep", "parte": "giappone", "cosa": "jeep", "quanti": 2, "punto": "base_ovest", "compito": "pattuglia", "raggio_m": 260, "sparsi_m": 160, "rinasce_s": 40},
+    {"id": "nord_carri", "parte": "giappone", "cosa": "carro", "quanti": 4, "punto": "base_nord", "compito": "difendi", "raggio_m": 420, "sparsi_m": 360, "rinasce_s": 70},
+    {"id": "nord_jeep", "parte": "giappone", "cosa": "jeep", "quanti": 4, "punto": "base_nord", "compito": "pattuglia", "raggio_m": 480, "sparsi_m": 360, "rinasce_s": 40},
+    {"id": "est_carri", "parte": "usa", "cosa": "carro", "quanti": 2, "punto": "base_est", "compito": "difendi", "raggio_m": 220, "sparsi_m": 160, "rinasce_s": 70},
+    {"id": "est_jeep", "parte": "usa", "cosa": "jeep", "quanti": 2, "punto": "base_est", "compito": "pattuglia", "raggio_m": 260, "sparsi_m": 160, "rinasce_s": 40},
     {"id": "mezzi_usa", "parte": "usa", "cosa": "sbarco", "quanti": 2, "da": "harris", "punto": "base_ovest_spiaggia", "porta": ["sbarcati_usa"], "ondate": 4, "ogni_s": 45},
-    {"id": "sbarcati_usa", "parte": "usa", "cosa": "carro", "quanti": 3, "subito": 1, "da": "base_ovest_spiaggia", "punto": "base_ovest", "compito": "attacca", "raggio_m": 200, "sparsi_m": 60, "distrugge_entro_m": 500}
+    {"id": "mezzi_usa_2", "parte": "usa", "cosa": "sbarco", "quanti": 2, "da": "neville", "punto": "base_ovest_spiaggia_2", "porta": ["sbarcati_usa"], "ondate": 4, "ogni_s": 45},
+    {"id": "sbarcati_usa", "parte": "usa", "cosa": "carro", "quanti": 4, "subito": 1, "da": "base_ovest_spiaggia", "punto": "base_ovest", "compito": "attacca", "raggio_m": 200, "sparsi_m": 60, "distrugge_entro_m": 500}
   ],
   "ronde": [
     {"id": "caccia_midway", "parte": "usa", "tipo": "@caccia_usa", "da": ["est", "sud"], "dove": "midway", "raggio_m": 1500, "quanti": [2, 0.15, 3], "pausa_s": [12, 24]},
@@ -250,5 +272,6 @@
   "fronti": {"portaerei": 1.0, "scorta": 6.0, "difesa": 3.0, "terra": 13.0},
   "bombe_giocatore": 4,
   "tetto_aerei": 26,
+  "computer": {"tetto_aerei": 34, "ogni_s": 65, "in_volo_insieme": 1},
   "quota_caccia_m": 620
 }

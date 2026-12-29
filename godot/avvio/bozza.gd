@@ -184,7 +184,7 @@ static func _mezzi_noti(q: Dictionary, originale: Dictionary) -> bool:
 			return false
 		aerei += rosa
 	aerei = aerei.filter(func(t: Variant) -> bool: return not (t is String and (t as String).begins_with("@") and rose.has((t as String).substr(1))))
-	var tetto: float = q["tetto_aerei"]
+	var tetto: float = maxf(q["tetto_aerei"], (q.get("computer", {}) as Dictionary).get("tetto_aerei", 0.0))
 	return (tetto <= AEREI_AL_MASSIMO and aerei.all(_aereo)
 		and navi.all(func(n: Variant) -> bool: return n is Dictionary and _mezzo("navi", "navi", n.get("tipo"), {}, {"navi": prima}))
 		and (q["edifici"] as Array).all(func(b: Variant) -> bool: return b is Dictionary and _mezzo("edifici", "edifici", b.get("tipo"), {}, originale)))
