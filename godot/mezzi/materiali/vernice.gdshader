@@ -16,7 +16,6 @@ uniform sampler2D orm : hint_default_white, filter_linear_mipmap_anisotropic, re
 uniform sampler2D normali : hint_normal, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float rilievo : hint_range(0.0, 2.0) = 1.0;
 uniform float ruvidita_minima : hint_range(0.0, 1.0) = 0.44;   // vernice opaca di guerra: mai uno specchio
-uniform vec3 velatura = vec3(1.0);          // ciò che sta a terra: più chiaro per vederlo, nero quando è bruciato
 
 varying vec4 v_aria;
 
@@ -31,7 +30,6 @@ void vertex() {
 void fragment() {
 	vec3 m = texture(orm, UV).rgb;
 	ALBEDO = texture(colore, UV).rgb;
-	ALBEDO *= velatura;
 	AO = m.r;
 	AO_LIGHT_AFFECT = 0.15;
 	ROUGHNESS = max(m.g, ruvidita_minima);

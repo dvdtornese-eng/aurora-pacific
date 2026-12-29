@@ -60,33 +60,3 @@ func prova_tbd_e_d4y_dal_posto_di_coda_niente_addosso() -> void:
 		verifica(provate > 40, "%s: provate solo %d mire" % [id, provate])
 		verifica(peggio.is_empty(), "%s, posto di coda: %d mire coperte, per esempio %s" % [id, peggio.size(), "; ".join(peggio.slice(0, 3))])
 		v.queue_free()
-
-
-## Dietro il mitragliere del D4Y la fusoliera non aveva l'interno: guardando giù e indietro si vedeva il cielo dentro il cono di coda.
-## Dall'occhio si tira verso punti che stanno dentro la coda, sotto il ponte: qualcosa di pieno ci deve essere sempre.
-func prova_d4y_dietro_il_mitragliere_non_si_vede_il_cielo() -> void:
-	var a: Aereo = Aereo.new()
-	a.tipo = &"d4y"
-	a.metti(Vector3.ZERO, Vector3(0.0, 0.0, -85.0), 85.0)
-	a.danni = Danni.prepara(a, Sagome.new(), Armi.new())
-	var t: Armi.Torretta = (a.danni as Danni).armamento.torrette[0]
-	var v: VistaAereo = VistaAereo.new()
-	radice.add_child(v)
-	v.prepara(a, load("res://profili/web.tres") as ProfiloGrafico)
-	var canne: MeshInstance3D = v.find_child("Canne_1", true, false) as MeshInstance3D
-	var maglia: Mesh = canne.mesh
-	for mira: Vector3 in [Vector3(0.15, 0.06, 1.0), Vector3(0.0, -0.6, 0.8), Vector3(0.0, -0.85, 0.5), Vector3(0.5, -0.6, 0.6), Vector3(-0.5, -0.6, 0.6)]:
-		t.verso = mira.normalized()
-		canne.mesh = maglia
-		for i: int in 3:
-			v.disegna(1.0, 1.0)
-		var occhio: Vector3 = v.global_transform.affine_inverse() * v.occhio_alle_canne(t.nome, t.verso)
-		canne.mesh = null
-		var pieno: CampoVisivo = CampoVisivo.new(v, false)
-		var cielo: int = 0
-		for x: float in [-0.14, -0.07, 0.0, 0.07, 0.14]:
-			for y: float in [-0.2, 0.0, 0.2, 0.35]:
-				for z: float in [3.5, 3.9, 4.3, 4.8]:
-					cielo += int(pieno.nel_vuoto(occhio, (Vector3(x, y, z) - occhio).normalized(), 9.0))
-		verifica(cielo == 0, "d4y, mira %s: %d raggi su 80 vedono il cielo dentro la coda" % [mira, cielo])
-	v.queue_free()

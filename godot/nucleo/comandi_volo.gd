@@ -10,8 +10,6 @@ var manetta: float = 0.7      ## 0..1
 var emergenza: bool = false   ## potenza d'emergenza (il TURBO di oggi)
 var freno: bool = false       ## motore al minimo e aerofreni dove ci sono (il FRENO di oggi)
 var freni_picchiata: bool = false  ## aerofreni da picchiata aperti (SBD, D3A): resta come lo si lascia
-var freno_dolce: bool = false      ## sulle ruote: un colpo di freno leggero (l'atterraggio del secondo pilota)
-var freni_tirati: bool = false     ## fermo sui freni col motore a tutto, prima della corsa di decollo
 var flap: float = 0.0         ## 0..1
 var carrello: bool = false    ## true = giù
 var fuoco: bool = false       ## mitragliatrici
@@ -34,8 +32,6 @@ func azzera() -> void:
 	emergenza = false
 	freno = false
 	freni_picchiata = false
-	freno_dolce = false
-	freni_tirati = false
 	flap = 0.0
 	carrello = false
 	fuoco = false

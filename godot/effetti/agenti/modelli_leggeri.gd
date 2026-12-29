@@ -13,13 +13,13 @@ static var _orm: ImageTexture
 
 
 ## un MultiMesh di `quanti` copie ferme a niente; null se il modello non ha la copia leggera
-static func multimesh(modello: String, quanti: int, colore: String = "") -> MultiMesh:
+static func multimesh(modello: String, quanti: int) -> MultiMesh:
 	var via: String = CARTELLA + modello + ".res"
 	if not ResourceLoader.exists(via):
 		return null
 	var m := ShaderMaterial.new()
 	m.shader = VERNICE
-	m.set_shader_parameter(&"colore", load(colore if colore != "" else CARTELLA + modello + "_colore.webp"))
+	m.set_shader_parameter(&"colore", load(CARTELLA + modello + "_colore.webp"))
 	m.set_shader_parameter(&"orm", _neutra())
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D

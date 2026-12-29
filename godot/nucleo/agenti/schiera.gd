@@ -10,7 +10,6 @@ const VISTA_IN_ARIA: float = 3000.0
 const ASCIUTTO: float = 0.6          ## m di quota: sotto è acqua
 const IN_ACQUA: float = 0.15         ## un mezzo da sbarco balla sulle onde: quanto è più difficile da prendere di un carro
 const CONTRO_CASE: float = 0.12      ## e quante cannonate su quelle «buone» fanno davvero danno a un edificio
-const IN_COLONNA_M: float = 26.0     ## m fra un mezzo e il seguente in colonna: si vede che è una colonna, senza toccarsi
 const SCHEDE: Dictionary[StringName, Dictionary] = {
 	&"carro": {"velocita": 7.0, "portata": 900.0, "tenuta": 3, "raffiche": 3, "raggio": 10.0, "ogni": 3.5, "mira": 0.16},
 	&"jeep": {"velocita": 14.0, "portata": 450.0, "tenuta": 1, "raffiche": 1, "raggio": 8.0, "ogni": 2.0, "mira": 0.06},
@@ -110,13 +109,6 @@ func passo(b: Battaglia, dt: float) -> void:
 	if _compiti.is_empty():
 		return
 	var t: float = b.secondi()
-	# chi precede chi nelle colonne, in un giro solo: cercarlo mezzo per mezzo costava 0,5 ms a fotogramma sopra i campi nemici
-	var precede: Dictionary[Veicolo, Veicolo] = {}
-	var ultimo: Dictionary[StringName, Veicolo] = {}
-	for o: Veicolo in veicoli:
-		if o.vivo and _compiti.get(o.squadra_agenti, {}).get("colonna", false):
-			precede[o] = ultimo.get(o.squadra_agenti)
-			ultimo[o.squadra_agenti] = o
 	var i: int = veicoli.size() - 1
 	while i >= 0:
 		var x: Veicolo = veicoli[i]
@@ -131,10 +123,7 @@ func passo(b: Battaglia, dt: float) -> void:
 			if x.cosa == &"sbarco":
 				sbarchi.muovi(b, x, dt, t)
 			elif x.velocita > 0.0:
-				var avanti: Veicolo = precede.get(x)
-				if avanti != null and not avanti.vivo:          # caduto in questo stesso passo
-					avanti = _davanti(_compiti[x.squadra_agenti], x.squadra_agenti, x)
-				_muovi(b, x, dt, avanti)
+				_muovi(b, x, dt)
 			if x.batteria != null:
 				x.batteria.pos = x.pos
 				x.batteria.vel = x.vel
@@ -207,9 +196,6 @@ func _nasce(b: Battaglia, id: StringName, dove: Vector3 = Vector3.INF) -> void:
 	x.tenuta = s["tenuta"]
 	var nascita: Vector3 = punto(b, v.get("da", v["punto"]))
 	x.pos = _asciutto(b, nascita, v.get("sparsi_m", 160.0)) if dove == Vector3.INF else _asciutto(b, dove, 14.0)
-	var davanti: Veicolo = _davanti(v, id, null)
-	if davanti != null and dove == Vector3.INF:            # in colonna: si nasce dietro all'ultimo
-		x.pos = _asciutto(b, davanti.pos - davanti.verso * IN_COLONNA_M, 3.0)
 	x.meta = x.pos
 	var rotta: Vector3 = punto(b, v["punto"]) - x.pos
 	rotta.y = 0.0
@@ -252,35 +238,15 @@ func _nuova_meta(b: Battaglia, x: Veicolo) -> void:
 	x.meta = _asciutto(b, centro, raggio)
 
 
-## il mezzo che precede `x` nella sua colonna (voce con «colonna»): il primo va dove vuole, gli altri gli vanno dietro
-func _davanti(v: Dictionary, id: StringName, x: Veicolo) -> Veicolo:
-	if not v.get("colonna", false):
-		return null
-	var prima: Veicolo = null
-	for o: Veicolo in veicoli:
-		if o == x:
-			break
-		if o.squadra_agenti == id and o.vivo:
-			prima = o
-	return prima
-
-
-func _muovi(b: Battaglia, x: Veicolo, dt: float, davanti_a: Veicolo) -> void:
-	var passo_m: float = x.velocita
-	if davanti_a != null:
-		x.meta = davanti_a.pos - davanti_a.verso * IN_COLONNA_M
-		if Compiti.piano(x.pos, x.meta) < 6.0:
-			x.vel = Vector3.ZERO
-			return
-		passo_m = davanti_a.velocita * clampf(Compiti.piano(x.pos, x.meta) / 20.0, 0.6, 1.5)    # chi è rimasto indietro allunga
+func _muovi(b: Battaglia, x: Veicolo, dt: float) -> void:
 	var d: Vector3 = x.meta - x.pos
 	d.y = 0.0
-	if davanti_a == null and d.length_squared() < 225.0:
+	if d.length_squared() < 225.0:
 		_nuova_meta(b, x)
 		x.vel = Vector3.ZERO
 		return
 	x.verso = x.verso.lerp(d.normalized(), minf(1.6 * dt, 1.0)).normalized()
-	var poi: Vector3 = x.pos + x.verso * passo_m * dt
+	var poi: Vector3 = x.pos + x.verso * x.velocita * dt
 	var davanti: Vector3 = x.pos + x.verso * 14.0
 	if b.mondo.quota_suolo(davanti.x, davanti.z) <= ASCIUTTO:
 		x.verso = -x.verso
@@ -289,7 +255,7 @@ func _muovi(b: Battaglia, x: Veicolo, dt: float, davanti_a: Veicolo) -> void:
 		gira(x)
 		return
 	poi.y = b.mondo.quota_suolo(poi.x, poi.z)
-	x.vel = x.verso * passo_m
+	x.vel = x.verso * x.velocita
 	x.pos = poi
 	gira(x)
 

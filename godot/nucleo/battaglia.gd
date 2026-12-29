@@ -530,10 +530,10 @@ func _metti_nave(d: Dictionary) -> void:
 const CANNONE_RAGGIO: float = 10.0      ## m: quanto è larga una postazione contraerea [scelta di gioco]
 ## nella Battaglia aperta mezzi e cannoni a terra sono una volta e mezza, da vedere e da colpire: prima si notavano solo quando
 ## sparavano (Davide, 29/12). Le missioni aspettano il suo ok
-const TERRA_GRANDI: float = 2.0
-## carri e jeep si disegnano già 1,7 volte il vero (`ModelliLeggeri.GRANDI_A_TERRA`): sopra quello arrivano a 2,6 in tutto. Gli aerei
-## fermi sono 1,9 volte il vero (`VistaParcheggio`): un carro resta più piccolo di un caccia
-const CARRI_GRANDI: float = 2.6 / 1.7
+const TERRA_GRANDI: float = 1.5
+## carri e jeep si disegnano già 1,7 volte il vero (`ModelliLeggeri.GRANDI_A_TERRA`): sopra quello arrivano a 2 in tutto. A 1,7 × 1,5
+## un carro era più lungo di un caccia parcheggiato (foto del 29/12)
+const CARRI_GRANDI: float = 2.0 / 1.7
 
 ## hangar, baracche e file di aerei fermi: un terzo in più, se no da un chilometro erano sassolini in mezzo al verde
 const EDIFICI_GRANDI: float = 1.3
