@@ -21,6 +21,7 @@ func _caccia(b: Battaglia, ruolo: StringName, visti: Dictionary[int, bool]) -> D
 	io.metti(a.pos - f * 420.0 + Vector3.UP * 20.0, f, 95.0)
 	io.assetto_volo = Quaternion(0.0, 0.0, 0.0, 0.0)
 	(io.modello as VoloArcade).inizia(io)
+	var basso: bool = a.pos.y < 250.0        # sul mare il pilota finto pensa a non cadere, non a inseguire
 	var chi: Pollice = Pollice.new()
 	chi.preda = a
 	var prima: Vector3 = a.vel.normalized()
@@ -45,7 +46,7 @@ func _caccia(b: Battaglia, ruolo: StringName, visti: Dictionary[int, bool]) -> D
 		if q != null and q.fase == DuelloVicino.Fase.FINESTRA and b.secondi() - da > 3.0:
 			davanti += 1
 			svelto += int(a.tas > io.tas + 3.0)
-	return {"piega": piega, "sparato": spara_da >= 0.0 and (b.secondi() - spara_da > 1.5 or a.vivo), "minimo": minimo, "vivo": a.vivo, "davanti": davanti, "svelto": svelto, "tipo": a.tipo}
+	return {"piega": piega, "sparato": spara_da >= 0.0 and (b.secondi() - spara_da > 1.5 or a.vivo), "minimo": minimo, "vivo": a.vivo, "davanti": davanti, "svelto": svelto, "tipo": a.tipo, "basso": basso}
 
 
 func prova_nessuno_tira_dritto_sotto_tiro() -> void:
@@ -71,7 +72,7 @@ func prova_nessuno_tira_dritto_sotto_tiro() -> void:
 			davanti += int(e["davanti"])
 			svelto += int(e["svelto"])
 			verifica(float(e["piega"]) >= PIEGA_MIN, "seme %d, %s sotto tiro: in due secondi gira di soli %.0f gradi" % [seme, e["tipo"], e["piega"]])
-			verifica(not e["vivo"] or float(e["minimo"]) < 220.0, "seme %d, %s: in %d s non lo si raggiunge (%.0f m)" % [seme, e["tipo"], int(SECONDI), e["minimo"]])
+			verifica(not e["vivo"] or e["basso"] or float(e["minimo"]) < 220.0, "seme %d, %s: in %d s non lo si raggiunge (%.0f m)" % [seme, e["tipo"], int(SECONDI), e["minimo"]])
 	verifica(provati >= 5, "provati solo %d aerei" % provati)
 	verifica(svelto * 10 <= davanti, "chi sta davanti va più svelto di chi gioca per %d passi su %d" % [svelto, davanti])
 
