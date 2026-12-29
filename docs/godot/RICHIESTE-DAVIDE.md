@@ -179,7 +179,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 29/12 15:54 | La Regia si apre dal menu del gioco con un tocco, visibile a tutti, senza password (la matita resta; cambia la regola precedente) | da unire: consegna 1 | Studio | la matita c'è, si apre su iPhone, iPad, computer |
 | 29/12 16:29 | Niente pubblicazioni dal repo privato del sito: tutto si pubblica dalla repo pubblica del gioco | fatto per le scene salvate (`regia-scene.yml`) | Studio | nessun passaggio dal sito privato |
 | 29/12 15:54 | «Salva» nella Regia: da lì in poi chiunque gioca quella Battaglia aperta o missione la gioca così | provata, da unire: vale per la Battaglia aperta e per tutti, con la conferma del salvataggio su GitHub (`regia/scene/`); missioni non ancora | Studio | salva, rigioca, «Torna all'originale» |
-| 29/12 15:49 | Dalla mappa a tutto schermo spostare, aggiungere e togliere oggetti; creare missioni e campagne | consegna 4 provata («Modifica la scena» sulla mappa grande), da unire; consegna 5 (missioni e campagne) in corso | Studio | una scena cambiata e giocata |
+| 29/12 15:49 | Dalla mappa a tutto schermo spostare, aggiungere e togliere oggetti; creare missioni e campagne | consegna 4 online; consegna 5 (missioni e campagne nuove, in Campagna tasto «Nuove») provata, da unire | Studio | una scena cambiata e giocata |
 | 29/12 15:45 | Ora del giorno, sole e condizioni della Battaglia aperta modificabili da lui nella Regia | consegna 3 provata (ora, sole, tempo, foschia, vento con disegno del cielo), da unire | Studio | cambia l'ora, la vede in volo |
 
 ## Progetto e gate
