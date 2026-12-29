@@ -9,7 +9,7 @@
  "apertura_s": 15,
  "ambiente": {"mappa": "leyte", "data": "1944-10-27", "fuso": 9, "lat": 11.24, "lon": 125.03, "suolo_m": 3, "ora": 17.9, "livello": 0.25, "foschia": 0.3, "vento": [2, 0, 1]},
  "area": {"centro": [-17430, -25050], "raggio_m": 12500, "tetto_m": 4000, "richiamo": "op9-s1.radio.torna"},
- "regole": {"duello_suoi": 1, "duello_chiama_m": 1800, "attaccanti_sul_giocatore_max": 2},
+ "regole": {"duello_ravvicinato": false, "attaccanti_sul_giocatore_max": 2},
  "punti": {"campo": [-18933, 150, -24990], "nord": [-15000, 300, -29700], "casa_loro": [-29500, 1200, -27000]},
  "giocatore": {"tipo": "p38", "parte": "usa", "ruolo": "caccia", "pos": [-14600, 620, -25400], "rotta": 272, "velocita": 115, "manetta": 0.8},
  "gruppi": [

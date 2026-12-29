@@ -17,18 +17,10 @@ from rumore import Campo, fondale_byte, liscio
 VULCANO = ((-15000.0, -2000.0), 2500.0, 2300.0, 0.21)
 CONO = ((11800.0, -2600.0), 2000.0, 1800.0, 0.23)
 MONTI = ((4500.0, 9800.0), 2300.0, 1600.0, 0.18)
-BASE_OVEST = ((-8640.0, -3480.0), 1130.0, 780.0, 0.11)    # l'avamposto giapponese, davanti all'atollo
+BASE_OVEST = ((-8600.0, -3480.0), 1200.0, 780.0, 0.11)    # l'avamposto giapponese, davanti all'atollo
 # la grande isola nemica, a 13 km da Midway, dove stavano le navi (Davide, 29/12). Verso sud-est non passa 1500 m da
 # (-9800, -10500): lì davanti sta la flotta. Piana in mezzo per le due piste
-BASE_NORD = ((-10100.0, -10800.0), 1750.0, 1650.0, 0.10)
-# la sua forma: corpo, capi e baie (centro x, z, mezzo largo, mezzo lungo). Un ovale solo si vedeva finto (Davide, 29/12:
-# «le isole avversarie e gli arcipelaghi vanno sistemati»)
-LOBI_NORD = [(-10100.0, -10780.0, 1500.0, 1000.0), (-9500.0, -10250.0, 1000.0, 840.0), (-11180.0, -11480.0, 760.0, 800.0),
-             (-9950.0, -11950.0, 520.0, 780.0), (-8980.0, -11050.0, 660.0, 520.0), (-11150.0, -10000.0, 560.0, 680.0)]
-# isolotti bassi con le palme davanti ai capi (x, z, raggio)
-ISOLOTTI = [(-11800.0, -12420.0, 170.0), (-11480.0, -12620.0, 95.0), (-8560.0, -11930.0, 190.0), (-8330.0, -12180.0, 90.0),
-            (-12130.0, -10650.0, 150.0), (-10560.0, -9260.0, 120.0), (-10050.0, -4380.0, 130.0), (-9650.0, -4600.0, 80.0),
-            (900.0, -12050.0, 120.0), (2280.0, -11180.0, 140.0), (2420.0, -11420.0, 75.0)]
+BASE_NORD = ((-10100.0, -10800.0), 1750.0, 1650.0, 0.08)
 AVAMPOSTO_EST = ((1500.0, -11500.0), 560.0, 420.0, 0.11)    # l'avamposto americano
 SFONDO_SUD = ((2200.0, 7000.0), 860.0, 590.0, 0.11)         # oltre il confine: si vedono e basta
 SFONDO_EST = ((9500.0, 500.0), 560.0, 420.0, 0.13)
@@ -47,8 +39,24 @@ FARAGLIONI = [(7600.0, -1400.0, 150.0, 210.0), (7880.0, -1150.0, 95.0, 130.0), (
               (6900.0, 8500.0, 110.0, 95.0), (10150.0, -900.0, 120.0, 70.0),
               (-3900.0, -18000.0, 150.0, 130.0), (7300.0, -11500.0, 130.0, 110.0), (6500.0, 2600.0, 170.0, 160.0), (-4200.0, 8100.0, 140.0, 120.0),
               (-12200.0, 5900.0, 160.0, 150.0), (-17600.0, -6300.0, 140.0, 130.0), (-15700.0, 1800.0, 120.0, 90.0)]
-# edifici e cannoni delle basi stanno in dati/modi/midway.json: qui si controlla che poggino in piano e lontani dalla riva
-BASI = ("base_nord", "base_ovest", "base_est")
+# gli edifici delle basi: (nome, parte, tipo, x, z, rotta, raggio). Li legge `dati/modi/midway.json`; qui si controlla che
+# poggino tutti in piano e lontani dalla riva
+EDIFICI = {
+    "base_nord": [("hangar_nord_1", "hangar_caccia", -9950, -10950, 180, 40), ("hangar_nord_2", "hangar_caccia", -9830, -10950, 180, 40),
+                  ("hangar_nord_grande", "hangar_bombardieri", -9680, -10965, 180, 55), ("torre_nord", "torre_controllo", -9550, -10885, 0, 25),
+                  ("fila_nord_1", "caccia_parcheggiati", -10000, -10870, 0, 45), ("fila_nord_2", "caccia_parcheggiati", -9880, -10870, 0, 45),
+                  ("fila_nord_3", "bimotore_parcheggiato", -9760, -10872, 0, 30), ("fila_nord_4", "aerei_parcheggiati", -9645, -10870, 0, 45),
+                  ("comando_nord", "posto_comando", -9750, -10640, 180, 35), ("baracca_nord_1", "baracca_grande", -9560, -10650, 90, 35),
+                  ("baracca_nord_2", "baracca_grande", -9560, -10590, 90, 35), ("baracca_nord_3", "baracca_grande", -9640, -10590, 90, 35),
+                  ("magazzini_nord", "magazzini", -9900, -10590, 90, 45), ("serbatoi_nord", "serbatoi_carburante", -10720, -10560, 0, 45),
+                  ("deposito_nord", "deposito_carburante", -10590, -10540, 90, 40), ("munizioni_nord", "deposito_munizioni", -10950, -10640, 0, 35),
+                  ("radio_nord", "stazione_radio", -10800, -11060, 0, 35), ("centrale_nord", "centrale_elettrica", -10880, -10890, 60, 35)],
+    "base_est": [("comando_est", "posto_comando", 1400, -11500, 270, 35), ("serbatoi_est", "serbatoi_carburante", 1570, -11520, 0, 45),
+                 ("baracca_est", "baracca_grande", 1480, -11615, 0, 35)],
+}
+CANNONI = [("nord_flak_nord", "flak_76", -10100, -11360), ("nord_flak_est", "flak_76", -9200, -10750), ("nord_flak_ovest", "flak_76", -11000, -10750),
+           ("nord_flak_sud", "flak_76", -10050, -10120), ("nord_mg_torre", "mitragliere_25", -9450, -10830), ("nord_mg_ovest", "mitragliere_25", -10760, -10750),
+           ("nord_mg_sud", "mitragliere_25", -9800, -10430), ("nord_mg_pista", "mitragliere_25", -10400, -11220)]
 CRATERE_VULCANO, CRATERE_CONO = (-15000.0, -2000.0), (11800.0, -2600.0)
 
 
@@ -80,47 +88,26 @@ class Contorno(Alta):
     PISTE = [pista("ovest", "corallo", (-8200.0, -3500.0), 90.0, 1200.0, 60.0, 3.0),
              pista("nord", "corallo", (-10100.0, -10750.0), 90.0, 1200.0, 60.0, 4.0),
              pista("nord_traversa", "corallo", (-10250.0, -10800.0), 150.0, 1000.0, 50.0, 4.0)]
-    SPIANATE = [((-8200.0, -3500.0), 90.0, 660.0, 60.0, 3.0, 110.0), ((-8230.0, -3700.0), 90.0, 420.0, 150.0, 3.0, 80.0),
-                ((-10150.0, -10760.0), 90.0, 850.0, 530.0, 4.0, 220.0), ((-10480.0, -10130.0), 90.0, 100.0, 70.0, 4.0, 60.0),
-                ((1530.0, -11510.0), 90.0, 270.0, 170.0, 4.0, 80.0)]
-    STRADE = {                                   # nome: (mezza larghezza, punti): raccordi, piazzali e vie dei campi
-        "raccordo_nord": (8.0, [(-10650.0, -10815.0), (-9400.0, -10815.0)]),
+    SPIANATE = [((-8200.0, -3500.0), 90.0, 660.0, 60.0, 3.0, 110.0), ((-8200.0, -3730.0), 90.0, 170.0, 120.0, 3.0, 80.0),
+                ((-10150.0, -10760.0), 90.0, 850.0, 530.0, 4.0, 220.0), ((1500.0, -11520.0), 90.0, 140.0, 130.0, 4.0, 90.0)]
+    STRADE = {                                   # nome: (mezza larghezza, punti): raccordi e piazzali del campo nemico
+        "raccordo_nord": (8.0, [(-10650.0, -10815.0), (-9540.0, -10815.0)]),
         "raccordo_nord_ovest": (8.0, [(-10600.0, -10815.0), (-10600.0, -10750.0)]),
         "raccordo_nord_est": (8.0, [(-9540.0, -10815.0), (-9540.0, -10750.0)]),
-        "piazzale_nord": (34.0, [(-10090.0, -10890.0), (-9400.0, -10890.0)]),
-        "piazzale_sud": (32.0, [(-9760.0, -10480.0), (-9410.0, -10480.0)]),
-        "piazzale_ovest": (26.0, [(-10740.0, -11000.0), (-10590.0, -11000.0)]),
-        "piazzale_mare": (26.0, [(-10540.0, -10080.0), (-10420.0, -10080.0)]),
-        "raccordo_sud": (8.0, [(-9470.0, -10750.0), (-9470.0, -10500.0)]),
-        "raccordo_ovest": (8.0, [(-10600.0, -10815.0), (-10660.0, -11000.0), (-10500.0, -11150.0)]),
-        "via_baracche": (6.0, [(-9540.0, -10750.0), (-9540.0, -10550.0), (-9760.0, -10550.0), (-10000.0, -10640.0), (-10000.0, -10760.0)]),
-        "via_villaggio": (6.0, [(-10010.0, -10890.0), (-10025.0, -11125.0), (-9560.0, -11150.0), (-9480.0, -11030.0), (-9500.0, -10890.0)]),
-        "via_villaggio_2": (5.0, [(-9760.0, -11140.0), (-9755.0, -10890.0)]),
-        "via_depositi": (6.0, [(-10600.0, -10750.0), (-10650.0, -10590.0), (-10940.0, -10590.0)]),
-        "via_depositi_2": (6.0, [(-10650.0, -10590.0), (-10660.0, -10490.0), (-10460.0, -10525.0), (-10350.0, -10540.0)]),
-        "via_mare": (6.0, [(-10660.0, -10490.0), (-10580.0, -10300.0), (-10480.0, -10080.0)]),
-        "via_radio": (5.0, [(-10600.0, -10815.0), (-10860.0, -10930.0), (-10800.0, -11020.0)]),
-        "via_capo": (5.0, [(-10025.0, -11125.0), (-10080.0, -11400.0), (-9960.0, -11700.0)]),
-        "via_est": (5.0, [(-9400.0, -10815.0), (-9150.0, -10900.0), (-8950.0, -11100.0)]),
-        # l'avamposto giapponese
-        "piazzale_ovest_2": (28.0, [(-8590.0, -3605.0), (-7960.0, -3605.0)]),
-        "raccordo_ovest_2": (8.0, [(-8480.0, -3605.0), (-8480.0, -3500.0)]),
-        "raccordo_ovest_3": (8.0, [(-8010.0, -3605.0), (-8010.0, -3500.0)]),
-        "via_ovest": (5.0, [(-8300.0, -3605.0), (-8295.0, -3725.0), (-8560.0, -3735.0)]),
-        "via_ovest_2": (5.0, [(-8295.0, -3725.0), (-8060.0, -3715.0), (-7930.0, -3735.0), (-7960.0, -3605.0)]),
-        # l'avamposto americano, base di idrovolanti: niente pista
-        "piazzale_est": (30.0, [(1300.0, -11440.0), (1430.0, -11440.0)]),
-        "via_est_1": (6.0, [(1360.0, -11440.0), (1440.0, -11545.0), (1720.0, -11545.0), (1730.0, -11440.0), (1430.0, -11440.0)]),
-        "via_est_2": (5.0, [(1440.0, -11545.0), (1330.0, -11570.0), (1200.0, -11640.0)]),
+        "piazzale_nord": (32.0, [(-10010.0, -10895.0), (-9660.0, -10895.0)]),
+        "via_baracche": (6.0, [(-9540.0, -10750.0), (-9540.0, -10620.0), (-9900.0, -10620.0), (-10000.0, -10760.0)]),
+        "via_depositi": (6.0, [(-10600.0, -10750.0), (-10650.0, -10590.0), (-10940.0, -10640.0)]),
+        "via_radio": (5.0, [(-10600.0, -10815.0), (-10860.0, -10890.0), (-10800.0, -11040.0)]),
     }
     PUNTI = {
         "vulcano": CRATERE_VULCANO, "cono": CRATERE_CONO, "monti": MONTI[0], "faraglioni": (7600.0, -1400.0),
         "base_nord": (-10100.0, -10750.0), "base_ovest": (-8200.0, -3500.0), "base_est": (1500.0, -11500.0),
     }
     # le spiagge degli sbarchi: (isola, verso dove), la riva si trova camminando dal centro; il largo sta a 650 m
-    SPIAGGE = {"base_nord": ((-10100.0, -10800.0), (0.75, 0.66)), "base_ovest": ((-8640.0, -3480.0), (0.92, -0.39)),
+    SPIAGGE = {"base_nord": ((-10100.0, -10800.0), (0.75, 0.66)), "base_ovest": ((-8600.0, -3480.0), (0.92, -0.39)),
                "base_est": ((1500.0, -11500.0), (-0.71, 0.71))}
     ZONE = {
+        "radura": [ovale(-8200, -3500, 700, 130), ovale(-8200, -3730, 230, 170), ovale(-10150, -10760, 820, 500), ovale(1500, -11520, 190, 180)],
         "palmeto": [ovale(-8900, -3380, 200, 260), ovale(-7560, -3330, 170, 250), ovale(-9100, -10150, 220, 180), ovale(-11250, -10950, 200, 320),
                     ovale(-10350, -10050, 300, 160), ovale(1760, -11350, 160, 140),
                     # palme dietro la spiaggia dei lati da cui si arriva: senza, da vicino era una distesa di sabbia
@@ -136,18 +123,6 @@ class Contorno(Alta):
              "sabbia": (196, 182, 142), "sabbia2": (170, 154, 116)}
     FONTI = "Isole inventate per la Battaglia aperta: forme generate da isole/cuoci/cuoci_midway_isole.py"
     DA_VERIFICARE = []
-
-    def spiazzi(self):
-        """Erba rasa solo attorno a piste, edifici e cannoni: fra l'uno e l'altro resta il bosco. Tutto il piano spoglio era un
-        rettangolo di prato in mezzo all'isola."""
-        fuori = [(p["centro"], float(np.degrees(np.arctan2(p["direzione"][0], -p["direzione"][1]))), p["lunghezza"] / 2 + 70.0, p["larghezza"] / 2 + 60.0) for p in self.PISTE]
-        return fuori + [((x, z), 0.0, r + 6.0, r + 6.0) for _, x, z, r in self._opere()]
-
-    def _opere(self):
-        """(nome, x, z, raggio) di edifici e cannoni delle basi (raggio 18 = cannone)."""
-        scenario = json.loads((MAPPE.parent / "modi" / "midway.json").read_text())
-        return [(e["id"], *e["pos"], e["raggio_m"]) for e in scenario["edifici"] if e["gruppo"] in BASI] \
-            + [(c["id"], *c["pos"], 18) for c in scenario["cannoni"] if c["id"].startswith(("nord_", "ovest_", "est_"))]
 
     # ---------------------------------------------------------------- la riva fine
     def cuoci(self):
@@ -197,14 +172,12 @@ class Contorno(Alta):
 
     def _controlla_basi(self):
         """Ogni edificio e cannone in piano e lontano dalla riva."""
-        storti = []
-        for nome, x, z, raggio in self._opere():
+        voci = [(v[0], v[2], v[3]) for base in EDIFICI.values() for v in base] + [(c[0], c[2], c[3]) for c in CANNONI]
+        for nome, x, z in voci:
             xa, za = np.array([x], float), np.array([z], float)
             q, d = float(self.q(xa, za)[0]), float(self.costa(xa, za)[0])
-            if d < 40.0 or (raggio > 18 and not 2.7 <= q <= 5.0):
-                storti.append(f"{nome}: quota {q:.1f}, dalla costa {d:.0f} m")
-        if storti:
-            raise SystemExit("\n".join(storti))
+            if d < 40.0 or (nome in {v[0] for base in EDIFICI.values() for v in base} and not 3.0 <= q <= 5.0):
+                raise SystemExit(f"{nome}: quota {q:.1f}, dalla costa {d:.0f} m")
         # la flotta giapponese passa davanti: la terra non deve avanzare verso sud-est ed est
         a = np.radians(np.arange(0.0, 91.0, 2.0))                  # 0 = est, 90 = sud
         t = np.arange(500.0, 4000.0, 10.0)
@@ -231,8 +204,6 @@ class Contorno(Alta):
         """Distanza dal centro in raggi (1 = costa), con la costa mossa a baie e promontori."""
         (cx, cz), rx, rz, mossa = isola
         r = np.hypot((x - cx) / rx, (z - cz) / rz)
-        if isola is BASE_NORD:                              # i lobi si fondono piano, così fra un capo e l'altro resta una baia
-            r = -np.log(sum(np.exp(-9.0 * np.hypot((x - lx) / a, (z - lz) / b)) for lx, lz, a, b in LOBI_NORD)) / 9.0
         return r + mossa * np.clip(caso["baie"](x + cx, z - cz), -1.6, 1.6) + 0.35 * mossa * caso["denti"](x, z)
 
     def prepara(self):
@@ -241,11 +212,10 @@ class Contorno(Alta):
                    (("largo", 1, 4300, 6), ("riva", 2, 420, 16), ("sasso", 3, 160, 24))}
         self.zone = {k: [Zona(p) for p in v] for k, v in self.ZONE.items()}
         self.lagune = []
-        # le forme si danno in metri; Campo invece vuole quante onde stanno nella sua mattonella. Scambiarli (fino al 29/12)
-        # faceva onde da 35 m al posto di baie da 300: coste ovali e bucherellate, sabbia larga 250 m, gole che erano grana
-        campo = lambda seme, lato, beta, corte, lunghe: Campo(self.SEME + seme, lato, n=1024, beta=beta, minimo=lato / lunghe, massimo=lato / corte)
-        caso = {"baie": campo(41, 9000.0, 1.9, 260.0, 2600.0), "denti": campo(42, 3000.0, 1.4, 60.0, 300.0),
-                "creste": campo(43, 6000.0, 1.7, 150.0, 1300.0), "sassi": campo(44, 2000.0, 1.3, 90.0, 330.0)}
+        caso = {"baie": Campo(self.SEME + 41, 9000.0, n=1024, beta=1.6, minimo=260.0, massimo=1500.0),
+                "denti": Campo(self.SEME + 42, 3000.0, n=1024, beta=1.2, minimo=40.0, massimo=240.0),
+                "creste": Campo(self.SEME + 43, 6000.0, n=1024, beta=1.5, minimo=150.0, massimo=900.0),
+                "sassi": Campo(self.SEME + 44, 2000.0, n=1024, beta=1.1, minimo=60.0, massimo=250.0)}
         n16, p16 = 4096, self.LATO / 4096
         x, z = self.centri(self.X0, self.Z0, p16, n16)
         terra = np.zeros(x.shape, bool)
@@ -256,12 +226,6 @@ class Contorno(Alta):
         for fx, fz, fr, _ in FARAGLIONI:
             vicino = (np.abs(x - fx) < 2.0 * fr) & (np.abs(z - fz) < 2.0 * fr)
             terra[vicino] |= np.hypot(x[vicino] - fx, z[vicino] - fz) < fr * (1.0 + 0.22 * np.clip(caso["denti"](x[vicino] * 3.0, z[vicino] * 3.0), -1.5, 1.5))
-        for fx, fz, fr in ISOLOTTI:
-            vicino = (np.abs(x - fx) < 2.0 * fr) & (np.abs(z - fz) < 2.0 * fr)
-            terra[vicino] |= np.hypot(x[vicino] - fx, 1.25 * (z[vicino] - fz)) < fr * (1.0 + 0.3 * np.clip(caso["denti"](x[vicino] * 2.0, z[vicino] * 2.0), -1.5, 1.5))
-        # la costa mossa dal rumore era un setaccio di pozzette: tutta una fascia di 250 m risultava «riva», quindi sabbia nuda
-        # e acqua a macchie. Si leviga la linea e si riempiono i buchi: resta una riva sola, con baie vere
-        terra = ndimage.binary_fill_holes(ndimage.gaussian_filter(terra.astype(np.float32), 26.0 / p16) > 0.5)
         pezzi, _ = ndimage.label(terra)
         terra &= (np.bincount(pezzi.ravel()) >= 12)[pezzi]
         d = (ndimage.distance_transform_edt(terra) - ndimage.distance_transform_edt(~terra)).astype(np.float32) * p16

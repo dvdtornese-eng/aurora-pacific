@@ -202,12 +202,7 @@ func prova_le_quantita_approvate() -> void:
 	var edifici: int = 0
 	for x: Mezzo in b.installazioni.values():
 		edifici += int(not x is Batteria and not x is Veicolo)
-	uguale(edifici, 119, "edifici")
-	# «gli aeroporti devono essere molto più elaborati»: ogni campo ha le sue file di aerei, i suoi hangar e il suo villaggio
-	var scenario: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/modi/midway.json"))
-	for g: Array in [["base_nord", 40], ["aeroporto", 25], ["stazioni", 18], ["base_ovest", 14], ["base_est", 11]]:
-		var quanti: int = (scenario["edifici"] as Array).filter(func(e: Dictionary) -> bool: return e.get("gruppo", "") == g[0]).size()
-		verifica(quanti >= g[1], "%s: %d edifici" % [g[0], quanti])
+	uguale(edifici, 44, "edifici")
 	var a_terra: int = 0
 	var in_giro: int = 0
 	var scialuppe: int = 0
@@ -462,8 +457,6 @@ func prova_il_gregario_attacca_senza_sparire() -> void:
 		var b: Battaglia = _apri(4, {"aereo": tipo})
 		var attacchi: int = 0
 		var accanto: int = 0
-		var contati: int = 0
-		var senza: int = -30 * 60               # l'ultimo istante senza gregario
 		var massimo: float = 0.0
 		var sordo: int = 0
 		for i: int in 150 * 60:
@@ -475,17 +468,15 @@ func prova_il_gregario_attacca_senza_sparire() -> void:
 			_passo(b, c)
 			var lui: Aereo = b.primo_di(&"gregario")
 			if lui == null or not lui.vivo:
-				senza = i
 				continue
 			sordo += int(Ordini.gregari(b).is_empty())
 			if i < 80 * 60:
 				attacchi += int(Ordini.attacca_per_me(b))
 				massimo = maxf(massimo, lui.pos.distance_to(b.giocatore.pos))
-			elif i >= 100 * 60 and i - senza > 30 * 60:       # se lo abbattono, il sostituto arriva da quasi tre chilometri: gli si dà mezzo minuto
-				contati += 1
+			elif i >= 100 * 60:
 				# non un istante solo: mentre si batte per chi gioca prende la rincorsa e per qualche secondo passa i due chilometri (29/12)
 				accanto += int(lui.pos.distance_to(b.giocatore.pos) < 2000.0)
-		verifica(contati > 10 * 60 and accanto > contati * 8 / 10, "%s: con «copri» torna accanto e ci resta (%.0f s su %.0f)" % [tipo, accanto / 60.0, contati / 60.0])
+		verifica(accanto > 50 * 60 * 8 / 10, "%s: con «copri» torna accanto e ci resta (%.0f s su 50)" % [tipo, accanto / 60.0])
 		verifica(attacchi > 5 * 60, "%s: con «attacca» attacca (%.0f s)" % [tipo, attacchi / 60.0])
 		# richiamato a 3 km si deve ancora girare: se vanno in versi opposti, in sei secondi si allontanano di altri 1400 m
 		verifica(massimo < Ordini.IN_VISTA + 1400.0, "%s: ma non sparisce (al massimo a %.0f m)" % [tipo, massimo])
