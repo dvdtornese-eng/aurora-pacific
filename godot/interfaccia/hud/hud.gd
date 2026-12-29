@@ -35,7 +35,8 @@ const NOMI_POSTI: Dictionary[StringName, String] = {
 const QUOTA_RADENTE_VIA: float = 130.0
 ## i raggi di carta e quadranti, in punti: telefono, tablet, computer. Nella Battaglia aperta la carta è due millimetri più larga (Davide, 29/12)
 const RAGGI: Array[Vector2] = [Vector2(46, 21), Vector2(62, 28), Vector2(78, 34)]
-const RAGGI_APERTA: Array[Vector2] = [Vector2(52, 21), Vector2(67, 28), Vector2(82, 34)]
+const RAGGI_APERTA: Array[Vector2] = [Vector2(52, 21), Vector2(67, 28), Vector2(82, 34)]    # con 340 punti di larghezza o più
+const COLONNA_FRASE: float = 150.0   ## punti: più stretta di così la frase dell'obiettivo andrebbe a capo dentro le parole
 const AVVISO_CONFINE: float = 1000.0  ## m prima del bordo della mappa, andandoci incontro
 const AVVISO_TETTO: float = 150.0     ## m sotto la quota massima
 const INGRANDITA: float = 1.6         ## quanto cresce la carta toccata, coi suoi quadranti
@@ -87,7 +88,7 @@ var radio_rotta: RadioRotta
 var obiettivi: Obiettivi = Obiettivi.new()
 var tela: TelaHud                    ## l'immagine comune
 var radente: bool = false
-var aperta: bool = false             ## Battaglia aperta: nodi e piedi, barre grandi, mappa a tutto schermo. Il resto del gioco aspetta il sì di Davide
+var aperta: bool = false             ## nodi e piedi, barre grandi, mappa a tutto schermo: nati nella Battaglia aperta, dal 29/12 in ogni volo (Davide: «va trasportata nella campagna»)
 var grande: bool = false             ## la carta è stata toccata: lei e i quadranti sono ingranditi
 var filmato: bool = false            ## c'è un filmato: l'HUD sparisce (lo scrive InterfacciaVolo)
 var coperto: bool = false            ## c'è il taccuino aperto: l'HUD gli lascia il posto (lo scrive InterfacciaVolo)
@@ -282,7 +283,7 @@ func disponi() -> void:
 
 	# la carta coi tre quadranti attaccati. Col tocco sta in alto, dalla parte dove il pollice che vola non arriva: sotto la leva
 	# virtuale sparirebbe (22/12: anche sui tablet). Senza tocco, in basso a sinistra come sul cruscotto
-	var raggi: Vector2 = (RAGGI_APERTA if aperta else RAGGI)[0 if telefono else (1 if a_tocco else 2)]
+	var raggi: Vector2 = (RAGGI_APERTA if aperta and dim.x >= 340.0 else RAGGI)[0 if telefono else (1 if a_tocco else 2)]
 	_base_carta = raggi
 	var pausa_sopra: bool = stretto or not a_tocco
 	if grande:
@@ -309,7 +310,7 @@ func disponi() -> void:
 	var largo_r: float = 200.0 if telefono else (230.0 if a_tocco else 270.0)
 	if stretto:
 		largo_r = area.size.x - lato - 10.0
-	guida.senza_frase = stretto and grande
+	guida.senza_frase = stretto and (grande or largo_r < COLONNA_FRASE)
 	_largo_radio = minf(largo_r, dim.x / 3.0 - sx) if stretto and grande else largo_r
 	# la salute di chi gioca: in basso al centro, sotto l'aereo; sul telefono in piedi lì ci sono i pollici: sotto l'obiettivo
 	if stretto:
@@ -538,7 +539,7 @@ func aggiorna(delta: float) -> void:
 		_suolo_m = float((_dati.get("ambiente", {}) as Dictionary).get("suolo_m", 0.0))
 		_sagome = sagome_del_carico(carico_adesso(_dati, {}))
 		_scattati = 0
-		_apri(battaglia_aperta(p))
+		_apri(battaglia_vera(p))
 		ogni_obiettivi = 6 if Pacchetti.sul_telefono else 1
 		_quadro = []
 	if comandi != null:
@@ -796,8 +797,16 @@ static func pericolo(sul_suolo: float, salita: float, carrello: bool) -> bool:
 	return salita < -3.0 and sul_suolo < -salita * clampf(remap(-salita, 30.0, 70.0, 2.0, 5.0), 2.0, 5.0)
 
 
-## una collina o una scogliera sulla strada dei prossimi due secondi e mezzo: anche volando in piano
+## una collina, una scogliera o una nave sulla strada dei prossimi due secondi e mezzo: anche volando in piano
 static func muro_davanti(p: Partita, pos: Vector3, vel: Vector3) -> bool:
+	# le navi a pezzi di un quarto di secondo: `taglia` guarda dove finisce il tratto, uno lungo salterebbe lo scafo
+	var sotto: Vector3 = pos - Vector3(0.0, 3.0, 0.0)
+	for n: Nave in p.navi:
+		if Compiti.piano(n.pos, pos) > 600.0:
+			continue
+		for k: int in 10:
+			if n.taglia(sotto + vel * (k * 0.25), sotto + vel * ((k + 1) * 0.25)) >= 0.0:
+				return true
 	for s: float in [0.8, 1.6, 2.5]:
 		var q: Vector3 = pos + vel * s
 		var suolo: float = p.mondo.quota_suolo(q.x, q.z)
@@ -829,8 +838,8 @@ func _di_chi(m: Mezzo, io: Aereo) -> int:
 
 # ---------------------------------------------------------------- Battaglia aperta (Davide, 29/12)
 
-static func battaglia_aperta(p: Partita) -> bool:
-	return aperta_prova == 1 if aperta_prova >= 0 else (p is Battaglia and (p as Battaglia).infinita != null)
+static func battaglia_vera(p: Partita) -> bool:
+	return aperta_prova == 1 if aperta_prova >= 0 else p is Battaglia
 
 
 func _apri(si: bool) -> void:
@@ -885,6 +894,12 @@ func mappa_intera() -> MappaIntera:
 			if x == io or not x.vivo or x.visto_come == &"niente" or x is Ordigno or (x is Batteria and (x as Batteria).a_bordo != null):
 				continue
 			m.contatti.append({"pos": Vector2(x.pos.x, x.pos.z), "chi": _di_chi(x, io), "genere": Segni.genere(x)})
+			if not x is Aereo and segni.obiettivi.has(x.id) and obiettivi.fronti.is_empty():
+				m.mete.append(Vector2(x.pos.x, x.pos.z))
+	for l: Vector3 in segni.luoghi:
+		m.mete.append(Vector2(l.x, l.z))
+	if p is Battaglia:
+		m.luoghi = (p as Battaglia)._dati.get("luoghi", [])
 	m.fronti = obiettivi.fronti
 	m.fronte = segni.fronte
 	return m

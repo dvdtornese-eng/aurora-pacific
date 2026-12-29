@@ -23,7 +23,7 @@
  "scena": "res://mezzi/edifici/hangar_idrovolanti/hangar_idrovolanti.tscn",
  "dal": "1941-08-01",
  "al": "1945-08-15",
- "licenza": "meshy",
+ "licenza": "cc0",
  "triangoli": {
   "vicino": 11598,
   "lontano": 778,

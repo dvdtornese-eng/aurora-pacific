@@ -343,6 +343,9 @@ func _partita_finita(_esito: StringName) -> void:
 	if scena != &"volo" or Sessione.in_ripresa():
 		return
 	var p: Partita = Sessione.partita
+	# il risultato si salva subito: chiudere il gioco nei secondi dopo, o lasciare la rivista, non lo deve perdere
+	if esiste(&"debriefing"):
+		FineVolo.conta(p, missione)
 	if _finale != null and _finale.call(&"pronta"):
 		_finale.call(&"prepara")
 		var fine: int = p.passo_n

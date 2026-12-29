@@ -27,6 +27,8 @@ uniform sampler2D maschere : repeat_disable, filter_linear_mipmap;       // R st
 uniform sampler2D dettagli : repeat_enable, filter_linear_mipmap_anisotropic;   // R chiome, G grana, B pareti
 uniform sampler2D t_rumore : filter_linear_mipmap;
 uniform vec4 area_quote;            // x0, z0, largo, lungo della mappa larga
+uniform sampler2D quote_fine : repeat_disable, filter_linear;           // le stesse quote a pochi metri, con la riva vera
+uniform vec4 area_fine = vec4(0.0);  // il loro riquadro; spento = largo zero
 uniform vec4 area;                  // lo stesso per albedo e maschere (mappa larga o area fitta)
 uniform vec2 scala_quote;           // quota di R = 0, escursione
 uniform float celle = 16.0;
@@ -53,6 +55,12 @@ vec2 uv_quote(vec2 p) {
 }
 
 float leggi_quota(vec2 p) {
+	if (area_fine.z > 0.0) {
+		vec2 u = (p - area_fine.xy) / area_fine.zw;
+		if (u.x > 0.0 && u.y > 0.0 && u.x < 1.0 && u.y < 1.0) {
+			return quota_di(quote_fine, u) * scala_quote.y + scala_quote.x;
+		}
+	}
 	return quota_di(quote, uv_quote(p)) * scala_quote.y + scala_quote.x;
 }
 
@@ -231,7 +239,7 @@ void fragment() {
 	}
 
 	// ---- la riva: sabbia bagnata e, sotto il filo dell'acqua, il colore del bassofondo ----
-	float bagnata = 1.0 - smoothstep(0.15, 0.7, h);
+	float bagnata = 1.0 - smoothstep(0.25, 1.1, h);
 	col *= mix(vec3(1.0), vec3(0.68, 0.65, 0.58), bagnata);
 	col = mix(col, vec3(0.13, 0.30, 0.27), smoothstep(0.0, 1.3, -h) * 0.8);
 	float ruvido = mix(0.95, 0.35, bagnata * step(-0.2, h));

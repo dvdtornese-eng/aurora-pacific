@@ -1,0 +1,171 @@
+extends Prova
+## Davide, 29/12: il fuoco delle navi «può aumentare del doppio… non come quantità delle origini del fuoco, ma come intensità»; «si devono vedere
+## un po' più i lampi alla partenza e un po' meno i traccianti di ciò che arriva da terra… solo la linea un po' prima che arrivi verso la tua
+## posizione». Un minuto di Battaglia aperta contato come lo si vede: lampi, linee e scoppi.
+
+const SECONDI: float = 60.0
+const LINEE_PRIMA: float = 1.9        ## lampi e linee al secondo della portaerei a 1500 m com'era il 28/12, contati con questa stessa prova
+const SCOPPI_PRIMA: float = 2.0       ## e scoppi al secondo attorno a chi gioca
+
+var lampi: int = 0
+var linee: int = 0
+var insieme: int = 0        ## il massimo di linee in cielo della nave guardata
+var scoppi: int = 0
+var accese: int = 0         ## il massimo di lampi accesi insieme, di tutti
+
+
+## un minuto con chi gioca fermo a `metri` da `chi` (una nave o una postazione a terra); `sola`: nessun altro spara
+func _minuto(metri: float, terra: bool, sola: bool) -> void:
+	var b := Battaglia.new()
+	b.prepara(Modi.missione(&"atollo", {"aereo": "f4f", "seme": 3}), 3)
+	b.sorpresa = false
+	var qui: Mezzo = null
+	if terra:
+		for x: Batteria in b.batterie:
+			if x.a_bordo == null and x.squadra != b.giocatore.squadra and Batteria.MITRAGLIERE.has(x.arma):
+				qui = x
+				break
+	else:
+		for n: Nave in b.navi:
+			if n.squadra != b.giocatore.squadra and n.classe == &"portaerei":
+				qui = n
+				break
+	verifica(qui != null, "nella Battaglia aperta c'è chi spara")
+	for x: Batteria in b.batterie:
+		x.accesa = true
+		if sola and x != qui and x.a_bordo != qui:
+			x.vivo = false
+	if sola:
+		for n: Nave in b.navi:
+			n.vivo = n.vivo and n == qui
+	Mondo.scorre = false
+	Mondo.tempo = 100.0
+	Mondo.metti_origine(qui.pos)
+	var fx: Effetti = (load("res://effetti/effetti.tscn") as PackedScene).instantiate() as Effetti
+	radice.add_child(fx)
+	var camera := Camera3D.new()
+	radice.add_child(camera)
+	fx.imposta_profilo(load("res://profili/mobile.tres") as ProfiloGrafico)
+	fx.imposta_camera(camera)
+	fx._batterie = b.batterie
+	fx.aerei.giocatore = b.giocatore.id
+	var palco := Node3D.new()
+	radice.add_child(palco)
+	var v := VistaAereo.new()
+	palco.add_child(v)
+	v.prepara(b.giocatore, load("res://profili/mobile.tres") as ProfiloGrafico)
+	fx.metti_viste({b.giocatore.id: v} as Dictionary[int, VistaMezzo])
+	var suoi: Dictionary = {qui.id: true}
+	for x: Batteria in b.batterie:
+		if x.a_bordo == qui:
+			suoi[x.id] = true
+	lampi = 0
+	linee = 0
+	insieme = 0
+	accese = 0
+	var scoppiati: int = b.fuoco_bordo.scoppiati
+	var t: Traccianti = fx.traccianti
+	b.giocatore.vel = Vector3(0.0, 0.0, -110.0)
+	for i: int in int(SECONDI / Partita.DT):
+		b.giocatore.pos = qui.pos + Vector3(metri * 0.97, metri * 0.24, 0.0)
+		b.eventi.clear()
+		b.fuoco_bordo.passo(Partita.DT, b)
+		b.passo_n += 1
+		Mondo.tempo += Partita.DT
+		fx._primo_passo = -1
+		for e: Evento in b.eventi:
+			var l: int = t._vampa_n
+			var c: int = t._numero
+			fx.evento(e)
+			if suoi.has(e.chi):
+				lampi += t._vampa_n - l
+				linee += t._numero - c
+		var ora: int = 0
+		for n: int in t._colpi:
+			ora += int(suoi.has(t._chi[n]) and t._nato[n] <= Mondo.tempo and t._fine[n] >= Mondo.tempo)
+		insieme = maxi(insieme, ora)
+		var luci: int = 0
+		for f: float in t._vampa_fino:
+			luci += int(f > Mondo.tempo)
+		accese = maxi(accese, luci)
+	scoppi = b.fuoco_bordo.scoppiati - scoppiati
+	fx.queue_free()
+	camera.queue_free()
+	palco.queue_free()
+
+
+## lampi e linee si contano sulla portaerei da sola: nella mappa nuova le navi sono così vicine che le bocche vanno a quelle più accosto.
+## Gli scoppi davanti a chi gioca invece sono di tutta la flotta (29/12)
+func prova_una_portaerei_a_1500_metri() -> void:
+	_minuto(1500.0, false, true)
+	verifica(lampi / SECONDI >= LINEE_PRIMA * 2.0, "lampi almeno il doppio di prima (%.1f al secondo)" % (lampi / SECONDI))
+	verifica(linee / SECONDI >= LINEE_PRIMA * 1.7 and linee / SECONDI <= 4.6, "linee circa il doppio (%.1f al secondo)" % (linee / SECONDI))
+	verifica(insieme <= 5 and insieme >= 4, "e in cielo mai più di 5 insieme (%d)" % insieme)
+	_minuto(1500.0, false, false)
+	verifica(scoppi / SECONDI >= SCOPPI_PRIMA * 1.8 and scoppi / SECONDI <= 8.0, "scoppi il doppio (%.1f al secondo)" % (scoppi / SECONDI))
+	verifica(FuocoDiBordo.CANNE == 48 and FuocoDiBordo.POSTI[&"portaerei"] == 16, "le bocche restano quelle: aumenta il ritmo")
+
+
+func prova_da_vicino_non_diventa_un_muro() -> void:
+	_minuto(700.0, false, false)
+	verifica(insieme <= 5, "anche da vicino mai più di 5 linee insieme (%d)" % insieme)
+	verifica(scoppi / SECONDI <= FuocoDiBordo.SCOPPI_MASSIMI * 1.1, "gli scoppi si fermano a sette al secondo (%.1f)" % (scoppi / SECONDI))
+	verifica(accese < Traccianti.VAMPE / 2, "l'anello dei lampi ne tiene il doppio (%d)" % accese)
+
+
+func prova_una_postazione_a_terra() -> void:
+	_minuto(900.0, true, true)
+	verifica(lampi / SECONDI >= 5.0, "i lampi si vedono (%.1f al secondo)" % (lampi / SECONDI))
+	verifica(insieme == 1 and linee / SECONDI <= 1.6, "una linea sola per volta (%d, %.1f al secondo)" % [insieme, linee / SECONDI])
+
+
+## un colpo solo verso chi gioca: subito il lampo, la linea dalla metà del volo in poi; se arriva prima di farsi vedere non compare
+func prova_la_linea_solo_quando_sta_per_arrivare() -> void:
+	var t := Traccianti.new()
+	radice.add_child(t)
+	Mondo.scorre = false
+	Mondo.metti_origine(Vector3.ZERO)
+	Mondo.tempo = 100.0
+	var id: int = t.spara(Vector3.ZERO, Vector3(0.0, 0.0, -750.0), 1.1, &"contraerea_25", 9, 0.0, 100.0, 0.9)
+	uguale(t.in_volo(), 0, "appena sparato la linea non c'è")
+	Mondo.tempo = 101.0
+	uguale(t.in_volo(), 1, "nell'ultima metà del volo sì")
+	vicino(t._da[id % Traccianti.COLPI].z, -675.0, 0.5, "e nasce a mezza strada")
+	Mondo.tempo = 102.2
+	uguale(t.in_volo(), 0, "poi il cielo è pulito")
+	Mondo.tempo = 200.0
+	id = t.spara(Vector3.ZERO, Vector3(0.0, 0.0, -750.0), 1.1, &"contraerea_25", 9, 0.0, 200.0, 0.9)
+	Mondo.tempo = 200.4
+	uguale(t.a_segno(9, Vector3(0.0, 0.0, -300.0)), id, "colpisce qualcuno prima di farsi vedere")
+	Mondo.tempo = 201.2
+	uguale(t.in_volo(), 0, "e la linea non compare più")
+	t.queue_free()
+
+
+## Davide, 29/12: polvere dietro ai mezzi a terra in marcia
+func prova_polvere_dietro_ai_mezzi_in_marcia() -> void:
+	Mondo.scorre = false
+	Mondo.metti_origine(Vector3.ZERO)
+	Mondo.tempo = 100.0
+	var fx: Effetti = (load("res://effetti/effetti.tscn") as PackedScene).instantiate() as Effetti
+	radice.add_child(fx)
+	var camera := Camera3D.new()
+	radice.add_child(camera)
+	fx.imposta_profilo(load("res://profili/mobile.tres") as ProfiloGrafico)
+	fx.imposta_camera(camera)
+	var carro := Aereo.new()
+	carro.id = 5
+	carro.tipo = &"sherman"
+	carro.pos = Vector3(0.0, 2.0, -200.0)
+	carro.vel = Vector3.ZERO
+	var prima: int = fx.scoppi._colpetto_n
+	fx.veicoli._polvere(carro)
+	uguale(fx.scoppi._colpetto_n, prima, "fermo: niente polvere")
+	carro.vel = Vector3(7.0, 0.0, 0.0)
+	for i: int in 60:
+		Mondo.tempo += 1.0 / 30.0
+		fx.veicoli._polvere(carro)
+	var sbuffi: int = fx.scoppi._colpetto_n - prima
+	verifica(sbuffi >= 6 and sbuffi <= 10, "in marcia: uno sbuffo ogni quarto di secondo (%d in due secondi)" % sbuffi)
+	fx.queue_free()
+	camera.queue_free()

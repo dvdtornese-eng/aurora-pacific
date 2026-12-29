@@ -108,6 +108,24 @@
  },
  "pezzi": [
   {
+   "gruppo": "cabina",
+   "scatola": [
+    [
+     -1.2,
+     1.2
+    ],
+    [
+     -1.3,
+     1.1
+    ],
+    [
+     -5.5,
+     -2.4
+    ]
+   ],
+   "materiale": "^cabina"
+  },
+  {
    "nodo": "via",
    "nota": "stelle, barre, sigle e segni di missione appoggiati",
    "materiale": "Palette.*001",
@@ -773,6 +791,50 @@
    ]
   },
   {
+   "nodo": "via",
+   "materiale": "Palette.*001",
+   "facce": [
+    304,
+    304
+   ],
+   "scatola": [
+    [
+     -0.82,
+     0.82
+    ],
+    [
+     0.72,
+     1.03
+    ],
+    [
+     -4.75,
+     -4.25
+    ]
+   ]
+  },
+  {
+   "nodo": "via",
+   "materiale": "Palette.*001",
+   "facce": [
+    192,
+    192
+   ],
+   "scatola": [
+    [
+     -0.82,
+     0.82
+    ],
+    [
+     0.7,
+     1.04
+    ],
+    [
+     -4.76,
+     -4.25
+    ]
+   ]
+  },
+  {
    "gruppo": "finestrini",
    "materiale": "Palette.*001",
    "facce": [
@@ -795,7 +857,6 @@
    ]
   },
   {
-   "gruppo": "finestrini",
    "materiale": "Palette.*001",
    "facce": [
     1280,
@@ -814,10 +875,11 @@
      -5.05,
      -4.3
     ]
-   ]
+   ],
+   "nodo": "via",
+   "nota": "finestrini solo dipinti: al loro posto il vetro ritagliato dalla pelle (vedi «nascoste»)"
   },
   {
-   "gruppo": "finestrini",
    "materiale": "Palette.*001",
    "facce": [
     512,
@@ -836,7 +898,9 @@
      -4.3,
      -3.5
     ]
-   ]
+   ],
+   "nodo": "via",
+   "nota": "finestrini solo dipinti: al loro posto il vetro ritagliato dalla pelle (vedi «nascoste»)"
   },
   {
    "gruppo": "motori",
@@ -927,7 +991,10 @@
       3.4,
       8.8
      ],
-     "raggio": [0.138, 0.035],
+     "raggio": [
+      0.138,
+      0.035
+     ],
      "mezza_altezza": 0.3
     }
    ]
@@ -1024,6 +1091,27 @@
    "colore": "#30352A",
    "dentro": 0.015,
    "triangoli": 800
+  },
+  {
+   "gruppo": "fusoliera",
+   "nota": "attorno ai piloti",
+   "scatola": [
+    [
+     0,
+     1.3
+    ],
+    [
+     -1.4,
+     1.3
+    ],
+    [
+     -5.6,
+     -3.1
+    ]
+   ],
+   "colore": "#5E6B4A",
+   "dentro": 0.012,
+   "triangoli": 3000
   }
  ],
  "triangoli": {
@@ -1045,7 +1133,8 @@
   "portelli": 108,
   "carrello": 1100,
   "vetro": 1500,
-  "lontano": 2800
+  "lontano": 2800,
+  "cabina": 600
  },
  "lontano": [
   "fusoliera",
@@ -1536,7 +1625,7 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "https://sketchfab.com/3d-models/ec9cd1afbdab41c7a080d32f28a76a77 «Martin B-26G Marauder — 43-34581»",
+   "origine": "https://sketchfab.com/3d-models/ec9cd1afbdab41c7a080d32f28a76a77 «Martin B-26G Marauder — 43-34581»; sedili e cruscotto della cabina da https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798 «North American B-25J Mitchell»",
    "autore": "mgg8 (Sketchfab)",
    "licenza": "cc0",
    "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026",
@@ -1555,7 +1644,7 @@
   "dal": "1942-04-01",
   "al": "1943-12-31",
   "licenza": "cc0",
-  "tettuccio": "opaco",
+  "tettuccio": "trasparente",
   "uso": "Bombardiere medio dell'esercito americano: i quattro che attaccano le portaerei a Midway col siluro (op3-m2, op3-g2).",
   "lontano_da": 420,
   "elica_raggio": 2.056,
@@ -1626,10 +1715,41 @@
      0.4
     ]
    ],
-   "dorso": [[0.5, 2.64, -0.04]],
-   "ala": [[4.46, 1.31, 0.51]],
-   "muso": [[0.0, 1.6, -3.34]],
-   "coda": [[0.0, 3.54, 9.1]]
+   "dorso": [
+    [
+     0.5,
+     2.64,
+     -0.04
+    ]
+   ],
+   "ala": [
+    [
+     4.46,
+     1.31,
+     0.51
+    ]
+   ],
+   "muso": [
+    [
+     0.0,
+     1.6,
+     -3.34
+    ]
+   ],
+   "coda": [
+    [
+     0.0,
+     3.54,
+     9.1
+    ]
+   ],
+   "occhi": [
+    [
+     -0.3,
+     0.885,
+     -4.12
+    ]
+   ]
   },
   "da_rifare": [
    "L'originale è una G del 1944, riportata alla prima serie: restano il muso di vetro e la torretta di coda più tardi, e la presa d'aria sui motori più grande.",
@@ -1641,5 +1761,200 @@
    "livrea": "Sei stelle e matricola gialla sulla fusoliera: Susie-Q, 40-1391, 408ª squadriglia, pacificwrecks.com/aircraft/b-26/40-1391.html. Misura e posto esatti della matricola [DA VERIFICARE]"
   }
  },
- "cerniere": {"Equilibratore": {"asse": "x", "a": [-3.9, 1.112, 8.396], "b": [3.9, 1.112, 8.396]}}
+ "cerniere": {
+  "Equilibratore": {
+   "asse": "x",
+   "a": [
+    -3.9,
+    1.112,
+    8.396
+   ],
+   "b": [
+    3.9,
+    1.112,
+    8.396
+   ]
+  }
+ },
+ "nascoste": [
+  {
+   "gruppo": "fusoliera",
+   "tutte": true,
+   "vetro": true,
+   "nota": "parabrezza, i due lati",
+   "scatola": [
+    [
+     0.06,
+     0.76
+    ],
+    [
+     0.55,
+     1.25
+    ],
+    [
+     -4.96,
+     -4.3
+    ]
+   ],
+   "pianta": [
+    [
+     0.06,
+     -4.96
+    ],
+    [
+     0.69,
+     -4.96
+    ],
+    [
+     0.76,
+     -4.3
+    ],
+    [
+     0.38,
+     -4.3
+    ],
+    [
+     0.06,
+     -4.62
+    ]
+   ]
+  },
+  {
+   "gruppo": "fusoliera",
+   "tutte": true,
+   "vetro": true,
+   "nota": "finestrino del pilota, i due lati",
+   "scatola": [
+    [
+     0.33,
+     0.87
+    ],
+    [
+     0.55,
+     1.25
+    ],
+    [
+     -4.19,
+     -3.61
+    ]
+   ],
+   "pianta": [
+    [
+     0.33,
+     -4.19
+    ],
+    [
+     0.82,
+     -4.19
+    ],
+    [
+     0.87,
+     -3.61
+    ],
+    [
+     0.41,
+     -3.61
+    ]
+   ]
+  }
+ ],
+ "innesti": [
+  {
+   "file": "north-american-b-25-mitchell_aperto.glb",
+   "nome": "cabina",
+   "origine": {
+    "muso": "-y",
+    "apertura": 20.6,
+    "beccheggio": 0,
+    "centro": [
+     0,
+     2.14,
+     -1.68
+    ]
+   },
+   "nota": "pavimento, cruscotto e due sedili del B-25 dello stesso autore: l'originale non ha cabina",
+   "pezzi": [
+    {
+     "scatola": [
+      [
+       -0.62,
+       0.62
+      ],
+      [
+       0.1,
+       0.95
+      ],
+      [
+       -4.05,
+       -2.2
+      ]
+     ],
+     "facce": [
+      12,
+      12
+     ],
+     "materiale": "PaletteMaterial001"
+    },
+    {
+     "scatola": [
+      [
+       -0.6,
+       0.6
+      ],
+      [
+       0.15,
+       1.0
+      ],
+      [
+       -4.05,
+       -2.7
+      ]
+     ],
+     "facce": [
+      64,
+      108
+     ],
+     "materiale": "PaletteMaterial001"
+    }
+   ],
+   "volte": [
+    {
+     "sposta": [
+      0,
+      -0.755,
+      -0.88
+     ]
+    }
+   ]
+  }
+ ],
+ "cruscotto": {
+  "disegno": "usa",
+  "scatola": [
+   [
+    -0.72,
+    0.44
+   ],
+   [
+    -0.3,
+    0.62
+   ],
+   [
+    -4.81,
+    -4.6
+   ]
+  ],
+  "centro": -0.27,
+  "alto": 0.6,
+  "largo": 1.0
+ },
+ "luce_cabina": {
+  "centro": [
+   0,
+   0.4,
+   -4.0
+  ],
+  "raggio": 1.9,
+  "minimo": 0.6
+ }
 }

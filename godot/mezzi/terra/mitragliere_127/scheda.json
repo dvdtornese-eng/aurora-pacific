@@ -23,7 +23,7 @@
  "scena": "res://mezzi/terra/mitragliere_127/mitragliere_127.tscn",
  "dal": "1941-12-07",
  "al": "1945-08-15",
- "licenza": "meshy",
+ "licenza": "cc0",
  "triangoli": {
   "vicino": 7998,
   "lontano": 558,

@@ -2,16 +2,18 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "Lo Zero del gioco (mezzi/aerei/a6m), creato con Meshy, file del Mac di Davide, fermo a terra col carrello fuori (strumenti/modelli/aereo_a_terra.py); autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]",
-   "autore": "Autore non trovato; modello creato con Meshy",
-   "licenza": "meshy",
-   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): quattro copie in fila, riduzione, copia da lontano, rovina."
+   "origine": "https://sketchfab.com/3d-models/d4c7c301d2754e9da0a37e9992886a2a «Mitsubishi A6M5 Zero — 61-120»: lo Zero del gioco (mezzi/aerei/a6m), fermo a terra col carrello fuori",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026",
+   "modifiche": "Blender 5.3 (strumenti/modelli/aereo_a_terra.py e prepara_edificio.py): via l'abitacolo che non si vede, vetri scuri, pale ferme a 30°, quattro copie in fila, riduzione, copia da lontano, rovina."
   },
   {
    "file": "*.webp",
-   "origine": "Texture dello Zero del gioco; sporco e bruciature dati dallo script",
-   "autore": "Autore non trovato; modello creato con Meshy",
-   "licenza": "meshy"
+   "origine": "https://sketchfab.com/3d-models/d4c7c301d2754e9da0a37e9992886a2a — texture dello stesso aereo nel gioco; sporco e bruciature dati dallo script",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
   }
  ]
 }

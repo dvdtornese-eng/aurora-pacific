@@ -203,10 +203,22 @@ def materiale(nome):
     return m
 
 
-def materiale_emette(nome, img=None, attributo=None):
-    """materiale che emette un'immagine o un attributo di vertice: per copiare i colori senza luci"""
+def materiale_emette(nome, img=None, attributo=None, normali=None, fessure=0.0):
+    """materiale che emette un'immagine o un attributo di vertice: per copiare i colori senza luci.
+    Con «normali» (un'immagine) la cottura delle normali prende anche il rilievo dipinto dell'originale.
+    Con «fessure» (metri) il colore si scurisce negli incavi più stretti di così: fra un sacco e l'altro"""
     m = materiale(nome)
     nt = m.node_tree
+    if normali:
+        b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+        b.inputs['Base Color'].default_value = (0, 0, 0, 1)
+        t, s, q = nt.nodes.new('ShaderNodeTexImage'), nt.nodes.new('ShaderNodeNormalMap'), nt.nodes.new('ShaderNodeTexImage')
+        t.image, q.image = img, normali
+        b.inputs['Emission Strength'].default_value = 1.0
+        nt.links.new(t.outputs[0], b.inputs['Emission Color'])
+        nt.links.new(q.outputs[0], s.inputs['Color'])
+        nt.links.new(s.outputs[0], b.inputs['Normal'])
+        return m
     nt.nodes.clear()
     u = nt.nodes.new('ShaderNodeOutputMaterial')
     e = nt.nodes.new('ShaderNodeEmission')
@@ -215,6 +227,18 @@ def materiale_emette(nome, img=None, attributo=None):
         t = nt.nodes.new('ShaderNodeTexImage')
         t.image = img
         nt.links.new(t.outputs[0], e.inputs[0])
+        if fessure:
+            o, x = nt.nodes.new('ShaderNodeAmbientOcclusion'), nt.nodes.new('ShaderNodeVectorMath')
+            o.inputs['Distance'].default_value = fessure
+            o.samples = 24
+            p = nt.nodes.new('ShaderNodeMath')
+            p.operation = 'POWER'
+            p.inputs[1].default_value = 1.6
+            nt.links.new(o.outputs['AO'], p.inputs[0])
+            x.operation = 'SCALE'
+            nt.links.new(t.outputs[0], x.inputs[0])
+            nt.links.new(p.outputs[0], x.inputs['Scale'])
+            nt.links.new(x.outputs[0], e.inputs[0])
     elif attributo:
         a = nt.nodes.new('ShaderNodeAttribute')
         a.attribute_name = attributo
@@ -233,6 +257,16 @@ def immagine_colore(mat):
             if q.type == 'TEX_IMAGE':
                 return q.image
     return next(n.image for n in mat.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image.colorspace_settings.name == 'sRGB')
+
+
+def immagine_normali(mat):
+    """l'immagine delle normali di un originale, se ce l'ha"""
+    for n in mat.node_tree.nodes if mat else []:
+        if n.type == 'NORMAL_MAP' and n.inputs['Color'].links:
+            q = n.inputs['Color'].links[0].from_node
+            if q.type == 'TEX_IMAGE':
+                return q.image
+    return None
 
 
 def cuoci(basso, tipo, lato, alti=None, sporge=0.15, raggio=0.6, campioni=1, margine=8, alto_px=None, spazio='TANGENT'):

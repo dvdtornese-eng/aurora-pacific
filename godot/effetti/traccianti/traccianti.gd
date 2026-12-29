@@ -36,7 +36,7 @@ const VAMPE: int = 192          # posti dell'anello delle vampe
 const SBUFFI: int = 256         # posti dell'anello degli sbuffi
 const COLPI: int = 2048         # posti dell'anello dei colpi
 const DURATA_VAMPA: float = 0.045
-const DURATA_VAMPA_NAVE: float = 0.09      ## le bocche di bordo lampeggiano più a lungo: si devono vedere arrivando
+const DURATA_VAMPA_NAVE: float = 0.12      ## le bocche di bordo lampeggiano più a lungo: si devono vedere arrivando
 const MAI: float = 1.0e6        # «fermato dopo» di chi non ha toccato niente
 const G: float = 9.8
 const LENTO: float = 1.0                ## velocità a cui si guardano i colpi degli aerei: 1 = quella vera, come nel vecchio gioco (Davide, 24/12)
@@ -71,6 +71,7 @@ var _da: PackedVector3Array = []
 var _vel: PackedVector3Array = []
 var _k: PackedFloat32Array = []
 var _nato: PackedFloat64Array = []
+var _prima: PackedFloat32Array = []        # da quanti secondi volava quando si è fatto vedere
 var _fine: PackedFloat64Array = []
 var _chi: PackedInt32Array = []
 var _vita: PackedFloat32Array = []       # quanti secondi brucia
@@ -100,6 +101,7 @@ func _init() -> void:
 	_vel.resize(COLPI)
 	_k.resize(COLPI)
 	_nato.resize(COLPI)
+	_prima.resize(COLPI)
 	_fine.resize(COLPI)
 	_chi.resize(COLPI)
 	_vita.resize(COLPI)
@@ -140,7 +142,8 @@ func svuota() -> void:
 	_mm.visible_instance_count = 0
 
 
-func spara(da: Vector3, vel: Vector3, vita: float, tipo: StringName, chi: int = -1, k: float = 0.0, nato: float = Mondo.tempo) -> int:
+## `dopo`: il colpo si vede solo da quando è in volo da questi secondi (navi e terra), e da allora resta `vita`
+func spara(da: Vector3, vel: Vector3, vita: float, tipo: StringName, chi: int = -1, k: float = 0.0, nato: float = Mondo.tempo, dopo: float = 0.0) -> int:
 	var t: int = _tipo(tipo)
 	if t < 0 or not (da.is_finite() and vel.is_finite()) or vita <= 0.0:
 		return -1
@@ -149,7 +152,12 @@ func spara(da: Vector3, vel: Vector3, vita: float, tipo: StringName, chi: int = 
 	_numero += 1
 	var id: int = _numero * COLPI + n     # il posto si legge dall'id, e un id non torna mai
 	vita = minf(vita, _brucia[t] * (0.8 + 0.4 * _seme(id * 7)))      # nessuno si spegne insieme a un altro
+	if dopo > 0.0:
+		da = lungo_volo(da, vel, k, dopo) + Vector3(0.0, 0.5 * G * dopo * dopo, 0.0)     # il disegno va dritto
+		vel /= 1.0 + k * vel.length() * dopo
+		nato += dopo
 	_id[n] = id
+	_prima[n] = dopo
 	_da[n] = da
 	_vel[n] = vel
 	_k[n] = k
@@ -182,7 +190,7 @@ func ferma(id: int, tempo: float) -> void:
 		return     # il posto è già di un colpo più nuovo
 	var i: int = VAMPE + SBUFFI + n
 	var x: Transform3D = RenderingServer.multimesh_instance_get_transform(_rid, i)
-	_fermo[n] = clampf(tempo - _nato[n], 0.0, _vita[n])
+	_fermo[n] = clampf(tempo - _nato[n], 0.0, _vita[n]) if tempo >= _nato[n] else -1.0     # arrivato prima di farsi vedere: non compare
 	x.basis.z.y = _fermo[n]
 	RenderingServer.multimesh_instance_set_transform(_rid, i, x)
 	_fine[n] = -1.0
@@ -202,11 +210,11 @@ func a_segno(chi: int, pos: Vector3) -> int:
 		var v: float = _vel[n].length()
 		var strada: float = (pos - _da[n]).dot(_vel[n]) / v
 		var t: float = (exp(_k[n] * strada) - 1.0) / (_k[n] * v) if _k[n] > 1e-6 else strada / v
-		if t < 0.0 or t > ora - _nato[n] + 0.12:
+		if t < -_prima[n] or t > ora - _nato[n] + 0.12:
 			continue     # non ci è ancora arrivato
-		var cade: Vector3 = lungo_volo(_da[n], _vel[n], _k[n], t)
+		var dritto: Vector3 = _da[n] + _vel[n] / v * strada
 		# i colpi tesi di navi e terra non cadono nemmeno nel nucleo: si prova con e senza
-		var d: float = minf(cade.distance_squared_to(pos), (cade + Vector3(0.0, 0.5 * G * t * t, 0.0)).distance_squared_to(pos))
+		var d: float = minf(dritto.distance_squared_to(pos), (dritto - Vector3(0.0, 0.5 * G * (t + _prima[n]) * (t + _prima[n]), 0.0)).distance_squared_to(pos))
 		if d < meglio:
 			meglio = d
 			quale = _id[n]
@@ -268,11 +276,11 @@ func posti() -> int:
 	return _usati
 
 
-## quanti traccianti sono ancora in volo
+## quanti traccianti si vedono in volo adesso
 func in_volo() -> int:
 	var q: int = 0
-	for f: float in _fine:
-		q += 1 if f >= Mondo.tempo else 0
+	for n: int in _colpi:
+		q += int(_nato[n] <= Mondo.tempo and _fine[n] >= Mondo.tempo)
 	return q
 
 
