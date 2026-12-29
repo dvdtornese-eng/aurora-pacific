@@ -102,7 +102,7 @@ func _chiama(n: Node, metodo: StringName, valore: Variant) -> void:
 
 func _partita_iniziata(p: Partita) -> void:
 	_svuota()
-	Ritmo.metti(Ritmo.per(p.missione))
+	Ritmo.metti(Ritmo.per(p))
 	_scorreva = Mondo.scorre
 	Mondo.scorre = false
 	_tempo_che_fa(p)
