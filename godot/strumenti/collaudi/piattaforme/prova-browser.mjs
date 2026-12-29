@@ -454,7 +454,8 @@ async function tappa(motore, server, quale, nome, dove) {
       if (pagina.chiusa) throw new Error('la pagina si è chiusa da sola (memoria finita?)');
       righe = await pagina.valuta(() => (window.__spia ? window.__spia.righe : null));
       if (!righe) throw new Error('la pagina è ripartita da capo (memoria finita?)');
-      if (righe.some((r) => r.includes(`SCENA ${s}`))) return secondi();
+      // «briefing|volo»: dalla prima schermata VOLA porta nella Battaglia aperta, che non ha briefing
+      if (s.split('|').some((n) => righe.some((r) => r.includes(`SCENA ${n}`)))) return secondi();
       if (await pagina.valuta(() => window.__spia?.persa)) throw new Error(`il browser ha tolto la scheda grafica al gioco prima della scena «${s}»`);
       if (Date.now() > fine) throw new Error(`dopo ${attesa / 1000} s la scena «${s}» non è arrivata`);
       await pausa(500);
@@ -520,11 +521,11 @@ async function tappa(motore, server, quale, nome, dove) {
       esito.attesa = a;
       // il percorso di chi gioca, nella stessa pagina: la memoria si somma e si vede se basta
       const compila = () => pagina.valuta(() => Math.round(window.__spia.compila));
-      esito.briefing_s = await vola('menu', 'briefing');
+      esito.briefing_s = await vola('menu', 'briefing|volo');
       for (const r of (await pagina.valuta(() => window.__spia.righe)).filter((x) => x.startsWith('ATTESA '))) console.log(`       ${nome}: ${r}`);
       await pausa(8000);
       await foto('briefing');
-      esito.decollo_s = await vola('briefing', 'volo');
+      esito.decollo_s = righe.some((r) => r.includes('SCENA volo')) ? esito.briefing_s : await vola('briefing', 'volo');
       // uno shader nuovo a battaglia cominciata è un gioco che si ferma un attimo: qui si contano
       await pausa(5000);
       await pagina.valuta(() => { window.__spia.in_volo = true; });   // da qui si contano (quelli vuoti di programmi.js no)
@@ -549,7 +550,7 @@ async function tappa(motore, server, quale, nome, dove) {
         await pagina.vai(`${server.via()}${come}`);
         const menu = await scena('menu') - da, al_menu = await compila();
         await foto(`ritorno-${volta + 1}`);
-        const tocco = secondi(), briefing = await vola('menu', 'briefing') - tocco;
+        const tocco = secondi(), briefing = await vola('menu', 'briefing|volo') - tocco;
         (esito.ritorni ||= []).push({ come, menu_s: menu, briefing_s: briefing, compila_ms: [al_menu, await compila() - al_menu] });
         console.log(`       ${nome}: di nuovo, ${come || 'in anticipo'}: menu in ${menu.toFixed(1)} s, briefing ${briefing.toFixed(1)} s dopo il tocco, fermo per gli shader ${esito.ritorni.at(-1).compila_ms.join(' + ')} ms, programmi ${await conto()}`);
         for (const r of righe.filter((x) => x.startsWith('ATTESA '))) console.log(`       ${nome}: ${r}`);

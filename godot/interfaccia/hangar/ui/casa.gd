@@ -21,6 +21,7 @@ const MIRA: float = 0.26     ## dove lo porta: a che altezza della carta
 const NASTRI: Dictionary[StringName, String] = {&"campagna": "YOUR MISSION", &"atollo": "BATTLE UNDER WAY", &"giorno": "TODAY ONLY"}
 const SEGNI: String = "res://interfaccia/hangar/ui/segni/%s.svg"
 const LATO: float = 46.0                             ## punti: le icone in alto
+const CARTA_PARLANTE: float = 104.0                  ## punti: sotto, una carta piccola porta solo figura e nome
 const CORPO_TITOLO: float = 44.0                     ## punti: il titolo della carta in primo piano (si stringe se non ci sta)
 const CORPO_VOLA: float = 36.0
 const FRECCE: float = 34.0                           ## punti: il posto delle tre frecce dentro VOLA
@@ -192,11 +193,13 @@ func _prepara_primo_piano() -> void:
 	tasto_vola.focus_neighbor_top = NodePath("..")
 
 
-## la porta dello studio delle missioni: c'è solo se il menu la chiede (il sito lo apre solo all'amministratore)
+## la porta della Regia: c'è solo se il menu la chiede. Con la scritta, perché si trovi senza indovinare
 func mostra_studio() -> void:
 	if not angoli.has(&"studio"):
-		angoli[&"studio"] = _tasto(&"studio", "tondo", "studio")
-		MosseUI.premi(angoli[&"studio"])
+		var b: Button = _tasto(&"studio", "targa", "studio")
+		b.text = "Regia"
+		angoli[&"studio"] = b
+		MosseUI.premi(b)
 
 
 func _gesto(e: InputEvent) -> void:
@@ -318,8 +321,14 @@ func impagina(area: Rect2, p: float) -> void:
 	for b: Button in _in_alto():
 		KitMenu.vesti(b, p)
 		b.add_theme_constant_override("icon_max_width", int(22.0 * p))
-		b.size = Vector2(lato, lato)
-		x -= lato
+		var largo_tasto: float = lato
+		if not b.text.is_empty():                      # la Regia: segno e nome, larga quanto serve
+			KitMenu.carattere(b, TemaUI.forte(), 16.0 * p)
+			b.add_theme_constant_override("h_separation", int(6.0 * p))
+			b.size = Vector2(0.0, lato)
+			largo_tasto = maxf(lato, b.get_combined_minimum_size().x)
+		b.size = Vector2(largo_tasto, lato)
+		x -= largo_tasto
 		b.position = Vector2(x, area.position.y)
 		x -= spazio * 0.9
 	# in alto a sinistra la targa del pilota
@@ -663,6 +672,8 @@ func _carte(p: float) -> void:
 	_stelle_campagna = StellaUI.fila(Archivio.missione(SceltaVolo.missione_campagna)["stelle"], 13.0, p)
 	campagna.add_child(_stelle_campagna)
 	_stelle_campagna.position = Vector2(margine, cime[&"campagna"] - 13.0 * p)
+	# su una carta stretta missione e stelle si leggono a fatica e coprono la figura: lì restano figura e nome
+	_stelle_campagna.visible = campagna.size.x >= CARTA_PARLANTE * p
 	for coppia: Array in [[_missione, campagna, str(SceltaVolo.dati_missione(SceltaVolo.missione_campagna)["nome"]), _stelle_campagna.position.y - p],
 			[_aereo_in_sala, tasti[&"hangar"], _nome_aereo, cime[&"hangar"] + p]]:
 		var l: Label = coppia[0]
@@ -675,8 +686,7 @@ func _carte(p: float) -> void:
 		var righe: int = clampi(int((fondo - 4.0 * p) / riga), 0, 2)
 		KitMenu.carattere(l, font, corpo)
 		l.text = coppia[2]
-		# su una carta stretta il nome dell'aereo coprirebbe la figura: lì basta la figura
-		l.visible = righe > 0 and not l.text.is_empty() and (l != _aereo_in_sala or c.size.x >= 104.0 * p)
+		l.visible = righe > 0 and not l.text.is_empty() and c.size.x >= CARTA_PARLANTE * p
 		l.max_lines_visible = maxi(1, righe)
 		l.clip_text = true
 		l.add_theme_constant_override("line_spacing", int(-3.0 * p))

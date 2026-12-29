@@ -61,6 +61,11 @@ func _cambia(dove: int) -> void:
 
 func _prepara(caso: String) -> void:
 	match caso.get_slice("_", 0):
+		"web":       # la fila in alto com'è nel browser: esci e Regia accanto alle opzioni
+			if not _menu.casa.angoli.has(&"esci"):
+				_menu.casa.angoli[&"esci"] = _menu.casa._tasto(&"esci", "tondo", "esci")
+			_menu.casa.mostra_studio()
+			_menu.impagina()
 		"hangar":
 			_menu.apri_hangar()
 			if caso.begins_with("hangar_2"):
