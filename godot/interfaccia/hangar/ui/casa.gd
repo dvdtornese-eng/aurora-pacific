@@ -212,8 +212,10 @@ func _scritte() -> void:
 func _inviti(p: float) -> void:
 	var prese: int = 0
 	var missioni: Array[StringName] = SceltaVolo.campagna()
+	var carriera: Dictionary = Archivio.conto().leggi_carriera()     # una lettura sola: ogni lettura copia tutto
+	var fatte: Dictionary = RegoleCarriera.missioni(carriera)
 	for id: StringName in missioni:
-		for s: Variant in Archivio.missione(id)["stelle"]:
+		for s: Variant in fatte.get(String(id), {}).get("stelle", []):
 			prese += 1 if int(s) > 0 else 0
 	var tessera: Button = tasti[&"campagna"]
 	conto_stelle.visible = prese > 0                     # «0 su 240» non invoglia nessuno
@@ -244,7 +246,7 @@ func _inviti(p: float) -> void:
 	segno_oggi.add_theme_stylebox_override("panel", tondo)
 	segno_oggi.size = Vector2(10.0, 10.0) * p
 	segno_oggi.position = Vector2(battaglie.size.x - 16.0 * p, 7.0 * p)
-	segno_oggi.visible = Archivio.sopravvivenza().get("giorno", {}).get("d", "") != ModoSopravvivenza.oggi()
+	segno_oggi.visible = carriera.get("sopravvivenza", {}).get("giorno", {}).get("d", "") != ModoSopravvivenza.oggi()
 
 
 ## la prima stella che manca alla missione scelta, se qualcuna c'è già: la si riprova per prenderla
