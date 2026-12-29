@@ -24,7 +24,7 @@
  "dal": "1942-10-01",
  "al": "1945-12-31",
  "licenza": "cc0",
- "tettuccio": "opaco",
+ "tettuccio": "trasparente",
  "uso": "trasporto alleato da scortare: op5-m2 (Wau, 6 febbraio 1943)",
  "lontano_da": 425,
  "elica_raggio": 1.753,
@@ -95,6 +95,13 @@
     11.37
    ]
   ],
+  "occhi": [
+   [
+    -0.36,
+    0.67,
+    -4.93
+   ]
+  ],
   "eliche": [
    [
     2.84,
@@ -119,10 +126,11 @@
  "ruote_fuori": 0.55,
  "materiali": [
   "vernice",
-  "vetro"
+  "vetro",
+  "cruscotto"
  ],
  "triangoli": {
-  "vicino": 38482,
+  "vicino": 38846,
   "lontano": 2585
  },
  "texture_px": 4096,

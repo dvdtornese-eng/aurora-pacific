@@ -75,8 +75,8 @@ void fragment() {
 	// sotto la schiuma l'acqua è piena di bolle: un chiarore verde azzurro, morbido, che dura di più
 	float bolle = disco * (1.0 - smoothstep(0.35, 1.0, f)) * 0.50 * (0.75 + 0.5 * larga.r) * (1.0 - 0.8 * v_dati.y);
 	float giorno = 1.0 - smoothstep(0.55, 0.95, copertura);
-	vec3 sole_bianco = mix(v_sole, vec3(dot(v_sole, vec3(0.3, 0.55, 0.15))), 0.45);
-	vec3 schiuma = BIANCO * (sole_bianco * (0.34 + 0.45 * max(sole_dir.y, 0.0)) * (0.35 + 0.65 * giorno) + v_cielo * 0.95) * (0.80 + 0.36 * filo);
+	vec3 sole_bianco = mix(v_sole, vec3(dot(v_sole, vec3(0.3, 0.55, 0.15))), 0.80);      // la schiuma resta bianca anche all'alba: con metà della tinta del sole diventava viola
+	vec3 schiuma = BIANCO * (sole_bianco * (0.22 + 0.24 * max(sole_dir.y, 0.0)) * (0.35 + 0.65 * giorno) + mix(v_cielo, vec3(dot(v_cielo, vec3(0.3, 0.55, 0.15))), 0.5) * 1.15) * (0.62 + 0.60 * filo);
 	// il carburante: una pellicola scura che spegne le onde piccole, con un'ombra di colori sul bordo
 	float olio = v_dati.y * disco * (1.0 - smoothstep(0.75, 1.0, v_dati.w)) * smoothstep(0.0, 0.10, v_dati.w) * 0.62;
 	vec3 nero = vec3(0.010, 0.012, 0.012) * (v_sole + v_cielo) + v_cielo * (0.05 + 0.05 * cos(vec3(0.0, 2.1, 4.2) + dentro * 21.0 + larga.g * 9.0));

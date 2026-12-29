@@ -20,6 +20,8 @@ const LANCIO: float = 950.0            ## m dalla nave
 const ERRORE_SILURO: float = 3.5 * Numeri.GRADI
 const RASO: float = 34.0               ## m sull'acqua per chi fa rimbalzare le bombe: sopra gli alberi di una nave da carico
 const LANCIO_RASO: float = 400.0       ## m dalla nave (Rodman: giù all'altezza degli alberi fra le 400 e le 600 iarde)
+const AFFONDA: float = 1.5             ## m sotto la pista: dove si mira per posarsi a mezzo metro al secondo
+const IN_ASSE: float = 600.0             ## m di lato: chi ha passato l'ultimo punto più in là di così non è in finale, ci deve ancora andare
 const TOCCA_A: float = 110.0           ## m dal capo della pista: dove posa le ruote chi atterra da solo
 const RALLENTA_DA: float = 2000.0      ## m prima: motori al minimo e carrello fuori
 const CODA_M: float = 350.0            ## m: un nemico in coda entro qui si fa sentire
@@ -71,6 +73,8 @@ static func passo(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 		_: _pattuglia_libera(b, g)
 	if sq.capo == null:
 		return
+	if not tesse:
+		b.inseguimento.rompe(b, g)
 	sq.aggiorna(dt, b.aerei)
 	sq.eventi.clear()
 	var stile: int = PilotaIA.STILI.get(g.compito.get("stile", ""), PilotaIA.Stile.LIBERO)
@@ -130,6 +134,7 @@ static func _vai(a: Aereo, meta: Vector3, vel: float, livellate: bool = false, v
 	it.ali_livellate = livellate
 	it.fuoco = false
 	it.bersaglio = -1
+	it.si_posa = false
 
 
 # ---- andare e tornare ----
@@ -461,6 +466,8 @@ static func _prede_di(b: Battaglia, g: GruppoMissione) -> Array[Aereo]:
 	var prede: Array[Aereo] = []
 	for nome: String in g.compito["gruppi"]:
 		prede.append_array(b.in_scena(StringName(nome)))
+	if g.ordinato == Ordini.Ordine.ATTACCA and Ordini.resta_in_vista(b, g):
+		prede = prede.filter(func(o: Aereo) -> bool: return Ordini.a_portata(b, o))
 	return prede
 
 
@@ -732,7 +739,7 @@ static func _atterra(b: Battaglia, g: GruppoMissione) -> void:
 	var qui: Vector3 = pista.dentro(a.pos)
 	if g.tappa < punti.size():
 		var meta: Vector3 = Campagna.punto(punti[g.tappa])
-		if piano(a.pos, meta) < 350.0 or (g.tappa == punti.size() - 1 and qui.z * lungo < pista.dentro(ultimo).z * lungo):
+		if piano(a.pos, meta) < 350.0 or (g.tappa == punti.size() - 1 and qui.z * lungo < pista.dentro(ultimo).z * lungo and absf(qui.x) < IN_ASSE):
 			g.tappa += 1
 		# si scende poco per volta: chi lasciava il giro voltato dall'altra parte arrivava basso sulle colline mentre ancora virava
 		meta.y += maxf(piano(a.pos, meta) - 400.0, 0.0) * SCENDE
@@ -748,13 +755,17 @@ static func _atterra(b: Battaglia, g: GruppoMissione) -> void:
 	var piede: Vector3 = pista.punto(0.0, tocca * lungo, Rullaggio.ruote(a.tipo))
 	var pende: float = (ultimo.y - piede.y) / maxf(piano(ultimo, piede), 1.0)
 	var mira: float = clampf(manca * 0.4, 140.0, 500.0)
+	var in_piano: bool = pista.pendenza == 0.0   # una pista in salita viene incontro alle ruote da sola
 	var avanti: Vector3 = pista.punto(0.0, (tocca + manca - mira) * lungo)
 	avanti.y = piede.y + maxf(manca - mira, 0.0) * pende
 	if manca - mira > 200.0:                    # il fondovalle può essere più alto della retta
 		avanti.y = maxf(avanti.y, b.mondo.quota_suolo(avanti.x, avanti.z) + 25.0)
+	if in_piano and manca < mira:               # mirando giusto alla quota delle ruote ci si avvicina sempre e non si tocca mai
+		avanti.y -= AFFONDA
 	_vai(a, avanti, g.velocita if manca > RALLENTA_DA else VoloLontano.scheda(a.tipo)[5] * VEL_TOCCO, manca < 500.0)
 	a.intento.dir = (avanti - a.pos).normalized()
 	a.intento.nota = &"in finale"
+	a.intento.si_posa = in_piano
 	a.comandi.carrello = manca < RALLENTA_DA
 
 

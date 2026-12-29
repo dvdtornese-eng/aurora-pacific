@@ -22,8 +22,10 @@ const SCHEDE: Dictionary = {
 	&"a5m": [0.68, 1.45, 1.8, 82.0, 106.0, 38.0, 135.0, 2.8, 0.65, 105.0, 3.141592653589793, 0.3],
 	&"ki43": [0.63, 1.45, 1.8, 92.0, 116.0, 44.0, 145.0, 3.1, 0.70, 110.0, 3.141592653589793, 0.3],
 	&"j2m": [0.45, 1.40, 2.0, 105.0, 138.0, 52.0, 175.0, 3.5, 0.85, 155.0, 3.141592653589793, 0.3],
+	&"j7w": [0.40, 1.40, 1.7, 118.0, 165.0, 58.0, 190.0, 3.6, 0.85, 170.0, 3.141592653589793, 0.3],
 	&"f4u": [0.47, 1.40, 2.1, 105.0, 138.0, 50.0, 175.0, 3.2, 0.85, 160.0, 3.141592653589793, 0.3],
 	&"f6f": [0.52, 1.40, 1.8, 100.0, 128.0, 48.0, 168.0, 3.1, 0.85, 155.0, 3.141592653589793, 0.3],
+	&"t28": [0.42, 1.40, 1.8, 96.0, 128.0, 42.0, 170.0, 2.8, 0.85, 150.0, 3.141592653589793, 0.3],
 	&"f4f": [0.50, 1.40, 1.5, 86.0, 108.0, 46.0, 162.0, 2.6, 0.85, 145.0, 3.141592653589793, 0.3],
 	&"p40": [0.45, 1.40, 1.8, 95.0, 122.0, 48.0, 172.0, 2.6, 0.85, 155.0, 3.141592653589793, 0.3],
 	&"p47": [0.40, 1.40, 1.9, 105.0, 140.0, 55.0, 180.0, 2.8, 0.95, 165.0, 3.141592653589793, 0.3],
@@ -260,13 +262,23 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	if banca_max < 1.5 and not it.ali_livellate:
 		# chi non si inclina oltre un tanto (bombardieri) gira quanto quella bancata permette: tirando di più salirebbe a spirale
 		virata = minf(virata, G * Numeri.sen(banca_max) / Numeri.coseno(banca_max) / maxf(v, 30.0))
-	if fy < 0.0 and m.pilota > 0.0 and _tocca(mondo, mondo.quota_suolo(x, z), piena * ist):
-		# chi pilota non si pianta da solo: richiama con tutto quello che l'aereo ha ancora, dritto davanti a sé
+	if fy < 0.0 and m.pilota > 0.0 and not it.si_posa and _tocca(mondo, mondo.quota_suolo(x, z), piena * ist):
+		# chi pilota non si pianta da solo: richiama con tutto quello che l'aereo ha ancora, dritto davanti a sé. Chi si sta
+		# posando invece scende apposta: su una pista in piano restava sospeso a sei metri e non la toccava mai (23/12)
 		var piano: float = maxf(sqrt(fx * fx + fz * fz), 1e-3)
 		d = Vector3(fx / piano, 0.25, fz / piano).normalized()
 		virata = piena * ist
 		rollio *= 1.35
 		it.bancata = NAN
+	if m.pilota > 0.0 and not it.si_posa:
+		# un vulcano non si scavalca tirando: gli si gira attorno (solo dove ci sono le isole attorno alla mappa)
+		var via: Vector2 = mondo.aggira(x, y, z, fx, fz, v)
+		if via != Vector2.ZERO:
+			d = Vector3(via.x, clampf(d.y, 0.1, 0.35), via.y).normalized()
+			virata = piena * ist
+			rollio *= 1.35
+			banca_max = float(_s[10])
+			it.bancata = NAN
 	var f_prima: Vector3 = Vector3(fx, fy, fz)
 	var phi_prima: float = banc * 1.25
 	gira(d.x, d.y, d.z, virata, dt, rollio, banca_max, float(_s[11]) * m.imbardata, it.bancata, it.segno)

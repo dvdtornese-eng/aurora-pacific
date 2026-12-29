@@ -1,0 +1,103 @@
+{
+ "nota": "Scritto da isole/cuoci/cuoci_midway_isole.py: non modificare a mano.",
+ "aree": {
+  "nord": {
+   "x0": -12800.0,
+   "z0": -13056.0,
+   "lati": [
+    640,
+    640
+   ],
+   "passo": 8.0,
+   "quote": true
+  },
+  "ovest": {
+   "x0": -10240.0,
+   "z0": -4736.0,
+   "lati": [
+    400,
+    400
+   ],
+   "passo": 8.0,
+   "quote": true
+  },
+  "est": {
+   "x0": 640.0,
+   "z0": -12416.0,
+   "lati": [
+    320,
+    320
+   ],
+   "passo": 8.0,
+   "quote": true
+  },
+  "vulcano": {
+   "x0": -17920.0,
+   "z0": -4736.0,
+   "lati": [
+    360,
+    360
+   ],
+   "passo": 16.0
+  }
+ },
+ "fondale": {
+  "lati": [
+   1024,
+   1024
+  ]
+ },
+ "albero": {
+  "livelli": 7,
+  "celle": 16,
+  "unita": 0.1
+ },
+ "orizzonte": {
+  "azimut": 284.0,
+  "massimo": 0.6
+ },
+ "terra": [
+  0.215,
+  0.15,
+  0.092
+ ],
+ "foresta": [
+  1.4,
+  1.65,
+  1.0
+ ],
+ "piante_largo": 1024,
+ "alberi_almeno": 2600.0,
+ "fondale_vicino": {
+  "lati": [
+   768,
+   768
+  ],
+  "rettangoli": [
+   [
+    -12800.0,
+    -13056.0,
+    5120.0,
+    5120.0
+   ],
+   [
+    -10240.0,
+    -4736.0,
+    3200.0,
+    3200.0
+   ],
+   [
+    640.0,
+    -12416.0,
+    2560.0,
+    2560.0
+   ],
+   [
+    -17920.0,
+    -4736.0,
+    5760.0,
+    5760.0
+   ]
+  ]
+ }
+}

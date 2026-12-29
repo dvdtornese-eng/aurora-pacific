@@ -19,21 +19,23 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, skip_
 #include "res://comune/aria.gdshaderinc"
 #include "res://effetti/uscita.gdshaderinc"
 
-const int STRATI = 12;
+const int STRATI = 13;
 const float SI_VEDE_FINO_A = 60.0;       // metri, come in scoppi.gd: da qui in là il centro di un colpo cresce con la distanza, se no su un telefono è mezzo pixel
+const float ACQUA_GRIGIA = 0.75, ACQUA_SOLE = 0.85, ACQUA_CIELO = 1.5, ACQUA_VETRO = 0.36;   // l'acqua sollevata: quanto il sole perde la sua tinta, quanto pesano sole, cielo e la luce che la attraversa da dietro
 const float LAMPO_S = 0.05;     // quanto dura il lampo di chi salta la parte a punte del filmato
 const float DIRADA_DA = 0.10, DIRADA_A = 0.32;   // raggio / distanza: con 60 gradi di campo, da un sesto a mezza altezza dello schermo
 const float CELLA = 341.0 / 2048.0;      // lato di un fotogramma nel foglio (6×6)
 uniform vec4 moto[STRATI];     // forma (0 sfera, 1 asse, 2 scintilla), attrito 1/s, spinta m/s² (+ sale), quanto segue il vento
 uniform vec4 misura[STRATI];   // esponente della crescita, comparsa e inizio della dissolvenza (frazioni di vita), contatto morbido (m)
 uniform vec4 foglio[STRATI];   // quale (0 = a, 1 = b, 2 = minuti), esponente del tempo, scintille: esposizione (s), gli altri: quanto si dirada da vicino (0..1), ripete (0/1)
-uniform vec4 lume[STRATI];     // forza del fuoco, quanto in fretta si spegne, quanto prende la luce del giorno, bagliore dal basso
+uniform vec4 lume[STRATI];     // forza del fuoco (negativa: è acqua), quanto in fretta si spegne, quanto prende la luce del giorno, bagliore dal basso
 uniform vec4 altro[STRATI];    // da quale punto del filmato si parte (0..1; negativo: prima il lampo, poi da lì), quanto in fretta si spegne il bagliore dal basso, di quanto (m) chi rinasce cambia posto, mai più vicino di (m; se negativo: quanta foschia si toglie)
 uniform sampler2DArray foglio_a : repeat_disable, filter_linear_mipmap;
 uniform sampler2DArray foglio_b : repeat_disable, filter_linear_mipmap;
 uniform sampler2D moto_a : repeat_disable, filter_linear;       // spostamento da un fotogramma al successivo
 uniform sampler2D moto_b : repeat_disable, filter_linear;
 uniform sampler2D minuti : source_color, repeat_disable, filter_linear_mipmap;
+uniform float sole_neutro = 0.0;         // quanto il sole perde la sua tinta sul fumo: all'alba quello di una bomba diventava color mattone
 uniform vec4 perno = vec4(0.5);          // punto della cella che sta sul centro: foglio a (xy), foglio b (zw)
 uniform vec2 moto_max = vec2(0.0);
 instance uniform float spento = 1.0e9;   // da quest'ora in poi chi ripete non rinasce più
@@ -152,7 +154,9 @@ void vertex() {
 		fot = mod(f * 36.0 + seme * 36.0, 36.0);     // la fiamma gira in tondo
 	}
 	float primo = floor(fot);
-	cosa = vec4(float(quale), quale == 2 ? float(int(INSTANCE_CUSTOM.x + 0.5) & 63) : primo, foglio[s].w > 0.5 && forma == 1 ? mod(primo + 1.0, 36.0) : min(primo + 1.0, 35.0), fract(fot));
+	// la fiamma che brucia su qualcosa (cicla, sta in piedi, tocca) ha numero -1: nel fragment le si toglie la base squadrata
+	bool fiamma = foglio[s].w > 0.5 && forma == 1 && misura[s].w > 0.0;
+	cosa = vec4(fiamma ? -1.0 : float(quale), quale == 2 ? float(int(INSTANCE_CUSTOM.x + 0.5) & 63) : primo, foglio[s].w > 0.5 && forma == 1 ? mod(primo + 1.0, 36.0) : min(primo + 1.0, 35.0), fract(fot));
 	float lato_px = quale == 2 ? 256.0 : CELLA * float(quale == 1 ? textureSize(foglio_b, 0).x : textureSize(foglio_a, 0).x);
 	q = vec4(m.x * 0.5 + 0.5, 0.5 - m.y * 0.5, posto.y - INSTANCE_CUSTOM.w, clamp(log2(lato_px * px / (2.0 * max(r, 1e-3))), 0.0, 4.5));
 	if (forma == 2) {
@@ -163,6 +167,7 @@ void vertex() {
 	tinta = vec4(COLOR.rgb, a);
 	fuoco = vec4(lume[s].x * exp(-f * lume[s].y) * (0.85 + 0.3 * a_caso(seme)), misura[s].w, lume[s].w * exp(-f * altro[s].y * mix(1.0, 0.55, buio)) * mix(1.0, 1.5, buio), lume[s].z);
 	l_sole = sole_colore * sole_tra_nuvole(centro);
+	l_sole = mix(l_sole, vec3(dot(l_sole, vec3(0.3, 0.5, 0.2))), sole_neutro);
 	// dentro il fumo la luce del cielo rimbalza e perde un po' del suo azzurro
 	l_alto = luce_cielo(vec3(0.0, 1.0, 0.0));
 	// (e in una colonna di due chilometri lo perde quasi tutto: se no, contro il cielo, il nero della nafta diventa blu)
@@ -215,6 +220,14 @@ void fragment() {
 		copre *= mix(0.35, 1.0, fuoco.w);
 	} else {
 		vec2 uv = q.xy;
+		float lingua = 1.0;
+		if (cosa.x < -0.5) {
+			// nel filmato il fuoco è un getto coi lati dritti e il fondo piatto: tanti vicini, da lontano, erano una fila di cubetti gialli.
+			// Qui ondeggia, si stringe salendo e sotto sfuma a lingue. 0,5236 = un dodicesimo di giro: il ciclo dei 36 disegni si chiude
+			float alta = clamp((0.86 - uv.y) / 0.72, 0.0, 1.0), passo = (cosa.y + cosa.w) * 0.5236;
+			uv.x = 0.5 + (uv.x - 0.5) * (0.80 + 0.75 * alta) + 0.045 * alta * sin(alta * 7.0 - passo * 2.0);
+			lingua = smoothstep(0.0, 0.30, alta + 0.10 * sin(uv.x * 31.0 + passo) + 0.05 * sin(uv.x * 67.0 - passo * 2.0));
+		}
 		vec2 ua = nella_cella(cosa.y, uv), ub = nella_cella(cosa.z, uv);
 		vec4 a0, b0, a1, b1;
 		// fra un fotogramma e l'altro ogni punto si sposta lungo il suo moto: 36 disegni sembrano un filmato
@@ -232,6 +245,10 @@ void fragment() {
 			a1 = textureLod(foglio_b, vec3(ub, 0.0), q.w); b1 = textureLod(foglio_b, vec3(ub, 1.0), q.w);
 		}
 		vec4 la = mix(a0, a1, cosa.w), lb = mix(b0, b1, cosa.w);
+		// fra una lingua e l'altra si vede attraverso
+		lingua *= cosa.x < -0.5 ? smoothstep(0.12, 0.48, lb.a) : 1.0;
+		la *= lingua;
+		lb *= lingua;
 		// le sei luci sono salvate con la radice quadrata e già moltiplicate per la copertura
 		vec3 davanti = vec3(la.r, la.b, lb.b), contro = vec3(la.g, lb.r, lb.g);      // destra, alto, davanti / sinistra, basso, dietro
 		davanti *= davanti;
@@ -243,9 +260,16 @@ void fragment() {
 		float lati = max(tutte - su - giu, 0.0);
 		copre = la.a;
 		vec3 giorno = l_sole * sole * 2.1 + l_alto * (su * 0.75 + lati * 0.13) + l_lato * (giu * 0.6 + lati * 0.2);
+		if (fuoco.x < 0.0) {
+			// acqua: con la luce piena del fumo chiaro una colonna usciva dallo schermo tutta bianca, una sagoma senza pieghe, e all'alba color
+			// sabbia. Qui le pieghe contano il doppio, il corpo denso in ombra prende il cielo e ciò che ha dietro, e il sole tinge poco
+			float s_piega = sole / max(la.a, 0.05);
+			vec3 sole_acqua = mix(l_sole, vec3(dot(l_sole, vec3(0.3, 0.5, 0.2))), ACQUA_GRIGIA);
+			giorno = la.a * (sole_acqua * s_piega * s_piega * ACQUA_SOLE + l_alto * vec3(0.86, 1.0, 1.08) * (su * 0.6 + lati * 0.08) / max(la.a, 0.05) * ACQUA_CIELO + aria.rgb * ACQUA_VETRO);
+		}
 		c = tinta.rgb * giorno * fuoco.w;
 		// dove il fumo è sottile la luce lo attraversa: senza questo, contro il cielo, sembra un buco blu
-		c += (l_sole * 0.09 + l_alto * 0.28) * la.a * (1.0 - la.a) * fuoco.w;
+		c += (l_sole * 0.09 + l_alto * 0.28) * la.a * (1.0 - la.a) * fuoco.w * (fuoco.x < 0.0 ? 0.5 : 1.0);
 		// il fumo sopra le fiamme è acceso da sotto
 		c += tinta.rgb * vec3(1.6, 0.42, 0.06) * (giu + lati * 0.3) * fuoco.z;
 		c = mix(c, aria.rgb * copre, aria.a);

@@ -10,7 +10,9 @@ const LONTANO_VIA: float = 6000.0      ## m: chi si stava guardando può sparire
 const LARGO: float = 300.0             ## m
 const PIU_IN_LA: float = 1.7
 const APRE_S: float = 2.0              ## s: il volo si sta aprendo, chi c'è c'è già
-const VICINO: float = 2200.0           ## m: più vicino di così non compare niente, nemmeno alle spalle
+const VICINO: float = 1300.0           ## m: più vicino di così non compare niente, nemmeno alle spalle
+const LASCIA: float = 2600.0           ## m: e chi è più vicino di così non viene tolto, anche se non lo si vede: potrebbe essere in coda a chi gioca
+const RIFATTO: float = 5000.0          ## m: un edificio torna in piedi solo se chi gioca è ben lontano. Lì accanto le macerie le ha viste adesso
 const VISTA: float = 0.35              ## coseno: più di lato di così è fuori dallo schermo
 const PROVE: int = 9                   ## posti provati ogni volta, si tiene il migliore
 const SOPRA_TERRA: float = 350.0       ## m
@@ -18,10 +20,10 @@ const SOTTO_IL_TETTO: float = 250.0    ## m
 const RICORDA_S: float = 30.0          ## s: per tanto un caduto può essere ancora nei pensieri di un pilota
 
 
-static func fuori_vista(b: Battaglia, p: Vector3, lontano: float = LONTANO) -> bool:
+static func fuori_vista(b: Battaglia, p: Vector3, lontano: float = LONTANO, vicino: float = VICINO) -> bool:
 	var d: Vector3 = p - b.giocatore.pos
 	var l: float = d.length()
-	return l > lontano or (l > VICINO and b.giocatore.avanti().dot(d / l) < VISTA)
+	return l > lontano or (l > vicino and b.giocatore.avanti().dot(d / l) < VISTA)
 
 
 ## non è rimasto niente di quel gruppo: né in volo, né in caduta, né bombe in aria. Un gruppo mai entrato è pronto
@@ -39,7 +41,7 @@ static func pronto(b: Battaglia, nome: StringName) -> bool:
 static func congeda(b: Battaglia, nome: StringName) -> void:
 	var g: GruppoMissione = b.gruppi[nome]
 	for a: Aereo in g.membri.duplicate():
-		if a.vivo and not g.tolto.has(a.id) and b.aerei.has(a) and fuori_vista(b, a.pos, LONTANO_VIA):
+		if a.vivo and not g.tolto.has(a.id) and b.aerei.has(a) and fuori_vista(b, a.pos, LONTANO_VIA, LASCIA):
 			b.esce(a, g)
 
 
@@ -99,7 +101,8 @@ static func nave(b: Battaglia, nome: StringName, p: Vector3, rotta_gradi: float)
 	var prima: Nave = b.per_nave[nome]
 	b.navi.erase(prima)
 	b._gruppo_di.erase(prima.id)
-	b._metti_nave(Campagna.gruppo(b._dati, nome).merged({"pos": [p.x, 0.0, p.z], "rotta": rotta_gradi}, true))
+	var d: Dictionary = Campagna.gruppo(b._dati, nome)
+	b._metti_nave(d.merged({"pos": [p.x, 0.0, p.z], "rotta": rotta_gradi, "insegna": _prossimo_nome(d.get("nomi", []), prima.insegna)}, true))
 	b.rinnovi += 1
 	var n: Nave = b.per_nave[nome]
 	for x: Batteria in b.batterie:
@@ -111,6 +114,14 @@ static func nave(b: Battaglia, nome: StringName, p: Vector3, rotta_gradi: float)
 		if x.nave == prima:
 			x.nave = n
 			x.aggiorna()
+
+
+## chi arriva al posto di una nave affondata è un'altra nave, con un altro nome: rivedere la Akagi appena mandata a fondo direbbe che è tutto finto
+static func _prossimo_nome(nomi: Array, era: String) -> String:
+	for k: int in nomi.size():
+		if (nomi[k] as String).to_upper() == era:
+			return (nomi[(k + 1) % nomi.size()] as String).to_upper()
+	return era
 
 
 ## una cosa a terra ricostruita: il fuoco si spegne, la rovina lascia il posto all'edificio
@@ -125,6 +136,7 @@ static func terra(b: Battaglia, nome: StringName) -> void:
 			if d["id"] == String(nome):
 				b._metti_batteria(d)
 				b.batterie[-1].accesa = (prima as Batteria).accesa
+				b.batterie[-1].fermata = (prima as Batteria).fermata
 				b.batterie[-1].a_tutti = (prima as Batteria).a_tutti
 	else:
 		for d: Dictionary in b._dati["bersagli"]:
@@ -135,7 +147,7 @@ static func terra(b: Battaglia, nome: StringName) -> void:
 
 ## toglie quell'aereo da ogni tabella della partita. Resta un poco fra i congedati, perché un pilota potrebbe averlo ancora in mente
 static func _dimentica(b: Battaglia, a: Aereo) -> void:
-	for t: Dictionary in [b._per_id, b._gruppo_di, b._carichi, b._lancio, b._fumo_detto, b._condannati, b._in_fila, b.colpi.fattori, b.colpi.duri,
+	for t: Dictionary in [b._per_id, b._gruppo_di, b._carichi, b._lancio, b._fumo_detto, b._condannati, b._in_fila, b.colpi.fattori, b.colpi.duri, b.colpi.duri_caccia,
 			b.conto.lanciati, b.conto.vittorie]:
 		t.erase(a.id)
 	b.congedati.append(a)

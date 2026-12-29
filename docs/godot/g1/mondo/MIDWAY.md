@@ -43,6 +43,20 @@ Contorni del 1942 di Sand (disegnati a mano sopra le quote del 2000: tolti l'all
 larghezza nord-sud di Sand (viene circa 2 km contro 1,6 attesi); orientamento e posto delle tre piste (per far stare la nord-ovest
 l'isola è stata allargata dove serve); profondità di laguna, corona e scarpata; strade, piazzole, piazzale; posto della collinetta.
 
+## Isole attorno (solo Battaglia aperta, rifatte il 29/12)
+Seconda mappa `midway_isole` (inventata, 41 km, passo 40 m, `isole/cuoci/cuoci_midway_isole.py`) sovrapposta a Midway quando lo
+scenario ha `ambiente.contorno`. La grande isola nemica (`base_nord`, due piste incrociate) sta a 13 km, più l'avamposto
+`base_ovest` e quello americano `base_est`; vulcano, cono, monti e isolette stanno fuori o sul confine (centro -5000, -5500,
+raggio 10500, tetto 15000 piedi: li scrive `dati/modi/midway.json`).
+Riva: dove si vola basso le quote sono a 8 m (`quote_<area>.bin`, uguali a quelle che si urtano tranne presso la riva), le
+piastrelle di costa vicine hanno celle di 10 m (`TerrenoAlto._infittisci`) e il mare legge un fondale fitto in quattro riquadri
+(`fondale_vicino.bin`, WebP). Edifici e cannoni delle basi: l'elenco è `EDIFICI` e `CANNONI` nel cuoco, che controlla che
+poggino in piano e che la riva non avanzi nel mare della flotta. La simulazione prende la quota più alta, l'IA scansa i monti
+(`monte_davanti`, `aggira`). Prova `mondo/prova_midway_isole`.
+Nel copione le misure dei rumori si danno in metri e `Campo` vuole cicli per mattonella: fino al 29/12 erano scambiati e la costa era un setaccio di
+pozzette (sabbia larga 250 m, isole ovali). `LOBI_NORD` dà la forma dell'isola nemica, `ISOLOTTI` gli isolotti bassi. Il mare legge la mappa della barriera solo
+dentro il rettangolo di Midway: fuori, il bordo ripetuto metteva schiuma a macchie su ogni bassofondo.
+
 ## Per le altre aree
 - Niente edifici: hangar, serbatoi, centrale, mensa, comando si posano sui punti di `midway.json` (spianati).
 - Il mare legge `fondale_mappa`; `Oceano` (GDScript) deve prendere rettangolo e quote da `Isole.fondale_rettangolo` = (-7300, -9500, 12800, 12800) e `Isole.fondale_quote` = (-60, 20), non da ProjectSettings.

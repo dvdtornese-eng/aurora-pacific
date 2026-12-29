@@ -73,7 +73,7 @@ della loro licenza; nella versione per il sito basta questo elenco [DA VERIFICAR
 | Cabina del B-25 Mitchell: `b25.webp` (18/12) | Fatta da noi in Blender con `strumenti/cabine/cabina.py b25` (volante a corna del posto di sinistra, vetri del muso, interno color cromato di zinco, cruscotto con i quadranti di `quadranti.py`, vano dei piedi in vista con pedaliera: `pedaliera()`); sostituisce la copia provvisoria della cabina del TBF; manca il secondo pilota [DA VERIFICARE con Davide: somiglianza alla cabina vera] | Nostro |
 | Portaerei giapponese (modello 3D, 13/12) | Fatta con Meshy (https://www.meshy.ai) sull'account e sul Mac di Davide il 13/12/2026 (modello 3D `01a26ec3-1023-7506-b423-ae8a3e6c85c0`; originale in `AURORA PACIFIC/MODELLI TRAILER W5/`), una portaerei del 1942 col ponte di volo dritto — rifinita in Blender con `strumenti/prepara-portaerei.py`: di Meshy restano scafo, gallerie, sostegni e fumaiolo; ponte, isola, alberi radio e cannoni sono rifatti da noi; colore e normali ricotti. File: `src/modelli/nave-portaerei-1942.glb` (gioco, circa 4.400 triangoli e una copia leggera) e, solo nel trailer, `src/modelli/trailer-portaerei.glb` (PC), `src/modelli/trailer-portaerei-tel.glb` (telefono, `strumenti/prepara-eroe.mjs`) e `src/modelli/trailer-ponte.webp` (il disegno del ponte, nostro: `src/grafica/ponte.js`). Prende il posto di quella del 10/12 | Di Davide: con un piano a pagamento (confermato da Davide il 6/12) il modello è suo (https://help.meshy.ai/en/articles/10137554); credito a Meshy qui e nel menu |
 | Cacciatorpediniere giapponese (modello 3D, 10/12) | Classe Fubuki, fatto da Davide con Meshy (https://www.meshy.ai) sul suo Mac il 10/12/2026 (anteprima `01a261b5-7b40-7517-94cc-c2908e4bbe22`, texture `01a261b8-2825-726a-925e-78aaa5c25c89`; originali in `AURORA PACIFIC/MODELLI NAVI 1942/`) — modificato con `strumenti/rifai-modello.mjs` (circa 5.900 triangoli, texture 1024 px JPEG cotta dal modello e schiarita) e `strumenti/aggiungi-lod.mjs`. Prende il posto del Chung Mu fra le navi giapponesi (il Chung Mu resta ai cacciatorpediniere americani). File: `src/modelli/nave-fubuki.glb`. Crediti anche nel menu del gioco | Di Davide: con un piano a pagamento (confermato da Davide il 6/12) il modello è suo (https://help.meshy.ai/en/articles/10137554); credito a Meshy qui e nel menu |
-| Corazzata americana in testa alla formazione (modello 3D, 6/12) | «Dreadnought Dawn», scaricato da Meshy (https://www.meshy.ai), autore non trovato [DA VERIFICARE; forse «Armored Dreadnought Dawn» di Fiona Ford, https://www.meshy.ai/posts/01a23044-e30b-749f-9839-87b6bffa1adb, triangoli non confrontati], file sul Mac in `AURORA PACIFIC/MODELLI AEREI - AURORA PACIFIC/` — modificata il 6/12 con `strumenti/rifai-modello.mjs`: forma semplificata a circa 8.800 triangoli (dai 2 milioni di Meshy), texture cotta come la portaerei, più una copia leggera da lontano. File: `src/modelli/nave-corazzata.glb`. Crediti anche nel menu del gioco | CC0 1.0 se viene dalla Community di Meshy, se no CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) col credito «Model created with Meshy – CC BY 4.0 License»: in tutti e due i casi si può ripubblicare. Credito a Meshy qui e nel menu |
+| Corazzata americana in testa alla formazione (modello 3D, 6/12) | «Armored Dreadnought Dawn» di Fiona Ford, dalla Community di Meshy (https://www.meshy.ai/posts/armored-dreadnought-dawn-01a23044-e30b-749f-9839-87b6bffa1adb, stesso numero di triangoli), file sul Mac in `AURORA PACIFIC/MODELLI AEREI - AURORA PACIFIC/` — modificata il 6/12 con `strumenti/rifai-modello.mjs`: forma semplificata a circa 8.800 triangoli (dai 2 milioni di Meshy), texture cotta come la portaerei, più una copia leggera da lontano. File: `src/modelli/nave-corazzata.glb`. Crediti anche nel menu del gioco | CC0 1.0. Credito a Meshy qui e nel menu |
 | T-28 Trojan (modello 3D) | «North American T-28 Trojan» di Celezt (https://sketchfab.com/Celezt), https://sketchfab.com/3d-models/north-american-t-28-trojan-edde4f8b63164e4fa1138fde42619234 — modificato: texture raccolte in un unico atlante (1024 px JPEG), pezzi fusi in una maglia sola, semplificato a circa 4.000 triangoli (`strumenti/alleggerisci-modello.mjs`). File: `src/modelli/aereo-t28.glb`. Crediti anche nel menu del gioco | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
 | Carro armato (modello 3D) | «Tank Tiger 2» di maximus0075550 (https://sketchfab.com/maximus0075550), https://sketchfab.com/3d-models/tank-tiger-2-f23650309a294143a7811737ca314219 — modificato: colori delle texture scritti nei vertici, pezzi fusi in una maglia sola, semplificato a circa 2.300 triangoli (`strumenti/alleggerisci-modello.mjs`), con in più una copia leggera di circa 330 triangoli per la distanza (`strumenti/aggiungi-lod.mjs`, 2/12). File: `src/modelli/terra-tiger.glb`. Crediti anche nel menu del gioco | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
 | Contraerea leggera (modello 3D) | «Flakvierling 38 (Flugzeugabwehrkanone 38)» di trolosqlfod (https://sketchfab.com/trolosqlfod), https://sketchfab.com/3d-models/flakvierling-38-flugzeugabwehrkanone-38-836f12951045472ca9fbb13d4066fc1f — modificato: texture raccolte in un unico atlante (512 px JPEG), pezzi fusi in una maglia sola, semplificato a circa 3.000 triangoli (`strumenti/alleggerisci-modello.mjs`), con in più una copia leggera di circa 390 triangoli per la distanza (`strumenti/aggiungi-lod.mjs`, 2/12). File: `src/modelli/terra-flak.glb`. Crediti anche nel menu del gioco | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
@@ -90,7 +90,6 @@ della loro licenza; nella versione per il sito basta questo elenco [DA VERIFICAR
 | C-47 Skytrain in battaglia (gregari): `aereo-c47.glb` (18/12) | Lo stesso modello di Meshy, stretto alla lunghezza vera e ridotto a un atlante 1024 px e circa 7.500 triangoli (`strumenti/alleggerisci-modello.mjs`), con la copia da lontano `lod` di circa 900 (`strumenti/aggiungi-lod.mjs`) | Come il modello da cui viene (riga del modello); credito a Meshy qui e nel menu |
 | Aichi D3A (modello 3D, 25/11) | «Aichi D3A "Val"» di helijah (https://sketchfab.com/helijah), https://sketchfab.com/3d-models/aichi-d3a-val-6f47d38de28b4a879481850b68bca501 — modificato: texture raccolte in un unico atlante (1024 px JPEG), pezzi fusi in una maglia sola, semplificato a circa 4.500 triangoli (`strumenti/alleggerisci-modello.mjs`). File: `src/modelli/aereo-d3a.glb`. Crediti anche nel menu del gioco | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
 | USS Indianapolis (modello 3D, 25/11) | «Uss indianapolis» di nathanmiller5wtue (https://sketchfab.com/nathanmiller5wtue), https://sketchfab.com/3d-models/uss-indianapolis-04f313e7be1f4a74b197547c069791a7 — modificato: texture raccolte in un unico atlante (1024 px JPEG), pezzi fusi in una maglia sola, semplificato a circa 9.400 triangoli (`strumenti/alleggerisci-modello.mjs`). Il 2/12 rifatto con `strumenti/rifai-modello.mjs`: forma semplificata a circa 5.500 triangoli, texture nuova cotta dal modello (1024 px JPEG) con le ombre negli angoli e la fascia scura al pelo dell'acqua. File: `src/modelli/nave-indianapolis.glb`. Crediti anche nel menu del gioco | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
-| Mitragliera M71 (modello 3D, 25/11) | «M71 Quad-Mounted Anti-Air Gun» di thecalcman (https://sketchfab.com/calcman), https://sketchfab.com/3d-models/m71-quad-mounted-anti-air-gun-f8be4fd881b8493491362f70f97fa8f2 — modificato: texture in un atlante da 512 px JPEG, pezzi fusi in una maglia sola, semplificato a circa 8.800 triangoli; si vede solo con la qualità alta (`strumenti/alleggerisci-modello.mjs`). Il 2/12 semplificato a circa 4.500 triangoli con `strumenti/rifai-modello.mjs` (texture nuova cotta, 1024 px JPEG, con le ombre negli angoli). File: `src/modelli/terra-m71.glb`. Crediti anche nel menu del gioco | Licenza Standard di Sketchfab (https://sketchfab.com/licenses): si può usare dentro un progetto, anche modificato, ma non ridistribuire il file da solo; scaricato da Davide dalla pagina dell'autore (confermato il 25/11) |
 | Hangar (modello 3D, 6/12) | «Industrial Hangar at Dawn», scaricato da Meshy (https://www.meshy.ai), autore non trovato [DA VERIFICARE], file sul Mac in `AURORA PACIFIC/MODELLI AEREI - AURORA PACIFIC/` — modificato il 6/12: il file di Meshy (79 MB) semplificato a circa 2.500 triangoli (punti uniti per posizione e `meshopt`, script di prova `semplifica-forma.mjs`), copia leggera di circa 250 triangoli, ricotto con `strumenti/cuoci-dettagli.mjs`. Prende il posto degli hangar fatti in codice in `src/grafica/terra.js` e `src/grafica/basi.js` (allungato sulla stessa pianta, tinto per quelli giapponesi); si colpisce e crolla come prima. File: `src/modelli/edificio-hangar.glb`. Crediti anche nel menu del gioco | CC0 1.0 se viene dalla Community di Meshy, se no CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) col credito «Model created with Meshy – CC BY 4.0 License»: in tutti e due i casi si può ripubblicare. Credito a Meshy qui e nel menu |
 | Torre di controllo (modello 3D, 6/12) | «Aerodrome Controller 20 meters tall», scaricato da Meshy (https://www.meshy.ai), autore non trovato [DA VERIFICARE], file sul Mac in `AURORA PACIFIC/MODELLI AEREI - AURORA PACIFIC/` — modificato il 6/12: il file di Meshy (27 MB) semplificato a circa 2.500 triangoli, copia leggera di circa 260 triangoli, ricotto con `strumenti/cuoci-dettagli.mjs`. Prende il posto delle torri di controllo fatte in codice (le torrette di guardia restano in codice). File: `src/modelli/edificio-torre.glb`. Crediti anche nel menu del gioco | CC0 1.0 se viene dalla Community di Meshy, se no CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) col credito «Model created with Meshy – CC BY 4.0 License»: in tutti e due i casi si può ripubblicare. Credito a Meshy qui e nel menu |
 | Rocce (modello 3D, 6/12; fino al 15/12 anche palme, alberi e cespugli) | «Leaning Palm Tree» (29/3/2026), «tree» (11/10/2025) e «Low Poly Rock Formation» (17/11/2026), scaricato da Meshy (https://www.meshy.ai), autore non trovato [DA VERIFICARE], caricati da Davide il 6/12 — modificati il 6/12 con `strumenti/prepara-piante.mjs`: tolto il disco d'erba sotto l'albero, misure vere (palma 9,5 m, albero 11 m, roccia 7 m), ogni modello semplificato in due forme (palma 694 e 168 triangoli, albero 864 e 262, roccia 383 e 76), coordinate della texture rifatte e colore cotto dal file pieno in una texture 512 px JPEG per specie; il tronco della palma e la roccia ritoccati di colore (più grigi). Il cespuglio è la chioma dello stesso albero, bassa e schiacciata (315 e 95 triangoli). Da lontano le piante sono cartoncini, sagome e cartelli fotografati all'avvio da queste forme (`src/grafica/sagome.js`). Prendono il posto di cespugli, alberi a sfere e palme fatti in codice (che restano solo se il file non arriva). Dal 15/12 nel gioco resta solo la roccia: palme, alberi e cespugli sono stati sostituiti da quelli delle due righe qui sotto (i modelli di Meshy restano nella storia di git). File: `src/modelli/piante.glb`. Crediti anche nel menu del gioco | CC0 1.0 se viene dalla Community di Meshy, se no CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) col credito «Model created with Meshy – CC BY 4.0 License»: in tutti e due i casi si può ripubblicare. Credito a Meshy qui e nel menu |
@@ -106,6 +105,7 @@ della loro licenza; nella versione per il sito basta questo elenco [DA VERIFICAR
 | Mappa dei riflessi | Cotta in codice in `src/grafica/ambiente.js` | Nostra |
 | Onde, caustiche e schiuma del mare | Calcolate in codice in `src/grafica/mare.js` (spettro di Phillips, rumore di Worley) | Nostre |
 | Atollo di Midway | Disegnato a mano in `src/sim/mondo.js`, forme approssimate [DA VERIFICARE] | Nostro |
+| Isole attorno a Midway (Godot, Battaglia aperta: vulcano, cono, monti, faraglioni, basi, fumo) | Inventate: forme e colori da `godot/isole/cuoci/cuoci_midway_isole.py` | Nostro |
 | Mitsubishi A6M2 "Zero" e navi provvisori (si vedono finché i modelli veri si caricano), sacchi delle postazioni, camion e jeep, segnalini dei nemici | Fatti in codice in `src/nemici3d.js`, misure da dati pubblici: 9,06 m × 12 m | Nostro |
 | Base nemica (isola vulcanica a est dell'atollo) | Inventata in `src/sim/mondo.js`, provvisoria | Nostro |
 | Texture del fumo e degli scoppi | Disegnata in codice su canvas | Nostra |
@@ -131,26 +131,25 @@ Scartati: «Tsumeki Island» di qshiro (CC BY 4.0), perché semplificandolo per 
 
 ## Musica e suoni
 
-Dal 25/11 la colonna sonora sono cinque brani scelti da Davide (`src/colonna.js`), ricodificati a 96 kbps senza
-metadati. Scaricati da Davide da Pixabay (confermato il 25/11): Pixabay Content License
-(https://pixabay.com/service/license-summary/), uso libero anche nei giochi, ma i brani non si rivendono da soli. I titoli
-sono ricavati dai nomi dei file [DA VERIFICARE]:
+Dal 23/12 nel gioco non c'è più nessun file Pixabay: Pixabay lascia usare musiche e suoni dentro un progetto ma vieta di
+distribuire i file da soli, e questo repository è pubblico (scelta di Davide del 23/12). Restano solo materiali che si
+possono ripubblicare; `strumenti/controlla-licenze.mjs` ferma la build se ne torna uno. I file tolti restano nella storia
+di git, che non si riscrive.
 
-| Brano | Autore (dal nome del file) | File |
-|---|---|---|
-| Epic 3 [DA VERIFICARE] | senormusica81 | `src/musica/senormusica81-epic-3.mp3` |
-| Combat loop [DA VERIFICARE] | Cyberwave Orchestra | `src/musica/cyberwave-orchestra-combat-loop.mp3` |
-| Air [DA VERIFICARE] | ElectroAnimals | `src/musica/electroanimals-air.mp3` |
-| Combat [DA VERIFICARE] | PlaylistSons | `src/musica/playlistsons-combat.mp3` |
-| Air combat [DA VERIFICARE] | MuzaProduction | `src/musica/muzaproduction-air-combat.mp3` |
+Musica del volo (`src/colonna.js`, secondo l'azione) e del trailer d'apertura (`src/apertura/copione.js`), tutta di
+**Kevin MacLeod** (https://incompetech.com), **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/). Credito anche
+nel menu (Credits). La prepara `strumenti/musiche-libere.py` dai tagli ad anello del gioco Godot (`godot/audio/suoni/`):
+ripetuti, sfumati in coda, portati a −15,4 LUFS, MP3 96 kbps.
 
-Dal 10/12 (giro 3) il trailer d'apertura (`src/apertura/`) suona `src/musica/apertura-epic-3.mp3`: un taglio di 38,27 s
-dello stesso «Epic 3» di senormusica81 (Pixabay Content License, come sopra), ricodificato a 96 kbps, montato in modo che
-la parte calma accompagni l'inizio, il crescendo cada sull'attacco alla flotta e il colpo più forte dell'orchestra cada
-a 32,57 s, dove il trailer passa al menu (trailer di 36 s). Il credito nel menu (Credits) è quello di senormusica81 già
-scritto per la colonna sonora. Il taglio di 23,5 s del 9/12 non c'è più.
+| Brano | Pagina | File in `src/musica/` | Dove suona |
+|---|---|---|---|
+| Five Armies | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100875 | `kevin-macleod-five-armies.mp3` | volo, fila «battaglia» |
+| Exciting Trailer | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100494 | `kevin-macleod-exciting-trailer.mp3` | volo, fila «battaglia» |
+| The Escalation | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400041 | `kevin-macleod-the-escalation.mp3` | volo, fila «attesa» |
+| Heroic Age | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100848 | `kevin-macleod-heroic-age.mp3` | volo, fila «attesa» |
+| Five Armies (due tagli uniti, 38,3 s) | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100875 | `apertura-macleod.mp3` | trailer d'apertura |
 
-Gli altri suoni del trailer (motori, passaggi, mitragliatrici, cannoncini, colpi a segno, contraerea, scoppi, tuffi in
+I suoni del trailer d'apertura (motori, passaggi, mitragliatrici, cannoncini, colpi a segno, contraerea, scoppi, tuffi in
 mare, mare, vento, fuoco, sirena di bordo, radio) sono 25 registrazioni vere prese da Freesound, tutte con licenza
 **Creative Commons 0** (https://creativecommons.org/publicdomain/zero/1.0/): pubblico dominio, uso commerciale permesso
 anche sull'App Store, nessun obbligo di citarle; le citiamo lo stesso qui e nel menu (Credits). Scaricate il 10/12 dalla
@@ -190,8 +189,9 @@ Testi nostri; il filtro da radio del 1942 (banda 400-2900 Hz, compressione, frus
 `strumenti/voci-trailer.py`, che rifà i file da capo. Credito anche nel menu (Credits). La radio di Freesound qui sopra
 (`radio.mp3`) resta fra i file ma il trailer non la suona più.
 
+
 Dal 6/12 il menu ha una musica sua: tre brani orchestrali di Kevin MacLeod, in ordine casuale (`BRANI_MENU` in
-`src/colonna.js`), mai lo stesso due volte di fila. Prima il menu suonava la parte calma di «Epic 3». Scaricati da
+`src/colonna.js`), mai lo stesso due volte di fila.  Scaricati da
 incompetech.com (catalogo `pieces.json` del sito), licenza Creative Commons Attribuzione 4.0
 (https://creativecommons.org/licenses/by/4.0/): uso commerciale permesso, anche in un gioco venduto sull'App Store,
 con il credito scritto così: «Music: [titolo] by Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By
@@ -205,128 +205,20 @@ uscita in dissolvenza; «Americana» parte 0,5 s dopo per togliere il silenzio i
 | Americana (2012) | Kevin MacLeod | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200092 | `src/musica/kevin-macleod-americana.mp3` |
 | Thaxted (Holst) | Gustav Holst (1921, pubblico dominio), arrangiamento e registrazione di Kevin MacLeod | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100051 | `src/musica/kevin-macleod-thaxted.mp3` |
 
-Dal 15/12 (giro «spari ed effetti», `src/audio/`) il gioco suona registrazioni vere e la musica di volo ha undici brani
-in più (sedici in tutto, scelti secondo l'azione da `src/colonna.js`). Tutto scaricato da Davide da **Pixabay** il 14/12
-(cartella «AURORA PACIFIC/AUDIO MUSICA EFFETTI» sul suo Mac; gli originali non stanno nel repository). Licenza: **Pixabay
-Content License** (https://pixabay.com/service/license-summary/): uso commerciale permesso, anche dentro un'app venduta
-sull'App Store, nessun obbligo di citare l'autore; non si possono rivendere o distribuire i file da soli. Ogni pagina è
-stata ricontrollata il 15/12 e dice «Free for use under the Pixabay Content License». Li citiamo lo stesso, qui e nel menu
-(Credits).
+Suoni del gioco: sei fogli (`src/audio/fogli/armi, colpi, motori, passaggi, radio, ambienti.mp3`, mono 32 kHz 80 kbps,
+950 KB in tutto) tagliati da `strumenti/suoni-gioco.py`, che tiene l'elenco esatto di ogni fonte; dove sta ogni pezzo lo
+dice `src/audio/banca-dati.js`, come suona `src/audio/gioco.js`.
 
-Da sapere:
-- nove brani su undici sono «Content ID Registered»: nel gioco non cambia niente, ma un video del gioco caricato su
-  YouTube con quella musica può ricevere una segnalazione di Content ID (che l'autore o Pixabay possono togliere);
-- due brani (PaulYudin «War» e The_Mountain «War») Pixabay li segna come «AI generated».
+| Che cosa | Da dove | Licenza |
+|---|---|---|
+| mitragliatrici, cannoni, contraerea, scoppi lontani, motori radiali e quadrimotori, sirena, rumore dei veicoli | USC Optical Sound Effects Library, su Internet Archive (digitalizzazione di Craig), dai file di `godot/audio/suoni/` | CC0 1.0 |
+| motore in linea, abitacolo, passaggi, decollo, boati e fuoco | Freesound: squashy555, craigsmith, beerbelly38 (file di `godot/audio/suoni/` e del trailer qui sopra) | CC0 1.0 |
+| «mayday» alla radio | voce sintetica **Qwen3-TTS** (`godot/personaggi/voci/en/op3-m1_radio_aiuto_2.ogg`), con filtro da radio | Apache 2.0 |
+| scarica di statica | sintetizzata da noi (`godot/audio/suoni/fruscio.ogg`) | Nostra |
 
-Musica (ricodificata a 96 kbps 44,1 kHz stereo, senza copertine; il gioco salta i silenzi iniziali, `entra` in
-`src/colonna.js`):
+L'indirizzo di ogni registrazione sta in `godot/audio/suoni/RISORSE.json`. Le pagine di origine non sono state riaperte
+il 23/12 perché la rete di lavoro le blocca [DA VERIFICARE].
 
-| Brano | Autore | Pagina | Content ID | File |
-|---|---|---|---|---|
-| War | APALONBeats | https://pixabay.com/music/build-up-scenes-war-633784/ | sì | `src/musica/apalonbeats-war.mp3` |
-| War Epic | AtlasAudio | https://pixabay.com/music/epic-classical-war-epic-647988/ | sì | `src/musica/atlasaudio-war-epic.mp3` |
-| Military Battle WW2 | DennisH18 | https://pixabay.com/sound-effects/film-special-effects-military-battle-ww2-128556/ | no | `src/musica/dennish18-military-battle-ww2.mp3` |
-| War Drums | India_Happy | https://pixabay.com/music/rock-war-drums-494866/ | sì | `src/musica/india-happy-war-drums.mp3` |
-| War | NastelBom | https://pixabay.com/music/main-title-war-391660/ | sì | `src/musica/nastelbom-war.mp3` |
-| War (AI generated) | PaulYudin | https://pixabay.com/music/adventure-war-493487/ | sì | `src/musica/paulyudin-war.mp3` |
-| The War | rinesh_3031 | https://pixabay.com/music/build-up-scenes-the-war-184745/ | no | `src/musica/rinesh-the-war.mp3` |
-| War (AI generated) | The_Mountain | https://pixabay.com/music/adventure-war-481763/ | sì | `src/musica/the-mountain-war.mp3` |
-| War - War Music | ViacheslavStarostin | https://pixabay.com/music/action-war-war-music-647796/ | sì | `src/musica/viacheslavstarostin-war-music.mp3` |
-| Military - War Military | YevhenAstafiev | https://pixabay.com/music/adventure-military-war-military-507314/ | sì | `src/musica/yevhenastafiev-military-war.mp3` |
-| War Trailer | YevhenAstafiev | https://pixabay.com/music/epic-classical-war-trailer-633054/ | sì | `src/musica/yevhenastafiev-war-trailer.mp3` |
-
-Suoni del gioco: tagliati e raccolti in cinque fogli (`src/audio/fogli/armi, colpi, motori, passaggi, radio.mp3`, mono
-32 kHz 80 kbps, 796 KB in tutto) da `strumenti/suoni-gioco.py`, che tiene l'elenco esatto dei tagli; dove sta ogni pezzo
-lo dice `src/audio/banca-dati.js`. I file «freesound_community» sono registrazioni di Freesound ripubblicate su Pixabay
-con la stessa licenza Pixabay (l'autore originale è scritto sulla pagina).
-
-| Uso nel gioco | Pagina | Autore | Titolo |
-|---|---|---|---|
-| spari delle .50 e la coda | https://pixabay.com/sound-effects/film-special-effects-machine-gun-sfx-631486/ | DRAGON-STUDIO | Machine Gun SFX |
-| ruggito del fuoco continuo | https://pixabay.com/sound-effects/film-special-effects-continuous-automatic-gun-battle-sound-effect-439302/ | ya_dmutro | Continuous Automatic Gun Battle Sound Effect |
-| contraerea leggera | https://pixabay.com/sound-effects/film-special-effects-antiair-85147/ | freesound_community (PicassoCT) | antiair |
-| boati delle esplosioni | https://pixabay.com/sound-effects/film-special-effects-weapon-ambience-world-war-ii-battlefield-01-153373/ | imagne_impossible | Weapon Ambience World War II Battlefield 01 |
-| motore Merlin (P-51D, P-38) | https://pixabay.com/sound-effects/city-spitfire-close-1-34153/ | freesound_community (beerbelly38) | spitfire close 1 |
-| motore radiale (P-47, F4U) | https://pixabay.com/sound-effects/aeromil-cu-ad4-skyraider-by-nicholas-judy-tdc-475640/ | designerschoice | AEROMil-CU_AD4 Skyraider By_Nicholas Judy_TDC |
-| quadrimotori (B-17) | https://pixabay.com/sound-effects/film-special-effects-bomber-222738/ | SoundReality | Bomber |
-| passaggio radente | https://pixabay.com/sound-effects/film-special-effects-low-airplane-fly-by-90354/ | freesound_community (Snipperbes) | Low Airplane Fly By |
-| aerei che passano sopra | https://pixabay.com/sound-effects/film-special-effects-war-planes-overhead-33188/ | freesound_community (SoundsExciting) | War Planes Overhead! |
-| «mayday» alla radio | https://pixabay.com/sound-effects/people-military-radio-voice-mayday-mayday-543331/ | AppleHillStudios | Military Radio Voice Mayday Mayday |
-| scarica di statica prima di ogni riga radio | https://pixabay.com/sound-effects/film-special-effects-military-radio-communication-222904/ | u_wxn5lzrjy3 | Military Radio Communication |
-| sirena dell'allarme aereo (bombardieri su Midway) | https://pixabay.com/sound-effects/film-special-effects-military-alarm-6380/ | freesound_community (KIZILSUNGUR) | military_alarm |
-
-Le altre cinque registrazioni della cartella (jeep, decollo, «airplane sound», «ambientgunfire», piccolo aereo a elica)
-sono nel gioco dal 15/12 (giro «tutti i file»): stanno in fondo alla tabella qui sotto. Il gioco usa anche, così come
-sono, alcuni suoni CC0 del trailer qui sopra (`src/apertura/suoni/`).
-
-### Ogni file → dove suona (29 file Pixabay)
-
-La cartella «AURORA PACIFIC/AUDIO MUSICA EFFETTI» ha 29 file, tutti da Pixabay: 11 brani di musica del volo, 13 effetti
-già sui fogli dei suoni e 5 effetti nuovi del 15/12. Licenza di tutti: **Pixabay Content License**
-(https://pixabay.com/service/license-summary/). In breve, dal testo completo (https://pixabay.com/service/terms/, §5,
-riletto il 15/12/2026; vale solo il testo completo): si può scaricare, usare, copiare e modificare «per scopi commerciali
-o non commerciali», quindi anche dentro un'app venduta; non c'è l'obbligo di citare l'autore (noi lo facciamo lo
-stesso); **non** si possono vendere o distribuire i file da soli, cioè senza lavoro creativo sopra; niente uso
-ingannevole, immorale o illegale, e niente materiale come parte di un marchio o di un nome di attività. Nel gioco i file
-sono tagliati, mescolati e ricodificati: non escono mai da soli. I 24 già in uso sono stati riletti sulle loro pagine il
-15/12 (paragrafo qui sopra); i 5 nuovi il 15/12/2026 aprendo la pagina di ciascuno (Pixabay blocca `curl`). Per i brani
-«File» è il nome nel gioco (`src/musica/`) con il numero della pagina Pixabay; per gli effetti è il nome del file nella
-cartella di Davide. Come sceglie i brani: `src/audio/gioco.js` misura l'intensità dell'azione (0,3 calma, 0,6 nemici in
-vista, 1 combattimento) e `src/colonna.js` pesca dalla fila «attesa» (pattuglia e avvicinamento, brani più radi) o dalla
-fila «battaglia» (combattimento, brani fitti di colpi e percussioni), senza ripetere lo stesso brano due volte di fila.
-
-Musica del volo (11 brani, tutti in `src/colonna.js`):
-
-| File | Autore – titolo | Licenza (riletta il 15/12/2026) | Dove suona |
-|---|---|---|---|
-| `apalonbeats-war.mp3` (633784) | APALONBeats – War | Pixabay Content License; Content ID sì | Musica del volo, fila «battaglia» |
-| `india-happy-war-drums.mp3` (494866) | India_Happy – War Drums | Pixabay Content License; Content ID sì | Musica del volo, fila «battaglia»; parte dal secondo 18,5 (salta l'introduzione piano) |
-| `rinesh-the-war.mp3` (184745) | rinesh_3031 – The War | Pixabay Content License; Content ID no | Musica del volo, fila «battaglia»; parte dal secondo 4,7 |
-| `viacheslavstarostin-war-music.mp3` (647796) | ViacheslavStarostin – War - War Music | Pixabay Content License; Content ID sì | Musica del volo, fila «battaglia» |
-| `atlasaudio-war-epic.mp3` (647988) | AtlasAudio – War Epic | Pixabay Content License; Content ID sì | Musica del volo, fila «attesa» |
-| `dennish18-military-battle-ww2.mp3` (128556) | DennisH18 – Military Battle WW2 | Pixabay Content License; Content ID no | Musica del volo, fila «attesa» (su Pixabay sta tra gli effetti, ma è un brano) |
-| `nastelbom-war.mp3` (391660) | NastelBom – War | Pixabay Content License; Content ID sì | Musica del volo, fila «attesa» |
-| `paulyudin-war.mp3` (493487) | PaulYudin – War | Pixabay Content License; Content ID sì; «AI generated» | Musica del volo, fila «attesa» |
-| `the-mountain-war.mp3` (481763) | The_Mountain – War | Pixabay Content License; Content ID sì; «AI generated» | Musica del volo, fila «attesa» |
-| `yevhenastafiev-military-war.mp3` (507314) | YevhenAstafiev – Military - War Military | Pixabay Content License; Content ID sì | Musica del volo, fila «attesa» |
-| `yevhenastafiev-war-trailer.mp3` (633054) | YevhenAstafiev – War Trailer | Pixabay Content License; Content ID sì | Musica del volo, fila «attesa» |
-
-Effetti già sui fogli dei suoni (13 file, tagliati da `strumenti/suoni-gioco.py`, voci in `src/audio/banca-dati.js`,
-mixer in `src/audio/gioco.js`):
-
-| File | Autore – titolo | Licenza (riletta il 15/12/2026) | Dove suona |
-|---|---|---|---|
-| `dragon-studio-machine-gun-sfx-631486.mp3` | DRAGON-STUDIO – Machine Gun SFX | Pixabay Content License | Foglio «armi»: dieci spari singoli, uno per ogni colpo delle .50 del giocatore; gli stessi, più acuti e da lontano, per i caccia e i mitraglieri nemici e per le raffiche degli altri aerei; e la «coda» che rimbomba quando il giocatore lascia il grilletto |
-| `ya_dmutro-continuous-automatic-gun-battle-sound-effect-439302.mp3` | ya_dmutro – Continuous Automatic Gun Battle Sound Effect | Pixabay Content License | Foglio «armi», anello «ruggito»: il fuoco fitto delle armi insieme, si sente mentre il giocatore tiene premuto il fuoco (dal secondo colpo di fila) |
-| `freesound_community-antiair-85147.mp3` | freesound_community (PicassoCT) – antiair | Pixabay Content License | Foglio «armi», «aa»: gli spari della contraerea leggera, da dove sta il cannone |
-| `imagne_impossible-weapon-ambience-world-war-ii-battlefield-01-153373.mp3` | imagne_impossible – Weapon Ambience World War II Battlefield 01 | Pixabay Content License | Foglio «colpi»: sei boati a caso di una battaglia vera: bombe, tonfi lontani della contraerea pesante, schianto di un aereo in mare o a terra, scoppi a terra, colpi presi dal proprio aereo (più piano e filtrato) |
-| `freesound_community-spitfire-close-1-34153.mp3` | freesound_community (beerbelly38) – spitfire close 1 | Pixabay Content License | Foglio «motori», anelli «merlinBasso» e «merlinAlto»: il motore del P-51D e del P-38 del giocatore (mescolati con la manetta) e dei caccia americani vicini |
-| `designerschoice-aeromil-cu_ad4-skyraider-by_nicholas-judy_tdc-475640.mp3` | designerschoice – AEROMil-CU_AD4 Skyraider By_Nicholas Judy_TDC | Pixabay Content License | Foglio «motori», anello «radiale»: il motore dell'F4U e del P-47 del giocatore, e (più acuto) dei due Zero più vicini |
-| `soundreality-bomber-222738.mp3` | SoundReality – Bomber | Pixabay Content License | Foglio «motori», anello «quadrimotore»: il rombo dei bombardieri vicini (B-17), con il tono fermo (senza Doppler) |
-| `freesound_community-low-airplane-fly-by-90354.mp3` | freesound_community (Snipperbes) – Low Airplane Fly By | Pixabay Content License | Foglio «passaggi», «radente»: un caccia che ti sfiora (passa a meno di 45 m) |
-| `freesound_community-war-planes-overhead-33188.mp3` | freesound_community (SoundsExciting) – War Planes Overhead! | Pixabay Content License | Foglio «passaggi», «sopra1» e «sopra2»: un bombardiere che ti passa vicino (a meno di 45 m) |
-| `universfield-morse-code-131798.mp3` | Universfield – Morse Code | Pixabay Content License | **Non suona, di proposito** (16/12): sono bip puri a circa 800 Hz e Davide ha chiesto di toglierli. Dal 16/12 non è più tagliato nel foglio «radio» né elencato in `suoni-gioco.py`; il file resta nella cartella dell'autore |
-| `applehillstudios-military-radio-voice-mayday-mayday-543331.mp3` | AppleHillStudios – Military Radio Voice Mayday Mayday | Pixabay Content License | Foglio «radio», «mayday»: un secondo dopo lo schianto, quando il proprio aereo è abbattuto |
-| `u_wxn5lzrjy3-military-radio-communication-222904.mp3` | u_wxn5lzrjy3 – Military Radio Communication | Pixabay Content License | Foglio «radio», «statica» (0,625-0,90 s della registrazione): la scarica di statica prima di ogni riga radio, al posto dello squelch del trailer (che aveva un fischio che scivolava da 1,2 a 2,6 kHz) |
-| `freesound_community-military_alarm-6380.mp3` | freesound_community (KIZILSUNGUR) – military_alarm | Pixabay Content License | Foglio «radio», «allarme»: la sirena dell'allarme aereo dalla base, lontana e filtrata, quando arrivano i bombardieri su Midway. (La sirena delle navi che affondano, invece, è un suono CC0 del trailer) |
-
-Effetti nuovi del 15/12 (5 file, collegati il 16/12 in `strumenti/suoni-gioco.py`, foglio «ambienti», e in `src/audio/gioco.js`):
-
-| File | Autore – titolo | Licenza (riletta il 15/12/2026) | Dove suona |
-|---|---|---|---|
-| `freesound_community-jeep-cj5-1965-final-19997.mp3` | freesound_community – «Jeep-CJ5-1965-final» (su Freesound l'autore era un account poi cancellato, «deleted_user_1995570»), pubblicato il 11/5/2022 | Pixabay Content License; né Content ID né «AI generated». Pagina: https://pixabay.com/sound-effects/city-jeep-cj5-1965-final-19997/ | Anello posizionale che segue la jeep o il camion in movimento più vicino a terra (basi di Midway e colonne nemiche), entro circa 800 m (l'arena sta a circa 1500 m di quota, quindi si sente solo da bassa quota) |
-| `freesound_community-airplane-sound-67522.mp3` | freesound_community (Sunfire61) – «Airplane Sound», pubblicato il 17/7/2022 | Pixabay Content License; né Content ID né «AI generated». Pagina: https://pixabay.com/sound-effects/technology-airplane-sound-67522/ | Il rombo che si sente sotto l'abitacolo, solo nella vista dalla cabina |
-| `freesound_community-ambientgunfire-24696.mp3` | freesound_community (HeyHar) – «ambientgunfire», pubblicato il 16/5/2022 | Pixabay Content License; né Content ID né «AI generated». Pagina: https://pixabay.com/sound-effects/film-special-effects-ambientgunfire-24696/ | Il sottofondo di sparatorie lontane, filtrato, che cresce con l'intensità dell'azione; e, da 47,47 s, lo scoppio «flak1» della contraerea |
-| `pwlpl-small-propeller-airplane-so-359217.mp3` | PWLPL – «Small Propeller Airplane So» (titolo tagliato da Pixabay), pubblicato il 15/6/2025 | Pixabay Content License; **«AI generated»** (segnato da Pixabay); nessun Content ID. Pagina: https://pixabay.com/sound-effects/film-special-effects-small-propeller-airplane-so-359217/ | Gli aerei lontani (tra 1400 e 5000 m, oltre il raggio dei motori vicini), come anello debole che sale piano da 1400 m |
-| `scottishperson-sound-effect-ww2-fighter-plane-takeoff-333260.mp3` | ScottishPerson – «Sound Effect - WW2 Fighter Plane Takeoff», pubblicato il 27/4/2025 | Pixabay Content License; né Content ID né «AI generated». Pagina: https://pixabay.com/sound-effects/film-special-effects-sound-effect-ww2-fighter-plane-takeoff-333260/ | Il decollo dei caccia dalle piste di Midway, quando suona la sirena di incursione |
-
-Da sapere sui cinque nuovi: nessuno è «Content ID Registered»; uno solo, PWLPL «Small Propeller Airplane So», è segnato
-«AI generated» (come i due brani di prima: stessa licenza, ma se per lo store non va bene si toglie quell'anello debole
-e il resto non cambia). I tre «freesound_community» sono registrazioni di Freesound ripubblicate su Pixabay con la stessa
-licenza; l'autore originale è scritto sulla pagina. Dei file già elencati prima solo uno, Morse Code, non suona
-nel gioco (bip puri, tolti di proposito il 16/12); Military Radio Communication suona come «statica». Lo scoppio del flak
-del gioco non è più quello del trailer (craigsmith, «R30-12»): è fatto di quattro tagli di «ambientgunfire» e di
-«Weapon Ambience World War II Battlefield 01». In totale tutti i 29 file della cartella sono elencati qui; 28 suonano.
 
 La marcia di guerra (`src/musica.js`, di riserva se i brani non si caricano) e i suoni (`src/suoni.js`) sono scritti in
 codice con Web Audio per questo gioco: nessun file audio esterno, nessuna licenza di terzi. Dal 15/12 i suoni fatti in
@@ -343,6 +235,7 @@ rifatto il 6/12 (schiocco, corpo basso e coda, quattro varianti calcolate all'av
 | Che cosa | Da dove | Licenza |
 |---|---|---|
 | `gdscript-patterns`, `gdscript-advanced`, `shader-basics`, `particles-vfx`, `3d-essentials`, `godot-testing`, `godot-optimization`, `mobile-development`, `export-pipeline` | GodotPrompter, https://github.com/jame581/godotprompter, commit 27fb5b2, ridotte e corrette da noi | MIT, testo in ogni cartella |
+| `hud-system`, `camera-system`, `assets-pipeline` | GodotPrompter, https://github.com/jame581/godotprompter, commit c44b1fe, ridotte da noi (29/12) | MIT, testo in ogni cartella |
 | `godot-run`, `godot-headless-harness`, `godot-unit-tests`, `godot-screenshot` | godot-claude-kit di Jakub Hübner, https://github.com/hibi/godot-claude-kit, commit 121589b, corrette da noi | MIT, testo in ogni cartella |
 | `ccgs-asset-audit`, `ccgs-balance-check`, `ccgs-perf-profile`, `ccgs-playtest-report`, `ccgs-soak-test`, `ccgs-test-flakiness`, `ccgs-tech-debt`, `ccgs-godot-reference` | Claude Code Game Studios di Donchitos, https://github.com/Donchitos/Claude-Code-Game-Studios, commit abc0de7, ridotte e adattate da noi | MIT, testo in ogni cartella |
 | `ecc-blender-motion-state-inspection`, `ecc-change-impact`, `ecc-godot-patterns`, `ecc-mcp-dependency-review`, `ecc-verification-loop` | Everything Claude Code di Affaan Mustafa, https://github.com/affaan-m/everything-claude-code, commit 2cf567c, adattate da noi | MIT, testo in ogni cartella |
@@ -384,6 +277,7 @@ Le modifiche a ogni originale sono scritte nel suo `RISORSE.json`; le fa `godot/
 | Nakajima B6N Tenzan «Jill» (`godot/mezzi/aerei/b6n`) | «Nakajima B6N2 Tenzan — コ-B6-11» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/4f523b277b904949a99cdf5fdf132965 | CC0 1.0 |
 | Yokosuka D4Y Suisei «Judy» (`godot/mezzi/aerei/d4y`) | «Yokosuka D4Y1 Suisei — c/n 4316» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/395813c2bbea4b5c9ae0b4c9e2cc01f6 | CC0 1.0 |
 | Mitsubishi A5M «Claude», controfigura (`godot/mezzi/aerei/a5m`) | «Nakajima Ki-27 Otsu» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/cdeb6a704bb04442bfa7f65f09fe4160 | CC0 1.0 |
+| Boeing B-17 Flying Fortress (`godot/mezzi/aerei/b17`) | «B-17G Flying Fortress - Mary Alice» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/bf5fc68669524279aaa9c8f2ac75e3a6 — «AI-assisted procedural Blender model», dice la pagina; modificato: senza la torretta sotto il muso, ridipinto | CC0 1.0 |
 | Martin B-26 Marauder (`godot/mezzi/aerei/b26`) | «Martin B-26G Marauder — 43-34581» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/ec9cd1afbdab41c7a080d32f28a76a77 | CC0 1.0 |
 | Grumman F4F Wildcat (`godot/mezzi/aerei/f4f`) | «Grumman F4F Wildcat Airplane» di Kohl 3D (https://sketchfab.com/rojatsu), https://sketchfab.com/3d-models/grumman-f4f-wildcat-airplane-ac26b8bf6be44ba7b903ca7fbdedf7e4 — modificato; sedile, cruscotto e manetta da «Douglas TBD Devastator» di helijah (riga sotto) | CC BY 4.0 |
 | Douglas TBD Devastator (`godot/mezzi/aerei/tbd`) | «Douglas TBD Devastator» di helijah (https://sketchfab.com/helijah), https://sketchfab.com/3d-models/douglas-tbd-devastator-5e8ae7e285d74f59b77fcbbd6a351f96 — modificato | CC BY 4.0 |
@@ -393,11 +287,23 @@ Le modifiche a ogni originale sono scritte nel suo `RISORSE.json`; le fa `godot/
 | Douglas C-47 Skytrain (`godot/mezzi/aerei/c47`) | «Douglas C-47B Dakota IV — KN645» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/35da2958566f421593bcc2dac9c3b762 | CC0 1.0 |
 | `godot/mezzi/navi/petroliera`, `godot/mezzi/navi/trasporto` | dom111, con Meshy, https://www.meshy.ai/posts/second-world-war-cargo-ship-01a2289d-8d64-775a-a62f-5a5022f7f2b9 — modificato | CC0 |
 | `godot/mezzi/navi/haruna`, `godot/mezzi/navi/mogami`, `godot/mezzi/navi/yamato` | Ghostface (Community di Meshy), https://www.meshy.ai/posts/019e906a-0ee3-7616-a4bc-b00a4dbe812b — modificato | CC0 |
-| `godot/mezzi/citta/pacifico`, `godot/mezzi/citta/tokyo`, `godot/mezzi/citta/tokyo_centro`, `godot/mezzi/edifici/deposito_carburante`, `godot/mezzi/edifici/serbatoi_carburante` | SonicBadger796 [DA VERIFICARE] (fusti); autore dei sacchi non trovato; con Meshy / SonicBadger796 [DA VERIFICARE], con Meshy / brave_thistle598 (case) e SonicBadger796 (fabbrica, [DA VERIFICARE] dal numero di triangoli), con Meshy / rg6166328 (case e magazzino) e SonicBadger796 [DA VERIFICARE] (ciminiera), Community di Meshy, https://www.meshy.ai/it/posts/industrial-brick-factory-building-01a1f0b7-0575-709b-89c5-acd6efadedf8 — modificato | CC0 / modello Meshy |
-| `godot/mezzi/citta/pacifico`, `godot/mezzi/edifici/baracca_grande`, `godot/mezzi/edifici/magazzini`, `godot/mezzi/edifici/stazione_radio` | rg6166328 (Community di Meshy) / rg6166328 (Community di Meshy) la baracca; Davide Tornese, con Meshy, il traliccio / rg6166328 (case e magazzino) e SonicBadger796 [DA VERIFICARE] (ciminiera), Community di Meshy, https://www.meshy.ai/posts/01a22200-8a82-7207-bbc2-9a34cd90bc16 — modificato | CC0 / modello Meshy |
-| `godot/mezzi/citta/tokyo` | brave_thistle598 (case) e SonicBadger796 (fabbrica, [DA VERIFICARE] dal numero di triangoli), con Meshy, https://www.meshy.ai/it/posts/traditional-wooden-townhouse-building-01a1f8dc-c677-7637-a695-4034a9e319e3 — modificato | CC0 |
+| `godot/mezzi/citta/pacifico`, `godot/mezzi/citta/tokyo`, `godot/mezzi/citta/tokyo_centro`, `godot/mezzi/edifici/serbatoi_carburante` | SonicBadger796, con Meshy / brave_thistle598 (case) e SonicBadger796 (fabbrica), con Meshy / rg6166328 (case e magazzino) e SonicBadger796 (ciminiera), Community di Meshy, https://www.meshy.ai/it/posts/industrial-brick-factory-building-01a1f0b7-0575-709b-89c5-acd6efadedf8 — modificato | CC0 / modello Meshy |
+| `godot/mezzi/citta/pacifico`, `godot/mezzi/edifici/baracca_grande`, `godot/mezzi/edifici/magazzini`, `godot/mezzi/edifici/stazione_radio` | rg6166328 (Community di Meshy) / rg6166328 (Community di Meshy) la baracca; Davide Tornese, con Meshy, il traliccio / rg6166328 (case e magazzino) e SonicBadger796 (ciminiera), Community di Meshy, https://www.meshy.ai/posts/01a22200-8a82-7207-bbc2-9a34cd90bc16 — modificato | CC0 / modello Meshy |
+| `godot/mezzi/citta/tokyo` | brave_thistle598 (case) e SonicBadger796 (fabbrica), con Meshy, https://www.meshy.ai/it/posts/traditional-wooden-townhouse-building-01a1f8dc-c677-7637-a695-4034a9e319e3 — modificato | CC0 |
+| `godot/mezzi/navi/ncarolina`, `godot/mezzi/navi/sdakota`, `godot/mezzi/edifici/corazzata_in_porto` | Fiona Ford (Community di Meshy), «Armored Dreadnought Dawn», https://www.meshy.ai/posts/armored-dreadnought-dawn-01a23044-e30b-749f-9839-87b6bffa1adb, stesso numero di triangoli — modificato | CC0 |
+| `godot/mezzi/edifici/hangar_caccia`, `godot/mezzi/edifici/hangar_idrovolanti` | federic20 (Community di Meshy), «Industrial Aircraft Hangar», https://www.meshy.ai/posts/019f3fd0-23bb-74dc-96f5-d0e8aa61ea87, stesso numero di triangoli — modificato | CC0 |
+| `godot/mezzi/edifici/centrale_elettrica` | msbsbkdjmkhshsowk (Community di Meshy), https://www.meshy.ai/posts/01a22400-2143-758a-91f3-39b40d65757e, stesso numero di triangoli — modificato | CC0 |
+| `godot/mezzi/terra/mitragliere_127` | hogemin (Community di Meshy), «Mossy Battery», https://www.meshy.ai/posts/019d4a4d-3230-7913-9c57-9550c8d600c9, stesso numero di triangoli — modificato | CC0 |
+| `godot/mezzi/edifici/hangar_bombardieri` (29/12) | «Industrial Aircraft Hangar» di federic20, https://www.meshy.ai/posts/019f3fd0-23bb-74dc-96f5-d0e8aa61ea87 — modificato: senza le officine di lato e gli stipiti del portone, allargato per due bimotori | CC0 |
+| `godot/mezzi/edifici/posto_comando` (29/12) | «Fortified Barracks» di msbsbkdjmkhshsowk, https://www.meshy.ai/posts/01a22400-2143-758a-91f3-39b40d65757e (accorciata); muretti di sacchi da «Frontier Supply Depot» di rg6166328, https://www.meshy.ai/posts/01a22200-8a82-7207-bbc2-9a34cd90bc16 — modificati | CC0 |
+| `godot/mezzi/edifici/deposito_munizioni` (29/12) | sacchi e casse da «Frontier Supply Depot» di rg6166328, https://www.meshy.ai/posts/01a22200-8a82-7207-bbc2-9a34cd90bc16 — modificati, ripetuti | CC0 |
+| `godot/mezzi/edifici/deposito_carburante` (29/12) | fusti da «Industrial Brick Factory Building» di SonicBadger796, https://www.meshy.ai/it/posts/industrial-brick-factory-building-01a1f0b7-0575-709b-89c5-acd6efadedf8; sacchi da «Frontier Supply Depot» di rg6166328, https://www.meshy.ai/posts/01a22200-8a82-7207-bbc2-9a34cd90bc16 — modificati, ripetuti | CC0 |
+| `godot/mezzi/terra/flak_76` (29/12) | sacchi e casse da «Frontier Supply Depot» di rg6166328, https://www.meshy.ai/posts/01a22200-8a82-7207-bbc2-9a34cd90bc16; affusto da «Second World War Cargo Ship» di dom111, https://www.meshy.ai/posts/second-world-war-cargo-ship-01a2289d-8d64-775a-a62f-5a5022f7f2b9; canna da «Armored Dreadnought Dawn» di Fiona Ford, https://www.meshy.ai/posts/armored-dreadnought-dawn-01a23044-e30b-749f-9839-87b6bffa1adb; culatta da «North American B-25J Mitchell» di mgg8, https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798 — modificati, composti | CC0 |
+| `godot/mezzi/terra/mitragliere_25` (29/12) | sacchi da «Frontier Supply Depot» di rg6166328, https://www.meshy.ai/posts/01a22200-8a82-7207-bbc2-9a34cd90bc16; affusto da «Second World War Cargo Ship» di dom111, https://www.meshy.ai/posts/second-world-war-cargo-ship-01a2289d-8d64-775a-a62f-5a5022f7f2b9; canne e culatta da «North American B-25J Mitchell» di mgg8, https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798 — modificati, composti | CC0 |
+| roccia di `godot/isole/modelli/piante.glb` (29/12) | pezzi del muro di «Mossy Battery» di hogemin, https://www.meshy.ai/posts/019d4a4d-3230-7913-9c57-9550c8d600c9 — modificati, fusi in una roccia | CC0 |
 | `godot/mezzi/aerei/sbd` | mgg8 (Sketchfab), https://sketchfab.com/3d-models/85bce7afc5f04c049f5eed527ca54401 — modificato | CC0 |
 | `godot/mezzi/aerei/a6m` | mgg8 (Sketchfab), https://sketchfab.com/3d-models/d4c7c301d2754e9da0a37e9992886a2a — modificato | CC0 |
+| `godot/mezzi/edifici/aerei_parcheggiati`, `godot/mezzi/edifici/bimotore_parcheggiato` | mgg8 (Sketchfab): Zero https://sketchfab.com/3d-models/d4c7c301d2754e9da0a37e9992886a2a e G4M https://sketchfab.com/3d-models/52df65347ae54a028586dbf90e2492a3 — modificati, fermi a terra | CC0 |
 | `godot/mezzi/aerei/b25` | mgg8 (Sketchfab), https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798 — modificato | CC0 |
 | `godot/mezzi/ordigni/bomba_100`, `godot/mezzi/ordigni/bomba_1000`, `godot/mezzi/ordigni/bomba_500` | theanh75, con Meshy, https://www.meshy.ai/posts/Depth-Charge-019fbd5f-1487-758f-a4ad-7e08ac926376 — modificato | CC0 |
 | `godot/mezzi/ordigni/razzo_127` | «Tiny Tim Rocket» di jokesforboats (https://sketchfab.com/jokesforboats), https://sketchfab.com/3d-models/tiny-tim-rocket-79ce5209fb184708b21d92a91a7eee02 — modificato: misure dell'HVAR da 5 pollici, tinte rifatte, alleggerito | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
@@ -409,6 +315,8 @@ Le modifiche a ogni originale sono scritte nel suo `RISORSE.json`; le fa `godot/
 | Mitsubishi J2M3 Raiden «Jack» (`godot/mezzi/aerei/j2m`) | «Mitsubishi J2M3 Raiden «Jack»» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/87078bfbdb4e40b19d5aeafd4eb26513 | CC0 1.0 |
 | Consolidated PB4Y-1 Liberator (`godot/mezzi/aerei/pb4y`) | «Consolidated B-24L Liberator — KN751» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/4571ae7b91ea41c889df0c21024e5835; sedili, cruscotto, cloche e canne della torretta da «North American B-25J Mitchell» dello stesso autore, https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798; paratia dal suo «Boeing B-29 Superfortress», https://sketchfab.com/3d-models/f3ac8db7269f4f61a8713143505b918c | CC0 1.0 |
 | Grumman F6F Hellcat (`godot/mezzi/aerei/f6f`) | «Grumman F6F Hellcat» di helijah (https://sketchfab.com/helijah), https://sketchfab.com/3d-models/42881a522d6a4e6396e8318bba70165d — modificato; il motore viene dal «Vought Corsair IV / FG-1A (KD431)» di mgg8 (CC0) | CC BY 4.0 |
+| Kyushu J7W1 Shinden (`godot/mezzi/aerei/j7w`) | «Shinden fighter airplane» di jkillgore (https://sketchfab.com/jkillgore), https://sketchfab.com/3d-models/shinden-fighter-airplane-0265d202c69f4c5d85c79f7d8a7a38cf — modificato: elica ridotta, superfici mobili tagliate, abitacolo aperto, vernice nuova; carrello dal «Lockheed P-38 Lightning» e abitacolo dal «Mitsubishi J2M3 Raiden» di mgg8 (CC0, righe qui sopra e sotto) | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
+| North American T-28 Trojan (`godot/mezzi/aerei/t28`) | «North American T-28 Trojan» di Celezt (https://sketchfab.com/Celezt), https://sketchfab.com/3d-models/north-american-t-28-trojan-edde4f8b63164e4fa1138fde42619234 — modificato: alettoni tagliati, parti mobili separate, texture ricotte; carrello dal «Lockheed P-38 Lightning» e cruscotto dal «Mitsubishi J2M3 Raiden» di mgg8 (CC0, righe qui sopra e sotto) | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
 | `godot/personaggi` | lucasmedeirosanjo, https://www.meshy.ai/posts/019c0aa9-b388-71e6-ae13-ca7f2a34760c — modificato | CC0 |
 | Martin PBM Mariner, ammarato (`godot/mezzi/navi/pbm`) | «Martin PBM-5A Mariner» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/4df69758cb1d42aead3c8309229e2b0e | CC0 1.0 |
 | LVT-4 «Water Buffalo» (`godot/mezzi/navi/lvt`) | «LVT-4 Water Buffalo» di Swonky55 (https://sketchfab.com/Swonky55), https://sketchfab.com/3d-models/lvt-4-water-buffalo-e1fcd16d71d54923b6761f9495e7353b — modificato | CC BY 4.0 |
@@ -427,3 +335,13 @@ Scaricati da Sketchfab con l'accesso di Davide. Tutti modificati con `godot/stru
 ## Gioco Godot: voci (22/12)
 
 - Battute in inglese e giapponese sintetizzate con **Qwen3-TTS 1.7B** (Apache 2.0), voci disegnate da una descrizione: nessuna persona imitata. Dettagli in `docs/godot/g1/personaggi/VOLTI-PARLANTI.md`.
+
+## Gioco Godot: emblemi e quote delle mappe (23/12)
+
+- Emblemi (`godot/interfaccia/emblemi/`): disegnati da noi.
+- Quote delle mappe (`godot/dati/mappe/`), dal mosaico Terrain Tiles: United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration.
+- Controllo completo di licenze e autori: `docs/godot/LICENZE-G9.md`.
+
+## Sparo del gioco Godot (24/12, `godot/effetti/fogli/sparo.webp`)
+
+Vampate, colpi e fumo ritagliati (`godot/strumenti/effetti/ritaglia-sparo.py`) dalla tavola di riferimento che Davide ha disegnato con Gemini (Google) e consegnato al progetto.

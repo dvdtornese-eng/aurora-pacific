@@ -11,18 +11,39 @@ const FLAP: float = deg_to_rad(40.0)
 const FRENO_GIU: float = deg_to_rad(42.0)
 const FRENO_SU: float = deg_to_rad(37.5)
 const FRENO_LENTO: float = 2.5            ## 1/s: i martinetti ci mettono un paio di secondi
+## da lontano un aereo è un puntino: si disegna un po' più grande, fra questi metri dalla camera (Davide, 24/12: «io devo vedere
+## l'aereo avversario»). Solo il disegno: la mezza apertura disegnata non supera quella vera più `GRANDE_PIU_M`, così un caccia
+## lontano arriva a 1,9 volte e un bombardiere, che già si vede, molto meno
+const GRANDE_DA: float = 300.0
+const GRANDE_A: float = 900.0
+const GRANDE_PIU_M: float = 5.0
+## e si fa scuro, come una sagoma contro il cielo: chiaro com'è sul cielo chiaro sparisce, anche ingrandito
+const SCURO_PIENO: float = 0.75           ## quanto copre al più la tinta scura
+const SCURO_PASSI: int = 8                ## a gradini: pochi materiali, buoni per tutti gli aerei
+static var _scuri: Array[StandardMaterial3D] = []
 
+## i più vicini restano interi (pilota, superfici, immagini) fino a questa distanza anche dove il telefono cambierebbe prima (29/12)
+const INTERI: int = 3
+const INTERO_FINO: float = 350.0
+const INTERO_MARGINE: float = 30.0        ## chi è già intero lo resta un poco oltre: senza, sul confine sfarfalla
+
+var intero_fino: float = 0.0              ## m: fin dove si vede il modello intero per scelta di `scegli_interi`; 0 = come da scheda
+var _dischi_sagoma: Array[MeshInstance3D] = []
 var _parti: Dictionary[StringName, Node3D] = {}
 var _riposo: Dictionary[StringName, Basis] = {}
 var _angoli: Vector4 = Vector4.ZERO       ## rollio, beccheggio, imbardata, flap smorzati
 var _freni: float = 0.0                   ## freni in picchiata: 0 chiusi, 1 aperti
 var _anim: AnimationPlayer
 var _carrello: float = 0.0
-var _lampo: LampoSole
 var _pilota: PilotaInCabina
+var _abitacolo: Abitacolo
 var _equipaggio: Array[PilotaInCabina] = []
 var _appesi: Array[Node3D] = []           ## bombe, razzi o siluri ancora attaccati
 var _quanti_appesi: int = 0
+var _intero: bool = true                     ## falso quando è a pezzi: vedi _a_pezzi
+var _grande: float = 1.0                  ## quanto è ingrandito il modello da lontano
+var _nodo_lontano: Node3D = null
+var _gradino: int = 0                     ## quanto è scurito, 0..SCURO_PASSI
 var _quale_appeso: StringName = &""
 var _carico: Array[StringName] = []       ## quello di quando si sono appesi: ricaricando può cambiare
 const VANO_APRE: float = 1.4             ## s perché i portelli del vano si aprano (o si chiudano)
@@ -39,6 +60,58 @@ var _volo: Quaternion = Quaternion(0.0, 0.0, 0.0, 0.0)
 var _mobili: Array[Mobile] = []           ## le torrette e le canne che girano
 
 
+## quante volte si disegna un aereo a `d` m dalla camera, con `apertura` m di ali
+static func quanto_grande(d: float, apertura: float) -> float:
+	var massimo: float = 1.0 + GRANDE_PIU_M / maxf(apertura / 2.0, 1.0)
+	return lerpf(1.0, massimo, smoothstep(GRANDE_DA, GRANDE_A, d))
+
+
+## la tinta scura del gradino `g` (da 1): senza luce e senza foschia, così il contrasto resta
+static func scuro(g: int) -> StandardMaterial3D:
+	if _scuri.is_empty():
+		for i: int in SCURO_PASSI + 1:
+			var m: StandardMaterial3D = StandardMaterial3D.new()
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.disable_fog = true
+			m.albedo_color = Color(0.05, 0.07, 0.1, SCURO_PIENO * i / SCURO_PASSI)
+			_scuri.append(m)
+	return _scuri[g]
+
+
+## più grande e più scuro, secondo i metri dalla camera. Solo il modello da lontano: il nodo dell'aereo, e con lui fumo e scie, resta vero
+func da_lontano(d: float) -> void:
+	# la sagoma provvisoria lascia il posto al modello intero: il nodo va ritrovato
+	if _nodo_lontano == null or not is_instance_valid(_nodo_lontano) or not _nodo_lontano.is_inside_tree():
+		_nodo_lontano = find_child("Lontano", true, false) as Node3D
+		_grande = 1.0
+		_gradino = 0
+	if _nodo_lontano == null:
+		return
+	var quanto: float = quanto_grande(d, misure().x)
+	if absf(quanto - _grande) > 0.005 or (quanto == 1.0 and _grande != 1.0):
+		_grande = quanto
+		_nodo_lontano.scale = Vector3.ONE * quanto
+		# le eliche stanno fuori dal modello da lontano (che si scurisce): crescono con lui
+		for i: int in _dischi.size():
+			_dischi[i].position = _eliche[i].position * quanto
+			_dischi[i].scale = Vector3.ONE * quanto
+		if sagoma:
+			for disco: MeshInstance3D in _dischi_sagoma:
+				disco.position = (disco.get_meta(&"posto") as Vector3) * quanto
+				disco.scale = Vector3.ONE * quanto
+	var g: int = roundi(smoothstep(GRANDE_DA, GRANDE_A, d) * SCURO_PASSI)
+	if g != _gradino:
+		var coi_suoi_colori: bool = _gradino == 0
+		_gradino = g
+		for n: Node in _nodo_lontano.find_children("*", "MeshInstance3D", true, false):
+			var pezzo: MeshInstance3D = n as MeshInstance3D
+			# sopra il modello possono esserci le scritte (ScritteAereo): si mettono da parte e tornano da vicino
+			if coi_suoi_colori:
+				pezzo.set_meta(&"sotto_lo_scuro", pezzo.material_overlay)
+			pezzo.material_overlay = pezzo.get_meta(&"sotto_lo_scuro", null) if g == 0 else scuro(g)
+
+
 ## Una postazione che gira: i nodi Torretta_i e Canne_i del modello (strumenti/modelli/torrette.py), nell'ordine di
 ## scheda.torrette_mobili. La torretta gira di lato, le canne alzano: a riposo puntano dove le ha lasciate il modello.
 class Mobile:
@@ -47,6 +120,7 @@ class Mobile:
 	var torretta: Node3D
 	var canne: Node3D
 	var occhio: Vector3              ## (su, indietro, di lato) dal perno delle canne: da lì guarda chi ci sta
+	var fuori: float = 0.0           ## quanto si sporge in avanti quando mira molto in alto o in basso (finestrini)
 	var riposo: Vector3              ## assi dell'aereo
 	var verso: Vector3
 	var giro: float = 0.0
@@ -67,11 +141,65 @@ class Mobile:
 		canne.basis = Basis.looking_at(torretta.basis.inverse() * nuovo, Vector3.UP)
 
 
+## il modello da lontano non ha eliche: finché quello intero non è arrivato, un disco che gira per motore, dove lo dice la sagoma
+func _montata_sagoma(modello: Node3D) -> void:
+	_dischi_sagoma.clear()
+	for p: Vector3 in motori_di(mezzo.tipo):
+		var d: MeshInstance3D = Vestito.disco(scheda)
+		if d == null:
+			return
+		d.set_meta(&"posto", p)
+		d.position = p
+		d.visible = true
+		d.set_instance_shader_parameter(&"forza", 1.0)
+		modello.add_child(d)
+		_dischi_sagoma.append(d)
+
+
+## dove stanno le eliche di un tipo, secondo i volumi dei motori della sua sagoma (il davanti del motore, un poco avanti;
+## chi ha l'elica dietro lo dice con «elica_z»)
+static func motori_di(tipo: StringName) -> PackedVector3Array:
+	var sagoma_sua: Dictionary = DatiAerei.di(tipo).get("sagoma", {})
+	var posti: PackedVector3Array = PackedVector3Array()
+	for parte: Dictionary in sagoma_sua.get("parti", []):
+		if parte.get("parte") == "motore" and parte.has("p0"):
+			posti.append(Vector3(parte["p0"][0], parte["p0"][1], float(parte.get("elica_z", float(parte["p0"][2]) - 0.15))))
+	if posti.is_empty():
+		for m: Dictionary in sagoma_sua.get("geometria", {}).get("motori", []):
+			posti.append(Vector3(float(m.get("x", 0.0)), float(m.get("y", 0.0)), float(m["z"][0]) - 0.15))
+	return posti
+
+
+## il modello intero fino a INTERO_FINO per i più vicini, a prescindere dal dispositivo (`scegli_interi`)
+func tieni_intero(si: bool) -> void:
+	var vuole: float = INTERO_FINO + INTERO_MARGINE if si else 0.0
+	if vuole == intero_fino or sagoma or scheda == null or get_child_count() == 0:
+		return
+	intero_fino = vuole
+	Vestito.stacchi(get_child(0), maxf(Vestito.stacco_di(scheda, profilo), intero_fino))
+
+
+## i tre aerei in vista più vicini all'occhio restano interi fino a INTERO_FINO metri
+static func scegli_interi(aerei: Array[VistaAereo], occhio: Vector3) -> void:
+	var voluti: Array[Array] = []
+	for v: VistaAereo in aerei:
+		var d: float = occhio.distance_to(v.global_position) - (INTERO_MARGINE if v.intero_fino > 0.0 else 0.0)
+		if v.animata and not v.sagoma and d < INTERO_FINO:
+			voluti.append([d, v])
+		else:
+			v.tieni_intero(false)
+	voluti.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	for i: int in voluti.size():
+		(voluti[i][1] as VistaAereo).tieni_intero(i < INTERI)
+
+
 func categoria() -> StringName:
 	return &"aereo"
 
 
 func _montato() -> void:
+	intero_fino = 0.0                     # il modello è nuovo: gli stacchi sono quelli della scheda
+	_dischi_sagoma.clear()
 	_monta_eliche()
 	for n: Node in find_children("*", "Node3D", true, false):
 		var nome_parte: StringName = n.name
@@ -85,9 +213,6 @@ func _montato() -> void:
 	_volo_a = (mezzo as Aereo).assetto_volo
 	_volo_b = _volo_a
 	_mostra_carrello()
-	if scheda != null:
-		_lampo = LampoSole.new(scheda, self)      # prima dei piloti e dei carichi: cerca i punti sul solo aereo
-		add_child(_lampo)
 	_appendi()
 	if scheda != null and scheda.punti.has(&"occhi"):
 		_pilota = PilotaInCabina.per_squadra(mezzo.squadra)
@@ -156,6 +281,7 @@ func _monta_torrette() -> void:
 		var occhi: Array = scheda.grezza.get("torrette_occhi", [])
 		if i < occhi.size() and occhi[i] != null:
 			m.occhio = Vector3(float(occhi[i][0]), float(occhi[i][1]), float(occhi[i][2]) if (occhi[i] as Array).size() > 2 else 0.0)
+			m.fuori = float(occhi[i][3]) if (occhi[i] as Array).size() > 3 else 0.0
 		else:                                              # con la cupola che gira si guarda da più in alto
 			m.occhio = Vector3(0.34, 0.5, 0.0) if t.get_child_count() > 1 else Vector3(0.17, 0.62, 0.0)
 		m.riposo = (t.basis * c.basis * Vector3.FORWARD).normalized()
@@ -197,7 +323,11 @@ func occhio_alle_canne(nome: String, dove: Vector3) -> Vector3:
 			if m.mitragliere != null:
 				m.mitragliere.visible = false    # è lui: se no la sua testa è davanti alla camera
 			var b: Basis = Basis.looking_at(dove, Vector3.UP)
-			return m.canne.global_position + b.y * m.occhio.x + b.z * m.occhio.y + b.x * m.occhio.z
+			# puntando in alto «dietro le canne» sarebbe dentro la fusoliera e lo schermo resterebbe nero: l'occhio non scende (29/12)
+			var su: Vector3 = global_basis.y.normalized()
+			var dietro: Vector3 = b.z - su * minf(0.0, b.z.dot(su)) * 0.8
+			var sporto: float = m.fuori * clampf((absf(dove.dot(su)) - 0.1) / 0.4, 0.0, 1.0)      # se no vede solo il tetto del finestrino
+			return m.canne.global_position + b.y * m.occhio.x + dietro * m.occhio.y + b.x * m.occhio.z + (global_basis * m.riposo).normalized() * sporto
 	return Vector3.INF
 
 
@@ -206,12 +336,35 @@ func pilota() -> PilotaInCabina:
 	return _pilota
 
 
+## si guarda dal posto di guida: la cabina prende i suoi particolari e gli strumenti si muovono. Lo chiama la regia a ogni fotogramma
+func abitacolo(si: bool) -> void:
+	if not si:
+		if _abitacolo != null:
+			_abitacolo.spegni()
+		return
+	if sagoma or scheda == null or not scheda.punti.has(&"occhi"):
+		return
+	if _abitacolo == null:
+		_abitacolo = Abitacolo.new(self)
+	_abitacolo.accendi(punto(&"occhi"))
+
+
 func passo_fatto() -> void:
 	super()
 	_volo_a = _volo_b
 	_volo_b = (mezzo as Aereo).assetto_volo
 	if (mezzo as Aereo).carico_rimasto != _quanti_appesi or (mezzo as Aereo).appeso != _quale_appeso:
 		_appendi()
+	_a_pezzi((mezzo as Aereo).danni as Danni)
+
+
+## Esploso o schiantato: il corpo intero sparisce e restano i pezzi e il fumo degli effetti. Gli altri aerei li toglie la simulazione;
+## quello di chi gioca resta nell'elenco perché la camera lo guarda, e si vedeva sano, fermo sull'acqua, fino alla fine della partita
+func _a_pezzi(d: Danni) -> void:
+	var intero: bool = d == null or d.presente()
+	if intero != _intero:
+		_intero = intero
+		visible = intero
 
 
 ## dov'era appeso il prossimo pezzo che se ne va, rispetto all'aereo: chi ne segue la caduta parte da lì. INF se non si vedeva
@@ -252,8 +405,6 @@ func disegna(f: float, delta: float) -> void:
 	super(f, delta)
 	if _volo_a.length_squared() > 0.5 and _volo_b.length_squared() > 0.5:
 		_volo = _volo_a.slerp(_volo_b, f)
-	if _lampo != null:
-		_lampo.passo(delta, mezzo.vel.length())
 
 
 func assetto_volo() -> Quaternion:
@@ -263,12 +414,20 @@ func assetto_volo() -> Quaternion:
 func _anima(delta: float) -> void:
 	var a: Aereo = mezzo as Aereo
 	_gira_eliche(a.giri * GIRI_MAX, delta, (a.danni as Danni).motore_fermo if a.danni is Danni else 0)
+	var giu: float = 1.0 if a.comandi.carrello or a.secondi_carrello <= 0.0 else 0.0
+	if _carrello != giu:
+		_carrello = move_toward(_carrello, giu, delta / maxf(a.secondi_carrello, 0.1))
+		_mostra_carrello()
+	if not minuta:
+		return
 	var voluti: Vector4 = Vector4(a.comandi.rollio, a.comandi.beccheggio, a.comandi.imbardata, a.comandi.flap)
 	_angoli = _angoli.lerp(voluti, 1.0 - exp(-12.0 * delta))
 	# x del perno verso destra, bordo d'uscita verso +z: un angolo positivo abbassa il bordo d'uscita
 	_gira(&"Alettone_dx", Vector3.RIGHT, -_angoli.x * ALETTONE)
 	_gira(&"Alettone_sx", Vector3.RIGHT, _angoli.x * ALETTONE)
-	_gira(&"Equilibratore", Vector3.RIGHT, -_angoli.y * EQUILIBRATORE)
+	# nei canard (J7W) l'equilibratore sta davanti: per tirare su il bordo d'uscita va giù
+	var canard: float = -1.0 if scheda.grezza.get("canard", false) else 1.0
+	_gira(&"Equilibratore", Vector3.RIGHT, -_angoli.y * EQUILIBRATORE * canard)
 	_gira(&"Timone", Vector3.UP, _angoli.z * TIMONE)
 	_gira(&"Timone_2", Vector3.UP, _angoli.z * TIMONE)       # il secondo, a sinistra, di chi ha due derive (B-25)
 	var flap: float = _angoli.w * FLAP
@@ -279,12 +438,10 @@ func _anima(delta: float) -> void:
 		flap = maxf(flap, _freni * FRENO_GIU)
 	_gira(&"Flap_sx", Vector3.RIGHT, flap)
 	_gira(&"Flap_dx", Vector3.RIGHT, flap)
-	var giu: float = 1.0 if a.comandi.carrello or a.secondi_carrello <= 0.0 else 0.0
-	if _carrello != giu:
-		_carrello = move_toward(_carrello, giu, delta / maxf(a.secondi_carrello, 0.1))
-		_mostra_carrello()
 	if _pilota != null:
 		_pilota.segui(a, delta)
+	if _abitacolo != null:
+		_abitacolo.aggiorna(a, delta)
 	for p: PilotaInCabina in _equipaggio:
 		p.segui(a, delta)
 	if not _mobili.is_empty():

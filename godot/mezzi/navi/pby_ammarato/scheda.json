@@ -32,7 +32,8 @@
  "uso": "L'idrovolante di soccorso ammarato (op10-s1, uomini in mare). È lo stesso modello che vola, mezzi/aerei/pby: qui i galleggianti sono giù e lo zero è il pelo dell'acqua. Le immagini sono quelle dell'aereo, niente file in più da scaricare: per questo «id» resta pby, mentre nelle missioni il tipo è pby_ammarato.",
  "materiali": [
   "vernice",
-  "vetro"
+  "vetro",
+  "cruscotto"
  ],
  "lontano_da": 700,
  "pescaggio": 1.35,

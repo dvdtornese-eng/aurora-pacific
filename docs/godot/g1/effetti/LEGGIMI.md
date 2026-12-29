@@ -69,6 +69,8 @@ disegna il fotogramma e li rimette subito: nuvole, missione e simulazione leggon
 | Texture degli effetti | 12 MB (38 su PC), la prova si ferma sopra | 11,5 MB (34,5 su PC: erano 66) |
 | Forza massima del colore | 2,0 (oltre, il renderer Mobile taglia) | nella ricetta |
 | Lettura di profondità o schermo | mai | nessuna |
+| Il peggio tutto insieme, sul telefono (12 aerei che bruciano, ogni evento tre volte) | 45 chiamate, 3.500 particelle: `prova_il_peggio_sta_nel_tetto` | 31 chiamate, 2.700 |
+| Processore degli effetti in una battaglia vera (`prove/effetti/peso.tscn`, 30 al secondo) | niente scatti: maglie e shader presi all'inizio | media 0,5 ms qui (computer), peggiore 12 ms |
 | Chiamate in tutto, missione op3-m1 senza strumenti | | da 14 a 86, aerei compresi |
 | Chiamate in tutto, op3-m3 con una portaerei che affonda, senza strumenti | | da 30 a 32, circa 250.000 triangoli |
 | Chiamate in tutto, op1-s1 con gli strumenti | 400 | da 216 a 228 (Mac 291) |
@@ -102,6 +104,39 @@ già disegnato: chi in `Effetti.mostra` usa un aereo deve prima renderlo visibil
 il gioco si fermava al primo aereo colpito.
 `--esporta CARTELLA` fa solo la pagina, `--pagina CARTELLA` prova solo quella: servono dove il browser gira su una macchina senza Godot.
 Misurato il 22/12 in Chrome: al massimo 24 chiamate di disegno per tutta la scena; un aereo che esplode ne aggiunge 2 o 3. Velocità su un iPhone vero: [DA VERIFICARE].
+
+## I rottami con Jolt (26/12; Davide: «dove sta tutta la jolt-physics?»)
+- In aria i pezzi seguono la formula (`moto.gd`, uguale nello shader) e non costano niente. **7 metri prima dell'acqua o della terra, o sopra una nave,** i più grossi
+  diventano corpi di Jolt con la stessa posizione, velocità e rotazione (`Rottami.aspetta`, `_diventa_corpo`): il passaggio sposta il pezzo di mezzo metro al massimo.
+- `effetti/rottami/fisica.gd` parla col `PhysicsServer3D`, senza nodi: il motore del browser non ha `RigidBody3D`. Terreno a riquadri di 64 m solo sotto i pezzi, navi con le
+  scatole di `Nave.taglia`, acqua come un piano che dopo i rimbalzi lascia passare e spinge in su. Finiti i pezzi si smonta tutto. Lo spruzzo o la polvere nasce dove toccano.
+- Quanti: 8 corpi insieme sul telefono (5 a scoppio), 16 altrove; un corpo vive 26 s al massimo. Un'ala che vola intera è un corpo solo.
+- Lo shader li riconosce da `fisici` (perno, chiave, quaternione): nessuna riga e nessuna chiamata di disegno in più.
+- Gli ingombri stanno in `scatole.json`: dopo `frantuma.gd` rifarli con `godot --headless --path godot -s res://strumenti/effetti/scatole.gd`.
+- La partita non ne sa niente: danni, punti e regole non cambiano. In `project.godot` i limiti di Jolt sono bassi apposta (2 MB di appoggio, 256 corpi).
+- Peso: il motore del browser passa da 4,90 a 5,26 MB (brotli); un passo con 8 pezzi costa 0,11 ms in Chrome (iPhone vero [DA VERIFICARE]).
+- L'apertura del gioco superava il tetto di memoria (47,3 MB su 46): i sottotitoli delle voci sono passati nel pacchetto `volo` (`Taglio.SOTTOTITOLI`, `Traduzioni.voci`).
+- Foto: `--inquadrature=pezzi-mare,pezzi-ponte` e `pezzi-terra` con `--mappa=midway`. `pezzi-mare` è anche in `prova-browser.mjs`: un motore compilato senza Jolt la ferma.
+
+## Lo sparo dal 24/12 (prevale sulle sezioni più vecchie)
+- 24/12 12:52, Davide: via le linee gialle, si torna alla prima versione del 22/12 (commit 7a94d7cd9). Di un colpo si vede la **scia di fumo** (`VERTEX.z = 0` nella
+  rete, classe 3 nel fragment): nasce sottile, si allarga, si sfilaccia e si scioglie in meno di un secondo (`scia`, `resta` in `Traccianti.TIPI`). Il proiettile è un puntino
+  bianco caldo, la vampa un soffio, e poi lo sbuffo di fumo.
+  Dal 25/12 (Davide) questo vale **solo per gli aerei**, con la scia un po' più leggera; navi e armi a terra non fanno fumo (`scia` 0, nessuno sbuffo): una linea breve e sottilissima. Il colpo va dritto: niente caduta disegnata.
+- La battaglia di Midway comincia all'alba: proiettile e vampa seguono la luce attorno (`chiaro_attorno`), se no con l'esposizione aperta sono mattoncini bianchi; il
+  fumo prende la luce del cielo dietro, se no contro l'alba pare fuliggine. Ogni ritocco si guarda alle 10, alle 5:24, alle 19 e alle 21:30 (`--ora=`).
+- Controlli: `spari-finiti` e `spari-alba` («scia» = punti più chiari che a cielo pulito), nessuna «luce calda» in `colpo-lontano` e `nave-spara`.
+
+## Il fuoco di navi e terra dal 29/12 (Davide: «del doppio… come intensità», «vedi i lampi, poi la linea un po' prima che arrivi»)
+- Ogni colpo di navi e terra accende il suo **lampo** (`vampa_fissa`, 0,12 s, cala mentre dura), anche quando la linea non si disegna. I pezzi grossi hanno solo il lampo.
+- La **linea** si vede solo nell'ultima metà del volo, al più `LINEA_S`: `Effetti._linea` la fa nascere a mezza strada (`dopo` in `Traccianti.spara`). Così il posto in
+  cielo dura metà tempo e le linee al secondo raddoppiano, restando al massimo 5 per nave (`IN_CIELO_NAVE`). A terra una per postazione.
+- Un colpo che arriva prima di farsi vedere non compare più (`_prima`, `ferma`).
+- **Scoppi** fino a 7 al secondo. Sul telefono gli effetti interi sono 14: fra 260 e 700 m lo stesso scoppio sta nel disegno della cortina, senza bagliore (a quella
+  distanza era una pallina bianca). Quelli vicinissimi, che fanno tremare, restano quanti erano (`APPRESSO` dimezzato).
+- **Polvere** dietro a carri e jeep in marcia: `polvere` nei colpetti, la chiede `VeicoliVisti`. La tinta è grigia apposta: il sole basso la scalda da solo.
+- Guardarlo: `SCENA=res://prove/modelli/foto.tscn strumenti/mondo/scatta.sh … --gioco --missione=atollo --guarda=akagi --da=1450 --su=360 --sotto-tiro --scatti=4`
+  (chi gioca sta fermo sotto tiro davanti alla camera). Contato in `prove/effetti/prova_fuoco_navi.gd`: un minuto a 1500 m da una portaerei.
 
 ## Traccianti e colpi a segno (22/12, dopo la prova di Davide: «aghi che volano all'infinito», «i colpi li trapassano senza effetto»)
 - Un colpo di mitragliatrice vive 2,2 secondi nel nucleo, ma la sua **luce** 0,8-1,2 (`brucia` in `Traccianti.TIPI`), poi arrossa, sfarfalla, cala più in
@@ -138,6 +173,21 @@ Visti nei fotogrammi del video (22/12, sera):
 - **La contraerea appena nata** era una stella: nel filmato `flak` i disegni dal secondo al nono hanno le punte. `primo` negativo vuol dire «prima il
   lampo, poi salta fin lì». Foto: `flak-nasce`, `porto-contraerea`.
 
+## Acqua, fiamme e fumo all'alba (28/12, «riattiva tutto»: ciò che si vedeva ancora finto)
+
+- **Acqua sollevata** (`"acqua": true` in `ricette.gd`, `emissione` negativa nello shader): con la luce del fumo una colonna usciva dallo schermo tutta bianca,
+  senza pieghe, e all'alba color sabbia. Ora le pieghe contano il doppio, l'ombra prende il cielo e ciò che ha dietro (`ACQUA_*` in `particelle.gdshader`).
+  Le colonne si sciolgono al 70% della vita: gli ultimi disegni sono una tenda coi lati dritti. Controllo: `poco bianco pieno` su `bomba-mare`.
+- **Fiamme che toccano qualcosa** (asse, ciclano, `contatto` sopra zero): il filmato è un getto dal fondo piatto e da lontano era una fila di cubetti gialli. Lo shader
+  le stringe salendo, le fa ondeggiare e sfuma la base a lingue. Quella attaccata a un aereo (contatto zero) resta com'era.
+- **Bomba sulla nave**: uno strato di fumo in più, alto quanto la palla di fuoco, che c'è già quando lei si spegne: prima dopo tre secondi spariva di colpo.
+- **Fumo color mattone all'alba**: `neutro` in una ricetta toglie al sole parte della tinta, a parità di luce. Solo bomba sulla nave e incendio: sull'aereo che scoppia
+  controsole il fumo diventava nero (lo ferma `poco nero` di `scoppio-in-mare`), e la contraerea è approvata com'è.
+- **Schiuma**: meno sole (a mezzogiorno era una lastra bianca) e tinta quasi neutra (all'alba era viola).
+- **Affondamento**: vapore largo quanto il fuoco invece di quattro sbuffi nello stesso punto; le bolle crescono e si fanno più fitte con l'allagamento.
+- **Fiamma dietro un aereo** (`nastri.gdshader`, `fili`): filamenti tra giallo e arancio, perché da vicino era una pennellata liscia. Mai fino al bruno.
+- Nessun disegno nuovo e nessuna chiamata in più: sul telefono cambiano poche istruzioni dello shader.
+
 ## Scoppi grossi (23/12, Davide: «effetti da Call of Duty»)
 
 - Bomba sulla nave: palla di fuoco grossa e colonna di fumo che nasce per 8 secondi dallo stesso punto (`bomba_nave` in `scoppi/ricette.gd`).
@@ -146,6 +196,16 @@ Visti nei fotogrammi del video (22/12, sera):
 - Nessun disegno nuovo: il peso su iPhone non cambia.
 - «Fumo scuro» nella prova colori (`prove/effetti/foto.gd`): soglia portata da 95 a 110 perché col cielo di oggi il sole lo schiarisce;
   le sole scie degli aerei in fiamme sono un po' più scure.
+
+## Colpire e abbattere (25/12, Davide: «l'esplosione, il click, il rumore che fa piacere»)
+
+- Chi cade senza esplodere lancia `vampata`: palla di fuoco grande quanto l'aereo, pezzi di lamiera, poco fumo. `ABBATTUTO` arriva con `vivo` già
+  falso anche per chi sta solo cadendo: si guarda `Danni.stato` (`_abbattuto` in `effetti.gd`).
+- `cresce` in una ricetta: lo scoppio si ingrandisce con la distanza a ogni fotogramma, come i colpetti. MAI ingrandirlo alla nascita: la ripresa
+  dell'abbattimento arriva a pochi metri e lo schermo diventa tutto arancio.
+- Posti: uno scoppio più giovane di `DA_VEDERE` secondi non cede il posto alla contraerea.
+- Accanto alla camera: i colpi di navi e terra sono fili da 1 pixel, mai più lunghi di `CORTA_BORDO` di schermo; vapore e benzina (`nastri`) si
+  sciolgono quando diventano larghi (`CHIARO_VICINO`). Scene da guardare: `abbatte`, `nave-passa`.
 
 ## OpenGL (telefoni Android vecchi, simulatore di iPhone)
 Provato con OpenGL ES 3.2 senza `GL_OES_texture_float_linear`: fori, bruciature e braci si aggiornano. Regola: un'immagine che si riscrive in partita è a

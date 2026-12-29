@@ -102,6 +102,20 @@ static func _ha(font: Font, codice: int) -> bool:
 	return false
 
 
+## nel browser i sottotitoli arrivano col loro pacchetto, dopo che il menu ha già scelto la lingua: appena ci sono si devono leggere
+func prova_i_sottotitoli_arrivano_dopo() -> void:
+	Traduzioni.prepara()
+	var prima: String = Traduzioni.lingua
+	Traduzioni.imposta("it")
+	for l: String in Traduzioni.LINGUE:
+		TranslationServer.remove_translation(load("res://lingue/voci.%s.translation" % l) as Translation)
+	uguale(String(TranslationServer.translate(&"op3-m1_briefing_1")), "op3-m1_briefing_1", "senza pacchetto non c'è la frase")
+	Traduzioni._voci.clear()
+	Traduzioni.voci()
+	verifica(String(TranslationServer.translate(&"op3-m1_briefing_1")).begins_with("Il radar"), "arrivato, la frase è in italiano")
+	Traduzioni.imposta(prima)
+
+
 ## lingue/voci.csv si genera dalle battute (strumenti/personaggi/voci.py --csv); i nomi di chi parla sono righe
 ## aggiunte in fondo: rigenerandolo vanno rimesse
 func prova_le_voci_sono_complete_in_sette_lingue() -> void:
@@ -126,6 +140,58 @@ func prova_le_voci_sono_complete_in_sette_lingue() -> void:
 		for l: String in Traduzioni.LINGUE:
 			Traduzioni.imposta(l)
 			verifica(_nome_tradotto(nome), "%s: manca il nome «%s»" % [l, nome])
+	Traduzioni.imposta("en")
+
+
+## Davide (29/12): quota in piedi e velocità in nodi. Nessuna frase detta o scritta a chi gioca torna ai metri, ai chilometri
+## o ai km/h: piedi, iarde, miglia e nodi. «storia» non va a schermo e resta com'è.
+const METRICHE: Dictionary[String, String] = {
+	"en": "metres?|meters?|kilometres?|kilometers?|km|km/h|miles an hour",
+	"it": "metr[io]|chilometr[io]|km|km/h|all'ora(?! d)",
+	"es": "metros?|kil[oó]metros?|km|km/h|por hora",
+	"fr": "m[èe]tres?|kilom[èe]tres?|km|km/h",
+	"de": "Meter[n]?|Kilometer[n]?|km|km/h",
+	"pt": "metros?|quil[oô]metros?|km|km/h|por hora",
+}
+## in giapponese non ci sono spazi fra le parole; un'altezza («高度» e un numero) si dice sempre coi piedi
+const METRICHE_JA: String = "メートル|キロ|時速|km|高度[〇一二三四五六七八九十百千万0-9]++(?!フィート)"
+const PESI: Array[String] = ["op1-g1_radio_niente_radio_1"]     ## 17 chili di radio in meno: è un peso, non una distanza
+const A_SCHERMO: Array[String] = ["titolo", "luogo", "briefing", "obiettivo", "stella", "debriefing", "fine", "radio", "scritta"]
+
+
+func prova_niente_metri() -> void:
+	var re: Dictionary[String, RegEx] = {}
+	for l: String in METRICHE:
+		re[l] = RegEx.create_from_string("(?i)(?<!\\p{L})(%s)(?!\\p{L})" % METRICHE[l])
+	re["ja"] = RegEx.create_from_string(METRICHE_JA)
+	var colpe: PackedStringArray = []
+	var frasi: int = 0
+	var battute: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://personaggi/voci/battute.json"))["battute"]
+	for nome: String in battute:
+		var righe: Array = battute[nome]["frasi"]
+		for i: int in righe.size():
+			var chiave: String = "%s_%d" % [nome, i + 1]
+			frasi += 1
+			for l: String in Traduzioni.LINGUE:
+				if re[l].search(righe[i][l]) != null and not (l == "ja" and chiave in PESI):
+					colpe.append("%s/%s" % [chiave, l])
+	for file: String in DirAccess.get_files_at(CAMPAGNA):
+		if not file.ends_with(".json"):
+			continue
+		var testi: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CAMPAGNA + file))["testi"]
+		for chiave: String in testi:
+			if not chiave.get_slice(".", 1) in A_SCHERMO:
+				continue
+			for r: Dictionary in testi[chiave].get("frasi", [testi[chiave]]):
+				frasi += 1
+				for l: String in ["en", "it"]:
+					if re[l].search(r.get(l, "")) != null:
+						colpe.append("%s/%s" % [chiave, l])
+	verifica(frasi > 4000 and colpe.is_empty(), "%d frasi guardate; parlano in metri: %s" % [frasi, colpe.slice(0, 8)])
+	verifica(re["it"].search("Sali a mille metri.") != null and re["ja"].search("高度二千。") != null, "il controllo vede i metri")
+	verifica(re["it"].search("una mitragliera da venti millimetri") == null and re["es"].search("veinte milímetros") == null, "i calibri no")
+	Traduzioni.imposta("it")
+	uguale(Traduzioni.t("{} knots", [330]), "330 nodi", "la velocità massima dell'hangar è in nodi")
 	Traduzioni.imposta("en")
 
 

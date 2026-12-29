@@ -18,7 +18,7 @@ const SCHIVA: float = 2500.0
 const ATTACCHI: int = 7              ## quante volte ripartono i nostri bombardieri finché la loro nave è a galla
 const OGNI: float = 60.0             ## s fra un attacco e l'altro
 const FLOTTE: Dictionary[String, Dictionary] = {
-	"usa": {"portaerei": ["yorktown"], "incrociatore": "minneapolis", "caccia": "fletcher", "arma": "mitragliere_127"},
+	"usa": {"portaerei": ["yorktown"], "incrociatore": "minneapolis", "caccia": "sims", "arma": "mitragliere_127"},
 	"giappone": {"portaerei": ["hiryu", "soryu", "akagi", "kaga"], "incrociatore": "nagara", "caccia": "fubuki", "arma": "mitragliere_25"},
 }
 const AEREI: Dictionary[String, Dictionary] = {
@@ -30,7 +30,7 @@ const CARICHI: Dictionary[String, String] = {"sbd": "bomba_1000", "tbf": "siluro
 	"p38": "bombe_500_500", "p51": "bombe_500_500", "pby": "bombe_500_500", "p40": "bomba_500", "b25": "bombe_500_x4", "b26": "bombe_500_x4",
 	"b17": "bombe_500_x4", "f4u": "razzi_x8", "f6f": "razzi_x6", "p47": "razzi_x8",
 	"b5n": "siluro_91", "b6n": "siluro_91", "g4m": "siluro_91", "g3m": "bombe_250_250", "ki21": "bombe_250_250", "ki43": "bombe_250_250",
-	"a6m": "bomba_250", "d3a": "bomba_250", "d4y": "bomba_250", "a5m": "bombe_60_60", "j2m": "bombe_60_60", "": "bombe_500_100_100"}
+	"a6m": "bomba_250", "d3a": "bomba_250", "d4y": "bomba_250", "a5m": "bombe_60_60", "j2m": "bombe_60_60", "j7w": "bombe_60_60", "": "bombe_500_100_100"}
 
 
 static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
@@ -98,7 +98,7 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	var fn: Dictionary = FLOTTE[noi]
 	var fl: Dictionary = FLOTTE[loro]
 	var perso: Dictionary = ScritturaModi.una([ScritturaModi.caduto("giocatore"), ScritturaModi.caduto(NOI), ScritturaModi.passati("tardi", 0.0)])
-	var amb: Dictionary = ScritturaModi.ambiente(ScritturaModi.uno([&"op3-m3", &"op3-s1", &"op2-m3", &"op8-m2"], caso))
+	var amb: Dictionary = ScritturaModi.ambiente(ScritturaModi.uno([&"op3-m3", &"op3-s1", &"op2-m3"], caso))
 	amb["mappa"] = "midway"
 	io["pos"] = ScritturaModi.in_chiaro(amb, io["pos"], verso, Vector3.ZERO)
 	return {

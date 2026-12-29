@@ -10,7 +10,7 @@
  "apertura_s": 15,
  "ambiente": {"mappa": "mare", "data": "1944-10-24", "fuso": 9, "lat": 15.5, "lon": 123.5, "ora": 8.4, "livello": 0.3, "foschia": 0.1, "vento": [-4, 0, -2]},
  "area": {"centro": [-1000, 0], "raggio_m": 26000, "tetto_m": 6500, "richiamo": "op9-m1.radio.torna"},
- "regole": {"attaccanti_sul_giocatore_max": 3},
+ "regole": {"duello_suoi": 1, "duello_chiama_m": 1800, "attaccanti_sul_giocatore_max": 3},
  "punti": {"cerchio": [-3000, 3200, -1500], "attesa": [-3900, 3700, -2400], "luzon": [-18800, 1800, -4000]},
  "giocatore": {"tipo": "f6f", "parte": "usa", "ruolo": "caccia", "pos": [-3300, 4150, -5600], "rotta": 238, "velocita": 120, "manetta": 0.8},
  "gruppi": [
@@ -77,7 +77,7 @@
   {"id": "che_fate", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "cerchio", "secondi": 28.5}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "rompe", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op9-m1.radio.che_fate"}]},
   {"id": "fumiamo", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "cerchio", "secondi": 32.5}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "rompe", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op9-m1.radio.fumiamo", "da": "due"}]},
   {"id": "giostra", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "cerchio", "secondi": 38}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "rompe", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op9-m1.radio.giostra"}]},
-  {"id": "da_sopra", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "cerchio", "secondi": 46}, {"tipo": "distanza", "a": "giocatore", "b": "cerchio", "sotto_m": 4500}, {"tipo": "quota", "chi": "giocatore", "sopra_m": 3400}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "rompe", "secondi": 0}}]}, "allora": [{"tipo": "gesto", "gruppo": "due", "gesto": "ali"}]},
+  {"id": "da_sopra", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "cerchio", "secondi": 46}, {"tipo": "distanza", "a": "giocatore", "b": "cerchio", "sotto_m": 4500}, {"tipo": "quota", "chi": "giocatore", "sopra_m": 3400}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "rompe", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "dentro", "secondi": 0}}]}, "allora": [{"tipo": "gesto", "gruppo": "due", "gesto": "ali"}]},
   {"id": "rompe", "se": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "da_sopra", "secondi": 0}, {"tipo": "dopo", "innesco": "cerchio", "secondi": 80}]}, "allora": [{"tipo": "ripresa"}, {"tipo": "fase", "id": "in_fila"}, {"tipo": "compito", "gruppo": "cer_a", "compito": {"tipo": "rotta", "punti": [[-29000, 2900, -7000]], "poi": "avanti"}}, {"tipo": "radio", "battuta": "op9-m1.radio.rompe", "da": "due", "urgente": true}]},
   {"id": "rompe_b", "se": {"tipo": "dopo", "innesco": "rompe", "secondi": 5}, "allora": [{"tipo": "compito", "gruppo": "cer_b", "compito": {"tipo": "rotta", "punti": [[-29000, 3000, -6300]], "poi": "avanti"}}]},
   {"id": "rompe_c", "se": {"tipo": "dopo", "innesco": "rompe", "secondi": 10}, "allora": [{"tipo": "compito", "gruppo": "cer_c", "compito": {"tipo": "rotta", "punti": [[-29000, 3000, -7600]], "poi": "avanti"}}]},

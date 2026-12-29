@@ -1,6 +1,6 @@
 // Aurora Squadron: Pacific 1942 — il PESO dei suoni (16/12, «audio a livello tripla A»).
 //
-// Le registrazioni (Pixabay, Freesound) danno la cresta e il timbro, ma da sole suonano sottili: uno scoppio vero ha sotto
+// Le registrazioni danno la cresta e il timbro, ma da sole suonano sottili: uno scoppio vero ha sotto
 // un tonfo che si sente nello sterno, sopra una coda di pezzi che ricadono, e dentro una stanza (l'aria, il mare, le
 // nuvole) che lo fa rimbombare. Qui si aggiungono, a tempo reale e senza altri file da scaricare:
 //   · tonfo(): un colpo grave (una sinusoide che scende di tono), il «pugno» di uno sparo o di uno scoppio;

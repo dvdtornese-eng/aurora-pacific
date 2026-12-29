@@ -3,7 +3,7 @@ extends Prova
 ## la pelle ferita è la stessa vernice di prima. Com'è bello lo dicono le foto (inquadrature «scoppia», «ala», «ferito»).
 
 const POSTO: Vector3 = Vector3(9000.0, 500.0, -7000.0)
-const MODELLI: Array[StringName] = [&"a6m", &"f6f", &"b5n", &"sbd", &"tbf", &"b25", &"f4u", &"p38", &"g4m", &"j2m", &"g3m", &"ki21", &"p40", &"ki43", &"pby", &"f4f", &"tbd", &"p51", &"b6n", &"d4y", &"a5m", &"b26", &"c47", &"d3a", &"p47", &"pb4y", &"b29"]
+const MODELLI: Array[StringName] = [&"a6m", &"f6f", &"b5n", &"sbd", &"tbf", &"b25", &"f4u", &"p38", &"g4m", &"j2m", &"g3m", &"ki21", &"p40", &"ki43", &"pby", &"f4f", &"tbd", &"p51", &"b6n", &"d4y", &"a5m", &"b26", &"c47", &"d3a", &"p47", &"pb4y", &"b29", &"j7w", &"t28"]
 const PEZZI: PackedStringArray = ["motore_sx", "motore_dx", "muso", "abitacolo", "ventre", "fusoliera_dietro", "tronco_di_coda", "deriva", "piano_sx", "piano_dx",
 	"radice_sx", "ala_sx", "punta_sx", "radice_dx", "ala_dx", "punta_dx", "alettone_sx", "alettone_dx", "timone", "equilibratore_sx", "equilibratore_dx", "elica"]
 const TETTO_TRIANGOLI_TELEFONO: int = 20000
@@ -66,7 +66,10 @@ func prova_i_pezzi_sono_dei_modelli_di_oggi() -> void:
 			uguale(m.get_meta(&"nomi"), PEZZI, "%s%s: i pezzi hanno i nomi giusti" % [id, quale])
 			var perni: PackedVector3Array = m.get_meta(&"perni")
 			verifica(perni[PEZZI.find("ala_sx")].x < -1.0 and perni[PEZZI.find("ala_dx")].x > 1.0, "%s%s: sinistra e destra al loro posto" % [id, quale])
-			verifica(perni[PEZZI.find("deriva")].z > 3.0 and perni[PEZZI.find("motore_sx")].z < -1.0, "%s%s: motore davanti, coda dietro" % [id, quale])
+			if DatiAerei.di(id).get("canard", false):      # J7W: il motore spinge da dietro, i piani di quota stanno davanti
+				verifica(perni[PEZZI.find("piano_sx")].z < -3.0 and perni[PEZZI.find("motore_sx")].z > 0.5, "%s%s: piani davanti, motore dietro" % [id, quale])
+			else:
+				verifica(perni[PEZZI.find("deriva")].z > 3.0 and perni[PEZZI.find("motore_sx")].z < -1.0, "%s%s: motore davanti, coda dietro" % [id, quale])
 			var pelle: Vector2 = _pelle_ai_lati(m)
 			verifica(absf(pelle.x / pelle.y - 1.0) < 0.06, "%s%s: %.1f m² a sinistra e %.1f a destra, manca un pezzo (una deriva gemella?)" % [id, quale, pelle.x, pelle.y])
 			if quale != "":
@@ -150,7 +153,10 @@ func prova_ogni_pezzo_perso_parte_da_un_posto_vero() -> void:
 	for tipo: StringName in MODELLI:
 		if not sagome.ha(tipo):
 			continue               # il PBY non combatte: nessuno gli stacca niente
-		for perso: Array in [[&"timone", Vector3(-1.0, 1.0, 5.0)], [&"coda", Vector3(0.1, 1.0, 5.0)], [&"coda", Vector3(1.5, 0.3, 5.0)], [&"ala_sx", Vector3(-2.0, 0.0, 0.0)]]:
+		var persi: Array = [[&"timone", Vector3(-1.0, 1.0, 5.0)], [&"coda", Vector3(0.1, 1.0, 5.0)], [&"coda", Vector3(1.5, 0.3, 5.0)], [&"ala_sx", Vector3(-2.0, 0.0, 0.0)]]
+		if DatiAerei.di(tipo).get("canard", false):
+			persi.remove_at(1)              # al centro non ha deriva: le sue stanno sulle ali e se ne vanno con quelle
+		for perso: Array in persi:
 			id += 1
 			var v: VistaMezzo = _aereo(id, tipo)
 			var prima: int = e.rottami._prossimo
@@ -344,6 +350,10 @@ func prova_la_pelle_ferita_e_la_stessa_vernice() -> void:
 		var testo: String = FileAccess.get_file_as_string(via)
 		verifica(testo.contains("diffuse_burley") and testo.contains("specular_schlick_ggx"), "%s: la stessa luce della vernice" % via)
 		verifica(testo.contains("BROWSER_RIEMPI(s.fn)") and testo.contains("BROWSER_SOLE"), "%s: la stessa luce della vernice anche nel browser" % via)
+	for via: String in ["res://mezzi/materiali/vernice.gdshader", "res://effetti/danni/ferita.gdshader", "res://effetti/rottami/monco.gdshader"]:
+		var testo: String = FileAccess.get_file_as_string(via)      # colpiti, la cabina e le lancette restano
+		for pezzo: String in ["ABITACOLO_VERTICE", "ABITACOLO_FRAMMENTO(UV)", "ABITACOLO_LUCE_BROWSER", "ABITACOLO_LUCE\n"]:
+			verifica(testo.contains(pezzo), "%s: manca %s" % [via, pezzo.strip_edges()])
 
 
 func _uniforme(testo: String, nome: String) -> String:

@@ -157,3 +157,80 @@ func prova_realistico_e_copia() -> void:
 	_vola(b, 8.0)
 	_vola(c, 8.0)
 	uguale(_impronta(c), _impronta(b), "la copia va avanti identica")
+
+
+## 25/12, Battaglia aperta: chi mitragliava l'aeroporto, chi scortava i bombardieri e chi si era appena staccato dal ponte tirava dritto con chi
+## gioca in coda (15 su 56). Ci si mette dietro a ognuno che sta eseguendo un ordine, e dopo un secondo deve pensare a sé
+func prova_chi_ha_un_ordine_lo_lascia() -> void:
+	const CHE: Array[String] = ["mitraglia", "scorta", "appena decollato"]
+	var ordini: Dictionary[String, int] = {}
+	var tira_dritto: Array[String] = []             # una lista vera: un PackedStringArray passato a una funzione è una copia
+	for seme: int in [1, 2, 3, 4]:                  # chi parte per primo cambia da una partita all'altra: si va avanti finché non si sono visti tutti e tre
+		if not ordini.has_all(CHE):
+			_insegui_chi_ha_un_ordine(seme, ordini, tira_dritto)
+	nota("inseguiti mentre eseguivano un ordine: %s" % ordini)
+	for che: String in CHE:
+		verifica(ordini.has(che), "ce n'è almeno uno: %s" % che)
+	verifica(tira_dritto.is_empty(), "nessuno tira dritto con chi gioca in coda: %s" % ", ".join(tira_dritto))
+
+
+func _insegui_chi_ha_un_ordine(seme: int, ordini: Dictionary[String, int], tira_dritto: Array[String]) -> void:
+	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f4f", "seme": seme})
+	m["difficolta"] = "medio"
+	m["senza_danni"] = true
+	var b: Battaglia = _apri(m, seme)
+	var c: ComandiVolo = ComandiVolo.new()
+	var provati: Dictionary[int, bool] = {}
+	while b.secondi() < 215.0:
+		# si comincia presto: con tanti aerei insieme la scorta dei primi bombardieri passa dall'ordine alla mischia già al secondo 17
+		var a: Aereo = _con_un_ordine(b, provati, ordini) if b.secondi() > 6.0 else null
+		if a == null:
+			# fra un inseguimento e l'altro nessuno lo pilota: senza rimetterlo in quota prima o poi finisce in mare o contro una nave
+			if b.giocatore.pos.y < 900.0 or b.giocatore.pos.y > 2500.0:
+				b.giocatore.metti(Vector3(b.giocatore.pos.x, 1500.0, b.giocatore.pos.z), Vector3.FORWARD, 100.0)
+				(b.giocatore.modello as VoloArcade).inizia(b.giocatore)
+			_un_passo(b, c)
+			continue
+		provati[a.id] = true
+		var g: GruppoMissione = b.gruppi[b.gruppo_di(a.id)]
+		var ordine: String = _ordine(g)
+		var figure: int = 0
+		for i: int in 4 * 60:
+			if not a.vivo:
+				break
+			# alla sua quota, non sulla sua scia: dietro a chi sale dal ponte, 350 m più giù, c'è la nave
+			var dove: Vector3 = Vector3(a.vel.x, 0.0, a.vel.z).normalized()
+			b.giocatore.metti(a.pos - dove * 350.0, dove, a.vel.length())
+			(b.giocatore.modello as VoloArcade).inizia(b.giocatore)
+			_un_passo(b, c)
+			if (a.pilota as PilotaIA).manovra == Manovre.Tipo.DANZA:
+				figure += 1
+		ordini[ordine] = ordini.get(ordine, 0) + 1
+		if figure < 2 * 60 or not a.vivo:
+			tira_dritto.append("%s (%s) al secondo %.0f: figure per %.1f s su 4" % [g.nome, ordine, b.secondi(), figure / 60.0])
+	verifica(b.giocatore.vivo, "chi gioca è sempre rimasto in volo, se no non insegue nessuno")
+
+
+func _un_passo(b: Battaglia, c: ComandiVolo) -> void:
+	b.eventi.clear()
+	b.passo(c)
+	b.passo_n += 1
+
+
+func _ordine(g: GruppoMissione) -> String:
+	return "appena decollato" if g.partenza == GruppoMissione.Partenza.SUL_PONTE else String(g.compito["tipo"])
+
+
+## prima chi si è appena staccato dal ponte: fra pochi secondi non lo è più. Poi chi esegue un ordine non ancora visto: anche la scorta dura poco,
+## appena i bombardieri hanno sganciato torna a casa con loro
+func _con_un_ordine(b: Battaglia, provati: Dictionary[int, bool], ordini: Dictionary[String, int]) -> Aereo:
+	var altro: Aereo = null
+	for a: Aereo in b.aerei:
+		if a.vivo and not a.a_terra and a.squadra != b.giocatore.squadra and a.ruolo == &"caccia" and a.pilota != null and not (a.modello is Rullaggio) \
+				and not provati.has(a.id) and not (a.pilota as PilotaIA).libero and a.pos.y > 100.0:
+			var g: GruppoMissione = b.gruppi[b.gruppo_di(a.id)]
+			if g.partenza == GruppoMissione.Partenza.SUL_PONTE:
+				return a
+			if altro == null or (ordini.has(_ordine(b.gruppi[b.gruppo_di(altro.id)])) and not ordini.has(_ordine(g))):
+				altro = a
+	return altro

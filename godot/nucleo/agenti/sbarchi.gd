@@ -8,10 +8,11 @@ const VELOCITA: float = 11.0            ## m/s [scelta di gioco: un Higgins vero
 const FRA_LORO: float = 60.0            ## m fra un mezzo e l'altro della stessa fila
 const SCARICA_S: float = 7.0            ## s con la prua sulla sabbia
 const RESTA_S: float = 50.0             ## s: senza più una nave a cui tornare resta sulla riva
-const TENUTA: int = 4                   ## colpi dei carri per affondarlo
+const TENUTA: int = 1                   ## colpi da terra per affondarlo (Davide, 28/12: ogni tanto qualcuno va a fondo)
 const GIA_IN_CORSA: float = 3.0         ## s dall'inizio della partita
 const RIVA: float = 0.25                ## m di quota: da qui è spiaggia
 const RAGGIO: float = 9.0               ## m
+const VISTA_M: float = 1600.0           ## m: più vicino di così un mezzo si vede bene: non si cala e non si issa sotto gli occhi di chi gioca
 
 var voci: Dictionary[StringName, Dictionary] = {}
 var _ondata_a: Dictionary[StringName, float] = {}     ## voce → quando parte la prossima fila
@@ -19,6 +20,7 @@ var _ondate: Dictionary[StringName, int] = {}         ## voce → file già part
 var _nati: Dictionary[StringName, int] = {}
 var _conto: Dictionary[StringName, int] = {}          ## voce → mezzi in giro adesso
 var caso: Caso = Caso.new(1)
+var affondati: int = 0                                ## dal fuoco da terra, non da chi gioca
 
 
 func aggiungi(b: Battaglia, voce: Dictionary) -> void:
@@ -48,7 +50,8 @@ func passo(b: Battaglia, t: float) -> void:
 			_ondate[id] = 0
 			_ondata_a[id] = t + (0.0 if t < GIA_IN_CORSA else 4.0)
 			continue
-		if (_conto[id] if v.get("fila_intera", false) else in_corsa(b, id)) == 0 and t >= _ondata_a[id] and _ondate[id] < int(v.get("ondate", 3)):
+		if (_conto[id] if v.get("fila_intera", false) else in_corsa(b, id)) == 0 and t >= _ondata_a[id] and _ondate[id] < int(v.get("ondate", 3)) \
+				and (t < GIA_IN_CORSA or _non_visto(b, nave.pos)):
 			_cala(b, id, v, nave)
 			_ondate[id] += 1
 			_ondata_a[id] = t + float(v.get("ogni_s", 20.0))
@@ -57,6 +60,14 @@ func passo(b: Battaglia, t: float) -> void:
 ## quanti vanno ancora verso la spiaggia: la fila dopo parte quando questi hanno toccato terra, non quando sono tornati (con `fila_intera` sì)
 func in_corsa(b: Battaglia, id: StringName) -> int:
 	return b.schiera.veicoli.filter(func(x: Veicolo) -> bool: return x.squadra_agenti == id and x.vivo and x.fase == &"corre").size()
+
+
+## Davide, 28/12: i bot distruggono al massimo un oggetto su tre
+func puo_affondare() -> bool:
+	var calati: int = 0
+	for n: int in _nati.values():
+		calati += n
+	return (affondati + 1) * 3 <= calati
 
 
 ## una fila di mezzi dal lato della nave che guarda la spiaggia
@@ -124,8 +135,12 @@ func muovi(b: Battaglia, x: Veicolo, dt: float, t: float) -> void:
 				x.fase = &"corre"                    # la nave non c'è più: di nuovo a riva
 				return
 			var via: Vector3 = Vector3(x.riva.x - nave.pos.x, 0.0, x.riva.z - nave.pos.z).normalized()
-			if _va(b, x, Vector3(nave.pos.x, 0.0, nave.pos.z) + via * (nave.larga() * 0.5 + 12.0), dt):
+			if _va(b, x, Vector3(nave.pos.x, 0.0, nave.pos.z) + via * (nave.larga() * 0.5 + 12.0), dt) and _non_visto(b, x.pos):
 				b.schiera.togli(b, x)                # lo issano a bordo
+
+
+static func _non_visto(b: Battaglia, p: Vector3) -> bool:
+	return Riserve.fuori_vista(b, p, VISTA_M, 200.0)
 
 
 ## un passo verso `meta` sull'acqua. Vero quando ci è arrivato

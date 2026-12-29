@@ -24,6 +24,8 @@ func prova_camere_fuori_dalla_lamiera() -> void:
 		var campo: CampoVisivo = CampoVisivo.new(v)
 		for vista: Regia.Vista in DA_FUORI:
 			var nome: String = Regia.PUNTO[vista]
+			# senza un punto suo la camera va in una posizione di ripiego: su Val e P-51 «muso» mostrava solo cielo (29/12)
+			verifica(v.scheda.punti.has(Regia.PUNTO[vista]), "%s, visuale %s: manca il punto nella scheda (prove/modelli/cerca_punti)" % [id, nome])
 			var p: Vector3 = v.punto(Regia.PUNTO[vista])
 			var q: Dictionary[StringName, float] = campo.schermo(p, vista)
 			var aria: float = campo.libero(p)
@@ -32,7 +34,7 @@ func prova_camere_fuori_dalla_lamiera() -> void:
 			verifica(q[&"addosso"] <= 0.06, "%s, visuale %s: il %d%% dello schermo è coperto da qualcosa a meno di 70 cm" % [id, nome, roundi(q[&"addosso"] * 100)])
 			verifica(q[&"sopra"] <= 0.06, "%s, visuale %s: davanti c'è l'aereo, non il cielo (%d%%)" % [id, nome, roundi(q[&"sopra"] * 100)])
 			verifica(q[&"mezzo"] <= 0.5, "%s, visuale %s: il centro dello schermo è coperto (%d%%)" % [id, nome, roundi(q[&"mezzo"] * 100)])
-			verifica(vista == Regia.Vista.MUSO or q[&"pieno"] >= 0.04, "%s, visuale %s: non si vede di essere sull'aereo" % [id, nome])
+			verifica(q[&"pieno"] >= (0.01 if vista == Regia.Vista.MUSO else 0.04), "%s, visuale %s: non si vede di essere sull'aereo" % [id, nome])
 		v.free()
 
 
@@ -211,6 +213,63 @@ func prova_sotto_il_sedile_niente_cielo() -> void:
 				buchi += int(campo.trapassa(p, Basis(Vector3.UP, deg_to_rad(giro)) * (Basis(Vector3.RIGHT, deg_to_rad(giu)) * Vector3.FORWARD)))
 		nota("%s sotto il sedile, raggi che passano %d/%d" % [id, buchi, raggi])
 		verifica(buchi <= SOTTO_BUCATI.get(id, roundi(raggi * 0.01)), "%s, cabina: guardando giù si vede fuori attraverso il fondo (%d raggi su %d)" % [id, buchi, raggi])
+		v.free()
+
+
+## Il pavimento non deve sembrare cielo: nel Val del 23/12 il pavimento era pieno e senza fessure, ma ci era dipinto un finestrino con le
+## nuvole, e dalla cabina pareva un buco. Si guarda giù e si legge il colore della vernice colpita: chiaro e azzurrino = cielo
+func prova_pavimento_non_sembra_cielo() -> void:
+	for id: String in DirAccess.get_directories_at(CARTELLA):
+		var tinta: String = CARTELLA + "%s/%s_colore.webp" % [id, id]
+		if not SchedaMezzo.di(StringName(id)).punti.has(&"occhi") or not ResourceLoader.exists(tinta):
+			continue
+		var v: VistaAereo = _monta(id)
+		var img: Image = (load(tinta) as Texture2D).get_image()
+		if img.is_compressed():
+			img.decompress()
+		var pezzi: Array[Dictionary] = []
+		for n: MeshInstance3D in v.find_children("*", "MeshInstance3D", true, false):
+			if not n.is_visible_in_tree():
+				continue
+			for i: int in n.mesh.get_surface_count():
+				var m: Material = n.mesh.surface_get_material(i)
+				if m == null or m.resource_name != "vernice":          # solo l'aereo: chi ci sta seduto coprirebbe il pavimento
+					continue
+				var sola: ArrayMesh = ArrayMesh.new()
+				var dati: Array = n.mesh.surface_get_arrays(i)
+				sola.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, dati)
+				pezzi.append({"rete": sola.generate_triangle_mesh(), "facce": sola.get_faces(), "dati": dati,
+					"posa": (v.global_transform.affine_inverse() * n.global_transform)})
+		var occhi: Vector3 = v.punto(&"occhi")
+		var cielo: int = 0
+		var raggi: int = 0
+		for giu: int in range(-74, -49, 2):
+			for giro: int in range(-18, 19, 3):
+				var dir: Vector3 = Basis(Vector3.UP, deg_to_rad(giro)) * (Basis(Vector3.RIGHT, deg_to_rad(giu)) * Vector3.FORWARD)
+				var vicino_a: float = INF
+				var colore: Color = Color.BLACK
+				for q: Dictionary in pezzi:
+					var dentro: Transform3D = (q["posa"] as Transform3D).affine_inverse()
+					var u: Dictionary = (q["rete"] as TriangleMesh).intersect_segment(dentro * occhi, dentro * (occhi + dir * 3.0))
+					if u.is_empty():
+						continue
+					var k: int = int(u["face_index"]) * 3
+					var f: PackedVector3Array = q["facce"]
+					var qui: Vector3 = u["position"]
+					var d: float = occhi.distance_to(q["posa"] * qui)
+					if d >= vicino_a or Plane(f[k], f[k + 1], f[k + 2]).normal.dot(dentro.basis * dir) >= 0.0:
+						continue
+					vicino_a = d
+					var tre: PackedInt32Array = q["dati"][Mesh.ARRAY_INDEX]
+					var uv: PackedVector2Array = q["dati"][Mesh.ARRAY_TEX_UV]
+					var b: Vector3 = Geometry3D.get_triangle_barycentric_coords(qui, f[k], f[k + 1], f[k + 2])
+					var c: Vector2 = uv[tre[k]] * b.x + uv[tre[k + 1]] * b.y + uv[tre[k + 2]] * b.z
+					colore = img.get_pixel(clampi(int(fposmod(c.x, 1.0) * img.get_width()), 0, img.get_width() - 1), clampi(int(fposmod(c.y, 1.0) * img.get_height()), 0, img.get_height() - 1))
+				if vicino_a < INF:
+					raggi += 1
+					cielo += int(colore.get_luminance() > 0.5 and colore.b >= colore.g * 0.93)        # grigio chiaro o azzurrino: le vernici di cabina sono verdi
+		nota("%s pavimento color cielo %d/%d" % [id, cielo, raggi])
+		verifica(cielo <= raggi * 0.1, "%s, cabina: il pavimento ha il colore del cielo (%d raggi su %d): voce «vernicia» di ritocca.py" % [id, cielo, raggi])
 		v.free()
 
 

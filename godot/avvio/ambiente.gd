@@ -8,10 +8,18 @@ extends RefCounted
 const SENZA_MODELLO: Array[StringName] = [&"fumogeno"]
 
 
+const PIANTE_FINO_A: float = 600.0     ## m, con le piante rade
+
 ## la mappa da caricare: vuota = mare aperto. Una missione senza ambiente (volo libero) si vola a Midway
 static func mappa(missione: Dictionary) -> String:
 	var id: String = (missione.get("ambiente", {}) as Dictionary).get("mappa", "midway")
 	return id if FileAccess.file_exists(MondoSim.MAPPE % [id, "json"]) else ""
+
+
+## le isole che stanno attorno alla mappa (`ambiente.contorno`), o niente: senza mappa sotto non si posano
+static func contorno(missione: Dictionary) -> String:
+	var id: String = (missione.get("ambiente", {}) as Dictionary).get("contorno", "")
+	return id if id != "" and mappa(missione) != "" and FileAccess.file_exists(MondoSim.MAPPE % [id, "json"]) else ""
 
 
 ## le missioni che si possono giocare davvero: il motore sa leggerne il formato, la loro terra c'è e ogni aereo ha un modello (suo o
@@ -44,6 +52,19 @@ static func manca(m: Dictionary) -> PackedStringArray:
 	for x: Dictionary in m.get("bersagli", []):
 		if VistaTerra.cartella(StringName(x["tipo"])) == &"" and not StringName(x["tipo"]) in SENZA_MODELLO:
 			r.append(x["tipo"])
+	return r
+
+
+## La Battaglia aperta tiene meno piante (Davide, 29/12: la qualità va sugli aerei, non sui cespugli): `ambiente.piante` è la parte
+## di alberi e cespugli che resta, e dove restano meno si disegnano anche meno lontano. Il resto del gioco non cambia
+static func per_le_piante(missione: Dictionary, p: ProfiloGrafico) -> ProfiloGrafico:
+	var quante: float = (missione.get("ambiente", {}) as Dictionary).get("piante", 1.0)
+	if quante >= 1.0:
+		return p
+	var r: ProfiloGrafico = p.duplicate() as ProfiloGrafico
+	r.vegetazione = quante
+	r.piante_densita *= quante
+	r.piante_raggio = minf(r.piante_raggio, PIANTE_FINO_A)
 	return r
 
 

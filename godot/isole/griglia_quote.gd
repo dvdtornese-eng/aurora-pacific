@@ -13,9 +13,8 @@ var quota_max: float
 var byte: PackedByteArray
 
 
-## l'ultima mappa intera aperta: la tiene in vita chi la usa, qui resta solo il segno
-static var _aperta: WeakRef = null
-static var _aperta_da: String = ""
+## le mappe intere aperte (la terra e il suo contorno): le tiene in vita chi le usa, qui resta solo il segno
+static var _aperte: Dictionary[String, WeakRef] = {}
 static var _turno := Mutex.new()
 
 
@@ -43,13 +42,12 @@ static func di_mappa(mappa: Dictionary) -> GrigliaQuote:
 	if not FileAccess.file_exists(via):
 		return null
 	_turno.lock()
-	var g: GrigliaQuote = _aperta.get_ref() as GrigliaQuote if _aperta != null and _aperta_da == via else null
+	var g: GrigliaQuote = _aperte[via].get_ref() as GrigliaQuote if _aperte.has(via) else null
 	if g == null:
 		var r: Array = mappa["rettangolo"]
 		var lati: Array = mappa["lati"]
 		g = GrigliaQuote.new(r[0], r[1], mappa["passo"], int(lati[0]), int(lati[1]), mappa["quota_min"], mappa["quota_max"], leggi(via))
-		_aperta = weakref(g)
-		_aperta_da = via
+		_aperte[via] = weakref(g)
 	_turno.unlock()
 	return g
 
@@ -96,7 +94,7 @@ static func in_due_canali(img: Image) -> Image:
 
 ## quota in metri, interpolata; fuori dal rettangolo è la quota minima (mare aperto)
 func quota(x: float, z: float) -> float:
-	if not contiene(x, z):
+	if not (x >= x0 and z >= z0 and x < x0 + nx * passo and z < z0 + nz * passo):   # `contiene`, senza la chiamata: centinaia a fotogramma
 		return quota_min
 	var u: float = clampf((x - x0) / passo - 0.5, 0.0, nx - 1.001)
 	var v: float = clampf((z - z0) / passo - 0.5, 0.0, nz - 1.001)
@@ -106,6 +104,21 @@ func quota(x: float, z: float) -> float:
 	var a: float = lerpf(byte.decode_u16(o), byte.decode_u16(o + 2), u - i)
 	var b: float = lerpf(byte.decode_u16(o + nx * 2), byte.decode_u16(o + nx * 2 + 2), u - i)
 	return lerpf(quota_min, quota_max, lerpf(a, b, v - j) / 65535.0)
+
+
+## la quota più alta che `quota` può dare nel rettangolo da (ax, az) a (bx, bz): guarda tutti i campioni che ci entrano
+func massimo(ax: float, az: float, bx: float, bz: float) -> float:
+	if bx < x0 or bz < z0 or ax >= x0 + nx * passo or az >= z0 + nz * passo:
+		return quota_min
+	var i0: int = int(clampf((ax - x0) / passo - 0.5, 0.0, nx - 1.001))
+	var i1: int = int(clampf((bx - x0) / passo - 0.5, 0.0, nx - 1.001)) + 1
+	var j0: int = int(clampf((az - z0) / passo - 0.5, 0.0, nz - 1.001))
+	var j1: int = int(clampf((bz - z0) / passo - 0.5, 0.0, nz - 1.001)) + 1
+	var piu: int = 0
+	for j: int in range(j0, j1 + 1):
+		for i: int in range(i0, i1 + 1):
+			piu = maxi(piu, byte.decode_u16((j * nx + i) * 2))
+	return lerpf(quota_min, quota_max, piu / 65535.0)
 
 
 ## quota più bassa e più alta dentro un quadrato, a campioni: per scartare il mare e fare le scatole delle piastrelle

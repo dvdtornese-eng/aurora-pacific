@@ -6,7 +6,7 @@ const CARTELLA: String = "res://mezzi/aerei/"
 const TETTO_GIOCATORE: int = 60000
 const TETTO_ALTRI: int = 40000
 const TETTO_LONTANO: int = 3000
-const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd", "b6n", "d4y", "a5m", "b26", "p47", "b25", "tbf", "b5n", "p38", "g4m", "j2m", "pb4y", "b29"]        ## fatti con strumenti/modelli/monta_pezzi.py
+const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd", "b6n", "d4y", "a5m", "b26", "p47", "b25", "tbf", "b5n", "p38", "g4m", "j2m", "pb4y", "b29", "b17", "j7w", "t28"]        ## fatti con strumenti/modelli/monta_pezzi.py
 const APPESI_ALLA_PANCIA: Array[String] = ["p47", "j2m"]        ## anche nel vero il portello di dentro pende dalla pancia, lontano dalla gamba
 const TEXTURE_PIENA: float = 0.3        ## parte della texture coperta dalla pelle
 const AFFONDA: float = 0.05                 ## m: sotto il peso Rullaggio fa scendere le gambe di 6,5 cm; la gomma si schiaccia di uno o due
@@ -100,7 +100,8 @@ func prova_parti_mobili() -> void:
 				verifica(prima[nome].origin.is_equal_approx(dopo[nome].origin), "%s: «%s» si stacca dalla cerniera" % [id, nome])
 		# tirando su: bordo d'uscita dell'equilibratore in alto. A destra: alettone destro su, sinistro giù. Flap giù
 		if prima.size() > 6:
-			verifica(_sale(prima, dopo, "Equilibratore") > 0.05, "%s: l'equilibratore va dalla parte sbagliata" % id)
+			var verso: float = -1.0 if v.scheda.grezza.get("canard", false) else 1.0      # davanti (J7W) va al contrario
+			verifica(_sale(prima, dopo, "Equilibratore") * verso > 0.05, "%s: l'equilibratore va dalla parte sbagliata" % id)
 			verifica(_sale(prima, dopo, "Alettone_dx") > 0.05, "%s: l'alettone destro va dalla parte sbagliata" % id)
 			verifica(_sale(prima, dopo, "Alettone_sx") < -0.05, "%s: l'alettone sinistro va dalla parte sbagliata" % id)
 			verifica(flap.is_empty() or _sale(prima, dopo, "Flap_dx") < -0.2 and _sale(prima, dopo, "Flap_sx") < -0.2, "%s: i flap non scendono" % id)
@@ -116,6 +117,36 @@ func _gemelli(id: String) -> Array[String]:
 	if s.grezza.get("due_derive", false):
 		suoi.append("Timone_2")
 	return suoi
+
+
+## il taglio delle pale al mozzo è netto: sfumato a grana lasciava quadretti neri attorno all'ogiva, visibili da vicino (29/12)
+func prova_mozzo_senza_quadretti() -> void:
+	verifica(not Vestito.ELICA.code.contains("smoothstep(mozzo"), "le pale si sgranano attorno al mozzo")
+
+
+## l'ombra cotta lasciava chiazze nere sotto la fusoliera del B-25 (29/12): sulla pancia che guarda in giù non scende sotto 0,75
+func prova_pancia_senza_chiazze() -> void:
+	var ombra: Image = Image.new()
+	ombra.load_webp_from_buffer(FileAccess.get_file_as_bytes(CARTELLA + "b25/b25_orm.webp"))
+	var m: Node = (load(CARTELLA + "b25/b25.glb") as PackedScene).instantiate()
+	var guardati: int = 0
+	var neri: int = 0
+	for n: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+		for s: int in n.mesh.get_surface_count():
+			var a: Array = n.mesh.surface_get_arrays(s)
+			var p: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV] if a[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+			var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+			for i: int in range(0, idx.size() if not uv.is_empty() else 0, 3):
+				var dove: Vector3 = n.position + (p[idx[i]] + p[idx[i + 1]] + p[idx[i + 2]]) / 3.0
+				var fuori: Vector3 = (p[idx[i + 2]] - p[idx[i]]).cross(p[idx[i + 1]] - p[idx[i]]).normalized()
+				if absf(dove.x) > 0.8 or dove.y > 0.0 or dove.z < -4.0 or dove.z > 10.0 or fuori.y > -0.7:
+					continue
+				var t: Vector2 = (uv[idx[i]] + uv[idx[i + 1]] + uv[idx[i + 2]]) / 3.0
+				guardati += 1
+				neri += 1 if ombra.get_pixel(int(t.x * ombra.get_width()) % ombra.get_width(), int(t.y * ombra.get_height()) % ombra.get_height()).r < 0.75 else 0
+	m.free()
+	verifica(guardati > 100 and neri <= guardati / 50, "B-25: %d triangoli neri su %d sotto la pancia" % [neri, guardati])
 
 
 ## le pale in moto spariscono oltre il «mozzo»: se l'ogiva è più larga di così, sparisce a puntini anche lei (P-38, 22/12)
@@ -371,7 +402,7 @@ func prova_carrello() -> void:
 		for i: int in int((v.mezzo as Aereo).secondi_carrello * 30.0) + 30:
 			v.disegna(1.0, 1.0 / 30.0)
 		var giu: float = _piu_basso(v, gambe)
-		if v.scheda.grezza.has("carrello"):        # non ruote ma galleggianti (PBY): non arrivano sotto lo scafo, basta che scendano
+		if id == "pby":                            # non ruote ma galleggianti: non arrivano sotto lo scafo, basta che scendano
 			verifica(giu < su - 1.0, "%s: i galleggianti non scendono (%.2f, chiusi %.2f)" % [id, giu, su])
 			v.queue_free()
 			continue
@@ -417,7 +448,7 @@ func prova_carrello_chiuso_dentro_la_pianta() -> void:
 	for id: String in _tutti():
 		var v: VistaAereo = _monta(id, "mobile")
 		v.disegna(1.0, 0.03)
-		if not v.scheda.grezza.has("carrello"):
+		if id != "pby":
 			var corpo: MeshInstance3D = v.find_children("Corpo", "MeshInstance3D", true, false)[0] as MeshInstance3D
 			var pianta: TriangleMesh = corpo.mesh.generate_triangle_mesh()
 			var fuori: float = 0.0                 # m² di pelle, contati nel mezzo di ogni triangolo
@@ -440,9 +471,9 @@ func prova_carrello_chiuso_dentro_la_pianta() -> void:
 func prova_ruote_a_terra() -> void:
 	for id: String in _tutti():
 		var v: VistaAereo = _monta(id, "mobile")
-		# il C-47 spiega il suo carrello nella scheda perché da chiuso sporge a metà (`ruote_fuori`): a terra ci va lo stesso, e senza i
-		# suoi numeri a Wau affondava nella pista fino ai motori (op5-m2). Restano fuori i galleggianti del PBY
-		if v.find_children("Carrello_*", "MeshInstance3D", true, false).is_empty() or (v.scheda.grezza.has("carrello") and not v.scheda.grezza.has("ruote_fuori")):
+		# 23/12: bastava una riga «carrello» nella scheda per restare fuori: il P-51 stava 62 cm sopra il ponte, l'F4U 21. E chi ha le
+		# ruote fisse (A5M, D3A: stanno nel Corpo) non si misurava: 35-40 cm. Restano fuori i galleggianti del PBY
+		if id == "pby":
 			v.queue_free()
 			continue
 		(v.mezzo as Aereo).comandi.carrello = true
@@ -471,6 +502,43 @@ func prova_ruote_a_terra() -> void:
 			verifica(absf(float(suoi[0]) - alto - AFFONDA) < 0.08, "%s: a terra le ruote stanno %.2f m sotto, Rullaggio.TERRA dice %.2f" % [id, alto + AFFONDA, suoi[0]])
 			verifica(absf(float(suoi[1]) - assetto) < 0.03, "%s: da fermo il muso sta su di %.3f rad, Rullaggio.TERRA dice %.3f" % [id, assetto, suoi[1]])
 		v.queue_free()
+
+
+## 23/12, TBF: la canna ventrale puntava in giù di 30° e a terra entrava nel ponte di 36 cm. Con l'aereo seduto sulle sue ruote nessuna
+## canna di postazione tocca il suolo
+func prova_canne_sopra_il_suolo() -> void:
+	for id: String in _tutti():
+		if id == "pby":                   # sta sull'acqua, non su un ponte
+			continue
+		var v: VistaAereo = _monta(id, "mobile")
+		var suoi: Array = Rullaggio.TERRA.get(StringName(id), Rullaggio.TERRA_ALTRI)
+		var piu_basso: float = INF
+		for n: Node in v.find_children("Canne_*", "MeshInstance3D", true, false):
+			var dove: Transform3D = _posa(v, n)
+			for p: Vector3 in (n as MeshInstance3D).mesh.get_faces():
+				var q: Vector3 = dove * p
+				piu_basso = minf(piu_basso, float(suoi[0]) + q.y * cos(float(suoi[1])) - q.z * sin(float(suoi[1])))
+		verifica(piu_basso > 0.02, "%s: a terra una canna sta %.2f m sopra il suolo" % [id, piu_basso])
+		v.queue_free()
+
+
+## 23/12, P-40: a carrello su gambe e ruote restavano appoggiate sotto l'ala, fino a 29 cm fuori: carrello_dentro.py le affonda
+func prova_p40_carrello_dentro_l_ala() -> void:
+	var v: VistaAereo = _monta("p40", "mobile")
+	v.disegna(1.0, 0.03)
+	var corpo: MeshInstance3D = v.find_children("Corpo", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var pelle: TriangleMesh = corpo.mesh.generate_triangle_mesh()
+	var fuori: float = 0.0                 # m² di gamba che da sotto si vedono, a più di 4 cm dalla pelle
+	for g: Node in v.find_children("Carrello_*", "MeshInstance3D", true, false):
+		var posa: Transform3D = corpo.global_transform.affine_inverse() * (g as MeshInstance3D).global_transform
+		var facce: PackedVector3Array = posa * (g as MeshInstance3D).mesh.get_faces()
+		for i: int in range(0, facce.size(), 3):
+			var m: Vector3 = (facce[i] + facce[i + 1] + facce[i + 2]) / 3.0 + Vector3.UP * 0.04
+			if pelle.intersect_segment(m + Vector3.DOWN * 8.0, m).is_empty() and not pelle.intersect_segment(m, m + Vector3.UP * 1.5).is_empty():
+				fuori += (facce[i + 1] - facce[i]).cross(facce[i + 2] - facce[i]).length() * 0.5
+	nota("p40: a carrello su %.3f m² di gambe fuori dall'ala" % fuori)
+	verifica(fuori < 0.08, "p40: a carrello su %.2f m² di gambe e ruote si vedono sotto l'ala" % fuori)
+	v.queue_free()
 
 
 ## 22/12, F6F: col carrello giù i portelli pendevano staccati fra le gambe, come due lastre. A carrello fuori un portello o è tornato
@@ -513,6 +581,8 @@ func prova_portelli_non_pendono() -> void:
 
 
 func prova_texture_secondo_il_dispositivo() -> void:
+	Pacchetti.usa(null)          # una pagina finta lasciata da un'altra prova cambia quale immagine c'è (23/12: rosso solo in un certo ordine)
+	Vestito.dimentica()         # e la vernice già fatta con quella pagina resta in memoria: a6m a 4096 sul telefono (24/12)
 	for id: String in _tutti():
 		var lati: Array[int] = []
 		for profilo: String in ["high", "mobile"]:
@@ -652,6 +722,8 @@ func prova_leggeri_sul_telefono() -> void:
 		for n: Node in v.find_child("Vicino", true, false).find_children("*", "MeshInstance3D", true, false):
 			var m: MeshInstance3D = n as MeshInstance3D
 			fino_a = maxf(fino_a, m.visibility_range_end)
+			if m.mesh is QuadMesh:
+				continue                     # il disco delle pale si vede a ogni distanza: prova_eliche_lontane
 			verifica(m.visibility_range_end > 0.0, "%s: %s non sparisce mai da lontano" % [id, m.name])
 			if m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 				ombre.append(String(m.name))

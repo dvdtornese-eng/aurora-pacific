@@ -3,7 +3,8 @@ extends RefCounted
 ## Che cosa fare adesso, in volo: una parola, la frase della missione, quanto è lontano e dove sta. Si ricava dalla partita e dai segni
 ## dell'HUD, uguale per tutte le missioni e i voli liberi; non cambia niente di come va la partita.
 ## Fra gli obiettivi aperti parla del più nuovo di quelli che compaiono in volo (è l'urgenza), altrimenti di quello principale. Uno con
-## `in_attesa` (la Battaglia aperta fra una cosa e l'altra) conta solo quando non ce ne sono altri: lì si va dove si vuole.
+## `in_attesa` (la Battaglia aperta fra una cosa e l'altra) conta solo quando non ce ne sono altri: lì si va dove si vuole. Quando gli
+## obiettivi sono facoltativi (`Obiettivi.fronti`) parla di quello verso cui chi gioca sta andando.
 
 const Obiettivi := preload("res://interfaccia/hud/obiettivi.gd")
 
@@ -48,11 +49,14 @@ static func ora(p: Partita, dati: Dictionary, obiettivi: Obiettivi, segnati: Pac
 	var io: Aereo = p.giocatore
 	if io == null or not io.vivo or p.finita or dati.has("scuola"):      # la scuola di volo ha i suoi segni, un gesto alla volta
 		return {}
-	var id: String = corrente(dati, obiettivi.stati)
+	var id: String = obiettivi.scelto if obiettivi.scelto != "" else corrente(dati, obiettivi.stati)
 	var cose: Dictionary = obiettivi.di(p, dati, id, senza_carico)
 	var mezzi: Array[Mezzo] = cose["mezzi"]
 	var posti: PackedVector3Array = cose["posti"]
-	var passo: Dictionary = {"id": id, "azione": &"esegui", "testo": "", "distanza": -1.0, "quanti": 0, "meta": Vector3.INF, "amico": false, "poi": &""}
+	var passo: Dictionary = {"id": id, "azione": &"esegui", "testo": "", "distanza": -1.0, "quanti": 0, "meta": Vector3.INF, "amico": false, "poi": &"", "lettera": ""}
+	for f: Dictionary in obiettivi.fronti:
+		if f["id"] == id:
+			passo["lettera"] = f["lettera"]
 	for o: Dictionary in dati.get("obiettivi", []):
 		if o["id"] == id:
 			passo["testo"] = TestiMissione.testo(str(o.get("testo", "")))

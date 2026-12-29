@@ -4,8 +4,9 @@ extends Node
 ##     --tocco=1.5 --foto=CARTELLA [--missione=dogfight] [--giorno=2026-12-22] [--aereo=f4u] [--seme=3] [--secondi=12] [--lingua=it] [--filtri=0,2,5]
 ## Con --razzi=METRI (missione libera) si parte in picchiata a tanti metri dalla loro portaerei, e i razzi partono a uno, due e tre secondi.
 ## Con --accanto=akagi:900:260:40,tbf_midway:150:20:30 ogni foto parte da lì: metri dalla nave, dal gruppo o dal punto, metri sopra, gradi di lato;
-## l'aereo va dritto verso di lui.
+## l'aereo va dritto verso di lui. Al posto del nome vale anche x/z in metri, a livello del mare: --accanto=-10100/-10750:1500:400:0.
 ## Con --pulita niente strumenti: solo la scena, per le figure del menu.
+## Con --mappa dopo ogni foto anche quella della mappa a tutto schermo (solo Battaglia aperta).
 ## Con --ripresa gioca la missione fino in fondo e fotografa la giocata migliore, una foto ogni 4 fotogrammi (bastano 10 al secondo: --passo 10).
 
 var _opzioni: Dictionary[String, String] = {}
@@ -52,6 +53,8 @@ func _ready() -> void:
 	KitMenu.punto_finto = HudVolo.punto_prova
 	var id: StringName = StringName(_opzioni.get("missione", "dogfight"))
 	var scelte: Dictionary = {"aereo": _opzioni.get("aereo", "f4u"), "seme": int(_opzioni.get("seme", "3")), "carico": "si" if _opzioni.has("razzi") or _opzioni.has("carico") else "pulito"}
+	if _opzioni.has("scenario"):                 # la battaglia aperta: midway, natale… (senza, quello di oggi)
+		scelte["scenario"] = _opzioni["scenario"]
 	if _opzioni.has("giorno"):
 		scelte["giorno"] = _opzioni["giorno"]
 	var dati: Dictionary = Modi.missione(id, scelte) if Modi.ha(id) else Campagna.missione(id)
@@ -96,6 +99,13 @@ func _ready() -> void:
 		while b.secondi() < float(quando):
 			await get_tree().process_frame
 		await _foto("volo-" + quando)
+		if _opzioni.has("mappa"):                 # la mappa a tutto schermo della Battaglia aperta
+			var iv: InterfacciaVolo = s.pezzi[&"interfaccia"]
+			iv.apri_mappa()
+			for i: int in 20:
+				await get_tree().process_frame
+			await _foto("mappa-" + quando)
+			iv.chiudi_mappa()
 	if _opzioni.has("filtri") or not _opzioni.has("solo_volo"):
 		await _modo_foto(s)
 	get_tree().quit()
@@ -104,7 +114,7 @@ func _ready() -> void:
 func _vai_accanto(b: Battaglia, v: PackedStringArray) -> void:
 	var nome: StringName = StringName(v[0])
 	var a: Aereo = b.primo_di(nome) if b.gruppi.has(nome) else null
-	var li: Vector3 = a.pos if a != null else b.luogo(nome)
+	var li: Vector3 = a.pos if a != null else (Vector3(float(v[0].get_slice("/", 0)), 0.0, float(v[0].get_slice("/", 1))) if v[0].contains("/") else b.luogo(nome))
 	var verso: Vector3 = a.avanti() if a != null else ((b.per_nave[nome] as Nave).vel if b.per_nave.has(nome) else Vector3.FORWARD)
 	verso = Vector3(verso.x, 0.0, verso.z).normalized() if Vector2(verso.x, verso.z).length() > 0.5 else Vector3.FORWARD
 	var qui: Vector3 = li - verso.rotated(Vector3.UP, deg_to_rad(float(v[3]))) * float(v[1]) + Vector3.UP * float(v[2])
@@ -176,4 +186,4 @@ func _aspetta(n: int) -> void:
 func _foto(nome: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_jpg(_opzioni.get("foto", "user://").path_join(nome + ".jpg"), 0.9)
-	print("FOTO ", nome)
+	print("FOTO %s · %d disegni · %dk triangoli" % [nome, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000])

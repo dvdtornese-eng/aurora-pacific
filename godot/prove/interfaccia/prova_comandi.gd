@@ -176,6 +176,17 @@ func prova_piu_dita_insieme() -> void:
 	b.smonta()
 
 
+## Davide, 24/12: il freno sul telefono, come nel gioco web
+func prova_freno_col_dito() -> void:
+	var b: Banco = Banco.new(radice)
+	var freno: Vector2 = b.centro(b.hud.pulsanti[&"freno"])
+	b.dito(0, freno, true)
+	verifica(b.passi().freno and b.passi(10).freno, "finché lo si tiene l'aereo frena")
+	b.dito(0, freno, false)
+	verifica(not b.passi().freno, "alzato il dito smette")
+	b.smonta()
+
+
 ## il difetto del gioco di oggi: col pollice sullo stick il doppio tocco non schivava
 func prova_schivata_col_pollice_sullo_stick() -> void:
 	var b: Banco = Banco.new(radice)
@@ -185,24 +196,13 @@ func prova_schivata_col_pollice_sullo_stick() -> void:
 	b.dito(1, libero, true)
 	b.dito(1, libero, false)
 	var v: ComandiVolo = b.passi(3)
-	verifica(not v.emergenza and v.rollio < 0.0 and v.rollio > -1.0, "un tocco solo non schiva")
+	verifica(not v.manovra and v.rollio < 0.0, "un tocco solo non schiva")
 	b.dito(1, libero, true)
 	b.dito(1, libero, false)
 	v = b.passi()
-	uguale(v.rollio, -1.0, "doppio tocco col pollice sullo stick: ala giù dalla parte della virata")
-	verifica(v.emergenza and not v.fuoco, "la schivata dà potenza e non spara (niente mouse finto dal tocco)")
-	v = b.passi(ComandiGiocatore.SCHIVATA_TIRA)
-	uguale(v.beccheggio, 1.0, "poi si tira")
-	v = b.passi(ComandiGiocatore.SCHIVATA_PASSI)
-	verifica(v.rollio < 0.0 and v.rollio > -1.0 and not v.emergenza, "finita la schivata torna lo stick")
-	# troppo presto non si ripete
-	for ricaricata: bool in [false, true]:
-		if ricaricata:
-			b.passi(ComandiGiocatore.SCHIVATA_RICARICA)
-		for volta: int in 2:
-			b.dito(1, libero, true)
-			b.dito(1, libero, false)
-		uguale(b.passi().emergenza, ricaricata, "la schivata si ricarica" if not ricaricata else "ricaricata, si schiva di nuovo")
+	verifica(v.manovra, "doppio tocco col pollice sullo stick: la manovra evasiva")
+	verifica(v.rollio < 0.0 and v.rollio > -1.0 and not v.emergenza and not v.fuoco, "lo stick resta il suo e non si spara (niente mouse finto dal tocco)")
+	verifica(not b.passi().manovra, "una pressione, una manovra")
 	b.smonta()
 
 

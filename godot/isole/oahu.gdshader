@@ -27,6 +27,8 @@ uniform sampler2D maschere : repeat_disable, filter_linear_mipmap;       // R st
 uniform sampler2D dettagli : repeat_enable, filter_linear_mipmap_anisotropic;   // R chiome, G grana, B pareti
 uniform sampler2D t_rumore : filter_linear_mipmap;
 uniform vec4 area_quote;            // x0, z0, largo, lungo della mappa larga
+uniform sampler2D quote_fine : repeat_disable, filter_linear;           // le stesse quote a pochi metri, con la riva vera
+uniform vec4 area_fine = vec4(0.0);  // il loro riquadro; spento = largo zero
 uniform vec4 area;                  // lo stesso per albedo e maschere (mappa larga o area fitta)
 uniform vec2 scala_quote;           // quota di R = 0, escursione
 uniform float celle = 16.0;
@@ -36,6 +38,8 @@ uniform vec3 tinta_monti = vec3(0.74, 0.86, 0.66);      // quanto si scurisce la
 uniform vec4 piste[PISTE];          // centro x, z, direzione x, z
 uniform vec3 piste_misure[PISTE];   // mezza lunghezza, mezza larghezza, tipo (la parte decimale è l'usura dell'erba)
 uniform vec4 attorno_piste;         // il rettangolo (x0, z0, x1, z1) che le contiene quasi tutte, per saltare i conti
+uniform int piste_da = 0;           // nell'area di questo materiale cadono solo le piste da piste_da a piste_a (esclusa):
+uniform int piste_a = PISTE;        // le altre non si contano
 
 varying vec3 mondo;                 // nella scena
 varying vec3 v_cielo;
@@ -51,6 +55,12 @@ vec2 uv_quote(vec2 p) {
 }
 
 float leggi_quota(vec2 p) {
+	if (area_fine.z > 0.0) {
+		vec2 u = (p - area_fine.xy) / area_fine.zw;
+		if (u.x > 0.0 && u.y > 0.0 && u.x < 1.0 && u.y < 1.0) {
+			return quota_di(quote_fine, u) * scala_quote.y + scala_quote.x;
+		}
+	}
 	return quota_di(quote, uv_quote(p)) * scala_quote.y + scala_quote.x;
 }
 
@@ -93,9 +103,15 @@ void fragment() {
 	// sott'acqua non si disegna; lontano nemmeno l'ultimo palmo (vedi terreno.gdshader)
 	float sommersa = mix(-0.75, -0.05, smoothstep(150.0, 600.0, dist));
 	bool lontano = da_lontano(CAMERA_POSITION_WORLD);
+#ifdef ASCIUTTO
+	// piastrelle tutte sopra 1 m (TerrenoAlto): niente scarto, così il telefono può saltare i pixel coperti, mare sotto
+	// compreso. Il limite cambia solo le quote sbagliate lette fuori dal triangolo
+	h = max(h, 1.0);
+#else
 	if (h < sommersa && !(lontano && v_cielo_fermo.w > sommersa)) {
 		discard;
 	}
+#endif
 	float pix = max(length(fwidth(p)), 0.05);
 
 	vec2 uv = (p - area.xy) / area.zw;
@@ -223,7 +239,7 @@ void fragment() {
 	}
 
 	// ---- la riva: sabbia bagnata e, sotto il filo dell'acqua, il colore del bassofondo ----
-	float bagnata = 1.0 - smoothstep(0.15, 0.7, h);
+	float bagnata = 1.0 - smoothstep(0.25, 1.1, h);
 	col *= mix(vec3(1.0), vec3(0.68, 0.65, 0.58), bagnata);
 	col = mix(col, vec3(0.13, 0.30, 0.27), smoothstep(0.0, 1.3, -h) * 0.8);
 	float ruvido = mix(0.95, 0.35, bagnata * step(-0.2, h));
@@ -233,7 +249,7 @@ void fragment() {
 		float s = -1000.0;
 		vec2 u_migliore = vec2(0.0);
 		vec3 misura = vec3(1.0);
-		for (int i = 0; i < PISTE; i++) {
+		for (int i = piste_da; i < piste_a; i++) {
 			vec2 rel = p - piste[i].xy;
 			vec2 u = vec2(dot(rel, piste[i].zw), dot(rel, vec2(-piste[i].w, piste[i].z)));
 			vec2 d = piste_misure[i].xy - abs(u);

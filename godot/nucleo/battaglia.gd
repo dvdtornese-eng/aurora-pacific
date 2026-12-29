@@ -13,13 +13,10 @@ const AIUTO_BOMBA: Dictionary[String, float] = {"facile": 6.0, "medio": 3.5, "di
 const CORREGGE_FRENATE: float = 4.0              ## e quella di un compagno alle bombe col paracadutino
 const FILA_DI_LATO: float = 60.0                ## m dalla strada entro cui una bomba col paracadutino si lascia portare verso un bersaglio
 const FILA_AVANTI: float = 26.0                 ## m lungo la strada: il bersaglio di ogni bomba è quello che ha di fianco
-const AIUTO_GIOCATORE: Dictionary[String, float] = {"facile": 0.95, "medio": 0.65, "difficile": 0.65}   ## quanto fanno male i suoi colpi, ora che la presa li porta a segno
-const AIUTO_SENZA_PRESA: Dictionary[String, float] = {"facile": 2.6, "medio": 1.8, "difficile": 1.0}  ## «Realistico» senza dito: si mira da soli, ne arrivano meno
 const DANNO_GIOCATORE: Dictionary[String, float] = {"facile": 0.13, "medio": 0.28, "difficile": 0.6}  ## quanto male gli fanno
 const BOMBE_NEMICHE: Dictionary[String, float] = {"facile": 1.4, "medio": 1.0, "difficile": 0.85}   ## quanto cadono lontano dal punto, rispetto alla missione
 const ENTRA_SOPRA: float = 150.0               ## m: chi entra accanto a qualcuno sta almeno così sopra il terreno
 const COMPAGNI: float = 0.3                   ## i compagni aiutano, ma la missione la vince chi gioca
-const DURO_BOMBARDIERE: float = 0.6           ## con la presa, chi non schiva cadeva in quattro secondi (op1-m4): i suoi colpi gli fanno meno
 const REGGONO: float = 0.33                   ## fase di prova: quanto male si fa a chi, perduto lui, fa perdere la missione
 const COLPI_BOTTO: float = 1.0
 const NAVE_LONTANA: float = 4500.0            ## m: più in là, in una battaglia con decine di navi e di aerei, chi non si vede si muove a passi più lunghi
@@ -38,6 +35,9 @@ var installazioni: Dictionary[StringName, Installazione] = {}
 var per_nave: Dictionary[StringName, Nave] = {}   ## le navi con il loro nome nella missione; in `navi` stanno nell'ordine del file
 var ponti: Array[Ponte] = []                  ## dove si può stare con le ruote: i ponti delle portaerei, poi le piste della mappa
 var batterie: Array[Batteria] = []
+var sorpresa: bool = false                              ## «sorpresa_contraerea»: il nemico non sa ancora che arriviamo, si sveglia con la missione
+var tacete: bool = false                                ## la missione ha dato il cessato allarme a tutti
+var fuoco_bordo: FuocoDiBordo = FuocoDiBordo.new()     ## il fuoco fitto di navi e terra che si vede attorno a chi gioca
 var schiera: Schiera = Schiera.new()   ## gli agenti autonomi (nucleo/agenti/)
 var mare_mosso: float = 1.0                   ## 1 = calmo: quanto ballano le navi
 var ordigni: Array[Ordigno] = []
@@ -51,7 +51,7 @@ var sagome: Sagome = null
 var difficolta: String = "medio"
 var inizio_giocatore: Vector3 = Vector3.ZERO
 var verso_iniziale: Vector3 = Vector3.FORWARD
-var presa: Presa = Presa.new()                ## chi il giocatore ha nel mirino: i suoi colpi vanno lì (l'HUD legge presa.chi)
+var presa: Presa = Presa.new()                ## chi il giocatore ha nel cerchio del mirino (l'HUD legge presa.chi); aiuta i suoi colpi di poco
 var si_scortano: Array[StringName] = []       ## i gruppi amici che, persi loro, fanno perdere la missione: chi resta indietro lo aspettano
 var _condannati: Dictionary[int, bool] = {}    ## quelli che la missione fa cadere: per loro la protezione del gruppo non vale più
 var _preziosi: Array[StringName] = []         ## fase di prova: i gruppi amici che, persi loro, fanno perdere la missione
@@ -64,6 +64,10 @@ var secondo: Secondo = Secondo.new()          ## carrello, flap, decollo e atter
 var benzina: Benzina = Benzina.new()          ## il serbatoio di chi gioca e il rifornimento a terra
 var postazioni: Postazioni = Postazioni.new()  ## le torrette e il traguardo dei grandi aerei, e chi porta l'aereo intanto
 var infinita: Infinita = null                 ## la regia delle battaglie che non finiscono; null in tutte le altre
+var resistenza_nuova: bool = false                     ## quanto reggono aerei e navi dal 29/12 (tiro.json «battaglia_aperta»): nella Battaglia aperta, e dove la missione la chiede
+var duello_ravvicinato: bool = false                   ## i nemici ti vengono addosso e restano (29/12): come sopra
+var limite_bot: bool = false                           ## chi non è chi gioca distrugge al massimo uno su tre (29/12): come sopra
+var _giu_dai_bot: Dictionary[StringName, int] = {}        ## per gruppo, quanti ne hanno distrutti gli altri (bot_puo_finire)
 var congedati: Array[Aereo] = []              ## chi è caduto e il cui posto è stato ripreso da altri (Riserve), finché qualcuno può averlo in mente
 var congedati_al: Array[int] = []
 var volo_fisico: AiutiVolo = null             ## con quali aiuti vola il giocatore sul modello fisico; null = volo arcade
@@ -124,10 +128,14 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	seme = seme_partita
 	caso = Caso.new(seme_partita)
 	mischia = Mischia.new(seme_partita)
+	strada.spenta = not bool(_dati.get("strada", true))
 	armi = Armi.new()
 	sagome = Sagome.new()
 	colpi = Balistica.new(armi)
 	colpi.letalita = armi.letalita("arcade")
+	colpi.margine = float(armi.giocatore.get("margine_m", 0.0))
+	presa.quota = armi.giocatore["aiuto"]["quota"]
+	presa.piega = deg_to_rad(armi.giocatore["aiuto"]["gradi"])
 	difficolta = _dati.get("difficolta", "medio")
 	if not DANNO_GIOCATORE.has(difficolta):
 		difficolta = "medio"
@@ -139,7 +147,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	posti.clear()
 	for nome: String in _punti:
 		posti.append(Campagna.punto(_punti[nome]))
-	mondo.apri((_dati["ambiente"] as Dictionary)["mappa"])
+	mondo.apri((_dati["ambiente"] as Dictionary)["mappa"], (_dati["ambiente"] as Dictionary).get("contorno", ""))
 	_metti_ambiente(_dati["ambiente"])
 	storia.prepara(_dati, mondo)
 	_riservati = storia.bersagli()
@@ -166,10 +174,25 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 		_metti_installazione(x)
 	for x: Dictionary in _dati.get("contraerea", []):
 		_metti_batteria(x)
+	fuoco_bordo.prepara(seme_partita)
+	fuoco_bordo.spento = not _dati.get("fuoco_di_bordo", true)
+	sorpresa = _dati.get("sorpresa_contraerea", false)
 	schiera.prepara(self, _dati["agenti"] if _dati.has("agenti") else Contorno.agenti(self, _dati))
 	if _dati.has("infinita"):
 		infinita = Infinita.new()
 		infinita.prepara(_dati["infinita"], seme)
+	# Davide, 29/12: la giocabilità della Battaglia aperta vale anche in campagna. Dove una missione diventa impossibile (o si vince stando
+	# fermi) tiene i numeri suoi, scrivendo false nelle sue «regole»
+	var regole: Dictionary = _dati.get("regole", {})
+	var campagna: bool = str(_dati.get("id", "")).begins_with("op")
+	resistenza_nuova = infinita != null or bool(regole.get("resistenza_nuova", campagna))
+	duello_ravvicinato = infinita != null or bool(regole.get("duello_ravvicinato", campagna))
+	limite_bot = infinita != null or bool(regole.get("limite_bot", campagna))
+	if infinita == null:
+		inseguimento.quanti = int(regole.get("duello_suoi", Inseguimento.SUOI))
+		inseguimento.chiama_m = float(regole.get("duello_chiama_m", Inseguimento.CHIAMA_M))
+	if resistenza_nuova:
+		colpi.letalita /= float((_dati.get("regole", {}) as Dictionary).get("resistenza_aerei", armi.aperta["resistenza_aerei"]))   # gli aerei reggono di più (Davide, 29/12), l'aiuto al tiro no
 	benzina.prepara(self, _dati)          # dopo ponti, batterie e installazioni: «casa» vuol dire una pista dei nostri
 
 
@@ -272,6 +295,7 @@ func _metti_gruppo(d: Dictionary) -> void:
 	g.squadra = _parte(d["parte"])
 	g.ruolo = StringName(d["ruolo"])
 	g.obbedisce = d.get("obbedisce", true)
+	g.gregario = d.get("gregario", false)
 	g.figure_piane = d.get("figure", "") == "piane"
 	g.inizio = Campagna.punto(d["pos"]) if d.has("verso") else Campagna.partenza(_dati, g.nome)   # «verso»: un agente, che la missione non ha
 	var rotta: Vector3 = d["verso"] if d.has("verso") else Campagna.verso(Campagna.rotta(_dati, g.nome))
@@ -300,7 +324,9 @@ func _metti_gruppo(d: Dictionary) -> void:
 			if g.nome in _preziosi:
 				(a.danni as Danni).sconto = REGGONO
 		elif g.ruolo != &"caccia":
-			colpi.duri[a.id] = DURO_BOMBARDIERE
+			colpi.duri[a.id] = float(armi.giocatore["bombardiere"])
+		else:
+			colpi.duri_caccia[a.id] = float(armi.giocatore["caccia"][difficolta])
 		g.membri.append(a)
 		g.sq.aggiungi(a)
 	g.sq.vel_min = VoloLontano.scheda(StringName(d["tipo"]))[5]
@@ -358,6 +384,7 @@ func sciogli(nome: StringName) -> bool:
 		_fumo_detto.erase(a.id)
 		colpi.fattori.erase(a.id)
 		colpi.duri.erase(a.id)
+		colpi.duri_caccia.erase(a.id)
 	gruppi.erase(nome)
 	elenco.erase(g)
 	return true
@@ -457,6 +484,7 @@ func _metti_installazione(d: Dictionary) -> void:
 	x.tipo = StringName(d["tipo"])
 	x.riservato = x.nome in _riservati
 	x.raggio = d["raggio_m"]
+	x.grandezza = EDIFICI_GRANDI if _dati.has("infinita") else 1.0
 	x.bombe_per_cadere = int(d["bombe_per_cadere"])
 	x.raffiche_per_cadere = int(d.get("raffiche_per_cadere", 0))
 	x.brucia = StringName(d["brucia"])
@@ -482,9 +510,11 @@ func _metti_nave(d: Dictionary) -> void:
 	n.nodi = d["nodi"]
 	n.nodi_ordinati = n.nodi
 	n.resiste = int(d.get("resiste", 0))
+	n.come_prima = bool(d.get("come_prima", (_dati.get("regole", {}) as Dictionary).get("navi_come_prima", false)))
 	n.visto_come = StringName(d.get("visto_come", ""))
 	n.insegna = d.get("insegna", "")
 	n.esplode = d.get("esplode", false)
+	n.vira_m = d.get("vira_m", 0.0)
 	n.urta = StringName(d.get("urta", ""))
 	n.compito = d["compito"]
 	Navigazione.posa(n, 0.0, mare_mosso)
@@ -494,6 +524,19 @@ func _metti_nave(d: Dictionary) -> void:
 
 
 const CANNONE_RAGGIO: float = 10.0      ## m: quanto è larga una postazione contraerea [scelta di gioco]
+## nella Battaglia aperta mezzi e cannoni a terra sono una volta e mezza, da vedere e da colpire: prima si notavano solo quando
+## sparavano (Davide, 29/12). Le missioni aspettano il suo ok
+const TERRA_GRANDI: float = 1.5
+## carri e jeep si disegnano già 1,7 volte il vero (`ModelliLeggeri.GRANDI_A_TERRA`): sopra quello arrivano a 2 in tutto. A 1,7 × 1,5
+## un carro era più lungo di un caccia parcheggiato (foto del 29/12)
+const CARRI_GRANDI: float = 2.0 / 1.7
+
+## hangar, baracche e file di aerei fermi: un terzo in più, se no da un chilometro erano sassolini in mezzo al verde
+const EDIFICI_GRANDI: float = 1.3
+
+
+func scala_terra() -> float:
+	return TERRA_GRANDI if _dati.has("infinita") else 1.0
 
 
 func _metti_batteria(d: Dictionary) -> void:
@@ -508,7 +551,8 @@ func _metti_batteria(d: Dictionary) -> void:
 	batterie.append(x)
 	if not d.has("nave"):
 		# il cannone a terra è un bersaglio come gli altri: una bomba o due passate di mitraglia
-		x.raggio = CANNONE_RAGGIO
+		x.grandezza = scala_terra()
+		x.raggio = CANNONE_RAGGIO * x.grandezza
 		x.bombe_per_cadere = 1
 		x.raffiche_per_cadere = 2
 		x.brucia = &"piccolo"
@@ -530,6 +574,7 @@ func _metti_batteria(d: Dictionary) -> void:
 const CODA_LONTANO: float = 1300.0     ## m: fin qui ci si regola su chi si insegue
 const CODA_NEMICO: float = 230.0       ## m: a questa distanza si va alla sua stessa velocità, e si spara
 const CODA_AMICO: float = 140.0
+const CODA_APERTA: float = 180.0      ## m: col duello ravvicinato il nemico lo si tiene più vicino (Davide, 29/12: fra 120 e 250)
 const CODA_FRETTA: float = 0.05        ## m/s in più per ogni metro di troppo
 const CODA_TURBO: float = 12.0         ## m/s: vicino a chi si insegue TURBO non dà di più, se no lo si passa in due secondi
 const CODA_SCATTO: float = 0.2         ## …e per ogni metro di distanza in più
@@ -576,7 +621,7 @@ func _passo_di_chi_e_davanti() -> float:
 	_davanti = meglio.id if meglio != null else -1
 	if meglio == null:
 		return 0.0
-	var giusta: float = CODA_NEMICO if meglio.pare_nemico(io) else CODA_AMICO
+	var giusta: float = (CODA_APERTA if duello_ravvicinato else CODA_NEMICO) if meglio.pare_nemico(io) else CODA_AMICO
 	var troppo: float = io.pos.distance_to(meglio.pos) - giusta
 	volo.serrato = clampf((-troppo / giusta - 0.25) * 2.0, 0.0, 1.0)
 	if meglio.pare_nemico(io):
@@ -639,6 +684,7 @@ func passo(c: ComandiVolo) -> void:
 	benzina.passo(self, DT)
 	for x: Batteria in batterie:
 		x.passo(DT, self)
+	fuoco_bordo.passo(DT, self)
 	_danni()
 	_vani()
 	_traduci()
@@ -676,6 +722,7 @@ func _comandi(c: ComandiVolo) -> void:
 	m.fuoco = c.fuoco
 	m.fuoco_cannone = c.fuoco_cannone or c.fuoco
 	m.automatico = c.automatico
+	m.manovra = c.manovra
 	postazioni.cambia(self, giocatore, c.postazione)
 	m.postazione = postazioni.attivo
 	if postazioni.attivo > 0:            # chi gioca è a una torretta o al traguardo: l'aereo lo porta il copilota
@@ -683,6 +730,7 @@ func _comandi(c: ComandiVolo) -> void:
 		m.fuoco = false
 		m.fuoco_cannone = false
 		m.freni_picchiata = false
+		m.manovra = false
 	elif c.automatico:
 		secondo.guida(self, giocatore, c, m)
 	if c.automatico or postazioni.attivo > 0:
@@ -716,19 +764,24 @@ func _comandi(c: ComandiVolo) -> void:
 		e.forza = 2.0
 
 
+## quanto fanno male i colpi di chi gioca: i numeri stanno in dati/volo/tiro.json
+func _quanto_fa_male(con_la_presa: bool) -> float:
+	return float(armi.giocatore["presa" if con_la_presa else "senza_presa"][difficolta])
+
+
 ## chi c'è nel cerchio del mirino, adesso che tutti si sono mossi; e lo sparo di chi gioca a dito
 func _mirino(c: ComandiVolo) -> void:
-	if postazioni.attivo > 0:            # alla torretta: niente presa del muso, spara la mano sulle canne di quel posto
+	if postazioni.attivo > 0:            # alla torretta il cerchio del muso non serve: spara la mano sulle canne di quel posto
 		presa.chi = -1
 		presa.bersaglio = null
-		colpi.fattori[giocatore.id] = AIUTO_GIOCATORE[difficolta]
+		colpi.fattori[giocatore.id] = _quanto_fa_male(true)
 		colpi.chi_gioca = giocatore.id
 		postazioni.tiro(self, giocatore, c)
 		return
 	var a_dito: bool = c.fuoco_automatico
 	var cono: float = Presa.CONO[difficolta] * (Presa.A_DITO if a_dito else 1.0) if a_dito or volo_fisico == null else 0.0
 	presa.guarda(giocatore, aerei, cono, (giocatore.danni as Danni).armamento.principale())
-	colpi.fattori[giocatore.id] = (AIUTO_GIOCATORE if cono > 0.0 else AIUTO_SENZA_PRESA)[difficolta]
+	colpi.fattori[giocatore.id] = _quanto_fa_male(cono > 0.0)
 	colpi.chi_gioca = giocatore.id if cono > 0.0 else -1
 	if not a_dito or not giocatore.vivo:
 		return
@@ -1105,7 +1158,7 @@ func _in_aria(o: Ordigno) -> bool:
 			if o.razzo():
 				n.razzi += 1
 			if not o.razzo() or n.razzi % RAZZI_PER_BOMBA == 0:
-				_nave_presa(n, _quante(n, 1, o.potenza), o.pos, o.padrone)
+				_nave_presa(n, _quante(n, 1, o.potenza), o.pos, o.padrone, minf(o.potenza, 1.5))
 		return false
 	var suolo: float = mondo.quota_suolo(o.pos.x, o.pos.z)
 	if o.pos.y > suolo:
@@ -1124,7 +1177,7 @@ func _in_aria(o: Ordigno) -> bool:
 	for x: Installazione in installazioni.values():
 		if Compiti.piano(x.pos, o.pos) <= o.arriva_a(x.raggio * o.potenza):
 			e.chi = x.id
-			if x.colpita():
+			if x.colpita(o.padrone == giocatore.id or bot_puo_finire(x)):
 				_cade(x, o.padrone)
 	return false
 
@@ -1140,7 +1193,7 @@ func _contro_la_nave(o: Ordigno) -> bool:
 	if o.attesa > 0.0:
 		return true
 	_scoppio(o, &"nave", o.scala()).chi = o.contro.id
-	_nave_presa(o.contro, _quante(o.contro, 2 if o.tocchi > 0 else 1, o.potenza), o.pos, o.padrone)
+	_nave_presa(o.contro, _quante(o.contro, 2 if o.tocchi > 0 else 1, o.potenza), o.pos, o.padrone, minf(o.potenza, 1.5))
 	return false
 
 
@@ -1162,7 +1215,8 @@ func _in_acqua(o: Ordigno) -> bool:
 		e.verso = -o.vel.normalized()
 		e.forza = 1.0 if scoppia else 0.0
 		if scoppia:
-			_nave_presa(n, _quante(n, 3, o.potenza), o.pos, o.padrone)   # vale quanto tre bombe [scelta di gioco]
+			# vale quanto tre bombe [scelta di gioco]; nella Battaglia aperta, per chi gioca, quante dice tiro.json
+			_nave_presa(n, _quante(n, 3, o.potenza), o.pos, o.padrone, float(armi.aperta["siluro_vale"]))
 		return false
 	if corre and mondo.quota_suolo(o.pos.x, o.pos.z) <= 0.3:
 		return true
@@ -1187,22 +1241,108 @@ func _quante(n: Nave, quante: int, potenza: float) -> int:
 	return quante + piu
 
 
-## una nave ha preso `quante` bombe in un punto: colpita, in fiamme, forse affonda
 ## ogni nave nemica si affonda (Davide, 23/12): quelle che la missione tiene a galla le manda giù solo chi gioca [scelta di gioco]
 const RESISTE_AL_GIOCATORE: Dictionary[StringName, int] = {&"cacciatorpediniere": 3, &"incrociatore": 6, &"corazzata": 12,
 	&"portaerei": 8, &"petroliera": 4, &"trasporto": 2}
 
 
-func _nave_presa(n: Nave, quante: int, dove: Vector3, chi: int) -> void:
-	if n.resiste <= 0 and chi == giocatore.id and n.squadra != giocatore.squadra:
+func _apri_al_giocatore(n: Nave) -> void:
+	if n.resiste <= 0:
 		n.resiste = n.bombe + RESISTE_AL_GIOCATORE.get(n.classe, 6)
-	var giu: bool = n.colpita(quante, passo_n)
+
+
+## una nave ha preso `quante` bombe in un punto: colpita, in fiamme, forse affonda. `vale`: quante ne conta invece la Battaglia aperta per un
+## colpo di chi gioca, su un totale per classe (Davide, 29/12: almeno due, il siluro due, tiro.json «battaglia_aperta»)
+func _nave_presa(n: Nave, quante: int, dove: Vector3, chi: int, vale: float = 1.0) -> void:
+	var mio: bool = chi == giocatore.id and n.squadra != giocatore.squadra
+	if mio:
+		_apri_al_giocatore(n)
+	var bombe: float = quante
+	if mio and resistenza_nuova and not n.come_prima:
+		bombe = vale / float(armi.aperta["bombe_per_affondare"].get(String(n.classe), 3)) * n.resiste
+		if n.integrita <= float(armi.aperta["raffiche_fondo"]) + 0.001:
+			bombe = n.resiste                 # ridotta fin dove arrivano le raffiche, ne basta una
+	elif chi == giocatore.id:                # nelle missioni una bomba di chi gioca può valerne più d'una [scelta di gioco]
+		bombe *= int((_dati.get("regole", {}) as Dictionary).get("bombe_giocatore", 1))
+	if chi != giocatore.id and n.resiste > 0 and not bot_puo_finire(n):
+		bombe = minf(bombe, maxf(n.resiste - 0.5 - n.bombe - n.mezze, 0.0))     # ferita quanto si vuole, ma a galla
+	var giu: bool = n.colpita(bombe, passo_n)
 	evento(Evento.Tipo.NAVE_COLPITA, dove, n.id, chi).forza = n.integrita
 	var e: Evento = evento(Evento.Tipo.INCENDIO, dove, n.id, chi)
 	e.nome = &"ponte"
 	e.forza = clampf(0.35 + 0.65 * (1.0 - n.integrita), 0.0, 1.0)
 	if giu:
 		evento(Evento.Tipo.NAVE_AFFONDA, n.pos, n.id, chi).nome = n.affonda_come
+		if chi != giocatore.id:
+			bot_ha_finito(n)
+
+
+## Davide, 29/12: nella Battaglia aperta chi non è chi gioca distrugge al massimo uno su tre di ogni gruppo (flotta, base, cannoni,
+## colonna), e da lì in poi i suoi colpi non finiscono nessuno. Ciò che distrugge chi gioca non conta
+func bot_puo_finire(m: Mezzo) -> bool:
+	if not limite_bot or (infinita == null and m.squadra == giocatore.squadra):    # in missione le nostre cose il nemico le prende: è la sfida
+		return true
+	if infinita != null and m is Veicolo and (m as Veicolo).cosa == &"sbarco":       # i mezzi da sbarco hanno il loro conto, su quanti ne sono scesi
+		return schiera.sbarchi.puo_affondare()
+	var g: Array = _gruppo_scenario(m)
+	return g.is_empty() or (_giu_dai_bot.get(g[0], 0) + 1) * 3 <= g[1]
+
+
+func bot_ha_finito(m: Mezzo) -> void:
+	if not limite_bot or (infinita == null and m.squadra == giocatore.squadra):    # in missione le nostre cose il nemico le prende: è la sfida
+		return
+	if infinita != null and m is Veicolo and (m as Veicolo).cosa == &"sbarco":
+		schiera.sbarchi.affondati += 1
+		return
+	var g: Array = _gruppo_scenario(m)
+	if not g.is_empty():
+		_giu_dai_bot[g[0]] = _giu_dai_bot.get(g[0], 0) + 1
+
+
+## [il nome del gruppo, quanti sono] secondo lo scenario; vuoto = di nessun gruppo
+func _gruppo_scenario(m: Mezzo) -> Array:
+	if m is Nave and infinita == null:                   # nelle missioni le navi di una parte sono un gruppo solo
+		var parte: String = ""
+		for d: Dictionary in _dati.get("navi", []):
+			if d["id"] == String((m as Nave).nome):
+				parte = str(d.get("parte", ""))
+		return [StringName("navi_" + parte), _dati.get("navi", []).filter(func(d: Dictionary) -> bool: return str(d.get("parte", "")) == parte).size()]
+	if m is Nave or m is Veicolo:
+		var chi: String = String((m as Nave).nome) if m is Nave else String((m as Veicolo).squadra_agenti)
+		for v: Dictionary in _dati.get("agenti", []):
+			if m is Veicolo and v["id"] == chi:
+				return [StringName(chi), int(v["quanti"])]
+			if m is Nave and v.get("cosa", "") == "nave" and (v["navi"] as Array).has(chi):
+				return [StringName(v["id"]), (v["navi"] as Array).size()]
+		return []
+	var nome: String = String((m as Installazione).nome)
+	for voce: String in ["bersagli", "contraerea"]:
+		var elenco_voci: Array = _dati.get(voce, []).filter(func(d: Dictionary) -> bool: return not d.has("nave"))
+		for d: Dictionary in elenco_voci:
+			if d["id"] != nome:
+				continue
+			var g: String = d.get("gruppo", "cannoni_" + str(d.get("parte", "")))
+			return [StringName(g), elenco_voci.filter(func(x: Dictionary) -> bool: return x.get("gruppo", "cannoni_" + str(x.get("parte", ""))) == g).size()]
+	return []
+
+
+const PASSI_RAFFICA: int = 15    ## colpi più vicini di così (un quarto di secondo) sono lo stesso tratto «sotto tiro»
+
+## le raffiche di chi gioca, con la resistenza nuova (Davide, 29/12): conta quanto a lungo la nave resta sotto i colpi, così vale per ogni
+## aereo. Mezza nave in 5, 10 o 15 minuti di passaggi normali (3 s a segno ogni 30); accendono fuochi, zittiscono pezzi, non affondano
+func _raffica_su_nave(n: Nave, dove: Vector3) -> void:
+	var passi: int = mini(passo_n - n.sotto_tiro, PASSI_RAFFICA)
+	if passi <= 0 or n.squadra == giocatore.squadra:
+		return
+	n.sotto_tiro = passo_n
+	_apri_al_giocatore(n)
+	var prima: float = n.integrita
+	var meta_s: float = armi.aperta["raffiche_a_meta_s"].get(String(n.classe), 60)
+	n.mitragliata(0.5 * passi * DT / meta_s, armi.aperta["raffiche_fondo"])
+	if ceili(n.integrita * 10.0 - 0.001) < ceili(prima * 10.0 - 0.001):        # a ogni decimo di nave perso, un fuoco in più
+		var e: Evento = evento(Evento.Tipo.INCENDIO, dove, n.id, giocatore.id)
+		e.nome = &"ponte"
+		e.forza = clampf(0.35 + 0.65 * (1.0 - n.integrita), 0.0, 1.0)
 
 
 ## chi finisce contro una nave esplode lì
@@ -1219,6 +1359,8 @@ func _contro_le_navi() -> void:
 
 
 func _cade(x: Installazione, chi: int) -> void:
+	if chi != giocatore.id:
+		bot_ha_finito(x)
 	var e: Evento = evento(Evento.Tipo.ESPLOSIONE, x.pos, x.id, chi)
 	e.nome = x.tipo
 	e.forza = 3.0
@@ -1231,7 +1373,7 @@ func _mitragliata(dove: Vector3, da: int, in_mare: bool = false) -> void:
 	for x: Installazione in installazioni.values():
 		if in_mare and not (x is Veicolo and x.squadra != giocatore.squadra):
 			continue
-		if x.raffiche_per_cadere > 0 and x.vivo and Compiti.piano(x.pos, dove) <= x.raggio and x.mitragliata(da, passo_n):
+		if x.raffiche_per_cadere > 0 and x.vivo and Compiti.piano(x.pos, dove) <= x.raggio and x.mitragliata(da, passo_n, da == giocatore.id or bot_puo_finire(x)):
 			_cade(x, da)
 
 
@@ -1336,6 +1478,8 @@ func _traduci() -> void:
 		var e: Evento = evento(Evento.Tipo.COLPO_NAVE, colpi.nave_dove[i], navi[colpi.nave_quale[i]].id, colpi.nave_da[i])
 		e.verso = colpi.nave_verso[i]
 		e.forza = 12.7
+		if resistenza_nuova and colpi.nave_da[i] == giocatore.id:
+			_raffica_su_nave(navi[colpi.nave_quale[i]], colpi.nave_dove[i])
 	for e: Evento in eventi:
 		storia.ascolta(e, self)
 		conto.ascolta(e, self)
@@ -1427,6 +1571,11 @@ func mezzi_di(nome: StringName) -> Array[Mezzo]:
 ## ciò che serve al copilota: gli obiettivi scritti nella missione e la zona
 func obiettivi() -> Array:
 	return _dati.get("obiettivi", [])
+
+
+## se quel nome è un luogo scritto nella missione (per il copilota)
+func ha_punto(nome: String) -> bool:
+	return _punti.has(nome)
 
 
 func centro() -> Vector3:
@@ -1647,5 +1796,5 @@ func colpisci(nome: StringName, da: int) -> void:
 		return
 	var e: Evento = evento(Evento.Tipo.SCOPPIO_BOMBA, x.pos, x.id, da)
 	e.nome = &"terra"
-	if x.colpita():
+	if x.colpita(da == giocatore.id or bot_puo_finire(x)):
 		_cade(x, da)

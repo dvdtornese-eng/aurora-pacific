@@ -4,6 +4,8 @@ extends RefCounted
 ## fretta quanto si vola veloci; si asciuga in pochi secondi. Solo nella vista dalla cabina e solo se il modello ha il vetro.
 ##   fotogramma(vista, in_cabina, piove)   schizza(quanto)
 
+## tenuto in memoria con lo script: liberato alla chiusura della scena, il programma della scheda si rifà in volo
+const SHADER: Shader = preload("res://effetti/pioggia/gocce_vetro.gdshader")
 const BAGNA: float = 0.55                ## al secondo, sotto il rovescio pieno
 const ASCIUGA: float = 0.16
 const VETRO: String = "Vetro"
@@ -59,7 +61,7 @@ func mostra(casa: Node3D, dove: Vector3) -> void:
 func _il_materiale() -> ShaderMaterial:
 	if _materiale == null:
 		_materiale = ShaderMaterial.new()
-		_materiale.shader = load("res://effetti/pioggia/gocce_vetro.gdshader")
+		_materiale.shader = SHADER
 		_materiale.render_priority = 3   # sopra fumo, fuoco e traccianti: è a mezzo metro dagli occhi
 	return _materiale
 

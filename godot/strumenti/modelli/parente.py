@@ -11,7 +11,11 @@ Nella ricetta i punti sono quelli di Blender sulla BASE (x destra, y avanti, z a
   copia:  [{"da": scatola, "sposta": [x, y, z], "scala": [..]}]   ripetuto altrove (la scala è attorno al piede della scatola)
   sposta: come «copia», ma l'originale se ne va
   torri:  [[quale della base, [x, y, z] del perno, "prua"|"poppa", scala, canne | null]]
-          canne: {"via": scatola} le toglie, {"doppie": {"da": scatola, "dx": m}} le raddoppia; scatole attorno al perno, sulla base
+          canne: {"via": scatola} le toglie, {"doppie": {"da": scatola, "dx": m}} le raddoppia, {"terza": {"da": scatola, "dx": m}}
+          aggiunge a una binata la canna di mezzo (la scatola ne prende una, dx la porta al centro); scatole attorno al perno, sulla base
+  copre:  [scatola]                                 ciò che è dipinto lì (il numero di un'altra nave) prende la tinta dello scafo accanto
+  tetto:  triangoli da vicino da non superare (quelli che la nave aveva: il telefono non deve pesare di più)
+In «copia» e «sposta» c'è anche «inclina»: [x, y], quanto il pezzo pende salendo (alberi a treppiede, fumaioli inclinati).
 """
 import json
 import os
@@ -102,11 +106,46 @@ def posa(o, q):
         bm.free()
     piede = Vector((sum(d['x']) / 2, sum(d['y']) / 2, d.get('z', [0])[0]))
     s = q.get('scala', (1, 1, 1))
+    pende = Matrix.Identity(4)
+    pende[0][2], pende[1][2] = q.get('inclina', (0, 0))          # salendo si va di lato o in avanti
     p.data.transform(Matrix.Translation(piede + Vector(q.get('sposta', (0, 0, 0))))
-                     @ Matrix.Diagonal((*s, 1)) @ Matrix.Translation(-piede))
+                     @ pende @ Matrix.Diagonal((*s, 1)) @ Matrix.Translation(-piede))
     if s[0] * s[1] * s[2] < 0:                                   # specchiato: le facce tornano a guardare in fuori
         p.data.flip_normals()
     return p
+
+
+def copri(o, scatola, immagine):
+    """via ciò che è dipinto nella scatola: le facce prendono il punto di tinta comune dello scafo lì dietro, alla stessa quota.
+    Cambiano solo le coordinate nell'immagine: le immagini restano quelle della base, piene e da telefono"""
+    img = bpy.data.images.load(immagine)
+    w, h = img.size
+    px = np.empty(w * h * 4, np.float32)
+    img.pixels.foreach_get(px)
+    bpy.data.images.remove(img)
+    px = px.reshape(h, w, 4)[..., :3] @ np.array([.3, .6, .1])
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    incidi(bm, scatola)
+    bm.normal_update()
+    uv = bm.loops.layers.uv.active
+    y0 = scatola['y'][0]
+    for lato in (-1, 1):
+        accanto = []
+        for f in bm.faces:
+            c = f.calc_center_median()
+            if f.normal.x * lato > .6 and c.x * lato > 0 and y0 - 9 < c.y < y0 - 2 and scatola['z'][0] < c.z < scatola['z'][1]:
+                u = sum((l[uv].uv for l in f.loops), Vector((0, 0))) / len(f.loops)
+                accanto.append((float(px[int((u.y % 1) * (h - 1)), int((u.x % 1) * (w - 1))]), u.x, u.y))
+        accanto.sort()
+        _, ux, uy = accanto[len(accanto) // 2]
+        for f in bm.faces:
+            c = f.calc_center_median()
+            if c.x * lato > 0 and dentro(c, scatola):
+                for l in f.loops:
+                    l[uv].uv = (ux, uy)
+    bm.to_mesh(o.data)
+    bm.free()
 
 
 def rattoppa(scafo, torri, immagine):
@@ -179,6 +218,9 @@ def parente(i, r):
     bpy.context.view_layer.update()
     rattoppa(scafo, [o for n, o in sorted(oggetti.items()) if n.startswith('Torre_')], f'{d_base}/{da}_colore.webp')
 
+    for q in r.get('copre', []):
+        copri(scafo, q, f'{d_base}/{da}_colore.webp')
+
     # ciò che si copia e si sposta si prende dalla nave intatta, prima di togliere
     nuovi = [posa(scafo, q) for q in r.get('copia', []) + r.get('sposta', [])]
     for q in [s['da'] for s in r.get('sposta', [])] + r.get('togli', []):
@@ -205,6 +247,9 @@ def parente(i, r):
             canne_nuove = [posa(o, {'da': d['da'], 'sposta': [k * d['dx'], 0, 0]}) for k in (-1, 1)]
             via(o, d['da'])
             o = B.fondi([o] + canne_nuove, o.name)
+        if canne and 'terza' in canne:                           # una binata che diventa trinata
+            d = canne['terza']
+            o = B.fondi([o, posa(o, {'da': d['da'], 'sposta': [d['dx'], 0, 0]})], o.name)
         if guarda != guarda_base[f'Torre_{quale}']:
             o.data.transform(Matrix.Rotation(np.pi, 4, 'Z'))
         o.data.transform(Matrix.Scale(scala, 4))
@@ -239,6 +284,9 @@ def parente(i, r):
     bpy.context.view_layer.update()
 
     pezzi = [scafo] + [o for o, _ in torri] + piani
+    troppi = sum(B.triangoli(o) for o in pezzi) - r.get('tetto', 10 ** 9)
+    if troppi > 0:                                               # i pezzi ripetuti si ripagano semplificando appena lo scafo
+        B.applica(scafo, 'DECIMATE', ratio=1 - (troppi + 40) / B.triangoli(scafo), use_collapse_triangulate=True)
     fuori = f'{MEZZI}/{i}'
     os.makedirs(fuori, exist_ok=True)
     B.esporta(pezzi, f'{fuori}/{i}.glb')
@@ -262,10 +310,11 @@ def parente(i, r):
     lont.data.validate(clean_customdata=False)
     B.esporta([lont], f'{fuori}/{i}_lontano.glb')
 
+    prima = json.load(open(f'{fuori}/scheda.json', encoding='utf-8')) if os.path.exists(f'{fuori}/scheda.json') else {}
     s = {'id': i, 'categoria': 'nave', 'nome': r['nome'], 'versione': 1, 'veste': da}
     s['misure'] = [round(scatola[1][k] - scatola[0][k], 2) for k in range(3)]
     s['scatola'] = scatola
-    s.update(scena=f'res://mezzi/navi/{i}/{i}.tscn', dal=r.get('dal', '1941-12-07'), al=r.get('al', '1945-08-15'), licenza=sb['licenza'],
+    s.update(scena=f'res://mezzi/navi/{i}/{i}.tscn', dal=r.get('dal', prima.get('dal', '1941-12-07')), al=r.get('al', prima.get('al', '1945-08-15')), licenza=sb['licenza'],
              triangoli={'vicino': vicino, 'lontano': B.triangoli(lont)}, texture_px=sb['texture_px'], uso=r['uso'])
     s['materiali'] = sb.get('materiali', ['vernice'])
     s['lontano_da'] = sb['lontano_da']
@@ -286,6 +335,8 @@ def parente(i, r):
                                      'misure': [round(a['misure'][0] * kx, 2), round(a['misure'][1] * ky, 2)], 'corsa': round(a['corsa'] * kz, 3)} for a in q['ascensori']]}
     s['da_rifare'] = r.get('da_rifare', [])
     s['fonti'] = {'misure': r['fonte'], 'forma': f'ricavata dal modello «{da}» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)'}
+    if 'servizio' in prima.get('fonti', {}):                      # le date corrette a mano non si perdono rifacendo la nave
+        s['fonti']['servizio'] = prima['fonti']['servizio']
     B.scrivi_json(f'{fuori}/scheda.json', s)
 
     risorse = json.load(open(f'{d_base}/RISORSE.json', encoding='utf-8'))['risorse']

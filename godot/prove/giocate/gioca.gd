@@ -8,13 +8,17 @@ extends Node
 ##       [--filmato=SECONDO] (da lì in poi disegna sempre: con «--uscita FILE.avi» di scatta.sh si registra la partita, suono compreso; il
 ##       diario dice da che fotogramma tagliare)
 ##       [--salta] (tocca per saltare l'apertura) [--fermo] (non tocca niente) [--computer] (schermo del Mac, senza pollici) [--sottotitoli] [--lingua=it]
-##       un volo libero (--missione=dogfight, libera, sopravvivenza) vuole anche [--aereo=f4u] [--carico=bombe]
+##       un volo libero (--missione=dogfight, libera, sopravvivenza) vuole anche [--aereo=f4u] [--carico=bombe]; atollo [--oggi=2026-12-24]
+##       [--raso=METRI] [--entro=METRI] (con le bombe che rimbalzano: a che quota si sta e da quanto vicino si molla; di partenza 30 e 430)
+##       [--posto=BOMB_SIGHT|TOP_GUN] (sui grandi aerei: si sta lì e l'aereo lo porta il copilota)
+##       [--rapporto] (dopo la fine aspetta che compaia il rapporto e lo fotografa; senza rapporto esce con 1)
 
 const Mano := preload("res://prove/giocate/mano.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
 const Misure := preload("res://prove/giocate/misure.gd")
+const Testimone := preload("res://prove/giocate/testimone.gd")
 const NOTI: Array[Evento.Tipo] = [Evento.Tipo.ABBATTUTO, Evento.Tipo.OBIETTIVO, Evento.Tipo.RADIO, Evento.Tipo.FINE, Evento.Tipo.SCOPPIO_BOMBA, Evento.Tipo.SGANCIO,
-	Evento.Tipo.NAVE_COLPITA, Evento.Tipo.NAVE_AFFONDA, Evento.Tipo.SILURO_IN_ACQUA, Evento.Tipo.SILURO_A_SEGNO, Evento.Tipo.COLLISIONE, Evento.Tipo.STRUMENTO, Evento.Tipo.ORDINE]
+	Evento.Tipo.NAVE_COLPITA, Evento.Tipo.NAVE_AFFONDA, Evento.Tipo.SILURO_IN_ACQUA, Evento.Tipo.SILURO_A_SEGNO, Evento.Tipo.RIMBALZO, Evento.Tipo.COLLISIONE, Evento.Tipo.STRUMENTO, Evento.Tipo.ORDINE]
 
 const VUOTO_M: float = 2500.0             ## un nemico più lontano di così, chi gioca non lo vede
 const LAMPO_S: float = 3.0                ## un obiettivo riuscito prima di così non l'ha giocato nessuno
@@ -23,6 +27,7 @@ var _opzioni: Dictionary[String, String] = {}
 var _principale: Principale
 var _mano: Mano
 var _misure: Misure = Misure.new()
+var _testimone: Testimone = Testimone.new()
 var _da_scattare: PackedFloat32Array = []
 var _scatta_ora: StringName = &""
 var _occupato: bool = false
@@ -36,6 +41,7 @@ var _urti: int = 0
 var _scarti: PackedFloat32Array = []   ## punti fra mirino e pallino, a tiro
 var _urto: float = -99.0
 var _primo: Dictionary[String, float] = {}
+var _al_posto: int = 0                 ## il posto di chi gioca sui grandi aerei, per scrivere quando cambia
 var _tetto: float = 420.0
 var _dopo: float = 0.0
 var _ultima: Battaglia = null          ## la battaglia di questa partita: a missione finita la scena passa da sola alla ripresa e al rapporto
@@ -81,13 +87,25 @@ func _ready() -> void:
 			t += ogni
 	_da_scattare.sort()
 	_principale = (load("res://avvio/principale.tscn") as PackedScene).instantiate() as Principale
+	_principale.process_mode = Node.PROCESS_MODE_PAUSABLE     # come nel gioco: se no, fermata la partita per la foto, la camera continua e l'aereo esce 3 m più vicino del vero
 	add_child(_principale)
 	_principale.seme = _opzioni.get("seme", "1").to_int()
 	_mano = Mano.new(_principale.seme)
 	_mano.bravura = _opzioni.get("bravura", "0.5").to_float()
+	# chi ha le bombe che rimbalzano ha sentito il briefing: quasi sull'acqua, e si molla a quattrocento metri. --raso=0 vola come viene
+	var io: Dictionary = Campagna.missione(StringName(_opzioni.get("missione", "op1-m1"))).get("giocatore", {})
+	var salta: bool = Ordigno.RITARDATI.has(StringName(io.get("carico", "")))
+	_mano.raso = _opzioni.get("raso", "30" if salta else "0").to_float()
+	_mano.entro = _opzioni.get("entro", "430" if salta else "100000").to_float()
+	# dove non ci si deve posare, una nostra nave si passa alta: il rapporto si lascia sorvolandola, senza puntare il ponte fin contro l'isola
+	var passi: String = JSON.stringify(Campagna.missione(StringName(_opzioni.get("missione", "op1-m1"))))
+	_mano.sorvola = 0.0 if passi.contains("appontaggio") or passi.contains("a_bordo") or passi.contains("sentiero") else 70.0
+	_mano.posto_voluto = _opzioni.get("posto", "").replace("_", " ")
 	Sessione.evento.connect(_evento)
 	Sessione.passo_fatto.connect(func() -> void: _misure.passo(Sessione.partita as Battaglia))
 	await get_tree().process_frame
+	if _opzioni.has("oggi"):                     # la battaglia aperta di quel giorno: --oggi=2026-12-24 è Natale, --oggi=2026-06-04 Midway
+		ModoAtollo.giorno = _opzioni["oggi"]
 	if _principale.scena != &"volo":
 		_principale.scegli(StringName(_opzioni.get("missione", "op1-m1")), {"aereo": _opzioni.get("aereo", "f6f"), "carico": _opzioni.get("carico", "pulito"),
 			"seme": _principale.seme, "difficolta": Impostazioni.leggi("gioco/difficolta")})
@@ -138,6 +156,8 @@ func _process(delta: float) -> void:
 		var io: Aereo = b.giocatore
 		_dice("stato", "quota %d m · %d km/h · ali %d° · salute %.2f · %s · nemico a %d m · ruote %.1f · %s%s" % [roundi(io.pos.y), roundi(io.tas * 3.6), roundi(rad_to_deg(io.bancata)), io.salute, _mano.guida,
 			roundi(minf(99999.0, _nemico_vicino(b))), io.carrello, Secondo.Fase.keys()[b.secondo.fase], " · strada x%.1f" % b.strada.quanto if b.strada.quanto > 1.0 else ""])
+		if b.infinita != null:                     # che cosa si chiede adesso, e quanto è lontano
+			_dice("aperti", " · ".join(b.infinita.aperti.values().map(func(id: String) -> String: return "%s a %d m" % [id, roundi(minf(99999.0, b.infinita._lontano(b, b.infinita.episodio(id))))])))
 		for a: Aereo in (b.gruppi[StringName(_opzioni["traccia"])] as GruppoMissione).membri if b.gruppi.has(StringName(_opzioni.get("traccia", ""))) else []:      # --traccia=gruppo: dov'è e che cosa fa
 			_dice("traccia", "%d · quota %d m · %d km/h · a %d m da me · di mira %d · %s%s" % [a.id, roundi(a.pos.y), roundi(a.tas * 3.6), roundi(a.pos.distance_to(io.pos)), a.intento.bersaglio, a.intento.nota, "" if a.vivo else " · caduto"])
 		var chi: Mezzo = b.mezzo(_mano.segue)
@@ -161,6 +181,8 @@ func _process(delta: float) -> void:
 
 
 func _annota(b: Battaglia, delta: float) -> void:
+	for riga: String in _testimone.guarda(b) if b.infinita != null else PackedStringArray():
+		_dice("SCOPERTA", riga)
 	var g: StringName = _mano.guida
 	_conto[g] = _conto.get(g, 0.0) + delta
 	if g != _guida:
@@ -171,6 +193,10 @@ func _annota(b: Battaglia, delta: float) -> void:
 	if b.storia.esito == &"":              # a battaglia decisa si può anche solo guardare il mare
 		_misure.guida(&"a terra" if b.secondo.fase in [Secondo.Fase.A_TERRA, Secondo.Fase.CORSA] else g, _t())      # al rifornimento non c'è niente da seguire
 	_guarda_vuoto(b, g == &"filmato")
+	if b.postazioni.attivo != _al_posto:
+		_al_posto = b.postazioni.attivo
+		var p: Postazioni.Posto = b.postazioni.posto()
+		_dice("POSTO", "%s · quota %d m · %d km/h" % [p.nome if p != null else &"pilota", roundi(b.giocatore.pos.y), roundi(b.giocatore.tas * 3.6)])
 	_guarda_morte(b)
 	if g in [&"anticipo", &"riquadro"]:
 		_prima("bersaglio a tiro d'occhio")
@@ -283,6 +309,26 @@ func _evento(e: Evento) -> void:
 
 
 ## accende il disegno per tre fotogrammi, scatta e torna a correre
+## la partita si chiude col rapporto: si aspetta che compaia davvero (al più 40 s di gioco), si fotografa
+func _al_rapporto() -> bool:
+	_mano.lascia()
+	get_tree().paused = false
+	_disegna(true)
+	for i: int in 1200:
+		if _principale.scena == &"debriefing":
+			break
+		await get_tree().process_frame
+	if _principale.scena != &"debriefing":
+		return false
+	for i: int in 45:
+		await get_tree().process_frame
+	_dice("RAPPORTO", "compare")
+	_occupato = false
+	await _scatta(&"rapporto")
+	_occupato = true
+	return true
+
+
 func _scatta(perche: StringName) -> void:
 	if not _opzioni.has("foto") or DisplayServer.get_name() == "headless":
 		return
@@ -328,6 +374,9 @@ func _chiudi(b: Battaglia) -> void:
 	var male: PackedStringArray = _misure.mancate(_opzioni.get("pretendi", ""), _t())
 	for r2: String in male:
 		_dice("SOGLIA", r2)
+	if _opzioni.has("rapporto") and not await _al_rapporto():
+		male.append("il rapporto non compare")
+		_dice("SOGLIA", male[-1])
 	if _opzioni.has("foto"):
 		var f: FileAccess = FileAccess.open(_opzioni["foto"].path_join("%s-diario.txt" % _opzioni.get("nome", _opzioni.get("missione", "volo"))), FileAccess.WRITE)
 		f.store_string("\n".join(_righe) + "\n")

@@ -20,8 +20,9 @@ static func tutti() -> Array[StringName]:
 	return _trova(true)
 
 
+## il modello e le sue immagini piene: nell'hangar l'aereo si guarda da vicino, anche sul telefono
 static func pacchetto(s: SchedaMezzo) -> Array[StringName]:
-	return [Taglio.di(s.scena)]
+	return Taglio.con_immagini(Taglio.di(s.scena))
 
 
 static func _trova(da_scaricare: bool) -> Array[StringName]:

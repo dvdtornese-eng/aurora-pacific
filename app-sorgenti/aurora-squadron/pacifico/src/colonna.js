@@ -1,47 +1,31 @@
-// Aurora Squadron: Pacific 1942 — la colonna sonora: brani veri scelti da Davide (25/11, «musiche più decenti»), in
-// fila a caso, uno dopo l'altro, senza ripetere lo stesso brano due volte di seguito. Crediti in CREDITS.md.
+// Aurora Squadron: Pacific 1942 — la colonna sonora: brani veri (25/11, «musiche più decenti»), in fila a caso, uno
+// dopo l'altro, senza ripetere lo stesso brano due volte di seguito. Crediti in CREDITS.md.
 //
 // Stessa interfaccia della marcia fatta in codice (musica.js: suona, ferma, volume), che resta come riserva: se un
 // brano non si carica (rete assente, formato non letto) suona la marcia, così il gioco non resta mai muto.
 // I file si leggono a pezzi mentre suonano (un elemento <audio>, non tutto in memoria) e passano per il contesto
 // audio del gioco, così il cursore del volume e la pausa li comandano come prima.
 //
-// (15/12, Davide: «usa la cartella di musica nuova per dare dignità al gioco», poi «nuovi e vecchi insieme») In volo
-// sedici brani: gli undici nuovi (Pixabay, Content License: uso commerciale anche in un'app, crediti in CREDITS.md;
-// ricodificati a 96 kbps con il silenzio tolto e lo stesso volume percepito, −15,4 LUFS) e i cinque di prima. La musica
-// SEGUE L'AZIONE: audio/gioco.js calcola un'intensità (0,3 calma, 0,6 nemici in vista, 1 combattimento) e qui
-//   · il brano nuovo si sceglie dalla fila giusta: «attesa» (i brani più radi, che crescono: pattuglia, avvicinamento) o
-//     «battaglia» (i più fitti di colpi e percussioni). Le due file le ha decise la misura degli attacchi al secondo
-//     (strumenti: 1,6-3,3 contro 3,9-5,3) e dei tratti piano;
+// (23/12) In volo quattro brani di Kevin MacLeod (CC BY 4.0), fatti da strumenti/musiche-libere.py dagli anelli del
+// gioco Godot: i sedici di prima erano in gran parte di Pixabay, che vieta di distribuire i file da soli, e il
+// repository è pubblico. La musica SEGUE L'AZIONE: audio/gioco.js calcola un'intensità (0,3 calma, 0,6 nemici in vista,
+// 1 combattimento) e qui
+//   · il brano nuovo si sceglie dalla fila giusta: «attesa» (pattuglia, avvicinamento) o «battaglia»;
 //   · se il combattimento comincia mentre suona un brano d'attesa (e dura), il brano sfuma e parte uno di battaglia; dopo
 //     mezzo minuto di calma si torna all'attesa;
 //   · con l'intensità bassa la musica è un po' più piano e più scura (un passa-basso), così lascia spazio al motore e
 //     al vento; nel combattimento è piena;
 //   · un colpo forte vicino (esplosione, colpi presi) la abbassa per un attimo (abbassa()).
-// g: guadagno del brano in dB, per portare i cinque vecchi allo stesso volume dei nuovi (misurati −15,0 · −15,6 ·
-// −9,5 · −14,7 · −13,1 LUFS). entra: da dove parte un brano di battaglia (s), per saltare un'introduzione piano: chi
-// entra in combattimento vuole la musica piena subito, non quattro secondi di quasi silenzio (misurato: il primo tratto
-// di 3 s a non più di 4 dB sotto la media del brano)
+// g: guadagno del brano in dB (oggi 0: musiche-libere.py li porta tutti a −15,4 LUFS). entra: da dove parte un brano
+// di battaglia (s), per saltare un'introduzione piano (oggi 0: gli anelli partono già pieni).
 import { creaFinale } from './finale.js';
 
 const brano = (f, fila, g = 0, entra = 0) => ({ url: new URL(`./musica/${f}.mp3`, import.meta.url).href, fila, g, entra });
 const BRANI = [
-  brano('senormusica81-epic-3', 'battaglia', -2.3, 4.0),
-  brano('cyberwave-orchestra-combat-loop', 'battaglia', -0.4),
-  brano('electroanimals-air', 'battaglia', 0.2),
-  brano('playlistsons-combat', 'battaglia', -0.7),
-  brano('muzaproduction-air-combat', 'battaglia', -5.9, 2.2),
-  brano('apalonbeats-war', 'battaglia'),
-  brano('india-happy-war-drums', 'battaglia', 0, 18.5),
-  brano('rinesh-the-war', 'battaglia', 0, 4.7),
-  brano('viacheslavstarostin-war-music', 'battaglia'),
-  brano('atlasaudio-war-epic', 'attesa'),
-  brano('dennish18-military-battle-ww2', 'attesa'),
-  brano('nastelbom-war', 'attesa'),
-  brano('paulyudin-war', 'attesa'),
-  brano('the-mountain-war', 'attesa'),
-  brano('yevhenastafiev-military-war', 'attesa'),
-  brano('yevhenastafiev-war-trailer', 'attesa'),
+  brano('kevin-macleod-five-armies', 'battaglia'),
+  brano('kevin-macleod-exciting-trailer', 'battaglia'),
+  brano('kevin-macleod-the-escalation', 'attesa'),
+  brano('kevin-macleod-heroic-age', 'attesa'),
 ];
 // la soglia dell'intensità sopra cui si vuole un brano di battaglia, e quanto deve durare prima di cambiare brano
 const BATTAGLIA = 0.75, DURA_BATTAGLIA = 4, DURA_CALMA = 30, MINIMO_BRANO = 15;

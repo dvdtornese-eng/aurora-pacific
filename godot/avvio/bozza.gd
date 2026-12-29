@@ -166,6 +166,8 @@ static func _mezzi_noti(q: Dictionary, originale: Dictionary) -> bool:
 		if not v is Dictionary:
 			return false
 		aerei.append(v.get("tipo"))
+		if v.has("altri"):
+			aerei += (v["altri"] as Dictionary).values() if v["altri"] is Dictionary else [null]
 	for ondata: Variant in (q["ondate"] as Dictionary).values():
 		if not ondata is Dictionary or not (ondata as Dictionary).get("giro") is Array:
 			return false
@@ -173,9 +175,16 @@ static func _mezzi_noti(q: Dictionary, originale: Dictionary) -> bool:
 			if not o is Dictionary:
 				return false
 			aerei.append(o.get("tipo"))
-			if o.has("scorta"):
-				aerei.append(o["scorta"].get("tipo") if o["scorta"] is Dictionary else null)
-	var tetto: float = q["tetto_aerei"]
+			for chi: String in ["scorta", "insidia"]:
+				if o.has(chi):
+					aerei.append(o[chi].get("tipo") if o[chi] is Dictionary else null)
+	var rose: Dictionary = q.get("rose", {})
+	for rosa: Variant in rose.values():
+		if not rosa is Array or (rosa as Array).is_empty():
+			return false
+		aerei += rosa
+	aerei = aerei.filter(func(t: Variant) -> bool: return not (t is String and (t as String).begins_with("@") and rose.has((t as String).substr(1))))
+	var tetto: float = maxf(q["tetto_aerei"], (q.get("computer", {}) as Dictionary).get("tetto_aerei", 0.0))
 	return (tetto <= AEREI_AL_MASSIMO and aerei.all(_aereo)
 		and navi.all(func(n: Variant) -> bool: return n is Dictionary and _mezzo("navi", "navi", n.get("tipo"), {}, {"navi": prima}))
 		and (q["edifici"] as Array).all(func(b: Variant) -> bool: return b is Dictionary and _mezzo("edifici", "edifici", b.get("tipo"), {}, originale)))
@@ -209,6 +218,10 @@ static func leggi(testo: String) -> Dictionary:
 	if d.has("apertura") and not _apertura_buona(d["apertura"]):
 		return {}
 	m["id"] = base                         # testi, voci e filmati sono quelli della missione di partenza
+	if d.get("nuova") == true:             # una missione inventata nello Studio vale coi numeri scritti lì (quante bombe regge la nave)
+		var regole: Dictionary = m.get("regole", {})
+		regole.merge({"resistenza_nuova": false, "limite_bot": false})
+		m["regole"] = regole
 	return m
 
 
@@ -309,7 +322,7 @@ static func _testi_buoni(scritti: Variant, base: String) -> bool:
 
 static func _semplice(t: String) -> bool:
 	if _nomi == null:
-		_nomi = RegEx.create_from_string("\\A[A-Za-z0-9_. *-]{0,200}\\z")
+		_nomi = RegEx.create_from_string("\\A@?[A-Za-z0-9_. *-]{0,200}\\z")      # la chiocciola davanti: «uno di questa rosa»
 	return _nomi.search(t) != null and not t.contains("..")
 
 

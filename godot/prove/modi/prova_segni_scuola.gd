@@ -14,7 +14,8 @@ func prova_davanti_rossi_poi_verdi() -> void:
 	var b: Battaglia = Battaglia.new()
 	var mano: Mano = Mano.new()
 	Sessione.inizia(b, m, 1, mano)
-	var segni: SegniScuola = SegniScuola.new(_scena)
+	Sessione.set_physics_process(false)      # i passi li dà solo la prova: se no mentre si aspettano i fotogrammi la partita va avanti
+	var segni: SegniScuola = SegniScuola.new(_scena)          # quanto vuole il carico della macchina, e a volte il bersaglio è già caduto
 	_scena.add_child(segni)
 	var pilota: PilotaScuola = PilotaScuola.new()
 	var visti: Dictionary = {}
@@ -70,6 +71,7 @@ func prova_davanti_rossi_poi_verdi() -> void:
 		verifica(visti.has(id + "0") and visti.has(id + "1"), "«%s»: rosso se non si fa niente, verde mentre lo si fa" % id)
 		verifica(float(barre.get(id, 0.0)) > 0.2, "«%s»: facendolo la barra sale (%.2f)" % [id, float(barre.get(id, 0.0))])
 	verifica(festeggiati > 0, "quando un passo riesce si vede")
+	Sessione.set_physics_process(true)
 	Sessione.chiudi()
 	_scena.queue_free()
 	await radice.get_tree().process_frame
@@ -91,6 +93,27 @@ func _guarda(segni: SegniScuola, id: String, giro: int) -> void:
 	verifica(segni.titolo.text != "" and not segni.titolo.text.begins_with("scuola."), chi + ": la scritta c'è")
 	var targa: Rect2 = Rect2(segni._targa.position, segni._targa.size)
 	verifica(not targa.grow(0.03 * vista.size.y).has_point(segni._mirino), chi + ": la targa non copre il mirino")
+
+
+## il tasto disegnato è quello vero: sulla PlayStation «X» è lo sparo, non la schivata
+func prova_col_controller_la_scuola_disegna_il_tasto_giusto() -> void:
+	var aiuto: Control = (load("res://modi/aiuto_scuola.gd") as GDScript).new()
+	radice.add_child(aiuto)
+	aiuto.set(&"in_mano", "pad")
+	for coppia: Array in [["schivata", &"sinistra"], ["mira", &"giu"], ["turbo", &"r2"]]:
+		aiuto.set(&"gesto", coppia[0])
+		await radice.get_tree().process_frame
+		await radice.get_tree().process_frame
+		var tasti: Array = aiuto.get_children().filter(func(n: Node) -> bool: return n is TastoPad)
+		uguale(tasti.size(), 1, coppia[0] + ": un tasto disegnato")
+		if tasti.size() == 1:
+			uguale((tasti[0] as TastoPad).quale, coppia[1], coppia[0] + ": quello che fa la cosa")
+	aiuto.set(&"gesto", "")
+	await radice.get_tree().process_frame
+	await radice.get_tree().process_frame
+	uguale(aiuto.get_children().filter(func(n: Node) -> bool: return n is TastoPad).size(), 0, "finito il passo, sparisce")
+	aiuto.queue_free()
+	await radice.get_tree().process_frame
 
 
 class Mano:

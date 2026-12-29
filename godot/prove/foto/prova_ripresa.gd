@@ -6,6 +6,9 @@ const AL_MASSIMO: int = 60 * 420
 class Pilota extends SorgenteComandi:
 	var chi: PilotaFinto = PilotaFinto.new()
 
+	func _init() -> void:
+		chi.mira_precisa = false          # la ripresa rifà la partita dai soli comandi
+
 	func leggi(c: ComandiVolo, _passo: int) -> void:
 		var suoi: ComandiVolo = chi.decidi(Sessione.partita as Battaglia)
 		for campo: Dictionary in c.get_property_list():
@@ -62,7 +65,9 @@ func _con_la_scena(r: RipresaFinale, sipario: Sipario, m: Dictionary, p: Partita
 	Sessione.evento.connect(ascolta)
 	var passo: int = r.migliore.passo
 	var preda: int = r.migliore.preda
-	uguale(RipresaFinale._nemici(p as Battaglia), 0, "è l'ultimo rimasto")
+	for g: GruppoMissione in (p as Battaglia).gruppi.values():    # qualcuno può essere scappato: basta che nessuno combatta più
+		if g.squadra != p.giocatore.squadra:
+			uguale(g.attivi(), 0, "non combatte più nessuno")
 	r.prepara()
 	while r._corre.passo_n < passo - RipresaFinale.PRIMA:      # si rifà mentre si vola ancora, la partita vera non se ne accorge
 		Sessione.un_passo()
@@ -120,6 +125,7 @@ func prova_dal_volo_al_rapporto() -> void:
 	p.esito = &"vittoria"
 	p.finita = true
 	Sessione.un_passo()
+	var alla_fine: float = p.secondi()      # poi si vola ancora qualche secondo: quelli non sono del volo
 	for i: int in 900:
 		if Sessione.in_ripresa() and (g.attuale as ScenaVolo).regia.filmato != null:
 			break
@@ -143,7 +149,7 @@ func prova_dal_volo_al_rapporto() -> void:
 		await g.scena_cambiata
 	await fotogrammi(4)
 	var d: SchermataDebriefing = g.attuale as SchermataDebriefing
-	verifica(d.vinta and is_equal_approx(d._secondi, p.secondi()), "il rapporto è della partita vera")
+	verifica(d.vinta and is_equal_approx(d._secondi, alla_fine), "il rapporto è della partita vera, col tempo alla fine del volo")
 	verifica(not Sessione.in_ripresa() and g._finale.migliore == null, "e la ripresa è finita")
 	uguale(Engine.time_scale, 1.0, "il tempo è quello normale")
 	Sessione.chiudi()

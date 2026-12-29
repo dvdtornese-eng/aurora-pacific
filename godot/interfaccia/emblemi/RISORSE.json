@@ -1,0 +1,10 @@
+{
+  "risorse": [
+    {
+      "file": "*.svg",
+      "origine": "Sagome semplici disegnate a mano per questo progetto, senza librerie né marchi",
+      "autore": "progetto Aurora Pacific",
+      "licenza": "propria"
+    }
+  ]
+}

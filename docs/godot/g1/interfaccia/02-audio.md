@@ -205,7 +205,7 @@ ascoltato**: tutto è controllato con misure (spettri, livelli, attacchi) e prov
 | Che cosa | Come |
 |---|---|
 | Motori | tre strati (minimo, crociera, pieno), fuori e dentro l'abitacolo, per radiali americani, radiale giapponese (più acuto), bimotori, quadrimotori; il motore in linea resta il Merlin di Freesound a due strati. Le altezze diverse da 1 sono timbri derivati |
-| Armi | «pom pom pom»: anelli a 8 (.50), 10 (.30 e 7,7) e 6 (20 mm) colpi al secondo, gli stessi delle botte che si vedono; colpo sintetizzato in `colpo_pom()` con sotto un colpo vero della .50 |
+| Armi | «pam pam pam»: anelli a 8 (.50), 10 (.30 e 7,7) e 6 (20 mm) colpi al secondo, gli stessi delle botte che si vedono; `colpo_di_ferro()`: un colpo vero della .50, ferro, schiocco e pochi bassi |
 | Batterie | flak da 76 e 127 navale: un colpo per ogni sparo, non una raffica |
 | Scoppi e impatti | tre esplosioni vicine, due lontane, quattro flak vicine e due lontane, colonna d'acqua, siluro, lamiera (diversa sulla propria), travi che si torcono, schianto a terra. Un siluro a vuoto non esplode |
 | I miei colpi a segno | cinque proiettili nella lamiera (0,2 s), da registrazioni CC0 di urti veri; mai due volte di fila lo stesso, pause irregolari. Dal 22/12 sera: prima erano tre note finte ogni 0,09 s e a Davide suonavano «tin tin» come i Lego. Lo stesso per l'abbattimento (due schianti da 1 s) |
@@ -214,6 +214,8 @@ ascoltato**: tutto è controllato con misure (spettri, livelli, attacchi) e prov
 | Musica | segue le ondate, vedi sotto. Menu «Heroic Age» con la classe `MusicaMenu`, che tiene `Principale`: una sola per menu, hangar, briefing (8 dB sotto) e rapporto, tace col cinegiornale, sfuma andando in volo (23/12: non la creava nessuno). Nella pagina web il video iniziale parte muto e si accende col primo tocco, clic o tasto in un punto qualunque; se finito il video il browser tiene ancora spento l'audio compare «Tocca per la musica». Controlli: `prove/interfaccia/prova_audio_schermate.gd` e `strumenti/web/prova-pagina.mjs`, tutti e due misurano il suono. Cambi alla battuta |
 | Razzi | partenza vera (CC0, un bazooka): `SGANCIO` col nome `razzo`; la propria più forte (`su_di_me_per_nome`). Una coppia è una partenza sola |
 | Radio di Honolulu (op1-s1) | chitarra hawaiana sintetizzata, melodia originale, timbro a onde medie; livelli per fase in `suoni.json` → `radio_am`; «silenzio» la spegne di colpo |
+
+Dal 24/12 (Davide: il colpo a segno deve dare gusto e sentirsi sopra motore e raffica): file rielaborati con `secco()` di `prepara_suoni.py`, db -7 e -4/-3, e per un attimo armi e motori scendono di 7 dB (`conferme` in `suoni.json`). La conferma suona anche mitragliando cannoni, carri e mezzi da sbarco nemici, e `abbattuto` quando saltano o affonda una nave per mano di chi gioca. Misurato nella banda 450-6000 Hz nei primi 50 ms: il colpo a segno da -4,5/-7,5 a +5/+8 dB rispetto a motore e raffica, l'abbattimento da -3/-5 a +9/+12. Ascolto a orecchio e da iPhone [DA VERIFICARE].
 
 **Niente campanelli.** Un colpo che contiene poche righe di spettro forti si sente come una nota. `senza_note()` in
 `prepara_suoni.py` le abbassa, `prova_i_colpi_non_suonano_come_campanelli` misura ogni colpo (al massimo 15,5 dB sopra la
@@ -242,14 +244,24 @@ alla radio scendeva di 16 dB. Ora parte a −1 dB e sotto le voci scende solo di
 0-9 dB sopra la musica, spari almeno 8; la musica al massimo 10 dB sotto il resto in volo calmo e 14 in battaglia
 (`analizza.py`, `primo_piano`; guasto `musica_bassa`; nel browser lo guarda `prova-web.mjs`). La saturazione dei propri spari resta leggera, se no i colpi si impastano (misura `cadenza`).
 
-**Spari, rombo e sirene** (Davide, 23/12, R08-R11 e la sera «pom pom pom»). Tutte le armi automatiche sono lo stesso
+**Spari, rombo e sirene** (Davide, 23/12, R08-R11 e la sera il «ferro» scelto a orecchio). Tutte le armi automatiche sono lo stesso
 colpo (`armi()` in `prepara_suoni.py`): cambiano altezza, ritmo e durata (misura `famiglia`). Fra un colpo e l'altro c'è il
-vuoto, almeno 15 dB (`prova_gli_spari_fanno_pom_pom`), e mentre si spara il motore scende di 4 dB
+vuoto, almeno 15 dB (`prova_gli_spari_sono_colpi_di_ferro`, che ferma anche il tamburo e il campanello), e mentre si spara il motore scende di 4 dB
 (`motori_sotto_i_miei_spari_db`). Il motore ha il rombo (`rombo()`: i bassi pulsano) e sotto le voci scende di 10 dB invece di 16
 (`radio_motori_db`); per fargli posto scoppi, contraerea e aerei altrui sono un poco indietro. La sirena parte con l'evento
 `ALLARME` (una formazione a 6 km dal bersaglio), subito, e l'aria non le toglie gli acuti (`chiaro`): a 3 km sta sopra il
 motore e si capisce da che parte è (misura `sirena`). La voce alla radio è 3 dB più bassa: arrivava a +3 dB, il limitatore
 la schiacciava e il mondo non tornava al suo volume.
+
+**La Battaglia aperta (28/12).** L'allarme dei tuoi non dipende dalla distanza: nave o base a 8-16 km erano mute (oltre
+`max`) o sotto il motore. `sirena_mia` e `allarme_mio` (`"sempre": true`, evento `ALLARME` → `ai_miei`) stanno alla loro
+`unit` sulla direzione vera e calano al massimo di 8 dB, con una pausa loro: la sirena di un nemico non le mangia.
+L'abbattimento sotto un radiogramma scende di 4 dB e non di 16 (`conferme.radio_db`); i colpi a segno restano com'erano,
+alzati coprivano le voci. Il caccia che cade ancora intero si vede scoppiare e ora si sente dal suo posto, col ritardo del
+suono (`ABBATTUTO` → `scoppia`, scheda `scoppio_caduto`). La scena `atollo`
+registra la partita vera col pilota delle prove e `analizza.py` ci guarda picco e volume, motore contro tutto il resto dal
+telefono, musica dall'inizio e al passo, abbattimenti che si staccano (`--solo atollo`; guasti `conferme_fioche`,
+`sirena_corta`).
 
 **Da vicino resta il suo volume.** `max_db` di Godot è un tetto assoluto: a 0, uno scoppio a 20 metri usciva a tutto volume
 qualunque fosse il suo `db`. Ora cresce al massimo di 3 dB dentro `unit` (`prova_da_vicino_resta_il_suo_volume`), e le varianti
@@ -262,4 +274,12 @@ Peso di `godot/audio/suoni`: 5,2 MB (tetto 6). Misure: `strumenti/interfaccia/au
 Mancano: **il respiro affannato** (non c'è una registrazione, né un respiro vero con cui confrontare una sintesi: non è
 stato messo nulla), **l'avviamento** (nessuna missione parte da fermo e l'evento `DECOLLO` non viene mai emesso; gli
 originali ci sono: G04-23 e G04-26), gomme e carrello (mancano gli eventi). Da ascoltare su un iPhone vero.
+
+### Ascolto lungo e ascolto dal browser (23/12)
+- `prove/interfaccia/prova_audio_lunga.gd`: 150 s di battaglia vera. Nessun suono riparte a raffica, il proprio motore non tace,
+  sirene e colpi a segno si sentono. La prova chiude i colpi singoli quando finirebbero nel gioco (corre più in fretta del tempo vero).
+- `node strumenti/interfaccia/web/prova-web.mjs --giro=suoni`: registra dall'uscita del browser, in formato iPhone, menu, hangar,
+  briefing e volo; controlla che si senta e che non ci sia un fischio fisso. Le registrazioni restano in `WEB_LAVORO/suoni`.
+- Cannoni (23/12 notte): `cannoni()` in `prepara_suoni.py` monta botta, schiocco e rimbombo da originali CC0; la contraerea ha il suo colpo.
+  Da lontano suonano `*_lontano` (riga `SALVA_NAVE` e `armi.colpi_lontani` in `suoni.json`).
 

@@ -73,12 +73,21 @@ func prova_contraerea() -> void:
 		{"id": "fuoco", "se": {"tipo": "tempo", "secondi": 5}, "allora": [{"tipo": "contraerea", "stato": "fuoco"}]},
 		{"id": "tace", "se": {"tipo": "tempo", "secondi": 40}, "allora": [{"tipo": "contraerea", "stato": "tace", "elenco": ["b1", "b2"]}]}]})
 	m["giocatore"]["pos"] = [0, 1200, 0]
+	m["fuoco_di_bordo"] = false      # qui si guardano i pezzi che fanno danno; il fuoco che si vede da lontano è in prova_a_tiro
 	var b: Battaglia = _apri(m)
 	uguale(_quanti(_vola(b, 4.9), Evento.Tipo.SPARO), 0, "tace finché un innesco non la accende")
 	var e: Array[Evento] = _vola(b, 35.0)
 	verifica(_quanti(e, Evento.Tipo.SCOPPIO_FLAK) >= 12, "scoppi in cielo: %d" % _quanti(e, Evento.Tipo.SCOPPIO_FLAK))
 	verifica(_quanti(e, Evento.Tipo.SPARO, &"tipo99_2") > 40, "le mitragliere tirano: %d" % _quanti(e, Evento.Tipo.SPARO, &"tipo99_2"))
-	verifica(b.giocatore.vivo and b.giocatore.salute < 1.0, "fa male ma non subito: salute %.2f" % b.giocatore.salute)
+	# 25/12: il tiro verso chi gioca è più impreciso e una partita sola può passare liscia: se ne guardano tre
+	var male: int = 0
+	var vivi: int = int(b.giocatore.vivo)
+	for seme: int in [2, 3, 4]:
+		var altra: Battaglia = _apri(m.duplicate(true), seme)
+		_vola(altra, 40.0)
+		male += int(altra.giocatore.salute < 1.0)
+		vivi += int(altra.giocatore.vivo)
+	verifica(vivi == 4 and male >= 2, "fa male ma non subito: danni in %d partite su 3, vivo in %d su 4" % [male, vivi])
 	_vola(b, 14.0)
 	uguale(_quanti(_vola(b, 5.0), Evento.Tipo.SPARO), 0, "e poi tace")
 
@@ -146,6 +155,17 @@ func prova_chi_se_ne_va_ha_abbandonato() -> void:
 	var e: Array[Evento] = _vola(b, 55.0)
 	verifica(not b.finita and Compiti.piano(b.giocatore.pos, Vector3.ZERO) > 2000.0, "fuori da mezzo minuto: si può ancora tornare")
 	verifica(_quanti(e, Evento.Tipo.RADIO, &"op3-m1.radio.torna") >= 1, "e la radio lo richiama")
+	# al muro (1200 m oltre l'area) l'aereo non si ferma in aria: vira e scorre lungo il bordo
+	var muro: float = 2000.0 + Battaglia.RAGGIO_GUARDIA
+	var lontano: float = 0.0
+	var lento: float = INF
+	for i: int in 5:
+		var da: Vector3 = b.giocatore.pos
+		_vola(b, 1.0)
+		lontano = maxf(lontano, Compiti.piano(b.giocatore.pos, Vector3.ZERO))
+		lento = minf(lento, b.giocatore.pos.distance_to(da))
+	verifica(lento > 60.0, "sul bordo continua a volare (%.0f m in un secondo)" % lento)
+	verifica(lontano < muro - 1.0, "senza arrivare al muro (%.0f m su %.0f)" % [lontano, muro])
 	b.giocatore.pos = Vector3(0.0, 3000.0, 0.0)
 	_vola(b, 55.0)
 	verifica(not b.finita, "chi rientra ricomincia da capo")
@@ -282,3 +302,29 @@ func prova_condizioni_carrello_e_a_terra() -> void:
 	verifica(b.storia.vera(fermo, b), "fermo sulla pista")
 	io.pos.x = 900.0
 	verifica(not b.storia.vera(fermo, b), "fermo altrove non conta")
+
+
+## il tasto della manovra evasiva arriva fino al volo, anche con la registrazione: tonneau, Immelmann, scarto a turno, come nel gioco web
+func prova_la_manovra_evasiva_arriva_al_volo() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op3-m3"), 1)
+	var io: Aereo = b.giocatore
+	var volo: VoloArcade = io.modello as VoloArcade
+	verifica(volo != null, "chi gioca vola col modello arcade")
+	var r: Registrazione = Registrazione.new()
+	var c: ComandiVolo = ComandiVolo.new()
+	for n: int in [1, 2, 3, 1]:
+		c.manovra = true
+		r.aggiungi(c)
+		var riletto: ComandiVolo = ComandiVolo.new()
+		r.leggi(r.passi() - 1, riletto)
+		verifica(riletto.manovra, "la registrazione tiene la pressione del tasto")
+		b.passo(riletto)
+		uguale(volo.manovra, n, "la manovra del giro")
+		verifica(MotoreMissione.schiva(io), "la scuola la riconosce")
+		riletto.manovra = false
+		for i: int in VoloArcade.RICARICA + 1:
+			b.passo(riletto)
+		uguale(volo.manovra, 0, "finita")
+		verifica(not MotoreMissione.schiva(io), "e a volo dritto non si schiva")
+

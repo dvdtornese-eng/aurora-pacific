@@ -33,9 +33,18 @@ const MIRA_LEVA: float = 0.55
 ## ordini ai gregari nel giro del gioco di oggi; ComandiVolo.ordine = posto in elenco + 1
 const ORDINI: Array[String] = ["COVER", "ATTACK", "FORM UP", "MY TARGET", "BREAK", "GO HOME"]
 ## pulsanti a tocco che restano premuti; gli altri valgono una lettura sola
-const TENUTI: Array[StringName] = [&"fuoco", &"turbo", &"bersaglio"]
+const TENUTI: Array[StringName] = [&"fuoco", &"turbo", &"freno", &"bersaglio"]
 const TOCCO_BREVE_MS: float = 300.0       ## sull'occhio: meno di così è un tocco (la stessa soglia dell'occhiata, VistaBersaglio.BREVE_S)
 const ATTESA_ORDINE_MS: float = 450.0     ## l'ordine parte dopo, se non arriva il secondo tocco (che cambia nemico)
+## guardarsi attorno senza dito: si tiene il tasto della visuale (V, R3) e si muovono le frecce o la levetta destra
+const FRECCE: Array[String] = ["k%d" % KEY_LEFT, "k%d" % KEY_RIGHT, "k%d" % KEY_UP, "k%d" % KEY_DOWN]
+const SGUARDO_LARGO: float = 2.6           ## rad di lato, come trascinando il dito
+const SGUARDO_SU: float = 1.2
+const SGUARDO_GIU: float = 0.6
+const SGUARDO_SVELTO: float = 2.6          ## rad/s
+const LEVA_GUARDA: float = 0.5             ## la levetta spinta oltre: non era un tocco per cambiare visuale
+## azioni che esegue l'interfaccia, non l'aereo
+const DELL_INTERFACCIA: Array[StringName] = [&"vola_pausa", &"vola_visuale", &"vola_mappa", &"vola_taccuino"]
 const OCCHIATA_MS: float = 1800.0         ## finché l'occhiata è aperta un altro tocco cambia nemico (VistaBersaglio.OCCHIATA_S)
 
 ## azione -> [tasti fisici], azione -> [pulsanti del controller]
@@ -44,14 +53,17 @@ const TASTI: Dictionary[StringName, Array] = {
 	&"vola_su": [KEY_W, KEY_UP], &"vola_giu": [KEY_S, KEY_DOWN],
 	&"vola_pedale_sx": [KEY_Z], &"vola_pedale_dx": [KEY_X],
 	&"vola_fuoco": [KEY_SPACE, KEY_J], &"vola_turbo": [KEY_SHIFT, KEY_K], &"vola_freno": [KEY_Q, KEY_CTRL, KEY_L],
-	&"vola_manetta_su": [KEY_EQUAL, KEY_KP_ADD], &"vola_manetta_giu": [KEY_MINUS, KEY_KP_SUBTRACT],
+	# parentesi quadra e barra: sulla tastiera italiana (spagnola, tedesca) lì stanno il + e il -
+	&"vola_manetta_su": [KEY_EQUAL, KEY_KP_ADD, KEY_BRACKETRIGHT], &"vola_manetta_giu": [KEY_MINUS, KEY_KP_SUBTRACT, KEY_SLASH],
 	&"vola_schivata": [KEY_E, KEY_R], &"vola_carrello": [KEY_G], &"vola_flap": [KEY_F], &"vola_ordine": [KEY_T],
 	&"vola_sgancio": [KEY_1, KEY_2, KEY_3, KEY_KP_1, KEY_KP_2, KEY_KP_3], &"vola_postazione": [KEY_C],
 	&"vola_visuale": [KEY_V], &"vola_dietro": [KEY_B], &"vola_bersaglio": [KEY_Y, KEY_TAB], &"vola_mappa": [KEY_M, KEY_N], &"vola_pausa": [KEY_ESCAPE, KEY_P],
+	&"vola_taccuino": [KEY_O],      # col controller gli obiettivi stanno nella pausa (i tasti sono finiti)
 }
 const PULSANTI_PAD: Dictionary[StringName, Array] = {
 	&"vola_fuoco": [JOY_BUTTON_A, JOY_BUTTON_RIGHT_SHOULDER], &"vola_schivata": [JOY_BUTTON_X], &"vola_carrello": [JOY_BUTTON_Y],
-	&"vola_ordine": [JOY_BUTTON_LEFT_SHOULDER], &"vola_sgancio": [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT], &"vola_flap": [JOY_BUTTON_LEFT_STICK],
+	&"vola_ordine": [JOY_BUTTON_LEFT_SHOULDER], &"vola_sgancio": [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_LEFT], &"vola_flap": [JOY_BUTTON_LEFT_STICK],
+	&"vola_bersaglio": [JOY_BUTTON_DPAD_RIGHT],
 	&"vola_visuale": [JOY_BUTTON_RIGHT_STICK], &"vola_postazione": [JOY_BUTTON_DPAD_DOWN], &"vola_dietro": [JOY_BUTTON_B], &"vola_mappa": [JOY_BUTTON_BACK], &"vola_pausa": [JOY_BUTTON_START],
 }
 
@@ -98,6 +110,11 @@ var _mouse_dietro: bool = false
 var _lt_giu: bool = false
 var _dito_sguardo: int = -1
 var _sguardo_da: Vector2 = Vector2.ZERO
+var _visuale_giu: bool = false             ## il tasto della visuale è tenuto
+var _visuale_usata: bool = false           ## mentre era tenuto si è guardato in giro: lasciandolo la visuale non cambia
+var _prima_della_visuale: Array[String] = []   ## tasti già giù quando lo si è premuto: continuano a fare quello che facevano
+var _leva_libera: bool = false             ## la levetta destra era al centro: finché si tiene R3 guarda invece di dare pedale e motore
+var _sguardo_da_tasti: bool = false
 var _schivata: bool = false
 var _schivata_passo: int = -10000
 var _schivata_verso: float = 1.0
@@ -162,12 +179,57 @@ static func ha_freni_picchiata(a: Aereo) -> bool:
 	return a != null and a.tipo in CON_FRENI_PICCHIATA
 
 
+## il tasto della visuale è andato giù: se è un tocco o se si vuole guardare in giro lo si sa quando torna su
+func visuale_giu(e: InputEvent) -> void:
+	if e is InputEventJoypadButton:
+		dispositivo = &"controller"
+		_pad = e.device
+	elif e is InputEventKey:
+		dispositivo = &"tastiera"
+	_visuale_giu = true
+	_visuale_usata = false
+	_prima_della_visuale.assign(_tenute.keys())
+	_leva_libera = Vector2(_asse[JOY_AXIS_RIGHT_X], _asse[JOY_AXIS_RIGHT_Y]).length() < LEVA_GUARDA
+
+
+## vero se è stato un tocco: chi ha in mano la camera cambia visuale
+func visuale_su() -> bool:
+	var tocco: bool = _visuale_giu and not _visuale_usata
+	_visuale_giu = false
+	return tocco
+
+
+## una freccia premuta col tasto della visuale già tenuto muove lo sguardo, non l'aereo
+func _guarda_col_tasto(chiave: String) -> bool:
+	return _visuale_giu and chiave in FRECCE and not chiave in _prima_della_visuale
+
+
+## frecce e levetta destra portano lo sguardo, finché si tiene il tasto della visuale; poi torna avanti da sé
+func _sguardo_coi_tasti() -> void:
+	var v: Vector2 = Vector2.ZERO
+	if _visuale_giu:
+		for chiave: String in _tenute:
+			if _guarda_col_tasto(chiave):
+				v += Vector2(int(_tenute[chiave] == &"vola_destra") - int(_tenute[chiave] == &"vola_sinistra"),
+						int(_tenute[chiave] == &"vola_su") - int(_tenute[chiave] == &"vola_giu"))
+		if _leva_libera:
+			v += Vector2(curva(_asse[JOY_AXIS_RIGHT_X]), -curva(_asse[JOY_AXIS_RIGHT_Y]))
+		v = v.clampf(-1.0, 1.0)
+	if _visuale_giu and (v != Vector2.ZERO or _sguardo_da_tasti):
+		_sguardo_da_tasti = true
+		sguardo_tenuto = true
+		sguardo = sguardo.move_toward(Vector2(v.x * SGUARDO_LARGO, v.y * (SGUARDO_SU if v.y > 0.0 else SGUARDO_GIU)), SGUARDO_SVELTO * Partita.DT)
+	elif _sguardo_da_tasti:
+		_sguardo_da_tasti = false
+		sguardo_tenuto = _dito_sguardo >= 0
+
+
 ## finché è vero si guarda la coda (tasto B, B del controller, rotella premuta; a tocco si trascina il dito libero)
 func guarda_dietro() -> bool:
 	return _mouse_dietro or _ha(&"vola_dietro")
 
 
-## finché è vero si guarda il nemico agganciato (il tasto con l'occhio; Y o Tab sulla tastiera)
+## finché è vero si guarda il nemico agganciato (il tasto con l'occhio; Y o Tab sulla tastiera, croce a destra sul controller)
 func guarda_bersaglio() -> bool:
 	return tenuto(&"bersaglio") or _ha(&"vola_bersaglio")
 
@@ -209,6 +271,8 @@ func ricevi(e: InputEvent) -> void:
 			if absf(m.axis_value) > (0.4 if m.axis >= JOY_AXIS_TRIGGER_LEFT else 0.2):
 				_pad = m.device
 				dispositivo = &"controller"
+			if _visuale_giu and _leva_libera and (m.axis == JOY_AXIS_RIGHT_X or m.axis == JOY_AXIS_RIGHT_Y) and absf(m.axis_value) > LEVA_GUARDA:
+				_visuale_usata = true
 			if m.axis == JOY_AXIS_TRIGGER_LEFT:
 				var tirato: bool = m.axis_value > (0.3 if _lt_giu else 0.4)
 				if tirato and not _lt_giu:
@@ -221,11 +285,16 @@ func ricevi(e: InputEvent) -> void:
 func _azione(e: InputEvent, chiave: String, giu: bool) -> bool:
 	if not giu:
 		_tenute.erase(chiave)
+		if e.is_action(&"vola_visuale"):
+			_visuale_giu = false      # lasciato durante un filmato: qui non si cambia visuale
 		return false   # lasciare un tasto non cambia il dispositivo in uso
 	for azione: StringName in TASTI:
-		if azione in [&"vola_pausa", &"vola_visuale", &"vola_mappa"] or not e.is_action(azione):
+		if azione in DELL_INTERFACCIA or not e.is_action(azione):
 			continue
 		_tenute[chiave] = azione
+		_prima_della_visuale.erase(chiave)      # ripremuto adesso: vale come nuovo
+		if _guarda_col_tasto(chiave):
+			_visuale_usata = true
 		match azione:
 			&"vola_schivata": _schivata = true
 			&"vola_carrello": carrello = not carrello
@@ -453,6 +522,8 @@ func rilascia() -> void:
 	_dito_sguardo = -1
 	sguardo_tenuto = false
 	sguardo = Vector2.ZERO
+	_visuale_giu = false
+	_sguardo_da_tasti = false
 	_schivata = false
 	_sgancio = false
 	_ordine = false
@@ -474,7 +545,10 @@ func rilascia() -> void:
 # ---------------------------------------------------------------- la lettura
 
 func _ha(azione: StringName) -> bool:
-	return _tenute.values().has(azione)
+	for chiave: String in _tenute:
+		if _tenute[chiave] == azione and not _guarda_col_tasto(chiave):
+			return true
+	return false
 
 
 ## si vola col dito: chi prende tastiera, mouse o controller torna a decidere tutto lui
@@ -502,8 +576,9 @@ func leggi(c: ComandiVolo, passo: int) -> void:
 	if dispositivo == &"controller":
 		sx = curva(_asse[JOY_AXIS_LEFT_X] * sens)
 		sy = curva(_asse[JOY_AXIS_LEFT_Y] * sens)   # levetta avanti = muso giù
-		pedale = curva(_asse[JOY_AXIS_RIGHT_X])
-		manetta = clampf(manetta - curva(_asse[JOY_AXIS_RIGHT_Y]) * PASSO_MANETTA, 0.0, 1.0)
+		if not (_visuale_giu and _leva_libera):      # con R3 tenuto la levetta destra guarda in giro
+			pedale = curva(_asse[JOY_AXIS_RIGHT_X])
+			manetta = clampf(manetta - curva(_asse[JOY_AXIS_RIGHT_Y]) * PASSO_MANETTA, 0.0, 1.0)
 		turbo = turbo or _asse[JOY_AXIS_TRIGGER_RIGHT] > 0.4
 		freno = freno or _asse[JOY_AXIS_TRIGGER_LEFT] > 0.4
 	elif col_dito:
@@ -520,11 +595,14 @@ func leggi(c: ComandiVolo, passo: int) -> void:
 		sx = m.x
 		sy = m.y
 
+	_sguardo_coi_tasti()
+
 	# coi freni di picchiata il comando resta inserito (aperto o chiuso); il turbo li richiude
 	if ha_freni_picchiata(aereo):
 		if turbo:
 			freni_aperti = false
 		freno = freni_aperti   # quando ComandiVolo avrà il campo: c.freni_picchiata = freni_aperti
+	freno = freno or tenuto(&"freno")     # il tasto a tocco frena finché lo si tiene, su ogni aereo
 
 	# la tastiera vince sugli assi
 	var kx: int = int(_ha(&"vola_destra")) - int(_ha(&"vola_sinistra"))
@@ -540,8 +618,12 @@ func leggi(c: ComandiVolo, passo: int) -> void:
 	if Impostazioni.leggi("comandi/inverti_beccheggio"):
 		sy = -sy
 
-	# schivata: una sfuggita di lato scritta sui comandi di sempre (ala giù, poi si tira), quindi entra anche nel replay
-	if _schivata and passo - _schivata_passo >= SCHIVATA_RICARICA:
+	# schivata: come nel gioco web, ogni pressione fa la manovra successiva del giro (tonneau, Immelmann, scarto): la vola il
+	# modello arcade, che ha anche la ricarica. Il volo realistico quelle manovre non le ha: lì resta la sfuggita di lato scritta
+	# sui comandi di sempre (ala giù, poi si tira)
+	var realistico: bool = aereo != null and aereo.modello is VoloFisico
+	c.manovra = _schivata and not realistico
+	if _schivata and realistico and passo - _schivata_passo >= SCHIVATA_RICARICA:
 		_schivata_passo = passo
 		_schivata_verso = -1.0 if sx < -0.1 else 1.0
 	_schivata = false
@@ -600,7 +682,7 @@ func _posto_chiesto(c: ComandiVolo, aereo: Aereo) -> void:
 	if _cambia_posto and quanti > 0:
 		postazione = (postazione + 1) % (quanti + 1)
 	_cambia_posto = false
-	if postazione > quanti or aereo == null or aereo.a_terra or not aereo.vivo:
+	if postazione > quanti or aereo == null or aereo.a_terra or not aereo.vivo or (postazione > 0 and not posti.si_puo_alzare(b, aereo)):
 		postazione = 0
 	if postazione != prima:
 		_lascia_la_cloche()

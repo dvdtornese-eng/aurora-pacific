@@ -10,6 +10,11 @@ var terra: int = 0
 var navi: int = 0
 var portaerei: int = 0
 var colpi_a_segno: int = 0      ## pallottole su aerei e navi nemiche
+var appontaggi: int = 0         ## cavi presi
+var atterraggi: int = 0         ## toccate su una pista (un rimbalzo non conta due volte)
+var schianti: int = 0           ## contro il mare o il terreno senza essere già stato abbattuto
+var _ha_toccato: bool = false   ## finché non ridecolla, un altro tocco è un rimbalzo
+var _caduto: bool = false
 var sganciate: int = 0          ## bombe, razzi e siluri partiti dal suo aereo
 var a_bersaglio: int = 0        ## quanti di quelli hanno preso una nave o un bersaglio a terra
 var gregari_persi: int = 0      ## caccia amici caduti, per mano di chiunque
@@ -41,6 +46,8 @@ func ascolta(e: Evento, b: Battaglia) -> void:
 	if e.tipo == Evento.Tipo.SGANCIO:
 		sganciate += int(e.chi == io)
 		return
+	if e.chi == io:
+		_come_vola(e)
 	if e.da != io or not e.tipo in SUOI:
 		return
 	var m: Mezzo = b.mezzo(e.chi)
@@ -58,8 +65,28 @@ func ascolta(e: Evento, b: Battaglia) -> void:
 			terra += int(m is Installazione)
 
 
+## atterraggi, appontaggi e schianti del suo aereo
+func _come_vola(e: Evento) -> void:
+	match e.tipo:
+		Evento.Tipo.DECOLLO:
+			_ha_toccato = false
+		Evento.Tipo.AGGANCIO:
+			appontaggi += int(not _ha_toccato)
+			_ha_toccato = true
+		Evento.Tipo.TOCCO:
+			if e.nome == &"pista":      # sul ponte conta il cavo preso, non il tocco
+				atterraggi += int(not _ha_toccato)
+				_ha_toccato = true
+		Evento.Tipo.ABBATTUTO:
+			_caduto = true
+		Evento.Tipo.SCHIANTO_MARE, Evento.Tipo.SCHIANTO_TERRA:
+			schianti += int(not _caduto)
+			_caduto = true
+
+
 func dati(b: Battaglia) -> Dictionary:
 	var d: Dictionary = {"abbattuti": abbattuti, "bombardieri": bombardieri, "terra": terra, "navi": navi, "portaerei": portaerei,
+		"appontaggi": appontaggi, "atterraggi": atterraggi, "schianti": schianti,
 		"colpi_a_segno": colpi_a_segno, "sganciate": sganciate, "a_bersaglio": a_bersaglio, "gregari_persi": gregari_persi, "obiettivi_dinamici": b.storia.riusciti("dinamico")}
 	d["compagni"] = compagni(b)
 	if b.infinita != null:

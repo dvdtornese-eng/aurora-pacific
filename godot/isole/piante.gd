@@ -21,6 +21,13 @@ const ASPETTO: Array[Array] = [
 
 ## le piante che da lontano sono una fotografia su due triangoli (cuoci/foto_albero.gd)
 const LONTANE: Array[Array] = [["albero-lontano", "res://isole/texture/casuarina_lontana.png"], ["palma-lontana", "res://isole/texture/palma_lontana.png"]]
+## la parte di ogni fotografia che ha qualcosa dentro, di lato e da sopra (x0, y0, x1, y1 in parti della foto, y dall'alto): il
+## cartoncino si disegna solo lì. Se si rifanno le foto, prova_costo_piante ricalcola il contorno vero
+const RITAGLI: Dictionary[String, Array] = {
+	"albero_lontano": [Vector4(0.07, 0.095, 0.975, 1.0), Vector4(0.065, 0.025, 0.97, 0.895)],
+	"palma_lontana": [Vector4(0.285, 0.195, 0.965, 1.0), Vector4(0.27, 0.135, 0.97, 0.87)],
+	"casuarina_lontana": [Vector4(0.0, 0.03, 0.99, 1.0), Vector4(0.0, 0.005, 1.0, 0.95)],
+}
 
 var _cella: float = 128.0
 var _gruppi: Array[Dictionary] = []       ## specie, cella (x, z), numero, righe del MultiMesh
@@ -236,7 +243,16 @@ func _materiale(specie: int, maglia: String, sfuma: float) -> ShaderMaterial:
 	m.set_shader_parameter(&"casuarina", specie == CASUARINA)
 	m.set_shader_parameter(&"ciuffo", specie == ERBA)
 	m.set_shader_parameter(&"sfuma", sfuma)
+	if lontano:
+		ritaglia(m, _foto[maglia])
 	return m
+
+
+## al materiale di una pianta lontana dice quale parte della sua fotografia disegnare (serve anche a VegetazioneAlta)
+static func ritaglia(m: ShaderMaterial, foto: Texture2D) -> void:
+	var quali: Array = RITAGLI[foto.resource_path.get_file().get_basename()]
+	m.set_shader_parameter(&"ritaglio_lato", quali[0])
+	m.set_shader_parameter(&"ritaglio_sopra", quali[1])
 
 
 ## un ciuffo d'erba o di canna: cartoncini piatti incrociati, alti 1 m alla scala 1 (serve anche a VegetazioneAlta)

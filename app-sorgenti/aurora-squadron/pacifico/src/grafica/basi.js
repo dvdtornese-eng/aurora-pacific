@@ -290,7 +290,7 @@ function formaTenda() {
   return g;
 }
 
-// riflessi: la mappa d'ambiente (grafica/ambiente.js) per la luce del cielo sul modello vero della M71, o null
+// riflessi: la mappa d'ambiente (grafica/ambiente.js) per la luce del cielo sul modello vero del cannone, o null
 export function creaBasi(mondo, partita, q, riflessi = null) {
   const P = piantaBasi(mondo, partita);
   const caso = casuale(7);
@@ -331,11 +331,12 @@ export function creaBasi(mondo, partita, q, riflessi = null) {
     colora(new THREE.CylinderGeometry(0.09, 0.12, 3.6, 6).rotateX(-0.8).translate(0, 2.4, -1.2), '#ffffff', 0.7),
   ]);
   const cannoni = istanze(cannone, P.cannoni, e => { a_terra(e.x, e.z, e.a); col.set('#5d6450'); }, 'cannoni');
-  // (25/11) appena arriva il modello vero, al posto del cannone fatto in codice la mitragliera quadrupla M71; solo con
-  // la qualità alta (sono sei e stanno sempre in vista sopra Midway: sul telefono sarebbero 50.000 triangoli in più)
+  // (25/11) appena arriva il modello vero, al posto del cannone fatto in codice un pezzo di contraerea; solo con la
+  // qualità alta (sono sei e stanno sempre in vista sopra Midway: sul telefono sarebbero 20.000 triangoli in più).
+  // (23/12) è il modello della contraerea rimpicciolito: la M71 di prima non si poteva ripubblicare
   if (cannoni && q.piante >= 2000) caricaFlotta().then(f => {
-    const g = f.m71;
-    if (!g) return;
+    if (!f.flak) return;
+    const g = f.flak.clone().scale(0.6, 0.6, 0.6);   // da 6 a 3,6 m, la misura di una mitragliera
     cannoni.geometry = g;
     cannoni.material = materialeModello(g, q.modelli, riflessi);   // lo stesso degli altri modelli veri (grafica/flotta.js)
     for (let i = 0; i < cannoni.count; i++) cannoni.setColorAt(i, col.set('#ffffff'));

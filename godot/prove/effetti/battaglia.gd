@@ -28,19 +28,7 @@ func _ready() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		var kv: PackedStringArray = a.trim_prefix("--").split("=", true, 1)
 		_opzioni[kv[0]] = kv[1] if kv.size() > 1 else "1"
-	if _opzioni.has("modo"):                     # --modo=libera [--aereo=f6f]: un volo libero invece di una missione
-		_dati = Modi.missione(StringName(_opzioni["modo"]), {"aereo": _opzioni.get("aereo", "f6f"), "seme": int(_opzioni.get("seme", "7")), "difficolta": "medio"})
-		_dati["difficolta"] = "medio"
-	else:
-		_dati = Campagna.missione(StringName(_opzioni.get("missione", "op3-m1"))).duplicate(true)
-	for g: Dictionary in _dati["gruppi"]:       # un aereo che non ha ancora la sua scheda di volo: vola quello che ne fa le veci
-		if not FileAccess.file_exists("res://dati/aerei/%s.json" % g["tipo"]):
-			g["tipo"] = (_dati.get("ripiego_modelli", {}) as Dictionary).get(g["tipo"], "a6m")
-	for n: Dictionary in _dati.get("navi", []):  # --fragili=2: due bombe bastano, per vedere come vanno a fondo
-		if _opzioni.has("fragili"):
-			n["resiste"] = int(_opzioni["fragili"])
-	if _opzioni.has("parte"):
-		_dati["giocatore"]["pos"] = Array(_opzioni["parte"].split(",")).map(func(x: String) -> float: return x.to_float())
+	_dati_missione()
 	_gioca(int(_opzioni.get("seme", "7")))
 	print("BATTAGLIA %s: %s a %.1f s · eventi fin lì: %s" % [_opzioni.get("missione", ""), "trovato" if _trovato != null else "NON TROVATO", _passo_trovato / 60.0, _conto])
 	if _trovato == null:
@@ -103,6 +91,9 @@ func _ready() -> void:
 		await RenderingServer.frame_post_draw
 		var im: Image = get_viewport().get_texture().get_image()
 		im.convert(Image.FORMAT_RGB8)
+		if _opzioni.has("fotogrammi"):             # --fotogrammi=DIR: un file per istante, per farne un video
+			DirAccess.make_dir_recursive_absolute(_opzioni["fotogrammi"])
+			im.save_png("%s/%04d.png" % [_opzioni["fotogrammi"], foto.size()])
 		foto.append(im)
 		print("MISURA %.2f s: chiamate %d, triangoli %d, scoppi vivi %d, traccianti in volo %d, aerei che fumano %d" % [t,
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
@@ -110,6 +101,23 @@ func _ready() -> void:
 	var via: String = "%s/%s-%s.jpg" % [_opzioni.get("foto", "/tmp"), _opzioni.get("cosa", "ESPLOSIONE").to_lower() + ("" if _mia else "-gioco"), _opzioni.get("profilo", "high")]
 	print("FOTO ", via, " " if FoglioFoto.salva(foto, via, int(_opzioni.get("colonne", "3")), int(_opzioni.get("larga", "640"))) == OK else " NON SCRITTA")
 	get_tree().quit()
+
+
+# la missione chiesta, con i ripieghi e le opzioni della riga di comando
+func _dati_missione() -> void:
+	if _opzioni.has("modo"):                     # --modo=libera [--aereo=f6f]: un volo libero invece di una missione
+		_dati = Modi.missione(StringName(_opzioni["modo"]), {"aereo": _opzioni.get("aereo", "f6f"), "seme": int(_opzioni.get("seme", "7")), "difficolta": "medio"})
+		_dati["difficolta"] = "medio"
+	else:
+		_dati = Campagna.missione(StringName(_opzioni.get("missione", "op3-m1"))).duplicate(true)
+	for g: Dictionary in _dati["gruppi"]:       # un aereo che non ha ancora la sua scheda di volo: vola quello che ne fa le veci
+		if not FileAccess.file_exists("res://dati/aerei/%s.json" % g["tipo"]):
+			g["tipo"] = (_dati.get("ripiego_modelli", {}) as Dictionary).get(g["tipo"], "a6m")
+	for n: Dictionary in _dati.get("navi", []):  # --fragili=2: due bombe bastano, per vedere come vanno a fondo
+		if _opzioni.has("fragili"):
+			n["resiste"] = int(_opzioni["fragili"])
+	if _opzioni.has("parte"):
+		_dati["giocatore"]["pos"] = Array(_opzioni["parte"].split(",")).map(func(x: String) -> float: return x.to_float())
 
 
 func _un_passo(volo: ScenaVolo, effetti: Effetti) -> void:

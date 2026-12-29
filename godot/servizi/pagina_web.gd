@@ -18,6 +18,8 @@ static var _margini_di: Vector2i = Vector2i.ZERO
 static var _margini_ms: int = -MARGINI_MS
 static var _ascolti: Array[Callable] = []
 static var _f_vista: Variant = null  ## le funzioni date al browser vivono finché qualcuno le tiene
+static var _linea_ascolti: Array[Callable] = []
+static var _f_linea: Variant = null
 static var _f_blocco: Array = []
 static var _blocco: Variant = null   ## la richiesta di tenere acceso lo schermo
 static var _acceso: bool = false
@@ -163,6 +165,24 @@ static func ascolta(chi: Callable) -> void:
 
 static func non_ascoltare(chi: Callable) -> void:
 	_ascolti.erase(chi)
+	_linea_ascolti.erase(chi)
+
+
+## `chi` è chiamato quando il telefono ritrova la linea (evento «online» della finestra)
+static func ascolta_linea(chi: Callable) -> void:
+	if not web or finestra_js == null:
+		return
+	if _f_linea == null:
+		_f_linea = _funzione(func(_argomenti: Array) -> void: _linea_tornata())
+		(finestra_js as Object).call(&"addEventListener", "online", _f_linea)
+	if not _linea_ascolti.has(chi):
+		_linea_ascolti.append(chi)
+
+
+static func _linea_tornata() -> void:
+	_linea_ascolti = _linea_ascolti.filter(func(c: Callable) -> bool: return c.is_valid())
+	for c: Callable in _linea_ascolti.duplicate():
+		c.call()
 
 
 static func _cambiata(in_vista: bool) -> void:

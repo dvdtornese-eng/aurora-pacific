@@ -12,6 +12,7 @@ const COMPARE: float = 0.4           ## s: gli strumenti tornano con una dissolv
 
 var pausa: PausaVolo = null
 var foglio: FoglioMissione = null   ## il taccuino degli obiettivi, quando è aperto (il gioco intanto è fermo)
+var mappa: MappaIntera = null       ## la mappa a tutto schermo della Battaglia aperta (il gioco intanto è fermo)
 var _taccuino_di: Partita = null    ## il volo a cui il taccuino è già stato mostrato alla partenza
 var regia: Regia = null              ## la camera: le si chiede e basta
 var _dietro: bool = false            ## l'ultima cosa detta a `guarda_dietro`
@@ -19,6 +20,8 @@ var _bersaglio: bool = false         ## e a `guarda_bersaglio`: si dice solo qua
 var _sguardo: bool = false           ## lo sguardo della regia l'ha spostato il dito
 var _nel_filmato: float = -1.0       ## da quanti secondi c'è un filmato; -1 = nessuno
 var _puntatore_preso: bool = false   ## nel browser: il mouse è nostro finché Esc non lo libera
+var _da_parte_fra: float = FineVolo.OGNI_S    ## quanto manca a rimettere da parte il volo in corso
+var _lasciata: Partita = null                   ## quella da cui si è usciti dalla pausa
 @onready var hud: HudVolo = $Hud
 
 
@@ -62,6 +65,9 @@ func fotogramma(delta: float) -> void:
 	var a: float = 0.0 if hud.filmato else minf(hud.modulate.a + delta / COMPARE, 1.0)
 	hud.modulate = Color(a, a, a, a)
 	_camera(delta)
+	_da_parte_fra -= delta
+	if _da_parte_fra <= 0.0:
+		_metti_da_parte()
 	_puntatore_perso()
 	hud.aggiorna(delta)
 	# il taccuino si mostra una volta per volo, appena i comandi sono di chi gioca (dopo l'eventuale filmato d'apertura)
@@ -114,7 +120,7 @@ func _in_volo() -> bool:
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	if pausa != null or foglio != null or not _in_volo():
+	if pausa != null or foglio != null or (mappa != null and not mappa.in_chiusura) or not _in_volo():
 		return
 	var finto: bool = e is InputEventMouse and e.device == InputEvent.DEVICE_ID_EMULATION
 	if in_filmato():
@@ -131,12 +137,22 @@ func _unhandled_input(e: InputEvent) -> void:
 	if premuto == &"pausa" or e.is_action_pressed(&"vola_pausa"):
 		apri_pausa()
 	elif premuto == &"carta" or e.is_action_pressed(&"vola_mappa"):
-		hud.ingrandisci()
-	elif (premuto == &"taccuino" or (e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).physical_keycode == KEY_O)) \
+		if hud.aperta:
+			apri_mappa()
+		else:
+			hud.ingrandisci()
+	elif (premuto == &"taccuino" or e.is_action_pressed(&"vola_taccuino")) \
 			and FoglioMissione.serve(Sessione.partita.missione, hud.dati_missione()):
 		apri_taccuino(false)
 	elif e.is_action_pressed(&"vola_visuale"):
-		cambia_visuale()
+		# la visuale cambia quando si lascia: tenendo il tasto ci si guarda attorno (ComandiGiocatore.visuale_giu)
+		if _comandi() != null:
+			_comandi().visuale_giu(e)
+		else:
+			cambia_visuale()
+	elif e.is_action_released(&"vola_visuale") and _comandi() != null:
+		if _comandi().visuale_su():
+			cambia_visuale()
 	else:
 		var c: ComandiGiocatore = _comandi()
 		if c == null:
@@ -231,7 +247,7 @@ func _rilascia() -> void:
 
 ## alla partenza di una missione di campagna, e toccando il riquadro in alto (o col tasto O)
 func apri_taccuino(alla_partenza: bool) -> void:
-	if foglio != null or pausa != null or not _in_volo() or in_filmato():
+	if foglio != null or mappa != null or pausa != null or not _in_volo() or in_filmato():
 		return
 	var dati: Dictionary = hud.dati_missione()
 	if not FoglioMissione.serve(Sessione.partita.missione, dati):
@@ -239,6 +255,7 @@ func apri_taccuino(alla_partenza: bool) -> void:
 	_rilascia()
 	get_tree().paused = true
 	foglio = FoglioMissione.new()
+	foglio.col_dito = hud.schermo_a_tocco()
 	foglio.prepara(dati, hud.obiettivi.stati, alla_partenza, hud.k, hud.area)
 	add_child(foglio)
 	foglio.chiuso.connect(chiudi_taccuino)
@@ -260,12 +277,40 @@ func chiudi_taccuino() -> void:
 		get_tree().paused = false
 
 
+## toccando la carta, o con M e col tasto della mappa sul controller: tutta la mappa, col gioco fermo (Davide, 29/12)
+func apri_mappa() -> void:
+	if mappa != null or foglio != null or pausa != null or not _in_volo() or in_filmato():
+		return
+	_rilascia()
+	get_tree().paused = true
+	mappa = hud.mappa_intera()
+	add_child(mappa)
+	mappa.chiusa.connect(chiudi_mappa)
+	hud.coperto = true
+	hud.visible = false
+
+
+func chiudi_mappa() -> void:
+	if mappa == null:
+		return
+	mappa.set_process_input(false)
+	mappa.hide()
+	mappa.queue_free()
+	mappa = null
+	hud.coperto = false
+	hud.visible = Sessione.partita != null and not hud.filmato
+	if pausa == null:
+		get_tree().paused = false
+
+
 func apri_pausa() -> void:
 	if pausa != null or not _in_volo():
 		return
 	chiudi_taccuino()
+	chiudi_mappa()
 	_rilascia()
 	get_tree().paused = true
+	_metti_da_parte()               # anche quando la pagina va dietro: poi il telefono può chiuderla
 	pausa = PAUSA.instantiate() as PausaVolo
 	pausa.k = hud.k
 	pausa.area = hud.area
@@ -300,14 +345,33 @@ func _basta() -> void:
 ## esce da questo volo: `volo` lo rifà da capo, `menu` torna alla prima schermata
 func _lascia(per: StringName) -> void:
 	chiudi_pausa()
+	_lasciata = Sessione.partita      # mentre si va al menu la partita è ancora lì: non va rimessa da parte
+	FineVolo.butta()
 	lasciato.emit(per)
+	var su: Principale = _principale()
+	if su != null and per == &"menu":
+		su._chiede(&"menu")     # dalla regia: una prova dello studio va chiusa, se no il menu resta sulla sua carriera vuota
+	elif su != null:
+		su.vai(per)
+	else:
+		Sessione.chiudi()      # scena di volo aperta da sola, in prova
+
+
+func _principale() -> Principale:
 	var su: Node = get_parent()
 	while su != null and not su is Principale:
 		su = su.get_parent()
+	return su as Principale
+
+
+## il volo in corso messo da parte: se il gioco si chiude a metà, al menu dopo conta lo stesso (FineVolo.recupera)
+func _metti_da_parte() -> void:
+	_da_parte_fra = FineVolo.OGNI_S
+	if Sessione.partita == null or Sessione.partita == _lasciata:
+		return
+	var su: Principale = _principale()
 	if su != null:
-		(su as Principale).vai(per)
-	else:
-		Sessione.chiudi()      # scena di volo aperta da sola, in prova
+		FineVolo.sospendi(Sessione.partita, su.missione)
 
 
 ## telefono girato durante la pausa (l'HUD si è già ridisposto)
@@ -318,11 +382,16 @@ func _schermo_cambiato() -> void:
 		foglio.punto = hud.k
 		foglio.area = hud.area
 		foglio.disponi()
+	if mappa != null:
+		mappa.k = hud.k
+		mappa.area = hud.area
+		mappa.disponi()
 
 
 func _partita_iniziata(_p: Partita) -> void:
 	chiudi_pausa()
 	chiudi_taccuino()
+	chiudi_mappa()
 	hud.azzera()
 	hud.visible = true
 
@@ -334,6 +403,7 @@ func _partita_finita(_esito: StringName) -> void:
 func _partita_chiusa() -> void:
 	chiudi_pausa()
 	chiudi_taccuino()
+	chiudi_mappa()
 	_taccuino_di = null
 	_rilascia()
 	hud.visible = false

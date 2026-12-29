@@ -55,7 +55,7 @@ func prova_il_volto_arriva_dappertutto() -> void:
 		for da: String in ResourceLoader.get_dependencies(p.modello):
 			var via: String = da.get_slice("::", 2) if "::" in da else da
 			verifica(ResourceLoader.exists(via), "%s: manca %s" % [chi, via])
-			verifica(Taglio.di(via) in [Taglio.PARTENZA, Taglio.VOLO, StringName("volti-" + chi)], "%s arriva prima di ogni missione in cui parla" % via)
+			verifica(Taglio.di(via) in [Taglio.PARTENZA, &"volo-piloti", StringName("volti-" + chi)], "%s arriva prima di ogni missione in cui parla" % via)
 			immagini += int(via.ends_with(".webp"))
 		uguale(immagini, 8, "%s: immagini del modello" % chi)
 		uguale(Taglio.di(p.modello), StringName("volti-" + chi), "%s arriva prima di ogni missione in cui parla" % p.modello)
@@ -585,3 +585,11 @@ func prova_sfondo_da_dove_si_parte() -> void:
 		immagini[palco.immagine_alle_spalle()] = true
 	uguale(immagini.size(), 2, "la missione da terra e quella dalla portaerei mostrano due posti diversi: %s" % [immagini.keys()])
 	palco.queue_free()
+
+
+## in italiano alla radio si dice «Vira!»: «Rompi!» è il calco di «Break!» e non vuol dire niente (collaudo del 23/12)
+func prova_per_virare_non_si_dice_rompi() -> void:
+	var calco: RegEx = RegEx.create_from_string("(?i)\\brompi(\\s*[!.,]|\\s+tardi)")
+	for via: String in ["res://personaggi/voci/battute.json", "res://lingue/voci.csv", "res://lingue/testi.csv"]:
+		var trovato: RegExMatch = calco.search(FileAccess.get_file_as_string(via))
+		verifica(trovato == null, "%s: «%s» in italiano non si dice" % [via, trovato.get_string() if trovato != null else ""])

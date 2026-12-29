@@ -18,8 +18,8 @@ const DT: float = 1.0 / 60.0
 const SCATTO_MEDIA: float = 1.2           ## differenza media ammessa fra le due origini (0..255)
 ## quanta parte dello schermo, in millesimi, deve avere quel colore. Un terzo di quel che si vede quando va bene (Mobile e Chrome, 22/12):
 ## con le esplosioni nere, la scia sparita o il fumo viola che il browser ha avuto si scende sotto
-const VEDE: Dictionary[String, float] = {"fuoco vivo": 0.8, "arancio": 0.8, "fumo scuro": 2.0, "luce calda": 0.05, "cuore di fiamma": 4.0}
-const POCO: Dictionary[String, float] = {"fumo scuro": 4.0, "marrone": 25.0, "nero": 1.0}      ## «poco fumo scuro»: il massimo
+const VEDE: Dictionary[String, float] = {"fuoco vivo": 0.8, "arancio": 0.8, "fumo scuro": 2.0, "luce calda": 0.05, "cuore di fiamma": 4.0, "scia": 1.0}
+const POCO: Dictionary[String, float] = {"fumo scuro": 4.0, "marrone": 25.0, "nero": 1.0, "scia": 0.5, "bianco pieno": 5.0}      ## «poco fumo scuro»: il massimo
 const NIENTE: float = 0.01               ## «niente luce calda»: a fuoco finito nel cielo non deve restare neanche una riga di luce
 
 var _opzioni: Dictionary[String, String] = {}
@@ -33,6 +33,8 @@ var _viste: Dictionary[int, VistaMezzo] = {}
 var _palco: Node3D = Node3D.new()
 var _falliti: int = 0
 var _passo: int = 0
+var _corpi: int = 0                       ## i pezzi che Jolt ha mosso insieme, al massimo
+var _tempi_jolt: Array[float] = []
 
 @onready var _camera: Camera3D = $Camera
 
@@ -172,6 +174,8 @@ func _striscia(q: Dictionary, sposta: Vector3) -> Array[Image]:
 					eventi.erase(e)
 					_fai(e, centro)
 			_effetti.fotogramma(dt)
+			if q.get("fisica", false):
+				await _passo_di_jolt()
 		if q.has("stacco") and istante >= float(q["stacco"]["t"]):         # la ripresa cambia di colpo, come quando il gioco mostra un abbattimento
 			q.merge(q["stacco"], true)
 		if q.get("camera_segue", false):
@@ -189,7 +193,35 @@ func _striscia(q: Dictionary, sposta: Vector3) -> Array[Image]:
 	return foto
 
 
+# i pezzi che toccano li muove Jolt: un suo passo per ogni passo di qui, senza disegnare, e quanto ci mette (contano i passi uno dietro
+# l'altro nello stesso fotogramma)
+func _passo_di_jolt() -> void:
+	RenderingServer.render_loop_enabled = false
+	PhysicsServer3D.set_active(true)
+	Engine.physics_ticks_per_second = 480
+	Engine.max_physics_steps_per_frame = 32
+	Engine.time_scale = 8.0
+	var prima: Array[int] = [Engine.get_process_frames(), Time.get_ticks_usec()]
+	await get_tree().physics_frame
+	if _effetti.rottami.fisica.corpi.size() >= 4 and Engine.get_process_frames() == prima[0]:
+		_tempi_jolt.append((Time.get_ticks_usec() - prima[1]) / 1000.0)
+	_corpi = maxi(_corpi, _effetti.rottami.fisica.corpi.size())
+	Engine.physics_ticks_per_second = 60
+	Engine.max_physics_steps_per_frame = 4
+	Engine.time_scale = 1.0
+	PhysicsServer3D.set_active(false)
+	RenderingServer.render_loop_enabled = true
+
+
 func _giudica(q: Dictionary, foto: Array[Image]) -> void:
+	if q.get("fisica", false):
+		var media: float = 0.0
+		for t: float in _tempi_jolt:
+			media += t / _tempi_jolt.size()
+		_falliti += 0 if _corpi > 0 else 1        # un motore senza Jolt lascerebbe i pezzi attraversare tutto, in silenzio
+		print("%s  %s: Jolt muove %d pezzi insieme, %.2f ms a passo in media" % ["ok  " if _corpi > 0 else "NO  ", q["nome"], _corpi, media])
+		_corpi = 0
+		_tempi_jolt.clear()
 	var vede: Dictionary = q.get("vede", {})
 	for i: String in vede:
 		var cosa: String = vede[i]
@@ -197,13 +229,25 @@ func _giudica(q: Dictionary, foto: Array[Image]) -> void:
 		var poco: bool = cosa.begins_with("poco ")
 		cosa = cosa.trim_prefix("niente ").trim_prefix("poco ")
 		var tetto: float = POCO[cosa] if poco else NIENTE
-		var quanto: float = _colore(foto[int(i)], cosa)
+		var quanto: float = _scia(foto[int(i)], foto.back()) if cosa == "scia" else _colore(foto[int(i)], cosa)
 		var basta: bool = quanto <= tetto if via or poco else quanto >= VEDE[cosa]
 		_falliti += 0 if basta else 1
 		if via or poco:
 			print("%s  %s, dopo %.2f s: %s su %.3f millesimi dello schermo (al massimo %.2f)" % ["ok  " if basta else "NO  ", q["nome"], q["tempi"][int(i)], cosa, quanto, tetto])
 			continue
 		print("%s  %s, dopo %.2f s: %s su %.1f millesimi dello schermo (almeno %.1f)" % ["ok  " if basta else "NO  ", q["nome"], q["tempi"][int(i)], cosa, quanto, VEDE[cosa]])
+
+
+# quanti punti su mille sono più chiari che nell'ultima foto, a cielo pulito: è il fumo lasciato dai colpi. Si guarda la metà alta e i primi tre
+# quarti della larghezza: sotto si muove il mare, a destra l'elica
+func _scia(im: Image, pulito: Image) -> float:
+	var quanti: int = 0
+	var l: int = im.get_width() * 3 / 4
+	var h: int = im.get_height() / 2
+	for y: int in h:
+		for x: int in l:
+			quanti += int(im.get_pixel(x, y).r - pulito.get_pixel(x, y).r > 0.06)
+	return quanti * 1000.0 / (im.get_width() * im.get_height())
 
 
 # quanti punti su mille hanno quel colore. Nuvole, cielo e mare non ne hanno nessuno: sono grigi chiari o blu
@@ -220,6 +264,7 @@ func _colore(im: Image, cosa: String) -> float:
 			"arancio": quanti += int(r > 190 and g > 60 and g < 170 and b < 90)
 			"fumo scuro": quanti += int(maxi(maxi(r, g), b) < 110 and absi(b - r) < 35)   # 23/12: col cielo nuovo il sole batte di più sul fumo (era 95)
 			"nero": quanti += int(maxi(maxi(r, g), b) < 45)     # una zolla ritagliata, non fumo
+			"bianco pieno": quanti += int(mini(mini(r, g), b) > 224)     # una colonna d'acqua senza pieghe: prima del 28/12 erano 22-33 millesimi, ora 1
 			"cuore di fiamma": quanti += int(r > 235 and g > 150 and b < 190 and b < r - 50)
 			"marrone": quanti += int(r > 45 and r < 170 and r > b * 1.9 and g < r * 0.62)     # i fili scuri nel fuoco, che da vicino lo fanno sembrare marmo
 			"luce calda": quanti += int(r > 150 and r > b + 20)          # contro il cielo: più rosso che azzurro
@@ -300,6 +345,7 @@ func _prepara_navi(q: Dictionary) -> void:
 		n.rotta_ordinata = n.rotta
 		n.nodi = d.get("nodi", 0.0)
 		n.nodi_ordinati = n.nodi
+		n.illuminata = d.get("illuminata", false)
 		n.pos = _v(q.get("centro", [0, 0, 0])) + _v(d["pos"])
 		Navigazione.posa(n, 0.0, _mare.mare_mosso)
 		var v := VistaNave.new()

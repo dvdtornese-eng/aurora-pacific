@@ -22,7 +22,7 @@
   ]
  ],
  "scena": "res://mezzi/navi/hiyo/hiyo.tscn",
- "dal": "1941-12-07",
+ "dal": "1942-05-03",
  "al": "1945-08-15",
  "licenza": "meshy",
  "triangoli": {
@@ -265,6 +265,7 @@
  },
  "da_rifare": [],
  "fonti": {
+  "servizio": "date di servizio (dal, al): della classe, scritte a memoria [DA VERIFICARE]",
   "misure": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_Hiy%C5%8D [misure DA VERIFICARE]",
   "forma": "ricavata dal modello «shokaku» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"
  }
