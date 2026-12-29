@@ -96,7 +96,7 @@ func _arrivi(b: Battaglia, io: Aereo, t: float) -> void:
 	var i: int = 0
 	while i < _quando.size():
 		if t >= _quando[i]:
-			if io.vivo:
+			if io.vivo and Batteria.sopra_il_suolo(b.mondo, io.pos) >= Batteria.QUOTA_SCOPPI:
 				b.evento(Evento.Tipo.SCOPPIO_FLAK, davanti(b, io)).forza = Batteria.RAGGIO_SCOPPIO
 				scoppiati += 1
 			_quando.remove_at(i)
@@ -271,7 +271,7 @@ func _colpo(b: Battaglia, bocca: Vector3, da: int, squadra: int, io: Aereo, lont
 ## i pezzi grossi (navi, terra, aeroporti) che lo tengono sotto tiro: la vampa parte da uno di loro, lo scoppio arriva dopo il volo
 func _grossi(dt: float, b: Battaglia, io: Aereo, t: float) -> void:
 	manca_scoppio -= dt
-	if manca_scoppio > 0.0:
+	if manca_scoppio > 0.0 or Batteria.sopra_il_suolo(b.mondo, io.pos) < Batteria.QUOTA_SCOPPI:
 		return
 	var bocche: PackedVector3Array = PackedVector3Array()
 	var chi: PackedInt32Array = PackedInt32Array()
@@ -320,5 +320,4 @@ func davanti(b: Battaglia, io: Aereo) -> Vector3:
 	var di_lato: float = lato * Numeri.GRADI       # tangente con seno e coseno di Numeri: nel nucleo niente matematica del sistema
 	var in_su: float = alto * Numeri.GRADI
 	var p: Vector3 = io.pos + (f + destra * (Numeri.sen(di_lato) / Numeri.coseno(di_lato)) + su * (Numeri.sen(in_su) / Numeri.coseno(in_su))) * lontano
-	p.y = maxf(p.y, maxf(b.mondo.quota_suolo(p.x, p.z), 0.0) + 12.0)
-	return p
+	return Batteria.in_quota(b.mondo, p)

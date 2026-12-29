@@ -399,7 +399,7 @@ func evento(e: Evento) -> void:
 			scoppi.colpetto(&"mare", Vector3(e.pos.x, 0.0, e.pos.z), clampf(pow(e.forza / 12.7, 0.7), 0.7, 3.0), Vector3.UP, Vector3.ZERO, 0.0)
 		Evento.Tipo.COLPO_TERRA:
 			traccianti.a_segno(e.da, e.pos)
-			scoppi.colpetto(&"terra", e.pos, 1.0, Vector3.UP, Vector3.ZERO, e.pos.y)
+			scoppi.colpetto(&"terra", e.pos, 4.0 if e.nome == &"granata" else 1.0, Vector3.UP, Vector3.ZERO, e.pos.y)
 		Evento.Tipo.SCOPPIO_FLAK:
 			# Davide, 24/12: da lontano la cortina si deve vedere tutta. Un effetto intero occupa un posto (14 sul telefono): con dieci scoppi
 			# al secondo i lontani sparivano appena nati
@@ -569,11 +569,11 @@ func _si_vede(chi: int, mazzo: int, arma: StringName, ora: float) -> float:
 
 ## Se di questa nave o postazione a terra si può disegnare un'altra linea, che compare `da` e resta `dura` secondi: se sì, ne tiene il conto.
 ## Le armi montate su una nave contano per la nave. Fra una linea e la seguente passa un po', mai uguale: non escono a grappolo
-func _c_e_posto(pezzo: Mezzo, da: float, dura: float) -> bool:
+func _c_e_posto(pezzo: Mezzo, da: float, dura: float, di: int = -1) -> bool:
 	var nave: Nave = (pezzo as Batteria).a_bordo if pezzo is Batteria else pezzo as Nave
-	if nave == null and not pezzo is Batteria:
+	if nave == null and not pezzo is Batteria and di < 0:
 		return true
-	var chi: int = nave.id if nave != null else pezzo.id
+	var chi: int = nave.id if nave != null else (pezzo.id if pezzo is Batteria else di)      # `di`: un carro o una jeep, come una postazione a terra
 	var posti: int = IN_CIELO_NAVE.get(nave.classe, IN_CIELO_ALTRI) if nave != null else IN_CIELO_TERRA
 	var ultima: float = _ultima.get(chi, -1.0e12)
 	var fini: PackedFloat64Array = _in_cielo.get(chi, PackedFloat64Array())
@@ -599,7 +599,7 @@ func _linea(e: Evento, pezzo: Mezzo, a: ArmiViste.Vista, tipo: StringName, nato:
 		volo = e.pos.distance_to(bersaglio) / a.velocita
 		oltre = PASSA_S
 	var dura: float = minf(volo * 0.5, LINEA_S)
-	if _c_e_posto(pezzo, nato + volo - dura, dura + oltre):
+	if _c_e_posto(pezzo, nato + volo - dura, dura + oltre, e.chi):
 		traccianti.spara(_sul_mezzo(e, &"bocche"), e.vel + e.verso.normalized() * a.velocita, dura + oltre, tipo, e.chi, k, nato, volo - dura)
 
 
@@ -680,7 +680,7 @@ func _sparo(e: Evento) -> void:
 		notte.sparato()
 	# le armi di una nave o di terra: la batteria non ha una vista sua
 	var pezzo: Mezzo = v.mezzo if v != null else _pezzo(e.chi)
-	var di_bordo: bool = v == null or pezzo is Nave or String(a.tipo).begins_with("contraerea")     # senza vista non è un aereo
+	var di_bordo: bool = not v is VistaAereo      # navi, postazioni e carri sparano tutti allo stesso modo, mai con vampe e scie degli aerei
 	var lui: VistaMezzo = viste.get(aerei.giocatore)
 	# i colpi di navi e terra diretti a chi gioca nel nucleo sono tesi (senza caduta né resistenza) e partono da molto lontano: qui lo stesso,
 	# e con il tracciante delle armi di bordo anche se l'arma è una 12,7, se no si spegnerebbe dopo mezzo chilometro e andrebbe piano
