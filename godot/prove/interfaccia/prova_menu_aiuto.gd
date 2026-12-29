@@ -234,6 +234,9 @@ func _difetti(radice_ui: Node, area: Rect2) -> Array[String]:
 		for j: int in range(i + 1, bersagli.size()):
 			var a: Control = bersagli[i]
 			var b: Control = bersagli[j]
+			# un tasto dentro la sua carta (VOLA sulla carta grande) non è una sovrapposizione, se ci sta tutto dentro
+			if (a.is_ancestor_of(b) and a.get_global_rect().encloses(b.get_global_rect())) or (b.is_ancestor_of(a) and b.get_global_rect().encloses(a.get_global_rect())):
+				continue
 			var sa: ScrollContainer = _scorrevole_di(a)
 			var sb: ScrollContainer = _scorrevole_di(b)
 			var ra: Rect2 = a.get_global_rect() if sa == null else a.get_global_rect().intersection(sa.get_global_rect())

@@ -33,6 +33,8 @@ static var _titoli_ja: FontFile
 static var _testo_ja: FontFile
 static var _voci: FontFile
 static var _note: FontFile
+static var _azione: FontFile
+static var _forte: FontFile
 static var _tema: Theme
 
 
@@ -56,7 +58,11 @@ static func _prepara() -> void:
 	_note = load(_FONT + "barlow-condensed-latin-500-normal.woff2") as FontFile
 	_voci.fallbacks = [simboli, _titoli_ja]
 	_note.fallbacks = [simboli, _testo_ja]
-	for f: FontFile in [_titoli, _testo, _piccolo, _titoli_ja, _testo_ja, _voci, _note, simboli]:
+	_azione = load(_FONT + "barlow-condensed-latin-900-italic.woff2") as FontFile
+	_forte = load(_FONT + "barlow-condensed-latin-800-italic.woff2") as FontFile
+	_azione.fallbacks = [simboli, _titoli_ja]
+	_forte.fallbacks = [simboli, _titoli_ja]
+	for f: FontFile in [_titoli, _testo, _piccolo, _titoli_ja, _testo_ja, _voci, _note, _azione, _forte, simboli]:
 		f.allow_system_fallback = false
 
 
@@ -88,6 +94,24 @@ static func voci() -> Font:
 static func note() -> Font:
 	_prepara()
 	return _testo_ja if Traduzioni.lingua == "ja" else _note
+
+
+## corsivo pesantissimo da gioco d'azione: logo, titolo della carta in primo piano, VOLA (il giapponese ripiega sul Noto)
+static func azione() -> Font:
+	_prepara()
+	return _titoli_ja if Traduzioni.lingua == "ja" else _azione
+
+
+## il nome del gioco: sempre il corsivo latino, anche in giapponese
+static func logo() -> Font:
+	_prepara()
+	return _azione
+
+
+## lo stesso un filo più leggero: carte piccole, titoli dei pannelli, tasti dei menu
+static func forte() -> Font:
+	_prepara()
+	return _titoli_ja if Traduzioni.lingua == "ja" else _forte
 
 
 static func nemico() -> Color:
@@ -155,7 +179,7 @@ static func tema() -> Theme:
 	t.default_font = _note
 	t.default_font_size = 20
 	for classe: String in ["Button", "CheckButton", "OptionButton"]:
-		t.set_font("font", classe, _voci)
+		t.set_font("font", classe, _forte)
 		t.set_font_size("font_size", classe, 24)
 		t.set_color("font_color", classe, CREMA)
 		t.set_color("font_hover_color", classe, Color.WHITE)
@@ -177,6 +201,10 @@ static func tema() -> Theme:
 		scelto.set_border_width_all(2)
 		scelto.shadow_size = 0
 		t.set_stylebox("focus", classe, scelto)
+		for stato: String in ["normal", "hover", "pressed", "disabled", "focus"]:   # anche questi ad angoli tagliati, come quelli di KitMenu
+			var s: StyleBoxFlat = t.get_stylebox(stato, classe) as StyleBoxFlat
+			s.corner_detail = 1
+			s.set_corner_radius_all(9)
 	t.set_color("font_color", "Label", CREMA)
 	t.set_stylebox("panel", "PanelContainer", targa(8, 0.80))
 	t.set_stylebox("panel", "Panel", targa(8, 0.80))

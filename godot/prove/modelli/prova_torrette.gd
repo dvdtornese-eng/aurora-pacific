@@ -143,6 +143,37 @@ func prova_dal_posto_si_vede_fuori() -> void:
 			v.queue_free()
 
 
+## la mitragliatrice di prua del PBY stava per aria davanti al parabrezza: il calcio deve stare dentro il muso (29/12)
+func prova_prua_del_pby_appoggiata() -> void:
+	var v: VistaAereo = _vista(_aereo("pby", &""))
+	var canne: MeshInstance3D = v.find_child("Canne_1", true, false) as MeshInstance3D
+	var corpo: MeshInstance3D = v.find_child("Corpo", true, false) as MeshInstance3D
+	var calcio: Vector3 = Vector3(0.0, 0.0, -1e9)
+	for p: Vector3 in canne.mesh.get_faces():
+		var q: Vector3 = canne.global_transform * p
+		if q.z > calcio.z:
+			calcio = q
+	var f: PackedVector3Array = corpo.mesh.get_faces()
+	var coperto: bool = false
+	for i: int in range(0, f.size(), 3):
+		var su: Variant = Geometry3D.ray_intersects_triangle(calcio, Vector3.UP, corpo.global_transform * f[i], corpo.global_transform * f[i + 1], corpo.global_transform * f[i + 2])
+		if su == null:
+			su = Geometry3D.ray_intersects_triangle(calcio, Vector3.UP, corpo.global_transform * f[i], corpo.global_transform * f[i + 2], corpo.global_transform * f[i + 1])
+		coperto = coperto or su != null
+	verifica(coperto, "PBY: il calcio della mitragliatrice di prua sporge sopra il muso, a %s" % calcio)
+	v.queue_free()
+
+
+## chi ha una mitragliera di coda che gira ci si può mettere: al Ki-21 il posto mancava (29/12)
+func prova_dove_c_e_la_coda_c_e_il_posto() -> void:
+	for id: String in DirAccess.get_directories_at(CARTELLA):
+		var s: SchedaMezzo = SchedaMezzo.di(StringName(id))
+		for nome: Variant in s.grezza.get("torrette_mobili", []) if s != null else []:
+			if String(nome).begins_with("TAIL"):
+				verifica(DatiAerei.di(StringName(id)).get("postazioni", []).any(func(p: Dictionary) -> bool: return p.get("torretta", "") == nome),
+					"%s: «%s» gira ma chi gioca non ci si può mettere" % [id, nome])
+
+
 ## i mitraglieri che sparano da soli dicono dove stanno puntando
 func prova_chi_spara_da_solo_dice_dove() -> void:
 	var a: Aereo = _aereo("b25", &"")
