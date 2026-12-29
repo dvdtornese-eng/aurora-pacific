@@ -188,6 +188,29 @@ func prova_mappa_e_pausa() -> void:
 	_via(b)
 
 
+## «Modifica la scena» sulla mappa grande: solo sul sito; il dito sul tasto porta alla Regia, altrove chiude come sempre
+func prova_modifica_la_scena_dalla_mappa() -> void:
+	for formato: String in ["iphone-in-piedi", "iphone-di-lato", "ipad-di-lato"]:
+		var b: Banco = _banco(formato)
+		b.ui.apri_mappa()
+		var m: MappaIntera = b.ui.mappa
+		verifica(not m.regia and not m.tasto().has_area(), "%s: fuori dal sito il tasto non c'è" % formato)
+		m.regia = true
+		var t: Rect2 = m.tasto()
+		verifica(m.area.encloses(t) and t.size.y >= 44.0 and m.testi_stretti().is_empty(), "%s: il tasto sta nello schermo ed è grande da toccare" % formato)
+		verifica(t.get_center().distance_to(m.sullo_schermo(m.centro)) > m.sullo_schermo(m.centro + Vector2(m.raggio, 0)).x - m.sullo_schermo(m.centro).x,
+				"%s: il tasto non copre la mappa" % formato)
+		var premuto: Array[int] = [0]
+		m.modifica.disconnect(m.modifica.get_connections()[0]["callable"])
+		m.modifica.connect(func() -> void: premuto[0] += 1)
+		_aspetta(b, 0.5)
+		b.dito(0, t.get_center(), true)
+		b.dito(0, t.get_center(), false)
+		verifica(premuto[0] == 1 and not m.in_chiusura, "%s: il dito sul tasto chiede la Regia, non chiude la mappa" % formato)
+		b.ui.chiudi_mappa()
+		_via(b)
+
+
 ## i confini sono quelli veri della battaglia: la linea sta dove l'aereo si ferma, la spia si accende prima
 func prova_confini() -> void:
 	var dati: Dictionary = Modi.missione(&"atollo", {"scenario": "midway", "aereo": "f4f", "seme": 1})
