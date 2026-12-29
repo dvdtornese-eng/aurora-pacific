@@ -94,11 +94,13 @@ fs.rmSync(SITO + '-pesante', { recursive: true, force: true });
 const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; "
   + "font-src 'self' data:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
 const TIPI = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
-let chiesti = [], guastaLinea = false, senzaAccesso = false, spariti = false, lenta = false, muta = false, senzaMotore = false;
+let chiesti = [], guastaLinea = false, senzaAccesso = false, spariti = false, lenta = false, muta = false, senzaMotore = false, serverGiu = false;
 const rotti = new Set(), ammutoliti = new Set();
 const servitore = http.createServer((rq, rs) => {
   const via = decodeURIComponent(rq.url.split('?')[0]);
   if (senzaAccesso && via.includes('/pezzi/')) { rs.writeHead(302, { Location: '/?torna=x' }); rs.end(); return; }
+  // il server in affanno risponde con la sua pagina d'errore: non è l'accesso perso
+  if (serverGiu && via.includes('/pezzi/')) { rs.writeHead(503, { 'Content-Type': 'text/html' }); rs.end('<h1>torna tra poco</h1>'); return; }
   if (via === '/gioco/apri-brotli') { const parti = []; rq.on('data', (b) => parti.push(b)).on('end', () => rs.end(zlib.brotliDecompressSync(Buffer.concat(parti)))); return; }
   if (via === '/') { rs.writeHead(200, { 'Content-Type': 'text/html' }); rs.end('<h1>ingresso</h1>'); return; }
   if (spariti && via.includes('/pezzi/aerei-f4f')) { rs.writeHead(404); rs.end(); return; }
@@ -636,6 +638,18 @@ try {
     chiede ? await z.textContent('#nota') : 'nessun avviso');
   await lunga.close();
   senzaAccesso = false;
+
+  const affanno = await nuovo();
+  const va = await affanno.newPage();
+  await va.goto(URL_GIOCO);
+  await va.waitForSelector('#attesa', { state: 'detached', timeout: 20000 });
+  serverGiu = true;
+  await va.evaluate(() => window.auroraPagina.chiediPacchetto('aerei-f4f'));
+  await va.waitForTimeout(2500);
+  serverGiu = false;
+  const passato = await va.waitForFunction(() => window.auroraPagina.statoPacchetto('aerei-f4f') === 2, null, { timeout: 30000 }).then(() => true, () => false);
+  prova('errore del server a gioco aperto: non chiede di rientrare e riprova da sé', passato && !(await va.$('#attesa.guasto')), String(await va.evaluate(() => window.auroraPagina.statoPacchetto('aerei-f4f'))));
+  await affanno.close();
 
   const altro = await nuovo();
   const q = await altro.newPage();
