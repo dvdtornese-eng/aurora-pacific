@@ -64,6 +64,7 @@ var secondo: Secondo = Secondo.new()          ## carrello, flap, decollo e atter
 var benzina: Benzina = Benzina.new()          ## il serbatoio di chi gioca e il rifornimento a terra
 var postazioni: Postazioni = Postazioni.new()  ## le torrette e il traguardo dei grandi aerei, e chi porta l'aereo intanto
 var infinita: Infinita = null                 ## la regia delle battaglie che non finiscono; null in tutte le altre
+var resistenza_nuova: bool = false                     ## quanto reggono aerei e navi dal 29/12 (tiro.json «battaglia_aperta»): nella Battaglia aperta, e dove la missione la chiede
 var congedati: Array[Aereo] = []              ## chi è caduto e il cui posto è stato ripreso da altri (Riserve), finché qualcuno può averlo in mente
 var congedati_al: Array[int] = []
 var volo_fisico: AiutiVolo = null             ## con quali aiuti vola il giocatore sul modello fisico; null = volo arcade
@@ -177,6 +178,8 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	if _dati.has("infinita"):
 		infinita = Infinita.new()
 		infinita.prepara(_dati["infinita"], seme)
+	resistenza_nuova = infinita != null or bool((_dati.get("regole", {}) as Dictionary).get("resistenza_nuova", false))
+	if resistenza_nuova:
 		colpi.letalita /= float(armi.aperta["resistenza_aerei"])   # gli aerei reggono di più (Davide, 29/12), l'aiuto al tiro no
 	benzina.prepara(self, _dati)          # dopo ponti, batterie e installazioni: «casa» vuol dire una pista dei nostri
 
@@ -1225,7 +1228,7 @@ func _nave_presa(n: Nave, quante: int, dove: Vector3, chi: int, vale: float = 1.
 	if mio:
 		_apri_al_giocatore(n)
 	var bombe: float = quante
-	if mio and infinita != null:
+	if mio and resistenza_nuova:
 		bombe = vale / float(armi.aperta["bombe_per_affondare"].get(String(n.classe), 3)) * n.resiste
 		if n.integrita <= float(armi.aperta["raffiche_fondo"]) + 0.001:
 			bombe = n.resiste                 # ridotta fin dove arrivano le raffiche, ne basta una
@@ -1242,7 +1245,7 @@ func _nave_presa(n: Nave, quante: int, dove: Vector3, chi: int, vale: float = 1.
 
 const PASSI_RAFFICA: int = 15    ## colpi più vicini di così (un quarto di secondo) sono lo stesso tratto «sotto tiro»
 
-## le raffiche di chi gioca nella Battaglia aperta (Davide, 29/12): conta quanto a lungo la nave resta sotto i colpi, così vale per ogni
+## le raffiche di chi gioca, con la resistenza nuova (Davide, 29/12): conta quanto a lungo la nave resta sotto i colpi, così vale per ogni
 ## aereo. Mezza nave in 5, 10 o 15 minuti di passaggi normali (3 s a segno ogni 30); accendono fuochi, zittiscono pezzi, non affondano
 func _raffica_su_nave(n: Nave, dove: Vector3) -> void:
 	var passi: int = mini(passo_n - n.sotto_tiro, PASSI_RAFFICA)
@@ -1390,7 +1393,7 @@ func _traduci() -> void:
 		var e: Evento = evento(Evento.Tipo.COLPO_NAVE, colpi.nave_dove[i], navi[colpi.nave_quale[i]].id, colpi.nave_da[i])
 		e.verso = colpi.nave_verso[i]
 		e.forza = 12.7
-		if infinita != null and colpi.nave_da[i] == giocatore.id:
+		if resistenza_nuova and colpi.nave_da[i] == giocatore.id:
 			_raffica_su_nave(navi[colpi.nave_quale[i]], colpi.nave_dove[i])
 	for e: Evento in eventi:
 		storia.ascolta(e, self)
