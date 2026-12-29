@@ -638,6 +638,9 @@ func _passo_di_chi_e_davanti() -> float:
 	var giusta: float = coda_nemico if meglio.pare_nemico(io) else CODA_AMICO
 	var troppo: float = io.pos.distance_to(meglio.pos) - giusta
 	volo.serrato = clampf((-troppo / giusta - 0.25) * 2.0, 0.0, 1.0)
+	if duello_vivo and meglio.pare_nemico(io):      # nel duello si rallenta prima, se no lo si supera appena gli si arriva addosso
+		var serra: Array = duello["inseguimento"]["serra_m"]
+		volo.serrato = clampf((float(serra[0]) - io.pos.distance_to(meglio.pos)) / (float(serra[0]) - float(serra[1])), 0.0, 1.0)
 	if meglio.pare_nemico(io):
 		volo.tetto_turbo = meglio.vel.dot(muso) + CODA_TURBO + maxf(0.0, troppo) * CODA_SCATTO
 	if meglio.passo_coda > 0.0:
