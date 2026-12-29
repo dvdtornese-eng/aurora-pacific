@@ -93,7 +93,7 @@
         {"id": "harris", "tipo": "trasporto", "classe": "trasporto", "posto": [0, 0], "nomi": ["Harris", "Zeilin", "Heywood"], "resiste": 3},
         {"id": "benham", "tipo": "sims", "classe": "cacciatorpediniere", "posto": [-900, -300], "nomi": ["Benham", "Maury", "Aylwin"], "resiste": 3}
       ]},
-    {"id": "turner_2", "nome": "Secondo convoglio americano", "parte": "usa", "compito": "sbarca", "distanza_m": 750, "vira_m": 250, "largo": [-8000, -4950], "inizio": [-7990, -4970], "rotta": 215, "nodi": 20, "base": [-9000, -5600], "rinascono": [[-9100, -5900], [-9600, -5600]], "rinasce_s": 120,
+    {"id": "turner_2", "nome": "Secondo convoglio americano", "parte": "usa", "compito": "sbarca", "distanza_m": 750, "vira_m": 250, "largo": [-7900, -5200], "inizio": [-7890, -5220], "rotta": 215, "nodi": 20, "base": [-9100, -5700], "rinascono": [[-9100, -5900], [-9600, -5600]], "rinasce_s": 120,
       "navi": [
         {"id": "neville", "tipo": "trasporto", "classe": "trasporto", "posto": [0, 0], "nomi": ["Neville", "Fuller", "Barnett"], "resiste": 3}
       ]}
