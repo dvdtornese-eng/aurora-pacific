@@ -83,7 +83,7 @@ func prova_guasto_voluto() -> void:
 	m.casa.tasto_vola.position.x += 300.0
 	verifica(not _difetti(m._ui, area).is_empty(), "guasto voluto: un tasto fuori si vede")
 	m.impagina()
-	m.casa.tasto_vola.position = m.casa.tasto_volo.position
+	(m.casa.tasti[&"hangar"] as Control).position = (m.casa.tasti[&"campagna"] as Control).position      # VOLA sta dentro la sua carta: si accavallano due carte
 	verifica(_difetti(m._ui, area).any(func(t: String) -> bool: return t.begins_with("si sovrappongono")), "guasto voluto: la sovrapposizione si vede")
 	m.impagina()
 	m.casa.tasto_vola.add_theme_font_size_override("font_size", 90)

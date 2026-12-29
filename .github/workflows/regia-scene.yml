@@ -1,4 +1,4 @@
-# Le scene salvate dalla Regia (regia/scene/): si mettono insieme e si caricano accanto al gioco, senza rifare il gioco.
+# Le scene e le missioni salvate dalla Regia (regia/): si mettono insieme e si caricano accanto al gioco, senza rifare il gioco.
 name: Pubblica le scene della Regia
 
 on:
@@ -6,7 +6,9 @@ on:
     branches: [main]
     paths:
       - 'regia/scene/**'
+      - 'regia/missioni/**'
       - 'laboratorio/online/scene.mjs'
+      - 'laboratorio/campagne.mjs'
       - '.github/workflows/regia-scene.yml'
   workflow_dispatch:
 

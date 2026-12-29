@@ -18,7 +18,7 @@ func _init() -> void:
 	name = "Battaglie"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_velo.name = "Velo"
-	_velo.color = Color(TemaUI.NOTTE, 0.42)
+	_velo.color = Color(TemaUI.NOTTE, 0.55)
 	_velo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_velo)
 	_indietro.name = "Indietro"
@@ -67,12 +67,14 @@ func impagina() -> void:
 	_indietro.size = Vector2(lato, lato)
 	_indietro.position = area.position
 	var largo: float = area.size.x - lato - spazio * 1.5
-	KitMenu.adatta(_titolo, Traduzioni.t("CHOOSE YOUR FLIGHT"), TemaUI.voci(), 26.0, largo, p)
+	KitMenu.adatta(_titolo, Traduzioni.t("CHOOSE YOUR FLIGHT"), TemaUI.azione(), 34.0, largo, p)
 	_titolo.add_theme_color_override("font_shadow_color", Color(TemaUI.NOTTE, 0.7))
 	_titolo.size = Vector2(largo, lato)
 	_titolo.position = area.position + Vector2(lato + spazio * 1.5, 0.0)
 	var resto: Rect2 = Rect2(area.position.x, area.position.y + lato + spazio * 1.5, area.size.x, area.size.y - lato - spazio * 1.5)
-	var posti: Array[Rect2] = _posti(carte.size(), resto, spazio, p)
+	# le carte pendono: di tanto restano dentro i margini
+	var sporge: float = CartaArte.PENDENZA * resto.size.y * (0.5 if resto.size.x >= resto.size.y else 0.25) * 0.5
+	var posti: Array[Rect2] = _posti(carte.size(), resto.grow_individual(-sporge, 0.0, -sporge, 0.0), spazio, p)
 	var missione: Dictionary = SceltaVolo.dati_missione(SceltaVolo.missione_campagna)
 	for i: int in carte.size():
 		carte[i].position = posti[i].position
