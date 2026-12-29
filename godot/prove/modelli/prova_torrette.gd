@@ -103,6 +103,42 @@ func prova_le_canne_vanno_dove_si_spara() -> void:
 			v.queue_free()
 
 
+## dal posto si deve vedere fuori: nel Ki-21 il mitragliere di ventre guardava da dentro la pancia e vedeva solo lamiera, e le
+## torrette dorsali che puntavano in alto scendevano con l'occhio nella fusoliera, a schermo nero (29/12)
+func prova_dal_posto_si_vede_fuori() -> void:
+	for id: String in DirAccess.get_directories_at(CARTELLA):
+		for versione: StringName in _versioni(id):
+			var a: Aereo = _aereo(id, versione)
+			a.assetto = Quaternion.IDENTITY
+			var armamento: Armi.Armamento = (a.danni as Danni).armamento
+			if armamento.torrette.is_empty():
+				continue
+			var v: VistaAereo = _vista(a)
+			var campo: CampoVisivo = null
+			for t: Armi.Torretta in armamento.torrette:
+				# al centro del settore, ma mai a picco: la camera tiene l'alto in su. Le dorsali anche a 45° verso l'alto
+				var mire: Array[Vector3] = [t.asse.normalized()]
+				if absf(t.asse.y) > 0.8:
+					mire = [Vector3(0.0, signf(t.asse.y) * 0.6, 0.8).normalized()]
+				if t.asse.y > 0.8:
+					mire.append(Vector3(0.0, 0.7, 0.7).normalized())
+				for dove: Vector3 in mire:
+					t.verso = dove
+					_ferma(v)
+					var occhio: Vector3 = v.global_transform.affine_inverse() * v.occhio_alle_canne(t.nome, dove)
+					if campo == null:
+						campo = CampoVisivo.new(v, false)
+					var lato: Vector3 = dove.cross(Vector3.UP).normalized()
+					var su: Vector3 = lato.cross(dove).normalized()
+					var coperti: int = 0
+					for i: int in 35:
+						var raggio: Vector3 = (dove + lato * (i % 7 - 3) * 0.12 + su * (i / 7 - 2) * 0.12).normalized()
+						coperti += 0 if campo.nel_vuoto(occhio, raggio, 2.5) else 1
+					verifica(coperti <= 26, "%s «%s»: puntando %s la lamiera copre la mira (%d raggi su 35)" % [id, t.nome, dove, coperti])
+				t.verso = Vector3.ZERO
+			v.queue_free()
+
+
 ## i mitraglieri che sparano da soli dicono dove stanno puntando
 func prova_chi_spara_da_solo_dice_dove() -> void:
 	var a: Aereo = _aereo("b25", &"")

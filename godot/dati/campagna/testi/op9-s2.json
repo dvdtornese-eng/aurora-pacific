@@ -32,7 +32,7 @@
   "op9-s2.radio.cerchi": {"voce": "due", "en": "Red circles on the wings! This one's got no ticket!", "it": "Cerchi rossi sulle ali! Questo non ha il biglietto!"},
   "op9-s2.radio.si_butta": {"voce": "banjo", "en": "One of them is diving! He's not ours!", "it": "Uno si butta giù! Non è dei nostri!"},
   "op9-s2.radio.capolinea": {"voce": "due", "en": "End of the line.", "it": "Capolinea."},
-  "op9-s2.radio.nessuno_guarda": {"voce": "io", "en": "He flew behind them for miles. Not one of them turned around.", "it": "È stato dietro di loro per chilometri. Nessuno si è voltato."},
+  "op9-s2.radio.nessuno_guarda": {"voce": "io", "en": "He flew behind them for miles. Not one of them turned around.", "it": "È stato dietro di loro per miglia. Nessuno si è voltato."},
   "op9-s2.radio.trovarli": {"voce": "banjo", "en": "We can't shoot while you're all mixed together. You have to find them first.", "it": "Noi non possiamo sparare, se siete tutti insieme. Dovete trovarli voi."},
   "op9-s2.radio.due_voli": {"voce": "banjo", "en": "Two flights at once! From the south, three bombers. From the west, four fighters.", "it": "Due voli insieme! Da sud, tre bombardieri. Da ovest, quattro caccia."},
   "op9-s2.radio.io_a_ovest": {"voce": "due", "en": "I'll go west. You count the bombers.", "it": "Io vado a ovest. Tu conta i bombardieri."},

@@ -71,6 +71,17 @@ impacchetta();
 const CONFIG = JSON.parse(/id="configurazione">(.*?)<\/script>/s.exec(fs.readFileSync(path.join(SITO, 'index.html'), 'utf8'))[1]);
 prova('la copia brotli si fa per ogni pacchetto che ci guadagna, e solo per quello', !!CONFIG.pacchetti['navi-prova'].br && !CONFIG.pacchetti['aerei-f4f'].br);
 prova('ciò che non cambia non si ricomprime, ciò che non serve più si butta', tenute() === dopoUno, fs.readdirSync(DISPENSA).length + ' in dispensa');
+// una modifica piccola in mezzo a un file fa riscaricare solo i tratti toccati, anche se tutto ciò che segue scorre
+{
+	const nomi = () => JSON.parse(/id="configurazione">(.*?)<\/script>/s.exec(fs.readFileSync(path.join(SITO, 'index.html'), 'utf8'))[1]).file['index.pck'].pezzi.map((p) => p.nome);
+	const prima = new Set(nomi());
+	fs.writeFileSync(path.join(ESPORTATO, 'index.pck'), Buffer.concat([dati['index.pck'].subarray(0, 5e6), Buffer.from('una riga nuova'), dati['index.pck'].subarray(5e6)]));
+	impacchetta();
+	const nuovi = nomi().filter((n) => !prima.has(n));
+	prova('dopo un aggiornamento piccolo restano buoni quasi tutti i pezzi', prima.size > 10 && nuovi.length >= 1 && nuovi.length <= 3, `${nuovi.length} nuovi su ${prima.size}`);
+	fs.writeFileSync(path.join(ESPORTATO, 'index.pck'), dati['index.pck']);
+	impacchetta();
+}
 // un pacchetto troppo pesante, o di un tipo a cui nessuno ha messo un tetto, non si pubblica
 for (const [nome, byte] of [['navi-pesante', 9.2e6], ['mistero', 1000]]) {
 	const f = path.join(ESPORTATO, 'pacchetti', nome + '.pck');
@@ -113,17 +124,17 @@ const servitore = http.createServer((rq, rs) => {
   if (muta && via === '/gioco/') b = Buffer.from(b.toString().replace('"versione":', '"silenzio":1500,"versione":'));
   const testa = { 'Content-Type': TIPI[path.extname(f)] || 'application/octet-stream', 'Content-Length': b.length };
   if (path.extname(f) === '.html') testa['Content-Security-Policy'] = CSP;
-  // linea che cade: ogni pezzo dispari la prima volta si ferma a metà, il primo del motore risponde con un errore
+  // linea che cade: un pezzo su due la prima volta si ferma a metà, il primo del motore risponde con un errore
   if (guastaLinea && via.includes('/pezzi/') && !rotti.has(via)) {
     rotti.add(via);
-    if (/motore-.*-00/.test(via)) { rs.writeHead(503); rs.end(); return; }
-    if (/-0[13]\.bin$/.test(via)) { rs.writeHead(200, testa); rs.write(b.subarray(0, b.length >> 1)); setTimeout(() => rs.destroy(), 60); return; }
+    if (via.includes('motore-') && ![...rotti].slice(0, -1).some((v) => v.includes('motore-'))) { rs.writeHead(503); rs.end(); return; }
+    if (rotti.size % 2) { rs.writeHead(200, testa); rs.write(b.subarray(0, b.length >> 1)); setTimeout(() => rs.destroy(), 60); return; }
   }
   // linea muta, senza nessun errore (rete debole): un pezzo non risponde mai, l'altro si ferma a metà e resta aperto
   if (muta && via.includes('/pezzi/') && !ammutoliti.has(via)) {
     ammutoliti.add(via);
-    if (/-00\.bin$/.test(via)) return;
-    if (/-01\.bin$/.test(via)) { rs.writeHead(200, testa); rs.write(b.subarray(0, b.length >> 1)); return; }
+    if (!(ammutoliti.size % 2)) rs.writeHead(200, testa), rs.write(b.subarray(0, b.length >> 1));
+    return;
   }
   rs.writeHead(200, testa);
   // rete lenta: circa 100 KB al secondo per richiesta (fino a sei insieme: sotto la soglia della pagina); appena torna buona scende il resto
@@ -554,7 +565,7 @@ try {
     if (rotto) {
       const tasto = l.locator('#attesa.guasto #riprova');
       await tasto.waitFor({ timeout: 20000 });
-      prova('se brotli non si apre lo dice', chiesti.some((n) => n.includes('-br-')), await l.textContent('#nota'));
+      prova('se brotli non si apre lo dice', chiesti.some((n) => n.endsWith('-br.bin')), await l.textContent('#nota'));
       // i pezzi brotli del primo tentativo possono essere ancora in viaggio: si azzera quando tacciono, se no si contano nel secondo
       for (let n = -1; n !== chiesti.length;) { n = chiesti.length; await l.waitForTimeout(500); }
       chiesti = [];
@@ -563,7 +574,7 @@ try {
     await l.waitForFunction(() => window.__arrivati, null, { timeout: 30000 });
     const b = await interi(l);
     prova(rotto ? 'e riprovando prende la copia di sempre' : 'chi apre brotli scarica solo la copia leggera, e intera', b['index.wasm'] === sha(dati['index.wasm']) && b['index.pck'] === sha(dati['index.pck'])
-      && chiesti.length > 0 && chiesti.every((n) => n.includes('-br-') !== rotto), `${chiesti.length} pezzi${rotto ? '' : await l.evaluate(() => window.__vero) ? ', aperti dal browser' : ', aperti dalla prova'}`);
+      && chiesti.length > 0 && chiesti.every((n) => n.endsWith('-br.bin') !== rotto), `${chiesti.length} pezzi${rotto ? '' : await l.evaluate(() => window.__vero) ? ', aperti dal browser' : ', aperti dalla prova'}`);
     await leggero.close();
   }
 

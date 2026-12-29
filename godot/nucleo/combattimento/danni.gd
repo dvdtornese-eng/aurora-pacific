@@ -524,6 +524,8 @@ func _resa(i: int) -> float:
 func salute() -> float:
 	if fuori_combattimento():
 		return 0.0
+	if fuoco <= 0.0 and salute_pilota >= 1.0 and integ == pieni:      # intatto (quasi tutti, quasi sempre): il conto darebbe 1
+		return 1.0
 	var peggio: float = 1.0
 	var somma: float = 0.0
 	var quante: int = 0
