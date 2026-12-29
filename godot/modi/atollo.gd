@@ -10,6 +10,7 @@ const CARTELLA: String = "res://dati/modi/"
 const MAI: float = 1.0e9
 ## stelle del debriefing: episodi vinti
 const STELLE: Array[int] = [3, 8, 15]
+const ELIDE: Dictionary[String, String] = {"it": "la %s", "fr": "le %s"}      ## davanti a una vocale l'articolo si accorcia
 const MITRAGLIERE: Dictionary[String, String] = {"usa": "mitragliere_127", "giappone": "mitragliere_25"}
 const RUOLI: Dictionary[String, String] = {"bombarda": "bombardiere", "picchiata": "picchiatore", "silura": "silurante", "mitraglia": "caccia", "atterra": "bombardiere",
 	"ricognizione": "bombardiere"}
@@ -114,6 +115,8 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	var noi: String = ScritturaModi.parte_di(s["aereo"])
 	var loro: String = ScritturaModi.contro(noi)
 	var q: Dictionary = coi_tipi(scenario(s["scenario"]), loro, int(s.get("mano", s["seme"])))
+	if s.get("computer", false):
+		q = _sul_computer(q)
 	var amb: Dictionary = q["ambiente"]
 	if q.has("cieli"):
 		amb = amb.merged(ScritturaModi.uno(q["cieli"], caso), true)
@@ -138,13 +141,25 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 		"teatro": q["luogo"], "ambiente": amb, "durata_prevista_s": [300, 3600],
 		"area": (q["area"] as Dictionary).merged({"richiamo": "atollo.radio.torna"}),
 		"regole": {"attaccanti_sul_giocatore_max": 2, "bombe_giocatore": q["bombe_giocatore"]},
-		"punti": q["punti"], "giocatore": io, "gruppi": _gruppi(s, q, noi, loro), "navi": navi, "bersagli": q["edifici"], "contraerea": cannoni, "agenti": agenti,
+		"punti": q["punti"], "luoghi": q.get("luoghi", []), "giocatore": io, "gruppi": _gruppi(s, q, noi, loro), "navi": navi, "bersagli": q["edifici"], "contraerea": cannoni, "agenti": agenti,
 		"obiettivi": obiettivi,
 		"esito": {"vittoria": {"se": {"tipo": "tempo", "secondi": MAI}, "attesa_s": 1}, "sconfitta": {"se": caduto, "attesa_s": 7}},
 		"stelle": range(1, 4).map(func(n: int) -> Dictionary: return {"testo": "atollo.stella.%d" % n, "se": {"tipo": "tempo", "secondi": MAI}}),
 		"inneschi": [ScritturaModi.innesco("via", {"tipo": "tempo", "secondi": 1.0}, [{"tipo": "contraerea", "stato": "fuoco"}, ScritturaModi.radio("atollo", "via_" + noi, "gregario")])],
 		"infinita": _regia(q, noi, loro, episodi),
 	}
+
+
+## sul computer c'è posto per più aerei che sul telefono: tetto più alto e ondate più fitte (Davide, 29/12)
+static func _sul_computer(q: Dictionary) -> Dictionary:
+	var c: Dictionary = q.get("computer", {})
+	if c.is_empty():
+		return q
+	var ondate: Dictionary = {}
+	for parte: String in q["ondate"]:
+		var o: Dictionary = q["ondate"][parte]
+		ondate[parte] = o.merged({"ogni_s": c["ogni_s"], "in_volo_insieme": int(o["in_volo_insieme"]) + int(c["in_volo_insieme"])}, true)
+	return q.merged({"tetto_aerei": c["tetto_aerei"], "ondate": ondate}, true)
 
 
 static func _regia(q: Dictionary, noi: String, loro: String, episodi: Array) -> Dictionary:
@@ -173,7 +188,11 @@ static func _flotte(q: Dictionary, navi: Array, cannoni: Array) -> Array:
 			var classe: String = x["classe"]
 			navi.append({"id": x["id"], "tipo": x["tipo"], "classe": classe, "parte": f["parte"], "pos": p.map(func(n: float) -> float: return roundf(n)), "rotta": f["rotta"],
 				"nodi": 0 if f["compito"] == "sbarca" else f["nodi"], "resiste": x["resiste"],
-				"compito": {"tipo": "naviga", "schiva_m": 0 if classe in ["trasporto", "petroliera"] else (2500 if classe == "portaerei" else 900)}})
+				"compito": {"tipo": "naviga", "schiva_m": 0 if classe in ["trasporto", "petroliera"] else f.get("schiva_m", 2500 if classe == "portaerei" else 900)}})
+			if f.has("vira_m"):                  # due flotte in poco mare: tutte virano allo stesso modo, più strette del vero
+				navi[-1]["vira_m"] = f["vira_m"]
+			if x.has("nomi"):                    # il nome sullo schermo è il suo, non quello del modello; quella che la sostituisce ha il prossimo
+				navi[-1].merge({"nomi": x["nomi"], "insegna": (x["nomi"][0] as String).to_upper()})
 			if x.has("presa"):                   # all'inizio brucia già: tante bombe le ha prese prima che chi gioca arrivasse
 				navi[-1]["presa"] = x["presa"]
 			# armate per tipo: portaerei, corazzate e incrociatori hanno pesanti e leggere; i cacciatorpediniere americani i 127 (tirano anche
@@ -246,13 +265,27 @@ static func _episodi(q: Dictionary, noi: String, loro: String) -> Array:
 	r.append({"id": "assi", "pista": "difesa", "peso": 1, "dal_s": 60, "punti": 900, "segna": ["assi"], "gruppo": "assi", "quanti": q["assi"][loro]["quanti"], "da": q["cacciatori"][loro]["da"], "m": 3300, "su": 80, "largo": 70,
 		"riesce": ScritturaModi.tutte([ScritturaModi.passati("assi", 2.0), ScritturaModi.finiti(["assi"])]), "fallisce": ScritturaModi.passati("assi", 170.0)})
 	for e: Dictionary in q["episodi"][noi]:
-		r.append(_dello_scenario(e))
+		if e["che"] != "affonda" or (e["su"] as Array).size() > 1:
+			r.append(_dello_scenario(e))
+			continue
+		var nomi: Array = _nomi(q, e["su"][0])
+		for k: int in nomi.size():                 # affondata la Akagi non si chiede più di affondare la Akagi: la nave che arriva al suo posto ha il suo obiettivo
+			r.append(_dello_scenario(e.merged({"nome": nomi[k]} if k == 0 else {"id": "%s_%d" % [e["id"], k + 1], "nome": nomi[k], "subito": false}, true)))
 	for e: Dictionary in r:
 		var frasi: String = e.get("frasi", _frasi_di(q, e))
 		e["via"] = ["atollo.radio.%s_1" % frasi, "atollo.radio.%s_2" % frasi]
 		e["bene"] = ["atollo.radio.bene_1", "atollo.radio.bene_2", "atollo.radio.bene_3"]
 		e["male"] = ["atollo.radio.male_1", "atollo.radio.male_2"]
 	return r
+
+
+## i nomi di una nave dello scenario: il suo e quelli di chi la sostituirà
+static func _nomi(q: Dictionary, nave: String) -> Array:
+	for f: Dictionary in q["flotte"]:
+		for x: Dictionary in f["navi"]:
+			if x["id"] == nave:
+				return x.get("nomi", [nave.capitalize()])
+	return [nave.capitalize()]
 
 
 ## quanti aerei deve avere ancora un'ondata perché valga la pena parlarne: un trasporto e un ricognitore volano da soli
@@ -306,7 +339,10 @@ static func testi_obiettivi(d: Dictionary, frasi: Dictionary) -> Dictionary:
 			continue
 		var t: Dictionary = {}
 		for lingua: String in frasi[chiave]:
-			t[lingua] = (frasi[chiave][lingua] as String) % e["nome"]
+			var frase: String = frasi[chiave][lingua]
+			if ELIDE.has(lingua) and (e["nome"] as String)[0] in "AEIOU":
+				frase = frase.replace(ELIDE[lingua], "l'%s")      # «Affonda l'Astoria»
+			t[lingua] = frase % e["nome"]
 		r["atollo.obiettivo." + e["id"]] = t
 	return r
 

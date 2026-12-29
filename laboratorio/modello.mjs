@@ -180,7 +180,7 @@ export function controlla(d, r = {}) {
     for (const w of l.giro || []) {
       for (const t of [w.tipo, w.scorta?.tipo, w.insidia?.tipo]) if (t) aereoBuono(t, w.id);
       for (const s of w.da || []) sorgente(s, parte, w.id);
-      if (w.dal_largo && !punti[w.dal_largo]) dice('errore', `${w.id}: il punto «${w.dal_largo}» non esiste`);
+      for (const b of [w.dal_largo ?? []].flat()) if (!punti[b]) dice('errore', `${w.id}: il punto «${b}» non esiste`);      // uno o più ingressi
       if (['ricognizione', 'atterra'].includes(w.compito)) {      // non attaccano nessuno: vanno in un punto
         for (const b of w.bersagli || []) if (!punti[b]) dice('errore', `${w.id}: il punto «${b}» non esiste`);
         continue;

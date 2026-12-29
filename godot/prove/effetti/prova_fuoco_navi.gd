@@ -94,11 +94,14 @@ func _minuto(metri: float, terra: bool, sola: bool) -> void:
 	palco.queue_free()
 
 
+## lampi e linee si contano sulla portaerei da sola: nella mappa nuova le navi sono così vicine che le bocche vanno a quelle più accosto.
+## Gli scoppi davanti a chi gioca invece sono di tutta la flotta (29/12)
 func prova_una_portaerei_a_1500_metri() -> void:
-	_minuto(1500.0, false, false)
+	_minuto(1500.0, false, true)
 	verifica(lampi / SECONDI >= LINEE_PRIMA * 2.0, "lampi almeno il doppio di prima (%.1f al secondo)" % (lampi / SECONDI))
 	verifica(linee / SECONDI >= LINEE_PRIMA * 1.7 and linee / SECONDI <= 4.6, "linee circa il doppio (%.1f al secondo)" % (linee / SECONDI))
 	verifica(insieme <= 5 and insieme >= 4, "e in cielo mai più di 5 insieme (%d)" % insieme)
+	_minuto(1500.0, false, false)
 	verifica(scoppi / SECONDI >= SCOPPI_PRIMA * 1.8 and scoppi / SECONDI <= 8.0, "scoppi il doppio (%.1f al secondo)" % (scoppi / SECONDI))
 	verifica(FuocoDiBordo.CANNE == 48 and FuocoDiBordo.POSTI[&"portaerei"] == 16, "le bocche restano quelle: aumenta il ritmo")
 

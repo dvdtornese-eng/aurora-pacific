@@ -253,6 +253,16 @@ vuoto, almeno 15 dB (`prova_gli_spari_sono_colpi_di_ferro`, che ferma anche il t
 motore e si capisce da che parte è (misura `sirena`). La voce alla radio è 3 dB più bassa: arrivava a +3 dB, il limitatore
 la schiacciava e il mondo non tornava al suo volume.
 
+**La Battaglia aperta (28/12).** L'allarme dei tuoi non dipende dalla distanza: nave o base a 8-16 km erano mute (oltre
+`max`) o sotto il motore. `sirena_mia` e `allarme_mio` (`"sempre": true`, evento `ALLARME` → `ai_miei`) stanno alla loro
+`unit` sulla direzione vera e calano al massimo di 8 dB, con una pausa loro: la sirena di un nemico non le mangia.
+L'abbattimento sotto un radiogramma scende di 4 dB e non di 16 (`conferme.radio_db`); i colpi a segno restano com'erano,
+alzati coprivano le voci. Il caccia che cade ancora intero si vede scoppiare e ora si sente dal suo posto, col ritardo del
+suono (`ABBATTUTO` → `scoppia`, scheda `scoppio_caduto`). La scena `atollo`
+registra la partita vera col pilota delle prove e `analizza.py` ci guarda picco e volume, motore contro tutto il resto dal
+telefono, musica dall'inizio e al passo, abbattimenti che si staccano (`--solo atollo`; guasti `conferme_fioche`,
+`sirena_corta`).
+
 **Da vicino resta il suo volume.** `max_db` di Godot è un tetto assoluto: a 0, uno scoppio a 20 metri usciva a tutto volume
 qualunque fosse il suo `db`. Ora cresce al massimo di 3 dB dentro `unit` (`prova_da_vicino_resta_il_suo_volume`), e le varianti
 dello stesso suono stanno entro 3,5 dB fra loro (una esplosione su tre era 6 dB sopra).

@@ -142,7 +142,9 @@ func prova_lo_scenario_dello_studio_schiera_la_battaglia_aperta() -> void:
 		b.passo(comandi)
 		b.eventi.clear()
 		b.passo_n += 1
-	uguale((m["bersagli"] as Array).size(), del_gioco + 1, "manca l'hangar aggiunto nello studio")
+	# la bozza è fatta sulla mappa di prima (29/12): si gioca la sua, con ciò che c'era e ciò che si è aggiunto nello studio
+	uguale((m["bersagli"] as Array).size(), (q["edifici"] as Array).size(), "gli edifici non sono quelli della bozza")
+	verifica((m["bersagli"] as Array).any(func(x: Dictionary) -> bool: return x["id"] == "hangar_caccia"), "manca l'hangar aggiunto nello studio")
 	verifica((m["contraerea"] as Array).any(func(c: Dictionary) -> bool: return float(c.get("respiro", 0)) == 2.0), "il respiro della contraerea si è perso")
 	Bozza.chiudi()
 	uguale(_edifici(), del_gioco, "chiusa la bozza la battaglia del gioco non è tornata")

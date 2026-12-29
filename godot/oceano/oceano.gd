@@ -38,6 +38,7 @@ var _scafi: Array[Dictionary] = []
 var _rotte: Dictionary[int, RottaNave] = {}      # per nodo: la rotta recente, per la scia in virata
 var _fondale_vecchio: Texture = null
 var _fondale_largo: Texture = null           ## il fondale delle isole attorno che il mare sta leggendo
+var _fondale_vicino: Texture = null
 var _fondale: Image = null
 var _barriera: ImageTexture = null
 # il rettangolo e le quote della mappa: dal pezzo «isole» se li pubblica, altrimenti dal progetto
@@ -203,6 +204,14 @@ func _segui_fondale() -> void:
 		for m: ShaderMaterial in [_mat, _mat_gonna]:
 			m.set_shader_parameter(&"fondale_largo", largo)
 			m.set_shader_parameter(&"fondale_largo_rettangolo", isole.get(&"fondale_largo_rettangolo") if largo != null else Vector4.ZERO)
+	var vicino: Texture = isole.get(&"fondale_vicino") as Texture if isole != null else null
+	if vicino != _fondale_vicino:
+		_fondale_vicino = vicino
+		var rettangoli: PackedVector4Array = isole.get(&"fondale_vicino_rettangoli") if vicino != null else PackedVector4Array()
+		rettangoli.resize(4)
+		for m: ShaderMaterial in [_mat, _mat_gonna]:
+			m.set_shader_parameter(&"fondale_vicino", vicino)
+			m.set_shader_parameter(&"fondale_vicino_rettangoli", rettangoli)
 	if mappa == _fondale_vecchio and rett == _fondale_rett and quote == _fondale_quote:
 		return
 	_fondale_vecchio = mappa

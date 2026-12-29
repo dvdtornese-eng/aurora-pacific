@@ -42,7 +42,10 @@ func _process(_delta: float) -> void:
 		var n: int = quanti.get(m.tipo, 0)
 		if mm == null or n >= POSTI:
 			continue
-		var base: Basis = Basis(m.assetto).scaled(Vector3.ONE * ModelliLeggeri.GRANDI_A_TERRA)
+		var grande: float = ModelliLeggeri.GRANDI_A_TERRA
+		if m is Veicolo:
+			grande *= (m as Veicolo).grandezza     # i mezzi da sbarco restano com'erano (1)
+		var base: Basis = Basis(m.assetto).scaled(Vector3.ONE * grande)
 		if not m.vivo:                      # il relitto resta storto e più basso
 			base = base.rotated(base.z.normalized(), 0.4).scaled(Vector3(1.0, 0.7, 1.0))
 		mm.set_instance_transform(n, Transform3D(base, m.pos))

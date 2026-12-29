@@ -850,7 +850,32 @@ def musica():
     scrivi('radio_honolulu', rms(honolulu(), -19), SR, 1, gira=True)
 
 
-PASSI = (motori, armi, gomme, urti, scoppi, aerei_e_navi, ambiente, sintetici, a_segno, musica)
+def menu():
+    """i suoni della scena del menu: nel browser devono esserci prima del primo volo, quindi si chiamano «ui_» (stanno nel
+    pacchetto di partenza, comune/taglio.gd). Due copie leggere di registrazioni già preparate (per rifarle da sole:
+    --originali qualunque cartella, --solo menu) e il soffio sintetizzato che accompagna il cambio di schermata"""
+    with open(os.path.join(USCITA, 'RISORSE.json'), encoding='utf-8') as f:
+        gia = {r['file']: r for r in json.load(f)['risorse']}
+    for nome, da, gira in (('ui_motore', 'motore_radiale_basso', True), ('ui_passaggio', 'passaggio1', False)):
+        grezzo = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(USCITA, da + '.ogg'), '-ac', '1', '-ar', str(SR),
+                                 '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+        scrivi(nome, np.frombuffer(grezzo, np.float32).astype(np.float64), qualita=0, gira=gira)
+        risorse[-1] = dict(gia[da + '.ogg'], file=nome + '.ogg')
+    # il soffio: rumore dentro una banda che sale da 350 a 2600 Hz (filtro a stato variabile), con l'entrata e l'uscita morbide
+    n = int(0.34 * SR)
+    g = np.random.default_rng(1943)
+    rumore, y = g.normal(0, 1, n), np.zeros(n)
+    basso = banda = 0.0
+    for i in range(n):
+        f = 2 * np.sin(np.pi * 350 * (2600 / 350) ** (i / n) / SR)
+        basso += f * banda
+        banda += f * (rumore[i] - basso - 0.9 * banda)
+        y[i] = banda
+    y *= np.sin(np.pi * np.arange(n) / n) ** 2
+    colpo('ui_passa', y, -12, 0.002, 0.04)
+
+
+PASSI = (motori, armi, gomme, urti, scoppi, aerei_e_navi, ambiente, sintetici, a_segno, musica, menu)
 
 
 def main():

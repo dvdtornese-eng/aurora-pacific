@@ -165,7 +165,7 @@ func _scegli(b: Battaglia, io: Aereo) -> void:
 		if libere <= 0:
 			break
 		var k: int = int(v.y)
-		var sue: int = mini(libere, CANNE_TERRA if v.z > 0.5 else int(POSTI.get(b.navi[k].classe, 4)))
+		var sue: int = mini(libere, CANNE_TERRA if v.z > 0.5 else b.navi[k].canne_vive(int(POSTI.get(b.navi[k].classe, 4))))
 		if v.z > 0.5:
 			a_terra.append(k)
 			canne_terra.append(sue)

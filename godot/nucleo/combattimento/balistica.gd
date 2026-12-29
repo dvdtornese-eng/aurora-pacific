@@ -53,6 +53,9 @@ var _visto: PackedInt32Array = PackedInt32Array()
 var _inversi: Array[Quaternion] = []
 var _prima: PackedVector3Array = PackedVector3Array()
 var _giro: int = 0
+var _centro: PackedVector3Array = PackedVector3Array()      ## le navi scremate (`_screma`): dove sono,
+var _portata: PackedFloat64Array = PackedFloat64Array()     ## fin dove in pianta
+var _cima: PackedFloat64Array = PackedFloat64Array()        ## e fin dove in alto
 
 
 func _init(le_armi: Armi = null) -> void:
@@ -139,6 +142,7 @@ func passo(dt: float, aerei: Array[Aereo], mondo: MondoSim, eventi: Eventi, caso
 	if quanti == 0:
 		return
 	_griglia(dt, aerei)
+	_screma(navi)
 	var caduta: Vector3 = Vector3(0.0, -gravita * dt, 0.0)
 	var i: int = 0
 	while i < quanti:
@@ -254,11 +258,30 @@ func passo(dt: float, aerei: Array[Aereo], mondo: MondoSim, eventi: Eventi, caso
 			i += 1
 
 
-## se il tratto finisce contro una nave dell'altra parte
-func _su_nave(i: int, p0: Vector3, p1: Vector3, navi: Array[Nave]) -> bool:
+## Fin dove arriva ogni nave, una volta a passo: sono i primi conti di `Nave.taglia`, che così non si chiama per le navi lontane
+## (erano migliaia di chiamate a fotogramma, il pezzo più caro del passo). Una nave persa non si prende più: portata sotto zero
+func _screma(navi: Array[Nave]) -> void:
+	_centro.resize(navi.size())
+	_portata.resize(navi.size())
+	_cima.resize(navi.size())
 	for k: int in navi.size():
 		var n: Nave = navi[k]
-		if n.squadra == squadra[i] or squadra[i] < 0 or n.allagamento > 0.8:
+		_centro[k] = n.pos
+		_portata[k] = -1.0 if n.allagamento > 0.8 else n.lunga() * 0.5 + 25.0
+		_cima[k] = n.pos.y + n.alta() + 20.0
+
+
+## se il tratto finisce contro una nave dell'altra parte
+func _su_nave(i: int, p0: Vector3, p1: Vector3, navi: Array[Nave]) -> bool:
+	if squadra[i] < 0:
+		return false
+	for k: int in _portata.size():
+		var r: float = _portata[k]
+		var c: Vector3 = _centro[k]
+		if absf(p1.x - c.x) > r or absf(p1.z - c.z) > r or p1.y > _cima[k]:
+			continue
+		var n: Nave = navi[k]
+		if n.squadra == squadra[i]:
 			continue
 		var t: float = n.taglia(p0, p1)
 		if t >= 0.0:
