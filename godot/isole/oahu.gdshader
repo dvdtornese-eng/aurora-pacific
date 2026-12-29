@@ -98,6 +98,21 @@ float caso(vec2 v) {
 	return fract(sin(dot(v, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
+// rumore calcolato a tre dimensioni (nessuna lettura di foto): sui fianchi ripidi non si stira come le trame viste dall'alto
+float rumore3(vec3 x) {
+	vec3 i = floor(x);
+	vec3 f = x - i;
+	f = f * f * (3.0 - 2.0 * f);
+	uvec3 c = uvec3(ivec3(i));
+	uint k = c.x * 1597u + c.y * 51749u + c.z * 1299709u;
+	vec4 sotto = vec4(float(aria_hash(k) >> 8u), float(aria_hash(k + 1597u) >> 8u), float(aria_hash(k + 51749u) >> 8u),
+			float(aria_hash(k + 53346u) >> 8u));
+	vec4 sopra = vec4(float(aria_hash(k + 1299709u) >> 8u), float(aria_hash(k + 1301306u) >> 8u), float(aria_hash(k + 1351458u) >> 8u),
+			float(aria_hash(k + 1353055u) >> 8u));
+	vec4 v = mix(sotto, sopra, f.z);
+	return mix(mix(v.x, v.y, f.x), mix(v.z, v.w, f.x), f.y) / 16777216.0;
+}
+
 void fragment() {
 	vec2 qui = punto_a_terra(mondo, CAMERA_POSITION_WORLD);
 	vec2 p = qui + origine.xz;
@@ -274,6 +289,35 @@ void fragment() {
 			float basso = 1.0 - smoothstep(150.0, 450.0, h);
 			col = mix(col, vec3(0.060, 0.098, 0.022) * (0.5 + det.r), smoothstep(0.50, 0.68, r.b * 0.40 + det.r * 0.30 + r2.g * 0.20
 					+ due.x * 0.10 + basso * 0.14 - 0.06) * parete * (1.0 - smoothstep(280.0, 520.0, h)));
+		}
+	}
+
+	// ---- fianchi di monti e vulcano da vicino (Battaglia aperta): fuori dalle aree fitte la mappa dei colori ha un punto ogni
+	// 40 m. Massi con la cima chiara e l'ombra sotto, solchi che scendono e ciuffi d'erba, calcolati solo qui
+	if (battaglia && dist < 800.0) {
+		float nitido = (1.0 - smoothstep(420.0, 800.0, dist)) * smoothstep(0.22, 0.65, pendenza) * smoothstep(3.0, 12.0, h);
+		if (nitido > 0.0) {
+			vec3 q = vec3(p.x, h, p.y);
+			// la griglia del rumore va girata, o sui fianchi si vedono file (la trama del rumore no: a un metro lo torcerebbe a vermi)
+			vec3 g3 = mat3(vec3(0.80, 0.36, -0.48), vec3(-0.60, 0.48, -0.64), vec3(0.0, 0.80, 0.60)) * q;
+			float masso = rumore3(g3 / 9.0);
+			float sopra_masso = rumore3((g3 + vec3(-1.5, 1.2, -1.6)) / 9.0);   // 2,5 m più in alto, nella griglia girata
+			float minuto = rumore3(g3 / 2.8);
+			float solco = rumore3(q / vec3(6.0, 34.0, 6.0));
+			float sporge = smoothstep(0.50, 0.58, masso + (minuto - 0.5) * 0.45);      // bordo netto: è ciò che toglie lo sfocato
+			float rilievo = clamp((masso - sopra_masso) * 3.0, -0.7, 0.7);
+			float addosso = 1.0 - smoothstep(90.0, 260.0, dist);
+			// i solchi sono righe di livello del rumore: visti da addosso sembrerebbero vermi, lì si spengono
+			float taglio = smoothstep(0.78, 0.96, 1.0 - abs(solco * 2.0 - 1.0 + (minuto - 0.5) * 0.3)) * (1.0 - addosso);
+			col *= 1.0 + (max(rilievo, -0.4) * (0.35 + 0.65 * sporge) + (sporge - 0.45) * 0.40 + (minuto - 0.5) * 0.55 - taglio * 0.28) * nitido;
+			// a poche decine di metri dal fianco anche quei massi sono larghi mezzo schermo: pietrame e zolle di un metro
+			if (addosso > 0.0) {
+				float sasso = rumore3(g3.zxy / 0.9);
+				col *= 1.0 + ((smoothstep(0.34, 0.66, sasso) - 0.5) * 0.50 + smoothstep(0.68, 0.78, sasso) * 0.45) * addosso * nitido;
+			}
+			// ciuffi e cespi nelle tasche fra un masso e l'altro, via via più radi salendo
+			float ciuffo = smoothstep(0.60, 0.66, minuto * 0.55 + (1.0 - masso) * 0.30 + det.g * 0.15) * (1.0 - smoothstep(320.0, 560.0, h));
+			col = mix(col, vec3(0.066, 0.105, 0.024) * (0.55 + 0.9 * minuto), ciuffo * 0.65 * nitido);
 		}
 	}
 
