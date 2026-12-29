@@ -566,6 +566,8 @@
 	class SenzaAccesso extends Error {}
 	class Superata extends Error {}                 // quel pezzo sul server non c'è più: questa pagina è di una versione vecchia
 
+	let superata = false;                           // versione nuova uscita a volo aperto: si riapre quando il volo è finito
+
 	/** si riapre da sola con la versione nuova; se è appena successo e non è bastato, è un guasto come gli altri */
 	function rinnova() {
 		let ultima = 0;
@@ -721,7 +723,7 @@
 			statoPacchetti[nome] = 2;
 		}).catch((e) => {
 			console.error('pacchetto ' + nome + ': ' + e.message);
-			if (e instanceof Superata) rinnova();
+			if (e instanceof Superata) { if (fase === 'volo') superata = true; else rinnova(); }   // non sotto le mani di chi vola
 			// sessione del sito scaduta a gioco aperto: «riprova» dal gioco non basterebbe mai, serve rientrare
 			else if (e instanceof SenzaAccesso) guasto(t('accesso'), t('entra'), entra);
 			statoPacchetti[nome] = -1;
@@ -818,7 +820,7 @@
 		onPrint: (...a) => {
 			console.log(...a);
 			const scena = /^SCENA (\w+)/.exec(a.join(' '));
-			if (scena) { segna(scena[1]); scenaMisurata(scena[1]); alzaIlSipario(); }
+			if (scena) { segna(scena[1]); scenaMisurata(scena[1]); alzaIlSipario(); if (superata && scena[1] !== 'volo') rinnova(); }
 		},
 	});
 	/** il gioco è pronto lì sotto: video e barra se ne vanno in dissolvenza */

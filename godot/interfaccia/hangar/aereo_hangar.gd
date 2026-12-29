@@ -79,7 +79,7 @@ func personalizza(scritte: Dictionary, pilota_in_cabina: bool) -> void:
 		return
 	var squadra: int = Mezzo.GIAPPONE if ScritturaModi.parte_di(id) == "giappone" else Mezzo.USA
 	ScritteAereo.metti(_modello, scheda, scritte, squadra, true)
-	if _pilota == null and pilota_in_cabina and scheda.punti.has(&"occhi") and ResourceLoader.exists(PilotaInCabina.MODELLI[squadra]) and Pacchetti.mancano([Taglio.VOLO]).is_empty():
+	if _pilota == null and pilota_in_cabina and scheda.punti.has(&"occhi") and ResourceLoader.exists(PilotaInCabina.MODELLI[squadra]) and not Pacchetti.deve_arrivare(PilotaInCabina.MODELLI[squadra]):
 		_pilota = PilotaInCabina.per_squadra(squadra)
 		_modello.add_child(_pilota)
 		_pilota.siedi(scheda.punti[&"occhi"][0], 1000.0)
