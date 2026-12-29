@@ -6,7 +6,7 @@ extends Prova
 const REGOLATE: Dictionary = {
 	"op1-g2": {"duello_suoi": 1, "duello_chiama_m": 900},
 	"op1-m3": {"duello_suoi": 1, "duello_chiama_m": 1800},
-	"op1-m4": {"duello_suoi": 1, "duello_chiama_m": 900},
+	"op1-m4": {},
 	"op10-m2": {"duello_suoi": 1, "duello_chiama_m": 1800},
 	"op2-g2": {"duello_suoi": 1, "duello_chiama_m": 900, "navi_come_prima": true},
 	"op3-m1": {"duello_suoi": 1, "duello_chiama_m": 1800},
@@ -41,7 +41,8 @@ func prova_tutta_la_campagna_ha_la_giocabilita_nuova_con_le_regolazioni_scritte(
 		viste += 1
 		var regole: Dictionary = dati.get("regole", {})
 		var attese: Dictionary = REGOLATE.get(m, {})
-		verifica(b.resistenza_nuova and b.duello_ravvicinato and b.limite_bot, m + ": resistenza, duello e limite ai compagni")
+		verifica(b.resistenza_nuova and b.limite_bot, m + ": resistenza e limite ai compagni")
+		uguale(b.duello_ravvicinato, m != "op1-m4", m + ": duello (in op1-m4 non ci sono caccia nemici: cambierebbe solo la coda ai bombardieri)")
 		for k: String in CHIAVI:
 			uguale(float(regole.get(k, -1)), float(attese.get(k, -1)), m + ": " + k)
 		uguale(b.inseguimento.quanti, int(attese.get("duello_suoi", Inseguimento.SUOI)), m + ": quanti stanno addosso")
