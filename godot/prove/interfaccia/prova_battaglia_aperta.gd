@@ -234,3 +234,20 @@ func prova_la_scheda_in_piedi() -> void:
 				verifica(g.senza_frase or intera <= g._largo_appunto(), "%d punti: «%s» si spezza (%.0f su %.0f)" % [largo, parola, intera, g._largo_appunto()])
 		Traduzioni.imposta(prima)
 		_via(b)
+
+
+## sulla mappa il nome di un luogo non finisce sotto la lettera dell'obiettivo che gli sta sopra
+func prova_nomi_dei_luoghi_liberi() -> void:
+	var b: Banco = _banco("iphone-di-lato")
+	b.ui.apri_mappa()
+	var m: MappaIntera = b.ui.mappa
+	var l: Dictionary = {"nome": "Enemy Island", "pos": [m.qui.x - 5000.0, m.qui.y]}
+	var libero: Rect2 = m.posto_nome(l)
+	var d: Vector2 = (libero.get_center() + Vector2(8, 17) - m.sullo_schermo(Vector2.ZERO)) / (m.sullo_schermo(Vector2.ONE) - m.sullo_schermo(Vector2.ZERO))
+	m.fronti.assign([{"id": "b", "pos": Vector3(d.x, 0, d.y), "lettera": "B", "nemico": true}])
+	verifica(m._coperti().any(func(r: Rect2) -> bool: return r.intersects(libero)), "la lettera gli sta sopra")
+	verifica(not m._coperti().any(func(r: Rect2) -> bool: return r.intersects(m.posto_nome(l))), "e il nome si sposta")
+	m.fronti.clear()
+	b.ui.apri_pausa()
+	b.ui.chiudi_pausa()
+	_via(b)
