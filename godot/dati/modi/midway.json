@@ -14,8 +14,8 @@
     "midway": [-2700, 480, 200],
     "aeroporto": [2000, 450, -350],
     "nagumo": [-9800, 520, -10500],
-    "spruance": [5200, 520, -11800],
-    "fletcher": [1900, 520, -9700],
+    "spruance": [5400, 520, -12800],
+    "fletcher": [1900, 520, -10900],
     "invasione": [-5600, 480, 3400],
     "casa_usa": [15500, 900, -15500],
     "casa_giappone": [-15500, 900, -15500],
@@ -43,7 +43,7 @@
         {"id": "hagikaze", "tipo": "fubuki", "classe": "cacciatorpediniere", "posto": [-2250, 400], "resiste": 3},
         {"id": "isokaze", "tipo": "fubuki", "classe": "cacciatorpediniere", "posto": [-2250, -1900], "resiste": 3}
       ]},
-    {"id": "spruance", "nome": "Task Force 16", "parte": "usa", "compito": "pattuglia", "punto": [5200, -11800], "raggio_m": 1500, "inizio": [5100, -11600], "rotta": 235, "nodi": 16, "base": [9900, -13800], "rinascono": [[10900, -14100], [8400, -15400], [12400, -11800]], "rinasce_s": 150,
+    {"id": "spruance", "nome": "Task Force 16", "parte": "usa", "compito": "pattuglia", "punto": [5400, -12800], "raggio_m": 1500, "inizio": [5300, -12600], "rotta": 235, "nodi": 16, "base": [10100, -14300], "rinascono": [[11100, -14600], [8600, -15900], [12600, -12300]], "rinasce_s": 150,
       "navi": [
         {"id": "enterprise", "tipo": "yorktown", "classe": "portaerei", "posto": [0, 0], "resiste": 8},
         {"id": "hornet", "tipo": "yorktown", "classe": "portaerei", "posto": [-500, 1700], "resiste": 8},
@@ -53,7 +53,7 @@
         {"id": "phelps", "tipo": "porter", "classe": "cacciatorpediniere", "posto": [900, 2300], "resiste": 3},
         {"id": "balch", "tipo": "porter", "classe": "cacciatorpediniere", "posto": [-1700, -600], "resiste": 3}
       ]},
-    {"id": "fletcher", "nome": "Task Force 17", "parte": "usa", "compito": "pattuglia", "punto": [1900, -9700], "raggio_m": 1200, "inizio": [1800, -9800], "rotta": 235, "nodi": 16, "base": [5500, -7200], "rinascono": [[6800, -7000], [6300, -4700], [8100, -8400]], "rinasce_s": 150,
+    {"id": "fletcher", "nome": "Task Force 17", "parte": "usa", "compito": "pattuglia", "punto": [1900, -10900], "raggio_m": 1200, "inizio": [1800, -11000], "rotta": 235, "nodi": 16, "base": [5500, -7200], "rinascono": [[6800, -7000], [6300, -4700], [8100, -8400]], "rinasce_s": 150,
       "navi": [
         {"id": "yorktown", "tipo": "yorktown", "classe": "portaerei", "posto": [0, 0], "resiste": 8, "presa": 4},
         {"id": "astoria", "tipo": "minneapolis", "classe": "incrociatore", "posto": [900, 900], "resiste": 6},

@@ -182,7 +182,8 @@ func prova_chi_ha_un_ordine_lo_lascia() -> void:
 		for i: int in 4 * 60:
 			if not a.vivo:
 				break
-			var dove: Vector3 = a.vel.normalized()
+			# alla sua quota, non sulla sua scia: dietro a chi sale dal ponte, 350 m più giù, c'è la nave
+			var dove: Vector3 = Vector3(a.vel.x, 0.0, a.vel.z).normalized()
 			b.giocatore.metti(a.pos - dove * 350.0, dove, a.vel.length())
 			(b.giocatore.modello as VoloArcade).inizia(b.giocatore)
 			_un_passo(b, c)
@@ -194,6 +195,7 @@ func prova_chi_ha_un_ordine_lo_lascia() -> void:
 	nota("inseguiti mentre eseguivano un ordine: %s" % ordini)
 	for che: String in ["mitraglia", "scorta", "appena decollato"]:
 		verifica(ordini.has(che), "ce n'è almeno uno: %s" % che)
+	verifica(b.giocatore.vivo, "chi gioca è sempre rimasto in volo, se no non insegue nessuno")
 	verifica(tira_dritto.is_empty(), "nessuno tira dritto con chi gioca in coda: %s" % ", ".join(tira_dritto))
 
 
@@ -203,9 +205,14 @@ func _un_passo(b: Battaglia, c: ComandiVolo) -> void:
 	b.passo_n += 1
 
 
+## prima chi si è appena staccato dal ponte: fra pochi secondi non lo è più
 func _con_un_ordine(b: Battaglia, provati: Dictionary[int, bool]) -> Aereo:
+	var altro: Aereo = null
 	for a: Aereo in b.aerei:
 		if a.vivo and not a.a_terra and a.squadra != b.giocatore.squadra and a.ruolo == &"caccia" and a.pilota != null and not (a.modello is Rullaggio) \
-				and not provati.has(a.id) and not (a.pilota as PilotaIA).libero and a.pos.y > 150.0:
-			return a
-	return null
+				and not provati.has(a.id) and not (a.pilota as PilotaIA).libero and a.pos.y > 100.0:
+			if b.gruppi[b.gruppo_di(a.id)].partenza == GruppoMissione.Partenza.SUL_PONTE:
+				return a
+			if altro == null:
+				altro = a
+	return altro

@@ -1,7 +1,8 @@
 class_name Rottami
 extends Node3D
 ## I pezzi degli aerei che volano via: pezzi VERI del modello, tagliati prima da strumenti/effetti/frantuma.gd e tutti nella stessa
-## maglia. Dove va ogni pezzo lo calcola lo shader dal tempo del mondo; il processore scrive una riga alla nascita e basta. Tutti i pezzi
+## maglia. In aria dove va ogni pezzo lo calcola lo shader dal tempo del mondo; il processore scrive una riga alla nascita e basta. I più
+## grossi, quando stanno per toccare acqua, terra o una nave, li prende Jolt (fisica.gd): rimbalzano, strisciano, galleggiano. Tutti i pezzi
 ## dello stesso modello, di qualunque scoppio, sono UNA chiamata di disegno.
 ##   tipo_di(vista) -> Tipo                                  il modello tagliato di quell'aereo; null se non è stato tagliato
 ##   esplodi(tipo, posa, vel, seme, pezzi, spinta) -> id     ogni pezzo per conto suo
@@ -18,7 +19,12 @@ const VITA: float = 14.0                  ## s, come nel materiale
 const POSTI_PC: int = 8                   ## scoppi e pezzi persi dello stesso modello insieme: il più vecchio lascia il posto
 const POSTI_TELEFONO: int = 4
 const SPINTA_STRAPPO: float = 0.35        ## un'ala che cede non è uno scoppio: se ne va piano
+const FISICI_TELEFONO: int = 5            ## sul telefono, di ogni scoppio, i pezzi che Jolt fa rimbalzare
 const QUANTI_TOCCANO: int = 8             ## di quanti pezzi, i più grossi, si vede l'arrivo in acqua o a terra
+const SCATOLE: String = "res://effetti/rottami/scatole.json"      ## l'ingombro di ogni pezzo, cm: lo scrive strumenti/effetti/scatole.gd
+const INSIEME: int = 31                   ## il «pezzo» di chi vola attaccato ad altri, per la fisica
+const PRIMA_DI_TOCCARE: float = 7.0       ## m sopra l'acqua o la terra: da qui in giù il pezzo è di Jolt
+const SI_VEDE: float = 1200.0             ## m dalla camera: più in là un pezzo è meno di un punto sullo schermo, e resta con la formula
 const PRIMI: int = 11                     ## bit che stanno in un numero (vedi rottami.gdshader)
 
 class Tipo:
@@ -28,6 +34,7 @@ class Tipo:
 	var nomi: PackedStringArray
 	var perni: PackedVector3Array
 	var raggi: PackedFloat32Array
+	var scatole: Array[AABB] = []
 	var centro: Vector3
 	var apertura: float
 	var vernice: ShaderMaterial              ## il materiale del modello vero, da cui si prendono le texture
@@ -35,6 +42,7 @@ class Tipo:
 	var nodo: MultiMeshInstance3D
 	var mm: MultiMesh
 	var chi: PackedInt32Array = []           ## per posto: il numero dello scoppio
+	var corpi: int = 0                       ## quanti pezzi di questo modello muove Jolt adesso
 	var pieni: int = 0                       ## i pezzi che esistono davvero: chi ha due derive non ha il «timone» in mezzo (frantuma.gd)
 
 	func tutti() -> int:
@@ -60,6 +68,11 @@ class Volo:
 	var spinta: float
 	var pezzi: int
 	var insieme: bool
+	var attese: Array[Array] = []            ## [ora del mondo, pezzo]: quando la formula lascia il pezzo a Jolt
+	var fisici: int = 0                      ## i pezzi che Jolt ha preso
+
+	func caso() -> int:
+		return seme * 32 + roundi(spinta * 20.0)
 
 	# i numeri di uno scoppio come li legge rottami.gdshader: a 16 bit restano esatti (sedici_bit.gd)
 	func colore() -> Color:
@@ -67,8 +80,7 @@ class Volo:
 		return Color(ora.x, ora.y, pezzi & ((1 << PRIMI) - 1), pezzi >> PRIMI)
 
 	func liberi() -> Color:
-		var caso: float = seme * 32.0 + roundf(spinta * 20.0)
-		return Color(vel.x, vel.y, vel.z, -caso if insieme else caso)
+		return Color(vel.x, vel.y, vel.z, float(-caso() if insieme else caso()))
 
 var posti: int = POSTI_PC
 var telefono: bool = false
@@ -76,11 +88,30 @@ var _tipi: Dictionary[String, Tipo] = {}
 var _interi: Dictionary[String, bool] = {}      ## gli aerei mai tagliati: si avvisa una volta sola, e non finiscono fra i tipi
 var _voli: Dictionary[int, Volo] = {}
 var _prossimo: int = 1
+var fisica: FisicaRottami = FisicaRottami.new()
+static var _scatole: Dictionary = {}
+
+
+func _ready() -> void:
+	set_physics_process(false)
+	if FisicaRottami.c_e() and get_world_3d() != null:
+		fisica.spazio = get_world_3d().space
+
+
+func _exit_tree() -> void:
+	fisica.svuota()
+	fisica.spazio = RID()
+
+
+func _physics_process(_delta: float) -> void:
+	fisica.passo()
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
 	telefono = p.leggero()
 	posti = POSTI_TELEFONO if telefono else POSTI_PC
+	fisica.svuota()
+	fisica.posti = FisicaRottami.POSTI_TELEFONO if telefono else FisicaRottami.POSTI_MAX
 	for t: Tipo in _tipi.values():
 		t.nodo.queue_free()
 	_tipi.clear()
@@ -89,6 +120,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 
 
 func svuota() -> void:
+	fisica.svuota()
 	_voli.clear()
 	for t: Tipo in _tipi.values():
 		t.chi.fill(0)
@@ -139,6 +171,11 @@ func _carica(v: VistaMezzo) -> Tipo:
 	t.raggi = t.maglia.get_meta(&"raggi")
 	for i: int in t.raggi.size():
 		t.pieni |= 1 << i if t.raggi[i] > 0.0 else 0
+	if _scatole.is_empty():
+		_scatole = JSON.parse_string(FileAccess.get_file_as_string(SCATOLE))
+	for n: Variant in _scatole.get(String(t.id), []):
+		var q: Array = n
+		t.scatole.append(AABB(Vector3(q[0], q[1], q[2]) * 0.01, Vector3(q[3], q[4], q[5]) * 0.01))
 	t.centro = Vector3(0.0, v.scheda.centro.y - 0.3, v.scheda.centro.z - v.scheda.misure.z * 0.18)
 	t.apertura = v.scheda.misure.x
 	t.vernice = corpo.get_active_material(0) as ShaderMaterial
@@ -209,6 +246,7 @@ func _vola(t: Tipo, posa: Transform3D, vel: Vector3, seme: int, pezzi: int, spin
 		if nato < piu_vecchio:
 			piu_vecchio = nato
 			posto = i
+	_lascia_corpi(t.chi[posto])
 	_voli.erase(t.chi[posto])
 	var w: Volo = Volo.new()
 	w.tipo = t
@@ -217,6 +255,8 @@ func _vola(t: Tipo, posa: Transform3D, vel: Vector3, seme: int, pezzi: int, spin
 	w.vel = vel
 	w.seme = 1 + absi(seme) % 63          # con la spinta deve stare in 11 bit; mai zero, il segno dice se volano insieme
 	w.spinta = clampf(roundf(spinta * 20.0), 0.0, 31.0) / 20.0
+	while _voli.values().any(func(v: Volo) -> bool: return v.tipo == t and v.caso() == w.caso()):
+		w.seme = 1 + w.seme % 63          # la fisica riconosce la riga da qui: due uguali insieme no
 	w.pezzi = pezzi
 	w.insieme = insieme
 	var id: int = _prossimo
@@ -232,8 +272,10 @@ func _vola(t: Tipo, posa: Transform3D, vel: Vector3, seme: int, pezzi: int, spin
 	return id
 
 
-## una volta per fotogramma: spegne i modelli senza pezzi in aria
+## una volta per fotogramma: passa a Jolt chi sta per toccare, scrive dove sono i suoi corpi, spegne i modelli senza pezzi in aria
 func fotogramma() -> void:
+	_consegna()
+	_scrivi_corpi()
 	for t: Tipo in _tipi.values():
 		if t == null or not t.nodo.visible:
 			continue
@@ -241,7 +283,7 @@ func fotogramma() -> void:
 		for id: int in t.chi:
 			if _voli.has(id):
 				var eta: float = Mondo.tempo - _voli[id].nato
-				vivo = vivo or (eta >= 0.0 and eta <= VITA)
+				vivo = vivo or (eta >= 0.0 and eta <= VITA) or _voli[id].fisici != 0
 		t.nodo.visible = vivo
 		if vivo:
 			_scatola(t)
@@ -307,5 +349,114 @@ func arrivi(id: int, quota: float) -> Array[Array]:
 		var t: float = MotoPezzi.quando_scende(d[2], w.posa.basis * ((d[0] as Vector3) - w.tipo.centro), d[1], w.vel, w.spinta, da.y - quota, VITA)
 		if t > 0.0:
 			var p: Vector3 = dove(id, i, w.nato + t)
-			trovati.append([w.nato + t, Vector3(p.x, quota, p.z), d[1]])
+			trovati.append([w.nato + t, Vector3(p.x, quota, p.z), d[1], i])
 	return trovati
+
+
+## chi sta per toccare: i pezzi più grossi, ognuno col momento in cui diventa un corpo. Lo chiama chi conosce il terreno (Effetti)
+func aspetta(id: int, quota: float) -> void:
+	if not _voli.has(id) or not fisica.spazio.is_valid() or not is_inside_tree():
+		return
+	var w: Volo = _voli[id]
+	if w.tipo.scatole.is_empty() or w.posa.origin.y - quota > 420.0:
+		return
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera != null and Mondo.in_simulazione(camera.global_position).distance_to(w.posa.origin) > SI_VEDE:
+		return
+	for i: int in _grossi(w):
+		var d: Array = _dati(w, i)
+		var fuori: Vector3 = w.posa.basis * ((d[0] as Vector3) - w.tipo.centro)
+		var alto: float = (w.posa * (d[0] as Vector3)).y - quota
+		var t: float = MotoPezzi.quando_passa(d[2], fuori, d[1], w.vel, w.spinta, alto - PRIMA_DI_TOCCARE - float(d[1]), VITA)
+		if t < 0.0:
+			continue
+		var nave: Nave = fisica.nave_a(dove(id, i, w.nato + t), 30.0)
+		if nave != null:                      # sopra una nave prima: ci sono il ponte e l'isola
+			t = MotoPezzi.quando_passa(d[2], fuori, d[1], w.vel, w.spinta, alto - nave.alta() - 8.0, VITA)
+		w.attese.append([w.nato + t, INSIEME if w.insieme else i])
+
+
+func _grossi(w: Volo) -> Array[int]:
+	var quali: Array[int] = []
+	for i: int in w.tipo.perni.size():
+		if w.pezzi >> i & 1:
+			quali.append(i)
+	quali.sort_custom(func(a: int, b: int) -> bool: return w.tipo.raggi[a] > w.tipo.raggi[b])
+	return quali.slice(0, 1 if w.insieme else (QUANTI_TOCCANO if not telefono else FISICI_TELEFONO))
+
+
+## il pezzo l'ha preso Jolt: lo spruzzo lo fa lui, quando tocca davvero
+func preso(id: int, pezzo: int) -> bool:
+	return _voli.has(id) and (_voli[id].fisici >> (INSIEME if _voli[id].insieme else pezzo)) & 1 == 1
+
+
+func _consegna() -> void:
+	for id: int in _voli.keys():
+		var w: Volo = _voli[id]
+		for a: Array in w.attese.duplicate():
+			if Mondo.tempo < a[0]:
+				continue
+			w.attese.erase(a)
+			if Mondo.tempo - w.nato < VITA and _diventa_corpo(id, w, a[1]):
+				w.fisici |= 1 << int(a[1])
+				set_physics_process(true)
+
+
+# stessa posizione, velocità e rotazione che aveva con la formula: il passaggio non si deve vedere
+func _diventa_corpo(id: int, w: Volo, pezzo: int) -> bool:
+	var i: int = _grossi(w)[0] if pezzo == INSIEME else pezzo
+	var d: Array = _dati(w, i)
+	var t: float = Mondo.tempo - w.nato
+	var p: Vector3 = dove(id, i, Mondo.tempo)
+	var vel: Vector3 = (dove(id, i, Mondo.tempo + 0.01) - p) / 0.01
+	var g: Vector4 = MotoPezzi.giro(d[2], d[1], w.spinta, t)
+	var asse: Vector3 = Vector3(g.x, g.y, g.z)
+	var gira: Vector3 = asse * ((MotoPezzi.giro(d[2], d[1], w.spinta, t + 0.01).w - g.w) / 0.01)
+	var scatola: AABB = w.tipo.scatole[i]
+	for k: int in w.tipo.scatole.size():
+		if pezzo == INSIEME and w.pezzi >> k & 1:
+			scatola = scatola.merge(w.tipo.scatole[k])
+	scatola.position -= d[0]
+	return fisica.nuovo(id, pezzo, Transform3D(Basis(asse, g.w) * w.posa.basis, p), vel, gira, scatola, d[1], MotoPezzi.attrito(d[2]), MotoPezzi.caso(d[2], 13)) != null
+
+
+# a ogni fotogramma: dove sono i corpi, per lo shader. Un pezzo che Jolt ha lasciato è finito: la formula non lo deve far ricomparire
+func _scrivi_corpi() -> void:
+	var resta: Dictionary[int, int] = {}
+	var righe: Dictionary[Tipo, PackedVector4Array] = {}
+	for c: FisicaRottami.Corpo in fisica.corpi:
+		var w: Volo = _voli.get(c.chi)
+		if w == null:
+			continue
+		resta[c.chi] = resta.get(c.chi, 0) | 1 << c.pezzo
+		var posa: Transform3D = fisica.posa(c)
+		var q: Quaternion = posa.basis.get_rotation_quaternion()
+		var r: PackedVector4Array = righe.get(w.tipo, PackedVector4Array())
+		r.append(Vector4(posa.origin.x, posa.origin.y, posa.origin.z, w.caso() * 32 + c.pezzo + 1))
+		r.append(Vector4(q.x, q.y, q.z, q.w) * maxf(c.scala, 0.02))
+		righe[w.tipo] = r
+	for t: Tipo in _tipi.values():
+		var r: PackedVector4Array = righe.get(t, PackedVector4Array())
+		if r.is_empty() and t.corpi == 0:
+			continue
+		t.corpi = r.size() >> 1
+		var m: ShaderMaterial = t.nodo.material_override
+		m.set_shader_parameter(&"quanti_fisici", t.corpi)
+		r.resize(FisicaRottami.POSTI_MAX * 2)
+		m.set_shader_parameter(&"fisici", r)
+	for id: int in _voli.keys():
+		var w: Volo = _voli[id]
+		var finiti: int = w.fisici & ~int(resta.get(id, 0))
+		if finiti == 0:
+			continue
+		w.fisici &= ~finiti
+		w.pezzi = 0 if w.insieme else w.pezzi & ~finiti
+		w.tipo.mm.set_instance_color(w.tipo.chi.find(id), w.colore())
+	if fisica.corpi.is_empty() and is_physics_processing():
+		set_physics_process(false)
+
+
+func _lascia_corpi(id: int) -> void:
+	for c: FisicaRottami.Corpo in fisica.corpi.duplicate():
+		if c.chi == id:
+			fisica.lascia(c)

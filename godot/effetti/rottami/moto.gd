@@ -63,3 +63,31 @@ static func quando_scende(s: int, fuori: Vector3, raggio: float, vel: Vector3, s
 		else:
 			a = t
 	return a
+
+
+## quanto ha girato dopo t secondi: asse (xyz) e angolo (w)
+static func giro(s: int, raggio: float, spinta: float, t: float) -> Vector4:
+	var a: Vector3 = (Vector3(caso(s, 8), caso(s, 9), caso(s, 10)) - Vector3.ONE * 0.5 + Vector3.ONE * 0.0001).normalized()
+	var w: float = lerpf(3.0, 11.0, caso(s, 11)) / (1.0 + raggio * 0.45) * (0.4 + 0.6 * spinta)
+	return Vector4(a.x, a.y, a.z, w * (0.35 * t + 0.65 * (1.0 - exp(-1.2 * t)) / 1.2))
+
+
+## fra quanti secondi, scendendo, il pezzo passa la quota che sta `sotto` metri più giù (negativi: più su); chi parte già più basso
+## passa quando smette di salire. -1 se non ci arriva entro `entro`
+static func quando_passa(s: int, fuori: Vector3, raggio: float, vel: Vector3, spinta: float, sotto: float, entro: float) -> float:
+	var v0: Vector3 = partenza(s, fuori, raggio, vel, spinta)
+	var k: float = attrito(s)
+	var cima: float = maxf(log(1.0 + v0.y * k / 9.81) / k, 0.0) if v0.y > 0.0 else 0.0
+	if spostamento(v0, k, cima).y <= -sotto:
+		return cima
+	if spostamento(v0, k, entro).y > -sotto:
+		return -1.0
+	var da: float = cima
+	var a: float = entro
+	for i: int in 12:
+		var t: float = (da + a) * 0.5
+		if spostamento(v0, k, t).y > -sotto:
+			da = t
+		else:
+			a = t
+	return a
