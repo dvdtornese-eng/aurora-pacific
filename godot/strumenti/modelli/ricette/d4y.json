@@ -801,6 +801,27 @@
   },
   {
    "gruppo": "fusoliera",
+   "nota": "il cono di coda dietro il mitragliere: da lì si vedeva il cielo",
+   "scatola": [
+    [
+     0,
+     0.5
+    ],
+    [
+     -0.85,
+     0.8
+    ],
+    [
+     3.38,
+     5.6
+    ]
+   ],
+   "colore": "#414A31",
+   "ruvido": 0.8,
+   "dentro": 0.01
+  },
+  {
+   "gruppo": "fusoliera",
    "scatola": [
     [
      0,
