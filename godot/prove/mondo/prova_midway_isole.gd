@@ -125,7 +125,7 @@ func prova_si_urta_cio_che_si_vede() -> void:
 	for p: Vector2 in [Vector2(-15300, -2000), Vector2(3900, 9700), Vector2(-8200, -3500), Vector2(-10100, -10750), Vector2(-11350, -11350), Vector2(1500, -11500), Vector2(-2900, -430)]:
 		vicino(maxf(isole.quota(p.x, p.y), 0.0), m.quota_suolo(p.x, p.y), 0.5, "vista e urti d'accordo a %s" % p)
 	# presso le isole dove si vola basso il mare legge un fondale fitto, così schiuma e bassofondo stanno sulla riva vera
-	verifica(isole.fondale_vicino != null and isole.fondale_vicino.get_size() == Vector2(768, 768), "c'è il fondale fitto per la riva")
+	uguale(isole.fondale_largo.get_size(), Vector2(1024, 1024 + 768), "il fondale fitto per la riva sta sotto a quello largo")
 	uguale(isole.fondale_vicino_rettangoli.size(), 4, "quattro riquadri")
 	isole.free()
 	verifica(FumoVulcano.di(Vector3.ZERO).multimesh.instance_count <= 32, "il fumo è leggero")

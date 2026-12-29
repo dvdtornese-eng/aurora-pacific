@@ -22,7 +22,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { RADICE } from '../comune.mjs';
-import { codifica } from '../immagini/png.mjs';
+import { codifica, leggi } from '../immagini/png.mjs';
 import { mettiProgrammi } from '../../web/registra-programmi.mjs';
 import { apriAperto, macchina, posta, ubbidisci } from './browser-aperto.mjs';
 
@@ -43,6 +43,14 @@ export const RIGHE_GUASTE = /ERROR:|CONTEXT_LOST|out of memory/i;   // le righe 
 const TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png' };
 let cartella;
 const TETTI = JSON.parse(fs.readFileSync(path.join(RADICE, 'godot/strumenti/collaudi/prestazioni/tetti.json'), 'utf8')).web;
+
+/** quanta parte del terzo in alto è nera del tutto: di giorno il cielo non lo è mai, e di notte resta un filo di blu */
+export function cieloNero(png) {
+  const { larghezza: w, altezza: h, dati } = leggi(png), righe = Math.floor(h / 3), passo = dati.length / (w * h);
+  let nero = 0;
+  for (let i = 0; i < w * righe; i++) if (dati[i * passo] + dati[i * passo + 1] + dati[i * passo + 2] === 0) nero++;
+  return nero / (w * righe);
+}
 
 const stampa = (f) => {   // i punti letti dalla scheda grafica, in un PNG
   const rgb = Buffer.from(f.dati, 'base64'), rgba = new Uint8Array(f.w * f.h * 4).fill(255);
@@ -296,6 +304,12 @@ export async function apri(motore, nome, server) {
   pagina.on('crash', () => { p.chiusa = true; });
   // quello che la scheda grafica di un iPhone non sa fare (letto il 22/12 dal simulatore su un Mac fisico): senza questo, qui passa e lì si vede nero.
   // Vale anche per Android: è il caso più stretto fra i telefoni
+  // Mac, iPhone e iPad leggono 16 immagini per disegno, questa scheda finta 32: con 16 una in più del dovuto scrive sopra a quelle del motore. Dal 29/12
+  // il mare ne aveva 13 e su ogni apparecchio Apple il cielo era nero, qui azzurro (controlla-struttura.mjs conta i materiali)
+  await pagina.addInitScript(() => {
+    const W = WebGL2RenderingContext.prototype, { getParameter } = W;
+    W.getParameter = function (n) { return n === 0x8872 ? Math.min(16, getParameter.call(this, n)) : getParameter.call(this, n); };   // MAX_TEXTURE_IMAGE_UNITS
+  });
   if (tocco) await pagina.addInitScript(() => {
     const W = WebGL2RenderingContext.prototype, { getExtension, getSupportedExtensions } = W, manca = (n) => ['OES_texture_float_linear', 'EXT_float_blend'].includes(n) || /s3tc/.test(n);
     W.getExtension = function (n) { return manca(n) ? null : getExtension.call(this, n); };
@@ -458,6 +472,7 @@ async function tappa(motore, server, quale, nome, dove) {
     if (cosa.startsWith('ritorno-')) { ritorni.push(mb); vecchie.push(prima.length); }
     fs.writeFileSync(path.join(dove, `${nome}-${cosa}.png`), dati);
     if (dati.length < w * h / 40) difetti.push(`${cosa}: la foto è quasi vuota (${dati.length} byte), schermo nero?`);
+    if (cosa === 'volo') { const nero = cieloNero(dati); if (nero > 0.3) difetti.push(`volo: il cielo è nero (${Math.round(nero * 100)}% del terzo in alto)`); }
   };
   /** tocca «Vola» dove si vede, come il pollice, e aspetta la scena dopo */
   const vola = async (da, verso) => {
