@@ -1,6 +1,6 @@
 # Aurora Squadron: Pacific 1942 — per chi lavora al codice
 
-## Prima di tutto: la regola di Davide (29/12)
+## Prima di tutto (29/12)
 
 - Si fa **ciò che chiede**, non ciò che decide Claude: il gate è lui, niente lavori non chiesti (collaudi compresi).
 - Prima le sue richieste aperte; ciò che chiede si vede nella Battaglia aperta.

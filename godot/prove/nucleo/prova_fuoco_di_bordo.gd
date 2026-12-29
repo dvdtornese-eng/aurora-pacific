@@ -143,7 +143,7 @@ func prova_tante_canne_insieme() -> void:
 	verifica(due_lati >= 2, "da tutti e due i lati (%d)" % due_lati)
 
 
-## Davide, 29/12: fuoco incrociato da più lati. Le stesse 48 bocche si spartiscono fra tante navi; una sola le ha tutte
+## (29/12) fuoco incrociato da più lati. Le stesse 48 bocche si spartiscono fra tante navi; una sola le ha tutte
 func prova_le_bocche_si_spartiscono_fra_le_navi() -> void:
 	var b: Battaglia = _partita(true)
 	b.sorpresa = false

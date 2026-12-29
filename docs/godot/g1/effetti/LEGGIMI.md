@@ -138,14 +138,14 @@ Misurato il 22/12 in Chrome: al massimo 24 chiamate di disegno per tutta la scen
 - Guardarlo: `SCENA=res://prove/modelli/foto.tscn strumenti/mondo/scatta.sh … --gioco --missione=atollo --guarda=akagi --da=1450 --su=360 --sotto-tiro --scatti=4`
   (chi gioca sta fermo sotto tiro davanti alla camera). Contato in `prove/effetti/prova_fuoco_navi.gd`: un minuto a 1500 m da una portaerei.
 
-### La contraerea come nella scena del ponte di «Devotion» (Davide, 29/12: «quello è un esempio di come deve essere graficamente»)
+### La contraerea come nella scena del ponte di «Devotion» (riferimento del 29/12)
 Solo spunto, guardando i fotogrammi pubblici: lampi piccoli da più lati, linee sottili che incrociano, schizzi bianchi attorno a chi passa basso, fumo grigio.
 - **Da più lati**: `FuocoDiBordo._scegli` dà prima 4 bocche a ogni nave a tiro, poi le restanti alle più vicine. Le bocche restano 48.
 - **Scoppi** (`flak`, `CORTINA`): lampo breve, fumo grigio che si allarga e si scioglie in 4-7 s. Tinta sotto 0,30 (`prova_effetti`): più chiaro, all'alba, è cartone.
   Il bagliore della cortina di giorno è un punto; col buio lo ingrandisce `Scoppi.cortina`.
 - **Schizzi** (`Effetti._cadra`, `_cadono`): sotto i 120 m di quota i colpi già sparati cadono in fila davanti e di lato, mai addosso; sulla terra è sabbia.
 - **Lampi**: lato minimo in punti sul lato CORTO dello schermo (0,9%). Un iPhone vero ha tre volte i punti delle foto a 390: coi 3,5 punti di prima erano la metà.
-- **Alone** (29/12, dalla lista di Davide: «emissive bloom», «a parità di costo di peso»): il bagliore a schermo intero nel browser resta spento. Ogni scoppio e
+- **Alone** (29/12, a parità di costo): il bagliore a schermo intero nel browser resta spento. Ogni scoppio e
   ogni fuoco ha una particella `BAGLIORE` di tinta `ALONE` al posto di una scintilla o di una fiamma; il lampo di navi e terra ce l'ha dentro lo stesso quadro.
 
 ## Traccianti e colpi a segno (22/12, dopo la prova di Davide: «aghi che volano all'infinito», «i colpi li trapassano senza effetto»)

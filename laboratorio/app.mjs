@@ -1,5 +1,6 @@
 // La pagina del laboratorio: scegli un file, trascina, cambia, salva.
 import { riscrivi } from './json.mjs';
+import { differenze, applica } from './differenze.mjs';
 import { leggi, controlla, tempi, genereFile, contenuto } from './modello.mjs';
 import { IMPOSTAZIONI, TEMPO } from './regole.mjs';
 import { nuovaMissione, nemiciPer, obiettiviPer, SENZA_NEMICI, QUANTI_NEMICI, BRAVURA } from './nuova.mjs';
@@ -54,8 +55,35 @@ async function avvia() {
 function guida() {
   try { if (localStorage.getItem('aurora_regia_guida')) return; } catch { return; }
   $('#guida-qui').hidden = !s.elenco.locale;
+  $('#guida-tutti').hidden = !!s.elenco.locale;
   $('#guida').onclose = () => localStorage.setItem('aurora_regia_guida', '1');
   $('#guida').showModal();
+}
+
+// ---- «Salva» per chi gioca: le scene del gioco cambiate qui valgono per tutti (godot/avvio/scene_salvate.gd) ----
+/** vero se «Salva» cambia la scena per chi la gioca: oggi la Battaglia aperta, aperta dall'amministratore sul sito */
+const perTutti = () => !!fonte.pubblica && !s.elenco.locale && s.scrive && !s.bozza && genereFile(s.doc) === 'battaglia';
+const salvata = () => s.elenco.perTutti?.[s.base];
+async function salvaPerTutti() {
+  if (scenarioRotto()) { $('#controlli').open = true; messaggio('Non salvata: prima correggi gli errori.'); return false; }
+  const r = salvata(), documento = bozzaNuova('Battaglia aperta', s.base,
+    { campagna: fonte.PER_TUTTI, capitolo: s.base, cambi: differenze(s.originale, s.doc) ?? {}, scenario: s.doc });
+  const file = await scrivi(r?.file, JSON.stringify(documento), !r);
+  if (!file) return false;
+  (s.elenco.perTutti ||= {})[s.base] = { file, pubblicata: r?.pubblicata || 0 };
+  try { salvata().pubblicata = await fonte.pubblica(file); }
+  catch (e) { messaggio('Non salvata: ' + e.message); return false; }
+  s.testo = s.salvato = riscrivi(s.testo, s.doc);
+  bottoni(); tastoSalva();
+  messaggio('Salvata: da adesso la Battaglia aperta si gioca così.');
+  return true;
+}
+async function originale() {
+  if (!confirm('La Battaglia aperta torna quella del gioco, per chi la gioca. Vado?')) return;
+  try { await fonte.ritira(salvata().file); } catch (e) { return messaggio('Non riuscito: ' + e.message); }
+  salvata().pubblicata = 0;
+  await apri(s.file);
+  messaggio('Tornata l’originale.');
 }
 
 const opzioneFile = f => new Option(
@@ -73,6 +101,16 @@ async function apri(file) {
   s.base = s.bozza?.base || file.split('/').pop().slice(0, -5);
   // la missione di partenza: le impostazioni «rispetto all'origine» si misurano da lei (una missione nuova: da com'è salvata)
   s.origine = genereFile(s.doc) !== 'missione' ? null : s.bozza?.nuova ? structuredClone(s.doc) : s.bozza ? await fonte.dato(`campagna/missioni/${s.base}.json`) : contenuto(JSON.parse(s.testo));
+  // una scena del gioco salvata per chi gioca si riapre com'è adesso per loro
+  s.originale = null;
+  if (perTutti()) {
+    s.originale = structuredClone(s.doc);
+    const r = salvata();
+    if (r) {
+      const scritta = JSON.parse(await fonte.testo(r.file));     // anche se ritirata: serve a poterla riscrivere
+      if (r.pubblicata) { s.doc = applica(s.doc, scritta.cambi || {}); s.testo = riscrivi(testo, s.doc); }
+    }
+  }
   s.testi = { ...s.bozza?.testi };
   s.radio = structuredClone(s.bozza?.radio || {});
   s.apertura = structuredClone(s.bozza?.apertura === 'originale' ? 'originale' : s.bozza?.apertura?.riprese ? { riprese: s.bozza.apertura.riprese } : null);
@@ -122,7 +160,7 @@ function rileggi() {
 }
 
 function tastoSalva() {
-  $('#salva').textContent = !s.scrive ? 'Salva' : !s.bozza ? 'Salva come copia' : cambiata() ? 'Salva' : 'Salvato';
+  $('#salva').textContent = !s.scrive || perTutti() ? 'Salva' : !s.bozza ? 'Salva come copia' : cambiata() ? 'Salva' : 'Salvato';
 }
 
 function ridisegna() {
@@ -170,11 +208,13 @@ function bottoni() {
   $('#copia').hidden = !s.scrive;
   $('#gioca').hidden = !fonte.gioca;
   $('#pubblica').hidden = !fonte.pubblica || !s.bozza || !s.scrive || !!s.elenco.locale;
-  $('#ritira').hidden = !fonte.ritira || !s.elenco.pubblicate?.[s.file];
+  $('#ritira').hidden = perTutti() ? !salvata()?.pubblicata : !fonte.ritira || !s.elenco.pubblicate?.[s.file];
+  $('#ritira').textContent = perTutti() ? 'Torna all’originale' : 'Ritira';
 }
 /** vero se ciò che c'è sulla carta ora è salvato */
 async function salva(eProva = true) {
   if (!s.scrive) { scarica(); return false; }
+  if (perTutti()) return salvaPerTutti();
   if (!s.bozza) return copiaBozza(); // l'originale non si tocca mai: si salva accanto
   const testo = riscrivi(s.testo, documento());
   if (!await scrivi(s.file, testo)) return false;
@@ -310,7 +350,7 @@ const scenarioRotto = () => genereFile(s.doc) === 'battaglia' && controlla(s.doc
 async function gioca() {
   if (scenarioRotto()) { $('#controlli').open = true; return messaggio('Prima correggi gli errori.'); }
   if (s.bozza && cambiata() && !await salva(false)) return;
-  if (!s.bozza && cambiata() && !await copiaBozza()) return;
+  if (!s.bozza && !perTutti() && cambiata() && !await copiaBozza()) return;   // la scena per tutti si prova senza salvarla
   const dentro = { [genereFile(s.doc) === 'missione' ? 'missione' : 'scenario']: s.doc, ...riscritte() };
   fonte.gioca(bozzaNuova(s.bozza?.titolo || s.elenco.titoli?.[s.file] || s.base, s.base, dentro));
 }
@@ -328,6 +368,7 @@ async function pubblica() {
   } catch (e) { messaggio('Non pubblicata: ' + e.message); }
 }
 async function ritira() {
+  if (perTutti()) return originale();
   try { await fonte.ritira(s.file); segnaPubblicata(0); messaggio('Ritirata.'); }
   catch (e) { messaggio('Non ritirata: ' + e.message); }
 }
@@ -535,6 +576,7 @@ function scheda() {
   if (!d) {
     dentro.append(crea('p', { className: 'muto', textContent: 'Tocca un oggetto per cambiarlo, trascinalo per spostarlo. Trascina il mare per girare la carta.' }));
     if (genereFile(s.doc) === 'missione') impostazioni(dentro);
+    if (perTutti()) dentro.append(crea('p', { className: 'muto', textContent: '«Salva» cambia la Battaglia aperta per chi la gioca. «Torna all’originale» annulla.' }));
     return;
   }
   const o = s.oggetti.find(q => q.dati === d);
