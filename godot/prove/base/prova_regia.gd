@@ -69,11 +69,30 @@ func prova_sopra_del_volo() -> void:
 	verifica(rad_to_deg(lontano) < 5.0, "nel giro della morte su resta su (scarto %.1f°)" % rad_to_deg(lontano))
 
 
-func _scena() -> ScenaVolo:
+## la Battaglia aperta per la regia: conta solo che il duello sia vivo
+class ApertaFinta:
+	extends PartitaFinta
+	var duello_vivo: bool = true
+	var duello: Dictionary = DatiAerei.leggi_json("res://dati/volo/duello.json")
+
+
+func prova_nella_battaglia_aperta_sparando_trema() -> void:
+	var s: ScenaVolo = _scena(ApertaFinta.new())
+	_avanza(s, 60)
+	var zitto: float = _girata(s, 60)
+	Sessione.partita.giocatore.comandi.fuoco = true
+	var girata: float = _girata(s, 60)
+	verifica(girata > zitto + 0.0008 and girata < 0.008, "sparando trema appena (%.4f rad, senza sparare %.4f)" % [girata, zitto])
+	Sessione.chiudi()
+	s.queue_free()
+	Mondo.metti_origine(Vector3.ZERO)
+
+
+func _scena(partita: Partita = null) -> ScenaVolo:
 	var s: ScenaVolo = (load("res://avvio/scena_volo.tscn") as PackedScene).instantiate() as ScenaVolo
 	radice.add_child(s)
 	Mondo.metti_origine(Vector3.ZERO)
-	Sessione.inizia(PartitaFinta.new(), {}, 7, null)
+	Sessione.inizia(partita if partita != null else PartitaFinta.new(), {}, 7, null)
 	return s
 
 
@@ -213,6 +232,42 @@ func prova_orizzonte_e_tremolio_solo_nel_duello() -> void:
 		s.queue_free()
 		Mondo.metti_origine(Vector3.ZERO)
 	verifica(Inquadratura.piega(0.0) == 0.0 and absf(Inquadratura.piega(-1.0) - Inquadratura.PIEGA_MAX) < 1e-4, "mai oltre 15 gradi")
+
+
+## Senza che chi gioca muova lo sguardo, la vista di inseguimento guarda dritto davanti all'aereo: in ogni direzione di volo, anche
+## lontano dall'origine della scena e con un caccia di lato o sopra nel pieno di un duello
+func prova_da_dietro_si_guarda_sempre_dritto() -> void:
+	var s: ScenaVolo = (load("res://avvio/scena_volo.tscn") as PackedScene).instantiate() as ScenaVolo
+	radice.add_child(s)
+	Mondo.metti_origine(Vector3.ZERO)
+	var b: Battaglia = Battaglia.new()
+	Sessione.inizia(b, Modi.missione(&"atollo", {"aereo": "f6f", "seme": 1}), 1, null)
+	_avanza(s, 60)
+	var io: Aereo = b.giocatore
+	var lui: Aereo = null
+	for a: Aereo in b.aerei:
+		if a.vivo and not a.a_terra and a.squadra != io.squadra and a.ruolo == &"caccia":
+			lui = a
+			break
+	verifica(lui != null, "c'è un caccia nemico")
+	var scarti: Array[Vector3] = [Vector3(180, 0, -60), Vector3(-180, 0, -60), Vector3(120, 90, -150), Vector3(0, 0, -150)]
+	var peggio: float = 0.0
+	for giro: int in 4:
+		io.metti(io.pos, Vector3.FORWARD.rotated(Vector3.UP, giro * PI / 2.0), 90.0)
+		(io.modello as VoloArcade).inizia(io)
+		for i: int in 120:
+			Sessione.un_passo()
+			lui.pos = io.pos + io.assetto * scarti[giro]
+			b.vicino.primo = lui.id
+			s._process(1.0 / 60.0)
+			if i < 90:
+				continue
+			var guarda: Vector3 = -s.regia.camera.global_basis.z * Vector3(1, 0, 1)
+			peggio = maxf(peggio, rad_to_deg(guarda.angle_to(io.avanti() * Vector3(1, 0, 1))))
+	verifica(peggio < 2.0, "la camera guarda dove va l'aereo (scarto %.1f°)" % peggio)
+	Sessione.chiudi()
+	s.queue_free()
+	Mondo.metti_origine(Vector3.ZERO)
 
 
 ## di quanto al massimo si gira la camera da un fotogramma all'altro, rad
@@ -397,8 +452,9 @@ func prova_nel_duello_il_nemico_si_vede_grande() -> void:
 	var tutti: Array[Aereo] = [io, lui]
 	lui.pos = io.avanti() * 200.0
 	verifica(Regia.nemico_davanti(io, tutti, false, n), "a 200 m davanti è duello")
-	lui.pos = io.avanti() * 550.0
-	verifica(not Regia.nemico_davanti(io, tutti, false, n) and Regia.nemico_davanti(io, tutti, true, n), "a 550 m non comincia, ma non si molla")
+	var in_mezzo: float = (float(n["entra_m"]) + float(n["esce_m"])) / 2.0
+	lui.pos = io.avanti() * in_mezzo
+	verifica(not Regia.nemico_davanti(io, tutti, false, n) and Regia.nemico_davanti(io, tutti, true, n), "a %.0f m non comincia, ma non si molla" % in_mezzo)
 	lui.pos = io.avanti() * -200.0
 	verifica(not Regia.nemico_davanti(io, tutti, true, n), "alle spalle no")
 	verifica(float(n["campo"]) < Regia.GRANDANGOLO_MIN, "e il campo del duello è più stretto di ogni grandangolo")
