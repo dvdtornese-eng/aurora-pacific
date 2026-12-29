@@ -23,7 +23,7 @@
     "casa_usa_nord": [-1000, 900, -14800],
     "pattuglia_usa": [-11500, 620, 1900],
     "base_ovest": [-8200, 480, -3500],
-    "base_ovest_spiaggia": [-7640, 0, -3890],
+    "base_ovest_spiaggia": [-7690, 0, -3800],
     "base_nord": [-10100, 480, -10750],
     "base_nord_spiaggia": [-8890, 0, -9730],
     "base_est": [1500, 450, -11500],
