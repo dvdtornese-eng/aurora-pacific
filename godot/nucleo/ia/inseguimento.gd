@@ -7,7 +7,9 @@ extends RefCounted
 ##  - il suo pilota lo sa (PilotaIA.dietro) e invece di andarsene fa le figure da seguire (Manovre.DANZA);
 ##  - colpito, non torna indietro addosso a chi gioca: gli passa di lato (scansa);
 ##  - abbattuto davanti, il relitto scarta via (scarta);
-##  - nella Battaglia aperta anche chi scorta, mitraglia o gira di pattuglia lascia l'ordine se chi gioca gli sta dietro (rompe).
+##  - nella Battaglia aperta anche chi scorta, mitraglia o gira di pattuglia lascia l'ordine se chi gioca gli sta dietro (rompe);
+##  - e lì il duello è ravvicinato (Davide, 29/12): alcuni caccia sono «suoi», tornano quando si allontanano, chi aspetta il turno gli gira
+##    attorno, e nessuno di loro se ne va finché è in volo (_scegli_suoi, _stai_addosso).
 ## Vale solo col volo semplice: chi ha scelto il «Realistico» ha davanti la battaglia di prima.
 
 const ENTRA_M: float = 750.0        ## m: da qui il pilota si accorge di averlo dietro
@@ -23,6 +25,8 @@ const PASSO_MIN: float = 0.93
 const PASSO_MAX: float = 1.15
 const VICINO_M: float = 170.0       ## più addosso di così, lui allunga: non lo si tampona
 const LONTANO_M: float = 330.0      ## più indietro di così, lui aspetta
+const VICINO_APERTA_M: float = 170.0   ## nella Battaglia aperta lo si insegue fra 120 e 250 m (Davide, 29/12)
+const LONTANO_APERTA_M: float = 230.0
 const ALLUNGA: float = 0.2          ## m/s per metro
 const ASPETTA: float = 0.05
 const ALLUNGA_MAX: float = 18.0
@@ -43,10 +47,21 @@ const PUNTATO_M: float = 600.0
 const PUNTATO_COS: float = 0.94     ## 20 gradi attorno al muso di chi gioca
 const PUNTATO_S: float = 0.6        ## s di fila col muso su di lui
 
+## il duello ravvicinato della Battaglia aperta
+const SUOI: int = 3                  ## caccia nemici che stanno con chi gioca: due lo attaccano (Battaglia._turni), il terzo aspetta
+const CHIAMA_M: float = 7000.0       ## m: fin qui si va a prendere chi manca
+const MOLLA_M: float = 9000.0        ## m: oltre, non è più dei suoi
+const TORNA_M: float = 650.0         ## m: più lontano di così torna verso di lui
+const GIRO_M: float = 300.0          ## m: il punto a cui mira chi aspetta il turno; girando largo finisce fra 500 e 600
+const RITORNO: float = 1.3           ## volte la crociera di chi gioca, tornando
+const RITORNO_LONTANO: float = 1.8   ## e da oltre FUORI_VISTA_M, dove è un puntino
+const FUORI_VISTA_M: float = 1300.0
+
 var accesa: bool = true             ## spenta: la battaglia di prima (serve alle prove, per misurare la differenza)
 var _puntato: int = -1              ## il caccia nemico più vicino al muso di chi gioca, e da quanti passi
 var _puntato_da: int = 0
 var _sciolti: Dictionary[int, bool] = {}   ## chi ha lasciato il suo ordine perché inseguito: finito l'inseguimento, lo riprende
+var suoi: Dictionary[int, bool] = {}       ## i caccia nemici del duello ravvicinato
 
 
 func _attivo(b: Battaglia) -> Aereo:
@@ -58,6 +73,7 @@ func _attivo(b: Battaglia) -> Aereo:
 func passo(b: Battaglia) -> void:
 	var io: Aereo = _attivo(b)
 	_punta(b, io)
+	_scegli_suoi(b, io)
 	for a: Aereo in b.aerei:
 		if a.pilota == null:
 			continue
@@ -83,7 +99,61 @@ func passo(b: Battaglia) -> void:
 			p.dietro = null
 		var colpito: bool = p.colpito_da == io.id and p.tempo - p.colpito_a < COLPITO_S
 		if (p.dietro != null or colpito) and d < RESTA_M and davanti > 0.0:
-			a.passo_coda = passo_per(io, d)
+			a.passo_coda = passo_per(io, d, b.infinita != null)
+		elif suoi.has(a.id) and d > TORNA_M:
+			a.passo_coda = _crociera(io) * (RITORNO_LONTANO if d > FUORI_VISTA_M else RITORNO)
+		elif suoi.has(a.id) and p.vietato == io.id:
+			a.passo_coda = clampf(io.tas * 1.1, _crociera(io) * 0.95, _crociera(io) * RITORNO)
+
+
+## chi sono i suoi: restano finché volano; chi manca è il caccia nemico più vicino, che lascia il suo ordine
+func _scegli_suoi(b: Battaglia, io: Aereo) -> void:
+	if b.infinita == null or io == null or b.passo_n % Compiti.GUARDA != 0:
+		return
+	var liberi: Array[Aereo] = []
+	for a: Aereo in b.aerei:
+		var suo: bool = suoi.has(a.id)
+		var va: bool = a.pilota != null and a.vivo and not a.a_terra and not a.modello is Rullaggio and a.ruolo == &"caccia" \
+				and a.squadra != io.squadra and not (a.danni as Danni).fuori_combattimento() \
+				and a.pos.distance_squared_to(io.pos) < (MOLLA_M * MOLLA_M if suo else CHIAMA_M * CHIAMA_M)
+		if suo and not va:
+			suoi.erase(a.id)
+		elif not suo and va:
+			liberi.append(a)
+	if suoi.size() < SUOI:
+		liberi.sort_custom(func(x: Aereo, y: Aereo) -> bool: return x.pos.distance_squared_to(io.pos) < y.pos.distance_squared_to(io.pos))
+		for a: Aereo in liberi.slice(0, SUOI - suoi.size()):
+			suoi[a.id] = true
+
+
+## dopo che il pilota ha deciso: chi è lontano torna verso di lui (un po' avanti a dove va), chi aspetta il turno gli gira attorno.
+## Chi è inseguito, colpito da poco o sta attaccando da vicino fa di testa sua
+func _stai_addosso(b: Battaglia, io: Aereo, a: Aereo, p: PilotaIA) -> void:
+	if p.dietro != null or p.colpito_da == io.id and p.tempo - p.colpito_a < COLPITO_S:
+		return
+	var r: Vector3 = a.pos - io.pos
+	var d: float = r.length()
+	var meta: Vector3
+	if d > TORNA_M:
+		meta = io.pos + io.vel * clampf(d / 300.0, 0.0, 5.0)
+	elif p.vietato == io.id:
+		var piano: Vector3 = Vector3(r.x, 0.0, r.z).normalized() if Vector3(r.x, 0.0, r.z).length_squared() > 1.0 else io.destra()
+		var gira: float = 1.0 if (a.id & 1) == 0 else -1.0
+		meta = io.pos + (piano * 0.8 + Vector3(-piano.z, 0.0, piano.x) * 0.6 * gira) * GIRO_M + io.vel
+	else:
+		return
+	# sotto le nuvole come chi viene a cercarlo (Infinita); se lui sale parecchio, lo seguono da sotto
+	var tetto: float = maxf(b.infinita.dati.get("quota_massima_m", INF), io.pos.y - 300.0)
+	meta.y = maxf(minf(io.pos.y + 60.0 * float(a.id % 3 - 1), tetto), b.mondo.quota_suolo(meta.x, meta.z) + 120.0)
+	a.intento.dir = (meta - a.pos).normalized()
+	a.intento.virata_max = maxf(a.intento.virata_max, 1.4)
+	a.intento.bancata = NAN
+	a.intento.segno = false
+
+
+static func _crociera(io: Aereo) -> float:
+	var volo: VoloArcade = io.modello as VoloArcade
+	return volo.crociera() if volo != null else VoloArcade.VEL_CROCIERA
 
 
 ## il caccia nemico che chi gioca sta puntando da dietro. Solo nella Battaglia aperta: nelle campagne la scorta stretta è scritta nella missione
@@ -109,14 +179,16 @@ func _punta(b: Battaglia, io: Aereo) -> void:
 ## dopo l'ordine del gruppo e prima che i piloti decidano: chi è puntato da dietro, o appena colpito, pensa a sé finché è inseguito
 func rompe(b: Battaglia, g: GruppoMissione) -> void:
 	var io: Aereo = b.giocatore
-	if b.infinita == null or g.squadra == io.squadra or g.compito.get("tipo", "") == "atterra":
+	if b.infinita == null or g.squadra == io.squadra:
 		return
 	for i: int in g.sq.membri.size():
 		var a: Aereo = g.sq.membri[i]
 		if a.ruolo != &"caccia" or a.a_terra or a.modello is Rullaggio:
 			continue
 		var p: PilotaIA = a.pilota as PilotaIA
-		var puntato: bool = a.id == _puntato and _puntato_da * Battaglia.DT >= PUNTATO_S
+		var puntato: bool = a.id == _puntato and _puntato_da * Battaglia.DT >= PUNTATO_S or suoi.has(a.id)
+		if g.compito.get("tipo", "") == "atterra" and not suoi.has(a.id):
+			continue
 		var colpito: bool = p.colpito_da == io.id and p.tempo - p.colpito_a < COLPITO_S and (a.pos - io.pos).length_squared() < RESTA_M * RESTA_M
 		if _attivo(b) != null and (puntato or colpito or _sciolti.has(a.id) and p.dietro != null):
 			if g.sq.libero[i] == 0:
@@ -129,15 +201,16 @@ func rompe(b: Battaglia, g: GruppoMissione) -> void:
 			g.libera(i, 0)
 
 
-## m/s che deve fare chi sta d metri davanti a chi gioca
-static func passo_per(io: Aereo, d: float) -> float:
-	var volo: VoloArcade = io.modello as VoloArcade
-	var crociera: float = volo.crociera() if volo != null else VoloArcade.VEL_CROCIERA
+## m/s che deve fare chi sta d metri davanti a chi gioca; `stretto`: nella Battaglia aperta, dove lo si tiene più vicino
+static func passo_per(io: Aereo, d: float, stretto: bool = false) -> float:
+	var crociera: float = _crociera(io)
 	var v: float = clampf(io.tas, crociera * PASSO_MIN, crociera * PASSO_MAX)
-	if d < VICINO_M:
-		v += minf((VICINO_M - d) * ALLUNGA, ALLUNGA_MAX)
-	elif d > LONTANO_M:
-		v -= minf((d - LONTANO_M) * ASPETTA, ASPETTA_MAX)
+	var vicino: float = VICINO_APERTA_M if stretto else VICINO_M
+	var lontano: float = LONTANO_APERTA_M if stretto else LONTANO_M
+	if d < vicino:
+		v += minf((vicino - d) * ALLUNGA, ALLUNGA_MAX)
+	elif d > lontano:
+		v -= minf((d - lontano) * (ASPETTA * 2.0 if stretto else ASPETTA), ASPETTA_MAX * (2.0 if stretto else 1.0))
 	return v
 
 
@@ -153,6 +226,8 @@ func scansa(b: Battaglia) -> void:
 		var p: PilotaIA = a.pilota as PilotaIA
 		if not p.libero:
 			continue
+		if suoi.has(a.id):
+			_stai_addosso(b, io, a, p)
 		var r: Vector3 = a.pos - io.pos
 		var d: float = r.length()
 		if d > SCANSA_M or d < 1.0:
