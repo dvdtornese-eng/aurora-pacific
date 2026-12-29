@@ -31,3 +31,23 @@ func prova_il_briefing_di_lato_ha_il_suo_margine() -> void:
 		vista.queue_free()
 		await fotogrammi(1)
 	dopo(v)
+
+
+func prova_il_rapporto_di_lato_ha_lo_stesso_margine() -> void:
+	var v: Dictionary = prima()
+	for formato: String in ["1180x820", "1440x900", "844x390"]:
+		var vista: SubViewport = schermo(formato)
+		var d: SchermataDebriefing = (load("res://interfaccia/debriefing.tscn") as PackedScene).instantiate() as SchermataDebriefing
+		vista.add_child(d)
+		d.imposta_missione(Campagna.missione(&"op3-m1"))
+		d.imposta_esito(preload("res://prove/interfaccia/partita_percorso.gd").finita_cosi(&"vittoria"))
+		await fotogrammi(3)
+		var x: float = d._colonna.get_global_rect().position.x
+		var area: Rect2 = KitMenu.area(vista)
+		if formato == "844x390":
+			vicino(x, area.position.x, 1.0, formato + ": sul telefono di lato resta il margine di prima")
+		else:
+			verifica(x >= ALMENO - 0.5, "%s: il rapporto comincia a %.0f punti dal bordo (almeno %.0f)" % [formato, x, ALMENO])
+		vista.queue_free()
+		await fotogrammi(1)
+	dopo(v)

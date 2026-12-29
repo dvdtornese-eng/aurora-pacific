@@ -482,7 +482,9 @@ func impagina() -> void:
 	_vesti_carta()
 	_sistema_testa(area)
 	var largo: float = minf(area.size.x, 620.0 * _p) if piedi else minf(area.size.x * 0.50, 560.0 * _p)
-	var x: float = area.get_center().x - largo * 0.5 if piedi else area.position.x
+	# di lato su tablet e computer la colonna lascia al bordo la stessa aria del briefing
+	var aria: float = SchermataBriefing.ARIA_GRANDE * _p if not piedi and _corpo > 1.0 else 0.0
+	var x: float = area.get_center().x - largo * 0.5 if piedi else area.position.x + aria
 	# i tasti: il principale a destra, sotto il pollice; di lato stanno sotto il volto
 	var principale: Button = _principale()
 	var tasti: Array[Button] = [tasto_menu, tasto_riprova]
@@ -539,7 +541,7 @@ func impagina() -> void:
 		_colonna.add_child(_posto)
 		_riempi_cima(largo)
 		_posto.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		_posa(_colonna, Rect2(area.position, Vector2(largo, area.size.y)))
+		_posa(_colonna, Rect2(Vector2(x, area.position.y), Vector2(largo, area.size.y)))
 	_riempi_carta()
 	_vesti_foglio(area)
 
