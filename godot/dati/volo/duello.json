@@ -35,13 +35,11 @@
     "stacco_vira": 2.6
   },
   "velocita": {
-    "nota": "I nemici entro questa distanza vanno più piano di chi gioca (quote della sua velocità), ingaggiati ancora di più; a ridosso tengono il suo passo",
+    "nota": "I nemici entro questa distanza vanno più piano di chi gioca (quote della sua velocità), ingaggiati ancora di più; mai sotto la minima del loro aereo più il margine, per restare in aria",
     "entro_m": 1500,
     "normale": 0.7,
     "ingaggiato": 0.55,
-    "ridosso_m": 125,
-    "a_ridosso": 1.0,
-    "minima_ms": 42
+    "margine_minima_ms": 2
   },
   "sotto_tiro": {
     "nota": "Chi è colpito, o ha chi gioca che gli spara entro pochi gradi e a questa distanza, scarta subito: caccia, bombardieri, chi mitraglia. Fra uno scarto e l'altro resta un momento per colpirlo",
