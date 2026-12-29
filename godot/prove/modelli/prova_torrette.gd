@@ -164,6 +164,16 @@ func prova_prua_del_pby_appoggiata() -> void:
 	v.queue_free()
 
 
+## chi ha una mitragliera di coda che gira ci si può mettere: al Ki-21 il posto mancava (29/12)
+func prova_dove_c_e_la_coda_c_e_il_posto() -> void:
+	for id: String in DirAccess.get_directories_at(CARTELLA):
+		var s: SchedaMezzo = SchedaMezzo.di(StringName(id))
+		for nome: Variant in s.grezza.get("torrette_mobili", []) if s != null else []:
+			if String(nome).begins_with("TAIL"):
+				verifica(DatiAerei.di(StringName(id)).get("postazioni", []).any(func(p: Dictionary) -> bool: return p.get("torretta", "") == nome),
+					"%s: «%s» gira ma chi gioca non ci si può mettere" % [id, nome])
+
+
 ## i mitraglieri che sparano da soli dicono dove stanno puntando
 func prova_chi_spara_da_solo_dice_dove() -> void:
 	var a: Aereo = _aereo("b25", &"")

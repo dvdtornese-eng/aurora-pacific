@@ -29,6 +29,7 @@
  "uso": "giocatore (bombardieri) e bombardiere alleato (op5-m3, op5-g1)",
  "lontano_da": 425,
  "elica_raggio": 1.77,
+ "vetro_muso": {"_": "telai del muso del B-17E: numero e posto [DA VERIFICARE] su foto dell'epoca", "z": -5.6, "asse_y": 0.4, "spicchi": 10, "anelli": [-6.42, -6.0], "velo": 0.18},
  "elica_pale": 3,
  "punti": {
   "coda": [
