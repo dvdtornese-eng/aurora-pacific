@@ -186,7 +186,7 @@ func prova_il_duello_vivo_ha_la_sua_regola() -> void:
 
 
 ## Inquadrare un caccia o sparargli fa partire il duello. Si controlla: reagisce subito (30 gradi entro un secondo e mezzo), cambia
-## direzione di colpo più volte, arriva vicino e ci resta anche con chi gioca che vola dritto. Parte di muso o da davanti, in fuga
+## direzione di colpo più volte, va più piano di chi gioca, e chi gioca gli arriva vicino. Parte di muso o da davanti, in fuga
 func prova_inquadrando_o_sparando_parte_il_duello() -> void:
 	for caso: Array in [["guardando, di muso", false, 700.0, -1.0], ["sparando, di muso", true, 700.0, -1.0], ["guardando, in fuga", false, 600.0, 1.0]]:
 		var b: Battaglia = _apri(1)
@@ -216,8 +216,8 @@ func prova_inquadrando_o_sparando_parte_il_duello() -> void:
 		var subito: float = 0.0
 		var colpi_di_scena: int = 0
 		var un_secondo_fa: Vector3 = prima
-		var arrivo: float = INF
-		var vicino: int = 0
+		var minima: float = INF
+		var piu_lento: int = 0
 		var guardati: int = 0
 		for i: int in 20 * 60:
 			b.passo(comandi)
@@ -228,16 +228,15 @@ func prova_inquadrando_o_sparando_parte_il_duello() -> void:
 			if i % 60 == 59:
 				colpi_di_scena += int(un_secondo_fa.angle_to(lui.avanti()) > deg_to_rad(35.0))
 				un_secondo_fa = lui.avanti()
-			if d < 300.0:
-				arrivo = minf(arrivo, i / 60.0)
-			if i >= 6 * 60:
+			minima = minf(minima, d)
+			if i >= 4 * 60 and i % 60 == 0 and d > 150.0:        # il tempo di frenare
 				guardati += 1
-				vicino += int(d < 450.0)
-		nota("%s: subito %.0f gradi, %d cambi secchi in 20 s, entro 300 m dopo %.1f s, poi entro 450 m il %d%%" % [come, rad_to_deg(subito), colpi_di_scena, arrivo, vicino * 100 / guardati])
+				piu_lento += int(lui.tas <= b.giocatore.tas * 0.95)
+		nota("%s: subito %.0f gradi, %d cambi secchi in 20 s, al più vicino %.0f m, più lento di lui il %d%% del tempo" % [come, rad_to_deg(subito), colpi_di_scena, minima, piu_lento * 100 / maxi(guardati, 1)])
 		verifica(subito > deg_to_rad(30.0), "%s: reagisce subito (%.0f gradi in 1,5 s)" % [come, rad_to_deg(subito)])
 		verifica(colpi_di_scena >= 5, "%s: cambia direzione di colpo (%d volte in 20 s)" % [come, colpi_di_scena])
-		verifica(arrivo < 12.0, "%s: arriva vicino (%.1f s)" % [come, arrivo])
-		verifica(vicino * 100 / guardati >= 60, "%s: e ci resta (%d%% entro 450 m)" % [come, vicino * 100 / guardati])
+		verifica(minima < 350.0, "%s: chi gioca gli arriva vicino (%.0f m)" % [come, minima])
+		verifica(piu_lento * 100 >= guardati * 90, "%s: va più piano di chi gioca (%d su %d)" % [come, piu_lento, guardati])
 
 
 ## Colpito o sotto il fuoco, chiunque scarta subito: anche un bombardiere e chi sta eseguendo un compito (mitraglia, scorta)
