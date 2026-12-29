@@ -646,7 +646,7 @@
 			sorveglia();
 			// dopo un giro andato male non ci si fida della copia che il browser può avere tenuto
 			const r = await Promise.race([prendiVero(p.nome, { credentials: 'same-origin', signal: ferma.signal, cache: daCapo ? 'reload' : 'default' }), muto]);
-			if (r.redirected || (r.headers.get('Content-Type') || '').startsWith('text/html')) throw new SenzaAccesso();
+			if (r.redirected || (r.ok && (r.headers.get('Content-Type') || '').startsWith('text/html'))) throw new SenzaAccesso();
 			if (r.status === 404) throw new Superata('HTTP 404');
 			if (!r.ok) throw new Error('HTTP ' + r.status);
 			const dati = new Uint8Array(p.byte);

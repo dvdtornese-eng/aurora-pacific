@@ -9,7 +9,6 @@ signal chiede(azione: StringName, dati: Dictionary)   ## lo ascolta Principale (
 @export var apre_hangar: bool = false
 
 const SCENA_HANGAR: String = "res://interfaccia/hangar/hangar.tscn"
-const MOTORE: String = "res://audio/suoni/motore_radiale_basso.ogg"
 const AVVIAMENTO: float = 0.95     ## secondi fra VOLA e il cambio di schermata: il motore prende e la camera va sull'elica
 const SCENA_IMPOSTAZIONI: String = "res://interfaccia/impostazioni/impostazioni.tscn"
 
@@ -27,6 +26,7 @@ var sopra: Control = null          ## ciò che è aperto sopra la pagina, o ness
 var cartoncino: PannelloMenu = null  ## i dati dell'aereo, nell'hangar
 var officina: PannelloMenu = null    ## l'officina del pilota, nell'hangar
 
+var lampo: Riflesso = Riflesso.new(0.12, 0.16)   ## la luce che passa quando si cambia schermata
 var _ui: Control = Control.new()
 var _velo: ColorRect = ColorRect.new()
 var _ritorno: Control = null       # chi aveva il fuoco prima di aprire sopra
@@ -37,6 +37,7 @@ var _in_partenza: bool = false     # il motore sta partendo: si aspetta solo di 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Traduzioni.prepara()
+	FineVolo.recupera()      # il volo che la volta scorsa è rimasto a metà (gioco chiuso in volo)
 	KitMenu.azioni_controller()
 	_povero_di_prima = OS.low_processor_usage_mode
 	hangar = HangarScena.prendi()
@@ -62,6 +63,10 @@ func _ready() -> void:
 	casa.voce.connect(apri_voce)
 	casa.vola.connect(vola)
 	casa.trascina.connect(hangar.trascina)
+	casa.tocca_aereo.connect(_tocca_aereo)
+	hangar.arrivato.connect(func() -> void:
+		if pagina == &"hangar" and hangar.prova_motore(1.3):
+			VitaHangar.rombo(self, 1.3, -6.0))
 	_ui.add_child(casa)
 	vista = PaginaHangar.new()
 	vista.visible = false
@@ -82,6 +87,8 @@ func _ready() -> void:
 		if e is InputEventMouseButton and not (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 			chiudi_sopra())
 	_ui.add_child(_velo)
+	lampo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	strato.add_child(lampo)
 	SceltaVolo.scegli(SceltaVolo.modalita)
 	hangar.aereo_montato.connect(func(_id: StringName) -> void: _aereo_cambiato())
 	hangar.in_arrivo.connect(func(id: StringName, parte: float) -> void:
@@ -98,6 +105,8 @@ func _ready() -> void:
 	KitMenu.fuoco(casa.tasto_vola)
 	if not _gia_aperto and not apre_hangar:
 		hangar.apertura()
+		if hangar.prova_motore(2.8):                       # la prima cosa che si vede e si sente: il motore che prende
+			VitaHangar.rombo(self, 2.8)
 	casa.entra(0.0 if _gia_aperto else 0.45)
 	_cerca_studio()
 
@@ -183,7 +192,14 @@ static func _rett_pannello(area: Rect2, p: float) -> Rect2:
 
 # ---------------------------------------------------------------- pagine
 
+## il tocco sull'aereo: il motore si avvia, l'elica gira, la camera trema
+func _tocca_aereo() -> void:
+	if sopra == null and hangar.prova_motore():
+		VitaHangar.rombo(self, hangar.motore_fino)
+
+
 func apri_hangar() -> void:
+	lampo.passa(0.55, 1.0, true)
 	pagina = &"hangar"
 	casa.visible = false
 	vista.visible = true
@@ -193,6 +209,7 @@ func apri_hangar() -> void:
 
 
 func torna_casa() -> void:
+	lampo.passa(0.55, -1.0, true)
 	_chiudi_officina()
 	_chiudi_dati()
 	pagina = &"casa"
@@ -255,6 +272,7 @@ func _apri(c: Control, ripresa: StringName) -> void:
 		return
 	_ritorno = get_viewport().gui_get_focus_owner()
 	sopra = c
+	lampo.passa(0.55, 1.0, true)
 	for pag: Control in [casa, vista]:
 		pag.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	_velo.visible = c is PannelloMenu   # le impostazioni hanno il loro
@@ -291,6 +309,7 @@ static func _sfuma(c: Control, poi: Callable) -> void:
 func chiudi_sopra() -> void:
 	if sopra == null:
 		return
+	lampo.passa(0.55, -1.0, true)
 	_ui.remove_child(sopra)
 	sopra.queue_free()
 	sopra = null
@@ -510,19 +529,7 @@ func _metti_in_moto() -> void:
 	hangar.vai_vicino(false)
 	hangar.imposta_riquadri(Rect2(0.04, 0.08, 0.92, 0.84), vista.riquadro)
 	hangar.metti_in_moto()
-	if ResourceLoader.exists(MOTORE):          # nel browser il rumore dei motori arriva col primo volo
-		var suono: AudioStreamPlayer = AudioStreamPlayer.new()
-		suono.stream = load(MOTORE) as AudioStream
-		suono.bus = &"Effetti" if AudioServer.get_bus_index(&"Effetti") >= 0 else &"Master"
-		suono.volume_db = -26.0
-		suono.pitch_scale = 0.45
-		add_child(suono)
-		suono.play()
-		var t: Tween = create_tween().set_parallel(true)
-		t.tween_property(suono, ^"pitch_scale", 1.0, AVVIAMENTO).set_trans(Tween.TRANS_QUAD)
-		t.tween_property(suono, ^"volume_db", -5.0, AVVIAMENTO * 0.7)
-		t.chain().tween_property(suono, ^"volume_db", -40.0, 0.6)
-		t.chain().tween_callback(suono.queue_free)
+	VitaHangar.rombo(self, AVVIAMENTO, 2.0)
 
 
 func _torna_in_sala() -> void:

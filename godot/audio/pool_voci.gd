@@ -4,6 +4,9 @@ extends Node3D
 ## si rimettono in scena a ogni fotogramma (e allo scatto dell'origine).
 
 const DA_VICINO_DB: float = 3.0
+## una scheda «sempre» oltre la sua distanza di riferimento: tanto in meno a ogni raddoppio, e mai più di tanto
+const LONTANO_RADDOPPIO_DB: float = 3.5
+const LONTANO_MAX_DB: float = 8.0
 ## Un anello (raffica, incendio) già acceso lo spegne solo una sorgente uguale nettamente più vicina: con distanze che
 ## cambiano di poco si rubavano la voce a ogni fotogramma, e il suono ripartiva da capo di continuo.
 const ANELLO_SCARTO: float = 0.35
@@ -35,7 +38,7 @@ func avvia(s: SchedaSuono, db: float, tono: float, posizionale: bool = false, po
 	_pulisci()
 	var p: int = s.priorita if priorita < 0 else priorita
 	var distanza: float = pos.distance_to(ascolto) if posizionale else 0.0
-	if posizionale and distanza > s.max_m:
+	if posizionale and distanza > s.max_m and not s.sempre:
 		return null
 	if s.pausa > 0.0 and _tempo - _ultima.get(s.chiave, -100.0) < s.pausa:
 		return null
@@ -67,7 +70,7 @@ func avvia(s: SchedaSuono, db: float, tono: float, posizionale: bool = false, po
 	if posizionale:
 		var l: AudioStreamPlayer3D = v.lettore as AudioStreamPlayer3D
 		l.unit_size = s.unit
-		l.max_distance = s.max_m
+		l.max_distance = 0.0 if s.sempre else s.max_m
 	voci.append(v)
 	_ultima[s.chiave] = _tempo + _caso.randf() * s.pausa_var
 	applica(v)
@@ -116,9 +119,16 @@ func applica(v: VoceAudio) -> void:
 		return
 	var l: AudioStreamPlayer3D = v.lettore as AudioStreamPlayer3D
 	var d: float = v.pos.distance_to(ascolto)
-	l.position = Mondo.in_scena(v.pos)
 	# da dentro, il mondo arriva più piano e più scuro; lontano, l'aria si mangia gli acuti
-	l.volume_db = v.db - (5.0 if nell_abitacolo else 0.0)
+	var db: float = v.db - (5.0 if nell_abitacolo else 0.0)
+	var dove: Vector3 = v.pos
+	# l'attenuazione del motore di gioco a 8-16 km lo azzererebbe: il suono sta alla sua distanza di riferimento, sulla
+	# stessa direzione, e la distanza vera la dice solo il volume
+	if v.scheda.sempre and d > v.scheda.unit:
+		dove = ascolto + (v.pos - ascolto) * (v.scheda.unit / d)
+		db -= minf(log(d / v.scheda.unit) / log(2.0) * LONTANO_RADDOPPIO_DB, LONTANO_MAX_DB)
+	l.position = Mondo.in_scena(dove)
+	l.volume_db = db
 	# più vicino di `unit` cresce ancora un poco e basta: senza, uno scoppio a 20 metri usciva a tutto volume qualunque
 	# fosse il suo db, e copriva motore e spari
 	l.max_db = minf(l.volume_db + DA_VICINO_DB, 0.0)
@@ -138,7 +148,7 @@ func aggiorna(delta: float) -> void:
 func riposiziona() -> void:
 	for v: VoceAudio in voci:
 		if v.posizionale:
-			(v.lettore as AudioStreamPlayer3D).position = Mondo.in_scena(v.pos)
+			applica(v)
 
 
 func ferma(v: VoceAudio) -> void:

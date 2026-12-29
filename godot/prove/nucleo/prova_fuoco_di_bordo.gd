@@ -79,8 +79,8 @@ func prova_piu_navi_piu_scoppi() -> void:
 			x.vivo = false
 	var con_tante: int = _ritmo(tante, 900.0, 30.0).y
 	var con_una: int = _ritmo(una, 900.0, 30.0).y
-	verifica(con_una >= 8 and con_una <= 24, "una nave sola: uno scoppio ogni due secondi circa (%d in 30 s)" % con_una)
-	verifica(con_tante >= con_una * 2 and con_tante <= 120, "con più navi almeno il doppio, ma mai un muro (%d contro %d)" % [con_tante, con_una])
+	verifica(con_una >= 18 and con_una <= 48, "una nave sola: circa uno scoppio al secondo (%d in 30 s)" % con_una)
+	verifica(con_tante >= con_una * 2 and con_tante <= 240, "con più navi almeno il doppio, ma mai un muro (%d contro %d)" % [con_tante, con_una])
 
 
 ## Davide, 24/12: «gli scoppi li devo vedere davanti a me». Nascono avanti, di lato alla rotta, mai nel mirino, e qualcuno vicino
@@ -109,9 +109,9 @@ func prova_scoppi_davanti_a_chi_gioca() -> void:
 			quanti += 1
 			vicini += int(d.length() < 130.0)
 			fuori += int(-d.z < 50.0 or d.length() > 700.0 or gradi < 5.5 or gradi > 35.0 or absf(rad_to_deg(atan(d.x / -d.z))) > 30.5)
-	verifica(quanti >= 40 and quanti <= 110, "da vicino ci si vola in mezzo, senza muro di fumo (%d scoppi in 30 s)" % quanti)
+	verifica(quanti >= 80 and quanti <= 220, "da vicino ci si vola in mezzo, senza muro di fumo (%d scoppi in 30 s)" % quanti)
 	verifica(fuori == 0, "tutti davanti, nella visuale e fuori dal mirino (%d fuori posto su %d)" % [fuori, quanti])
-	verifica(vicini >= 5, "qualcuno passa vicino e scuote (%d)" % vicini)
+	verifica(vicini >= 5 and vicini <= 45, "qualcuno passa vicino e scuote, senza far tremare di continuo (%d)" % vicini)
 
 
 ## Davide, 24/12: «le navi sparano con tante mitragliatrici ciascuna, stessa cosa a terra». In mezzo secondo, da ogni nave che spara

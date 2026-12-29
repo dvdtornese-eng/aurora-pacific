@@ -11,7 +11,7 @@ const IN_ARIA_MIN: int = 8             ## aerei in volo: la battaglia non si spe
 
 
 func prova_venti_minuti_sulla_mappa_nuova() -> void:
-	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f6f", "seme": 21})
+	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f6f", "seme": 21, "computer": false})
 	m["difficolta"] = "medio"
 	m["senza_danni"] = true
 	var b: Battaglia = Battaglia.new()

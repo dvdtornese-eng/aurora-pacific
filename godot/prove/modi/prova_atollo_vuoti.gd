@@ -3,7 +3,7 @@ extends Prova
 
 
 func _apri(seme: int, scelte: Dictionary = {}) -> Battaglia:
-	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f6f", "seme": seme}.merged(scelte, true))
+	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f6f", "seme": seme, "computer": false}.merged(scelte, true))
 	m["difficolta"] = "medio"
 	m["senza_danni"] = true
 	var b: Battaglia = Battaglia.new()
@@ -55,7 +55,7 @@ func prova_mai_un_momento_vuoto() -> void:
 ## alle sue spalle e non lo raggiungeva mai, e bastava a dire che «un nemico c'è». Adesso gli vengono incontro, e la radio non lo ripete ogni sei secondi
 func prova_chi_vola_dritto_trova_chi_lo_affronta() -> void:
 	for caso: Array in [["a6m", 32, 0.0], ["f4f", 14, 90.0]]:
-		var m: Dictionary = Modi.missione(&"atollo", {"aereo": caso[0], "seme": caso[1]})
+		var m: Dictionary = Modi.missione(&"atollo", {"aereo": caso[0], "seme": caso[1], "computer": false})
 		(m["giocatore"] as Dictionary).merge({"pos": [-4000, 500, -6000], "rotta": caso[2]}, true)
 		m["difficolta"] = "medio"
 		m["senza_danni"] = true

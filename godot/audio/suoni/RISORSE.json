@@ -115,6 +115,9 @@
   {"file": "ui_conferma.ogg", "origine": "sintetizzato da strumenti/interfaccia/audio/prepara_suoni.py", "autore": "Aurora Pacific", "licenza": "propria", "da": "prepara_suoni.py"},
   {"file": "ui_errore.ogg", "origine": "sintetizzato da strumenti/interfaccia/audio/prepara_suoni.py", "autore": "Aurora Pacific", "licenza": "propria", "da": "prepara_suoni.py"},
   {"file": "ui_indietro.ogg", "origine": "sintetizzato da strumenti/interfaccia/audio/prepara_suoni.py", "autore": "Aurora Pacific", "licenza": "propria", "da": "prepara_suoni.py"},
+  {"file": "ui_motore.ogg", "origine": "https://archive.org/details/GOLD_TAPE_04_Aircraft-WWII_Fighters", "autore": "USC Optical Sound Effects Library; digitalizzazione di Craig Smith", "licenza": "CC0", "da": "prepara_suoni.py"},
+  {"file": "ui_passa.ogg", "origine": "sintetizzato da strumenti/interfaccia/audio/prepara_suoni.py", "autore": "Aurora Pacific", "licenza": "propria", "da": "prepara_suoni.py"},
+  {"file": "ui_passaggio.ogg", "origine": "https://archive.org/details/GOLD_TAPE_04_Aircraft-WWII_Fighters", "autore": "USC Optical Sound Effects Library; digitalizzazione di Craig Smith", "licenza": "CC0", "da": "prepara_suoni.py"},
   {"file": "vento.ogg", "origine": "https://archive.org/details/GOLD_TAPE_55_56_Weather-Wind", "autore": "USC Optical Sound Effects Library; digitalizzazione di Craig Smith", "licenza": "CC0", "da": "prepara_suoni.py"},
   {"file": "vibrazione.ogg", "origine": "https://freesound.org/s/481141/ + https://archive.org/details/SSE_Library_METAL", "autore": "craigsmith, USC Optical Sound Effects Library; digitalizzazione di Craig Smith", "licenza": "CC0", "da": "prepara_suoni.py"}
  ]

@@ -1,6 +1,6 @@
 extends Node
 ## Scenari da registrare con Movie Maker (li lancia misura.sh): la ScenaVolo vera, col direttore vero dentro.
-## --scenario=demo | caos | ascolto | ondate | picchiata | doppler | radio | ritardo | cadenza | allarme
+## --scenario=atollo | demo | caos | ascolto | ondate | picchiata | doppler | radio | ritardo | cadenza | allarme
 ## --rompi=limite | abbassa | suono | cadenza | voce_bassa | comprimi | musica_forte
 ## servono a misurare: muta_voce (il mondo sotto la voce), lineare (la voce senza saturazione), solo_musica, senza_musica,
 ## solo_motore (il motore di chi gioca e nient'altro) e muta_allarme
@@ -75,9 +75,12 @@ func _ready() -> void:
 	volo = (load("res://avvio/scena_volo.tscn") as PackedScene).instantiate() as ScenaVolo
 	add_child(volo)
 	audio = volo.pezzi[&"audio"] as DirettoreAudio
-	partita = PartitaAscolto.new()
-	partita.copione = Callable(self, "_copione_" + scenario)
-	Sessione.inizia(partita, {}, 1, manetta)
+	if scenario == "atollo":
+		_inizia_atollo()
+	else:
+		partita = PartitaAscolto.new()
+		partita.copione = Callable(self, "_copione_" + scenario)
+		Sessione.inizia(partita, {}, 1, manetta)
 	if has_method("_prepara_" + scenario):
 		call("_prepara_" + scenario)
 	_guasta()
@@ -106,6 +109,8 @@ func _guasta() -> void:
 			for bus: StringName in BusAudio.MONDO:
 				if (bus == &"Musica") == (rompi == "senza_musica"):
 					AudioServer.set_bus_mute(AudioServer.get_bus_index(bus), true)
+		"senza_motore":
+			AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Motori"), true)
 		"solo_motore":
 			for bus: StringName in BusAudio.MONDO:
 				if bus != &"Motori":
@@ -114,6 +119,12 @@ func _guasta() -> void:
 				f["db_altri"] = -80.0
 		"muta_allarme", "sirena_fioca":
 			audio.tab.scheda(&"sirena").db = -80.0 if rompi == "muta_allarme" else -25.0
+			audio.tab.scheda(&"allarme_mio").db = -80.0 if rompi == "muta_allarme" else -25.0
+		"sirena_corta":     # com'era: oltre i 10 km l'allarme dei tuoi non partiva
+			audio.tab.scheda(&"allarme_mio").sempre = false
+			audio.tab.scheda(&"allarme_mio").max_m = 10000.0
+		"conferme_fioche":
+			audio.tab.scheda(&"abbattuto").db = -30.0
 		"comprimi":
 			var c: AudioEffectCompressor = AudioEffectCompressor.new()
 			c.threshold = -30.0
@@ -124,6 +135,8 @@ func _guasta() -> void:
 func _process(delta: float) -> void:
 	t += delta
 	_segui_la_voce()
+	if battaglia != null and volo != null:
+		_segna_i_suoni()
 	if t >= durata and volo != null:
 		print("ESITO ", JSON.stringify({"scenario": scenario, "durata": durata, "minutaggi": COPIONI.get(scenario, []), "voce": _voci}))
 		# si chiude per bene: prima la partita e la scena, poi il programma
@@ -147,6 +160,58 @@ func _segui_la_voce() -> void:
 	elif not parla and _voce_da >= 0.0:
 		_voci.append([snappedf(_voce_da, 0.01), snappedf(t, 0.01)])
 		_voce_da = -1.0
+
+
+# ---------------------------------------------------------------- la Battaglia aperta vera
+
+var battaglia: Battaglia
+var _nate: Dictionary[int, bool] = {}
+var _musica: String = ""
+
+
+## ai comandi c'è il pilota delle prove: insegue e spara come una mano vera, sempre allo stesso modo
+class Pilota:
+	extends SorgenteComandi
+	var pilota: PilotaFinto = PilotaFinto.new()
+	var b: Battaglia
+	func leggi(c: ComandiVolo, _passo: int) -> void:
+		var d: ComandiVolo = pilota.decidi(b)
+		for n: Dictionary in d.get_property_list():
+			if int(n["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+				c.set(n["name"], d.get(n["name"]))
+
+
+func _inizia_atollo() -> void:
+	durata = 90.0
+	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f6f", "seme": 2})
+	m["difficolta"] = "medio"
+	m["senza_danni"] = true
+	battaglia = Battaglia.new()
+	var chi: Pilota = Pilota.new()
+	chi.b = battaglia
+	Sessione.inizia(battaglia, m, 2, chi)
+
+
+## nel .log: ogni suono che parte (quando, quale, a che distanza, da che lato) e i cambi di musica; lo legge analizza.py
+func _segna_i_suoni() -> void:
+	# il punto nel filmato: nei rallentatori `t` resta indietro
+	var quando: float = Engine.get_process_frames() / 60.0
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	for v: VoceAudio in audio.voci.voci:
+		if _nate.has(v.get_instance_id()):
+			continue
+		_nate[v.get_instance_id()] = true
+		var lontano: float = 0.0
+		var lato: float = 0.0
+		if v.posizionale and camera != null:
+			var verso: Vector3 = Mondo.in_scena(v.pos) - camera.global_position
+			lontano = verso.length()
+			lato = camera.global_basis.x.dot(verso.normalized())
+		print("SUONO %.2f %s %.0f %.2f %.1f" % [quando, v.scheda.chiave, lontano, lato, v.db])
+	var ora: String = "%s %s" % [audio.musica.stato, audio.musica.clip_in_corso()]
+	if ora != _musica:
+		_musica = ora
+		print("MUSICA %.2f %s" % [quando, _musica])
 
 
 ## vero nel passo in cui l'istante `quando` è passato
@@ -471,6 +536,17 @@ func _prepara_allarme() -> void:
 func _copione_allarme(p: PartitaAscolto, s: float) -> void:
 	if _ora(s, 2.0):
 		p.fa(Evento.Tipo.ALLARME, audio.ascolto() + volo.get_viewport().get_camera_3d().global_basis.x * 3000.0, -1, -1, &"base", 6.0)
+
+
+## l'attacco a una nave dei tuoi a 15 km, a destra: nella Battaglia aperta le flotte stanno anche più in là (R08)
+func _prepara_allarme_lontano() -> void:
+	_prepara_allarme()
+	partita.nuovo(9, &"f4f", Mezzo.USA, partita.giocatore.pos + Vector3(0.0, 300.0, 900.0), Vector3(1.0, 0.0, 0.0), 100.0)
+
+
+func _copione_allarme_lontano(p: PartitaAscolto, s: float) -> void:
+	if _ora(s, 2.0):
+		p.fa(Evento.Tipo.ALLARME, audio.ascolto() + volo.get_viewport().get_camera_3d().global_basis.x * 15000.0, 9, -1, &"nave", 6.0)
 
 
 ## lo Zero passa a 150 m/s davanti a chi ascolta; al posto del motore un tono a 440 Hz
