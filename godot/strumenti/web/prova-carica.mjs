@@ -1,0 +1,82 @@
+#!/usr/bin/env node
+// Il caricamento sul sito non deve lasciare chi gioca senza un file, e si deve poter tornare indietro (carica.mjs). Il «server» è una cartella.
+//   node godot/strumenti/web/prova-carica.mjs
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { cartella, pubblica, indietro, nomina, config } from './carica.mjs';
+
+const base = fs.mkdtempSync(path.join(os.tmpdir(), 'prova-carica-'));
+const SERVER = path.join(base, 'server');
+const h = (n) => String(n).padStart(10, '0');
+const zitto = console.log;
+
+/** una pagina finta: un pezzo suo, uno che non cambia mai, lo script col nome firmato */
+function pagina(v, { programmi, senzaPezzo } = {}) {
+  const dir = path.join(base, `v${v}`);
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(path.join(dir, 'pezzi'), { recursive: true });
+  const pezzi = [`pezzi/gioco-${h(v)}.bin`, `pezzi/motore-${h(0)}.bin`];
+  for (const f of pezzi) if (!(senzaPezzo && f.includes(h(v)))) fs.writeFileSync(path.join(dir, f), f);
+  fs.writeFileSync(path.join(dir, `pagina-${h(v)}.js`), 'script ' + v);
+  fs.writeFileSync(path.join(dir, 'app.webmanifest'), 'uguale sempre');
+  const c = { versione: 'v' + v, file: { 'index.pck': { pezzi: pezzi.map((nome) => ({ nome })) } } };
+  if (programmi) {
+    c.programmi = {};
+    for (const m of ['webkit', 'chromium']) {
+      c.programmi[m] = `pezzi/programmi-${m}-${h(v)}.bin`;
+      fs.writeFileSync(path.join(dir, c.programmi[m]), 'p' + v);
+    }
+  }
+  fs.writeFileSync(path.join(dir, 'index.html'), `<script src="pagina-${h(v)}.js"></script><script type="application/json" id="configurazione">${JSON.stringify(c)}</script>`);
+  return dir;
+}
+const sito = cartella(SERVER);
+const online = () => fs.readFileSync(path.join(SERVER, 'index.html'), 'utf8');
+const ci = (f) => fs.existsSync(path.join(SERVER, f));
+const tutto = (html) => [...nomina(html)].filter((f) => !ci(f));
+const quieto = async (f) => { console.log = () => {}; try { return await f(); } finally { console.log = zitto; } };
+
+// un server com'era prima: la pagina e i suoi file, senza versioni/
+fs.cpSync(pagina(1, { programmi: true }), SERVER, { recursive: true });
+const prima = online();
+
+await quieto(async () => {
+  let r = await pubblica(sito, pagina(2), { impronta: 'a' });
+  assert.equal(config(online()).versione, 'v2');
+  assert.deepEqual(tutto(prima), [], 'chi ha aperto la versione di prima trova ancora tutto');
+  assert.deepEqual(tutto(online()), [], 'la pagina nuova ha tutti i suoi file');
+  assert.equal(config(online()).programmi.webkit, `pezzi/programmi-webkit-${h(1)}.bin`, 'i programmi di prima restano');
+  assert.equal(r.registra, true, 'shader di un’impronta mai vista: si raccolgono');
+  r = await pubblica(sito, pagina(2, { programmi: true }), { impronta: 'a' });
+  assert.equal(r.registra, false);
+  assert.equal(config(online()).programmiImpronta, 'a');
+
+  // un pezzo che non sale: la pagina non cambia
+  const resta = online();
+  await assert.rejects(pubblica(sito, pagina(3, { senzaPezzo: true }), { impronta: 'a' }), /non ci sono/);
+  assert.equal(online(), resta);
+
+  r = await pubblica(sito, pagina(3), { impronta: 'a' });
+  assert.equal(r.registra, false, 'shader uguali: non si raccoglie di nuovo');
+  const tre = online();
+  await pubblica(sito, pagina(4), { impronta: 'a' });
+  assert.deepEqual(tutto(tre), []);
+  assert.ok(!ci(`pezzi/gioco-${h(1)}.bin`) && !ci(`pagina-${h(1)}.js`), 'la quarta versione indietro se ne va');
+  assert.ok(ci(`pezzi/gioco-${h(2)}.bin`) && ci(`pezzi/motore-${h(0)}.bin`));
+  assert.equal(fs.readdirSync(path.join(SERVER, 'versioni')).length, 3);
+
+  assert.equal(await indietro(sito), 'v3');
+  assert.equal(online(), tre);
+  assert.equal(await indietro(sito), 'v2');
+  assert.deepEqual(tutto(online()), []);
+  await assert.rejects(indietro(sito, 'v9'), /nessuna versione/);
+  // dopo essere tornati indietro si pubblica ancora, e la pagina che si stava giocando resta intera
+  const due = online();
+  await pubblica(sito, pagina(5), { impronta: 'a' });
+  assert.deepEqual(tutto(due), []);
+});
+
+fs.rmSync(base, { recursive: true, force: true });
+console.log('CARICA: PASS · i file di prima restano, la pagina cambia solo se è tutto salito, si torna indietro');
