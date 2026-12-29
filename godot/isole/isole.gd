@@ -39,6 +39,9 @@ var secondaria: bool = false
 ## il fondale delle isole attorno: il mare lo legge fuori dal rettangolo della mappa principale (onde.gdshaderinc)
 var fondale_largo: Texture2D = null
 var fondale_largo_rettangolo: Vector4 = Vector4.ZERO
+## il fondale fitto presso le isole dove si vola basso: quattro riquadri in un'immagine (in alto i primi due, sotto gli altri)
+var fondale_vicino: Texture2D = null
+var fondale_vicino_rettangoli: PackedVector4Array = []
 
 
 func _ready() -> void:
@@ -120,6 +123,8 @@ func imposta_contorno(id: String) -> void:
 		_attorno = null
 	fondale_largo = null
 	fondale_largo_rettangolo = Vector4.ZERO
+	fondale_vicino = null
+	fondale_vicino_rettangoli = []
 	if id == "" or not FileAccess.file_exists(MAPPE + id + ".json"):
 		return
 	var a := Isole.new()
@@ -132,6 +137,8 @@ func imposta_contorno(id: String) -> void:
 	_attorno = a
 	fondale_largo = a.fondale_largo
 	fondale_largo_rettangolo = a.fondale_largo_rettangolo
+	fondale_vicino = a.fondale_vicino
+	fondale_vicino_rettangoli = a.fondale_vicino_rettangoli
 	add_child(a)
 	if _profilo != null:
 		a.imposta_profilo(_profilo)
@@ -158,6 +165,14 @@ func _monta_alta(cartella: String, info: Dictionary) -> void:
 				info["orizzonte"])
 		_materiali.append(m)
 		_alto.aggiungi_area(r, m)
+		if a.get("quote", false):
+			var fine := GrigliaQuote.new(a["x0"], a["z0"], a["passo"], int(a["lati"][0]), int(a["lati"][1]), _globale.quota_min,
+					_globale.quota_max, GrigliaQuote.apri_gz(cartella + "quote_" + nome + ".bin"))
+			m.set_shader_parameter(&"quote_fine", fine.texture())
+			m.set_shader_parameter(&"area_fine", fine.rettangolo())
+			_alto.aggiungi_riva_fine(r)
+	if info.has("fondale_vicino"):
+		_fondale_fitto(cartella, info["fondale_vicino"])
 	# il colore della terra smossa cambia da isola a isola (senza, resta il rosso di Oahu)
 	if info.has("terra"):
 		var t: Array = info["terra"]
@@ -316,6 +331,18 @@ func _process(_delta: float) -> void:
 func _segui_origine(_salto: Vector3) -> void:
 	if _suolo != null:
 		_suolo.position = -Mondo.origine
+
+
+func _fondale_fitto(cartella: String, dati: Dictionary) -> void:
+	var img := Image.new()
+	if img.load_webp_from_buffer(FileAccess.get_file_as_bytes(cartella + "fondale_vicino.bin")) != OK:
+		push_error("Isole: fondale fitto illeggibile in " + cartella)
+		return
+	img.convert(Image.FORMAT_RGBA8)
+	fondale_vicino = ImageTexture.create_from_image(img)
+	fondale_vicino_rettangoli = []
+	for r: Array in dati["rettangoli"]:
+		fondale_vicino_rettangoli.append(Vector4(r[0], r[1], r[2], r[3]))
 
 
 ## R quota fra le due `fondale_quote`, G distanza dalla riva / 256 + 0,5 (> 0,5 = in mare), B corallo

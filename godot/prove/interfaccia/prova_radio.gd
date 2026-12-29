@@ -315,12 +315,13 @@ func prova_ogni_voce_ha_il_suo_timbro() -> void:
 	for c: Array in casi:
 		d.azzera()
 		d.fotogramma(DT)
+		# lo squelch dura un attimo di tempo vero: su un computer lento finisce dentro un solo fotogramma (rosso su GitHub il 23 e il 29/12).
+		# Si guarda se è partito, non se suona ancora
+		var prima: float = d.voci.tempo()
 		_evento(Evento.Tipo.RADIO, c[0])
-		# lo squelch dura un attimo di tempo vero: su un computer lento era già finito dopo 0,2 s di gioco (rosso su GitHub il 23/12). Si guarda a ogni fotogramma
-		var squelch: int = 0
 		for i: int in int(0.2 / DT):
 			d.fotogramma(DT)
-			squelch = maxi(squelch, _squelch())
+		var squelch: int = int(d.voci._ultima.get(&"squelch_apri", -100.0) >= prima)
 		uguale(d.parlato.timbro, c[1], "%s: timbro di %s" % [c[0], coda.in_corso.chi])
 		var sotto: Array = d.parlato._strati.map(func(s: StratoAudio) -> StringName: return s.scheda.chiave)
 		alti[c[1]] = (BusAudio.effetto(&"Voci", "radio_alti") as AudioEffectHighPassFilter).cutoff_hz

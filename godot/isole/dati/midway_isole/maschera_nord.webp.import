@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bo3dvvmds8lcg"
-path.s3tc="res://.godot/imported/albedo_sud.webp-8cd752d23238cc30b4f915f8e30cbaef.s3tc.ctex"
-path.etc2="res://.godot/imported/albedo_sud.webp-8cd752d23238cc30b4f915f8e30cbaef.etc2.ctex"
+uid="uid://1w8d628d5ds1"
+path.bptc="res://.godot/imported/maschera_nord.webp-faca501c41fde948d74cc4a660079e57.bptc.ctex"
+path.astc="res://.godot/imported/maschera_nord.webp-faca501c41fde948d74cc4a660079e57.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,13 +12,13 @@ metadata={
 
 [deps]
 
-source_file="res://isole/dati/midway_isole/albedo_sud.webp"
-dest_files=["res://.godot/imported/albedo_sud.webp-8cd752d23238cc30b4f915f8e30cbaef.s3tc.ctex", "res://.godot/imported/albedo_sud.webp-8cd752d23238cc30b4f915f8e30cbaef.etc2.ctex"]
+source_file="res://isole/dati/midway_isole/maschera_nord.webp"
+dest_files=["res://.godot/imported/maschera_nord.webp-faca501c41fde948d74cc4a660079e57.bptc.ctex", "res://.godot/imported/maschera_nord.webp-faca501c41fde948d74cc4a660079e57.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
