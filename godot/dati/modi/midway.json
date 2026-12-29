@@ -76,7 +76,7 @@
         {"id": "hammann", "tipo": "sims", "classe": "cacciatorpediniere", "posto": [-230, 400], "nomi": ["Hammann", "Hughes", "Anderson"], "resiste": 3},
         {"id": "morris", "tipo": "sims", "classe": "cacciatorpediniere", "posto": [690, 400], "nomi": ["Morris", "Russell", "Gwin"], "resiste": 3},
         {"id": "walke", "tipo": "sims", "classe": "cacciatorpediniere", "posto": [-1610, -400], "nomi": ["Walke", "Mustin", "Buck"], "resiste": 3},
-        {"id": "obrien", "tipo": "sims", "classe": "cacciatorpediniere", "posto": [-1150, 400], "nomi": ["O'Brien", "Roe", "Wainwright"], "resiste": 3}
+        {"id": "wainwright", "tipo": "sims", "classe": "cacciatorpediniere", "posto": [-1150, 400], "nomi": ["Wainwright", "Roe", "Sims"], "resiste": 3}
       ]},
     {"id": "tanaka", "nome": "Convoglio d'invasione", "parte": "giappone", "compito": "sbarca", "distanza_m": 750, "vira_m": 250, "largo": [-4300, 2350], "inizio": [-4330, 2375], "rotta": 55, "nodi": 20, "base": [-7000, 600], "rinascono": [[-7300, 100], [-7900, 1500]], "rinasce_s": 120,
       "navi": [
