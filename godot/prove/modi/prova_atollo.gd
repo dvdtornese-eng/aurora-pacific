@@ -533,15 +533,15 @@ func prova_la_scorta_finisce_quando_hanno_colpito() -> void:
 	for seme: int in [5, 7]:                      # partite in cui un siluro va a vuoto
 		var b: Battaglia = _apri(seme, {"aereo": "f4f"})
 		var ultimo_lancio: float = -1.0
-		while b.secondi() < 200.0 and not b.infinita.ondate.finita(&"tbf_midway"):
+		while b.secondi() < 200.0 and not b.infinita.ondate.finita(&"devastator"):
 			var c: ComandiVolo = ComandiVolo.new()
 			b.tieni_dritto(c)
 			_passo(b, c)
 			for e: Evento in b.eventi:
-				if e.tipo == Evento.Tipo.SGANCIO and b.gruppo_di(e.chi) == &"tbf_midway":
+				if e.tipo == Evento.Tipo.SGANCIO and b.gruppo_di(e.chi) == &"devastator":
 					ultimo_lancio = b.secondi()
 		verifica(ultimo_lancio > 0.0, "seme %d: hanno lanciato" % seme)
-		verifica(b.infinita.ondate.finita(&"tbf_midway") and b.secondi() - ultimo_lancio < 90.0, "seme %d: finito %.0f s dopo l'ultimo siluro" % [seme, b.secondi() - ultimo_lancio])
+		verifica(b.infinita.ondate.finita(&"devastator") and b.secondi() - ultimo_lancio < 90.0, "seme %d: finito %.0f s dopo l'ultimo siluro" % [seme, b.secondi() - ultimo_lancio])
 
 
 ## 28/12: si gioca all'infinito «in modo che il giocatore non se ne deve accorgere». Affondata la Akagi, la portaerei che arriva al suo posto è un'altra: altro
