@@ -45,6 +45,44 @@ const sito = http.createServer(async (q, r) => {
 await new Promise(ok => sito.listen(0, '127.0.0.1', ok));
 const base = `http://127.0.0.1:${sito.address().port}`;
 
+// col dito (gli eventi di un tocco, uguali in WebKit e Chrome): si sceglie, si sposta, «Togli»; la freccia di un attacco si tocca
+async function colDito(p) {
+  await p.evaluate(() => { HTMLCanvasElement.prototype.setPointerCapture = () => {}; });
+  const dito = (tipo, [x, y]) => p.evaluate(([tipo, x, y]) => document.querySelector('#carta')
+    .dispatchEvent(new PointerEvent(tipo, { pointerId: 7, pointerType: 'touch', clientX: x, clientY: y, bubbles: true })), [tipo, x, y]);
+  const tocca = async q => { await dito('pointerdown', q); await dito('pointerup', q); };
+  const nave = await p.evaluate(() => {
+    const { s, vista } = window.lab, o = s.oggetti.find(q => q.genere === 'nave'), [x, z] = o.pos(), r = document.querySelector('#carta').getBoundingClientRect();
+    Object.assign(vista, { cx: x, cz: z, k: .4 });
+    return { id: o.dati.id, x, qui: [r.x + r.width / 2, r.y + r.height / 2] };
+  });
+  const dov = () => p.evaluate(id => window.lab.s.oggetti.find(q => q.dati.id === id)?.pos()[0], nave.id);
+  await tocca(nave.qui);
+  assert.equal(await p.evaluate(() => window.lab.s.scelto?.id), nave.id, 'col dito la nave non si sceglie');
+  await dito('pointerdown', nave.qui);
+  await dito('pointermove', [nave.qui[0] + 60, nave.qui[1]]);
+  await dito('pointerup', [nave.qui[0] + 60, nave.qui[1]]);
+  assert.ok(Math.abs(await dov() - nave.x - 150) < 20, 'col dito la nave non si sposta');
+  await p.locator('#scelta button', { hasText: 'Togli' }).tap();
+  assert.deepEqual([await dov(), await p.isVisible('#scelta')], [undefined, false], '«Togli» sulla carta non toglie');
+  // a metà di un attacco, dove non c'è nient'altro
+  const onda = await p.evaluate(() => {
+    const { s, vista } = window.lab, r = document.querySelector('#carta').getBoundingClientRect();
+    for (const sorgente of new Set(s.frecce.map(f => f.sorgente).filter(q => q?.bersagli))) {
+      const sue = s.frecce.filter(f => f.sorgente === sorgente), [x, z] = [0, 1].map(i => sue.reduce((n, f) => n + (f.da[i] + f.a[i]) / 2, 0) / sue.length);
+      if (s.oggetti.some(o => o.genere !== 'area' && Math.hypot(o.pos()[0] - x, o.pos()[1] - z) * .4 < 60)) continue;
+      Object.assign(vista, { cx: x, cz: z, k: .4 });
+      return { id: sorgente.id, qui: [r.x + r.width / 2, r.y + r.height / 2] };
+    }
+  });
+  const quante = () => p.evaluate(() => window.lab.s.frecce.length);
+  const prima = await quante();
+  await tocca(onda.qui);
+  assert.equal(await p.evaluate(() => window.lab.s.scelto?.bersagli && window.lab.s.scelto.id), onda.id, 'la freccia di un attacco non si tocca');
+  await p.locator('#scelta button', { hasText: 'Togli' }).tap();
+  assert.ok(await quante() < prima, 'l’attacco non si toglie');
+}
+
 let guai = 0;
 for (const motore of MOTORI) {
   const browser = await (pw[motore] || pw.default[motore]).launch();
@@ -145,6 +183,7 @@ for (const motore of MOTORI) {
       await q.click('#guida button');
       await q.selectOption('#file', 'modi/midway.json');
       await aperta();
+      await colDito(q);
       await q.click('#salva');
       await q.waitForFunction(() => window.lab.s.file === 'bozze/1' && window.pronto);
       assert.equal(await q.isVisible('#pubblica'), false, 'il lettore vede «Pubblica»');

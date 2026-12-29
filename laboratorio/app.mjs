@@ -2,12 +2,12 @@
 import { riscrivi } from './json.mjs';
 import { differenze, applica } from './differenze.mjs';
 import { disegnoCielo } from './cielo.mjs';
-import { leggi, controlla, tempi, genereFile, contenuto } from './modello.mjs';
+import { leggi, controlla, tempi, genereFile, contenuto, sciogliRiferimenti } from './modello.mjs';
 import { IMPOSTAZIONI, TEMPO } from './regole.mjs';
 import { nuovaMissione, nemiciPer, obiettiviPer, SENZA_NEMICI, QUANTI_NEMICI, BRAVURA } from './nuova.mjs';
 import { RIPRESE, RIPRESE_AL_MASSIMO, SECONDI, PAROLE_AL_MASSIMO, QUANDI, apertura, durata, soggetti, corta, chiParla, posti, quandi, seNuovo, delGioco, mie, nuovaFrase, togliFrase, radioUsata } from './scena.mjs';
 import { STRUMENTI, PARTI, COMPITI, scelte, aggiungi, nuovoAttacco, ruoloNelCollegamento, compitoNuovo, nuovoId, carico, COMPITO_DI } from './strumenti.mjs';
-import { terreno, dipingiTerreno, disegna, insieme, colore, sciogli } from './disegno.mjs';
+import { terreno, dipingiTerreno, disegna, insieme, colore, sciogli, frecceViste } from './disegno.mjs';
 import * as fonte from './fonte.mjs';
 
 const $ = s => document.querySelector(s);
@@ -439,6 +439,7 @@ function valoriDi(id) {
 }
 
 function opzioni() {
+  mostraScelta();
   const dentro = $('#opzioni'), x = STRUMENTI.find(q => q.id === s.strumento);
   for (const b of $('#barra').children) b.classList.toggle('acceso', b.dataset.s === s.strumento);
   dentro.replaceChildren();
@@ -526,8 +527,11 @@ function dovEsta(dati, radice = s.doc) {
   return null;
 }
 
-/** il contorno di un punto con nome: chi lo usa */
-const usaIlPunto = nome => [...(s.doc.a_terra || []), ...(s.doc.ronde || [])].some(v => v.punto === nome || v.dove === nome || v.da === nome);
+/** un punto con nome serve finché qualcuno lo scrive: ronde, sbarchi, ma anche ricognizioni, ingressi al largo e piste */
+const usaIlPunto = nome => {
+  const cita = v => v === nome || !!v && typeof v === 'object' && Object.values(v).some(cita);
+  return Object.entries(s.doc).some(([k, v]) => !['punti', 'id', 'luogo', 'ambiente'].includes(k) && cita(v));
+};
 
 function togli() {
   const posto = s.scelto && dovEsta(s.scelto);
@@ -537,9 +541,12 @@ function togli() {
   if (Array.isArray(in_)) in_.splice(+k, 1);
   else if (in_ === s.doc.punti && usaIlPunto(k)) { s.prima.pop(); return messaggio(`Il punto «${k}» serve ancora a qualcuno.`); }
   else delete in_[k];
+  // una flotta si porta via le sue navi: chi nominava lei o loro non deve restare appeso
+  const spariti = sciogliRiferimenti(s.doc, new Set([s.scelto, ...(s.scelto.navi || [])].map(x => x.id).filter(Boolean)));
   // un reparto o una ronda si porta via il suo punto, se non serve ad altri
   for (const p of [s.scelto.punto, s.scelto.dove]) if (p && s.doc.punti?.[p] && !usaIlPunto(p)) delete s.doc.punti[p];
   s.scelto = null; rileggi();
+  if (spariti.length) messaggio(`Spariti anche, perché senza più bersaglio o partenza: ${spariti.join(', ')}. «Annulla» li rimette.`);
 }
 
 function copia() {
@@ -553,6 +560,20 @@ function copia() {
   rileggi();
   const o = s.oggetti.find(q => q.dati === nuovo);
   if (o) { const [x, z] = o.pos(); o.sposta(x + 250, z + 250); rileggi(); }
+}
+
+// ---- la scelta ----
+// il nome di ciò che è scelto e il tasto per toglierlo, sopra la carta: sul telefono il pannello è più in basso
+const barraScelta = crea('div', { id: 'scelta', hidden: true });
+$('#centro').append(barraScelta);
+function mostraScelta() {
+  const d = s.scelto;
+  barraScelta.hidden = !d || s.strumento !== 'sposta' || !!s.collega;
+  if (barraScelta.hidden) return;
+  const o = s.oggetti.find(q => q.dati === d), posto = dovEsta(d);
+  barraScelta.replaceChildren(crea('span', { textContent: o ? `${o.nome || d.id || posto?.[1]}: trascinalo` : d.id || posto?.[1] || '' }),
+    ...(d.id && Array.isArray(posto?.[0]) ? [crea('button', { textContent: 'Copia', onclick: copia })] : []),
+    crea('button', { textContent: 'Togli', onclick: togli }));
 }
 
 // ---- il pannello ----
@@ -577,11 +598,12 @@ function elenco() {
 }
 
 function scheda() {
+  mostraScelta();
   const dentro = $('#scheda');
   dentro.replaceChildren();
   const d = s.scelto;
   if (!d) {
-    dentro.append(crea('p', { className: 'muto', textContent: 'Tocca un oggetto per cambiarlo, trascinalo per spostarlo. Trascina il mare per girare la carta.' }));
+    dentro.append(crea('p', { className: 'muto', textContent: 'Tocca un oggetto, o la freccia di un attacco, per sceglierlo; poi trascinalo per spostarlo. Trascina il mare per girare la carta.' }));
     if (genereFile(s.doc) === 'missione') impostazioni(dentro);
     else if (genereFile(s.doc) === 'battaglia') cieloScena(dentro);
     if (perTutti()) dentro.append(crea('p', { className: 'muto', textContent: '«Salva» pubblica la Battaglia aperta per chi la gioca, con un passaggio su GitHub. «Torna all’originale» annulla.' }));
@@ -834,6 +856,22 @@ function sotto(X, Y, raggio = 16) {
   return meglio;
 }
 
+/** un'ondata di aerei si tocca sulla sua freccia: dalla carta non c'è altro modo di sceglierla */
+function frecciaSotto(X, Y, raggio) {
+  if (s.strati.frecce === false) return null;
+  let meglio = null, vicino = raggio;
+  const schermo = ([x, z]) => [vista.larga / 2 + (x - vista.cx) * vista.k, vista.alta / 2 + (z - vista.cz) * vista.k];
+  for (const { sorgente, tratti } of frecceViste(s)) {
+    if (!sorgente?.bersagli) continue;
+    for (const f of tratti) {
+      const [ax, ay] = schermo(f.da), [bx, by] = schermo(f.a), lungo = (bx - ax) ** 2 + (by - ay) ** 2 || 1;
+      const t = Math.max(0, Math.min(1, ((X - ax) * (bx - ax) + (Y - ay) * (by - ay)) / lungo)), q = Math.hypot(ax + t * (bx - ax) - X, ay + t * (by - ay) - Y);
+      if (q < vicino) { vicino = q; meglio = { genere: 'ondata', dati: sorgente }; }
+    }
+  }
+  return meglio;
+}
+
 const dita = new Map();
 let presa = null;
 // il dito copre più di una freccia del mouse: bersagli più larghi e qualche pixel di tremolio perdonato
@@ -851,7 +889,7 @@ tela.addEventListener('pointerdown', e => {
   const tocca = !attrezzo && dito && (!o || o.dati !== s.scelto);
   if (tocca) o = null;
   presa = { X: e.offsetX, Y: e.offsetY, o, attrezzo, tocca, mosso: false, soglia: dito ? TREMOLIO : 5, da: o ? o.pos() : [vista.cx, vista.cz] };
-  if (!attrezzo && !tocca) scegli(o);
+  if (!attrezzo && !tocca) scegli(o || (dito ? null : frecciaSotto(e.offsetX, e.offsetY, 6)));
 });
 tela.addEventListener('pointermove', e => {
   if (!dita.has(e.pointerId)) return;
@@ -876,12 +914,12 @@ const lascia = e => {
   dita.delete(e.pointerId);
   if (presa?.mosso && presa.o) rileggi();
   else if (presa?.attrezzo && !presa.mosso && e.type === 'pointerup') tocco(presa.X, presa.Y);
-  else if (presa?.tocca && !presa.mosso && e.type === 'pointerup') scegli(sotto(presa.X, presa.Y, RAGGIO));
+  else if (presa?.tocca && !presa.mosso && e.type === 'pointerup') scegli(sotto(presa.X, presa.Y, RAGGIO) || frecciaSotto(presa.X, presa.Y, 12));
   presa = null;
 };
 function tocco(X, Y) {
   if (s.collega) return collegaTocco(X, Y);
-  if (s.strumento === 'cancella') { const o = sotto(X, Y, matchMedia('(pointer: coarse)').matches ? RAGGIO : 16); if (o && o.genere !== 'area') { s.scelto = o.dati; togli(); } return; }
+  if (s.strumento === 'cancella') { const dito = matchMedia('(pointer: coarse)').matches, o = sotto(X, Y, dito ? RAGGIO : 16) || frecciaSotto(X, Y, dito ? 12 : 6); if (o && o.genere !== 'area') { s.scelto = o.dati; togli(); } return; }
   metti(...mondo(X, Y));
 }
 tela.addEventListener('pointerup', lascia);

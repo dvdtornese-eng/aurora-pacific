@@ -152,6 +152,25 @@ func prova_la_scena_salvata_nella_regia_si_gioca_e_si_ritira() -> void:
 	uguale((ModoAtollo.scenario("midway")["edifici"] as Array).size(), (del_gioco["edifici"] as Array).size(), "torna quella del gioco")
 
 
+## tolti dalla Regia portaerei, trasporti ed edifici (`regia_tolti.json`), la Battaglia aperta si vola lo stesso: nessun
+## attacco, ronda o episodio cerca chi non c'è più
+func prova_la_scena_con_le_navi_tolte_si_vola() -> void:
+	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://prove/base/regia_tolti.json"))
+	SceneSalvate.cambi = {"midway": f["cambi"]}
+	SceneSalvate._letto = true
+	SceneSalvate._pronti.clear()
+	var q: Dictionary = ModoAtollo.scenario("midway")
+	verifica(not (q["flotte"] as Array).any(func(x: Dictionary) -> bool: return x["id"] == "nagumo"), "la flotta tolta c'è ancora")
+	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f6f", "seme": 3, "scenario": "midway"})
+	var b: Battaglia = Battaglia.new()
+	b.prepara(m, 3)
+	var dette: Array[String] = []
+	_vola(b, 180.0, dette)
+	verifica(not dette.is_empty(), "la battaglia non va avanti")
+	SceneSalvate.cambi = {}
+	SceneSalvate._pronti.clear()
+
+
 func prova_lo_scenario_dello_studio_schiera_la_battaglia_aperta() -> void:
 	var testo: String = FileAccess.get_file_as_string(SCENARIO)
 	var q: Dictionary = Bozza.scenario(testo)

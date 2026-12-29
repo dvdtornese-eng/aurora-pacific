@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { riscrivi, uguale } from './json.mjs';
-import { leggi, controlla, genereFile, distanza, contenuto } from './modello.mjs';
+import { leggi, controlla, genereFile, distanza, contenuto, sciogliRiferimenti } from './modello.mjs';
 import { elenco, risorse, servi, catalogo } from './lab.mjs';
 import { STRUMENTI, scelte, aggiungi, nuovoAttacco, compitoNuovo, COMPITI } from './strumenti.mjs';
 import { IMPOSTAZIONI } from './regole.mjs';
@@ -146,6 +146,30 @@ await prova('«Salva» per chi gioca: le differenze ridanno la scena e i miglior
   assert.deepEqual([q.ambiente.ora, q.ambiente.foschia, q.flotte[0].navi[0].posto, q.flotte[0].navi.at(-1).id, q.edifici.some(e => e.id === via)],
     [12, .5, [321, 123], 'nave_di_altri', false]);
   if (process.env.AGGIORNA) writeFileSync(join(DATI, '..', 'prove', 'base', 'regia_midway.json'), JSON.stringify({ cambi, via }) + '\n');
+});
+
+// «Togli»: chiunque si tolga, attacchi, ronde ed episodi non restano appesi. AGGIORNA=1 riscrive l'esemplare che il gioco vola
+await prova('togliendo dalla battaglia niente resta appeso', () => {
+  const prima = JSON.parse(readFileSync(join(DATI, 'modi/midway.json'), 'utf8'));
+  const gravi = d => controlla(d, risorse(d)).filter(a => a.grado === 'errore').map(a => a.testo);
+  const liste = d => [d.flotte, ...d.flotte.map(f => f.navi), d.edifici, d.cannoni, d.ronde, d.a_terra].filter(Boolean);
+  const nomi = v => [v, ...(v.navi || [])].map(q => q.id).filter(Boolean);
+  liste(prima).forEach((l, i) => l.forEach((x, j) => {
+    const d = structuredClone(prima);
+    liste(d)[i].splice(j, 1);
+    sciogliRiferimenti(d, new Set(nomi(x)));
+    assert.deepEqual(gravi(d), [], `togliendo ${x.id || `${i}/${j}`}`);
+  }));
+  // il caso peggiore: via le portaerei giapponesi, i trasporti, una portaerei americana e un edificio su due
+  const d = structuredClone(prima);
+  const via = [...d.flotte.filter(f => ['nagumo', 'tanaka', 'turner'].includes(f.id)), ...d.edifici.filter((_, i) => i % 2)];
+  d.flotte = d.flotte.filter(f => !via.includes(f));
+  d.edifici = d.edifici.filter(e => !via.includes(e));
+  for (const f of d.flotte) f.navi = f.navi.filter(n => n.id !== 'enterprise' || !via.push(n));
+  const spariti = sciogliRiferimenti(d, new Set(via.flatMap(nomi)));
+  assert.ok(via.length > 40 && spariti.length > 3, `tolti ${via.length}, spariti ${spariti}`);
+  assert.deepEqual(gravi(d), []);
+  if (process.env.AGGIORNA) writeFileSync(join(DATI, '..', 'prove', 'base', 'regia_tolti.json'), JSON.stringify({ cambi: differenze(prima, d) }) + '\n');
 });
 
 await prova('le scene salvate si mettono insieme: per scenario vale l’ultima, i file guasti si saltano', () => {
