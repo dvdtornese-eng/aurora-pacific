@@ -87,18 +87,3 @@ func prova_se_il_sito_non_risponde_si_riprova() -> void:
 	verifica(_scritte(s).contains(Traduzioni.t("Nothing published yet: press «Pubblica» in the studio.")), "non dice che non c'è ancora niente")
 	s.free()
 	_chiudi()
-
-
-## la Battaglia aperta salvata nella Regia e pubblicata dalla repo: arriva a chi gioca, e tolta torna quella del gioco
-func prova_le_scene_pubblicate_dalla_repo_si_leggono_e_si_tolgono() -> void:
-	_apri()
-	await servizio.accedi("anna", segreta)
-	sito.scene = {"midway": {"ambiente": {"ora": 12}}}
-	await SceneSalvate.aggiorna(servizio.chiamate)
-	uguale(ModoAtollo.scenario("midway")["ambiente"]["ora"], 12.0, "la scena pubblicata si gioca")
-	sito.scene = {}
-	await SceneSalvate.aggiorna(servizio.chiamate)
-	uguale(SceneSalvate.cambi, {}, "senza file non resta niente di salvato")
-	DirAccess.remove_absolute(SceneSalvate.FILE)
-	SceneSalvate._pronti.clear()
-	_chiudi()

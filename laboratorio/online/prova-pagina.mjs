@@ -14,11 +14,10 @@ const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src
 const TIPI = { '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript', '.css': 'text/css', '.bin': 'application/octet-stream' };
 const STUDIO = '/apps/aurora-pacific-3d/studio/', GIOCO = '/apps/aurora-pacific-3d/gioco/';
 
-let missioni = [], lettore = false, scene = {};       // lettore: chi non è l'amministratore, per cui le azioni studio.* non esistono
+let missioni = [], lettore = false;       // lettore: chi non è l'amministratore, per cui le azioni studio.* non esistono
 const sito = http.createServer(async (q, r) => {
   const u = new URL(q.url, 'http://x');
   const json = d => { r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(d)); };
-  if (u.pathname === '/apps/aurora-pacific-3d/scene/scene.txt') return json({ scene });
   if (u.pathname === '/api/sessione.php') return json({ autenticato: true, utente: 'prova', csrf: 'x' });
   if (u.pathname === '/api/gestione.php') {
     if (lettore) { r.writeHead(404, { 'content-type': 'application/json' }); return r.end(JSON.stringify({ ok: false, errore: 'Azione sconosciuta.' })); }
@@ -50,7 +49,6 @@ for (const motore of MOTORI) {
   const browser = await (pw[motore] || pw.default[motore]).launch();
   for (const [nome, width, height] of [['iPhone', 390, 844], ['iPad di lato', 1180, 820]]) {
     missioni = [];
-    scene = {};
     const p = await browser.newPage({ viewport: { width, height }, hasTouch: true }), errori = [];
     p.on('pageerror', e => errori.push(e.message));
     p.on('console', m => m.type() === 'error' && errori.push(m.text()));
@@ -85,43 +83,38 @@ for (const motore of MOTORI) {
       await p.goto(base + STUDIO);
       await pronta();
       assert.equal(await p.inputValue('[data-t="op3-m1.briefing"]'), 'Prima frase.\nSeconda frase.');
-      // la battaglia aperta: «Salva» porta su GitHub col file della scena; pubblicato, si riapre così; «Torna all'originale»
-      await p.context().route('https://github.com/**', x => x.abort());
-      const suGitHub = async () => {
-        const u = new URL(await p.getAttribute('#github-vai', 'href'));
-        assert.match(u.searchParams.get('filename'), /^regia\/scene\/midway-\d{14}\.json$/);
-        const [nuova] = await Promise.all([p.waitForEvent('popup'), p.click('#github-vai')]);
-        await nuova.close();
-        return JSON.parse(u.searchParams.get('value'));
-      };
+      // la battaglia aperta: «Salva» vale per chi gioca, si riapre com'è adesso per loro, «Torna all'originale» annulla
       await p.selectOption('#file', 'modi/midway.json');
       await pronta();
       const prima = await p.evaluate(() => { const d = window.lab.s.doc; d.flotte[0].navi[0].posto = [321, 123]; return { ora: d.ambiente.ora, flotta: d.flotte[0].id }; });
       await p.fill('[data-i=ora]', '12');
       assert.match(await p.textContent('#cielo'), /12:00 · sole a 84°/);
       await p.click('#salva');
-      const scritta = await suGitHub();
-      assert.deepEqual([scritta.base, scritta.cambi.ambiente, Object.keys(scritta.cambi.flotte['§id'].per), missioni.length], ['midway', { ora: 12 }, [prima.flotta], 1]);
-      scene = { midway: scritta.cambi };                       // ciò che il lavoro della repo metterebbe sul sito
+      await p.waitForFunction(() => document.querySelector('#messaggio').textContent.startsWith('Salvata'), null, { timeout: 120000 });
+      const scritta = JSON.parse(missioni[1].documento);
+      assert.deepEqual([scritta.campagna, scritta.capitolo, scritta.cambi.ambiente, Object.keys(scritta.cambi.flotte['§id'].per), missioni[1].pubblicata],
+        ['Regia: per tutti', 'midway', { ora: 12 }, [prima.flotta], 1]);
       await p.reload();
       await pronta();
-      assert.deepEqual(await p.evaluate(() => [window.lab.s.file, window.lab.s.doc.ambiente.ora]), ['modi/midway.json', 12]);
+      assert.deepEqual(await p.evaluate(() => [window.lab.s.file, window.lab.s.doc.ambiente.ora, [...document.querySelectorAll('#file option')].some(o => o.value === 'bozze/2')]), ['modi/midway.json', 12, false]);
       await p.click('#gioca');
       await p.waitForURL(`${base}${GIOCO}?bozza=1`);
       const scenario = await p.evaluate(() => JSON.parse(localStorage.getItem('aurora_bozza')));
       assert.deepEqual([scenario.base, scenario.scenario.ambiente.ora, !!scenario.missione], ['midway', 12, true]);
       await p.goto(base + STUDIO);
       await pronta();
+      p.once('dialog', d => d.accept());
       await p.click('#ritira');
-      assert.deepEqual(await suGitHub(), { base: 'midway', cambi: {} });
-      await p.waitForFunction(ora => window.lab.s.doc.ambiente.ora === ora, prima.ora);
-      assert.equal(await p.isVisible('#ritira'), false);
-      scene = {};
+      await p.waitForFunction(ora => window.pronto && window.lab.s.doc.ambiente.ora === ora, prima.ora);
+      assert.deepEqual([missioni[1].pubblicata, await p.isVisible('#ritira')], [0, false]);
+      await p.click('#salva');
+      await p.waitForFunction(() => document.querySelector('#messaggio').textContent.startsWith('Salvata'), null, { timeout: 120000 });
+      assert.deepEqual([missioni.length, missioni[1].pubblicata], [2, 1], 'il secondo «Salva» deve riusare la stessa scheda');
       // «Nuova» a Midway: un aeroporto sull'isola (l'area di volo si allarga fin lì), poi «Pubblica»
       await p.click('#nuova');
       await p.selectOption('#crea [name=mappa]', 'midway');
       await p.click('#crea .crea');
-      await p.waitForFunction(() => window.lab.s.file === 'bozze/2' && window.pronto);
+      await p.waitForFunction(() => window.lab.s.file === 'bozze/3' && window.pronto);
       await p.click('#barra [data-s=aeroporto]');
       const dove = await p.evaluate(async () => { const { s, vista } = window.lab, [x, z] = s.mappa.meta.piste[0].centro; Object.assign(vista, { cx: x + 150, cz: z + 150, k: .25 });
         for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); const r = document.querySelector('#carta').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });

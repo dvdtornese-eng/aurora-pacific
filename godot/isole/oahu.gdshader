@@ -19,9 +19,6 @@ render_mode cull_disabled, ambient_light_disabled;
 const float ERBA = 0.0;
 const float CEMENTO = 1.0;
 const float ASFALTO = 2.0;
-// le isole inventate della Battaglia aperta si riconoscono dal riquadro della loro mappa: solo lì ombre riempite,
-// dettaglio di spiaggia e prato a pochi metri e battigia viva (le altre mappe restano come sono)
-const vec4 BATTAGLIA = vec4(-20480.0, -24576.0, 40960.0, 40960.0);
 
 uniform sampler2D quote : repeat_disable, filter_linear;                 // quota (16 bit): si legge con quota_di()
 uniform sampler2D normali : repeat_disable, filter_linear_mipmap;        // R, G normale x e z; B orizzonte del mattino
@@ -98,27 +95,10 @@ float caso(vec2 v) {
 	return fract(sin(dot(v, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
-// rumore calcolato a tre dimensioni (nessuna lettura di foto): sui fianchi ripidi non si stira come le trame viste dall'alto
-float rumore3(vec3 x) {
-	vec3 i = floor(x);
-	vec3 f = x - i;
-	f = f * f * (3.0 - 2.0 * f);
-	uvec3 c = uvec3(ivec3(i));
-	uint k = c.x * 1597u + c.y * 51749u + c.z * 1299709u;
-	vec4 sotto = vec4(float(aria_hash(k) >> 8u), float(aria_hash(k + 1597u) >> 8u), float(aria_hash(k + 51749u) >> 8u),
-			float(aria_hash(k + 53346u) >> 8u));
-	vec4 sopra = vec4(float(aria_hash(k + 1299709u) >> 8u), float(aria_hash(k + 1301306u) >> 8u), float(aria_hash(k + 1351458u) >> 8u),
-			float(aria_hash(k + 1353055u) >> 8u));
-	vec4 v = mix(sotto, sopra, f.z);
-	return mix(mix(v.x, v.y, f.x), mix(v.z, v.w, f.x), f.y) / 16777216.0;
-}
-
 void fragment() {
 	vec2 qui = punto_a_terra(mondo, CAMERA_POSITION_WORLD);
 	vec2 p = qui + origine.xz;
 	float h = qui == mondo.xz ? mondo.y : leggi_quota(p);
-	bool battaglia = area_quote == BATTAGLIA;
-	float largo_h = fwidth(h);                  // di quanto cambia la quota dentro un pixel: serve al filo dell'acqua
 	float dist = length(vec3(qui.x, h, qui.y) - CAMERA_POSITION_WORLD);
 	// sott'acqua non si disegna; lontano nemmeno l'ultimo palmo (vedi terreno.gdshader)
 	float sommersa = mix(-0.75, -0.05, smoothstep(150.0, 600.0, dist));
@@ -184,13 +164,8 @@ void fragment() {
 
 	// ---- grana della terra e dell'erba ----
 	float grana = det.g - 0.5;
-	// sulle isole della Battaglia la stessa lettura vale più in là (si va a distanza, non a impronta: radente l'impronta è lunga
-	// ma di traverso i ciuffi si vedono ancora, e la trama è filtrata in quel verso)
-	float presso = battaglia ? 1.0 - smoothstep(90.0, 380.0, dist) : 0.0;
-	vec3 fitto = vec3(0.72, 0.5, 0.5);
-	if (pix < 0.7 || presso > 0.0) {                         // in pista e in atterraggio: i ciuffi d'erba, che a 110 m di trama non ci stanno
-		fitto = texture(dettagli, p / 11.0).rgb;
-		grana += (fitto.g - 0.5) * 0.9 * (1.0 - smoothstep(0.25, 0.7, pix));
+	if (pix < 0.7) {                                         // in pista e in atterraggio: i ciuffi d'erba, che a 110 m di trama non ci stanno
+		grana += (texture(dettagli, p / 11.0).g - 0.5) * 0.9 * (1.0 - smoothstep(0.25, 0.7, pix));
 	}
 	float aperto = 1.0 - bosco;
 	col *= 1.0 + (grana * 0.60 + clamp(verso_sole.y * 1.5, -0.4, 0.4)) * aperto * (1.0 - smoothstep(400.0, 3000.0, dist));
@@ -217,21 +192,6 @@ void fragment() {
 		col *= 1.0 + (r2.a - 0.5) * 0.6 * savana;
 		float gruppi = smoothstep(-0.02, 0.06, r2.r * 0.55 + r.g * 0.30 + det.r * 0.30 - 0.78);
 		col = mix(col, cespugli * 1.15, gruppi * savana * 0.7);
-	}
-
-	// ---- a pochi metri (Battaglia aperta): la mappa dei colori ha un punto ogni 8 m, spiaggia e prato sfumavano l'una nell'altro ----
-	if (presso > 0.0) {
-		float sab = smoothstep(0.78, 1.10, col.r / max(col.g, 0.001)) * smoothstep(0.07, 0.30, col.r);
-		// il confine lo disegnano i ciuffi: lingue d'erba nella sabbia e chiazze di sabbia nell'erba
-		float netta = smoothstep(0.42, 0.58, sab + ((fitto.r - 0.72) * 0.8 + (fitto.g - 0.5) * 0.7) * step(0.02, sab) * step(sab, 0.98));
-		col = mix(col, netta > sab ? vec3(0.42, 0.32, 0.17) : vec3(0.055, 0.078, 0.020), abs(netta - sab) * 0.85 * presso);
-		// sabbia calda con grana, sassolini e conchiglie
-		float sassi = smoothstep(0.69, 0.78, fitto.g);
-		float chiari = smoothstep(0.30, 0.22, fitto.g);
-		vec3 rena = vec3(0.84, 0.76, 0.63) * (1.0 + (fitto.g - 0.5) * 0.55 + (r2.g - 0.5) * 0.35) * (1.0 - 0.38 * sassi + 0.22 * chiari);
-		col *= mix(vec3(1.0), rena, netta * presso);
-		// prato: ciuffi chiari in cima e scuri fra l'uno e l'altro
-		col *= 1.0 + clamp((fitto.r - 0.70) * 1.1 + (fitto.g - 0.5) * 0.8, -0.55, 0.45) * (1.0 - netta) * presso * (1.0 - 0.6 * bosco);
 	}
 
 	// ---- file di ananas (terra rossa fra le file) e di canna ----
@@ -266,59 +226,16 @@ void fragment() {
 	col *= mix(vec3(1.0), tinta_monti, smoothstep(320.0, 650.0, h));
 
 	// ---- pareti: righe di pietra lungo la massima pendenza, verde nelle pieghe ----
-	// (sulle isole della Battaglia niente righe: roccia vulcanica bruna a macchie, con la grana uguale nei due versi)
 	float parete = smoothstep(0.42, 0.95, pendenza + (r.g - 0.5) * 0.35);
-	float roccia = 0.0;                      // quanto il pixel è fianco roccioso della Battaglia: lì il cielo non lo tinge d'azzurro
 	if (parete > 0.01) {
 		// una lettura per ciascuno dei due versi: le righe restano verticali su qualunque fianco
-		vec2 scala_p = battaglia ? vec2(150.0) : vec2(210.0, 420.0);
-		vec2 px = texture(dettagli, vec2(p.x, h + 30.0 * r.r) / scala_p).gb;
-		vec2 pz = texture(dettagli, vec2(p.y, h + 30.0 * r.r) / scala_p + 0.37).gb;
-		vec2 due = mix(pz, px, smoothstep(-0.25, 0.25, abs(n.z) - abs(n.x)));
-		float piega = battaglia ? (due.x - 0.5) * 1.2 + 0.55 : due.y;
+		float px = texture(dettagli, vec2(p.x / 210.0, (h + 30.0 * r.r) / 420.0)).b;
+		float pz = texture(dettagli, vec2(p.y / 210.0, (h + 30.0 * r.r) / 420.0) + 0.37).b;
+		float piega = mix(pz, px, smoothstep(-0.25, 0.25, abs(n.z) - abs(n.x)));
 		float nuda = smoothstep(0.75, 1.35, pendenza + (piega - 0.5) * 0.7);
 		vec3 pietra = mix(vec3(0.058, 0.043, 0.026), vec3(0.200, 0.150, 0.095), smoothstep(0.35, 0.75, piega));
-		if (battaglia) {
-			roccia = parete;
-			pietra = mix(vec3(0.040, 0.022, 0.012), vec3(0.135, 0.074, 0.036), smoothstep(0.32, 0.72, piega * 0.55 + r2.b * 0.25 + r.r * 0.20));
-		}
-		col *= 1.0 + (piega - 0.55) * (battaglia ? 0.6 : 1.15) * parete;
-		col = mix(col, pietra, nuda * (battaglia ? 0.85 : 0.62));
-		if (battaglia) {
-			// verde in basso e sulle cenge: cespugli aggrappati, sempre più radi salendo
-			float basso = 1.0 - smoothstep(150.0, 450.0, h);
-			col = mix(col, vec3(0.060, 0.098, 0.022) * (0.5 + det.r), smoothstep(0.50, 0.68, r.b * 0.40 + det.r * 0.30 + r2.g * 0.20
-					+ due.x * 0.10 + basso * 0.14 - 0.06) * parete * (1.0 - smoothstep(280.0, 520.0, h)));
-		}
-	}
-
-	// ---- fianchi di monti e vulcano da vicino (Battaglia aperta): fuori dalle aree fitte la mappa dei colori ha un punto ogni
-	// 40 m. Massi con la cima chiara e l'ombra sotto, solchi che scendono e ciuffi d'erba, calcolati solo qui
-	if (battaglia && dist < 800.0) {
-		float nitido = (1.0 - smoothstep(420.0, 800.0, dist)) * smoothstep(0.22, 0.65, pendenza) * smoothstep(3.0, 12.0, h);
-		if (nitido > 0.0) {
-			vec3 q = vec3(p.x, h, p.y);
-			// la griglia del rumore va girata, o sui fianchi si vedono file (la trama del rumore no: a un metro lo torcerebbe a vermi)
-			vec3 g3 = mat3(vec3(0.80, 0.36, -0.48), vec3(-0.60, 0.48, -0.64), vec3(0.0, 0.80, 0.60)) * q;
-			float masso = rumore3(g3 / 9.0);
-			float sopra_masso = rumore3((g3 + vec3(-1.5, 1.2, -1.6)) / 9.0);   // 2,5 m più in alto, nella griglia girata
-			float minuto = rumore3(g3 / 2.8);
-			float solco = rumore3(q / vec3(6.0, 34.0, 6.0));
-			float sporge = smoothstep(0.50, 0.58, masso + (minuto - 0.5) * 0.45);      // bordo netto: è ciò che toglie lo sfocato
-			float rilievo = clamp((masso - sopra_masso) * 3.0, -0.7, 0.7);
-			float addosso = 1.0 - smoothstep(90.0, 260.0, dist);
-			// i solchi sono righe di livello del rumore: visti da addosso sembrerebbero vermi, lì si spengono
-			float taglio = smoothstep(0.78, 0.96, 1.0 - abs(solco * 2.0 - 1.0 + (minuto - 0.5) * 0.3)) * (1.0 - addosso);
-			col *= 1.0 + (max(rilievo, -0.4) * (0.35 + 0.65 * sporge) + (sporge - 0.45) * 0.40 + (minuto - 0.5) * 0.55 - taglio * 0.28) * nitido;
-			// a poche decine di metri dal fianco anche quei massi sono larghi mezzo schermo: pietrame e zolle di un metro
-			if (addosso > 0.0) {
-				float sasso = rumore3(g3.zxy / 0.9);
-				col *= 1.0 + ((smoothstep(0.34, 0.66, sasso) - 0.5) * 0.50 + smoothstep(0.68, 0.78, sasso) * 0.45) * addosso * nitido;
-			}
-			// ciuffi e cespi nelle tasche fra un masso e l'altro, via via più radi salendo
-			float ciuffo = smoothstep(0.60, 0.66, minuto * 0.55 + (1.0 - masso) * 0.30 + det.g * 0.15) * (1.0 - smoothstep(320.0, 560.0, h));
-			col = mix(col, vec3(0.066, 0.105, 0.024) * (0.55 + 0.9 * minuto), ciuffo * 0.65 * nitido);
-		}
+		col *= 1.0 + (piega - 0.55) * 1.15 * parete;
+		col = mix(col, pietra, nuda * 0.62);
 	}
 
 	// ---- la riva: sabbia bagnata e, sotto il filo dell'acqua, il colore del bassofondo ----
@@ -326,23 +243,6 @@ void fragment() {
 	col *= mix(vec3(1.0), vec3(0.68, 0.65, 0.58), bagnata);
 	col = mix(col, vec3(0.13, 0.30, 0.27), smoothstep(0.0, 1.3, -h) * 0.8);
 	float ruvido = mix(0.95, 0.35, bagnata * step(-0.2, h));
-	// la battigia della Battaglia aperta: la lingua d'acqua sale e scende sulla sabbia, col suo filo di schiuma. Segue la quota
-	// del terreno disegnato, quindi la costa vera anche dove la mappa del fondale (più rada) sbaglia di qualche metro
-	if (battaglia && h < 0.9 && dist < 3000.0) {
-		float qui_c = 1.0 - smoothstep(1400.0, 3000.0, dist);
-		float sale = 0.5 + 0.5 * sin(tempo_mondo * 0.8 + r.g * 15.0 + r.a * 9.0);
-		float filo = 0.07 + 0.27 * sale + (r2.g - 0.5) * 0.12;
-		float morbido = clamp(largo_h, 0.025, 0.4);
-		// dove è stata l'onda la sabbia è ancora scura
-		col *= 1.0 - 0.18 * (1.0 - smoothstep(0.30, 0.50, h)) * qui_c;
-		float velo = 1.0 - smoothstep(filo - morbido, filo + morbido, h);
-		col = mix(col, mix(vec3(0.25, 0.30, 0.22), vec3(0.16, 0.37, 0.33), smoothstep(filo, -0.1, h)), velo * 0.78 * qui_c);
-		float bordo = 1.0 - smoothstep(0.02, 0.035 + morbido, abs(h - filo));
-		// a tratti, mai un cordone bianco continuo; da lontano basta la risacca del mare
-		bordo *= smoothstep(0.34, 0.66, det.g * 0.4 + r2.b * 0.3 + fitto.g * 0.3);
-		col = mix(col, vec3(0.74, 0.77, 0.76), bordo * 0.75 * (1.0 - smoothstep(110.0, 650.0, dist)) * (1.0 - smoothstep(0.12, 0.45, largo_h)));
-		ruvido = mix(ruvido, 0.32, velo);
-	}
 
 	// ---- piste e piazzali del 1941: rettangoli netti ----
 	if (p.x > attorno_piste.x && p.y > attorno_piste.y && p.x < attorno_piste.z && p.y < attorno_piste.w) {
@@ -422,18 +322,7 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	ALBEDO = al_motore(col);
 	ROUGHNESS = ruvido;
-	vec3 cielo = lontano ? v_cielo_fermo.rgb : v_cielo;
-	// sulla roccia il cielo arriva quasi grigio e caldo: azzurro pieno, i fianchi in ombra uscivano grigio-azzurri
-	cielo = mix(cielo, dot(cielo, vec3(0.33)) * vec3(1.12, 1.0, 0.84), 0.8 * roccia);
-	vec3 riempie = col * (cielo * 1.25 + sole_colore * 0.020 + ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao;
-	if (battaglia) {
-		// controluce: le sagome non sono nere. Dove il sole non arriva restano cielo e riverbero del mare, più su un fianco che
-		// sull'altro, così creste e valloni si leggono; un fondo minimo schiarisce foresta e roccia scure
-		float in_ombra = 1.0 - clamp(dot(n, sole_dir) * 3.0, 0.0, 1.0) * ombra_monti;
-		float fianco = clamp(0.5 + dot(n.xz, vec2(-sole_verso.y, sole_verso.x) - sole_verso * 0.3) * 1.3, 0.0, 1.0);
-		riempie += (col * 1.3 + mix(vec3(0.010, 0.013, 0.010), vec3(0.012, 0.009, 0.007), roccia)) * (cielo + sole_colore * 0.05)
-				* in_ombra * mix(mix(0.75, 2.4, fianco), 1.4, 0.6 * roccia);
-	}
+	vec3 riempie = col * ((lontano ? v_cielo_fermo.rgb : v_cielo) * 1.25 + sole_colore * 0.020 + ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao;
 #ifdef NEL_BROWSER
 	v_riempie = riempie;
 #else

@@ -59,10 +59,6 @@ const float LATO_SCHIUMETTE = 9.0;      // m coperti dalla trama che sfrangia la
 // da questa impronta (in tessere della trama) il merletto è la sua media: la trama non si legge nemmeno
 const float MERLETTO_MEDIO = 0.30;
 
-// le isole inventate della Battaglia aperta si riconoscono dal riquadro del loro fondale (vedi oahu.gdshader): solo sulle
-// loro rive l'ultimo palmo d'acqua ha il colore della battigia e le onde viste radenti non fanno trattini
-const vec4 BATTAGLIA = vec4(-20480.0, -24576.0, 40960.0, 40960.0);
-
 // quanto l'aria deve coprire almeno il mare a questa distanza: sull'orizzonte è il cielo
 float mare_coperto(float dist) {
 	return smoothstep(9000.0, 50000.0, dist);
@@ -519,10 +515,6 @@ void fragment() {
 			float seconda = smoothstep(96.0, 110.0, d2) * exp(-max(d2 - 110.0, 0.0) / 20.0)
 					* smoothstep(0.56, 0.80, rompe.z * 0.5 + medio.g * 0.5) * 0.62;
 			float q_r = clamp(zona * max(prima_fila * 1.45, seconda), 0.0, 0.96);
-			// l'isola della base ovest entra nel riquadro dell'atollo: lì i frangenti finivano di colpo lungo il suo lato
-			if (fondale_largo_rettangolo == BATTAGLIA) {
-				q_r *= smoothstep(0.0, 700.0, p.x - fondale_rettangolo.x);
-			}
 			if (q_r > 0.001) {
 				bianca = max(bianca, velo_schiuma(p + fuori * onde.x * 6.0, dpx, dpy, 29.0, q_r, impronta, lontano));
 			}
@@ -530,9 +522,6 @@ void fragment() {
 	}
 	// risacca lungo la riva: l'onda arriva, si rompe, scorre e si ritira
 	if (fondo.y < 70.0 && fondo.x > -7.0) {
-		vec2 uv_atollo = (p - fondale_rettangolo.xy) / fondale_rettangolo.zw;
-		bool battaglia = fondale_largo_rettangolo == BATTAGLIA
-				&& (!(all(greaterThan(uv_atollo, vec2(0.0))) && all(lessThan(uv_atollo, vec2(1.0)))) || p.x < fondale_rettangolo.x + 700.0);
 		float d = fondo.y + (medio.a - 0.5) * 11.0 + (medio.b - 0.5) * 9.0;
 		float fase = fract(d / 27.0 + tempo_mondo / 8.0 + macro.r * 1.3);
 		float fronte = pow(1.0 - fase, 3.0) * smoothstep(0.0, 0.05, fase);
@@ -543,10 +532,6 @@ void fragment() {
 		// e mai un orlo continuo: a tratti di decine di metri, e solo dove arriva il mare
 		float tratti_riva = smoothstep(0.28, 0.72, rumore2(p / 43.0 + 5.3).x + (medio.a - 0.5) * 0.5);
 		pezzi *= aperta * mix(0.30, 1.0, tratti_riva);
-		if (battaglia) {
-			// viste quasi di taglio le file al largo si schiacciano in righette bianche dritte: restano quelle sulla riva
-			fronte *= mix(1.0, mix(0.05, 1.0, smoothstep(0.03, 0.18, V.y)), smoothstep(5.0, 16.0, d));
-		}
 		float q_c = clamp(max(fronte * presso * 1.7, orlo) * smoothstep(-7.0, -2.5, fondo.x), 0.0, 1.0) * pezzi;
 		if (q_c > 0.001 && schiuma_accesa) {
 			bianca = max(bianca, velo_schiuma(p + vec2(0.0, fase * 2.5), dpx, dpy, 21.0, q_c, impronta, lontano));
@@ -554,12 +539,7 @@ void fragment() {
 		// l'orlo dell'acqua resta una riga continua, sfrangiata
 		bianca = max(bianca, (1.0 - smoothstep(0.5, 4.5 + impronta, d)) * smoothstep(-7.0, -2.5, fondo.x) * (0.45 + 0.35 * medio.a) * pezzi * float(schiuma_accesa));
 		// l'ultimo palmo d'acqua lascia vedere la sabbia bagnata
-		if (battaglia) {
-			// lo stesso verde sabbia del velo che sale sulla spiaggia (oahu.gdshader): fra acqua e terra nessun gradino di colore
-			col = mix(col, vec3(0.17, 0.42, 0.36) * (sole_mite * max(sole_dir.y, 0.35) + luce_diffusa), (1.0 - smoothstep(0.1, 2.2, prof)) * 0.72);
-		} else {
-			col = mix(col, SABBIA * 0.55 * (sole_mite * max(sole_dir.y, 0.2) + luce_diffusa), (1.0 - smoothstep(0.05, 0.9, prof)) * 0.6);
-		}
+		col = mix(col, SABBIA * 0.55 * (sole_mite * max(sole_dir.y, 0.2) + luce_diffusa), (1.0 - smoothstep(0.05, 0.9, prof)) * 0.6);
 	}
 	// scie delle navi
 	if (scia.schiuma > bianca) {

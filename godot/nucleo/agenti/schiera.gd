@@ -305,8 +305,7 @@ func _tira(b: Battaglia, x: Veicolo, t: float) -> void:
 			acqua.nome = &"mare"
 			acqua.forza = 0.3
 		else:
-			# terra che schizza, non uno scoppio di contraerea: visto dall'alto sembrerebbe una vampa
-			b.evento(Evento.Tipo.COLPO_TERRA, qui, -1, x.id).nome = &"granata"
+			b.evento(Evento.Tipo.SCOPPIO_FLAK, qui).forza = 9.0
 
 
 ## senza più nessuno davanti, un carro tira a ciò che è in piedi: solo se la voce lo dice (`distrugge_entro_m`)

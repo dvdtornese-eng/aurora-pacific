@@ -61,38 +61,30 @@ function guida() {
   $('#guida').showModal();
 }
 
-// ---- «Salva» per chi gioca: la scena cambiata diventa un file della repo pubblica, che la pubblica (godot/avvio/scene_salvate.gd) ----
+// ---- «Salva» per chi gioca: le scene del gioco cambiate qui valgono per tutti (godot/avvio/scene_salvate.gd) ----
 /** vero se «Salva» cambia la scena per chi la gioca: oggi la Battaglia aperta, aperta dall'amministratore sul sito */
-const perTutti = () => !!fonte.suGitHub && !s.elenco.locale && !s.bozza && genereFile(s.doc) === 'battaglia';
-/** il file lo crea GitHub, dove si conferma con «Commit changes»; `dopo` allinea la pagina quando ci si va */
-function versoGitHub(cambi, dopo) {
-  const nome = `${s.base}-${new Date().toISOString().replace(/\D/g, '').slice(0, 14)}`, testo = JSON.stringify({ base: s.base, cambi });
-  const intero = fonte.suGitHub(nome, testo), lungo = intero.length > 7500;    // un indirizzo troppo lungo GitHub non lo apre
-  if (lungo) navigator.clipboard?.writeText(testo).catch(() => {});
-  $('#github-incolla').hidden = !lungo;
-  $('#github-testo').value = lungo ? testo : '';
-  $('#github-testo').hidden = !lungo;
-  $('#github-vai').href = lungo ? fonte.suGitHub(nome) : intero;
-  $('#github-vai').onclick = () => { $('#github').close(); dopo(); };
-  $('#github').showModal();
-}
-function salvaPerTutti() {
+const perTutti = () => !!fonte.pubblica && !s.elenco.locale && s.scrive && !s.bozza && genereFile(s.doc) === 'battaglia';
+const salvata = () => s.elenco.perTutti?.[s.base];
+async function salvaPerTutti() {
   if (scenarioRotto()) { $('#controlli').open = true; messaggio('Non salvata: prima correggi gli errori.'); return false; }
-  const cambi = differenze(s.originale, s.doc) ?? {};
-  versoGitHub(cambi, () => {
-    s.pubblicata = Object.keys(cambi).length > 0;
-    s.testo = s.salvato = riscrivi(s.testo, s.doc);
-    bottoni(); tastoSalva();
-  });
+  const r = salvata(), documento = bozzaNuova('Battaglia aperta', s.base,
+    { campagna: fonte.PER_TUTTI, capitolo: s.base, cambi: differenze(s.originale, s.doc) ?? {}, scenario: s.doc });
+  const file = await scrivi(r?.file, JSON.stringify(documento), !r);
+  if (!file) return false;
+  (s.elenco.perTutti ||= {})[s.base] = { file, pubblicata: r?.pubblicata || 0 };
+  try { salvata().pubblicata = await fonte.pubblica(file); }
+  catch (e) { messaggio('Non salvata: ' + e.message); return false; }
+  s.testo = s.salvato = riscrivi(s.testo, s.doc);
+  bottoni(); tastoSalva();
+  messaggio('Salvata: da adesso la Battaglia aperta si gioca così.');
   return true;
 }
-function originale() {
-  versoGitHub({}, () => {
-    s.doc = structuredClone(s.originale);
-    s.testo = s.salvato = riscrivi(s.testo, s.doc);
-    s.pubblicata = false;
-    rileggi(); bottoni();
-  });
+async function originale() {
+  if (!confirm('La Battaglia aperta torna quella del gioco, per chi la gioca. Vado?')) return;
+  try { await fonte.ritira(salvata().file); } catch (e) { return messaggio('Non riuscito: ' + e.message); }
+  salvata().pubblicata = 0;
+  await apri(s.file);
+  messaggio('Tornata l’originale.');
 }
 
 const opzioneFile = f => new Option(
@@ -111,12 +103,14 @@ async function apri(file) {
   // la missione di partenza: le impostazioni «rispetto all'origine» si misurano da lei (una missione nuova: da com'è salvata)
   s.origine = genereFile(s.doc) !== 'missione' ? null : s.bozza?.nuova ? structuredClone(s.doc) : s.bozza ? await fonte.dato(`campagna/missioni/${s.base}.json`) : contenuto(JSON.parse(s.testo));
   // una scena del gioco salvata per chi gioca si riapre com'è adesso per loro
-  s.originale = null; s.pubblicata = false;
+  s.originale = null;
   if (perTutti()) {
     s.originale = structuredClone(s.doc);
-    const cambi = (await fonte.pubblicate())[s.base];
-    s.pubblicata = !!cambi && Object.keys(cambi).length > 0;
-    if (s.pubblicata) { s.doc = applica(s.doc, cambi); s.testo = riscrivi(testo, s.doc); }
+    const r = salvata();
+    if (r) {
+      const scritta = JSON.parse(await fonte.testo(r.file));     // anche se ritirata: serve a poterla riscrivere
+      if (r.pubblicata) { s.doc = applica(s.doc, scritta.cambi || {}); s.testo = riscrivi(testo, s.doc); }
+    }
   }
   s.testi = { ...s.bozza?.testi };
   s.radio = structuredClone(s.bozza?.radio || {});
@@ -167,7 +161,7 @@ function rileggi() {
 }
 
 function tastoSalva() {
-  $('#salva').textContent = perTutti() || !s.scrive ? 'Salva' : !s.bozza ? 'Salva come copia' : cambiata() ? 'Salva' : 'Salvato';
+  $('#salva').textContent = !s.scrive || perTutti() ? 'Salva' : !s.bozza ? 'Salva come copia' : cambiata() ? 'Salva' : 'Salvato';
 }
 
 function ridisegna() {
@@ -215,7 +209,7 @@ function bottoni() {
   $('#copia').hidden = !s.scrive;
   $('#gioca').hidden = !fonte.gioca;
   $('#pubblica').hidden = !fonte.pubblica || !s.bozza || !s.scrive || !!s.elenco.locale;
-  $('#ritira').hidden = perTutti() ? !s.pubblicata : !fonte.ritira || !s.elenco.pubblicate?.[s.file];
+  $('#ritira').hidden = perTutti() ? !salvata()?.pubblicata : !fonte.ritira || !s.elenco.pubblicate?.[s.file];
   $('#ritira').textContent = perTutti() ? 'Torna all’originale' : 'Ritira';
 }
 /** vero se ciò che c'è sulla carta ora è salvato */
@@ -584,7 +578,7 @@ function scheda() {
     dentro.append(crea('p', { className: 'muto', textContent: 'Tocca un oggetto per cambiarlo, trascinalo per spostarlo. Trascina il mare per girare la carta.' }));
     if (genereFile(s.doc) === 'missione') impostazioni(dentro);
     else if (genereFile(s.doc) === 'battaglia') cieloScena(dentro);
-    if (perTutti()) dentro.append(crea('p', { className: 'muto', textContent: '«Salva» pubblica la Battaglia aperta per chi la gioca, con un passaggio su GitHub. «Torna all’originale» annulla.' }));
+    if (perTutti()) dentro.append(crea('p', { className: 'muto', textContent: '«Salva» cambia la Battaglia aperta per chi la gioca. «Torna all’originale» annulla.' }));
     return;
   }
   const o = s.oggetti.find(q => q.dati === d);

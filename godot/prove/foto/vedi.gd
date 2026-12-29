@@ -88,7 +88,14 @@ func _ready() -> void:
 			chi.dritto = true
 		quale += 1
 		Sessione.set_block_signals(false)
-		ControlloVista.taglia(s, b)
+		for n: Node in s.pezzi.values():
+			s._chiama(n, &"stacco", b)
+		Mondo.metti_origine(b.giocatore.pos)
+		s._allinea()
+		for v: VistaMezzo in s.viste.values():
+			v.passo_fatto()
+			v.passo_fatto()
+		s.regia.inquadra(s.viste[b.giocatore.id])
 		while b.secondi() < float(quando):
 			await get_tree().process_frame
 		await _foto("volo-" + quando)
@@ -109,7 +116,13 @@ func _vai_accanto(b: Battaglia, v: PackedStringArray) -> void:
 	var a: Aereo = b.primo_di(nome) if b.gruppi.has(nome) else null
 	var li: Vector3 = a.pos if a != null else (Vector3(float(v[0].get_slice("/", 0)), 0.0, float(v[0].get_slice("/", 1))) if v[0].contains("/") else b.luogo(nome))
 	var verso: Vector3 = a.avanti() if a != null else ((b.per_nave[nome] as Nave).vel if b.per_nave.has(nome) else Vector3.FORWARD)
-	ControlloVista.salta(b, li, verso, float(v[1]), float(v[2]), float(v[3]), a.vel.length() if a != null else 110.0)
+	verso = Vector3(verso.x, 0.0, verso.z).normalized() if Vector2(verso.x, verso.z).length() > 0.5 else Vector3.FORWARD
+	var qui: Vector3 = li - verso.rotated(Vector3.UP, deg_to_rad(float(v[3]))) * float(v[1]) + Vector3.UP * float(v[2])
+	var dritto: Vector3 = (li - qui).normalized()
+	b.giocatore.metti(qui, dritto, a.vel.length() if a != null else 110.0)
+	b.giocatore.assetto_volo = Quaternion(0.0, 0.0, 0.0, 0.0)
+	if b.giocatore.modello is VoloArcade:              # il modello di volo ha la sua copia del posto (Battaglia._taglia)
+		(b.giocatore.modello as VoloArcade).inizia(b.giocatore)
 
 
 func _ripresa(s: ScenaVolo, b: Battaglia, dati: Dictionary, chi: Manda) -> void:

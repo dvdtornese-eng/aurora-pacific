@@ -9,7 +9,6 @@ const APP: String = "aurora-pacifico"
 const NOME_IN_CLASSIFICA: int = 24
 const STUDIO: String = "/apps/aurora-pacific-3d/studio/"      ## lo studio delle missioni (laboratorio/, docs/godot/STUDIO.md): solo amministratore
 const REGIA: String = "/apps/aurora-pacific-3d/regia/"        ## la stessa pagina, aperta a chi apre il gioco col suo account
-const SCENE: String = "/apps/aurora-pacific-3d/scene/scene.txt"  ## le scene salvate per chi gioca (.github/workflows/regia-scene.yml)
 
 ## l'app è tornata in primo piano / sta per andare sotto
 signal sveglia
@@ -184,13 +183,6 @@ func ha_regia() -> bool:
 ## non protegge niente, la porta la chiude il server
 func ha_studio() -> bool:
 	return web and not pubblico and (await _chiama(STUDIO))["codice"] == 200
-
-
-## le scene salvate nella Regia, pubblicate dalla repo del gioco → { codice, scene: { "midway": differenze } }
-func scene_salvate() -> Dictionary:
-	var r: Dictionary = await _chiama("%s?v=%d" % [SCENE, int(Time.get_unix_time_from_system())])
-	var scene: Variant = r["json"].get("scene")
-	return {"codice": r["codice"], "scene": scene if scene is Dictionary else {}}
 
 
 ## le missioni pubblicate nello studio → { codice, missioni: [{ id, titolo, campagna, capitolo, numero }] }

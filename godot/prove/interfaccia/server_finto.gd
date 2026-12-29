@@ -10,7 +10,6 @@ var richieste: Array[Dictionary] = []   # { percorso, intestazioni (nomi minusco
 var muto: bool = false               # riceve e non risponde
 var cookie_dati: Array[String] = []  # i valori dei cookie di sessione creati
 var studio: Array[Dictionary] = []   # le missioni pubblicate nello studio: { capo (ciò che va nell'elenco), documento }
-var scene: Dictionary = {}           # le scene della Regia pubblicate dalla repo; vuote = il file non c'è
 var barattolo: String = ""           # il cookie che il browser aggiunge da sé (nel gioco web il client non ne manda)
 var _dopo: Array[Dictionary] = []    # { pezzo, cosa }: da fare una volta, subito dopo aver risposto
 
@@ -141,8 +140,6 @@ func _rispondi(p: StreamPeerTCP, r: Dictionary) -> void:
 		_json(p, 200, {"ok": true}, ["Set-Cookie: S=deleted; Max-Age=0; path=/"])
 	elif sessione.get("utente", "") == "":
 		_json(p, 401, {"ok": false})
-	elif percorso.contains("/aurora-pacific-3d/scene/scene.txt"):
-		_json(p, 404 if scene.is_empty() else 200, {"scene": scene} if not scene.is_empty() else {})
 	elif percorso.contains("azione=studio.pubblicate"):
 		_json(p, 200, {"ok": true, "missioni": studio.map(func(m: Dictionary) -> Dictionary: return m["capo"])})
 	elif percorso.contains("azione=studio.pubblicata"):
