@@ -544,14 +544,14 @@ static func _danza(p: PilotaIA, a: Aereo, t: float, alto: float, vcr: float) -> 
 		_fase(p, 1)
 		p.quota_figure = a.pos.y
 	var quale: int = FIGURE[p.figura % FIGURE.size()]
-	var dura: float = FIGURA_DURA[quale] if quale != Figura.FINESTRA else FINESTRA_DURA[liv] + 0.4 * p.profilo.prudenza
+	var dura: float = (FIGURA_DURA[quale] if quale != Figura.FINESTRA else FINESTRA_DURA[liv] + 0.4 * p.profilo.prudenza) * p.figure_durata
 	var tf: float = p.tempo - p.fase_da
-	var addosso: bool = quale == Figura.FINESTRA and tf > 0.6 and p.dietro != null and p.dietro.pos.distance_squared_to(a.pos) < DANZA_ADDOSSO * DANZA_ADDOSSO
+	var addosso: bool = quale == Figura.FINESTRA and tf > 0.6 and p.dietro != null and p.dietro.pos.distance_squared_to(a.pos) < p.addosso_m * p.addosso_m
 	if tf >= dura or addosso or quale == Figura.BOTTE and alto < 300.0:
 		p.figura += 1
 		_fase(p, 1)
 		quale = FIGURE[p.figura % FIGURE.size()]
-		dura = FIGURA_DURA[quale] if quale != Figura.FINESTRA else FINESTRA_DURA[liv] + 0.4 * p.profilo.prudenza
+		dura = (FIGURA_DURA[quale] if quale != Figura.FINESTRA else FINESTRA_DURA[liv] + 0.4 * p.profilo.prudenza) * p.figure_durata
 		tf = 0.0
 	var lato: float = p.lato if (p.figura / 2) % 2 == 0 else -p.lato
 	var f: Vector3 = _piano(a.avanti(), p.rotta)
@@ -594,6 +594,7 @@ static func _danza(p: PilotaIA, a: Aereo, t: float, alto: float, vcr: float) -> 
 			it.virata_max = 0.85
 	if liv >= 3:
 		it.virata_max *= 1.1
+	it.virata_max *= p.figure_virata
 	# il duello resta dov'è cominciato: chi insegue non si ritrova in cima al cielo, né le missioni con una quota loro cambiano
 	if a.pos.y > p.quota_figure + DANZA_FASCIA:
 		su = minf(su, -0.1)
