@@ -17,6 +17,8 @@ const VOCE: float = 21.0         ## punti: una riga della legenda
 const PASSO_RILIEVO: float = 2400.0   ## il chiaroscuro del terreno, come su una carta di questa portata
 ## punti: aereo, nave, ciò che sta a terra
 const MISURE: Array[float] = [5.0, 6.5, 3.0]
+const VICINE: float = 20.0       ## punti: mete più vicine di così hanno un anello solo
+const SOTTO_LUOGO: float = 22.0  ## punti fra il posto e il suo nome
 const MARE: Color = Color(0.055, 0.13, 0.19)
 
 var area: Rect2 = Rect2()              ## area sicura in punti
@@ -29,6 +31,8 @@ var avanti: Vector2 = Vector2(0, -1)
 var contatti: Array[Dictionary] = []   ## { pos (x, z), chi (Minimappa.NEMICO…), genere (Segni.Genere) }
 var fronti: Array[Dictionary] = []     ## gli obiettivi A-D, come in Obiettivi
 var fronte: String = ""
+var mete: PackedVector2Array = []      ## nelle missioni, dove andare e che cosa colpire o difendere: un anello ambra
+var luoghi: Array = []                 ## nomi scritti nello scenario: { nome, pos [x, z] }
 var piste: Array[PackedVector2Array] = []
 var in_chiusura: bool = false
 var _terra: ColorRect = ColorRect.new()
@@ -131,6 +135,11 @@ func _targa_obiettivo(p: Vector2, lettera: String, nemico: bool, vicino: bool) -
 	scritta(lettera, p, 13, CREMA, 16.0, null, false)
 
 
+func _meta(p: Vector2, r: float = 11.0) -> void:
+	anello(p, r, Color(0, 0, 0, 0.6), 3.6)
+	anello(p, r, AMBRA, 1.8)
+
+
 func _punta(p: Vector2, verso: Vector2, s: float) -> void:
 	var a: float = atan2(verso.x, -verso.y)
 	poli(Transform2D(a, p) * PackedVector2Array([Vector2(0, -s), Vector2(s * 0.75, s * 0.8), Vector2(0, s * 0.35), Vector2(-s * 0.75, s * 0.8)]),
@@ -165,7 +174,11 @@ func _legenda(da: Vector2, largo_max: float, colonne: int) -> void:
 			&"tu": _punta(p, Vector2(0, -1), 8.0)
 			&"nemico": _segno(p, Minimappa.NEMICO, 6.0)
 			&"amico": _segno(p, Minimappa.AMICO, 6.0)
-			&"obiettivo": _targa_obiettivo(p, "A", true, true)
+			&"obiettivo":
+				if fronti.is_empty():
+					_meta(p, 7.0)
+				else:
+					_targa_obiettivo(p, "A", true, true)
 			&"confine": linea(p - Vector2(8, 0), p + Vector2(8, 0), AMBRA, 2.0)
 		_a_sinistra(Traduzioni.t(v[i][1]), p + Vector2(16, 0), 13, largo_max / colonne - 30.0)
 
@@ -202,11 +215,19 @@ func _draw() -> void:
 	anello(_c, _r, AMBRA, 2.0)
 	for capi: PackedVector2Array in piste:
 		linea(sullo_schermo(capi[0]), sullo_schermo(capi[1]), Color(0.90, 0.88, 0.80, 0.95), 2.0)
+	for l: Dictionary in luoghi:
+		scritta(Traduzioni.t(l["nome"]), sullo_schermo(Vector2(l["pos"][0], l["pos"][1])) + Vector2(0, SOTTO_LUOGO), 12, Color(CARTA, 0.85), 120.0)
 	# prima ciò che sta sotto: a terra, navi, aerei
 	for genere: int in [2, 1, 0]:
 		for v: Dictionary in contatti:
 			if v["genere"] == genere:
-				_segno(sullo_schermo(v["pos"]), v["chi"], MISURE[genere])
+				_segno(sullo_schermo(v["pos"]), v["chi"], MISURE[genere] * (Minimappa.A_COLPIRE if v["chi"] == Minimappa.BERSAGLIO else 1.0))
+	var segnate: PackedVector2Array = []
+	for w: Vector2 in mete:
+		var p: Vector2 = sullo_schermo(w)
+		if not Array(segnate).any(func(q: Vector2) -> bool: return q.distance_to(p) < VICINE):      # una flotta ha un anello, non quindici
+			segnate.append(p)
+			_meta(p)
 	for o: Dictionary in fronti:
 		var p: Vector2 = sullo_schermo(Vector2(o["pos"].x, o["pos"].z))
 		_targa_obiettivo(p + Vector2(0, -17), o["lettera"], o["nemico"], o["id"] == fronte)

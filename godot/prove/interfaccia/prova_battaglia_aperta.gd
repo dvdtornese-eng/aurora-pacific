@@ -1,11 +1,12 @@
 extends Prova
 ## L'interfaccia della Battaglia aperta (Davide, 29/12): barre della salute che si vedono, bersagli a terra segnati, quota in piedi e
 ## velocità in nodi, carta due millimetri più larga e, toccandola, la mappa a tutto schermo col gioco fermo e i confini.
-## Fuori dalla Battaglia aperta non cambia niente: il resto del gioco aspetta il suo sì.
+## Dalla notte del 29/12 vale in ogni volo («va trasportata nella campagna»): `aperta_prova` 0 è il cruscotto di prima.
 
 const Banco := preload("res://prove/interfaccia/banco_volo.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
 const Strumento := preload("res://interfaccia/hud/strumento.gd")
+const Guida := preload("res://interfaccia/hud/guida.gd")
 const TERRA: int = 400
 const AMICA: int = 401
 const NAVE: int = 100
@@ -57,6 +58,34 @@ func prova_barre_e_bersagli_a_terra() -> void:
 		verifica(_del(b, NAVE) == null, "%s: e la nave a 4,3 km niente" % formato)
 		_via(b)
 	verifica(Segni.BARRA_APERTA.x >= 28.0 and Segni.BARRA_APERTA.y >= 3.0 and Segni.BARRA_APERTA_NAVE.x > Segni.BARRA_APERTA.x, "barre grandi abbastanza da vedersi")
+
+
+## una flotta lontana: le barre non si sovrappongono in una striscia sola, e chi è già colpito tiene la sua
+func prova_barre_di_una_flotta() -> void:
+	for formato: String in Banco.FORMATI:
+		var b: Banco = _banco(formato)
+		var io: Aereo = b.partita.giocatore
+		for i: int in 12:
+			var n: Nave = Nave.new()
+			n.id = 500 + i
+			n.squadra = Mezzo.GIAPPONE
+			n.tipo = &"fletcher"
+			n.pos = io.pos * Vector3(1, 0, 1) + Vector3(-300.0 + 50.0 * i, 0, -4000.0 - 20.0 * i)
+			n.integrita = 0.5 if i == 7 else 1.0
+			b.partita.navi.append(n)
+		b.passi(2)
+		var viste: Array[Rect2] = []
+		var colpita: bool = false
+		for i: int in b.hud.segni.quanti:
+			var s: RefCounted = b.hud.segni.segni[i]
+			if s.vita < 0.0 or s.coperta or s.alfa <= 0.0 or s.specie not in [Segni.Specie.RIQUADRO, Segni.Specie.PUNTO, Segni.Specie.AMICO, Segni.Specie.BARRA]:
+				continue
+			var q: Rect2 = b.hud.segni._dove_barra(s, Segni._cima(s.forma, Segni.MARCA))
+			verifica(not viste.any(func(o: Rect2) -> bool: return o.intersects(q)), "%s: la barra di %d copre un'altra" % [formato, s.id])
+			viste.append(q)
+			colpita = colpita or s.id == 507
+		verifica(colpita, "%s: la nave già colpita tiene la sua barra" % formato)
+		_via(b)
 
 
 func prova_nodi_e_piedi() -> void:
@@ -150,7 +179,7 @@ func prova_confini() -> void:
 	var dati: Dictionary = Modi.missione(&"atollo", {"scenario": "midway", "aereo": "f4f", "seme": 1})
 	var g: Battaglia = Battaglia.new()
 	g.prepara(dati, 1)
-	verifica(HudVolo.battaglia_aperta(g), "è la Battaglia aperta")
+	verifica(HudVolo.battaglia_vera(g), "la Battaglia aperta ha tutto")
 	var c: Dictionary = HudVolo.confini(g)
 	var io: Aereo = g.giocatore
 	uguale(c["raggio"], (io.modello as VoloArcade).raggio_area, "il bordo disegnato è quello che ferma l'aereo")
@@ -162,3 +191,46 @@ func prova_confini() -> void:
 	uguale(HudVolo.limite_vicino(g, io), "", "tornando dentro no")
 	io.metti(Vector3(c["centro"].x, c["tetto"] - 50.0, c["centro"].y), Vector3(1, 0, 0), 120.0)
 	uguale(HudVolo.limite_vicino(g, io), "MAX ALTITUDE", "vicino alla quota massima si avvisa")
+
+
+## ogni missione della campagna ha la sua mappa: confini veri, e chi gioca dentro
+func prova_ogni_missione_ha_la_mappa() -> void:
+	var viste: int = 0
+	for file: String in DirAccess.get_files_at("res://dati/campagna/missioni"):
+		if not file.ends_with(".json"):
+			continue
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/campagna/missioni/" + file))
+		if not d.has("area"):
+			continue
+		var g: Battaglia = Battaglia.new()
+		g._metti_area(d["area"])
+		var c: Dictionary = HudVolo.confini(g)
+		verifica(HudVolo.battaglia_vera(g) and not c.is_empty() and c["raggio"] > 5000.0 and c["tetto"] > 1000.0, "%s: i confini" % file)
+		var p: Dictionary = d.get("giocatore", {}).get("partenza", {})
+		if p.get("pos") is Array:
+			verifica(Vector2(p["pos"][0], p["pos"][-1]).distance_to(c["centro"]) < c["raggio"], "%s: si parte dentro" % file)
+		viste += 1
+	verifica(viste >= 80, "tutte le missioni guardate (%d)" % viste)
+
+
+## in piedi la carta più larga toglie posto alla scheda dell'obiettivo: su ogni iPhone (320 = schermo ingrandito) le parole restano intere
+func prova_la_scheda_in_piedi() -> void:
+	var prima: String = Traduzioni.lingua
+	for largo: int in [320, 375, 390, 402, 430]:
+		var b: Banco = _banco("iphone-in-piedi")
+		HudVolo.punto_prova = 1.0 / minf(largo / 1280.0, 844.0 / 720.0)
+		b.finestra.size = Vector2i(largo, 844)
+		b.hud.disponi()
+		var g: Control = b.hud.guida
+		verifica(not b.hud.grande and g.dim().x >= 120.0, "%d punti: la scheda è larga %.0f" % [largo, g.dim().x])
+		for lingua: String in Traduzioni.LINGUE:
+			Traduzioni.imposta(lingua)
+			for azione: StringName in PianoVolo.PAROLE:
+				g.azzera()
+				g.metti({"id": "x", "azione": azione, "testo": TestiMissione.testo("Ferma gli aerosiluranti prima della nostra portaerei"), "distanza": 12400.0, "quanti": 0, "lettera": "C"}, {}, 0.016)
+				verifica(g.testi_stretti().is_empty(), "%d punti, %s: %s" % [largo, lingua, g.testi_stretti()])
+			for parola: String in ["aerosiluranti", "Flugzeugträger", "torpilleurs"]:
+				var intera: float = TemaUI.testo().get_string_size(parola, HORIZONTAL_ALIGNMENT_LEFT, -1, Guida.CORPO_FRASE).x
+				verifica(g.senza_frase or intera <= g._largo_appunto(), "%d punti: «%s» si spezza (%.0f su %.0f)" % [largo, parola, intera, g._largo_appunto()])
+		Traduzioni.imposta(prima)
+		_via(b)
