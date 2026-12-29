@@ -119,6 +119,7 @@ func _cerca_studio() -> void:
 		casa.mostra_studio()
 		impagina()
 		SceneSalvate.aggiorna((conto as ServizioTornil).chiamate)     # le scene salvate nella Regia: si chiede senza far aspettare
+		_aggiorna_missioni((conto as ServizioTornil).chiamate)
 	if not _studio and conto is ServizioTornil:
 		_studio = await (conto as ServizioTornil).chiamate.ha_studio()
 	if _studio and is_inside_tree():
@@ -127,6 +128,13 @@ func _cerca_studio() -> void:
 	if apre_hangar:
 		apri_hangar()
 		hangar.vai_vicino(true, true)
+
+
+## anche le missioni nuove si chiedono senza far aspettare: se arrivano a Campagna già aperta, il tasto «Nuove» compare lì
+func _aggiorna_missioni(chiamate: ChiamateTornil) -> void:
+	await MissioniSalvate.aggiorna(chiamate)
+	if sopra is SchermoCampagna:
+		(sopra as SchermoCampagna).impagina(true)
 
 
 func _exit_tree() -> void:
@@ -241,7 +249,14 @@ func apri_voce(quale: StringName) -> void:
 			var campagna: SchermoCampagna = SchermoCampagna.new()
 			campagna.vola.connect(vola)
 			campagna.missione_scelta.connect(_scrivi_casa)
+			campagna.nuove.connect(func() -> void:
+				chiudi_sopra()
+				apri_voce(&"nuove"))
 			_apri(campagna, quale)
+		&"nuove":
+			var nuove: SchermoStudio = SchermoStudio.new()
+			nuove.scelta.connect(func(documento: String) -> void: chiede.emit(&"mia", {"testo": documento}))
+			_apri(nuove, &"pilota")
 		&"pilota":
 			_apri(PannelloMenu.new("PILOT", _righe_pilota), quale)
 		&"classifica":
@@ -307,6 +322,7 @@ func chiudi_sopra() -> void:
 	if sopra == null:
 		return
 	lampo.passa(0.55, -1.0, true)
+	var alla_campagna: bool = sopra is SchermoStudio      # le missioni nuove stanno dentro la Campagna: si torna lì
 	_ui.remove_child(sopra)
 	sopra.queue_free()
 	sopra = null
@@ -324,6 +340,8 @@ func chiudi_sopra() -> void:
 		KitMenu.fuoco(_ritorno)
 	else:
 		KitMenu.fuoco(casa.tasto_vola if pagina == &"casa" else vista.tasto_vola)
+	if alla_campagna:
+		apri_voce(&"campagna")
 
 
 ## «indietro» (Esc, B): chiude ciò che sta sopra, poi torna alla prima schermata

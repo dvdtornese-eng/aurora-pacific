@@ -179,10 +179,11 @@ await prova('le scene salvate si mettono insieme: per scenario vale l’ultima, 
   metti('midway-20261229170000.json', { base: 'midway', cambi: {} });
   metti('midway-20261229180000.json', '{ rotto');
   metti('natale-20261229160000.json', { base: 'midway', cambi: {} });
+  metti('op3-m1-20261229160000.json', { base: 'op3-m1', cambi: { missione: { ambiente: { ora: 9 } } } });
   metti('LEGGIMI.md', 'niente');
   const avvisi = console.warn;
   console.warn = () => {};
-  try { assert.deepEqual(insieme(dir), { scene: { midway: {} } }); assert.deepEqual(insieme(join(dir, 'non_c_è')), { scene: {} }); }
+  try { assert.deepEqual(insieme(dir), { scene: { midway: {}, 'op3-m1': { missione: { ambiente: { ora: 9 } } } } }); assert.deepEqual(insieme(join(dir, 'non_c_è')), { scene: {} }); }
   finally { console.warn = avvisi; }
 });
 

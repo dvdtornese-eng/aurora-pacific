@@ -152,6 +152,29 @@ func prova_la_scena_salvata_nella_regia_si_gioca_e_si_ritira() -> void:
 	uguale((ModoAtollo.scenario("midway")["edifici"] as Array).size(), (del_gioco["edifici"] as Array).size(), "torna quella del gioco")
 
 
+## «Salva» della Regia su una missione di campagna: ora, parole e filmato valgono per chi la gioca; guasta o ritirata, no
+func prova_la_missione_salvata_nella_regia_si_gioca_e_si_ritira() -> void:
+	SceneSalvate.cambi = {}
+	SceneSalvate._letto = true
+	SceneSalvate._pronti.clear()
+	var ora: float = float(Campagna.missione(&"op3-m1")["ambiente"]["ora"])
+	var briefing: String = Campagna.testo(&"op3-m1.briefing", &"it")
+	var nuova: float = 9.0 if ora != 9.0 else 10.0
+	SceneSalvate.cambi = {"op3-m1": {"missione": {"ambiente": {"ora": nuova}}, "testi": {"op3-m1.briefing": ["Per tutti."]}, "apertura": null}}
+	SceneSalvate._pronti.clear()
+	uguale(float(Campagna.missione(&"op3-m1")["ambiente"]["ora"]), nuova, "la missione non parte con l'ora salvata")
+	uguale(Campagna.testo(&"op3-m1.briefing", &"it"), "Per tutti.", "il briefing salvato non si legge")
+	verifica(SceneSalvate.filmato("op3-m1") == {"apertura": null}, "«nessun filmato» si è perso")
+	SceneSalvate.cambi = {"op3-m1": {"missione": {"giocatore": "rotto"}}}
+	SceneSalvate._pronti.clear()
+	Campagna.ripristina()
+	uguale(float(Campagna.missione(&"op3-m1")["ambiente"]["ora"]), ora, "una modifica guasta non si gioca")
+	SceneSalvate.cambi = {}
+	SceneSalvate._pronti.clear()
+	uguale(Campagna.testo(&"op3-m1.briefing", &"it"), briefing, "il briefing del gioco non torna")
+	verifica(SceneSalvate.filmato("op3-m1").is_empty(), "resta un filmato scelto")
+
+
 ## tolti dalla Regia portaerei, trasporti ed edifici (`regia_tolti.json`), la Battaglia aperta si vola lo stesso: nessun
 ## attacco, ronda o episodio cerca chi non c'è più
 func prova_la_scena_con_le_navi_tolte_si_vola() -> void:
