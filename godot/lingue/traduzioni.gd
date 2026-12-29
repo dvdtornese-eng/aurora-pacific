@@ -29,7 +29,7 @@ static var _re_lettere: RegEx
 static var _re_romani: RegEx
 static var _re_punteggiatura: RegEx
 static var _pronto: bool = false
-static var _voci: bool = false                      # i sottotitoli: nel browser arrivano col pacchetto del volo
+static var _voci: Array[String] = []                # le lingue dei sottotitoli già aggiunte: nel browser arriva solo quella di chi gioca
 
 
 ## carica le traduzioni e applica la lingua scelta. Si può chiamare quante volte si vuole
@@ -60,13 +60,17 @@ static func prepara() -> void:
 	_applica()
 
 
-## i sottotitoli della radio e dei briefing. Sono chiavi, non frasi inglesi: non entrano fra i modelli. Lo richiama Pacchetti quando arrivano
+## i sottotitoli della radio e dei briefing. Sono chiavi, non frasi inglesi: non entrano fra i modelli. Lo richiama Pacchetti quando
+## arrivano; dove il gioco è intero entrano tutte le lingue al primo colpo
 static func voci() -> void:
-	if _voci or not _pronto or not ResourceLoader.exists(CARTELLA + "voci.en.translation"):
+	if not _pronto:
 		return
-	_voci = true
 	for l: String in LINGUE:
-		TranslationServer.add_translation(load("%svoci.%s.translation" % [CARTELLA, l]) as Translation)
+		var via: String = "%svoci.%s.translation" % [CARTELLA, l]
+		if l in _voci or Pacchetti.deve_arrivare(via) or not ResourceLoader.exists(via):
+			continue
+		_voci.append(l)
+		TranslationServer.add_translation(load(via) as Translation)
 
 
 static func _applica() -> void:
@@ -83,6 +87,10 @@ static func imposta(nuova: String) -> void:
 	lingua = nuova
 	_cache.clear()
 	TranslationServer.set_locale(nuova)
+	# lingua cambiata a volo già caricato: i suoi sottotitoli vanno presi adesso, non alla missione dopo
+	var suoi: Array[StringName] = [StringName("lingua-" + nuova)]
+	if not _voci.is_empty() and not Pacchetti.mancano(suoi).is_empty():
+		Pacchetti.prendi(suoi)
 
 
 ## la frase coi suoi pezzi, nella lingua attiva. I pezzi che sono parole note si traducono anche loro

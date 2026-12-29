@@ -43,12 +43,16 @@ Contorni del 1942 di Sand (disegnati a mano sopra le quote del 2000: tolti l'all
 larghezza nord-sud di Sand (viene circa 2 km contro 1,6 attesi); orientamento e posto delle tre piste (per far stare la nord-ovest
 l'isola è stata allargata dove serve); profondità di laguna, corona e scarpata; strade, piazzole, piazzale; posto della collinetta.
 
-## Isole attorno (25/12, solo Battaglia aperta)
-Seconda mappa `midway_isole` (inventata, 41 km, passo 40 m, `isole/cuoci/cuoci_midway_isole.py`) sovrapposta a Midway quando lo scenario ha
-`ambiente.contorno` (oggi solo `dati/modi/midway.json`): vulcano che fuma (920 m), cono, isola di monti, faraglioni, tre isole per le basi
-(ovest con pista «ovest», sud giapponese, est americana; punti `base_*`). Dal 25/12 sera anche 14 isolette sullo sfondo (quasi tutte attorno al confine, 18-20 km dal centro dell'area) e basi ovest e
-sud più grandi; il tetto di quota della battaglia è `area.tetto_m` = 10000. Disegno: nodo `Isole` figlio (`Isole.imposta_contorno`);
-simulazione: `MondoSim` prende la quota più alta, l'IA scansa i monti (`monte_davanti`, `aggira`). Prova `mondo/prova_midway_isole`.
+## Isole attorno (solo Battaglia aperta, rifatte il 29/12)
+Seconda mappa `midway_isole` (inventata, 41 km, passo 40 m, `isole/cuoci/cuoci_midway_isole.py`) sovrapposta a Midway quando lo
+scenario ha `ambiente.contorno`. La grande isola nemica (`base_nord`, due piste incrociate) sta a 13 km, più l'avamposto
+`base_ovest` e quello americano `base_est`; vulcano, cono, monti e isolette stanno fuori o sul confine (centro -5000, -5500,
+raggio 10500, tetto 15000 piedi: li scrive `dati/modi/midway.json`).
+Riva: dove si vola basso le quote sono a 8 m (`quote_<area>.bin`, uguali a quelle che si urtano tranne presso la riva), le
+piastrelle di costa vicine hanno celle di 10 m (`TerrenoAlto._infittisci`) e il mare legge un fondale fitto in quattro riquadri
+(`fondale_vicino.bin`, WebP). Edifici e cannoni delle basi: l'elenco è `EDIFICI` e `CANNONI` nel cuoco, che controlla che
+poggino in piano e che la riva non avanzi nel mare della flotta. La simulazione prende la quota più alta, l'IA scansa i monti
+(`monte_davanti`, `aggira`). Prova `mondo/prova_midway_isole`.
 
 ## Per le altre aree
 - Niente edifici: hangar, serbatoi, centrale, mensa, comando si posano sui punti di `midway.json` (spianati).

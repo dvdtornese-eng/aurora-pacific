@@ -190,7 +190,7 @@ void vertex() {
 			vec3 dir = (VIEW_MATRIX * vec4(vel, 0.0)).xyz;
 			// dalla cabina le canne sono a due metri: a grandezza piena la fiamma copre il parabrezza
 			float gr = grande * (0.85 + 0.3 * fract(seme * 7.31)) * mix(0.45, 1.0, smoothstep(2.5, 7.0, length(p)));
-			if (classe > 1.1) gr = max(gr, length(p) * px1 * 3.0);     // navi e terra: da lontano il lampo resta grande qualche punto, si vede chi spara
+			if (classe > 1.1) gr = max(gr, length(p) * px1 * max(3.5, 0.0045 * VIEWPORT_SIZE.y));     // navi e terra: da lontano il lampo resta grande qualche punto, si vede chi spara
 			float lato_q = gr * 1.1;
 			vec3 m = normalize(-p);
 			vec3 di_lato = dir - m * dot(dir, m);
@@ -208,7 +208,7 @@ void vertex() {
 			vec3 y = normalize(cross(m, x));
 			vec2 q = vec2(capo * 2.0 - 1.0, lato_v);
 			posto = p + (x * q.x + y * q.y) * lato_q;
-			cosa.z = 1.0;
+			cosa.z = classe > 1.1 ? 1.0 - 0.75 * eta / dati.x : 1.0;      // navi e terra: uno scatto di luce che cala, non un faro acceso
 			tinta = vec3(chiaro_attorno());
 			aria = aria_verso(da, CAMERA_POSITION_WORLD);
 			sfondo = uscita_dietro((da.y - CAMERA_POSITION_WORLD.y) / max(distance(da, CAMERA_POSITION_WORLD), 0.01));
@@ -271,10 +271,10 @@ void fragment() {
 		vec2 q = vec2(quadro.x * 2.0 - 1.0, quadro.y);
 		q = cosa.y > 0.5 ? vec2(q.x * 0.8, q.y * 1.9) : vec2(q.x, q.y * 1.8);
 		float r2 = dot(q, q);
-		float a = exp(-r2 * 4.5) * (1.0 - smoothstep(0.7, 1.0, r2)) * 0.36;
+		float a = exp(-r2 * 4.5) * (1.0 - smoothstep(0.7, 1.0, r2)) * (classe > 1.1 ? 0.45 : 0.36) * cosa.z;
 		vec3 c = da_foto(mix(classe > 1.1 ? LUCE_PUNTA : LUCE_CODA, LUCE_PUNTA, exp(-r2 * 9.0)));     // navi e terra: lampo semplice, mai giallo
 		if (cosa.y < 0.5 && classe < 1.1) a *= mix(0.6, 1.0, buio);      // da dietro, di giorno, è appena un soffio: la scena la fa il fumo
-		luce = c * a * clamp(tinta.r * 2.0, 0.14, 1.0) * (classe > 1.1 ? 1.25 : 1.0) * (1.0 - aria.a * 0.5);
+		luce = c * a * clamp(tinta.r * 2.0, classe > 1.1 ? 0.32 : 0.14, 1.0) * (classe > 1.1 ? 1.25 : 1.0) * (1.0 - aria.a * 0.5);
 		copre = clamp(a * mix(0.75, 0.3, buio), 0.0, 1.0);
 	} else {
 		vec4 p = texture(foglio, uv_foglio);

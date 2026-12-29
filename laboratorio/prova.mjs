@@ -60,10 +60,10 @@ await prova('i controlli vedono gli sbagli', () => {
     flotte: [{ id: 'a', parte: 'usa', inizio: [2000, -300], punto: [2000, -300], rotta: 0, navi: [{ id: 'x', tipo: 'arca', posto: [0, 0] }] },
       { id: 'b', parte: 'giappone', inizio: [5000, -3000], punto: [5000, -3000], rotta: 0, navi: [] }],
     a_terra: [{ id: 'm', punto: 'non_c_e' }],
-    ondate: { giappone: { giro: [{ id: 'w', tipo: 'ufo', da: ['x'], bersagli: ['nessuno'] }] } },
+    ondate: { giappone: { giro: [{ id: 'w', tipo: 'ufo', dal_largo: ['fuori_uno', 'fuori_due'], da: ['x'], bersagli: ['nessuno'] }] } },
   };
   const testi = controlla(d, risorse(d)).map(a => a.testo).join('\n');
-  for (const atteso of [/«arca»/, /sulla terraferma/, /«non_c_e»/, /«ufo»/, /che è del nemico/, /«nessuno» non esiste/, /troppo vicine|giro passa/])
+  for (const atteso of [/«arca»/, /sulla terraferma/, /«non_c_e»/, /«ufo»/, /che è del nemico/, /«nessuno» non esiste/, /«fuori_uno» non esiste/, /«fuori_due» non esiste/, /troppo vicine|giro passa/])
     assert.match(testi, atteso);
 });
 

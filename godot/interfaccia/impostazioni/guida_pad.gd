@@ -19,7 +19,7 @@ const IN_VOLO: Array[Array] = [
 	[[&"destra"], "Look back at your tail, while you hold it", [&"vola_dietro"]],
 	[[&"destra", &"r3"], "While the camera follows a bomb: back to your plane", [&"vola_dietro", &"vola_visuale"]],
 	[[&"su"], "Landing gear, up or down", [&"vola_carrello"]], [[&"l3"], "Flaps", [&"vola_flap"]],
-	[[&"indietro"], "Enlarge the map and the instruments", [&"vola_mappa"]],
+	[[&"indietro"], "Enlarge the map", [&"vola_mappa"]],
 	[[&"start"], "Pause, with your objectives", [&"vola_pausa", &"vola_taccuino"]],
 ]
 const NEI_MENU: Array[Array] = [
@@ -46,7 +46,7 @@ const TASTIERA_VOLO: Array[Array] = [
 	[[KEY_B, "WHEEL BUTTON"], "Look back at your tail, while you hold it", [&"vola_dietro"]],
 	[[KEY_B, KEY_V], "While the camera follows a bomb: back to your plane", [&"vola_dietro", &"vola_visuale"]],
 	[[KEY_G], "Landing gear, up or down", [&"vola_carrello"]], [[KEY_F], "Flaps", [&"vola_flap"]],
-	[[KEY_M, KEY_N], "Enlarge the map and the instruments", [&"vola_mappa"]],
+	[[KEY_M, KEY_N], "Enlarge the map", [&"vola_mappa"]],
 	[[KEY_O], "Show your objectives", [&"vola_taccuino"]],
 	[[KEY_ESCAPE, KEY_P], "Pause", [&"vola_pausa"]],
 ]
