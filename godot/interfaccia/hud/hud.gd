@@ -87,7 +87,7 @@ var radio_rotta: RadioRotta
 var obiettivi: Obiettivi = Obiettivi.new()
 var tela: TelaHud                    ## l'immagine comune
 var radente: bool = false
-var aperta: bool = false             ## Battaglia aperta: nodi e piedi, barre grandi, mappa a tutto schermo. Il resto del gioco aspetta il sì di Davide
+var aperta: bool = false             ## nodi e piedi, barre grandi, mappa a tutto schermo: nati nella Battaglia aperta, dal 29/12 in ogni volo (Davide: «va trasportata nella campagna»)
 var grande: bool = false             ## la carta è stata toccata: lei e i quadranti sono ingranditi
 var filmato: bool = false            ## c'è un filmato: l'HUD sparisce (lo scrive InterfacciaVolo)
 var coperto: bool = false            ## c'è il taccuino aperto: l'HUD gli lascia il posto (lo scrive InterfacciaVolo)
@@ -538,7 +538,7 @@ func aggiorna(delta: float) -> void:
 		_suolo_m = float((_dati.get("ambiente", {}) as Dictionary).get("suolo_m", 0.0))
 		_sagome = sagome_del_carico(carico_adesso(_dati, {}))
 		_scattati = 0
-		_apri(battaglia_aperta(p))
+		_apri(battaglia_vera(p))
 		ogni_obiettivi = 6 if Pacchetti.sul_telefono else 1
 		_quadro = []
 	if comandi != null:
@@ -829,7 +829,7 @@ func _di_chi(m: Mezzo, io: Aereo) -> int:
 
 # ---------------------------------------------------------------- Battaglia aperta (Davide, 29/12)
 
-static func battaglia_aperta(p: Partita) -> bool:
+static func battaglia_vera(p: Partita) -> bool:
 	return aperta_prova == 1 if aperta_prova >= 0 else (p is Battaglia and (p as Battaglia).infinita != null)
 
 
@@ -885,6 +885,12 @@ func mappa_intera() -> MappaIntera:
 			if x == io or not x.vivo or x.visto_come == &"niente" or x is Ordigno or (x is Batteria and (x as Batteria).a_bordo != null):
 				continue
 			m.contatti.append({"pos": Vector2(x.pos.x, x.pos.z), "chi": _di_chi(x, io), "genere": Segni.genere(x)})
+			if not x is Aereo and segni.obiettivi.has(x.id) and obiettivi.fronti.is_empty():
+				m.mete.append(Vector2(x.pos.x, x.pos.z))
+	for l: Vector3 in segni.luoghi:
+		m.mete.append(Vector2(l.x, l.z))
+	if p is Battaglia:
+		m.luoghi = (p as Battaglia)._dati.get("luoghi", [])
 	m.fronti = obiettivi.fronti
 	m.fronte = segni.fronte
 	return m

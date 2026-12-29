@@ -1,7 +1,7 @@
 extends Prova
 ## L'interfaccia della Battaglia aperta (Davide, 29/12): barre della salute che si vedono, bersagli a terra segnati, quota in piedi e
 ## velocità in nodi, carta due millimetri più larga e, toccandola, la mappa a tutto schermo col gioco fermo e i confini.
-## Fuori dalla Battaglia aperta non cambia niente: il resto del gioco aspetta il suo sì.
+## Dalla notte del 29/12 vale in ogni volo («va trasportata nella campagna»): `aperta_prova` 0 è il cruscotto di prima.
 
 const Banco := preload("res://prove/interfaccia/banco_volo.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
@@ -150,7 +150,7 @@ func prova_confini() -> void:
 	var dati: Dictionary = Modi.missione(&"atollo", {"scenario": "midway", "aereo": "f4f", "seme": 1})
 	var g: Battaglia = Battaglia.new()
 	g.prepara(dati, 1)
-	verifica(HudVolo.battaglia_aperta(g), "è la Battaglia aperta")
+	verifica(HudVolo.battaglia_vera(g), "la Battaglia aperta ha tutto")
 	var c: Dictionary = HudVolo.confini(g)
 	var io: Aereo = g.giocatore
 	uguale(c["raggio"], (io.modello as VoloArcade).raggio_area, "il bordo disegnato è quello che ferma l'aereo")
