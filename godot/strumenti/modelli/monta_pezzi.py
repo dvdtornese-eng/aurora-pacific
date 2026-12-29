@@ -602,6 +602,28 @@ def svuota(o, scatola, pianta=None, asse='y', vetro=''):
     return v
 
 
+def giunte(oggetti, elenco, raggio=.03):
+    """i montanti che l'originale lascia a mezz'aria: il capo (i vertici del suo stesso tubo entro `raggio` da «da») si trasla fino ad «a».
+    Si stirano i triangoli che ci sono, non se ne fanno di nuovi. Un capo con x diversa da zero vale anche allo specchio.
+    Il terzo punto di ogni voce (dietro il capo, sul tubo) serve solo a prove/modelli/prova_telai.gd"""
+    for da, a, *_ in elenco:
+        for s in (1, -1) if da[0] else (1,):
+            p, q = (P.B((s * v[0], v[1], v[2])) for v in (da, a))
+            ob, i = min(((o, v.index) for o in oggetti for v in o.data.vertices if (v.co - p).length < raggio), key=lambda c: (c[0].data.vertices[c[1]].co - p).length, default=(None, 0))
+            if ob is None:
+                raise SystemExit(f'giunte: nessun capo vicino a {[s * da[0], *da[1:]]}')
+            bm = bmesh.new(); bm.from_mesh(ob.data); bm.verts.ensure_lookup_table()
+            capo = {bm.verts[i]}; coda = [bm.verts[i]]
+            while coda:
+                for e in coda.pop().link_edges:
+                    for v in e.verts:
+                        if v not in capo and (v.co - p).length < raggio:
+                            capo.add(v); coda.append(v)
+            for v in capo:
+                v.co += q - p
+            bm.to_mesh(ob.data); bm.free()
+
+
 def spezza(o, z):
     """taglia il pezzo alla quota z: `o` tiene la parte davanti, torna un oggetto con quella dietro (aperta sul taglio)"""
     dietro = P.copia(o, o.name + '_dietro')
@@ -995,6 +1017,7 @@ def main():
         for g in pezzi.values():
             if d['gruppo'] in g:
                 ritocca(g[d['gruppo']], d)
+    giunte([ob for n, g in pezzi.items() if n != 'Vetro' for ob in g.values()], r.get('giunte', []))
     for d in r.get('taglia', []):
         n = {'x': (1, 0, 0), 'y': (0, 1, 0), 'z': (0, 0, 1)}[d['asse']]
         for ob in [g[d['gruppo']] for g in pezzi.values() if d['gruppo'] in g]:

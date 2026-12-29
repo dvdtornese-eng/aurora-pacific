@@ -196,3 +196,49 @@ func prova_chi_spara_da_solo_dice_dove() -> void:
 	for i: int in 200:
 		_armi.difesa(a, aerei, bal, eventi, Partita.DT, caso)
 	uguale(t.verso, Vector3.ZERO, "senza nemici le canne tornano a riposo")
+
+
+## la torretta inferiore di poppa del B-29: mirando avanti a filo si vedeva la pancia e le canne erano fuori schermo. Per ogni mira che il
+## posto concede il centro è libero, l'occhio sta sotto la torretta e le canne sono sullo schermo (non in salita di prua: c'è l'aereo)
+func prova_pancia_del_b29_mira_libera() -> void:
+	var a: Aereo = _aereo("b29", &"")
+	a.assetto = Quaternion.IDENTITY
+	var v: VistaAereo = _vista(a)
+	var canne: MeshInstance3D = v.find_child("Canne_4", true, false) as MeshInstance3D
+	var mezzo_alto: float = tan(deg_to_rad(Regia.FOV_TORRETTA) * 0.5)
+	var coperte: PackedStringArray = []
+	var sopra: PackedStringArray = []
+	var senza: PackedStringArray = []
+	for t: Armi.Torretta in (a.danni as Danni).armamento.torrette:
+		if t.nome != "LOWER AFT TURRET":
+			continue
+		for alzo: float in [5.7, 3.0, 0.0, -3.0, -5.0, -8.0, -15.0, -30.0, -45.0, -60.0, -75.0, -88.0]:
+			for lato: float in [0.0, 6.0, 15.0, 30.0, 45.0, 90.0, 135.0, 180.0, -20.0, -90.0]:      # 0 = di prua
+				var dove: Vector3 = Vector3.FORWARD.rotated(Vector3.RIGHT, deg_to_rad(alzo)).rotated(Vector3.UP, deg_to_rad(lato))
+				t.verso = dove
+				_ferma(v)
+				var occhio: Vector3 = v.global_transform.affine_inverse() * v.occhio_alle_canne(t.nome, dove)
+				var campo: CampoVisivo = CampoVisivo.new(v, false)        # ogni volta: le canne si sono girate
+				var mira: String = "%d/%d" % [int(alzo), int(lato)]
+				if not campo.nel_vuoto(occhio, dove, 40.0):
+					coperte.append(mira)
+				var qui: Transform3D = v.global_transform.affine_inverse() * canne.global_transform
+				if occhio.y > qui.origin.y - 0.1:
+					sopra.append(mira)
+				if alzo > 4.0 and absf(lato) < 40.0:
+					continue
+				var camera: Transform3D = Transform3D(Basis.looking_at(dove, Vector3.UP), occhio).affine_inverse()
+				var viste: bool = false
+				for p: Vector3 in canne.mesh.get_faces():
+					var q: Vector3 = qui * p
+					var l: Vector3 = camera * q
+					if l.z < -0.05 and absf(l.x / l.z) < mezzo_alto * CampoVisivo.FORMATO and absf(l.y / l.z) < mezzo_alto \
+							and campo.distanza(occhio, occhio.direction_to(q), occhio.distance_to(q) - 0.03) == INF:
+						viste = true
+						break
+				if not viste:
+					senza.append(mira)
+	verifica(coperte.is_empty(), "B-29, torretta inferiore di poppa: mira coperta a alzo/lato %s" % ", ".join(coperte))
+	verifica(sopra.is_empty(), "B-29, torretta inferiore di poppa: l'occhio sale nella torretta a %s" % ", ".join(sopra))
+	verifica(senza.is_empty(), "B-29, torretta inferiore di poppa: canne fuori vista a %s" % ", ".join(senza))
+	v.queue_free()

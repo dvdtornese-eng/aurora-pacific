@@ -122,6 +122,8 @@ class Mobile:
 	var occhio: Vector3              ## (su, indietro, di lato) dal perno delle canne: da lì guarda chi ci sta
 	var fuori: float = 0.0           ## quanto si sporge in avanti quando mira molto in alto o in basso (finestrini)
 	var chino: float = 0.0           ## quanto scende l'occhio mirando dalla parte opposta al riposo (le torrette di pancia: davanti c'è la fusoliera)
+	var alza: float = 0.0            ## quanto sale l'occhio mirando quasi a picco: chi sta sotto un tettuccio ci finirebbe sotto
+	var appeso: Dictionary = {}      ## torretta di pancia: l'occhio le sta sotto (m), vedi _occhio_appeso
 	var riposo: Vector3              ## assi dell'aereo
 	var verso: Vector3
 	var giro: float = 0.0
@@ -280,10 +282,13 @@ func _monta_torrette() -> void:
 		m.torretta = t
 		m.canne = c
 		var occhi: Array = scheda.grezza.get("torrette_occhi", [])
-		if i < occhi.size() and occhi[i] != null:
+		if i < occhi.size() and occhi[i] is Dictionary:
+			m.appeso = occhi[i]
+		elif i < occhi.size() and occhi[i] != null:
 			m.occhio = Vector3(float(occhi[i][0]), float(occhi[i][1]), float(occhi[i][2]) if (occhi[i] as Array).size() > 2 else 0.0)
 			m.fuori = float(occhi[i][3]) if (occhi[i] as Array).size() > 3 else 0.0
 			m.chino = float(occhi[i][4]) if (occhi[i] as Array).size() > 4 else 0.0
+			m.alza = float(occhi[i][5]) if (occhi[i] as Array).size() > 5 else 0.0
 		else:                                              # con la cupola che gira si guarda da più in alto
 			m.occhio = Vector3(0.34, 0.5, 0.0) if t.get_child_count() > 1 else Vector3(0.17, 0.62, 0.0)
 		m.riposo = (t.basis * c.basis * Vector3.FORWARD).normalized()
@@ -324,14 +329,35 @@ func occhio_alle_canne(nome: String, dove: Vector3) -> Vector3:
 		if m.nome == nome:
 			if m.mitragliere != null:
 				m.mitragliere.visible = false    # è lui: se no la sua testa è davanti alla camera
+			if not m.appeso.is_empty():
+				return _occhio_appeso(m, dove)
 			var b: Basis = Basis.looking_at(dove, Vector3.UP)
 			# puntando in alto «dietro le canne» sarebbe dentro la fusoliera e lo schermo resterebbe nero: l'occhio non scende (29/12)
 			var su: Vector3 = global_basis.y.normalized()
 			var dietro: Vector3 = b.z - su * minf(0.0, b.z.dot(su)) * 0.8
 			var sporto: float = m.fuori * clampf((absf(dove.dot(su)) - 0.1) / 0.4, 0.0, 1.0)      # se no vede solo il tetto del finestrino
 			var avanti: float = clampf(-dove.dot((global_basis * m.riposo).normalized()) / 0.6, 0.0, 1.0)
-			return m.canne.global_position + b.y * (m.occhio.x - m.chino * avanti) + dietro * m.occhio.y + b.x * m.occhio.z + (global_basis * m.riposo).normalized() * sporto
+			var salito: float = m.alza * clampf((dove.dot(su) - 0.7) / 0.25, 0.0, 1.0)
+			return m.canne.global_position + b.y * (m.occhio.x - m.chino * avanti) + dietro * m.occhio.y + b.x * m.occhio.z + (global_basis * m.riposo).normalized() * sporto + su * salito
 	return Vector3.INF
+
+
+## l'occhio di una torretta di pancia sta sempre sotto il perno; mirando avanti, a filo della fusoliera, scende e arretra ancora,
+## se no davanti alla mira c'è la pancia
+func _occhio_appeso(m: Mobile, dove: Vector3) -> Vector3:
+	var su: Vector3 = global_basis.y.normalized()
+	var riposo: Vector3 = (global_basis * m.riposo).normalized()
+	var alto: float = dove.dot(su)
+	var piano: Vector3 = dove - su * alto
+	var verso: Vector3 = piano.normalized() if piano.length() > 0.001 else riposo
+	var avanti: float = smoothstep(0.55, 0.85, -verso.dot(riposo))
+	var filo: float = avanti * (1.0 - smoothstep(0.02, 0.15, -alto))
+	var salita: float = avanti * maxf(0.0, alto)
+	var pancia: Array = m.appeso["pancia"]          # [giù, indietro] in più mirando avanti a filo
+	var sopra: Array = m.appeso["salita"]           # e per ogni unità di seno sopra l'orizzonte
+	var giu: float = float(m.appeso["sotto"]) + float(pancia[0]) * filo + float(sopra[0]) * salita
+	var indietro: float = float(m.appeso["dietro"]) + float(pancia[1]) * filo + float(sopra[1]) * salita
+	return m.canne.global_position - su * giu - verso * indietro
 
 
 ## chi siede ai comandi: la regia gli dice dove guardare, null se il modello non ha un posto per lui
