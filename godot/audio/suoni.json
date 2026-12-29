@@ -113,7 +113,10 @@
   "ui_clic": { "file": ["ui_clic"], "bus": "Interfaccia", "db": 2, "tono_var": 0.04 },
   "ui_conferma": { "file": ["ui_conferma"], "bus": "Interfaccia", "db": 2 },
   "ui_indietro": { "file": ["ui_indietro"], "bus": "Interfaccia", "db": 2 },
-  "ui_errore": { "file": ["ui_errore"], "bus": "Interfaccia", "db": 2 }
+  "ui_errore": { "file": ["ui_errore"], "bus": "Interfaccia", "db": 2 },
+  "ui_passa": { "file": ["ui_passa"], "bus": "Interfaccia", "db": -9 },
+  "ui_passaggio": { "file": ["ui_passaggio"], "bus": "Motori", "db": -12 },
+  "ui_motore": { "file": ["ui_motore"], "bus": "Effetti", "db": -7 }
  },
 
  "eventi": {

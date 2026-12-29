@@ -6,6 +6,8 @@ extends Node3D
 ## La «larga» ha una ripresa per ogni posto del menu (PRESE): passando da uno all'altro la camera ci va, non salta.
 
 signal aereo_montato(id: StringName)
+## l'aereo cambiato è entrato al suo posto
+signal arrivato
 ## nel browser: l'aereo scelto si sta scaricando (parte da 0 a 1), o non è arrivato (-1)
 signal in_arrivo(id: StringName, parte: float)
 
@@ -28,7 +30,15 @@ const PRESE: Dictionary[StringName, Dictionary] = {
 	&"pilota": {"giro": -0.55, "alto": 0.17, "stringe": 0.46, "su": &"occhi"},
 	&"impostazioni": {"giro": -0.30, "alto": 0.0, "stringe": 0.44, "su": &"elica"},
 	&"via": {"giro": -0.42, "alto": -0.02, "stringe": 0.40, "su": &"elica"},
+	# le riprese di regia (VitaHangar.REGIA): a coppie, la camera scivola dall'una all'altra
+	&"regia1": {"giro": -0.78, "alto": -0.015, "stringe": 0.48, "su": &"elica"},
+	&"regia2": {"giro": -0.40, "alto": 0.02, "stringe": 0.60, "su": &"elica"},
+	&"regia3": {"giro": 1.00, "alto": 0.05, "stringe": 0.70, "su": &"tutto"},
+	&"regia4": {"giro": 0.52, "alto": 0.015, "stringe": 0.84, "su": &"tutto"},
+	&"regia5": {"giro": -1.15, "alto": 0.22, "stringe": 0.55, "su": &"occhi"},
+	&"regia6": {"giro": -0.80, "alto": 0.13, "stringe": 0.48, "su": &"occhi"},
 }
+const FRENATA: float = 1.6             ## secondi perché l'elica accesa col tocco si fermi
 const DI_FIANCO: float = -0.30        ## in piedi la prima schermata guarda l'aereo più di fianco (radianti)
 const BECCHEGGIO_MIN: float = 0.02
 const BECCHEGGIO_MAX: float = 0.52
@@ -56,6 +66,8 @@ var comandi_attivi: bool = true        ## falso quando sopra c'è un pannello
 var livree: Dictionary[StringName, StringName] = {}   ## la scelta di ogni aereo
 var ripresa: StringName = &"casa"      ## quella in corso o verso cui si va
 var avviamento: float = -1.0           ## secondi da quando il motore è partito; negativo = spento
+var motore_fino: float = -1.0          ## acceso col tocco: dopo quanti secondi si spegne; negativo = resta acceso
+var vita: VitaHangar                   ## riprese di regia e aerei che passano
 
 var _t: float = 0.0
 var _verso: int = 1
@@ -106,6 +118,8 @@ func _ready() -> void:
 	_riq_vicino = riquadro_vicino
 	sala.posa_aereo(null)
 	_scegli_scala()
+	vita = VitaHangar.new(self)
+	add_child(vita)
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
@@ -117,14 +131,19 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 
 ## la camera va alla ripresa di un posto del menu (PRESE); `secondi` = 0 ci salta
 func riprendi(quale: StringName, secondi: float = CARRELLATA) -> void:
+	carrella(quale, secondi)
+	_sveglia()
+	inquadra()
+
+
+## come `riprendi`, ma senza contare come un tocco (la regia si muove proprio perché nessuno tocca)
+func carrella(quale: StringName, secondi: float) -> void:
 	ripresa = quale
 	_da = _ora
 	_mira_da = _mira
 	_carrello = 0.0 if secondi > 0.0 and MosseUI.vive() else 1.0
 	_carrello_in = maxf(secondi, 0.01)
 	_lungo_la_carrellata()
-	_sveglia()
-	inquadra()
 
 
 ## l'apertura: dal particolare dell'elica fino all'aereo intero, mentre la sala si accende
@@ -138,6 +157,7 @@ func apertura() -> void:
 
 ## il motore parte: l'elica prende giri e la camera le va incontro
 func metti_in_moto() -> void:
+	motore_fino = -1.0
 	if avviamento < 0.0:
 		avviamento = 0.0
 		if aereo != null:
@@ -147,8 +167,20 @@ func metti_in_moto() -> void:
 
 func spegni_motore() -> void:
 	avviamento = -1.0
+	motore_fino = -1.0
 	if aereo != null:
 		aereo.ferma_elica()
+
+
+## toccando l'aereo (e all'apertura): il motore parte, tiene `secondi` e si spegne da solo. Falso se non si può adesso
+func prova_motore(secondi: float = 3.4) -> bool:
+	if aereo == null or avviamento >= 0.0 or fase != 0 or not MosseUI.vive():
+		return false
+	aereo.prepara_elica()
+	avviamento = 0.0
+	motore_fino = secondi
+	_sveglia()
+	return true
 
 
 ## si ferma subito (la copre un'altra schermata): il primo tocco la risveglia
@@ -339,6 +371,8 @@ func _monta(i: int) -> void:
 		remove_child(aereo)
 		aereo.queue_free()
 		aereo = null
+		avviamento = -1.0
+		motore_fino = -1.0
 	indice = i
 	var s: SchedaMezzo = CatalogoHangar.scheda(elenco[i])
 	aereo = AereoHangar.new()
@@ -564,6 +598,7 @@ func inquadra() -> void:
 		v = v.lerp(u, s) if s < 1.0 else u
 	var b: Basis = assi(a, p)
 	var dove: Vector3 = c + b * v
+	var scossa: Vector3 = _scossa(b)
 	if not _dentro(dove):
 		# la parete (o il pavimento) è più vicina: ci si ferma lì e si allarga il campo
 		var d: float = v.z
@@ -582,10 +617,20 @@ func inquadra() -> void:
 		var prova: Vector3 = c + b * centrato
 		if _dentro(prova):
 			dove = prova
-	camera.transform = Transform3D(b, dove)
+	camera.transform = Transform3D(b, dove + scossa)
 	camera.fov = campo
 	sala.rifletti(camera)
 	_fuori = 1.25 * (v.z * tan(deg_to_rad(campo) * 0.5) * asp + maxf(_ingombro().size.x, _ingombro().size.z) * 0.5)
+
+
+## il motore che parte fa tremare appena la camera: più forte nello strappo dell'avvio
+func _scossa(b: Basis) -> Vector3:
+	if avviamento < 0.0 or not MosseUI.vive():
+		return Vector3.ZERO
+	var forza: float = 0.05 * smoothstep(0.1, 0.5, avviamento) * (1.0 - 0.75 * smoothstep(0.9, 1.8, avviamento))
+	if motore_fino > 0.0:
+		forza *= 1.0 - smoothstep(motore_fino, motore_fino + FRENATA, avviamento)
+	return (b.x * sin(avviamento * 53.0) + b.y * sin(avviamento * 67.0) * 0.7) * forza
 
 
 # ---------------------------------------------------------------- tempo
@@ -613,6 +658,7 @@ func avanza(dt: float) -> void:
 	if _pausa <= 0.0:
 		_dito = lerpf(_dito, 0.0, 1.0 - exp(-dt * 2.2))
 	sala.avanza(dt)
+	vita.avanza(dt, _fermo)
 	var f: float = 1.0 - exp(-dt * 7.0 * smoothstep(0.0, 0.5, _carrello))   # durante una carrellata il riquadro parte piano con lei
 	_riq_largo = Rect2(_riq_largo.position.lerp(riquadro_largo.position, f), _riq_largo.size.lerp(riquadro_largo.size, f))
 	_riq_vicino = Rect2(_riq_vicino.position.lerp(riquadro_vicino.position, f), _riq_vicino.size.lerp(riquadro_vicino.size, f))
@@ -639,6 +685,7 @@ func avanza(dt: float) -> void:
 		if u >= 1.0:
 			_scarto = 0.0
 			fase = 0
+			arrivato.emit()
 	inquadra()
 	var lato: Vector3 = camera.transform.basis.x
 	lato.y = 0.0
@@ -648,7 +695,13 @@ func avanza(dt: float) -> void:
 		sala.sposta_ombra(lato, _scarto)
 		if avviamento >= 0.0:
 			avviamento += dt
-			aereo.gira_elica(avviamento, dt)
+			var frena: float = 0.0 if motore_fino < 0.0 else (avviamento - motore_fino) / FRENATA
+			if frena >= 1.0:
+				spegni_motore()
+			elif frena > 0.0:
+				aereo.rallenta_elica(1.0 - frena, dt)
+			else:
+				aereo.gira_elica(avviamento, dt)
 	var ferma: bool = fase == 0 and vicinanza == meta and _carrello >= 1.0 and _riq_largo.position.distance_to(riquadro_largo.position) < 0.002
 	if leggera and is_inside_tree():
 		Engine.max_fps = 30 if ferma and _fermo > CALMA and avviamento < 0.0 else _ritmo_di_prima
