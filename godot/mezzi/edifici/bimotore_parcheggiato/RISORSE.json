@@ -2,16 +2,18 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "«Emerald Warbird», il G4M, creato con Meshy, file del Mac di Davide, nella versione del gioco web (giocatore-g3m.glb e carrello-g3m.glb); autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]",
-   "autore": "Autore non trovato; modello creato con Meshy",
-   "licenza": "meshy",
-   "modifiche": "Blender 5.3 (strumenti/modelli/aereo_a_terra.py e prepara_edificio.py): carrello fuori, copia da lontano, rovina."
+   "origine": "https://sketchfab.com/3d-models/52df65347ae54a028586dbf90e2492a3 «Mitsubishi G4M1 Model 11 «Betty»»: il G4M del gioco (mezzi/aerei/g4m), fermo a terra col carrello fuori",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026",
+   "modifiche": "Blender 5.3 (strumenti/modelli/aereo_a_terra.py e prepara_edificio.py): via gli interni che non si vedono e le canne di prua e di coda, vetri scuri, misure di prima, riduzione, copia da lontano, rovina."
   },
   {
    "file": "*.webp",
-   "origine": "Texture dello stesso modello; sporco e bruciature dati dallo script",
-   "autore": "Autore non trovato; modello creato con Meshy",
-   "licenza": "meshy"
+   "origine": "https://sketchfab.com/3d-models/52df65347ae54a028586dbf90e2492a3 — texture dello stesso aereo nel gioco; sporco e bruciature dati dallo script",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
   }
  ]
 }

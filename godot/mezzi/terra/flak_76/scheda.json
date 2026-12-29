@@ -23,11 +23,11 @@
  "scena": "res://mezzi/terra/flak_76/flak_76.tscn",
  "dal": "1941-01-01",
  "al": "1945-08-15",
- "licenza": "meshy",
+ "licenza": "cc0",
  "triangoli": {
-  "vicino": 9900,
-  "lontano": 590,
-  "rovina": 9900
+  "vicino": 7429,
+  "lontano": 334,
+  "rovina": 9899
  },
  "texture_px": 2048,
  "uso": "Batterie antiaeree americane di Sand ed Eastern Island (Midway, 4 giugno 1942). Nelle missioni l'id «flak_76» serve anche a batterie giapponesi: per quelle il modello è americano [DA VERIFICARE]. Il modello è fisso: non gira e non alza la canna.",
@@ -38,9 +38,9 @@
  "lontano_da": 450,
  "punti": {},
  "da_rifare": [
-  "Non è il vero M3 da 76 mm su affusto M2A2: ha grandi scudi e freno di bocca (il M3 non aveva né l'uno né gli altri), un affusto basso su piattaforma tonda al posto del «ragno» con quattro bracci.",
-  "La canna è fissa a circa 14 gradi: il pezzo è tutto una maglia, con gli scudi fino ai sacchi, e non si taglia in modo pulito in parti che girano.",
-  "La piazzola con muro di cemento viene dall'originale; a Midway le piazzole erano soprattutto di sacchi di sabbia [DA VERIFICARE]. Mancano i serventi."
+  "Non è il vero M3 da 76 mm su affusto M2A2: è un pezzo composto con parti di altri modelli, senza il «ragno» a quattro bracci.",
+  "La canna è fissa a 17 gradi: il pezzo non gira.",
+  "Mancano i serventi."
  ],
  "fonti": {
   "misure": "scala presa dalla lunghezza del cannone M3 da 3 pollici, 4,02 m (Standard Ordnance Items Catalog 1944, vedi docs/godot/modelli/riferimenti-midway.md): piazzola di circa 5,1 m, altezza 2,4 m. Ingombro vero della piazzola [DA VERIFICARE]",

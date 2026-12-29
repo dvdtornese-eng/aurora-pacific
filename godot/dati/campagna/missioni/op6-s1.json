@@ -22,7 +22,7 @@
   {"id": "cannone_1", "tipo": "deposito_munizioni", "parte": "giappone", "pos": [-3180, -1250], "rotta": 20, "raggio_m": 55, "bombe_per_cadere": 1, "raffiche_per_cadere": 3, "brucia": "piccolo"},
   {"id": "cannone_2", "tipo": "deposito_munizioni", "parte": "giappone", "pos": [-2720, -1330], "rotta": 340, "raggio_m": 55, "bombe_per_cadere": 1, "raffiche_per_cadere": 3, "brucia": "piccolo"},
   {"id": "cannone_3", "tipo": "deposito_munizioni", "parte": "giappone", "pos": [-2230, -1400], "rotta": 10, "raggio_m": 55, "bombe_per_cadere": 1, "raffiche_per_cadere": 3, "brucia": "piccolo"},
-  {"id": "pista_a", "tipo": "caccia_parcheggiati", "parte": "giappone", "pos": [-4350, -330], "rotta": 100, "raggio_m": 80, "bombe_per_cadere": 2, "brucia": "nero"},
+  {"id": "pista_a", "tipo": "aerei_parcheggiati", "parte": "giappone", "pos": [-4350, -330], "rotta": 100, "raggio_m": 80, "bombe_per_cadere": 2, "brucia": "nero"},
   {"id": "pista_b", "tipo": "magazzini", "parte": "giappone", "pos": [-3760, -420], "rotta": 100, "raggio_m": 80, "bombe_per_cadere": 2, "brucia": "grande"},
   {"id": "fumo_1", "tipo": "fumogeno", "parte": "usa", "pos": [-3145, -1220], "rotta": 0, "raggio_m": 2, "bombe_per_cadere": 1, "brucia": "bianco"},
   {"id": "fumo_2", "tipo": "fumogeno", "parte": "usa", "pos": [-2685, -1300], "rotta": 0, "raggio_m": 2, "bombe_per_cadere": 1, "brucia": "bianco"},

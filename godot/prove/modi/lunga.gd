@@ -1,6 +1,6 @@
 extends Node
 ## Gioca a lungo la battaglia aperta senza grafica e ogni minuto dice come va: serve a tararla e a vedere che niente cresca col tempo.
-##   godot --headless --path godot res://prove/modi/lunga.tscn -- --minuti=30 --seme=3 --aereo=f6f --bravura=1 [--fermo] [--episodi] [--navi] [--ondate] [--carico=bombe] [--scenario=natale]
+##   godot --headless --path godot res://prove/modi/lunga.tscn -- --minuti=30 --seme=3 --aereo=f6f --bravura=1 [--fermo] [--episodi] [--navi] [--ondate] [--carico=bombe] [--scenario=natale] [--computer]
 ## Con --fermo chi gioca vola dritto e non fa niente: la battaglia deve andare avanti lo stesso.
 
 var _stati: Dictionary = {}
@@ -12,7 +12,7 @@ func _ready() -> void:
 		o[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
 	var seme: int = (o.get("seme", "1") as String).to_int()
 	var dati: Dictionary = Modi.missione(&"atollo", {"aereo": o.get("aereo", "f6f"), "carico": o.get("carico", "pulito"), "seme": seme, "difficolta": o.get("difficolta", "medio"),
-		"scenario": o.get("scenario", "midway")})
+		"scenario": o.get("scenario", "midway"), "computer": o.has("computer")})
 	dati["difficolta"] = o.get("difficolta", "medio")
 	dati["senza_danni"] = not o.has("danni")
 	var b: Battaglia = Battaglia.new()
@@ -42,7 +42,7 @@ func _ready() -> void:
 		if b.passo_n % 6 == 0:
 			var n: int = 0
 			for a: Aereo in b.aerei:
-				n += int(a.vivo and a.squadra != b.giocatore.squadra and not a.modello is Rullaggio and a.pos.distance_to(b.giocatore.pos) < Infinita.VUOTO_ENTRO)
+				n += int(a.vivo and a.squadra != b.giocatore.squadra and not a.modello is Rullaggio and a.pos.distance_to(b.giocatore.pos) < Infinita.ADDOSSO)
 			vicini += n
 			vuoto = vuoto + 1 if n == 0 else 0
 			vuoti += int(n == 0)

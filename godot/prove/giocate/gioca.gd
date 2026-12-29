@@ -9,14 +9,16 @@ extends Node
 ##       diario dice da che fotogramma tagliare)
 ##       [--salta] (tocca per saltare l'apertura) [--fermo] (non tocca niente) [--computer] (schermo del Mac, senza pollici) [--sottotitoli] [--lingua=it]
 ##       un volo libero (--missione=dogfight, libera, sopravvivenza) vuole anche [--aereo=f4u] [--carico=bombe]; atollo [--oggi=2026-12-24]
+##       [--raso=METRI] [--entro=METRI] (con le bombe che rimbalzano: a che quota si sta e da quanto vicino si molla; di partenza 30 e 430)
 ##       [--posto=BOMB_SIGHT|TOP_GUN] (sui grandi aerei: si sta lì e l'aereo lo porta il copilota)
 ##       [--rapporto] (dopo la fine aspetta che compaia il rapporto e lo fotografa; senza rapporto esce con 1)
 
 const Mano := preload("res://prove/giocate/mano.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
 const Misure := preload("res://prove/giocate/misure.gd")
+const Testimone := preload("res://prove/giocate/testimone.gd")
 const NOTI: Array[Evento.Tipo] = [Evento.Tipo.ABBATTUTO, Evento.Tipo.OBIETTIVO, Evento.Tipo.RADIO, Evento.Tipo.FINE, Evento.Tipo.SCOPPIO_BOMBA, Evento.Tipo.SGANCIO,
-	Evento.Tipo.NAVE_COLPITA, Evento.Tipo.NAVE_AFFONDA, Evento.Tipo.SILURO_IN_ACQUA, Evento.Tipo.SILURO_A_SEGNO, Evento.Tipo.COLLISIONE, Evento.Tipo.STRUMENTO, Evento.Tipo.ORDINE]
+	Evento.Tipo.NAVE_COLPITA, Evento.Tipo.NAVE_AFFONDA, Evento.Tipo.SILURO_IN_ACQUA, Evento.Tipo.SILURO_A_SEGNO, Evento.Tipo.RIMBALZO, Evento.Tipo.COLLISIONE, Evento.Tipo.STRUMENTO, Evento.Tipo.ORDINE]
 
 const VUOTO_M: float = 2500.0             ## un nemico più lontano di così, chi gioca non lo vede
 const LAMPO_S: float = 3.0                ## un obiettivo riuscito prima di così non l'ha giocato nessuno
@@ -25,6 +27,7 @@ var _opzioni: Dictionary[String, String] = {}
 var _principale: Principale
 var _mano: Mano
 var _misure: Misure = Misure.new()
+var _testimone: Testimone = Testimone.new()
 var _da_scattare: PackedFloat32Array = []
 var _scatta_ora: StringName = &""
 var _occupato: bool = false
@@ -89,6 +92,14 @@ func _ready() -> void:
 	_principale.seme = _opzioni.get("seme", "1").to_int()
 	_mano = Mano.new(_principale.seme)
 	_mano.bravura = _opzioni.get("bravura", "0.5").to_float()
+	# chi ha le bombe che rimbalzano ha sentito il briefing: quasi sull'acqua, e si molla a quattrocento metri. --raso=0 vola come viene
+	var io: Dictionary = Campagna.missione(StringName(_opzioni.get("missione", "op1-m1"))).get("giocatore", {})
+	var salta: bool = Ordigno.RITARDATI.has(StringName(io.get("carico", "")))
+	_mano.raso = _opzioni.get("raso", "30" if salta else "0").to_float()
+	_mano.entro = _opzioni.get("entro", "430" if salta else "100000").to_float()
+	# dove non ci si deve posare, una nostra nave si passa alta: il rapporto si lascia sorvolandola, senza puntare il ponte fin contro l'isola
+	var passi: String = JSON.stringify(Campagna.missione(StringName(_opzioni.get("missione", "op1-m1"))))
+	_mano.sorvola = 0.0 if passi.contains("appontaggio") or passi.contains("a_bordo") or passi.contains("sentiero") else 70.0
 	_mano.posto_voluto = _opzioni.get("posto", "").replace("_", " ")
 	Sessione.evento.connect(_evento)
 	Sessione.passo_fatto.connect(func() -> void: _misure.passo(Sessione.partita as Battaglia))
@@ -145,6 +156,8 @@ func _process(delta: float) -> void:
 		var io: Aereo = b.giocatore
 		_dice("stato", "quota %d m · %d km/h · ali %d° · salute %.2f · %s · nemico a %d m · ruote %.1f · %s%s" % [roundi(io.pos.y), roundi(io.tas * 3.6), roundi(rad_to_deg(io.bancata)), io.salute, _mano.guida,
 			roundi(minf(99999.0, _nemico_vicino(b))), io.carrello, Secondo.Fase.keys()[b.secondo.fase], " · strada x%.1f" % b.strada.quanto if b.strada.quanto > 1.0 else ""])
+		if b.infinita != null:                     # che cosa si chiede adesso, e quanto è lontano
+			_dice("aperti", " · ".join(b.infinita.aperti.values().map(func(id: String) -> String: return "%s a %d m" % [id, roundi(minf(99999.0, b.infinita._lontano(b, b.infinita.episodio(id))))])))
 		for a: Aereo in (b.gruppi[StringName(_opzioni["traccia"])] as GruppoMissione).membri if b.gruppi.has(StringName(_opzioni.get("traccia", ""))) else []:      # --traccia=gruppo: dov'è e che cosa fa
 			_dice("traccia", "%d · quota %d m · %d km/h · a %d m da me · di mira %d · %s%s" % [a.id, roundi(a.pos.y), roundi(a.tas * 3.6), roundi(a.pos.distance_to(io.pos)), a.intento.bersaglio, a.intento.nota, "" if a.vivo else " · caduto"])
 		var chi: Mezzo = b.mezzo(_mano.segue)
@@ -168,6 +181,8 @@ func _process(delta: float) -> void:
 
 
 func _annota(b: Battaglia, delta: float) -> void:
+	for riga: String in _testimone.guarda(b) if b.infinita != null else PackedStringArray():
+		_dice("SCOPERTA", riga)
 	var g: StringName = _mano.guida
 	_conto[g] = _conto.get(g, 0.0) + delta
 	if g != _guida:

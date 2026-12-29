@@ -5,33 +5,11 @@
  "versione": 1,
  "dal": "1941-12-07",
  "al": "1944-02-01",
- "licenza": "meshy",
+ "licenza": "cc0",
  "uso": "Bersaglio di op1-m3 (Roi): piazzole di sacchi di sabbia piene di casse, all'aperto. Rovina: saltato in aria.",
- "origine": {
-  "avanti": "-y",
-  "destra": "-x",
-  "alto": "z",
-  "ritaglio": {
-   "x": [
-    -0.3,
-    0.066
-   ],
-   "y": [
-    0.024,
-    0.2
-   ]
-  }
- },
- "triangoli": {
-  "vicino": 1700,
-  "lontano": 44,
-  "rovina_base": 4500,
-  "rovina": 10900
- },
- "texture": {
-  "vicino": 2048,
-  "lontano": 512
- },
+ "origine": {"avanti": "y", "destra": "x", "alto": "z"},
+ "triangoli": {"vicino": 1400, "lontano": 60, "rovina_base": 4500, "rovina": 10900},
+ "texture": {"vicino": 2048, "lontano": 512},
  "lontano_da": 700,
  "sporge": 0.06,
  "raggio": 0.3,
@@ -40,59 +18,27 @@
   "chiaro": 1.0,
   "dettaglio": 0.7,
   "zone": [
-   {
-    "colore": "#6E5539",
-    "x": [
-     -12,
-     12
-    ],
-    "y": [
-     -2.2,
-     2.2
-    ],
-    "forza": 0.6
-   }
+   {"colore": "#A8946A", "forza": 0.8, "ruvido": 0.95},
+   {"colore": "#6E5539", "x": [-12, 12], "y": [-2.4, 2.4], "forza": 0.75},
+   {"colore": "#6E5539", "x": [-14.55, -9.45], "y": [6.6, 9.4], "forza": 0.75},
+   {"colore": "#6E5539", "x": [-2.55, 2.55], "y": [6.699999999999999, 9.5], "forza": 0.75},
+   {"colore": "#6E5539", "x": [9.45, 14.55], "y": [6.6, 9.4], "forza": 0.75},
+   {"colore": "#6E5539", "x": [-14.55, -9.45], "y": [-9.4, -6.6], "forza": 0.75},
+   {"colore": "#6E5539", "x": [-2.55, 2.55], "y": [-9.4, -6.6], "forza": 0.75},
+   {"colore": "#6E5539", "x": [9.45, 14.55], "y": [-9.4, -6.6], "forza": 0.75}
   ],
   "colature": "#5A4630",
   "sabbia": "#CFC4A8"
  },
  "rovina": {
   "seme": 17,
-  "colpi": [
-   [
-    -6,
-    3,
-    15
-   ],
-   [
-    8,
-    -4,
-    15
-   ],
-   [
-    13,
-    8,
-    8
-   ]
-  ],
+  "colpi": [[-6, 3, 15], [8, -4, 15], [13, 8, 8]],
   "tetto_da": 1.6,
   "spessore": 0.22,
-  "celle": [
-   1.7,
-   1.7,
-   1.1
-  ],
+  "celle": [1.7, 1.7, 1.1],
   "soglia": 0.12,
   "muri": 0.75,
-  "travi": {
-   "asse": 1,
-   "passo": 60,
-   "mezza": 0.05,
-   "passo_corto": 60,
-   "mezza_corta": 0.05,
-   "alta": 0.1,
-   "tratto": 3
-  },
+  "travi": {"asse": 1, "passo": 60, "mezza": 0.05, "passo_corto": 60, "mezza_corta": 0.05, "alta": 0.1, "tratto": 3},
   "rompe_trave": 0.95,
   "rompe_arcareccio": 0.7,
   "cede": 0.7,
@@ -104,373 +50,89 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "«Sandbag Fortress Set» (16/11/2026) e «World War II Ammo Crate» (1/12/2026), creato con Meshy, file del Mac di Davide; originali fuori dal repository; autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]",
-   "autore": "Autore non trovato; modello creato con Meshy",
-   "licenza": "meshy",
-   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): sei piazzole e trenta pile di casse messe insieme, riduzione, copia da lontano, rovina."
+   "origine": "recinti: un sacco di «Frontier Supply Depot» di rg6166328, il modello di mezzi/edifici/magazzini (https://www.meshy.ai/posts/01a22200-8a82-7207-bbc2-9a34cd90bc16, CC0), ripetuto; casse: una cassa dello stesso modello",
+   "autore": "rg6166328 (Community di Meshy)",
+   "licenza": "cc0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/pezzi_liberi.py e prepara_edificio.py): sei recinti di sacchi messi insieme un sacco alla volta e trenta pile di casse, tinte, riduzione, copia da lontano, rovina."
   },
   {
    "file": "*.webp",
-   "origine": "Dettaglio dell'originale di Meshy; tinte, lamiere, sporco e bruciature dati dallo script",
-   "autore": "Autore non trovato; modello creato con Meshy",
-   "licenza": "meshy"
+   "origine": "Immagini degli stessi modelli; tinte, sporco e bruciature dati dallo script",
+   "autore": "rg6166328 (Community di Meshy)",
+   "licenza": "cc0"
   }
  ],
- "da_rifare": [
-  "Quello vero di Roi non lo conosco: qui è un deposito all'aperto verosimile.",
-  "Le casse vengono da un originale con scritte americane del 1943, scolorite dalla tinta."
- ],
+ "da_rifare": ["Quello vero di Roi non lo conosco: qui è un deposito all'aperto verosimile."],
  "fonti": {
   "misure": "[DA VERIFICARE]",
   "colore": "[DA VERIFICARE]",
   "danni": "deposito di munizioni saltato in aria il 1º febbraio 1942 (Early Raids in the Pacific Ocean, https://www.ibiblio.org/hyperwar//USN/USN-CN-Raids/USN-CN-Raids-1.html)"
  },
- "scala": 24,
+ "scatola_fissa": [[-15.895, -0.0, -10.498], [15.895, 2.22, 10.498]],
+ "posto": [-12, 8, 0],
+ "scala": 1.0,
+ "fessure": 0.14,
+ "pelle": 0.12,
+ "involucri_lontano": [
+  {"y": [1.35, 9], "triangoli": 8},
+  {"y": [-9, -1.35], "x": [-9, 0], "triangoli": 8},
+  {"y": [-9, -1.35], "x": [0, 9], "triangoli": 8},
+  {"x": [3.6500000000000004, 9], "triangoli": 8},
+  {"x": [-9, -3.6500000000000004], "triangoli": 8}
+ ],
  "unisci": [
   {
    "nome": "sacchi",
-   "origine": {
-    "avanti": "-y",
-    "destra": "-x",
-    "alto": "z",
-    "ritaglio": {
-     "x": [
-      -0.3,
-      0.066
-     ],
-     "y": [
-      0.024,
-      0.2
-     ]
-    }
-   },
-   "scala": 24,
-   "vicino": 1700,
-   "lontano": 44,
-   "posti": [
-    [
-     12,
-     8,
-     0,
-     0
-    ],
-    [
-     0,
-     -8,
-     0,
-     180
-    ]
-   ]
+   "origine": {"avanti": "y", "destra": "x", "alto": "z"},
+   "scala": 1.0,
+   "alto": 16400,
+   "pelle": 0.12,
+   "vicino": 1400,
+   "lontano": 60,
+   "involucri_lontano": [
+    {"y": [1.35, 9], "triangoli": 8},
+    {"y": [-9, -1.35], "x": [-9, 0], "triangoli": 8},
+    {"y": [-9, -1.35], "x": [0, 9], "triangoli": 8},
+    {"x": [3.6500000000000004, 9], "triangoli": 8},
+    {"x": [-9, -3.6500000000000004], "triangoli": 8}
+   ],
+   "posti": [[12, 8, 0, 0], [0, -8, 0, 180]]
   },
   {
-   "nome": "sacchi",
-   "origine": {
-    "avanti": "-y",
-    "destra": "-x",
-    "alto": "z",
-    "ritaglio": {
-     "x": [
-      0.0,
-      0.262
-     ],
-     "y": [
-      -0.485,
-      -0.272
-     ]
-    }
-   },
-   "scala": 24,
-   "vicino": 1600,
-   "lontano": 44,
-   "posti": [
-    [
-     0,
-     8.2,
-     0,
-     0
-    ],
-    [
-     -12,
-     -8,
-     0,
-     180
-    ],
-    [
-     12,
-     -8,
-     0,
-     180
-    ]
-   ]
+   "nome": "piazzola",
+   "origine": {"avanti": "y", "destra": "x", "alto": "z"},
+   "scala": 1.0,
+   "alto": 14300,
+   "pelle": 0.12,
+   "vicino": 1300,
+   "lontano": 60,
+   "involucri_lontano": [
+    {"y": [1.7999999999999998, 9], "triangoli": 8},
+    {"y": [-9, -1.7999999999999998], "x": [-9, 0], "triangoli": 8},
+    {"y": [-9, -1.7999999999999998], "x": [0, 9], "triangoli": 8},
+    {"x": [2.4, 9], "triangoli": 8},
+    {"x": [-9, -2.4], "triangoli": 8}
+   ],
+   "posti": [[0, 8.2, 0, 0], [-12, -8, 0, 180], [12, -8, 0, 180]]
   },
   {
    "nome": "casse",
-   "origine": {
-    "avanti": "-y",
-    "destra": "-x",
-    "alto": "z"
-   },
+   "origine": {"avanti": "y", "destra": "x", "alto": "z"},
    "scala": 1.0,
-   "vicino": 48,
-   "lontano": 16,
+   "vicino": 66,
+   "lontano": 12,
    "alto": 12000,
+   "involucri": [[-1, 0.56], [0.58, 1.13], [1.15, 3]],
    "posti": [
-    [
-     -10.4,
-     -0.96,
-     0,
-     1.9,
-     0,
-     1.07
-    ],
-    [
-     -7.8,
-     -0.87,
-     0,
-     1.9,
-     0,
-     1.1
-    ],
-    [
-     -5.2,
-     -1.14,
-     0,
-     -0.3,
-     0,
-     1.11
-    ],
-    [
-     -2.6,
-     -0.96,
-     0,
-     3.2,
-     0,
-     0.92
-    ],
-    [
-     0.0,
-     -1.01,
-     0,
-     -2.0,
-     0,
-     1.02
-    ],
-    [
-     2.6,
-     -0.98,
-     0,
-     -3.9,
-     0,
-     0.95
-    ],
-    [
-     5.2,
-     -1.07,
-     0,
-     3.3,
-     0,
-     1.07
-    ],
-    [
-     7.8,
-     -1.1,
-     0,
-     2.4,
-     0,
-     0.93
-    ],
-    [
-     10.4,
-     -0.96,
-     0,
-     -3.0,
-     0,
-     0.9
-    ],
-    [
-     -10.4,
-     1.11,
-     0,
-     -2.3,
-     0,
-     0.95
-    ],
-    [
-     -7.8,
-     1.14,
-     0,
-     3.0,
-     0,
-     0.96
-    ],
-    [
-     -5.2,
-     1.14,
-     0,
-     0.3,
-     0,
-     1.05
-    ],
-    [
-     -2.6,
-     0.91,
-     0,
-     3.5,
-     0,
-     1.05
-    ],
-    [
-     0.0,
-     1.14,
-     0,
-     3.1,
-     0,
-     0.97
-    ],
-    [
-     2.6,
-     0.96,
-     0,
-     -2.7,
-     0,
-     0.93
-    ],
-    [
-     5.2,
-     0.87,
-     0,
-     -1.6,
-     0,
-     1.03
-    ],
-    [
-     7.8,
-     0.85,
-     0,
-     1.4,
-     0,
-     0.97
-    ],
-    [
-     10.4,
-     0.94,
-     0,
-     2.5,
-     0,
-     1.01
-    ],
-    [
-     -13.6,
-     8,
-     0,
-     -1.5,
-     0,
-     1.01
-    ],
-    [
-     -11.1,
-     8,
-     0,
-     91.6,
-     0,
-     0.91
-    ],
-    [
-     -1.6,
-     8.2,
-     0,
-     3.8,
-     0,
-     0.91
-    ],
-    [
-     0.9,
-     8.2,
-     0,
-     92.0,
-     0,
-     1.09
-    ],
-    [
-     10.4,
-     8,
-     0,
-     -3.9,
-     0,
-     1.07
-    ],
-    [
-     12.9,
-     8,
-     0,
-     88.9,
-     0,
-     1.03
-    ],
-    [
-     -13.6,
-     -8,
-     0,
-     -3.9,
-     0,
-     0.91
-    ],
-    [
-     -11.1,
-     -8,
-     0,
-     87.4,
-     0,
-     1.11
-    ],
-    [
-     -1.6,
-     -8,
-     0,
-     -2.4,
-     0,
-     1.07
-    ],
-    [
-     0.9,
-     -8,
-     0,
-     93.4,
-     0,
-     1.11
-    ],
-    [
-     10.4,
-     -8,
-     0,
-     -1.2,
-     0,
-     0.98
-    ],
-    [
-     12.9,
-     -8,
-     0,
-     90.2,
-     0,
-     1.07
-    ]
-   ],
-   "involucri": [
-    [
-     -1,
-     0.97
-    ],
-    [
-     1.02,
-     3
-    ]
+    [-10.4, -0.96, 0, 1.9, 0, 1.07], [-7.8, -0.87, 0, 1.9, 0, 1.1], [-5.2, -1.14, 0, -0.3, 0, 1.11], [-2.6, -0.96, 0, 3.2, 0, 0.92],
+    [0.0, -1.01, 0, -2.0, 0, 1.02], [2.6, -0.98, 0, -3.9, 0, 0.95], [5.2, -1.07, 0, 3.3, 0, 1.07], [7.8, -1.1, 0, 2.4, 0, 0.93],
+    [10.4, -0.96, 0, -3.0, 0, 0.9], [-10.4, 1.11, 0, -2.3, 0, 0.95], [-7.8, 1.14, 0, 3.0, 0, 0.96], [-5.2, 1.14, 0, 0.3, 0, 1.05],
+    [-2.6, 0.91, 0, 3.5, 0, 1.05], [0.0, 1.14, 0, 3.1, 0, 0.97], [2.6, 0.96, 0, -2.7, 0, 0.93], [5.2, 0.87, 0, -1.6, 0, 1.03],
+    [7.8, 0.85, 0, 1.4, 0, 0.97], [10.4, 0.94, 0, 2.5, 0, 1.01], [-13.6, 8, 0, -1.5, 0, 1.01], [-11.1, 8, 0, 91.6, 0, 0.91],
+    [-1.6, 8.2, 0, 3.8, 0, 0.91], [0.9, 8.2, 0, 92.0, 0, 1.09], [10.4, 8, 0, -3.9, 0, 1.07], [12.9, 8, 0, 88.9, 0, 1.03], [-13.6, -8, 0, -3.9, 0, 0.91],
+    [-11.1, -8, 0, 87.4, 0, 1.11], [-1.6, -8, 0, -2.4, 0, 1.07], [0.9, -8, 0, 93.4, 0, 1.11], [10.4, -8, 0, -1.2, 0, 0.98],
+    [12.9, -8, 0, 90.2, 0, 1.07]
    ]
   }
- ],
- "posto": [
-  -12,
-  8,
-  0
  ]
 }

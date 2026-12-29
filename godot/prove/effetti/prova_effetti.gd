@@ -213,7 +213,7 @@ func prova_finito_il_volo_gli_aerei_colpiti_riprendono_la_vernice() -> void:
 ## Davide, 25/12: «ogni nave ne fa partire tipo 4-5 max in base a quanto sono grandi», e meno fitti anche le postazioni a terra.
 ## Il nucleo spara quanto vuole: in cielo se ne disegnano al più questi per tiratore
 func prova_pochi_colpi_in_cielo_per_nave() -> void:
-	for caso: Array in [[&"portaerei", 5], [&"incrociatore", 4], [&"cacciatorpediniere", 3], [&"trasporto", 2], [&"", 2]]:
+	for caso: Array in [[&"portaerei", 5], [&"incrociatore", 4], [&"cacciatorpediniere", 3], [&"trasporto", 2], [&"", 1]]:
 		var fx: Effetti = _effetti()
 		var nave := Nave.new()
 		nave.id = 700
@@ -234,7 +234,7 @@ func prova_pochi_colpi_in_cielo_per_nave() -> void:
 		var chi: String = String(caso[0]) if caso[0] != &"" else "postazione a terra"
 		var partiti: int = fx.traccianti._numero
 		verifica(insieme <= int(caso[1]), "%s: al più %d colpi insieme (%d)" % [chi, caso[1], insieme])
-		verifica(insieme >= int(caso[1]) - 1 and partiti >= int(caso[1]) * 3 and partiti <= int(caso[1]) * 7,
+		verifica(insieme >= int(caso[1]) - 1 and partiti >= int(caso[1]) * 7 and partiti <= int(caso[1]) * 11,
 			"%s: e continua a sparare (%d in dieci secondi)" % [chi, partiti])
 		fx.queue_free()
 		_palco.queue_free()
@@ -322,7 +322,12 @@ func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
 func prova_la_bomba_sulla_nave_fa_colonna() -> void:
 	var strati: Array = RicetteScoppi.TUTTE[&"bomba_nave"]["strati"]
 	verifica(float(strati[0]["ritardo"][1]) >= 7.0 and strati[0].get("a_passo", false), "il fumo continua a nascere alla base per almeno 7 secondi")
-	verifica(float(strati[1]["r0"][0]) >= 22.0, "la palla di fuoco non torna piccola")
+	var palla: Dictionary = strati.filter(func(x: Dictionary) -> bool: return x.has("emissione") and x["disegno"] is String and int(x["n"]) <= 2)[0]
+	verifica(float(palla["r0"][0]) >= 22.0, "la palla di fuoco non torna piccola")
+	# 28/12: dopo tre secondi la palla spariva e restava un mucchietto di fumo alla base. Prima che finisca c'è già il fumo che ne prende il posto
+	var resta: Array = strati.filter(func(x: Dictionary) -> bool: return not x.has("emissione") and float(x.get("alzata", 0.0)) >= 15.0)
+	verifica(resta.size() == 1 and float(resta[0]["ritardo"][1]) + float(resta[0]["compare"]) * float(resta[0]["vita"][1]) <= float(palla["vita"][0]) and float(resta[0]["r0"][0]) * 2.0 + float(resta[0]["posto"]) >= float(palla["r1"][0]),
+		"quando la palla di fuoco si spegne il suo fumo c'è già, largo quasi quanto lei")
 	for nome: StringName in RicetteScoppi.TUTTE:
 		var quante: int = 0
 		for x: Dictionary in RicetteScoppi.TUTTE[nome]["strati"]:
@@ -338,6 +343,25 @@ func prova_niente_cubetti_e_niente_palline_in_fila() -> void:
 	var fumo: Dictionary = RicetteScoppi.TUTTE[&"incendio"]["strati"][0]
 	var passo: float = float(fumo["ritardo"][1]) / float(fumo["n"]) * float(fumo["vel"][1])        # metri saliti fra uno sbuffo e il seguente
 	verifica(passo < float(fumo["r0"][0]) * 0.7, "uno sbuffo ogni %.1f m, largo almeno %.1f: si toccano" % [passo, float(fumo["r0"][0]) * 2.0])
+
+
+## 28/12, richiesta sull'acqua realistica: con la luce del fumo le colonne erano sagome bianche a mezzogiorno e color sabbia all'alba, e le fiamme
+## sull'acqua una fila di quadratini. L'aspetto lo controlla `vede` in inquadrature.json nel browser; qui che nessuna ricetta torni indietro
+func prova_acqua_e_fiamme_hanno_il_loro_disegno() -> void:
+	for nome: StringName in [&"tuffo", &"bomba_mare", &"siluro", &"ribolle"]:
+		for x: Dictionary in RicetteScoppi.TUTTE[nome]["strati"]:
+			var chiaro: bool = (x["tinta"] as Color).get_luminance() > 0.5
+			verifica(bool(x.get("acqua", false)) == chiaro, "%s: ogni strato chiaro è acqua, quelli scuri sono fumo" % nome)
+			if x.get("forma", "") == "asse" and nome != &"ribolle":
+				verifica(float(x["sparisce"]) <= 0.75, "%s: la colonna si scioglie prima della fine del filmato (se no resta una tenda coi lati dritti)" % nome)
+	verifica(bool(RicetteScoppi.COLPETTI[&"mare"]["strati"][0].get("acqua", false)), "anche lo spruzzo di un proiettile è acqua")
+	var fiamme: int = 0
+	for nome: StringName in [&"incendio", &"fuoco_mare", &"rogo", &"fila", &"nafta"]:
+		for x: Dictionary in RicetteScoppi.TUTTE[nome]["strati"]:
+			if x.get("forma", "") == "asse":
+				fiamme += 1
+				verifica(x.get("ripete", false) and float(x.get("contatto", 0.0)) > 0.0, "%s: la fiamma è quella a lingue" % nome)
+	verifica(fiamme == 5, "%d ricette di fiamma" % fiamme)
 
 
 ## 23/12, G3: niente scatti in volo. Le maglie dei colpi di tutti gli aerei della partita (anche delle ondate che aspettano) si fanno
@@ -539,13 +563,14 @@ func prova_il_colpo_ha_la_prospettiva() -> void:
 ## Davide, 24/12 (12:52): «non sul tracciante, sulla luce, ma sulla scia del sibilo del proiettile», «più fumo e movimento d'aria che flash», via
 ## «le linee gialle». Annulla il giallo chiaro del mattino: di un colpo si vede il fumo che lascia, la luce è bianca e piccola
 func prova_lo_sparo_e_aria_e_fumo_non_una_linea_gialla() -> void:
+	# il minimo al buio dei lampi di navi e terra è più alto (Davide, 29/12: «un po' più i lampi»): guardato alle 5:24 e alle 21:30, è 1/3 della luce piena
 	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
 	verifica(not codice.contains("GIALLO"), "nessun giallo nello shader dei colpi")
 	for nome: String in ["LUCE_PUNTA", "LUCE_CODA"]:
 		var c: PackedFloat64Array = codice.get_slice("const vec3 %s = vec3(" % nome, 1).get_slice(")", 0).split_floats(",")
 		verifica(c.size() == 3 and c[0] >= 0.95 and c[1] >= 0.85 and c[2] >= 0.65, "%s è un bianco caldo, non giallo %s" % [nome, c])
 	uguale(codice.count("texture(foglio"), 1, "dal foglio si prende solo lo sbuffo di fumo")
-	verifica(codice.contains("c * a * clamp(tinta.r * 1.5, tinta.g, 0.8)") and codice.contains("c * a * clamp(tinta.r * 2.0, 0.14, 1.0)"),
+	verifica(codice.contains("c * a * clamp(tinta.r * 1.5, tinta.g, 0.8)") and codice.contains("c * a * clamp(tinta.r * 2.0, classe > 1.1 ? 0.32 : 0.14, 1.0)"),
 			"proiettile e vampa seguono la luce dell'ora: all'alba, com'è a Midway, non sono mattoncini bianchi")
 	verifica(codice.contains("classe < 0.5 && VERTEX.z < 0.5") and codice.contains("if (classe > 2.5) {"), "ogni colpo ha la sua scia")
 	var piena: float = codice.get_slice("const float SCIA_PIENA = ", 1).to_float()

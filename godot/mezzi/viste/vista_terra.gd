@@ -25,6 +25,8 @@ static func cartella(tipo: StringName) -> StringName:
 
 func _montato() -> void:
 	_modello = get_child(0) as Node3D if get_child_count() > 0 else null
+	if _modello != null and mezzo is Installazione:
+		_modello.scale = Vector3.ONE * (mezzo as Installazione).grandezza
 	_in_piedi = mezzo.vivo
 	_mostra()
 

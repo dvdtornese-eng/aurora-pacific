@@ -5,34 +5,13 @@
  "versione": 1,
  "dal": "1941-01-01",
  "al": "1945-08-15",
- "licenza": "meshy",
+ "licenza": "cc0",
  "uso": "Batterie antiaeree americane di Sand ed Eastern Island (Midway, 4 giugno 1942). Nelle missioni l'id «flak_76» serve anche a batterie giapponesi: per quelle il modello è americano [DA VERIFICARE]. Il modello è fisso: non gira e non alza la canna.",
- "origine": {
-  "avanti": "-x",
-  "destra": "y",
-  "alto": "z"
- },
- "misure": {
-  "larghezza": 5.09,
-  "lunghezza": 5.33,
-  "altezza": 2.41
- },
- "triangoli": {
-  "vicino": 9900,
-  "lontano": 590,
-  "rovina_base": 9900,
-  "rovina": 9900
- },
- "texture": {
-  "vicino": 2048,
-  "lontano": 512
- },
+ "origine": {"avanti": "y", "destra": "x", "alto": "z"},
+ "triangoli": {"vicino": 6600, "lontano": 16, "rovina_base": 9900, "rovina": 9900},
+ "texture": {"vicino": 2048, "lontano": 512},
  "lontano_da": 450,
- "lontano_griglia": 0.7,
- "lontano_cuoci": [
-  0.45,
-  2.5
- ],
+ "lontano_cuoci": [0.45, 2.5],
  "sporge": 0.04,
  "raggio": 0.14,
  "ombra_m": 1.2,
@@ -40,88 +19,27 @@
   "chiaro": 1.0,
   "dettaglio": 0.9,
   "zone": [
-   {
-    "colore": "#5A5C42",
-    "luce": [
-     0,
-     0.11
-    ],
-    "z": [
-     0.95,
-     9
-    ],
-    "forza": 0.85,
-    "ruvido": 0.62
-   },
-   {
-    "colore": "#53553D",
-    "luce": [
-     0,
-     0.11
-    ],
-    "x": [
-     -1.5,
-     1.5
-    ],
-    "y": [
-     -1.5,
-     1.5
-    ],
-    "forza": 0.8,
-    "ruvido": 0.65
-   },
-   {
-    "colore": "#ABA189",
-    "luce": [
-     0.11,
-     2
-    ],
-    "z": [
-     -1,
-     0.72
-    ],
-    "forza": 0.45,
-    "ruvido": 0.93
-   }
+   {"colore": "#AB9E80", "forza": 0.7, "ruvido": 0.94},
+   {"colore": "#5E5A3E", "x": [-2.05, -1.2], "y": [-0.95, 0.4], "z": [0.02, 0.75], "forza": 0.9, "ruvido": 0.85},
+   {"colore": "#5E5A3E", "x": [1.25, 2.0], "y": [-0.6, 0.25], "z": [0.02, 0.4], "forza": 0.9, "ruvido": 0.85},
+   {"colore": "#4B4E37", "x": [-0.65, 0.65], "y": [-1.35, 0.9], "z": [0.02, 9], "forza": 0.93, "ruvido": 0.6, "metallo": 0.15},
+   {"colore": "#4B4E37", "z": [1.3, 9], "forza": 0.93, "ruvido": 0.55, "metallo": 0.2}
   ],
   "colature": "#57432F",
   "sabbia": "#C9BD9F"
  },
  "rovina": {
   "seme": 76,
-  "colpi": [
-   [
-    0.2,
-    -0.2,
-    2.0
-   ],
-   [
-    0.0,
-    1.9,
-    1.1
-   ]
-  ],
+  "colpi": [[0.2, -0.2, 2.0], [0, 1.9, 1.1]],
   "tetto_da": 1.25,
   "tetto_massimo": 1.4,
   "pendenza": 0.9,
   "spessore": 0.07,
-  "celle": [
-   0.8,
-   0.8,
-   0.7
-  ],
+  "celle": [0.8, 0.8, 0.7],
   "soglia": 0.3,
   "muri": 0.95,
   "muro_minimo": 0.35,
-  "travi": {
-   "asse": 1,
-   "passo": 1.1,
-   "mezza": 0.09,
-   "passo_corto": 0.9,
-   "mezza_corta": 0.05,
-   "alta": 0.1,
-   "tratto": 1
-  },
+  "travi": {"asse": 1, "passo": 1.1, "mezza": 0.09, "passo_corto": 0.9, "mezza_corta": 0.05, "alta": 0.1, "tratto": 1},
   "rompe_trave": -1,
   "rompe_arcareccio": -1,
   "cede": 0.12,
@@ -136,26 +54,70 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "«Iron Bulwark Cannon», creato con Meshy, file del Mac di Davide del 29/10/2026; originale di 2,27 milioni di triangoli, 91,3 MB, fuori dal repository; autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]",
-   "autore": "Autore non trovato; modello creato con Meshy",
-   "licenza": "meshy",
-   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): misure vere, riduzione, tinte, copia da lontano. La rovina è lo stesso modello spezzato."
+   "origine": "parapetto: un sacco di «Frontier Supply Depot» di rg6166328, il modello di mezzi/edifici/magazzini (https://www.meshy.ai/posts/01a22200-8a82-7207-bbc2-9a34cd90bc16, CC0), ripetuto; affusto: il piedistallo del cannone di poppa di «Second World War Cargo Ship» di dom111, il modello di mezzi/navi/trasporto (https://www.meshy.ai/posts/second-world-war-cargo-ship-01a2289d-8d64-775a-a62f-5a5022f7f2b9, CC0); canna: una di quelle di prua di «Dreadnought Dawn» di Fiona Ford, il modello di mezzi/navi/ncarolina (https://www.meshy.ai/posts/armored-dreadnought-dawn-01a23044-e30b-749f-9839-87b6bffa1adb, CC0); culatta: una scatola di scatto di «North American B-25J Mitchell» di mgg8, il modello di mezzi/aerei/b25 (https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798, CC0); casse: lo stesso deposito",
+   "autore": "rg6166328, dom111, Fiona Ford e mgg8",
+   "licenza": "cc0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/pezzi_liberi.py e prepara_edificio.py): parapetto a otto lati di sacchi messi uno a uno, affusto rimpicciolito, canna di corazzata ridotta a 3,4 metri e puntata in alto, culatta, casse di proiettili, tinte, copia da lontano, rovina."
   },
   {
    "file": "*.webp",
-   "origine": "Dettaglio dell'originale di Meshy; tinte, sporco e bruciature dati dallo script",
-   "autore": "Autore non trovato; modello creato con Meshy",
-   "licenza": "meshy"
+   "origine": "Immagini degli stessi modelli; tinte, sporco e bruciature dati dallo script",
+   "autore": "rg6166328, dom111, Fiona Ford e mgg8",
+   "licenza": "cc0"
   }
  ],
  "da_rifare": [
-  "Non è il vero M3 da 76 mm su affusto M2A2: ha grandi scudi e freno di bocca (il M3 non aveva né l'uno né gli altri), un affusto basso su piattaforma tonda al posto del «ragno» con quattro bracci.",
-  "La canna è fissa a circa 14 gradi: il pezzo è tutto una maglia, con gli scudi fino ai sacchi, e non si taglia in modo pulito in parti che girano.",
-  "La piazzola con muro di cemento viene dall'originale; a Midway le piazzole erano soprattutto di sacchi di sabbia [DA VERIFICARE]. Mancano i serventi."
+  "Non è il vero M3 da 76 mm su affusto M2A2: è un pezzo composto con parti di altri modelli, senza il «ragno» a quattro bracci.",
+  "La canna è fissa a 17 gradi: il pezzo non gira.",
+  "Mancano i serventi."
  ],
  "fonti": {
   "misure": "scala presa dalla lunghezza del cannone M3 da 3 pollici, 4,02 m (Standard Ordnance Items Catalog 1944, vedi docs/godot/modelli/riferimenti-midway.md): piazzola di circa 5,1 m, altezza 2,4 m. Ingombro vero della piazzola [DA VERIFICARE]",
   "danni": "rovina di fantasia per il gioco [DA VERIFICARE]",
   "colore": "olive drab [DA VERIFICARE]"
- }
+ },
+ "scatola_fissa": [[-2.539, -0.024, -2.662], [2.541, 2.399, 2.673]],
+ "scala": 1.0,
+ "pelle": 0.09,
+ "fessure": 0.14,
+ "involucri_lontano": [
+  {"x": [0, 9], "y": [0, 9], "raggio": [1.8, 9], "triangoli": 60},
+  {"x": [-9, 0], "y": [0, 9], "raggio": [1.8, 9], "triangoli": 60},
+  {"x": [0, 9], "y": [-9, 0], "raggio": [1.8, 9], "triangoli": 60},
+  {"x": [-9, 0], "y": [-9, 0], "raggio": [1.8, 9], "triangoli": 60}
+ ],
+ "unisci": [
+  {
+   "nome": "affusto",
+   "origine": {"avanti": "y", "destra": "x", "alto": "z"},
+   "misure": {"larghezza": 1.05, "lunghezza": 1.2, "altezza": 1.32},
+   "vicino": 900,
+   "lontano": 40,
+   "posti": [[0, -0.55, 0, 0]]
+  },
+  {
+   "nome": "canna",
+   "origine": {"avanti": "y", "destra": "x", "alto": "z"},
+   "misure": {"larghezza": 0.24, "lunghezza": 3.4, "altezza": 0.3},
+   "vicino": 332,
+   "lontano": 60,
+   "posti": [[0, 1.215, 1.803, 0, 17]]
+  },
+  {
+   "nome": "culatta",
+   "origine": {"avanti": "y", "destra": "x", "alto": "z"},
+   "misure": {"larghezza": 0.42, "lunghezza": 1.05, "altezza": 0.46},
+   "vicino": 160,
+   "lontano": 24,
+   "posti": [[0, -0.411, 1.222, 0, 17]]
+  },
+  {
+   "nome": "casse",
+   "origine": {"avanti": "y", "destra": "x", "alto": "z"},
+   "misure": {"larghezza": 0.72, "lunghezza": 0.46, "altezza": 0.34},
+   "vicino": 22,
+   "lontano": 12,
+   "posti": [[-1.6, -0.3, 0, 88], [-1.58, -0.34, 0.34, 80], [1.62, -0.2, 0, -84], [1.2, 1.2, 0, -45]]
+  }
+ ]
 }

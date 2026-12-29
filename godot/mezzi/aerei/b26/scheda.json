@@ -24,7 +24,7 @@
  "dal": "1942-04-01",
  "al": "1943-12-31",
  "licenza": "cc0",
- "tettuccio": "opaco",
+ "tettuccio": "trasparente",
  "uso": "Bombardiere medio dell'esercito americano: i quattro che attaccano le portaerei a Midway col siluro (op3-m2, op3-g2).",
  "lontano_da": 420,
  "elica_raggio": 2.056,
@@ -123,6 +123,13 @@
     9.1
    ]
   ],
+  "occhi": [
+   [
+    -0.3,
+    0.885,
+    -4.12
+   ]
+  ],
   "eliche": [
    [
     3.34,
@@ -154,10 +161,11 @@
  },
  "materiali": [
   "vernice",
-  "vetro"
+  "vetro",
+  "cruscotto"
  ],
  "triangoli": {
-  "vicino": 35241,
+  "vicino": 37413,
   "lontano": 2800
  },
  "texture_px": 4096,

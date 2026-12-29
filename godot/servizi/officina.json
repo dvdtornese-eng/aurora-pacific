@@ -27,7 +27,9 @@
   "b17": {"prezzo": 10000, "operazione": 5},
   "p47": {"prezzo": 10000, "dopo": "op8-s1"},
   "b29": {"prezzo": 14000, "operazione": 9},
-  "p51": {"prezzo": 14000, "dopo": "op10-m2"}
+  "p51": {"prezzo": 14000, "dopo": "op10-m2"},
+  "j7w": {"prezzo": 14000, "operazione": 10},
+  "t28": {"prezzo": 12000, "operazione": 10}
  },
  "potenziamenti": {
   "mun": [1200, 3000],

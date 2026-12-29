@@ -62,9 +62,9 @@
   "siluro": { "file": ["siluro"], "bus": "Effetti", "db": -2.5, "tono_var": 0.05, "unit": 260, "max": 7000, "priorita": 78, "insieme": 2 },
   "esplosione": { "file": ["esplosione1", "esplosione2", "esplosione3"], "bus": "Effetti", "db": -14.2, "tono_var": 0.07, "unit": 220, "max": 6000, "priorita": 75, "insieme": 5 },
   "scoppio_caduto": { "file": ["esplosione1", "esplosione2", "esplosione3"], "bus": "Effetti", "db": -8, "tono_var": 0.08, "unit": 250, "max": 4000, "priorita": 76, "insieme": 2, "pausa": 0.1 },
-  "esplosione_lontana": { "file": ["lontana1", "lontana2"], "bus": "Effetti", "db": -11.7, "tono_var": 0.07, "unit": 600, "max": 12000, "priorita": 50, "insieme": 4 },
+  "esplosione_lontana": { "file": ["lontana1", "lontana2"], "bus": "Effetti", "db": -11.7, "tono_var": 0.07, "unit": 600, "max": 12000, "priorita": 50, "insieme": 4, "pausa": 0.15 },
   "esplosione_mia": { "file": ["esplosione_mia"], "bus": "Effetti", "db": -7.2, "priorita": 98, "insieme": 2 },
-  "flak": { "file": ["flak1", "flak2", "flak3", "flak4"], "bus": "Effetti", "db": -12.7, "db_var": 1.5, "tono_var": 0.1, "unit": 120, "max": 5000, "priorita": 52, "insieme": 5, "pausa": 0.08 },
+  "flak": { "file": ["flak1", "flak2", "flak3", "flak4"], "bus": "Effetti", "db": -12.7, "db_var": 1.5, "tono_var": 0.1, "unit": 120, "max": 5000, "priorita": 52, "insieme": 5, "pausa": 0.14 },
   "flak_lontana": { "file": ["flak_lontana1", "flak_lontana2"], "bus": "Effetti", "db": -13.2, "db_var": 1.5, "tono_var": 0.1, "unit": 500, "max": 9000, "priorita": 36, "insieme": 3, "pausa": 0.25 },
   "strappo": { "file": ["strappo1", "strappo2"], "bus": "Effetti", "db": -6.7, "tono_var": 0.08, "unit": 80, "max": 2500, "priorita": 68, "insieme": 3 },
   "strappo_mio": { "file": ["strappo1", "strappo2"], "bus": "Effetti", "db": -4.5, "priorita": 96, "insieme": 2 },
@@ -116,7 +116,10 @@
   "ui_clic": { "file": ["ui_clic"], "bus": "Interfaccia", "db": 2, "tono_var": 0.04 },
   "ui_conferma": { "file": ["ui_conferma"], "bus": "Interfaccia", "db": 2 },
   "ui_indietro": { "file": ["ui_indietro"], "bus": "Interfaccia", "db": 2 },
-  "ui_errore": { "file": ["ui_errore"], "bus": "Interfaccia", "db": 2 }
+  "ui_errore": { "file": ["ui_errore"], "bus": "Interfaccia", "db": 2 },
+  "ui_passa": { "file": ["ui_passa"], "bus": "Interfaccia", "db": -9 },
+  "ui_passaggio": { "file": ["ui_passaggio"], "bus": "Motori", "db": -12 },
+  "ui_motore": { "file": ["ui_motore"], "bus": "Effetti", "db": -7 }
  },
 
  "eventi": {
@@ -168,7 +171,7 @@
       "cannone_contraereo": { "lontano": ["cannone_contraereo_lontano"], "da_metri": 900 }
     },
   "tenuta": 0.16,
-  "riconosci": [["hispano", "cannone20"], ["ho103", "mg50"], ["an_30", "mg77"], ["20", "cannone20"], ["99", "cannone20"], ["cannon", "cannone20"], ["77", "mg77"], ["97", "mg77"], ["127", "mg50"], ["50", "mg50"], ["m2", "mg50"]],
+  "riconosci": [["hispano", "cannone20"], ["ho103", "mg50"], ["an_30", "mg77"], ["type5", "cannone20"], ["20", "cannone20"], ["99", "cannone20"], ["cannon", "cannone20"], ["77", "mg77"], ["97", "mg77"], ["127", "mg50"], ["50", "mg50"], ["m2", "mg50"]],
   "per_squadra": ["mg77", "mg50"]
  },
 
@@ -177,7 +180,7 @@
   "passaggio": { "entro_m": 70, "almeno_ms": 70, "anticipo_s": 0.9, "di_nuovo_oltre_m": 300 },
   "famiglie": {
    "radiale": { "file": "motore_radiale", "tono_basso": [0.85, 1.25], "tono_crociera": [0.82, 1.14], "tono_alto": [0.82, 1.1], "db": -5.8, "db_altri": -15.7, "unit": 45, "passaggio": "passaggio", "aerei": ["f4f", "f4u", "f6f", "p47", "tbf", "tbd", "sbd", "t28", "sb2c"] },
-   "radiale_giapponese": { "file": "motore_radiale_giapponese", "tono_basso": [0.85, 1.25], "tono_crociera": [0.82, 1.16], "tono_alto": [0.84, 1.12], "db": -6, "db_altri": -17.7, "unit": 45, "passaggio": "passaggio_giapponese", "aerei": ["a6m", "zero", "b5n", "d3a", "j2m", "n1k", "ki43", "a5m", "b6n", "jfight", "shinden"] },
+   "radiale_giapponese": { "file": "motore_radiale_giapponese", "tono_basso": [0.85, 1.25], "tono_crociera": [0.82, 1.16], "tono_alto": [0.84, 1.12], "db": -6, "db_altri": -17.7, "unit": 45, "passaggio": "passaggio_giapponese", "aerei": ["a6m", "zero", "b5n", "d3a", "j2m", "n1k", "ki43", "a5m", "b6n", "jfight", "shinden", "j7w"] },
    "bimotore": { "file": "motore_bimotore", "tono_basso": [0.88, 1.2], "tono_crociera": [0.85, 1.12], "tono_alto": [0.85, 1.08], "db": -5.8, "db_altri": -15.7, "unit": 60, "passaggio": "passaggio", "aerei": ["b25", "b26", "c47", "g3m", "ki21", "g4m", "pby"] },
    "quadrimotore": { "file": "motore_quadrimotore", "tono_basso": [0.9, 1.15], "tono_crociera": [0.88, 1.1], "tono_alto": [0.88, 1.08], "db": -5.8, "db_altri": -13.7, "unit": 80, "passaggio": "passaggio", "aerei": ["b17", "pb4y", "b29"] },
    "linea": { "file": "motore_linea", "strati": ["basso", "alto"], "tono_basso": [0.8, 1.25], "tono_alto": [0.75, 1.1], "db": -5.8, "db_altri": -14.7, "unit": 45, "passaggio": "passaggio", "aerei": ["p51", "p40", "p38", "spitfire", "ki61", "d4y"] }

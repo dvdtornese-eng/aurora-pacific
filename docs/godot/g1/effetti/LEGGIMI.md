@@ -127,6 +127,17 @@ Misurato il 22/12 in Chrome: al massimo 24 chiamate di disegno per tutta la scen
   fumo prende la luce del cielo dietro, se no contro l'alba pare fuliggine. Ogni ritocco si guarda alle 10, alle 5:24, alle 19 e alle 21:30 (`--ora=`).
 - Controlli: `spari-finiti` e `spari-alba` («scia» = punti più chiari che a cielo pulito), nessuna «luce calda» in `colpo-lontano` e `nave-spara`.
 
+## Il fuoco di navi e terra dal 29/12 (Davide: «del doppio… come intensità», «vedi i lampi, poi la linea un po' prima che arrivi»)
+- Ogni colpo di navi e terra accende il suo **lampo** (`vampa_fissa`, 0,12 s, cala mentre dura), anche quando la linea non si disegna. I pezzi grossi hanno solo il lampo.
+- La **linea** si vede solo nell'ultima metà del volo, al più `LINEA_S`: `Effetti._linea` la fa nascere a mezza strada (`dopo` in `Traccianti.spara`). Così il posto in
+  cielo dura metà tempo e le linee al secondo raddoppiano, restando al massimo 5 per nave (`IN_CIELO_NAVE`). A terra una per postazione.
+- Un colpo che arriva prima di farsi vedere non compare più (`_prima`, `ferma`).
+- **Scoppi** fino a 7 al secondo. Sul telefono gli effetti interi sono 14: fra 260 e 700 m lo stesso scoppio sta nel disegno della cortina, senza bagliore (a quella
+  distanza era una pallina bianca). Quelli vicinissimi, che fanno tremare, restano quanti erano (`APPRESSO` dimezzato).
+- **Polvere** dietro a carri e jeep in marcia: `polvere` nei colpetti, la chiede `VeicoliVisti`. La tinta è grigia apposta: il sole basso la scalda da solo.
+- Guardarlo: `SCENA=res://prove/modelli/foto.tscn strumenti/mondo/scatta.sh … --gioco --missione=atollo --guarda=akagi --da=1450 --su=360 --sotto-tiro --scatti=4`
+  (chi gioca sta fermo sotto tiro davanti alla camera). Contato in `prove/effetti/prova_fuoco_navi.gd`: un minuto a 1500 m da una portaerei.
+
 ## Traccianti e colpi a segno (22/12, dopo la prova di Davide: «aghi che volano all'infinito», «i colpi li trapassano senza effetto»)
 - Un colpo di mitragliatrice vive 2,2 secondi nel nucleo, ma la sua **luce** 0,8-1,2 (`brucia` in `Traccianti.TIPI`), poi arrossa, sfarfalla, cala più in
   fretta (`CEDE`) e si spegne. La contraerea brucia 6-9 secondi. Dietro resta 0,75 secondi un filo di fumo (`FILO`) che si torce e si dirada.
@@ -161,6 +172,21 @@ Visti nei fotogrammi del video (22/12, sera):
   (`sparisce` 0,36) e il posto lo prende il fumo morbido, acceso da sotto (`sotto`, `cala`). Foto: `scoppio-in-mare`, che si giudica col colore «poco nero».
 - **La contraerea appena nata** era una stella: nel filmato `flak` i disegni dal secondo al nono hanno le punte. `primo` negativo vuol dire «prima il
   lampo, poi salta fin lì». Foto: `flak-nasce`, `porto-contraerea`.
+
+## Acqua, fiamme e fumo all'alba (28/12, «riattiva tutto»: ciò che si vedeva ancora finto)
+
+- **Acqua sollevata** (`"acqua": true` in `ricette.gd`, `emissione` negativa nello shader): con la luce del fumo una colonna usciva dallo schermo tutta bianca,
+  senza pieghe, e all'alba color sabbia. Ora le pieghe contano il doppio, l'ombra prende il cielo e ciò che ha dietro (`ACQUA_*` in `particelle.gdshader`).
+  Le colonne si sciolgono al 70% della vita: gli ultimi disegni sono una tenda coi lati dritti. Controllo: `poco bianco pieno` su `bomba-mare`.
+- **Fiamme che toccano qualcosa** (asse, ciclano, `contatto` sopra zero): il filmato è un getto dal fondo piatto e da lontano era una fila di cubetti gialli. Lo shader
+  le stringe salendo, le fa ondeggiare e sfuma la base a lingue. Quella attaccata a un aereo (contatto zero) resta com'era.
+- **Bomba sulla nave**: uno strato di fumo in più, alto quanto la palla di fuoco, che c'è già quando lei si spegne: prima dopo tre secondi spariva di colpo.
+- **Fumo color mattone all'alba**: `neutro` in una ricetta toglie al sole parte della tinta, a parità di luce. Solo bomba sulla nave e incendio: sull'aereo che scoppia
+  controsole il fumo diventava nero (lo ferma `poco nero` di `scoppio-in-mare`), e la contraerea è approvata com'è.
+- **Schiuma**: meno sole (a mezzogiorno era una lastra bianca) e tinta quasi neutra (all'alba era viola).
+- **Affondamento**: vapore largo quanto il fuoco invece di quattro sbuffi nello stesso punto; le bolle crescono e si fanno più fitte con l'allagamento.
+- **Fiamma dietro un aereo** (`nastri.gdshader`, `fili`): filamenti tra giallo e arancio, perché da vicino era una pennellata liscia. Mai fino al bruno.
+- Nessun disegno nuovo e nessuna chiamata in più: sul telefono cambiano poche istruzioni dello shader.
 
 ## Scoppi grossi (23/12, Davide: «effetti da Call of Duty»)
 

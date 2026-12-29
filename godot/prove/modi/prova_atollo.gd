@@ -3,9 +3,9 @@ extends Prova
 ## ondate partono da ponti e piste, chi torna lo fa dove nessuno guarda, lo scenario cambia con la data. Per tararla a mano: prove/modi/lunga.tscn.
 
 const MINUTI: float = 3.5
-const FUORI_TIRO: float = 5800.0       ## m: oltre la portata dei pezzi grossi delle navi (Batteria.PESANTI_M)
+const VICINE: Vector2 = Vector2(700.0, 3500.0)   ## m fra le due navi nemiche più vicine, alla partenza: «tutto più vicino» (Davide, 29/12), ma non addosso
 const BORDO: float = 200.0             ## m: quanto mare in più attorno alla nave più esterna
-const ARRIVA_A: float = 10000.0        ## m: «le navi un po' più vicine» (Davide, 25/12): da dove si parte la prima portaerei nemica è entro qui
+const ARRIVA_A: float = 4500.0         ## m: da dove si parte la prima portaerei nemica è entro qui
 const OGNI_S: float = 90.0             ## s fra un'ondata e l'altra della stessa parte
 const TIPI_MIN: int = 14               ## tipi di aerei in una battaglia, oltre a quello di chi gioca
 const TIPI_MAX: int = 20               ## ogni tipo in più si scarica e resta in memoria: sul telefono non si va oltre
@@ -14,7 +14,7 @@ const RICORDATI_MAX: int = 70          ## mezzi che la partita tiene a mente: ch
 
 ## `da_midway`: si parte sopra l'isola, lontano dalle flotte, per guardare che cosa succede dove chi gioca non c'è
 func _apri(seme: int, scelte: Dictionary = {}, da_midway: bool = false) -> Battaglia:
-	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f6f", "seme": seme}.merged(scelte, true))
+	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f6f", "seme": seme, "computer": false}.merged(scelte, true))
 	if da_midway:
 		(m["giocatore"] as Dictionary).merge({"pos": [-1500, 480, 700], "rotta": 318}, true)
 	m["difficolta"] = "medio"
@@ -68,6 +68,8 @@ func prova_va_avanti_da_sola() -> void:
 		for v: Ondate.Volo in b.infinita.ondate.voli:
 			if (v.stato == &"decolla" or v.ponte == &"" and v.stato == &"in_volo") and not viste.has(v):
 				viste[v] = true
+				if b.secondi() < 5.0:      # chi era già per strada quando si apre il volo non è partito adesso
+					continue
 				(partite[v.parte] as Array).append(b.secondi())
 				(ritardi[v.parte] as Array).append(maxf(0.0, b.secondi() - float(dovute[v.parte])))
 		if b.passo_n % 6 != 0:
@@ -85,11 +87,11 @@ func prova_va_avanti_da_sola() -> void:
 	verifica(aperti.size() >= 3, "le cose da fare cambiano (%s)" % [aperti.keys()])
 	verifica(in_aria <= b.infinita.tetto() + Infinita.POSTI_CACCIA, "mai più di %d aerei insieme (%d)" % [b.infinita.tetto() + Infinita.POSTI_CACCIA, in_aria])
 	verifica(noti.size() > in_aria + 5, "ne sono arrivati di nuovi (%d)" % noti.size())
-	verifica(b._per_id.size() <= RICORDATI_MAX and b._gruppo_di.size() <= RICORDATI_MAX + b.navi.size() + b.batterie.size() + (b._dati["bersagli"] as Array).size() + 20, "chi è stato sostituito esce dagli elenchi (%d, %d)" % [b._per_id.size(), b._gruppo_di.size()])
+	verifica(b._per_id.size() <= RICORDATI_MAX and b._gruppo_di.size() <= RICORDATI_MAX + b.navi.size() + b.batterie.size() + (b._dati["bersagli"] as Array).size() + b.schiera.veicoli.size() + 10, "chi è stato sostituito esce dagli elenchi (%d, %d)" % [b._per_id.size(), b._gruppo_di.size()])
 	uguale(comparsi, PackedStringArray(), "nessun aereo compare davanti agli occhi")
 	uguale(arenate, PackedStringArray(), "nessuna nave finisce sulla terra")
-	# «le flotte devono essere simili alla vera battaglia di midway quindi non attaccate una l'altra»
-	verifica(a_tiro > FUORI_TIRO, "le flotte non sono mai a tiro di cannone (%.1f km)" % (a_tiro / 1000.0))
+	# 29/12: le flotte stanno una di fronte all'altra, e ci restano: ognuna gira attorno al suo posto
+	verifica(a_tiro > VICINE.x * 0.7, "le flotte non si vengono addosso (%.1f km)" % (a_tiro / 1000.0))
 	# «ogni tot escono i bombardieri ambo i lati, i torpedo mi piacciono»
 	uguale(non_dal_ponte, PackedStringArray(), "le ondate partono solo da ponti e piste veri")
 	for parte: String in partite:
@@ -115,30 +117,46 @@ func _fra_le_flotte(b: Battaglia) -> float:
 	return m
 
 
-## 25/12: spostata verso chi gioca, la flotta della Yorktown toccava i banchi di sabbia dell'atollo. Dove una flotta gira in pattuglia ci
-## dev'essere acqua per tutte le sue navi, anche per le più esterne quando il gruppo vira
-func prova_le_flotte_pattugliano_solo_mare() -> void:
+## 25/12: spostata verso chi gioca, la flotta della Yorktown toccava i banchi di sabbia dell'atollo. Dal 29/12 ogni nave schierata fa il suo giro
+## attorno al suo posto: lungo tutto il giro ci dev'essere acqua fonda, anche BORDO metri più in là
+func prova_le_flotte_girano_solo_sul_mare() -> void:
 	var b: Battaglia = _apri(1)
-	var scenario: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/modi/midway.json"))
 	var viste: int = 0
-	for f: Dictionary in scenario["flotte"]:
-		if f["compito"] != "pattuglia":
+	for f: Dictionary in ModoAtollo.scenario(&"midway")["flotte"]:
+		if f["compito"] != "schiera":
 			continue
 		viste += 1
-		var fuori: float = 0.0
-		for n: Dictionary in f["navi"]:
-			fuori = maxf(fuori, Vector2(n["posto"][0], n["posto"][1]).length())
-		var largo: float = float(f["raggio_m"]) + fuori + BORDO
+		var v: Dictionary = {"punto": f["punto"], "rotta": f["rotta"], "posti": f["navi"].map(func(x: Dictionary) -> Array: return x["posto"])}
 		var secche: PackedStringArray = []
-		for dx: float in range(-largo, largo, 20):
-			for dz: float in range(-largo, largo, 20):
-				if dx * dx + dz * dz < largo * largo and b.mondo.quota_suolo(float(f["punto"][0]) + dx, float(f["punto"][1]) + dz) > 0.3:
-					secche.append("%d, %d" % [f["punto"][0] + dx, f["punto"][1] + dz])
-		verifica(secche.is_empty(), "%s: solo mare per %.1f km attorno al punto di pattuglia (terra in %s)" % [f["id"], largo / 1000.0, secche.slice(0, 3)])
-	verifica(viste == 4, "le quattro flotte in pattuglia (%d)" % viste)
+		for i: int in f["navi"].size():
+			for strada: int in range(0, 4200, 60):
+				var qui: Vector3 = Flotta.posto_schierata(v, i, strada)
+				for k: int in 8:
+					var c: Vector3 = qui + Navigazione._prua(k * TAU / 8.0) * BORDO
+					if b.mondo.fondale(c.x, c.z) > -4.0:
+						secche.append("%s [%d, %d]" % [f["navi"][i]["id"], c.x, c.z])
+		verifica(secche.is_empty(), "%s: acqua fonda lungo tutto il giro (%s)" % [f["id"], secche.slice(0, 3)])
+	verifica(viste == 3, "le tre flotte schierate (%d)" % viste)
 
 
 ## «deve essere uno scenario sempre uguale»: cambia chi arriva e quando, non lo schieramento. E sono le navi di quel giorno
+## una portaerei che scansa un siluro non deve finire sulla secca che ha di fianco (la Hornet, 29/12)
+func prova_chi_scansa_non_va_sulle_secche() -> void:
+	var b: Battaglia = _apri(1)
+	for i: int in 30:                                 # le prime ondate entrano in volo
+		_passo(b, ComandiVolo.new())
+	var n: Nave = b.per_nave[&"hornet"]
+	n.pos = Vector3(-5350.0, 0.0, -7600.0)            # la secca è a est, a mezzo chilometro
+	n.rotta = deg_to_rad(60.0)
+	n.rotta_ordinata = 0.0
+	var a: Aereo = b.aerei.filter(func(x: Aereo) -> bool: return x.squadra != n.squadra)[0]
+	for altro: Aereo in b.aerei:
+		altro.carico_rimasto = 0
+	a.carico_rimasto = 1
+	a.pos = n.pos + Vector3(400.0, 100.0, 0.0)
+	verifica(absf(angle_difference(Navigazione._rotta(b, n), deg_to_rad(-90.0))) < 0.1, "vira dalla parte dell'acqua profonda (%.0f gradi)" % rad_to_deg(Navigazione._rotta(b, n)))
+
+
 func prova_lo_schieramento_e_quello_di_midway() -> void:
 	var uno: Battaglia = _apri(1)
 	var due: Battaglia = _apri(77, {"aereo": "a6m"})
@@ -151,7 +169,7 @@ func prova_lo_schieramento_e_quello_di_midway() -> void:
 	for v: Array in [[Mezzo.GIAPPONE, ["akagi", "hiryu", "kaga", "soryu"]], [Mezzo.USA, ["enterprise", "hornet", "yorktown"]]]:
 		(ponti[v[0]] as Array).sort()
 		uguale(ponti[v[0]], v[1], "le portaerei del 4 giugno 1942")
-	verifica(FUORI_TIRO > Batteria.PESANTI_M and _fra_le_flotte(uno) > FUORI_TIRO, "lontane fin dall'inizio")
+	verifica(_fra_le_flotte(uno) > VICINE.x and _fra_le_flotte(uno) < VICINE.y, "vicine fin dall'inizio (%.0f m)" % _fra_le_flotte(uno))
 	for b: Battaglia in [uno, due]:
 		var portaerei: float = INF
 		var qualunque: float = INF
@@ -162,6 +180,36 @@ func prova_lo_schieramento_e_quello_di_midway() -> void:
 					portaerei = minf(portaerei, Compiti.piano(n.pos, b.giocatore.pos))
 		verifica(portaerei < ARRIVA_A, "%s: ma la prima portaerei nemica si raggiunge presto (%.1f km)" % [b.giocatore.tipo, portaerei / 1000.0])
 		verifica(qualunque > 1200.0, "%s: e non si comincia addosso a una nave (%.0f m)" % [b.giocatore.tipo, qualunque])
+
+
+## «più aerei, più navi, più mezzi da sbarco, più mezzi» (Davide, 29/12): le quantità approvate. Sull'iPhone gli aerei restano quanti erano
+func prova_le_quantita_approvate() -> void:
+	var b: Battaglia = _apri(1)
+	uguale(b.navi.size(), 34, "navi")
+	var trasporti: int = b.navi.filter(func(n: Nave) -> bool: return n.classe == &"trasporto").size()
+	verifica(trasporti >= 5, "con più trasporti (%d)" % trasporti)
+	var edifici: int = 0
+	for x: Mezzo in b.installazioni.values():
+		edifici += int(not x is Batteria and not x is Veicolo)
+	uguale(edifici, 44, "edifici")
+	var a_terra: int = 0
+	var in_giro: int = 0
+	var scialuppe: int = 0
+	for v: Dictionary in b._dati["agenti"]:
+		if v["cosa"] == "sbarco":
+			scialuppe += int(v["quanti"])
+		elif v["cosa"] != "nave":
+			a_terra += int(v["quanti"])
+			in_giro += int(v["quanti"]) if v["compito"] == "pattuglia" else 0
+	uguale(a_terra, 36, "mezzi a terra")
+	verifica(in_giro >= 12, "di cui almeno 12 in giro (%d)" % in_giro)
+	uguale(scialuppe, 12, "mezzi da sbarco insieme")
+	for i: int in 120:
+		_passo(b, ComandiVolo.new())
+	uguale(b.schiera.veicoli.filter(func(x: Veicolo) -> bool: return x.cosa == &"sbarco" and x.fase == &"corre").size(), 12, "e sono già tutti per strada quando si comincia")
+	uguale(b.infinita.tetto(), 26, "aerei in volo sull'iPhone")
+	uguale(_apri(1, {"computer": true}).infinita.tetto(), 34, "e sul computer")
+	uguale(b._dati["contraerea"].filter(func(c: Dictionary) -> bool: return not c.has("nave")).size(), 32, "cannoni e mitragliere a terra")
 
 
 ## «poi deve essere tipo age of empires»: ognuno ha un compito scritto nello scenario, e ciò che nomina esiste
@@ -175,8 +223,9 @@ func prova_ogni_gruppo_ha_il_suo_compito() -> void:
 		for x: Dictionary in regia["ondate"][parte]["giro"]:
 			tipi[x["tipo"]] = true
 			if x.has("dal_largo"):
-				var qui: Vector3 = b.luogo(StringName(x["dal_largo"]))
-				verifica(b.ponti.all(func(p: Ponte) -> bool: return Compiti.piano(p.punto(0.0, 0.0), qui) > 4000.0), "%s entra dal mare aperto, lontano da ogni ponte e pista" % x["id"])
+				for nome: String in Ondate._ingressi(x):
+					var qui: Vector3 = b.luogo(StringName(nome))
+					verifica(b.ponti.all(func(p: Ponte) -> bool: return Compiti.piano(p.punto(0.0, 0.0), qui) > 4000.0), "%s entra dal mare aperto (%s), lontano da ogni ponte e pista" % [x["id"], nome])
 			else:
 				verifica((x["da"] as Array).all(func(p: String) -> bool: return da_dove.has(p)), "%s parte da ponti e piste che ci sono" % x["id"])
 			contro[x["contro"]] = true
@@ -184,6 +233,15 @@ func prova_ogni_gruppo_ha_il_suo_compito() -> void:
 				verifica((b.per_nave as Dictionary if x["contro"] == "navi" else b.installazioni as Dictionary).has(StringName(t)), "%s: il bersaglio %s c'è" % [x["id"], t])
 		verifica(tipi.size() >= 3, "%s: bombardieri, siluranti e altri (%s)" % [parte, tipi.keys()])
 	verifica(contro.has_all(["navi", "stazioni", "aeroporto"]), "chi attacca le navi, chi le stazioni a terra, chi l'aeroporto (%s)" % [contro.keys()])
+	# chi gioca guarda il primo ingresso: si entra dal secondo, l'ondata non resta ad aspettare che si volti
+	var g: Aereo = b.giocatore
+	var v: Ondate.Volo = Ondate.Volo.new()
+	v.id = &"kate_siluri"
+	v.parte = "giappone"
+	v.bersagli = ["yorktown"]
+	v.ingresso = "casa_giappone"
+	g.pos = b.luogo(&"casa_giappone") - g.avanti() * 2000.0
+	verifica(b.infinita.ondate._dal_largo(b, b.infinita, v, 0.0) and v.ingresso == "casa_giappone_nord", "chi guarda un ingresso non ferma l'ondata: entra dall'altro (%s)" % v.ingresso)
 	uguale(regia["ondate"]["usa"]["ogni_s"], regia["ondate"]["giappone"]["ogni_s"], "stesso ritmo da una parte e dall'altra")
 
 
@@ -191,9 +249,11 @@ func prova_ogni_gruppo_ha_il_suo_compito() -> void:
 ## tanti da riempire il telefono; in poche battaglie di fila tutti quelli del gioco. Lo stesso volo riscritto ha gli stessi
 func prova_si_vedono_tutti_gli_aerei() -> void:
 	var del_gioco: Array[String] = []
+	var solo_hangar: Array[String] = []      # prototipi e dopoguerra: li vola solo chi li sceglie, mai i bot (Davide, 28/12)
 	for f: String in ResourceLoader.list_directory("res://dati/aerei/"):
 		if f.ends_with(".json"):
-			del_gioco.append(f.trim_suffix(".json"))
+			var id: String = f.trim_suffix(".json")
+			(solo_hangar if DatiAerei.di(StringName(id)).get("solo_hangar", false) else del_gioco).append(id)
 	verifica(del_gioco.size() >= 28, "gli aerei del gioco (%d)" % del_gioco.size())
 	for mio: String in ["sbd", "a6m"]:
 		var visti: Dictionary[String, bool] = {}
@@ -204,6 +264,7 @@ func prova_si_vedono_tutti_gli_aerei() -> void:
 			for t: String in tipi:
 				visti[t] = true
 		uguale(del_gioco.filter(func(t: String) -> bool: return not visti.has(t)), [] as Array[String], "%s: in quattro battaglie si vedono tutti" % mio)
+		uguale(solo_hangar.filter(func(t: String) -> bool: return visti.has(t)), [] as Array[String], "%s: quelli dell'hangar non li vola nessun altro" % mio)
 
 
 func _tipi(mio: String, mano: int) -> Array[String]:
@@ -220,7 +281,7 @@ func prova_ogni_missione_nuova_arriva_in_fondo() -> void:
 	var nuove: Dictionary[String, Array] = {"usa": [&"catalina", &"attacco_ovest", &"fortezze", &"trasporto"], "giappone": [&"ricognitore_giappone", &"bombardieri_terra"]}
 	var mancano: Array = nuove["usa"] + nuove["giappone"]
 	var come: PackedStringArray = []
-	for seme: int in [1, 2, 3]:                      # una partita può andar male a qualcuno: la prossima è solo per chi non ce l'ha fatta
+	for seme: int in [1, 2, 3, 4, 5, 6]:             # una partita può andar male a qualcuno: la prossima è solo per chi non ce l'ha fatta
 		if mancano.is_empty():
 			break
 		var b: Battaglia = _apri(seme, {"mano": seme}, true)
@@ -244,6 +305,24 @@ func prova_ogni_missione_nuova_arriva_in_fondo() -> void:
 	uguale(mancano, [], "ogni missione nuova arriva in fondo almeno una volta")
 
 
+## Davide, 28/12: da terra ogni tanto un mezzo da sbarco va a fondo, ma i bot non ne distruggono più di uno su tre
+func prova_da_terra_qualche_mezzo_va_a_fondo() -> void:
+	var giu: int = 0
+	for seme: int in [1, 7, 2, 4]:                # in una partita sola può andar bene a tutti
+		var b: Battaglia = _apri(seme)
+		var chi: PilotaFinto = PilotaMissione.per(&"midway")
+		while b.secondi() < 360.0:
+			_passo(b, chi.decidi(b))
+		var calati: int = 0
+		for n: int in b.schiera.sbarchi._nati.values():
+			calati += n
+		giu = b.schiera.sbarchi.affondati
+		verifica(giu * 3 <= calati, "affondati da terra %d mezzi su %d" % [giu, calati])
+		if giu > 0:
+			break
+	verifica(giu > 0, "e ogni tanto qualcuno affonda")
+
+
 ## «delle isole dove ci sono delle basi avversarie»: tutto poggia sulla terra, spara, si distrugge; a sud gli americani sbarcano davvero
 func prova_le_basi_sulle_isolette() -> void:
 	var b: Battaglia = _apri(2)
@@ -255,9 +334,10 @@ func prova_le_basi_sulle_isolette() -> void:
 	for x: Dictionary in b._dati["bersagli"]:
 		basi[x["gruppo"]] = basi.get(x["gruppo"], 0) + 1
 	uguale(in_acqua, PackedStringArray(), "edifici e cannoni sono tutti sull'asciutto")
-	for quale: String in ["base_ovest", "base_sud", "base_est"]:
+	for quale: String in ["base_ovest", "base_nord", "base_est"]:
 		verifica(basi.get(quale, 0) >= 2, "%s c'è (%d edifici)" % [quale, basi.get(quale, 0)])
-	verifica(Portaerei.di(b, &"ovest") != null, "a ovest c'è una pista vera")
+	for pista: StringName in [&"ovest", &"nord", &"nord_traversa"]:
+		verifica(Portaerei.di(b, pista) != null, "la pista %s è vera" % pista)
 	var prima: Dictionary[int, bool] = {}
 	var a_terra: int = 0
 	var c: ComandiVolo = ComandiVolo.new()
@@ -301,30 +381,37 @@ func prova_portaerei_affondate_non_parte_nessuno() -> void:
 	verifica(usa >= 1, "le altre continuano (%d)" % usa)
 
 
-## 24/12: la battaglia è la scena finale di Midway, già cominciata. Le portaerei colpite bruciano con la colonna che si vede da lontano, le altre
-## no; per aria c'è già chi attacca, dalle due parti; e la bomba di chi gioca pesa: una sola basta per una nave già in fiamme
+## 24/12: la battaglia è la scena finale di Midway, già cominciata. Una nave sola brucia (29/12) con la colonna che si vede da lontano, le altre
+## no; per aria c'è già chi attacca, dalle due parti; e la bomba di chi gioca pesa: due bastano per una portaerei già in fiamme, tre per una
+## intera (Davide, 29/12)
 func prova_comincia_in_piena_battaglia() -> void:
 	var b: Battaglia = _apri(5)
 	_passo(b, ComandiVolo.new())
 	var fuochi: int = 0
 	for e: Evento in b.eventi:
 		fuochi += int(e.tipo == Evento.Tipo.INCENDIO and e.forza > 0.0)
-	for chi: StringName in [&"akagi", &"kaga", &"soryu", &"yorktown"]:
-		var n: Nave = b.per_nave[chi]
-		verifica(n.vivo and not n.affonda and n.bombe > 0 and n.fumo_alto, "%s è a galla e brucia" % chi)
-	for chi: StringName in [&"hiryu", &"enterprise", &"hornet"]:
-		verifica(b.per_nave[chi].bombe == 0 and not b.per_nave[chi].fumo_alto, "%s è intera" % chi)
-	uguale(fuochi, 4 * Infinita.FUOCHI.size(), "ogni nave in fiamme ha i suoi fuochi")
+	var kaga: Nave = b.per_nave[&"kaga"]
+	verifica(kaga.vivo and not kaga.affonda and kaga.bombe > 0 and kaga.fumo_alto, "la Kaga è a galla e brucia")
+	uguale(b.navi.filter(func(n: Nave) -> bool: return n.fumo_alto).size(), 1, "ed è la sola in fiamme")
+	uguale(fuochi, Infinita.FUOCHI.size(), "coi suoi fuochi")
 	for parte: String in ["usa", "giappone"]:
 		verifica(b.infinita.ondate.voli.any(func(v: Ondate.Volo) -> bool: return v.parte == parte and v.stato == &"in_volo"), "%s: un'ondata è già per strada" % parte)
-	b._nave_presa(b.per_nave[&"hiryu"], 1, b.per_nave[&"hiryu"].pos, b.giocatore.id)
+	var hiryu: Nave = b.per_nave[&"hiryu"]
+	b._nave_presa(hiryu, 1, hiryu.pos, b.giocatore.id)
+	verifica(hiryu.integrita < 0.7 and not hiryu.affonda, "una bomba di chi gioca: la Hiryu è ferita e resta a galla")
+	b._nave_presa(hiryu, 1, hiryu.pos, b.giocatore.id)
 	for i: int in Infinita.OGNI:
 		_passo(b, ComandiVolo.new())
-	verifica(b.per_nave[&"hiryu"].fumo_alto and not b.per_nave[&"hiryu"].affonda, "una bomba di chi gioca: la Hiryu brucia e resta a galla")
-	b._nave_presa(b.per_nave[&"akagi"], 1, b.per_nave[&"akagi"].pos, b.giocatore.id)
-	verifica(b.per_nave[&"akagi"].affonda, "una bomba di chi gioca su una portaerei già in fiamme: affonda")
+	verifica(hiryu.fumo_alto and not hiryu.affonda, "con la seconda fa la colonna di fumo e resta a galla")
 	b.ripara(&"kaga")
-	verifica(not b.per_nave[&"kaga"].fumo_alto, "riparata, la Kaga non fuma più")
+	verifica(not kaga.fumo_alto, "riparata, la Kaga non fuma più")
+	b = _apri(5)
+	_passo(b, ComandiVolo.new())
+	kaga = b.per_nave[&"kaga"]
+	b._nave_presa(kaga, 1, kaga.pos, b.giocatore.id)
+	verifica(not kaga.affonda, "su una portaerei già in fiamme una bomba sola non basta")
+	b._nave_presa(kaga, 1, kaga.pos, b.giocatore.id)
+	verifica(kaga.affonda, "la seconda l'affonda")
 
 
 ## il compagno c'è dal primo secondo, con ogni aereo e dalle due parti: sta un po' davanti, sente gli ordini, e se cade ne arriva un altro.
@@ -358,6 +445,7 @@ func prova_il_gregario_attacca_senza_sparire() -> void:
 	for tipo: String in ["sbd", "f4f"]:
 		var b: Battaglia = _apri(4, {"aereo": tipo})
 		var attacchi: int = 0
+		var accanto: int = 0
 		var massimo: float = 0.0
 		var sordo: int = 0
 		for i: int in 150 * 60:
@@ -374,11 +462,13 @@ func prova_il_gregario_attacca_senza_sparire() -> void:
 			if i < 80 * 60:
 				attacchi += int(Ordini.attacca_per_me(b))
 				massimo = maxf(massimo, lui.pos.distance_to(b.giocatore.pos))
-			elif i == 150 * 60 - 1:
-				var ora: float = lui.pos.distance_to(b.giocatore.pos)
-				verifica(ora < 2000.0, "%s: con «copri» torna accanto (%.0f m)" % [tipo, ora])
+			elif i >= 100 * 60:
+				# non un istante solo: mentre si batte per chi gioca prende la rincorsa e per qualche secondo passa i due chilometri (29/12)
+				accanto += int(lui.pos.distance_to(b.giocatore.pos) < 2000.0)
+		verifica(accanto > 50 * 60 * 8 / 10, "%s: con «copri» torna accanto e ci resta (%.0f s su 50)" % [tipo, accanto / 60.0])
 		verifica(attacchi > 5 * 60, "%s: con «attacca» attacca (%.0f s)" % [tipo, attacchi / 60.0])
-		verifica(massimo < Ordini.IN_VISTA + 1000.0, "%s: ma non sparisce (al massimo a %.0f m)" % [tipo, massimo])
+		# richiamato a 3 km si deve ancora girare: se vanno in versi opposti, in sei secondi si allontanano di altri 1400 m
+		verifica(massimo < Ordini.IN_VISTA + 1400.0, "%s: ma non sparisce (al massimo a %.0f m)" % [tipo, massimo])
 		uguale(sordo, 0, "%s: e sente sempre gli ordini" % tipo)
 
 
@@ -410,6 +500,99 @@ func prova_l_obiettivo_degli_altri_non_e_mio() -> void:
 		uguale(inf.tuo(id, b.secondi()), vicino, "%s: di chi è" % id)
 		uguale(inf.fatti - prima[0], int(vicino), "%s: contato solo se c'era (vicino: %s)" % [id, vicino])
 		verifica((inf.punti > prima[1]) == vicino, "%s: punti solo se c'era (vicino: %s)" % [id, vicino])
+
+
+## 28/12: un siluro che manca la nave corre altri quattro minuti, e «scorta gli aerosiluranti fino alla portaerei» restava aperto mentre loro erano già
+## tornati a casa. L'ondata finisce quando l'ultimo siluro ha passato la nave, non quando si ferma
+func prova_la_scorta_finisce_quando_hanno_colpito() -> void:
+	for seme: int in [5, 7]:                      # partite in cui un siluro va a vuoto
+		var b: Battaglia = _apri(seme, {"aereo": "f4f"})
+		var ultimo_lancio: float = -1.0
+		while b.secondi() < 200.0 and not b.infinita.ondate.finita(&"tbf_midway"):
+			var c: ComandiVolo = ComandiVolo.new()
+			b.tieni_dritto(c)
+			_passo(b, c)
+			for e: Evento in b.eventi:
+				if e.tipo == Evento.Tipo.SGANCIO and b.gruppo_di(e.chi) == &"tbf_midway":
+					ultimo_lancio = b.secondi()
+		verifica(ultimo_lancio > 0.0, "seme %d: hanno lanciato" % seme)
+		verifica(b.infinita.ondate.finita(&"tbf_midway") and b.secondi() - ultimo_lancio < 90.0, "seme %d: finito %.0f s dopo l'ultimo siluro" % [seme, b.secondi() - ultimo_lancio])
+
+
+## 28/12: si gioca all'infinito «in modo che il giocatore non se ne deve accorgere». Affondata la Akagi, la portaerei che arriva al suo posto è un'altra: altro
+## nome sullo schermo e altro obiettivo. E il nome è quello della nave, non del modello: la Kirishima non si chiama Haruna, la Enterprise non si chiama Yorktown
+func prova_chi_torna_e_un_altra_nave() -> void:
+	var b: Battaglia = _apri(3, {"aereo": "sbd", "carico": "bombe"}, true)
+	_passo(b, ComandiVolo.new())
+	var nomi: Dictionary[String, int] = {}
+	for d: Dictionary in b._dati["navi"]:
+		verifica((d["nomi"] as Array).size() >= 3 and b.per_nave[StringName(d["id"])].insegna == String(d["id"]).to_upper(), "%s si chiama col suo nome (%s)" % [d["id"], b.per_nave[StringName(d["id"])].insegna])
+		for n: String in d["nomi"]:
+			nomi[n] = nomi.get(n, 0) + 1
+	uguale(nomi.keys().filter(func(n: String) -> bool: return nomi[n] > 1), [], "nessuna nave ha il nome di un'altra")
+	var inf: Infinita = b.infinita
+	var si_chiede: Callable = func() -> Array: return inf.dati["episodi"].filter(func(e: Dictionary) -> bool: return e.has("nome") and e["su"] == ["akagi"] and inf._si_puo(b, e)).map(func(e: Dictionary) -> String: return e["nome"])
+	uguale(si_chiede.call(), ["Akagi"], "si chiede di affondare la Akagi")
+	for i: int in 12:
+		b.colpisci(&"akagi", b.giocatore.id)
+	uguale(si_chiede.call(), [], "affondata, non si chiede più")
+	Riserve.nave(b, &"akagi", Vector3(-13600.0, 0.0, -14200.0), 90.0)
+	uguale(b.per_nave[&"akagi"].insegna, "ZUIHO", "quella che arriva ha un altro nome")
+	uguale(si_chiede.call(), ["Zuiho"], "e l'obiettivo è il suo")
+	var testi: Dictionary = ModoAtollo.testi_obiettivi(b._dati, JSON.parse_string(FileAccess.get_file_as_string("res://dati/modi/testi.json"))["atollo"])
+	uguale(testi["atollo.obiettivo.affonda_akagi_2"]["it"], "Affonda la portaerei Zuiho", "scritto in italiano")
+	for o: Dictionary in b._dati["obiettivi"]:
+		if String(o["id"]).begins_with("affonda_"):
+			verifica(testi.has(o["testo"]), "%s ha il suo testo" % o["id"])
+	var loro: Dictionary = ModoAtollo.testi_obiettivi(_apri(3, {"aereo": "d3a", "carico": "bombe"})._dati, JSON.parse_string(FileAccess.get_file_as_string("res://dati/modi/testi.json"))["atollo"])
+	uguale([loro["atollo.obiettivo.affonda_astoria"]["it"], loro["atollo.obiettivo.affonda_astoria"]["fr"], loro["atollo.obiettivo.affonda_harris"]["it"]],
+		["Affonda l'Astoria", "Coule l'Astoria", "Affonda la Harris"], "l'articolo davanti a una vocale")
+
+
+## 28/12: la radio non racconta che le cose tornano («ne sta arrivando un'altra», «hanno riparato la stazione»)
+func prova_la_radio_non_dice_che_si_ricomincia() -> void:
+	var t: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/modi/testi.json"))["atollo"]
+	var dicono: PackedStringArray = []
+	for k: String in t:
+		for spia: String in ["riparat", "di nuovo in piedi", "funziona di nuovo", "ne sta arrivando"]:
+			if k.begins_with("radio.") and (t[k]["it"] as String).to_lower().contains(spia):
+				dicono.append(k)
+	uguale(dicono, PackedStringArray(), "nessuna frase racconta che è stato rifatto")
+
+
+## 28/12: uno sbarco a tredici chilometri non si fa in tempo a fermarlo, e quando falliva la radio diceva «questa è andata male» a chi non c'era mai stato.
+## E ciò che si è appena distrutto non torna in piedi alle spalle di chi è lì a due passi
+func prova_non_si_chiede_l_impossibile() -> void:
+	var b: Battaglia = _apri(4, {"aereo": "f4f"})
+	while b.secondi() < 20.0 and (b.schiera.sbarchi == null or b.schiera.sbarchi.in_corsa(b, &"mezzi") < 2):
+		_passo(b, ComandiVolo.new())
+	var inf: Infinita = b.infinita
+	var sbarco: Dictionary = inf.episodio("sbarco")
+	verifica(b.schiera.sbarchi.in_corsa(b, &"mezzi") >= 2, "i mezzi stanno correndo")
+	b.giocatore.pos = b.luogo(&"spiaggia") + Vector3(0.0, 400.0, -14000.0)
+	verifica(inf._lontano(b, sbarco) > 12000.0 and not inf._si_puo(b, sbarco), "da lontano non si chiede di fermare lo sbarco (%.0f m)" % inf._lontano(b, sbarco))
+	b.giocatore.pos = b.luogo(&"spiaggia") + Vector3(3000.0, 400.0, 0.0)
+	verifica(inf._si_puo(b, sbarco), "da vicino sì")
+	inf.aperti["difesa"] = "sbarco"
+	for vicino: bool in [false, true]:
+		inf.provato["difesa"] = b.secondi()             # la pista ha appena cercato qualcosa di più vicino: non vuol dire che lui ci sia stato
+		inf.c_era.erase("sbarco")
+		b.giocatore.pos = b.luogo(&"spiaggia") + Vector3(3000.0 if vicino else -14000.0, 400.0, 0.0)
+		inf.aperti["difesa"] = "sbarco"
+		b.storia.stati["sbarco"] = &"fallito"
+		inf._radio_al = -INF
+		b.eventi.clear()
+		inf._episodi(b, b.secondi())
+		uguale(inf.persi, int(vicino), "vicino %s: perso solo se c'era" % vicino)
+		uguale(b.eventi.any(func(e: Evento) -> bool: return e.tipo == Evento.Tipo.RADIO and String(e.nome).contains("male_")), vicino, "vicino %s: la radio ne parla solo se c'era" % vicino)
+	var hangar: Installazione = b.installazioni[&"hangar"]
+	hangar.vivo = false
+	b._cade(hangar, b.giocatore.id)
+	inf.libero_da["hangar"] = -1000.0
+	for m: float in [3500.0, 7000.0]:
+		b.giocatore.pos = hangar.pos - b.giocatore.avanti() * -m + Vector3(0.0, 300.0, 0.0)     # gli volta le spalle
+		inf._terra(b, b.secondi())
+		uguale(b.installazioni[&"hangar"].vivo, m > Riserve.RIFATTO, "a %d m di spalle" % m)
 
 
 ## gli obiettivi sono facoltativi e stanno aperti insieme, uno per lettera, come in una partita a conquista: si va dove si vuole, e chi li
@@ -625,7 +808,7 @@ func _in_acqua(nome: String) -> void:
 		var dove: PackedVector2Array = []
 		for p: Array in [f["inizio"], f["base"], f.get("punto", f.get("largo"))] + (f["rinascono"] as Array):
 			dove.append(Vector2(p[0], p[1]))
-		for k: int in (16 if f.has("punto") else 0):
+		for k: int in (16 if f["compito"] == "pattuglia" else 0):      # chi è schierato gira attorno al suo posto: prova_le_flotte_girano_solo_sul_mare
 			for quanto: float in [0.5, 1.0]:
 				dove.append(Vector2(f["punto"][0], f["punto"][1]) + Vector2.from_angle(TAU * k / 16.0) * float(f["raggio_m"]) * quanto)
 		for p: Vector2 in dove:
@@ -680,7 +863,7 @@ func prova_chi_entra_si_vede() -> void:
 func prova_la_guerra_sulle_isole() -> void:
 	var b: Battaglia = _apri(5)
 	var tutti: Array[Veicolo] = b.schiera.veicoli.duplicate()
-	verifica(tutti.size() >= 14 and tutti.size() <= 24, "tanti, ma nel tetto dell'iPhone (%d)" % tutti.size())
+	verifica(tutti.size() >= 26 and tutti.size() <= 30, "tanti, ma nel tetto dell'iPhone (%d)" % tutti.size())
 	var bagnati: PackedStringArray = []
 	var dove: Dictionary[int, Vector3] = {}
 	for x: Veicolo in tutti:

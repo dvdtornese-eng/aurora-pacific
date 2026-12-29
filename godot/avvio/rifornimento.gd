@@ -51,6 +51,7 @@ func giro() -> void:
 		_da_chiedere.erase(n)
 		_in_viaggio.append(n)
 		Pacchetti.chiedi(n)
+	_metti_sagome()
 	_vesti_uno()
 	if _da_chiedere.is_empty() and _in_viaggio.is_empty() and _caduti.is_empty() and not viste.values().any(func(v: VistaMezzo) -> bool: return v.sagoma):
 		queue_free()
@@ -66,8 +67,19 @@ func _distanza(v: VistaMezzo) -> float:
 	return d if d < INF else 0.0
 
 
-## il pacchetto della sagoma più vicina fra quelle arrivate a tiro; poi ciò che non è di un mezzo (il volto). Vuoto: per ora niente
+## chi è comparso senza nemmeno la sagoma la riceve appena c'è
+func _metti_sagome() -> void:
+	for v: VistaMezzo in viste.values():
+		if v.senza_niente():
+			v._metti_sagoma()
+
+
+## prima le sagome che mancano (pesano poco, e senza non si vede niente); poi il pacchetto della sagoma più vicina fra quelle arrivate
+## a tiro; poi ciò che non è di un mezzo (il volto). Vuoto: per ora niente
 func _piu_urgente() -> StringName:
+	for n: StringName in _da_chiedere:
+		if String(n).ends_with(Taglio.LONTANO):
+			return n
 	var scelto: StringName = &""
 	var meglio: float = INF
 	for v: VistaMezzo in viste.values():
