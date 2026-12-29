@@ -611,7 +611,7 @@ func _cadra(e: Evento, lui: Mezzo, quando: float) -> void:
 		_ultimo_schizzo = -1.0e12
 		_schizzi.clear()
 	var quota: float = lui.pos.y - maxf(_suolo(lui.pos), 0.0)
-	var fila: float = float(hash([e.chi, roundi(e.pos.x), roundi(e.pos.z), floori(quando / 0.5)]) & 0xffff) / 65535.0
+	var fila: float = float(hash([e.chi, roundi(e.pos.x), roundi(e.pos.z), floori(quando / 0.5)]) & 0xffff) / 65536.0   # mai 1: sopra SCHIZZI_FINO_A nemmeno uno
 	if quando - _ultimo_schizzo < SCHIZZI_OGNI or fila < smoothstep(SCHIZZI_FINO_A.x, SCHIZZI_FINO_A.y, quota):
 		return
 	_ultimo_schizzo = quando
