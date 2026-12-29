@@ -6,7 +6,6 @@ extends "res://interfaccia/hud/pezzo.gd"
 ## gioco resta fermo, così chi vola ritrova la scena prima di riprendere i comandi.
 
 signal chiusa
-signal modifica          ## toccato «Modifica la scena»
 
 const Minimappa := preload("res://interfaccia/hud/minimappa.gd")
 const Strumento := preload("res://interfaccia/hud/strumento.gd")
@@ -36,7 +35,6 @@ var mete: PackedVector2Array = []      ## nelle missioni, dove andare e che cosa
 var luoghi: Array = []                 ## nomi scritti nello scenario: { nome, pos [x, z] }
 var piste: Array[PackedVector2Array] = []
 var in_chiusura: bool = false
-var regia: bool = false                 ## sul sito, nella Battaglia aperta: c'è il tasto che porta alla Regia
 var _terra: ColorRect = ColorRect.new()
 var _fuori: ShaderMaterial = null      ## il terreno della carta piccola, coi suoi rilievi
 var _t: float = 0.0
@@ -113,10 +111,6 @@ func _input(e: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if _t >= SORDO_S:
-		if (e is InputEventScreenTouch or e is InputEventMouseButton) and tasto().has_point(e.position / k):
-			set_process_input(false)     # si va alla Regia: la mappa resta lì finché la pagina cambia
-			modifica.emit()
-			return
 		in_chiusura = true
 		_t = 0.0
 
@@ -208,16 +202,6 @@ func _nord(p: Vector2) -> void:
 	scritta("N" if Traduzioni.lingua != "ja" else "北", p + Vector2(0, 14), 13, CREMA)
 
 
-## «Modifica la scena»: in piedi sotto la scritta per chiudere, di lato sopra di lei
-func tasto() -> Rect2:
-	if not regia:
-		return Rect2()
-	var b: Rect2 = colonna(true)
-	var d: Vector2 = Vector2(minf(area.size.x - 24.0, 240.0) if in_piedi() else minf(b.size.x - 4.0, 200.0), 44.0)
-	var p: Vector2 = Vector2(area.get_center().x, minf(_c.y + _r + 3.0 * VOCE + 84.0, area.end.y - 24.0)) if in_piedi() else Vector2(b.get_center().x, b.end.y - 64.0)
-	return Rect2(p - d / 2.0, d)
-
-
 ## la colonna libera di lato alla zona, di lato; larga quanto resta
 func colonna(a_destra: bool) -> Rect2:
 	var l: float = _c.x - _r - 14.0 - area.position.x
@@ -253,11 +237,6 @@ func _draw() -> void:
 	anello(io, 15.0, Color(0, 0, 0, 0.5), 3.0)
 	anello(io, 15.0, CREMA, 1.4)
 	_punta(io, avanti, 10.0)
-	if regia:
-		var t: Rect2 = tasto()
-		targa(t, 8.0, 0.7)
-		rett(t, AMBRA, false, 1.4)
-		scritta(Traduzioni.t("EDIT THE SCENE"), t.get_center(), 14, CREMA, t.size.x - 12.0)
 	if in_piedi():
 		var y: float = _c.y + _r + 16.0
 		var largo_l: float = minf(area.size.x - 24.0, 420.0)
@@ -306,7 +285,7 @@ func testi_stretti() -> PackedStringArray:
 		if corpo_per(Traduzioni.t(r[1]), TemaUI.titoli(), 13, posto) < 0:
 			v.append("«%s» non sta nella legenda" % Traduzioni.t(r[1]))
 	var largo_b: float = area.size.x - 20.0 if in_piedi() else colonna(true).size.x
-	for t: String in [_tocca(), quota_massima() if in_piedi() else Traduzioni.t("MAX ALTITUDE")] + ([Traduzioni.t("EDIT THE SCENE")] if regia else []):
+	for t: String in [_tocca(), quota_massima() if in_piedi() else Traduzioni.t("MAX ALTITUDE")]:
 		if corpo_per(t, TemaUI.titoli(), 15, largo_b) < 0:
 			v.append("«%s» non sta di lato alla mappa" % t)
 	return v

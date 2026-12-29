@@ -23,15 +23,12 @@ var _camera: Camera3D
 var _effetto: CompositorEffect       # MARCIA
 var _componi: MeshInstance3D
 var _sagome: Node3D
-var _raggi := Raggi.new()            # raggi crepuscolari fra le nuvole lontane (cielo/raggi.gd)
 var _texture: Array[Texture] = []    # tiene vive le texture passate alla scheda video
 var _ombra_chiave := ""
 static var _ombre: Array[Array] = []  # le ultime ombre disegnate, [chiave, immagine]: come MappaNuvole._fatti
 
 
 func _ready() -> void:
-	_raggi.meteo = meteo
-	add_child(_raggi)
 	Mondo.cambiato.connect(_aggiorna)
 
 
@@ -59,7 +56,6 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 func _attacca() -> void:
 	if _camera == null:
 		return
-	_raggi.camera = _camera
 	if _sagome != null:
 		_sagome.set(&"camera", _camera)
 	if _effetto != null:
@@ -154,7 +150,6 @@ func _aggiorna() -> void:
 		_metti_ombra("%s %s %s %d" % [chiave, Mondo.vento, scenografia, int(MappaNuvole.sgombro())])
 	if _sagome != null:
 		_sagome.call(&"rigenera", nuova)
-	_raggi.rigenera()
 	_segui()
 
 

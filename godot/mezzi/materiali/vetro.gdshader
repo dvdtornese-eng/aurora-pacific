@@ -17,13 +17,6 @@ uniform vec3 tinta : source_color = vec3(0.30, 0.36, 0.38);
 uniform float velo : hint_range(0.0, 1.0) = 0.06;       // polvere e graffi: quanto si vede il vetro di fronte
 uniform float lampo : hint_range(0.0, 8.0) = 2.5;
 uniform float dentro = 0.0;
-// il muso a vetri coi suoi telai (scheda «vetro_muso», B-17E): davanti a muso_z, spicchi attorno all'asse e anelli. Spento: muso_z lontanissimo
-uniform float muso_z = -1000.0;
-uniform float muso_asse_y = 0.0;
-uniform float muso_spicchi = 10.0;
-uniform vec2 muso_anelli = vec2(0.0);
-uniform float muso_velo = 0.18;
-uniform vec3 telaio : source_color = vec3(0.24, 0.25, 0.19);
 
 varying vec4 v_aria;
 varying vec3 v_posto;
@@ -36,28 +29,7 @@ void vertex() {
 }
 
 void fragment() {
-	float nel_muso = step(v_maglia.z, muso_z);
-	float filo = 0.0;
-	if (nel_muso > 0.5) {
-		vec2 q = vec2(v_maglia.x, v_maglia.y - muso_asse_y);
-		float spicchio = atan(q.x, q.y) / 6.28318530718 * muso_spicchi;
-		float d = abs(spicchio - round(spicchio)) * 6.28318530718 / muso_spicchi * length(q);      // m dal montante più vicino
-		d = min(d, min(abs(v_maglia.z - muso_anelli.x), abs(v_maglia.z - muso_anelli.y)));
-		filo = 1.0 - smoothstep(0.014, 0.022, d);
-	}
-	if (filo > 0.5) {
-		// il telaio è di metallo verniciato: pieno, anche quello dall'altra parte del muso
-		vec3 luce = da_foto(telaio) * (sole_colore * 0.45 + cielo_colore(vec3(0.0, 1.0, 0.0)) * 0.55) * (FRONT_FACING ? 1.0 : 0.6);
-#ifdef NEL_BROWSER
-		vec4 esce = uscita_mista(mix(luce, v_aria.rgb, v_aria.a), 1.0, v_aria.rgb);
-		ALBEDO = esce.rgb;
-		ALPHA = 0.96;
-#else
-		ALBEDO = luce;
-		ALPHA = 0.96;
-		FOG = v_aria;
-#endif
-	} else if (!FRONT_FACING) {
+	if (!FRONT_FACING) {
 		if (dentro < 0.5) {
 			discard;
 		}
@@ -86,10 +58,9 @@ void fragment() {
 		// il disco del sole più un alone: col solo disco (mezzo grado o poco più) sul tettuccio non lo si vedeva quasi mai
 		float verso_sole = max(dot(riflesso, sole_dir), 0.0);
 		float sole = (pow(verso_sole, 900.0) + 0.22 * pow(verso_sole, 60.0)) * lampo;
-		float sporco = mix(velo, muso_velo, nel_muso);
-		float copre = clamp(sporco + taglio, 0.0, 0.85);
+		float copre = clamp(velo + taglio, 0.0, 0.85);
 		// il colore si divide per quanto copre: l'alfa di Godot lo rimoltiplica
-		vec3 luce = da_foto(tinta) * sole_colore * sporco * mix(0.35, 1.0, nel_muso) + cielo_colore(vec3(riflesso.x, abs(riflesso.y), riflesso.z)) * taglio + sole_colore * sole;
+		vec3 luce = da_foto(tinta) * sole_colore * velo * 0.35 + cielo_colore(vec3(riflesso.x, abs(riflesso.y), riflesso.z)) * taglio + sole_colore * sole;
 		float a = clamp(max(copre, sole * 0.5), 0.0, 0.95);
 #ifdef NEL_BROWSER
 		// dietro c'è l'abitacolo: scuro

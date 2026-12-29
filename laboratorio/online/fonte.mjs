@@ -1,13 +1,9 @@
 // La pagina su tornil.it: i dati del gioco stanno in dati.mjs (li mette pubblica.mjs), le tue missioni sul sito
-// (azioni studio.* di tornil, solo per l'amministratore). Per chiunque altro il sito risponde 404 e le bozze restano
-// nel suo browser. Stesse funzioni di ../fonte.mjs.
+// (azioni studio.* di tornil, solo per l'amministratore). Stesse funzioni di ../fonte.mjs.
 import DATI, { ELENCO } from './dati.mjs';
 
 const giri = new Map();          // quale salvataggio si è letto: il sito non lascia coprire il lavoro fatto altrove
-let gettone = null, locale = false;
-export const PER_TUTTI = 'Regia: per tutti';                       // la campagna delle scene salvate per chi gioca (godot/avvio/regia.gd)
-const QUI = 'aurora_regia_bozze';                                   // { numero: documento }, solo per chi non è l'amministratore
-const nelBrowser = () => { try { return JSON.parse(localStorage.getItem(QUI)) || {}; } catch { return {}; } };
+let gettone = null;
 
 async function api(azione, corpo, coda = '') {
   if (corpo && !gettone) gettone = (await (await fetch('/api/sessione.php', { cache: 'no-store' })).json()).csrf;
@@ -16,7 +12,7 @@ async function api(azione, corpo, coda = '') {
     : { cache: 'no-store' });
   const j = await r.json().catch(() => null);
   if (r.status === 419) gettone = null;
-  if (!r.ok || !j?.ok) throw Object.assign(new Error(j?.errore || (r.status === 401 ? 'Accedi a tornil.it e ricarica' : `Il sito risponde ${r.status}`)), { stato: r.status });
+  if (!r.ok || !j?.ok) throw new Error(j?.errore || (r.status === 401 ? 'Accedi a tornil.it e ricarica' : `Il sito risponde ${r.status}`));
   return j;
 }
 
@@ -29,29 +25,18 @@ const gioco = percorso => {
 
 export async function elenco() {
   let mie = [], guasto = '';
-  try { mie = (await api('studio.elenco')).missioni; } catch (e) {
-    if (e.stato !== 404) guasto = e.message;
-    else {
-      locale = true;
-      mie = Object.entries(nelBrowser()).map(([id, testo]) => { const d = JSON.parse(testo); return { id: +id, titolo: d.titolo, campagna: d.campagna, capitolo: d.capitolo }; });
-    }
-  }
-  // le scene salvate per chi gioca non stanno fra le bozze: si aprono dalla scena del gioco
-  const tutti = mie.filter(m => m.campagna === PER_TUTTI);
-  mie = mie.filter(m => m.campagna !== PER_TUTTI);
+  try { mie = (await api('studio.elenco')).missioni; } catch (e) { guasto = e.message; }
   return {
     ...ELENCO,
-    perTutti: Object.fromEntries(tutti.map(m => [m.capitolo, { file: `bozze/${m.id}`, pubblicata: m.pubblicata || 0 }])),
     file: [...mie.map(m => `bozze/${m.id}`), ...ELENCO.file],
     titoli: { ...ELENCO.titoli, ...Object.fromEntries(mie.map(m => [`bozze/${m.id}`, m.titolo])) },
     pubblicate: Object.fromEntries(mie.filter(m => m.pubblicata).map(m => [`bozze/${m.id}`, m.pubblicata])),
     campagne: mie.map(m => ({ campagna: m.campagna, capitolo: m.capitolo })),
-    scrive: !guasto, guasto, locale,
+    scrive: !guasto, guasto,
   };
 }
 export async function testo(file) {
   if (!file.startsWith('bozze/')) return gioco(file);
-  if (locale) { const t = nelBrowser()[numero(file)]; if (t === undefined) throw new Error('questa bozza non c’è più'); return t; }
   const r = await api('studio.leggi', null, `&id=${numero(file)}`);
   giri.set(file, r.giro);
   return r.documento;
@@ -63,12 +48,6 @@ export async function binario(percorso) {
   return r.arrayBuffer();
 }
 export async function salva(file, documento, nuovo) {
-  if (locale) {
-    const bozze = nelBrowser(), id = nuovo ? Math.max(0, ...Object.keys(bozze).map(Number)) + 1 : numero(file);
-    bozze[id] = documento;
-    localStorage.setItem(QUI, JSON.stringify(bozze));            // pieno o negato: l'errore arriva a chi salva
-    return `bozze/${id}`;
-  }
   const r = await api('studio.salva', nuovo ? { documento } : { documento, id: numero(file), giro: giri.get(file) });
   const scritto = `bozze/${r.id}`;
   giri.set(scritto, r.giro);

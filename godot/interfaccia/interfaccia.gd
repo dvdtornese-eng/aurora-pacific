@@ -284,10 +284,6 @@ func apri_mappa() -> void:
 	_rilascia()
 	get_tree().paused = true
 	mappa = hud.mappa_intera()
-	var c: Variant = Archivio.conto()      # sul sito, nella Battaglia aperta: da qui si va a cambiare la scena
-	mappa.regia = c is ServizioTornil and (c as ServizioTornil).chiamate.ha_regia() \
-			and Sessione.partita is Battaglia and (Sessione.partita as Battaglia).dati_missione().has("infinita")
-	mappa.modifica.connect(func() -> void: PaginaWeb.apri_studio("modi/%s.json" % ModoAtollo.di_oggi()))
 	add_child(mappa)
 	mappa.chiusa.connect(chiudi_mappa)
 	hud.coperto = true

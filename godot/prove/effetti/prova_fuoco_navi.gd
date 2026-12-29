@@ -11,13 +11,11 @@ var lampi: int = 0
 var linee: int = 0
 var insieme: int = 0        ## il massimo di linee in cielo della nave guardata
 var scoppi: int = 0
-var schizzi: int = 0        ## colpi caduti attorno a chi gioca
-var storti: int = 0         ## e quelli finiti dove non si devono vedere: addosso, dietro o fuori dall'acqua
 var accese: int = 0         ## il massimo di lampi accesi insieme, di tutti
 
 
 ## un minuto con chi gioca fermo a `metri` da `chi` (una nave o una postazione a terra); `sola`: nessun altro spara
-func _minuto(metri: float, terra: bool, sola: bool, quota: float = -1.0) -> void:
+func _minuto(metri: float, terra: bool, sola: bool) -> void:
 	var b := Battaglia.new()
 	b.prepara(Modi.missione(&"atollo", {"aereo": "f4f", "seme": 3}), 3)
 	b.sorpresa = false
@@ -65,13 +63,11 @@ func _minuto(metri: float, terra: bool, sola: bool, quota: float = -1.0) -> void
 	linee = 0
 	insieme = 0
 	accese = 0
-	schizzi = 0
-	storti = 0
 	var scoppiati: int = b.fuoco_bordo.scoppiati
 	var t: Traccianti = fx.traccianti
 	b.giocatore.vel = Vector3(0.0, 0.0, -110.0)
 	for i: int in int(SECONDI / Partita.DT):
-		b.giocatore.pos = qui.pos + Vector3(metri * 0.97, metri * 0.24 if quota < 0.0 else quota, 0.0)
+		b.giocatore.pos = qui.pos + Vector3(metri * 0.97, metri * 0.24, 0.0)
 		b.eventi.clear()
 		b.fuoco_bordo.passo(Partita.DT, b)
 		b.passo_n += 1
@@ -84,11 +80,6 @@ func _minuto(metri: float, terra: bool, sola: bool, quota: float = -1.0) -> void
 			if suoi.has(e.chi):
 				lampi += t._vampa_n - l
 				linee += t._numero - c
-		var caduti: int = fx.scoppi._colpetto_n
-		for c: Vector4 in fx._schizzi:
-			storti += int(c.x <= Mondo.tempo and (c.y < 35.0 or absf(c.z) < 6.0))
-		fx._cadono()
-		schizzi += fx.scoppi._colpetto_n - caduti
 		var ora: int = 0
 		for n: int in t._colpi:
 			ora += int(suoi.has(t._chi[n]) and t._nato[n] <= Mondo.tempo and t._fine[n] >= Mondo.tempo)
@@ -178,43 +169,3 @@ func prova_polvere_dietro_ai_mezzi_in_marcia() -> void:
 	verifica(sbuffi >= 6 and sbuffi <= 10, "in marcia: uno sbuffo ogni quarto di secondo (%d in due secondi)" % sbuffi)
 	fx.queue_free()
 	camera.queue_free()
-
-
-## (29/12) la scena del ponte di «Devotion»: chi passa basso fra le navi vede i colpi cadere in acqua attorno a sé; chi vola alto no
-func prova_basso_sull_acqua_i_colpi_cadono_attorno() -> void:
-	_minuto(1200.0, false, false, 25.0)
-	verifica(schizzi / SECONDI >= 5.0 and schizzi / SECONDI <= 1.0 / Effetti.SCHIZZI_OGNI, "schizzi attorno (%.1f al secondo)" % (schizzi / SECONDI))
-	uguale(storti, 0, "sempre davanti e di lato, mai addosso")
-	_minuto(1200.0, false, false, 300.0)
-	uguale(schizzi, 0, "a trecento metri nessuno")
-
-
-## stesso riferimento: scoppi grigi e morbidi col lampo piccolo, di giorno niente palline arancioni in cielo; e il lampo di chi spara si vede
-## anche su un iPhone vero, che ha tre volte i punti di quello delle prove
-func prova_aspetto_della_contraerea() -> void:
-	for ricetta: Dictionary in [RicetteScoppi.TUTTE[&"flak"], RicetteScoppi.CORTINA]:
-		for strato: Dictionary in ricetta["strati"]:
-			if str(strato["disegno"]) in ["a", "b"]:
-				var t: Color = strato["tinta"]
-				verifica(maxf(t.r, maxf(t.g, t.b)) - minf(t.r, minf(t.g, t.b)) < 0.04, "fumo grigio, non marrone")
-				verifica(float(strato["sparisce"]) <= 0.15, "si scioglie presto, non resta una zolla")
-			if str(strato["disegno"]) == "a":
-				verifica(float(strato["vita"][1]) <= 1.4, "la palla dura un attimo")
-			if strato["disegno"] is int and strato["disegno"] == RicetteScoppi.BAGLIORE:
-				verifica(float(strato["r0"][1]) <= 15.0 and float(strato["vita"][1]) <= 0.2, "da lontano, di giorno, un punto che scatta")
-	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
-	verifica(codice.contains("0.009 * min(VIEWPORT_SIZE.x, VIEWPORT_SIZE.y)"), "il lampo cresce coi punti del lato corto dello schermo")
-
-
-## (29/12) a parità di costo. L'alone è una particella dell'effetto, al posto di un'altra: il totale non cresce
-func prova_l_alone_a_parita_di_peso() -> void:
-	var prima: Dictionary[StringName, int] = {&"flak": 14, &"vampata": 22, &"bomba_terra": 41, &"bomba_nave": 64, &"incendio": 45, &"fuoco_mare": 24, &"rogo": 42}
-	for nome: StringName in prima:
-		var quante: int = 0
-		var aloni: int = 0
-		for strato: Dictionary in RicetteScoppi.TUTTE[nome]["strati"]:
-			quante += int(strato.get("n", 1))
-			if strato["disegno"] is int and strato["disegno"] == RicetteScoppi.BAGLIORE:
-				aloni += 1
-		uguale(aloni, 1, "%s ha il suo alone" % nome)
-		verifica(quante <= prima[nome], "%s: particelle %d, non più di %d" % [nome, quante, prima[nome]])

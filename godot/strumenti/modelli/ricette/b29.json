@@ -1,16 +1,5 @@
 {
  "id": "b29",
- "ritocchi_pelle": [
-  {
-   "_": "la paratia dietro i piloti era nera: voltandosi dalla cabina non si vedeva altro. Verde zinco, liscia",
-   "scatola": [[-1.45, 1.45], [-1.5, 1.4], [-7.9, -7.76]],
-   "verso": [0, 0, -1],
-   "fai": "vernicia",
-   "colore": "#6E7856",
-   "ruvido": 0.8,
-   "rilievo": false
-  }
- ],
  "nome": "Boeing B-29 Superfortress",
  "origine": {
   "file": "boeing-b-29-superfortress_aperto.glb",

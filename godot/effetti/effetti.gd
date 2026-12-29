@@ -38,12 +38,6 @@ const PASSA_S: float = 0.12                ## la linea continua un attimo oltre 
 const CORTINA_DA_M: float = 700.0        ## oltre questi metri da chi guarda uno scoppio contraereo è un punto della cortina
 const SCOPPIO_INTERO_M: float = 260.0    ## più vicino di così lo scoppio è un effetto intero, con schegge e luce
 const SCOPPIO_NELLA_CORTINA: float = 0.3 ## le particelle della cortina sono grandi per vedersi a 5 km: qui tornano grandi come nell'effetto intero
-## (29/12) la contraerea come nella scena del ponte di «Devotion». Chi vola basso si vede cadere i colpi attorno: file di schizzi
-## nell'acqua (sabbia sulla terra) davanti e di lato, mai sul mirino. Solo da vedere: sono i colpi che il nucleo ha già sparato e mancato
-const SCHIZZI_FINO_A: Vector2 = Vector2(35.0, 120.0)    ## m di quota: tutti sotto la prima, nessuno sopra la seconda
-const SCHIZZI_OGNI: float = 0.07                        ## s fra due schizzi, con quante navi si vuole
-const SCHIZZI_AVANTI: Vector2 = Vector2(45.0, 260.0)    ## m davanti a lui
-const SCHIZZI_DI_LATO: Vector2 = Vector2(9.0, 70.0)     ## m di lato
 const DA_MOSTRARE: Array[StringName] = [&"scie", &"feriti", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce", &"veicoli", &"fari"]
 
 var armi: ArmiViste = ArmiViste.new()
@@ -69,8 +63,6 @@ var _cielo: Node
 var _da_spegnere: Dictionary[int, float] = {}      ## id -> ora del mondo
 var _tipi: Dictionary[int, Rottami.Tipo] = {}      ## il modello tagliato di ogni aereo visto: resta anche quando l'aereo non c'è più
 var _interi: Dictionary[int, int] = {}             ## per chi ha perso qualcosa: i pezzi che ha ancora
-var _schizzi: Array[Vector4] = []                  ## colpi di navi e terra che cadono attorno a chi gioca: (ora del mondo, avanti, di lato, grandezza)
-var _ultimo_schizzo: float = -1.0e12
 var _arrivi: Array[Array] = []                     ## pezzi in volo: [ora del mondo, dove, raggio, è terra]
 var _siluri: Dictionary[int, bool] = {}            ## quelli che corrono e di cui si è vista la sagoma in scena
 var _fumano: Dictionary[int, bool] = {}       ## i razzi col motore acceso
@@ -188,7 +180,6 @@ func stacco(p: Partita) -> void:
 	for x: Node3D in [scoppi, traccianti, nastri, luci, chiazze, scie]:
 		x.call(&"svuota")
 	_arrivi.clear()
-	_schizzi.clear()
 	_botte.clear()
 	_in_cielo.clear()
 	_ultima.clear()
@@ -218,7 +209,6 @@ func svuota() -> void:
 	_tipi.clear()
 	_interi.clear()
 	_arrivi.clear()
-	_schizzi.clear()
 	_botte.clear()
 	_in_cielo.clear()
 	_ultima.clear()
@@ -278,7 +268,6 @@ func fotogramma(_delta: float) -> void:
 		if not _tipi.has(chi):
 			danni.conosci(_tipo(chi))
 	danni.fotogramma()
-	_cadono()
 	for a: Array in _arrivi.duplicate():
 		if Mondo.tempo >= a[0]:
 			_arrivi.erase(a)
@@ -603,38 +592,6 @@ func _linea(e: Evento, pezzo: Mezzo, a: ArmiViste.Vista, tipo: StringName, nato:
 		traccianti.spara(_sul_mezzo(e, &"bocche"), e.vel + e.verso.normalized() * a.velocita, dura + oltre, tipo, e.chi, k, nato, volo - dura)
 
 
-## Un colpo tirato a chi vola basso cadrà lì attorno all'ora `quando`. I colpi di una raffica cadono in fila: stesso lato, stessa distanza
-func _cadra(e: Evento, lui: Mezzo, quando: float) -> void:
-	if _ultimo_schizzo > quando + 5.0:          # nel replay il tempo torna indietro
-		_ultimo_schizzo = -1.0e12
-		_schizzi.clear()
-	var quota: float = lui.pos.y - maxf(_suolo(lui.pos), 0.0)
-	var fila: float = float(hash([e.chi, roundi(e.pos.x), roundi(e.pos.z), floori(quando / 0.5)]) & 0xffff) / 65535.0
-	if quando - _ultimo_schizzo < SCHIZZI_OGNI or fila < smoothstep(SCHIZZI_FINO_A.x, SCHIZZI_FINO_A.y, quota):
-		return
-	_ultimo_schizzo = quando
-	var lato: float = lerpf(SCHIZZI_DI_LATO.x, SCHIZZI_DI_LATO.y, fposmod(fila * 7.13, 1.0) ** 1.5) * (1.0 if fposmod(fila * 31.7, 1.0) < 0.5 else -1.0)
-	var trema: float = fposmod(quando * 91.7, 1.0) - 0.5
-	_schizzi.append(Vector4(quando, lerpf(SCHIZZI_AVANTI.x, SCHIZZI_AVANTI.y, fposmod(fila * 3.77, 1.0)) + trema * 10.0, lato + trema * 3.0, 1.35 + trema * 0.7))
-
-
-## i colpi caduti adesso: il posto si conta da dov'è chi gioca in questo momento, così sono sempre dove guarda
-func _cadono() -> void:
-	var lui: VistaMezzo = viste.get(aerei.giocatore)
-	for i: int in range(_schizzi.size() - 1, -1, -1):
-		var c: Vector4 = _schizzi[i]
-		if Mondo.tempo < c.x:
-			continue
-		_schizzi.remove_at(i)
-		if lui == null or not lui.mezzo.vivo:
-			continue
-		var avanti := Vector3(lui.mezzo.vel.x, 0.0, lui.mezzo.vel.z).normalized()
-		var qui: Vector3 = lui.mezzo.pos + avanti * c.y + avanti.cross(Vector3.UP) * c.z
-		var suolo: float = _suolo(qui)
-		qui.y = maxf(suolo, 0.0)
-		scoppi.colpetto(&"terra" if suolo > 0.05 else &"mare", qui, c.w, Vector3.UP, Vector3.ZERO, qui.y, 1.6)
-
-
 ## Le bocche di tutte le canne di quest'arma, come le ha il nucleo: sparano insieme, ognuna dalla sua (Davide, 24/12).
 ## Vuoto per torrette, navi e terra, e se il colpo (`locale`) non viene da una di queste bocche
 func _canne(v: VistaMezzo, arma: StringName, locale: Vector3) -> PackedVector3Array:
@@ -714,8 +671,6 @@ func _sparo(e: Evento) -> void:
 		traccianti.vampa_fissa(e.pos, e.verso, tipo, lampo)
 		if not solo_lampo:
 			_linea(e, pezzo, a, tipo, nato, lui.mezzo.pos if su_di_lui else Vector3.INF, k)
-		if su_di_lui:
-			_cadra(e, lui.mezzo, nato + e.pos.distance_to(lui.mezzo.pos) / a.velocita)
 		return
 	if v != null:
 		traccianti.vampa(v, locale, tipo, lampo)

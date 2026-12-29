@@ -258,8 +258,6 @@ func disponi() -> void:
 	_posto(caduta, Rect2(Vector2.ZERO, dim))
 	_posto(segni_viste, Rect2(Vector2.ZERO, dim))
 	segni.pochi = a_tocco
-	var taglia: int = 0 if telefono else (1 if a_tocco else 2)     # telefono, tablet, computer
-	segni.taglia = taglia
 	stick.k = k
 	stick.size = Vector2(128, 128) * k
 
@@ -285,7 +283,7 @@ func disponi() -> void:
 
 	# la carta coi tre quadranti attaccati. Col tocco sta in alto, dalla parte dove il pollice che vola non arriva: sotto la leva
 	# virtuale sparirebbe (22/12: anche sui tablet). Senza tocco, in basso a sinistra come sul cruscotto
-	var raggi: Vector2 = (RAGGI_APERTA if aperta and dim.x >= 340.0 else RAGGI)[taglia]
+	var raggi: Vector2 = (RAGGI_APERTA if aperta and dim.x >= 340.0 else RAGGI)[0 if telefono else (1 if a_tocco else 2)]
 	_base_carta = raggi
 	var pausa_sopra: bool = stretto or not a_tocco
 	if grande:

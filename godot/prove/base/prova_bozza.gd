@@ -127,31 +127,6 @@ func _edifici() -> int:
 	return (ModoAtollo.scenario("midway")["edifici"] as Array).size()
 
 
-## ciò che «Salva» nella Regia tiene (le sole differenze, `regia_midway.json`: AGGIORNA=1 node laboratorio/prova.mjs) cambia la
-## Battaglia aperta di chi gioca; ritirato o guasto, vale quella del gioco
-func prova_la_scena_salvata_nella_regia_si_gioca_e_si_ritira() -> void:
-	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://prove/base/regia_midway.json"))
-	SceneSalvate.cambi = {}
-	SceneSalvate._letto = true
-	SceneSalvate._pronti.clear()
-	var del_gioco: Dictionary = ModoAtollo.scenario("midway")
-	SceneSalvate.cambi = {"midway": f["cambi"]}
-	var q: Dictionary = ModoAtollo.scenario("midway")
-	uguale(q["ambiente"]["ora"], 12.0, "l'ora salvata")
-	uguale(q["flotte"][0]["navi"][0]["posto"], [321.0, 123.0], "la nave spostata")
-	verifica(not (q["edifici"] as Array).any(func(e: Dictionary) -> bool: return e["id"] == f["via"]), "l'edificio tolto non c'è più")
-	verifica((q["edifici"] as Array).any(func(e: Dictionary) -> bool: return e["id"] == "hangar_caccia"), "manca l'hangar aggiunto")
-	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f6f", "seme": 3, "scenario": "midway"})
-	uguale(float(m["ambiente"]["ora"]), 12.0, "la battaglia non parte con l'ora salvata")
-	SceneSalvate.cambi = {"midway": {"flotte": "rotto"}}
-	SceneSalvate._pronti.clear()
-	var guasta: Dictionary = ModoAtollo.scenario("midway")
-	verifica(guasta["flotte"] is Array and guasta["flotte"].size() == (del_gioco["flotte"] as Array).size(), "una modifica guasta non si gioca")
-	SceneSalvate.cambi = {}
-	SceneSalvate._pronti.clear()
-	uguale((ModoAtollo.scenario("midway")["edifici"] as Array).size(), (del_gioco["edifici"] as Array).size(), "torna quella del gioco")
-
-
 func prova_lo_scenario_dello_studio_schiera_la_battaglia_aperta() -> void:
 	var testo: String = FileAccess.get_file_as_string(SCENARIO)
 	var q: Dictionary = Bozza.scenario(testo)

@@ -70,7 +70,7 @@ static func _vesti(radice: Node, scheda: SchedaMezzo, livrea: String, telefono: 
 			var suo: Material = n.mesh.surface_get_material(i)
 			var nome: String = suo.resource_name if suo != null else "vernice"
 			if nome == "vetro":
-				n.set_surface_override_material(i, _vetro(scheda))
+				n.set_surface_override_material(i, _vetro())
 				n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			else:
 				var gira: float = mozzo_di(scheda) if String(n.name).begins_with("Elica") else 0.0
@@ -150,21 +150,12 @@ static func _opaca() -> Texture2D:
 	return _neutra
 
 
-## il vetro è uno per tutti, tranne per chi ha un muso a vetri coi telai (scheda «vetro_muso»: z, asse_y, spicchi, anelli, velo)
-static func _vetro(scheda: SchedaMezzo) -> Material:
-	var muso: Dictionary = scheda.grezza.get("vetro_muso", {})
-	var chiave: String = "vetro" if muso.is_empty() else "vetro|" + scheda.id
-	if not _fatti.has(chiave):
+static func _vetro() -> Material:
+	if not _fatti.has("vetro"):
 		var m: ShaderMaterial = ShaderMaterial.new()
 		m.shader = VETRO
-		if not muso.is_empty():
-			m.set_shader_parameter(&"muso_z", float(muso["z"]))
-			m.set_shader_parameter(&"muso_asse_y", float(muso["asse_y"]))
-			m.set_shader_parameter(&"muso_spicchi", float(muso["spicchi"]))
-			m.set_shader_parameter(&"muso_anelli", Vector2(float(muso["anelli"][0]), float(muso["anelli"][1])))
-			m.set_shader_parameter(&"muso_velo", float(muso["velo"]))
-		_fatti[chiave] = m
-	return _fatti[chiave]
+		_fatti["vetro"] = m
+	return _fatti["vetro"]
 
 
 ## Nel browser la vernice si illumina da sé col cielo del mondo (mezzi/materiali/browser.gdshaderinc). In una sala chiusa, con luci e

@@ -1,7 +1,5 @@
 // La pagina del laboratorio: scegli un file, trascina, cambia, salva.
 import { riscrivi } from './json.mjs';
-import { differenze, applica } from './differenze.mjs';
-import { disegnoCielo } from './cielo.mjs';
 import { leggi, controlla, tempi, genereFile, contenuto } from './modello.mjs';
 import { IMPOSTAZIONI, TEMPO } from './regole.mjs';
 import { nuovaMissione, nemiciPer, obiettiviPer, SENZA_NEMICI, QUANTI_NEMICI, BRAVURA } from './nuova.mjs';
@@ -50,45 +48,10 @@ async function avvia() {
   // un file guasto non lascia la pagina vuota: si apre la prima missione del gioco
   await apri(primo).catch(async e => { messaggio(`Non si apre: ${e.message}`); $('#file').value = s.elenco.file.find(f => !f.startsWith('bozze/')); await apri($('#file').value); });
   if (s.elenco.guasto) messaggio('Le tue missioni non si leggono: ' + s.elenco.guasto);
-  if (!foto) guida();
-}
-/** la prima volta si spiega in quattro righe che cosa si fa qui */
-function guida() {
-  try { if (localStorage.getItem('aurora_regia_guida')) return; } catch { return; }
-  $('#guida-qui').hidden = !s.elenco.locale;
-  $('#guida-tutti').hidden = !!s.elenco.locale;
-  $('#guida').onclose = () => localStorage.setItem('aurora_regia_guida', '1');
-  $('#guida').showModal();
-}
-
-// ---- «Salva» per chi gioca: le scene del gioco cambiate qui valgono per tutti (godot/avvio/scene_salvate.gd) ----
-/** vero se «Salva» cambia la scena per chi la gioca: oggi la Battaglia aperta, aperta dall'amministratore sul sito */
-const perTutti = () => !!fonte.pubblica && !s.elenco.locale && s.scrive && !s.bozza && genereFile(s.doc) === 'battaglia';
-const salvata = () => s.elenco.perTutti?.[s.base];
-async function salvaPerTutti() {
-  if (scenarioRotto()) { $('#controlli').open = true; messaggio('Non salvata: prima correggi gli errori.'); return false; }
-  const r = salvata(), documento = bozzaNuova('Battaglia aperta', s.base,
-    { campagna: fonte.PER_TUTTI, capitolo: s.base, cambi: differenze(s.originale, s.doc) ?? {}, scenario: s.doc });
-  const file = await scrivi(r?.file, JSON.stringify(documento), !r);
-  if (!file) return false;
-  (s.elenco.perTutti ||= {})[s.base] = { file, pubblicata: r?.pubblicata || 0 };
-  try { salvata().pubblicata = await fonte.pubblica(file); }
-  catch (e) { messaggio('Non salvata: ' + e.message); return false; }
-  s.testo = s.salvato = riscrivi(s.testo, s.doc);
-  bottoni(); tastoSalva();
-  messaggio('Salvata: da adesso la Battaglia aperta si gioca così.');
-  return true;
-}
-async function originale() {
-  if (!confirm('La Battaglia aperta torna quella del gioco, per chi la gioca. Vado?')) return;
-  try { await fonte.ritira(salvata().file); } catch (e) { return messaggio('Non riuscito: ' + e.message); }
-  salvata().pubblicata = 0;
-  await apri(s.file);
-  messaggio('Tornata l’originale.');
 }
 
 const opzioneFile = f => new Option(
-  f.startsWith('bozze/') ? `${s.elenco.pubblicate?.[f] ? 'pubblicata' : 'bozza'}: ${s.elenco.titoli?.[f] || f}` : f === 'modi/midway.json' ? 'Battaglia aperta' : f.startsWith('modi/') ? `scenario ${f.slice(5, -5)}` : s.elenco.titoli?.[f] || f, f);
+  f.startsWith('bozze/') ? `${s.elenco.pubblicate?.[f] ? 'pubblicata' : 'bozza'}: ${s.elenco.titoli?.[f] || f}` : f.startsWith('modi/') ? `scenario ${f.slice(5, -5)}` : s.elenco.titoli?.[f] || f, f);
 
 async function apri(file) {
   window.pronto = false;
@@ -102,16 +65,6 @@ async function apri(file) {
   s.base = s.bozza?.base || file.split('/').pop().slice(0, -5);
   // la missione di partenza: le impostazioni «rispetto all'origine» si misurano da lei (una missione nuova: da com'è salvata)
   s.origine = genereFile(s.doc) !== 'missione' ? null : s.bozza?.nuova ? structuredClone(s.doc) : s.bozza ? await fonte.dato(`campagna/missioni/${s.base}.json`) : contenuto(JSON.parse(s.testo));
-  // una scena del gioco salvata per chi gioca si riapre com'è adesso per loro
-  s.originale = null;
-  if (perTutti()) {
-    s.originale = structuredClone(s.doc);
-    const r = salvata();
-    if (r) {
-      const scritta = JSON.parse(await fonte.testo(r.file));     // anche se ritirata: serve a poterla riscrivere
-      if (r.pubblicata) { s.doc = applica(s.doc, scritta.cambi || {}); s.testo = riscrivi(testo, s.doc); }
-    }
-  }
   s.testi = { ...s.bozza?.testi };
   s.radio = structuredClone(s.bozza?.radio || {});
   s.apertura = structuredClone(s.bozza?.apertura === 'originale' ? 'originale' : s.bozza?.apertura?.riprese ? { riprese: s.bozza.apertura.riprese } : null);
@@ -161,7 +114,7 @@ function rileggi() {
 }
 
 function tastoSalva() {
-  $('#salva').textContent = !s.scrive || perTutti() ? 'Salva' : !s.bozza ? 'Salva come copia' : cambiata() ? 'Salva' : 'Salvato';
+  $('#salva').textContent = !s.scrive ? 'Salva' : !s.bozza ? 'Salva come copia' : cambiata() ? 'Salva' : 'Salvato';
 }
 
 function ridisegna() {
@@ -208,20 +161,18 @@ function bottoni() {
   $('#prova').hidden = !missione || !s.scrive;
   $('#copia').hidden = !s.scrive;
   $('#gioca').hidden = !fonte.gioca;
-  $('#pubblica').hidden = !fonte.pubblica || !s.bozza || !s.scrive || !!s.elenco.locale;
-  $('#ritira').hidden = perTutti() ? !salvata()?.pubblicata : !fonte.ritira || !s.elenco.pubblicate?.[s.file];
-  $('#ritira').textContent = perTutti() ? 'Torna all’originale' : 'Ritira';
+  $('#pubblica').hidden = !fonte.pubblica || !s.bozza || !s.scrive;
+  $('#ritira').hidden = !fonte.ritira || !s.elenco.pubblicate?.[s.file];
 }
 /** vero se ciò che c'è sulla carta ora è salvato */
 async function salva(eProva = true) {
   if (!s.scrive) { scarica(); return false; }
-  if (perTutti()) return salvaPerTutti();
   if (!s.bozza) return copiaBozza(); // l'originale non si tocca mai: si salva accanto
   const testo = riscrivi(s.testo, documento());
   if (!await scrivi(s.file, testo)) return false;
   s.testo = s.salvato = testo; s.bozza = JSON.parse(testo); s.doc = contenuto(s.bozza);
   s.scelto = null; s.prima = [];
-  messaggio(s.elenco.locale ? 'Salvato su questo dispositivo' : 'Salvato');
+  messaggio('Salvato');
   rileggi();
   if (eProva && genereFile(s.doc) === 'missione') prova();
   return true;
@@ -351,7 +302,7 @@ const scenarioRotto = () => genereFile(s.doc) === 'battaglia' && controlla(s.doc
 async function gioca() {
   if (scenarioRotto()) { $('#controlli').open = true; return messaggio('Prima correggi gli errori.'); }
   if (s.bozza && cambiata() && !await salva(false)) return;
-  if (!s.bozza && !perTutti() && cambiata() && !await copiaBozza()) return;   // la scena per tutti si prova senza salvarla
+  if (!s.bozza && cambiata() && !await copiaBozza()) return;
   const dentro = { [genereFile(s.doc) === 'missione' ? 'missione' : 'scenario']: s.doc, ...riscritte() };
   fonte.gioca(bozzaNuova(s.bozza?.titolo || s.elenco.titoli?.[s.file] || s.base, s.base, dentro));
 }
@@ -369,7 +320,6 @@ async function pubblica() {
   } catch (e) { messaggio('Non pubblicata: ' + e.message); }
 }
 async function ritira() {
-  if (perTutti()) return originale();
   try { await fonte.ritira(s.file); segnaPubblicata(0); messaggio('Ritirata.'); }
   catch (e) { messaggio('Non ritirata: ' + e.message); }
 }
@@ -577,8 +527,6 @@ function scheda() {
   if (!d) {
     dentro.append(crea('p', { className: 'muto', textContent: 'Tocca un oggetto per cambiarlo, trascinalo per spostarlo. Trascina il mare per girare la carta.' }));
     if (genereFile(s.doc) === 'missione') impostazioni(dentro);
-    else if (genereFile(s.doc) === 'battaglia') cieloScena(dentro);
-    if (perTutti()) dentro.append(crea('p', { className: 'muto', textContent: '«Salva» cambia la Battaglia aperta per chi la gioca. «Torna all’originale» annulla.' }));
     return;
   }
   const o = s.oggetti.find(q => q.dati === d);
@@ -647,35 +595,20 @@ function impostazioni(dentro) {
   else if (s.scrive) dentro.append(crea('p', { className: 'muto', textContent: 'Questa è una missione del gioco e resta com’è: ciò che cambi si salva in una copia.' }));
   if (s.bozza && genereFile(s.doc) === 'missione') campagne(dentro);
   dentro.append(crea('h3', { textContent: 'La missione' }));
-  for (const i of IMPOSTAZIONI) if (!i.se || i.se(s.doc)) impostazione(dentro, i);
+  for (const i of IMPOSTAZIONI) {
+    if (i.se && !i.se(s.doc)) continue;
+    const metti = async v => { segna(); i.metti(s.doc, v, s.origine); if (i.id === 'mappa') await caricaMappa(); rileggi(); };
+    let campo;
+    if (i.tipo === 'scelta') {
+      const valori = typeof i.valori === 'function' ? i.valori(s.elenco.mappe) : i.valori;
+      campo = crea('select', { onchange: e => metti(e.target.value) }, ...valori.map(([v, t]) => new Option(t, v)));
+    } else campo = crea('input', { type: 'number', min: i.min, max: i.max, step: i.passo, onchange: e => { if (e.target.value !== '') metti(Math.min(i.max, Math.max(i.min, +e.target.value))); } });
+    campo.value = i.leggi(s.doc, s.origine);
+    campo.dataset.i = i.id;
+    dentro.append(crea('label', {}, crea('span', { textContent: i.nome }), campo));
+  }
   parole(dentro);
   if (genereFile(s.doc) === 'missione') { radio(dentro); filmato(dentro); }
-}
-
-/** una voce di regole.mjs col suo campo; l'ora è un cursore col disegno del cielo, che segue il dito */
-function impostazione(dentro, i) {
-  const metti = async v => { segna(); i.metti(s.doc, v, s.origine); if (i.id === 'mappa') await caricaMappa(); rileggi(); };
-  let campo;
-  if (i.tipo === 'scelta') {
-    const valori = typeof i.valori === 'function' ? i.valori(s.elenco.mappe) : i.valori;
-    campo = crea('select', { onchange: e => metti(e.target.value) }, ...valori.map(([v, t]) => new Option(t, v)));
-  } else campo = crea('input', { type: i.id === 'ora' ? 'range' : 'number', min: i.min, max: i.max, step: i.passo, onchange: e => { if (e.target.value !== '') metti(Math.min(i.max, Math.max(i.min, +e.target.value))); } });
-  campo.value = i.leggi(s.doc, s.origine);
-  campo.dataset.i = i.id;
-  dentro.append(crea('label', {}, crea('span', { textContent: i.nome }), campo));
-  if (i.id !== 'ora' || !s.doc.ambiente.data) return;
-  const cielo = crea('figure', { id: 'cielo' });
-  const mostra = ora => { const d = disegnoCielo({ ...s.doc.ambiente, ora }); cielo.innerHTML = d.svg; cielo.append(crea('figcaption', { className: 'muto', textContent: d.riga })); };
-  campo.oninput = e => mostra(+e.target.value);
-  mostra(s.doc.ambiente.ora);
-  dentro.append(cielo);
-}
-
-/** ora, sole e tempo di una battaglia: le stesse voci delle missioni */
-function cieloScena(dentro) {
-  dentro.append(crea('h3', { textContent: 'Cielo e tempo' }));
-  for (const i of IMPOSTAZIONI.filter(i => ['ora', 'tempo', 'foschia', 'vento_nodi', 'vento_da'].includes(i.id))) impostazione(dentro, i);
-  dentro.append(crea('p', { className: 'muto', textContent: 'Premi «Gioca» per vederlo in volo.' }));
 }
 
 /** dove sta nelle tue campagne: nel menu del gioco le missioni si raccolgono per campagna e capitolo, in ordine di numero */

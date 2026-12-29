@@ -44,7 +44,6 @@
     {"nome": "fianco_sx", "torretta": "LEFT WINDOW GUN", "occhi": [-1.35, 0.05, 5.71], "asse": [-1, 0, 0], "cos": 0.4},
     {"nome": "fianco_dx", "torretta": "RIGHT WINDOW GUN", "occhi": [1.35, 0.05, 5.71], "asse": [1, 0, 0], "cos": 0.4},
     {"nome": "ventre", "torretta": "VENTRAL GUN", "occhi": [0, -1.65, 5.2], "asse": [0, -0.4, 1], "cos": 0.45},
-    {"nome": "coda", "torretta": "TAIL GUN", "occhi": [0, 0.0, 11.0], "asse": [0, 0, 1], "cos": 0.85},
     {"nome": "puntamento", "tipo": "sgancio", "occhi": [0, -1.2, -6.5]}
  ],
  "sagoma": {

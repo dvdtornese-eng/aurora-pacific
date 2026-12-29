@@ -103,6 +103,3 @@ button, select, summary { touch-action: manipulation; }
   dialog label { min-width: 0; }
   dialog form > h2, dialog form > p, dialog form > .riga { grid-column: 1 / -1; }
 }
-#cielo { margin: 4px 0 10px; }
-#cielo svg { display: block; border-radius: 8px; }
-#scheda input[type=range] { padding: 0; min-height: 34px; }
