@@ -317,7 +317,8 @@ func prova_portaerei_affondate_non_parte_nessuno() -> void:
 
 
 ## 24/12: la battaglia è la scena finale di Midway, già cominciata. Una nave sola brucia (29/12) con la colonna che si vede da lontano, le altre
-## no; per aria c'è già chi attacca, dalle due parti; e la bomba di chi gioca pesa: una sola basta per una nave già in fiamme
+## no; per aria c'è già chi attacca, dalle due parti; e la bomba di chi gioca pesa: due bastano per una portaerei già in fiamme, tre per una
+## intera (Davide, 29/12)
 func prova_comincia_in_piena_battaglia() -> void:
 	var b: Battaglia = _apri(5)
 	_passo(b, ComandiVolo.new())
@@ -330,14 +331,21 @@ func prova_comincia_in_piena_battaglia() -> void:
 	uguale(fuochi, Infinita.FUOCHI.size(), "coi suoi fuochi")
 	for parte: String in ["usa", "giappone"]:
 		verifica(b.infinita.ondate.voli.any(func(v: Ondate.Volo) -> bool: return v.parte == parte and v.stato == &"in_volo"), "%s: un'ondata è già per strada" % parte)
-	b._nave_presa(b.per_nave[&"hiryu"], 1, b.per_nave[&"hiryu"].pos, b.giocatore.id)
+	var hiryu: Nave = b.per_nave[&"hiryu"]
+	b._nave_presa(hiryu, 1, hiryu.pos, b.giocatore.id)
+	verifica(hiryu.integrita < 0.7 and not hiryu.affonda, "una bomba di chi gioca: la Hiryu è ferita e resta a galla")
+	b._nave_presa(hiryu, 1, hiryu.pos, b.giocatore.id)
 	for i: int in Infinita.OGNI:
 		_passo(b, ComandiVolo.new())
-	verifica(b.per_nave[&"hiryu"].fumo_alto and not b.per_nave[&"hiryu"].affonda, "una bomba di chi gioca: la Hiryu brucia e resta a galla")
-	b._nave_presa(b.per_nave[&"hiryu"], 1, b.per_nave[&"hiryu"].pos, b.giocatore.id)
-	verifica(b.per_nave[&"hiryu"].affonda, "una bomba di chi gioca su una portaerei già in fiamme: affonda")
+	verifica(hiryu.fumo_alto and not hiryu.affonda, "con la seconda fa la colonna di fumo e resta a galla")
 	b.ripara(&"kaga")
-	verifica(not b.per_nave[&"kaga"].fumo_alto, "riparata, la Kaga non fuma più")
+	verifica(not kaga.fumo_alto, "riparata, la Kaga non fuma più")
+	b = _apri(5)
+	kaga = b.per_nave[&"kaga"]
+	b._nave_presa(kaga, 1, kaga.pos, b.giocatore.id)
+	verifica(not kaga.affonda, "su una portaerei già in fiamme una bomba sola non basta")
+	b._nave_presa(kaga, 1, kaga.pos, b.giocatore.id)
+	verifica(kaga.affonda, "la seconda l'affonda")
 
 
 ## il compagno c'è dal primo secondo, con ogni aereo e dalle due parti: sta un po' davanti, sente gli ordini, e se cade ne arriva un altro.
