@@ -218,3 +218,57 @@ func prova_l_alone_a_parita_di_peso() -> void:
 				aloni += 1
 		uguale(aloni, 1, "%s ha il suo alone" % nome)
 		verifica(quante <= prima[nome], "%s: particelle %d, non più di %d" % [nome, quante, prima[nome]])
+
+
+## Il fuoco da terra si vede come quello delle navi. Nave, postazione, cannone di un aeroporto e carro:
+## lo stesso lampo, senza sbuffo, una linea al massimo per chi sta a terra; dove arriva il colpo di un carro schizza terra
+func prova_a_terra_come_sulle_navi() -> void:
+	Mondo.scorre = false
+	Mondo.metti_origine(Vector3.ZERO)
+	Mondo.tempo = 100.0
+	var fx: Effetti = (load("res://effetti/effetti.tscn") as PackedScene).instantiate() as Effetti
+	radice.add_child(fx)
+	var camera := Camera3D.new()
+	radice.add_child(camera)
+	fx.imposta_profilo(load("res://profili/mobile.tres") as ProfiloGrafico)
+	fx.imposta_camera(camera)
+	var nave := Nave.new()
+	nave.id = 10
+	nave.classe = &"cacciatorpediniere"
+	var bordo := Batteria.new()
+	bordo.id = 11
+	bordo.a_bordo = nave
+	var terra := Batteria.new()
+	terra.id = 12
+	fx._batterie = [bordo, terra] as Array[Batteria]
+	# una postazione col suo modello in scena: è il caso vero
+	var in_scena := VistaTerra.new()
+	in_scena.mezzo = Batteria.new()
+	in_scena.mezzo.id = 14
+	radice.add_child(in_scena)
+	fx.viste[14] = in_scena
+	var t: Traccianti = fx.traccianti
+	for chi: Array in [[14, &"mitragliere_25"], [14, &"mitragliere_127"], [11, &"tipo99_2"], [12, &"tipo99_2"], [12, &"flak_76"], [13, &"flak_76"], [13, &"tipo99_2"]]:
+		var lampi_prima: int = t._vampa_n
+		var sbuffi_prima: int = t._sbuffo_n
+		var linee_prima: int = t._numero
+		for i: int in 10:
+			var e := Evento.new(Evento.Tipo.SPARO, Vector3(0.0, 3.0, -300.0))
+			e.chi = chi[0]
+			e.nome = chi[1]
+			e.verso = Vector3.RIGHT
+			e.forza = 1.0
+			fx.evento(e)
+		uguale(t._vampa_n - lampi_prima, 10, "%s: un lampo a colpo" % [chi])
+		uguale(t._sbuffo_n, sbuffi_prima, "%s: senza sbuffo" % [chi])
+		if chi[0] != 11:
+			verifica(t._numero - linee_prima <= Effetti.IN_CIELO_TERRA, "%s: una linea al massimo" % [chi])
+	var colpetti: int = fx.scoppi._colpetto_n
+	var cortina: int = fx.scoppi._cortina_n
+	var arriva := Evento.new(Evento.Tipo.COLPO_TERRA, Vector3(0.0, 3.0, -300.0))
+	arriva.nome = &"granata"
+	fx.evento(arriva)
+	verifica(fx.scoppi._colpetto_n > colpetti and fx.scoppi._cortina_n == cortina and fx.scoppi.vivi() == 0, "il colpo di un carro alza terra, non fuoco")
+	in_scena.queue_free()
+	fx.queue_free()
+	camera.queue_free()

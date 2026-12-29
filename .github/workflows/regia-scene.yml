@@ -1,0 +1,40 @@
+# Le scene salvate dalla Regia (regia/scene/): si mettono insieme e si caricano accanto al gioco, senza rifare il gioco.
+name: Pubblica le scene della Regia
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'regia/scene/**'
+      - 'laboratorio/online/scene.mjs'
+      - '.github/workflows/regia-scene.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: pubblica-scene
+  cancel-in-progress: false   # un caricamento FTP non si interrompe a metà
+
+permissions:
+  contents: read
+
+jobs:
+  pubblica:
+    name: Mette insieme e carica
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node laboratorio/online/scene.mjs uscita-scene
+      - name: Carica su Aruba via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOLLO || 'ftps' }}
+          security: loose
+          local-dir: ./uscita-scene/
+          server-dir: ${{ vars.FTP_CARTELLA || secrets.FTP_CARTELLA || '/www.tornil.it/' }}_privato/apps/aurora-pacific-3d/scene/

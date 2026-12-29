@@ -160,7 +160,7 @@ func prova_le_coste_non_sono_un_setaccio() -> void:
 		verifica(riva > tonda * 1.02 and riva < tonda * 1.9, "costa di (%d, %d): %d lati contro %d di un cerchio" % [a[0], a[1], riva, tonda])
 
 
-## Davide, 29/12: «si vede lo scatto dove l'acqua tocca l'isola». La riva entrava in mare con un muretto di 8 metri: ogni punto
+## (29/12) si vedeva lo scatto dove l'acqua tocca l'isola. La riva entrava in mare con un muretto di 8 metri: ogni punto
 ## di terra accanto al mare (a 40 m) resta basso, tranne sotto le pietre dei faraglioni. E anche l'isolotto davanti al vulcano ha le
 ## quote fitte, se no la linea dell'acqua era fatta di spezzoni dritti di 40 m
 func prova_la_riva_entra_in_acqua_senza_muretti() -> void:

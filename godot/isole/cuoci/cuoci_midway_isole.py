@@ -50,7 +50,7 @@ FARAGLIONI = [(7600.0, -1400.0, 150.0, 210.0), (7880.0, -1150.0, 95.0, 130.0), (
               (-3900.0, -18000.0, 150.0, 130.0), (7300.0, -11500.0, 130.0, 110.0), (6500.0, 2600.0, 170.0, 160.0), (-4200.0, 8100.0, 140.0, 120.0),
               (-12200.0, 5900.0, 160.0, 150.0), (-17600.0, -6300.0, 140.0, 130.0), (-15700.0, 1800.0, 120.0, 90.0)]
 # metri di quota al massimo a `d` metri dalla riva: spiaggia che entra in acqua per 50 m, poi il pendio. Senza, i bitorzoli
-# del terreno arrivavano sulla battigia e da vicino erano un muretto tagliato dritto (Davide, 29/12)
+# del terreno arrivavano sulla battigia e da vicino erano un muretto tagliato dritto (29/12)
 def tetto_riva(d):
     d = np.maximum(d, 0.0)
     return 0.4 + 0.055 * np.minimum(d, 50.0) + 0.22 * np.maximum(d - 50.0, 0.0) + 2.0 * np.maximum(d - 150.0, 0.0)
