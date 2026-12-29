@@ -69,6 +69,7 @@ var infinita: Infinita = null                 ## la regia delle battaglie che no
 var resistenza_nuova: bool = false                     ## quanto reggono aerei e navi dal 29/12 (tiro.json «battaglia_aperta»): nella Battaglia aperta, e dove la missione la chiede
 var duello_ravvicinato: bool = false                   ## i nemici ti vengono addosso e restano (29/12): come sopra
 var duello_vivo: bool = false                          ## il duello molto ravvicinato, per ora solo della Battaglia aperta (29/12)
+var vicino: DuelloVicino = DuelloVicino.new()                     ## chi guida i caccia del duello vivo e fa scartare chi è sotto tiro (nucleo/ia/duello.gd)
 var duello: Dictionary                                 ## i suoi numeri e la lente: dati/volo/duello.json
 var limite_bot: bool = false                           ## chi non è chi gioca distrugge al massimo uno su tre (29/12): come sopra
 var _giu_dai_bot: Dictionary[StringName, int] = {}        ## per gruppo, quanti ne hanno distrutti gli altri (bot_puo_finire)
@@ -194,6 +195,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	var campagna: bool = str(_dati.get("id", "")).begins_with("op")
 	resistenza_nuova = infinita != null or bool(regole.get("resistenza_nuova", campagna))
 	duello = DatiAerei.leggi_json("res://dati/volo/duello.json")
+	vicino.prepara()
 	duello_vivo = infinita != null or bool(regole.get("duello_vivo", false))
 	duello_ravvicinato = duello_vivo or bool(regole.get("duello_ravvicinato", campagna))
 	limite_bot = infinita != null or bool(regole.get("limite_bot", campagna))
@@ -671,6 +673,7 @@ func passo(c: ComandiVolo) -> void:
 			Compiti.passo(self, g, DT * DI_RADO)
 		Gesti.muovi(g, secondi())
 	inseguimento.scansa(self)
+	vicino.passo(self)
 	for n: Nave in navi:
 		if infinita == null or n.pos.distance_squared_to(giocatore.pos) < NAVE_LONTANA * NAVE_LONTANA or Ondate.sul_ponte(self, n):
 			Navigazione.passo(self, n, DT)
