@@ -389,7 +389,8 @@ static func _mezzo(cartella: String, elenco: String, tipo: Variant, m: Dictionar
 	if not tipo is String:
 		return false
 	var ripiego: Variant = (m.get("ripiego_modelli", {}) as Dictionary).get(tipo)
-	return (_scheda(cartella, tipo) or tipo in SENZA_SCHEDA or (ripiego is String and _scheda(cartella, ripiego))
+	return (_scheda(cartella, tipo) or tipo in SENZA_SCHEDA or (cartella == "edifici" and VistaParcheggio.ha(StringName(tipo)))
+		or (ripiego is String and _scheda(cartella, ripiego))
 		or (originale.get(elenco, []) as Array).any(func(x: Variant) -> bool: return (x as Dictionary).get("tipo") == tipo))
 
 

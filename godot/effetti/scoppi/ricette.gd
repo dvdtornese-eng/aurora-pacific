@@ -136,7 +136,7 @@ const TUTTE: Dictionary[StringName, Dictionary] = {
 			{"disegno": "b", "n": 3, "vita": [1.7, 2.4], "r0": [12.0, 15.0], "r1": [15.0, 20.0], "posto": 3.0, "schiaccia": 0.6, "alzata": 6.0, "vel": [3.0, 9.0], "cono": 80.0, "attrito": 1.4, "spinta": 2.5, "vento": 0.5, "compare": 0.0, "sparisce": 0.6,
 				"tinta": Color("#6b625a"), "tempo": 1.25, "sotto": 0.8, "cala": 7.0, "emissione": 1.05, "contatto": 1.5, "angolo": [-0.6, 0.6]},
 			{"disegno": LAMPO, "n": 2, "vita": [0.08, 0.11], "r0": [12.0, 14.0], "r1": [19.0, 23.0], "alzata": 4.0, "emissione": 1.9, "giorno": 0.0, "sparisce": 0.4, "angolo": [-0.8, 0.8]},
-			{"disegno": BAGLIORE, "n": 1, "vita": [0.45, 0.55], "r0": [52.0, 58.0], "r1": [36.0, 40.0], "alzata": 6.0, "emissione": 0.5, "giorno": 0.0, "sparisce": 0.1, "tinta": ALONE},
+			{"disegno": BAGLIORE, "n": 1, "vita": [0.45, 0.55], "r0": [28.0, 32.0], "r1": [20.0, 22.0], "alzata": 6.0, "emissione": 0.5, "giorno": 0.0, "sparisce": 0.1, "tinta": ALONE},
 			{"disegno": SCINTILLA, "forma": "scintilla", "n": 19, "vita": [0.6, 1.8], "r0": [0.12, 0.22], "r1": [0.03, 0.05], "vel": [25.0, 70.0], "cono": 75.0, "attrito": 1.0, "spinta": -9.8, "posa": 0.030,
 				"emissione": 1.8, "spegne": 1.6, "giorno": 0.0, "sparisce": 0.6, "tinta": Color(1.0, 0.6, 0.25), "fino_a": 900.0},
 		],
@@ -153,7 +153,7 @@ const TUTTE: Dictionary[StringName, Dictionary] = {
 			{"disegno": "a", "n": 2, "vita": [2.8, 3.3], "r0": [23.0, 27.0], "r1": [30.0, 35.0], "alzata": 5.0, "posto": 2.0, "vel": [2.0, 5.0], "cono": 40.0, "attrito": 1.2, "spinta": 6.5, "vento": 0.6, "compare": 0.0, "sparisce": 0.72, "tinta": Color("#625a55"), "tempo": 1.22, "sotto": 1.1, "cala": 7.0, "emissione": 1.08, "contatto": 1.5, "angolo": [-0.5, 0.5]},
 			{"disegno": "a", "n": 6, "ritardo": [0.04, 0.8], "vita": [1.8, 2.7], "r0": [10.0, 14.0], "r1": [14.0, 20.0], "alzata": 5.0, "posto": 7.0, "vel": [6.0, 16.0], "cono": 85.0, "attrito": 1.4, "spinta": 2.5, "vento": 0.6, "compare": 0.0, "sparisce": 0.7, "tinta": Color("#5e5651"), "tempo": 1.25, "sotto": 1.1, "cala": 7.0, "emissione": 1.0, "contatto": 1.5, "angolo": [-3.1, 3.1]},
 			{"disegno": LAMPO, "n": 2, "vita": [0.09, 0.12], "r0": [13.0, 15.0], "r1": [20.0, 24.0], "alzata": 5.0, "emissione": 1.9, "giorno": 0.0, "sparisce": 0.4, "angolo": [-3.1, 3.1]},
-			{"disegno": BAGLIORE, "n": 1, "vita": [0.60, 0.75], "r0": [62.0, 70.0], "r1": [44.0, 50.0], "alzata": 8.0, "emissione": 0.5, "giorno": 0.0, "sparisce": 0.1, "tinta": ALONE},
+			{"disegno": BAGLIORE, "n": 1, "vita": [0.60, 0.75], "r0": [30.0, 34.0], "r1": [22.0, 25.0], "alzata": 8.0, "emissione": 0.5, "giorno": 0.0, "sparisce": 0.1, "tinta": ALONE},
 			{"disegno": SCINTILLA, "forma": "scintilla", "n": 25, "vita": [0.8, 2.4], "r0": [0.12, 0.24], "r1": [0.04, 0.06], "vel": [28.0, 95.0], "cono": 85.0, "attrito": 1.1, "spinta": -9.8, "posa": 0.030,
 				"emissione": 1.8, "spegne": 1.5, "giorno": 0.0, "sparisce": 0.6, "tinta": Color(1.0, 0.6, 0.25), "fino_a": 1200.0},
 		],
@@ -221,7 +221,7 @@ const TUTTE: Dictionary[StringName, Dictionary] = {
 			{"disegno": "b", "n": 24, "fisso": true, "ritardo": [0.0, 15.0], "a_passo": true, "vita": [15.0, 15.0], "r0": [7.0, 10.0], "r1": [32.0, 44.0], "cresce": 0.6, "posto": 18.0, "schiaccia": 0.1, "alzata": 9.0, "vel": [7.5, 10.5], "cono": 8.0, "attrito": 0.06, "spinta": 0.3, "vento": 0.8,
 				"compare": 0.04, "sparisce": 0.35, "tinta": Color("#1d1a18"), "tinta2": Color("#332e2a"), "opacita": 0.96, "sotto": 1.5, "cala": 9.0, "contatto": 1.5, "angolo": [-3.1, 3.1], "giro": [-0.06, 0.06], "ripete": true},
 			{"disegno": "a", "forma": "asse", "n": 17, "fisso": true, "ritardo": [0.0, 1.7], "a_passo": true, "vita": [1.7, 1.7], "r0": [6.0, 13.0], "r1": [6.0, 13.0], "posto": 22.0, "schiaccia": 0.0, "asse_piega": 0.12, "compare": 0.0, "sparisce": 1.0, "emissione": 1.0, "tinta": Color("#4a3c33"), "contatto": 0.6, "ripete": true},
-			{"disegno": BAGLIORE, "n": 1, "fisso": true, "vita": [1.2, 1.2], "r0": [32.0, 32.0], "r1": [32.0, 32.0], "alzata": 8.0, "emissione": 0.3, "giorno": 0.0, "compare": 0.0, "sparisce": 1.0, "tinta": ALONE, "ripete": true},
+			{"disegno": BAGLIORE, "n": 1, "fisso": true, "vita": [1.2, 1.2], "r0": [20.0, 20.0], "r1": [20.0, 20.0], "alzata": 8.0, "emissione": 0.3, "giorno": 0.0, "compare": 0.0, "sparisce": 1.0, "tinta": ALONE, "ripete": true},
 		],
 	},
 	# aerei parcheggiati ala contro ala: un fuoco per ognuno, in fila; `verso` è la direzione della fila
@@ -323,6 +323,14 @@ const COLPETTI: Dictionary[StringName, Dictionary] = {
 	# dietro a un carro o a una jeep in marcia (veicoli_visti.gd): chiara, bassa, si scioglie in due secondi
 	&"polvere": {"strati": [
 		{"disegno": "b", "primo": 0.3, "n": 1, "vita": [1.5, 2.3], "r0": [0.7, 1.0], "r1": [2.6, 3.8], "vel": [0.6, 1.6], "cono": 40.0, "eredita": 1.0, "attrito": 1.6, "spinta": 0.15, "vento": 0.8, "compare": 0.12, "sparisce": 0.15, "tinta": Color("#80817c"), "opacita": 0.36, "contatto": 0.5, "angolo": [-3.1, 3.1], "giro": [-0.2, 0.2]},
+	]},
+	# sotto un aereo che corre o passa raso (Effetti._raso): a terra la polvere si alza ai lati, sull'acqua una nebbiolina bassa.
+	# `lontano`: chi ci sta dentro con la camera non ne resta accecato
+	&"polverone": {"strati": [
+		{"disegno": "b", "primo": 0.5, "n": 1, "vita": [1.5, 2.4], "r0": [0.9, 1.4], "cresce": 0.7, "r1": [4.2, 6.2], "vel": [3.0, 6.0], "cono": 25.0, "eredita": 0.62, "attrito": 1.1, "spinta": 0.25, "vento": 0.8, "compare": 0.02, "sparisce": 0.2, "tinta": Color("#ab9c7c"), "tinta2": Color("#978a6f"), "opacita": 0.26, "contatto": 0.6, "lontano": 5.0, "angolo": [-3.1, 3.1], "giro": [-0.3, 0.3]},
+	]},
+	&"nebbia_mare": {"strati": [
+		{"disegno": "b", "acqua": true, "primo": 0.72, "n": 1, "vita": [0.9, 1.6], "r0": [1.3, 1.9], "r1": [4.4, 6.4], "vel": [3.0, 6.5], "cono": 25.0, "eredita": 0.68, "attrito": 1.1, "spinta": -0.8, "vento": 1.0, "compare": 0.02, "sparisce": 0.2, "tinta": Color("#f2f6f8"), "opacita": 0.12, "contatto": 0.6, "lontano": 5.0, "angolo": [-3.1, 3.1], "giro": [-0.3, 0.3]},
 	]},
 	# la gomma ferma che tocca e prende di colpo la velocità della pista: uno sbuffo chiaro per ruota (Davide, 16/12)
 	&"gomma": {"strati": [

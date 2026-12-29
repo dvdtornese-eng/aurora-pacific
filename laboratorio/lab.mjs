@@ -17,13 +17,13 @@ import { insieme } from './disegno.mjs';
 const RADICE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATI = join(RADICE, 'godot', 'dati');
 const nomi = (d, est = '') => readdirSync(join(RADICE, 'godot', d)).filter(n => n.endsWith(est) && !n.startsWith('.')).map(n => n.slice(0, n.length - est.length));
+/** gli edifici che il gioco sa disegnare: una cartella per modello, più le file di aerei fermi, che il gioco fa dai modelli degli aerei */
+const edifici = () => [...nomi('mezzi/edifici'), ...[...readFileSync(join(RADICE, 'godot', 'mezzi', 'parcheggio', 'vista_parcheggio.gd'), 'utf8')
+  .match(/^const TIPI\b[^{]*\{([\s\S]*?)^\}/m)[1].matchAll(/&"(\w+)": \[/g)].map(m => m[1])].sort();
 /** la pagina scrive solo bozze: le missioni e gli scenari del gioco non si toccano da qui */
 export const SCRIVIBILI = /^bozze\/[a-z0-9_-]+\.json$/;
 export const BOZZE = join(RADICE, 'laboratorio', 'bozze');
 const bozze = dove => existsSync(dove) ? readdirSync(dove).filter(n => SCRIVIBILI.test(`bozze/${n}`)).sort().map(n => `bozze/${n}`) : [];
-
-/** gli edifici col loro modello, più le file di aerei fermi sulle piazzole, che il gioco compone da sé (mezzi/parcheggio) */
-const EDIFICI = () => [...nomi('mezzi/edifici'), ...new Set(readFileSync(join(RADICE, 'godot/mezzi/parcheggio/vista_parcheggio.gd'), 'utf8').match(/(?<=&")parcheggiat[io]_[a-z0-9]+/g))];
 
 const leggiJson = f => JSON.parse(readFileSync(join(DATI, f)));
 
@@ -50,7 +50,7 @@ export function catalogo(file = elenco().file) {
       return parte ? [{ id, classe, parte }] : [];
     }).map(n => ({ ...n, misura: misura('navi', n.id, 2) })),
     aerei: nomi('dati/aerei', '.json').map(id => { const a = leggiJson(`aerei/${id}.json`); return { id, nome: a.nome || id, parte: a.nazione === 'Giappone' ? 'giappone' : 'usa', ruolo: solito(`aereo ${id}`) || (id === 'pby' ? 'ricognitore' : 'caccia'), misura: misura('aerei', id, 0) }; }),
-    edifici: EDIFICI(),
+    edifici: edifici(),
   };
 }
 
@@ -72,7 +72,7 @@ export function elenco(dove = BOZZE) {
   return {
     modelli, piloti: Object.fromEntries(piloti), campagne: bozze(dove).map(f => { try { const { campagna, capitolo } = JSON.parse(readFileSync(join(dove, f.slice(6)))); return { campagna, capitolo }; } catch { return {}; } }),
     file: [...bozze(dove), ...scenari, ...missioni], titoli,
-    navi: nomi('mezzi/navi'), aerei: nomi('dati/aerei', '.json'), edifici: EDIFICI(),
+    navi: nomi('mezzi/navi'), aerei: nomi('dati/aerei', '.json'), edifici: edifici(),
     terra: nomi('mezzi/terra'), armi: [...nomi('mezzi/terra'), ...nomi('dati/armi', '.json'), 'cannone_navale_127', 'mitragliere'], mappe: nomi('dati/mappe', '.json'),
   };
 }
