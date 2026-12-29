@@ -103,7 +103,12 @@ jobs:
       - name: Esporta e taglia in pacchetti (la partenza, poi ciò che serve a ogni missione)
         id: esporta
         if: steps.cerca.outputs.giro == ''
-        run: node godot/strumenti/pacchetti/confeziona.mjs --in godot-prove/pacchi/web
+        run: |
+          # intanto si scarica il browser della prova di apertura, qui sotto
+          bash godot/strumenti/collaudi/piattaforme/installa-browser.sh chromium > "$RUNNER_TEMP/browser.log" 2>&1 &
+          browser=$!
+          node godot/strumenti/pacchetti/confeziona.mjs --in godot-prove/pacchi/web
+          wait $browser || { tail -15 "$RUNNER_TEMP/browser.log"; echo "::warning::browser di prova non installato"; }
       - uses: actions/cache/restore@v5
         id: brotli
         if: steps.cerca.outputs.giro == ''
@@ -120,7 +125,6 @@ jobs:
       - name: La pagina si apre in un browser vero
         if: steps.cerca.outputs.giro == ''
         run: |
-          bash godot/strumenti/collaudi/piattaforme/installa-browser.sh chromium
           esito=0; timeout 480 node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --cartella uscita-web --motore chromium --formati iphone --tappe menu --secondi 2 || esito=$?
           # 1 = il gioco non va: non si pubblica. Altro (il browser di prova non parte o non finisce): si dice e si va avanti
           [ $esito -eq 1 ] && exit 1
