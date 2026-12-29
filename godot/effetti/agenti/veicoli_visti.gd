@@ -15,9 +15,13 @@ var scoppi: Scoppi
 var _polveri: Dictionary[int, float] = {}       ## mezzo → ora del prossimo sbuffo
 
 var _mm: Dictionary[StringName, MultiMesh] = {}
+var _ombre: MultiMesh                  ## l'ombra sotto carri e jeep: sul terreno chiaro si staccano
+var _campo: MultiMesh                  ## le piazzole sotto aerei fermi e cannoni (Battaglia aperta)
+var _campo_di: Partita
 var _scie: MultiMesh
 var _prova: MultiMesh                  ## la scia della schermata d'attesa
 var _prova_resta: int = 0
+var _prova_macchia: MultiMesh
 var _niente: Transform3D = Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
 
 
@@ -26,6 +30,7 @@ func _process(_delta: float) -> void:
 		_prova_resta -= 1
 		if _prova_resta == 0:
 			_prova.visible_instance_count = 0
+			_prova_macchia.visible_instance_count = 0
 	var p: Partita = Sessione.partita
 	if p == null:
 		position = Vector3.ZERO
@@ -35,6 +40,17 @@ func _process(_delta: float) -> void:
 	position = -Mondo.origine              # il mondo si sposta attorno a chi gioca
 	var quanti: Dictionary[StringName, int] = {}
 	var scie: int = 0
+	var ombre: int = 0
+	var aperta: bool = p is Battaglia and (p as Battaglia).scala_terra() > 1.0
+	if aperta:
+		if _ombre == null:
+			_ombre = Piazzole.nuove(POSTI * 4)
+			_nodo(_ombre)
+			_campo = Piazzole.nuove(160)
+			_nodo(_campo)
+		if _campo_di != p:
+			_campo_di = p
+			Piazzole.del_campo(_campo, p.altri)
 	for m: Mezzo in p.altri:
 		if not m.tipo in TipiAgenti.LEGGERI:
 			continue
@@ -50,6 +66,9 @@ func _process(_delta: float) -> void:
 			base = base.rotated(base.z.normalized(), 0.4).scaled(Vector3(1.0, 0.7, 1.0))
 		mm.set_instance_transform(n, Transform3D(base, m.pos))
 		quanti[m.tipo] = n + 1
+		if aperta and m.tipo != TipiAgenti.DA_SBARCO and ombre < _ombre.instance_count:
+			Piazzole.metti(_ombre, ombre, m.pos, Basis(m.assetto), Vector2(5.0, 8.0) * grande, Piazzole.OMBRA)
+			ombre += 1
 		if m.tipo == TipiAgenti.DA_SBARCO and m.vivo and m.vel.length() > IN_CORSA and scie < POSTI:
 			_scia(scie, m)
 			scie += 1
@@ -59,6 +78,11 @@ func _process(_delta: float) -> void:
 		_mm[tipo].visible_instance_count = quanti.get(tipo, 0)
 	if _scie != null:
 		_scie.visible_instance_count = scie
+	if _ombre != null:
+		_ombre.visible_instance_count = ombre
+		if not aperta:
+			_campo.visible_instance_count = 0
+			_campo_di = null
 
 
 func _polvere(m: Mezzo) -> void:
@@ -85,6 +109,11 @@ func mostra(dove: Vector3) -> void:
 		_prova = _nuove_scie(1)
 	_prova.set_instance_transform(0, Transform3D(Basis.from_scale(Vector3(SCIA.x, 1.0, SCIA.y)), Vector3(dove.x, 0.8, dove.z)))
 	_prova.visible_instance_count = 1
+	if _prova_macchia == null:                                  # e una macchia a terra: stesso motivo
+		_prova_macchia = Piazzole.nuove(1)
+		_nodo(_prova_macchia)
+	Piazzole.metti(_prova_macchia, 0, dove, Basis.IDENTITY, Vector2(8.0, 8.0), Piazzole.TERRA)
+	_prova_macchia.visible_instance_count = 1
 	_prova_resta = 6
 
 
