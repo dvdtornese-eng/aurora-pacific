@@ -10,6 +10,7 @@ const SPENTE: Dictionary = {
 	"op6-g2": ["duello_ravvicinato"], "op6-m3": ["duello_ravvicinato"], "op9-s1": ["duello_ravvicinato"], "op9-s2": ["duello_ravvicinato"],
 	"op9-m1": ["duello_ravvicinato"], "op10-m2": ["duello_ravvicinato"],
 	"op3-m1": ["duello_ravvicinato"], "op7-g2": ["duello_ravvicinato"],
+	"op2-g2": ["duello_ravvicinato", "resistenza_nuova"], "op7-m2": ["duello_ravvicinato"],     # col duello si vinceva anche a mani ferme
 }
 
 
