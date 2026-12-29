@@ -137,12 +137,13 @@ func prova_la_scena_salvata_nella_regia_si_gioca_e_si_ritira() -> void:
 	var del_gioco: Dictionary = ModoAtollo.scenario("midway")
 	SceneSalvate.cambi = {"midway": f["cambi"]}
 	var q: Dictionary = ModoAtollo.scenario("midway")
-	uguale(q["ambiente"]["ora"], 12.0, "l'ora salvata")
+	uguale(float(del_gioco["ambiente"]["ora"]), 12.0, "la Battaglia aperta del gioco parte a mezzogiorno")
+	uguale(q["ambiente"]["ora"], 9.0, "l'ora salvata")
 	uguale(q["flotte"][0]["navi"][0]["posto"], [321.0, 123.0], "la nave spostata")
 	verifica(not (q["edifici"] as Array).any(func(e: Dictionary) -> bool: return e["id"] == f["via"]), "l'edificio tolto non c'è più")
 	verifica((q["edifici"] as Array).any(func(e: Dictionary) -> bool: return e["id"] == "hangar_caccia"), "manca l'hangar aggiunto")
 	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f6f", "seme": 3, "scenario": "midway"})
-	uguale(float(m["ambiente"]["ora"]), 12.0, "la battaglia non parte con l'ora salvata")
+	uguale(float(m["ambiente"]["ora"]), 9.0, "la battaglia non parte con l'ora salvata")
 	SceneSalvate.cambi = {"midway": {"flotte": "rotto"}}
 	SceneSalvate._pronti.clear()
 	var guasta: Dictionary = ModoAtollo.scenario("midway")

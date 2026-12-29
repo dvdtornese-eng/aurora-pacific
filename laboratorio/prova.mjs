@@ -131,7 +131,7 @@ await prova('lo scenario di Midway si cambia dallo studio e non perde niente', (
 // AGGIORNA=1 riscrive l'esemplare che il gioco rimette sopra con la sua regola (godot/avvio/regia.gd)
 await prova('«Salva» per chi gioca: le differenze ridanno la scena e i miglioramenti altrui restano', () => {
   const prima = JSON.parse(readFileSync(join(DATI, 'modi/midway.json'), 'utf8')), d = structuredClone(prima);
-  d.ambiente.ora = 12;
+  d.ambiente.ora = 9;
   d.flotte[0].navi[0].posto = [321, 123];
   const via = d.edifici.shift().id;
   assert.ok(aggiungi(d, 'edificio', { parte: 'usa', tipo: 'hangar_caccia' }, [-2400, 250], { cat, mappa: risorse(d).mappa }).dati);
@@ -144,7 +144,7 @@ await prova('«Salva» per chi gioca: le differenze ridanno la scena e i miglior
   dopo.flotte[0].navi.push({ ...dopo.flotte[0].navi[1], id: 'nave_di_altri' });
   const q = applica(dopo, cambi);
   assert.deepEqual([q.ambiente.ora, q.ambiente.foschia, q.flotte[0].navi[0].posto, q.flotte[0].navi.at(-1).id, q.edifici.some(e => e.id === via)],
-    [12, .5, [321, 123], 'nave_di_altri', false]);
+    [9, .5, [321, 123], 'nave_di_altri', false]);
   if (process.env.AGGIORNA) writeFileSync(join(DATI, '..', 'prove', 'base', 'regia_midway.json'), JSON.stringify({ cambi, via }) + '\n');
 });
 

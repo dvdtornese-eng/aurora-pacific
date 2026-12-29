@@ -236,19 +236,20 @@ for (const motore of MOTORI) {
       await p.selectOption('#file', 'modi/midway.json');
       await pronta();
       const prima = await p.evaluate(() => { const d = window.lab.s.doc; d.flotte[0].navi[0].posto = [321, 123]; return { ora: d.ambiente.ora, flotta: d.flotte[0].id }; });
-      await p.fill('[data-i=ora]', '12');
-      assert.match(await p.textContent('#cielo'), /12:00 · sole a 84°/);
+      assert.match(await p.textContent('#cielo'), /12:00 · sole a 84°/);      // la Battaglia aperta parte a mezzogiorno
+      await p.fill('[data-i=ora]', '15');
+      assert.match(await p.textContent('#cielo'), /15:00 · sole a 46°/);
       await p.click('#salva');
       const scritta = await scena();
-      assert.deepEqual([scritta.base, scritta.cambi.ambiente, Object.keys(scritta.cambi.flotte['§id'].per), missioni.length], ['midway', { ora: 12 }, [prima.flotta], 1]);
+      assert.deepEqual([scritta.base, scritta.cambi.ambiente, Object.keys(scritta.cambi.flotte['§id'].per), missioni.length], ['midway', { ora: 15 }, [prima.flotta], 1]);
       scene = { midway: scritta.cambi };                       // ciò che il lavoro della repo metterebbe sul sito
       await p.reload();
       await pronta();
-      assert.deepEqual(await p.evaluate(() => [window.lab.s.file, window.lab.s.doc.ambiente.ora]), ['modi/midway.json', 12]);
+      assert.deepEqual(await p.evaluate(() => [window.lab.s.file, window.lab.s.doc.ambiente.ora]), ['modi/midway.json', 15]);
       await p.click('#gioca');
       await p.waitForURL(`${base}${GIOCO}?bozza=1`);
       const scenario = await p.evaluate(() => JSON.parse(localStorage.getItem('aurora_bozza')));
-      assert.deepEqual([scenario.base, scenario.scenario.ambiente.ora, !!scenario.missione], ['midway', 12, true]);
+      assert.deepEqual([scenario.base, scenario.scenario.ambiente.ora, !!scenario.missione], ['midway', 15, true]);
       await p.goto(base + STUDIO);
       await pronta();
       await p.click('#ritira');
