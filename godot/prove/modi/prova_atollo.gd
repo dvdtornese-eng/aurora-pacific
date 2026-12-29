@@ -3,9 +3,9 @@ extends Prova
 ## ondate partono da ponti e piste, chi torna lo fa dove nessuno guarda, lo scenario cambia con la data. Per tararla a mano: prove/modi/lunga.tscn.
 
 const MINUTI: float = 3.5
-const VICINE: Vector2 = Vector2(700.0, 3500.0)   ## m fra le due navi nemiche più vicine, alla partenza: «tutto più vicino» (Davide, 29/12), ma non addosso
+const VICINE: Vector2 = Vector2(1800.0, 5000.0)  ## m fra le due navi nemiche più vicine, alla partenza: gruppi separati, le più vicine sono i convogli da sbarco
 const BORDO: float = 200.0             ## m: quanto mare in più attorno alla nave più esterna
-const ARRIVA_A: float = 4500.0         ## m: da dove si parte la prima portaerei nemica è entro qui
+const ARRIVA_A: float = 12000.0        ## m: si parte dal centro, a circa 7 km da ognuna delle due isole; la prima portaerei nemica è entro qui
 const OGNI_S: float = 35.0             ## s fra un'ondata e l'altra della stessa parte
 const ATTESA_S: float = 90.0           ## s al più che un'ondata aspetta un posto in cielo
 const TIPI_MIN: int = 14               ## tipi di aerei in una battaglia, oltre a quello di chi gioca
@@ -795,7 +795,7 @@ func _modelli(nome: String) -> Array[String]:
 	return r
 
 
-## la posta di Natale è un aereo vero col suo compito: parte da una portaerei (o è già per strada), si posa sulla pista e rulla al suo posto.
+## la posta di Natale è un aereo vero col suo compito: arriva dal largo (all'inizio è già per strada), si posa sulla pista e rulla al suo posto.
 ## Se lo buttano giù la consegna è fallita, per chi lo scortava, e riuscita per chi lo doveva fermare
 func prova_la_posta_arriva_sulla_pista() -> void:
 	for giu: bool in [false, true]:
