@@ -15,6 +15,7 @@ extends Node
 const Mano := preload("res://prove/giocate/mano.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
 const Misure := preload("res://prove/giocate/misure.gd")
+const Testimone := preload("res://prove/giocate/testimone.gd")
 const NOTI: Array[Evento.Tipo] = [Evento.Tipo.ABBATTUTO, Evento.Tipo.OBIETTIVO, Evento.Tipo.RADIO, Evento.Tipo.FINE, Evento.Tipo.SCOPPIO_BOMBA, Evento.Tipo.SGANCIO,
 	Evento.Tipo.NAVE_COLPITA, Evento.Tipo.NAVE_AFFONDA, Evento.Tipo.SILURO_IN_ACQUA, Evento.Tipo.SILURO_A_SEGNO, Evento.Tipo.COLLISIONE, Evento.Tipo.STRUMENTO, Evento.Tipo.ORDINE]
 
@@ -25,6 +26,7 @@ var _opzioni: Dictionary[String, String] = {}
 var _principale: Principale
 var _mano: Mano
 var _misure: Misure = Misure.new()
+var _testimone: Testimone = Testimone.new()
 var _da_scattare: PackedFloat32Array = []
 var _scatta_ora: StringName = &""
 var _occupato: bool = false
@@ -145,6 +147,8 @@ func _process(delta: float) -> void:
 		var io: Aereo = b.giocatore
 		_dice("stato", "quota %d m · %d km/h · ali %d° · salute %.2f · %s · nemico a %d m · ruote %.1f · %s%s" % [roundi(io.pos.y), roundi(io.tas * 3.6), roundi(rad_to_deg(io.bancata)), io.salute, _mano.guida,
 			roundi(minf(99999.0, _nemico_vicino(b))), io.carrello, Secondo.Fase.keys()[b.secondo.fase], " · strada x%.1f" % b.strada.quanto if b.strada.quanto > 1.0 else ""])
+		if b.infinita != null:                     # che cosa si chiede adesso, e quanto è lontano
+			_dice("aperti", " · ".join(b.infinita.aperti.values().map(func(id: String) -> String: return "%s a %d m" % [id, roundi(minf(99999.0, b.infinita._lontano(b, b.infinita.episodio(id))))])))
 		for a: Aereo in (b.gruppi[StringName(_opzioni["traccia"])] as GruppoMissione).membri if b.gruppi.has(StringName(_opzioni.get("traccia", ""))) else []:      # --traccia=gruppo: dov'è e che cosa fa
 			_dice("traccia", "%d · quota %d m · %d km/h · a %d m da me · di mira %d · %s%s" % [a.id, roundi(a.pos.y), roundi(a.tas * 3.6), roundi(a.pos.distance_to(io.pos)), a.intento.bersaglio, a.intento.nota, "" if a.vivo else " · caduto"])
 		var chi: Mezzo = b.mezzo(_mano.segue)
@@ -168,6 +172,8 @@ func _process(delta: float) -> void:
 
 
 func _annota(b: Battaglia, delta: float) -> void:
+	for riga: String in _testimone.guarda(b) if b.infinita != null else PackedStringArray():
+		_dice("SCOPERTA", riga)
 	var g: StringName = _mano.guida
 	_conto[g] = _conto.get(g, 0.0) + delta
 	if g != _guida:

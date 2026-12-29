@@ -39,14 +39,22 @@ func _bianco_a_prua(id: StringName) -> int:
 	return quanti
 
 
-func prova_il_numero_del_fletcher_resta_solo_a_lui() -> void:
-	var suo: int = _bianco_a_prua(&"fletcher")
-	nota("punti bianchi a prua del fletcher: %d" % suo)
-	verifica(suo > 40, "fletcher: il «445» non si trova più dove la prova lo cerca (%d punti bianchi)" % suo)
-	for id: StringName in [&"sims", &"porter"]:
+## 28/12: il «445» si ripeteva su tutti i caccia di classe Fletcher. Tolto dalle immagini (due riquadri dipinti); se la nave si
+## ricuoce torna, e vanno ricoperti
+func prova_nessun_cacciatorpediniere_porta_il_445() -> void:
+	for id: StringName in [&"fletcher", &"sims", &"porter"]:
 		var quanti: int = _bianco_a_prua(id)
-		nota("%s: %d" % [id, quanti])
-		verifica(quanti < 5, "%s: a prua si vede ancora il numero di un'altra nave (%d punti bianchi)" % [id, quanti])
+		nota("%s: %d punti bianchi a prua" % [id, quanti])
+		verifica(quanti < 5, "%s: a prua si vede ancora il numero (%d punti bianchi)" % [id, quanti])
+	var img: Image = (load(NAVI + "fletcher/fletcher_colore.webp") as Texture2D).get_image()
+	img.decompress()
+	var k: float = img.get_width() / 2048.0
+	for centro: Vector2i in [Vector2i(864, 1879), Vector2i(99, 1038)]:
+		var chiaro: float = 0.0
+		for y: int in range(-16, 16):
+			for x: int in range(-16, 16):
+				chiaro = maxf(chiaro, img.get_pixel(int((centro.x + x) * k), int((centro.y + y) * k)).get_luminance())
+		verifica(chiaro < 0.5, "il numero del Fletcher è tornato nel riquadro %s" % centro)
 
 
 func prova_torri_di_ogni_classe() -> void:

@@ -322,7 +322,12 @@ func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
 func prova_la_bomba_sulla_nave_fa_colonna() -> void:
 	var strati: Array = RicetteScoppi.TUTTE[&"bomba_nave"]["strati"]
 	verifica(float(strati[0]["ritardo"][1]) >= 7.0 and strati[0].get("a_passo", false), "il fumo continua a nascere alla base per almeno 7 secondi")
-	verifica(float(strati[1]["r0"][0]) >= 22.0, "la palla di fuoco non torna piccola")
+	var palla: Dictionary = strati.filter(func(x: Dictionary) -> bool: return x.has("emissione") and x["disegno"] is String and int(x["n"]) <= 2)[0]
+	verifica(float(palla["r0"][0]) >= 22.0, "la palla di fuoco non torna piccola")
+	# 28/12: dopo tre secondi la palla spariva e restava un mucchietto di fumo alla base. Prima che finisca c'è già il fumo che ne prende il posto
+	var resta: Array = strati.filter(func(x: Dictionary) -> bool: return not x.has("emissione") and float(x.get("alzata", 0.0)) >= 15.0)
+	verifica(resta.size() == 1 and float(resta[0]["ritardo"][1]) + float(resta[0]["compare"]) * float(resta[0]["vita"][1]) <= float(palla["vita"][0]) and float(resta[0]["r0"][0]) * 2.0 + float(resta[0]["posto"]) >= float(palla["r1"][0]),
+		"quando la palla di fuoco si spegne il suo fumo c'è già, largo quasi quanto lei")
 	for nome: StringName in RicetteScoppi.TUTTE:
 		var quante: int = 0
 		for x: Dictionary in RicetteScoppi.TUTTE[nome]["strati"]:
@@ -338,6 +343,25 @@ func prova_niente_cubetti_e_niente_palline_in_fila() -> void:
 	var fumo: Dictionary = RicetteScoppi.TUTTE[&"incendio"]["strati"][0]
 	var passo: float = float(fumo["ritardo"][1]) / float(fumo["n"]) * float(fumo["vel"][1])        # metri saliti fra uno sbuffo e il seguente
 	verifica(passo < float(fumo["r0"][0]) * 0.7, "uno sbuffo ogni %.1f m, largo almeno %.1f: si toccano" % [passo, float(fumo["r0"][0]) * 2.0])
+
+
+## 28/12, richiesta sull'acqua realistica: con la luce del fumo le colonne erano sagome bianche a mezzogiorno e color sabbia all'alba, e le fiamme
+## sull'acqua una fila di quadratini. L'aspetto lo controlla `vede` in inquadrature.json nel browser; qui che nessuna ricetta torni indietro
+func prova_acqua_e_fiamme_hanno_il_loro_disegno() -> void:
+	for nome: StringName in [&"tuffo", &"bomba_mare", &"siluro", &"ribolle"]:
+		for x: Dictionary in RicetteScoppi.TUTTE[nome]["strati"]:
+			var chiaro: bool = (x["tinta"] as Color).get_luminance() > 0.5
+			verifica(bool(x.get("acqua", false)) == chiaro, "%s: ogni strato chiaro è acqua, quelli scuri sono fumo" % nome)
+			if x.get("forma", "") == "asse" and nome != &"ribolle":
+				verifica(float(x["sparisce"]) <= 0.75, "%s: la colonna si scioglie prima della fine del filmato (se no resta una tenda coi lati dritti)" % nome)
+	verifica(bool(RicetteScoppi.COLPETTI[&"mare"]["strati"][0].get("acqua", false)), "anche lo spruzzo di un proiettile è acqua")
+	var fiamme: int = 0
+	for nome: StringName in [&"incendio", &"fuoco_mare", &"rogo", &"fila", &"nafta"]:
+		for x: Dictionary in RicetteScoppi.TUTTE[nome]["strati"]:
+			if x.get("forma", "") == "asse":
+				fiamme += 1
+				verifica(x.get("ripete", false) and float(x.get("contatto", 0.0)) > 0.0, "%s: la fiamma è quella a lingue" % nome)
+	verifica(fiamme == 5, "%d ricette di fiamma" % fiamme)
 
 
 ## 23/12, G3: niente scatti in volo. Le maglie dei colpi di tutti gli aerei della partita (anche delle ondate che aspettano) si fanno

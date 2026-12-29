@@ -28,8 +28,19 @@ func prova_mai_un_momento_vuoto() -> void:
 		var alti: int = 0
 		var sguardi: int = 0
 		var lontano: float = 0.0
+		var testimone := preload("res://prove/giocate/testimone.gd").new()
+		var scoperte: PackedStringArray = []
+		var detto: float = -INF
+		var disco: float = INF
 		while b.secondi() < 240.0:
 			_passo(b, chi.decidi(b))
+			for e: Evento in b.eventi:
+				if e.tipo == Evento.Tipo.RADIO and String(e.nome).begins_with("atollo.radio.cacciatori"):
+					disco = minf(disco, b.secondi() - detto)
+					detto = b.secondi()
+			for riga: String in testimone.guarda(b):
+				if not riga.contains("(caduto)"):
+					scoperte.append("%.0f s %s" % [b.secondi(), riga])
 			if b.passo_n % 15 != 0:
 				continue
 			for a: Aereo in b.aerei:
@@ -40,6 +51,8 @@ func prova_mai_un_momento_vuoto() -> void:
 			sguardi += 1
 			alti += int(b.giocatore.pos.y > 700.0)
 			lontano = maxf(lontano, Compiti.piano(b.giocatore.pos, b.luogo(&"midway")))
+		uguale(scoperte, PackedStringArray(), "seme %d: nessuno compare o sparisce dentro lo schermo" % seme)
+		verifica(disco >= Infinita.FRA_CACCIA, "seme %d: «Caccia in arrivo!» non si ripete come un disco (%.0f s)" % [seme, disco])
 		nota("seme %d: vuoto più lungo %.1f s, sopra le nuvole %d%%, al più a %.1f km dal centro" % [seme, peggio, alti * 100 / sguardi, lontano / 1000.0])
 		verifica(peggio <= 6.0, "seme %d: %.1f secondi senza nemici" % [seme, peggio])
 		verifica(alti * 100 <= sguardi * 35, "seme %d: si combatte sotto le nuvole (sopra per %d%% del tempo)" % [seme, alti * 100 / sguardi])
