@@ -551,6 +551,8 @@ async function tappa(motore, server, quale, nome, dove) {
       esito.attesa = a;
       // il percorso di chi gioca, nella stessa pagina: la memoria si somma e si vede se basta
       const compila = () => pagina.valuta(() => Math.round(window.__spia.compila));
+      // chi gioca ha poca rete: stando fermi sul menu non deve scendere la partita, che arriva dopo «Vola» (tetto in tetti.json)
+      if (!op.registra) { esito.menu_fermo_mb = Math.round(server.dati / MB); console.log(`       ${nome}: fermi sul menu, scaricati ${esito.menu_fermo_mb} MB`); }
       esito.briefing_s = await vola('menu', 'briefing|volo');
       for (const r of (await pagina.valuta(() => window.__spia.righe)).filter((x) => x.startsWith('ATTESA '))) console.log(`       ${nome}: ${r}`);
       await pausa(8000);
