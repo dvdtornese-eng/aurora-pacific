@@ -313,12 +313,12 @@ func impagina(subito: bool = false) -> void:
 			b.get_theme_stylebox(stile).content_margin_right = 4.0 * p
 		var posto: float = b.size.x - 10.0 * p
 		if b == tasto_nuove:
-			KitMenu.adatta(b, Traduzioni.t("NEW"), TemaUI.voci(), 16.0, posto, p)
+			KitMenu.adatta(b, Traduzioni.t("NEW"), TemaUI.forte(), 17.0, posto, p)
 			continue
 		var atto: String = Traduzioni.t(StatoCampagna.ATTI[i])
-		if TemaUI.corpo_adatto("III · " + atto, TemaUI.voci(), int(16.0 * p), int(ceil(TemaUI.CORPO_MINIMO * p)), posto) > 0:
+		if TemaUI.corpo_adatto("III · " + atto, TemaUI.forte(), int(17.0 * p), int(ceil(TemaUI.CORPO_MINIMO * p)), posto) > 0:
 			atto = "%s · %s" % ["III".left(i + 1), atto]   # il numero solo se ci sta
-		KitMenu.adatta(b, atto, TemaUI.voci(), 16.0, posto, p)
+		KitMenu.adatta(b, atto, TemaUI.forte(), 17.0, posto, p)
 	carta.position = Vector2.ZERO
 	carta.size = Vector2(vista.x, fondo.position.y) if in_piedi else Vector2(fondo.position.x, vista.y)
 	# la legenda dei segni sta sulla carta, subito sopra gli atti: le targhe le lasciano il posto.
@@ -354,9 +354,9 @@ func _impagina_testata(r: Rect2) -> void:
 	var scritta: String = Traduzioni.t("CAMPAIGN")
 	# chi arriva qui deve capire subito che può scegliere qualunque missione (se la riga ci sta)
 	var aperta: String = scritta + " · " + Traduzioni.t("ALL OPEN")
-	if not StatoCampagna.graduale and TemaUI.corpo_adatto(aperta, TemaUI.voci(), int(24.0 * p), int(ceil(TemaUI.CORPO_MINIMO * p)), largo) > 0:
+	if not StatoCampagna.graduale and TemaUI.corpo_adatto(aperta, TemaUI.azione(), int(27.0 * p), int(ceil(TemaUI.CORPO_MINIMO * p)), largo) > 0:
 		scritta = aperta
-	KitMenu.adatta(_titolo, scritta, TemaUI.voci(), 24.0, largo, p)
+	KitMenu.adatta(_titolo, scritta, TemaUI.azione(), 27.0, largo, p)
 	_titolo.position = Vector2(x, r.position.y)
 	_titolo.size = Vector2(largo, r.size.y)
 	for l: Label in [_titolo, _totale]:
@@ -374,7 +374,7 @@ func _impagina_testa_scheda(r: Rect2, bassa: bool) -> void:
 	successiva.position = Vector2(r.end.x - freccia.x, y_freccia)
 	var x: float = r.position.x + freccia.x + 8.0 * p
 	var largo: float = r.size.x - 2.0 * (freccia.x + 8.0 * p)
-	KitMenu.adatta(_nome, Traduzioni.t(StatoCampagna.OPERAZIONI[operazione - 1]["nome"]), TemaUI.voci(), 21.0, largo, p)
+	KitMenu.adatta(_nome, Traduzioni.t(StatoCampagna.OPERAZIONI[operazione - 1]["nome"]), TemaUI.forte(), 23.0, largo, p)
 	KitMenu.adatta(_conto, "%d/%d" % [StatoCampagna.stelle(operazione), 3 * tessere.size()], TemaUI.note(), 13.0, largo, p)
 	var w_stelle: float = _largo_di(_conto) + 18.0 * p
 	var w_periodo: float = largo - (w_stelle + 12.0 * p if bassa else 0.0)
@@ -429,7 +429,7 @@ func _scritte() -> void:
 		sotto = TestiMissione.testo(missione + ".luogo").get_slice(". ", 0)
 	TesseraMissione.scrivi(_luogo, sotto, TemaUI.note(), 14.0, p)
 	tasto_vola.visible = StatoCampagna.si_gioca(missione)
-	KitMenu.adatta(tasto_vola, Traduzioni.t("FLY"), TemaUI.voci(), 28.0, tasto_vola.size.x - 24.0 * p, p)
+	KitMenu.adatta(tasto_vola, Traduzioni.t("FLY"), TemaUI.azione(), 30.0, tasto_vola.size.x - 24.0 * p, p)
 
 
 # ---------------------------------------------------------------- la carta

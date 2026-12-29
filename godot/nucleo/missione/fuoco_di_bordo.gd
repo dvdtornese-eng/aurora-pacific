@@ -13,6 +13,9 @@ const PESANTI_M: float = Batteria.PESANTI_M      ## m: da qui i pezzi grossi del
 const VICINO_M: float = 700.0          ## m: più vicino di così il fuoco è al massimo
 const CANNE: int = 48                  ## postazioni che sparano insieme al massimo, navi e terra: le più vicine prima [scelta di gioco]
 const CANNE_TERRA: int = 5             ## attorno a ogni mitragliera di terra
+## (29/12) fuoco incrociato da più lati: prima di riempire le più vicine, a ognuna a tiro va questa quota delle stesse 48 bocche
+const QUOTA_NAVE: int = 4
+const QUOTA_TERRA: int = 2
 const POSTI: Dictionary[StringName, int] = {&"portaerei": 16, &"corazzata": 16, &"incrociatore": 12, &"cacciatorpediniere": 8, &"trasporto": 4,
 	&"petroliera": 4}
 const RAFFICA_COLPI: int = 3           ## in media: ogni raffica ne ha da 2 a 5
@@ -93,7 +96,7 @@ func _arrivi(b: Battaglia, io: Aereo, t: float) -> void:
 	var i: int = 0
 	while i < _quando.size():
 		if t >= _quando[i]:
-			if io.vivo:
+			if io.vivo and Batteria.sopra_il_suolo(b.mondo, io.pos) >= b.quota_scoppi:
 				b.evento(Evento.Tipo.SCOPPIO_FLAK, davanti(b, io)).forza = Batteria.RAGGIO_SCOPPIO
 				scoppiati += 1
 			_quando.remove_at(i)
@@ -161,19 +164,29 @@ func _scegli(b: Battaglia, io: Aereo) -> void:
 	a_terra.clear()
 	canne_terra.clear()
 	var libere: int = CANNE
-	for v: Vector3 in tiro:
-		if libere <= 0:
-			break
-		var k: int = int(v.y)
-		var sue: int = mini(libere, CANNE_TERRA if v.z > 0.5 else b.navi[k].canne_vive(int(POSTI.get(b.navi[k].classe, 4))))
+	var massimi: PackedInt32Array = PackedInt32Array()
+	var date: PackedInt32Array = PackedInt32Array()
+	for v: Vector3 in tiro:       # prima passata: la quota minima, in ordine di distanza
+		var terra: bool = v.z > 0.5
+		var m: int = CANNE_TERRA if terra else b.navi[int(v.y)].canne_vive(int(POSTI.get(b.navi[int(v.y)].classe, 4)))
+		var sue: int = mini(libere, mini(m, QUOTA_TERRA if terra else QUOTA_NAVE)) if v.x <= LEGGERE_M else 0
+		massimi.append(m)
+		date.append(sue)
+		libere -= sue
+	for i: int in tiro.size():    # seconda: le bocche rimaste alle più vicine, fino al loro massimo
+		var v: Vector3 = tiro[i]
+		var piu: int = mini(libere, massimi[i] - date[i])
+		if v.x <= LEGGERE_M:
+			libere -= piu
+		var sue: int = date[i] + piu
+		if sue <= 0:
+			continue
 		if v.z > 0.5:
-			a_terra.append(k)
+			a_terra.append(int(v.y))
 			canne_terra.append(sue)
 		else:
-			spara.append(k)
+			spara.append(int(v.y))
 			quante.append(sue)
-		if v.x <= LEGGERE_M:
-			libere -= sue
 
 
 ## 0 da vicino, 1 al limite della portata delle mitragliere
@@ -187,6 +200,8 @@ func _canne(dt: float, b: Battaglia, chi: int, da: int, squadra: int, canne: int
 	var r: PackedInt32Array = restano.get(chi, PackedInt32Array())
 	var l: PackedInt32Array = lunghe.get(chi, PackedInt32Array())
 	var s: PackedVector3Array = sbagli.get(chi, PackedVector3Array())
+	# il posto di ogni canna si conta sul massimo della nave o della postazione, non sulla quota: non si sposta quando la quota cambia
+	var massimo: int = maxi(canne, n.canne_vive(int(POSTI.get(n.classe, 4))) if n != null else CANNE_TERRA)
 	while a.size() < canne:
 		a.append(caso.tra(0.0, PAUSA_VICINO + CADENZA * RAFFICA_COLPI))
 		r.append(0)
@@ -202,7 +217,9 @@ func _canne(dt: float, b: Battaglia, chi: int, da: int, squadra: int, canne: int
 			l[p] = r[p]
 			s[p] = Batteria.sbaglia(caso)
 		var corretto: float = maxf(0.35, 1.0 - 0.3 * float(l[p] - r[p]))      # la prima va larga, poi corregge
-		_colpo(b, postazione(n, p, canne) if n != null else a_terra_in(qui, p, canne), da, squadra, io, lontano, t, s[p] * corretto)
+		# le dispari si prendono dal fondo: anche con poche canne sparano prua e poppa, dritta e sinistra
+		var posto: int = p if p % 2 == 0 else massimo - massimo % 2 - p
+		_colpo(b, postazione(n, posto, massimo) if n != null else a_terra_in(qui, posto, massimo), da, squadra, io, lontano, t, s[p] * corretto)
 		r[p] -= 1
 		a[p] += CADENZA if r[p] > 0 else lerpf(PAUSA_VICINO, PAUSA_LONTANO, lontano) * caso.tra(0.5, 1.6)
 	attesa[chi] = a
@@ -254,7 +271,7 @@ func _colpo(b: Battaglia, bocca: Vector3, da: int, squadra: int, io: Aereo, lont
 ## i pezzi grossi (navi, terra, aeroporti) che lo tengono sotto tiro: la vampa parte da uno di loro, lo scoppio arriva dopo il volo
 func _grossi(dt: float, b: Battaglia, io: Aereo, t: float) -> void:
 	manca_scoppio -= dt
-	if manca_scoppio > 0.0:
+	if manca_scoppio > 0.0 or Batteria.sopra_il_suolo(b.mondo, io.pos) < b.quota_scoppi:
 		return
 	var bocche: PackedVector3Array = PackedVector3Array()
 	var chi: PackedInt32Array = PackedInt32Array()
@@ -303,5 +320,4 @@ func davanti(b: Battaglia, io: Aereo) -> Vector3:
 	var di_lato: float = lato * Numeri.GRADI       # tangente con seno e coseno di Numeri: nel nucleo niente matematica del sistema
 	var in_su: float = alto * Numeri.GRADI
 	var p: Vector3 = io.pos + (f + destra * (Numeri.sen(di_lato) / Numeri.coseno(di_lato)) + su * (Numeri.sen(in_su) / Numeri.coseno(in_su))) * lontano
-	p.y = maxf(p.y, maxf(b.mondo.quota_suolo(p.x, p.z), 0.0) + 12.0)
-	return p
+	return Batteria.in_quota(b, p)

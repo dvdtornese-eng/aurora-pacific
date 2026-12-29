@@ -61,7 +61,7 @@ func passo(dt: float, b: Battaglia) -> void:
 	_attesa -= dt
 	if _attesa > 0.0:
 		return
-	var a: Aereo = _bersaglio(b.aerei)
+	var a: Aereo = _bersaglio(b.aerei, b if b.quota_scoppi > 0.0 and not MITRAGLIERE.has(arma) else null)
 	if a == null:
 		_attesa = 0.25
 		return
@@ -89,7 +89,18 @@ func _mira_umana(b: Battaglia) -> Caso:
 	return _mano
 
 
-func _bersaglio(aerei: Array[Aereo]) -> Aereo:
+## la quota sopra ciò che c'è sotto, terra o mare
+static func sopra_il_suolo(mondo: MondoSim, p: Vector3) -> float:
+	return p.y - maxf(mondo.quota_suolo(p.x, p.z), 0.0)
+
+
+## il punto dove scoppia una granata, mai più in basso di `quota_scoppi`
+static func in_quota(b: Battaglia, p: Vector3) -> Vector3:
+	return p + Vector3.UP * maxf(b.quota_scoppi - sopra_il_suolo(b.mondo, p), 0.0) if b.quota_scoppi > 0.0 else p
+
+
+## `b`: per i pezzi grossi, che lasciano stare chi vola sotto `quota_scoppi`
+func _bersaglio(aerei: Array[Aereo], b: Battaglia = null) -> Aereo:
 	var meglio: Aereo = null
 	var vicino: float = portata * portata
 	for a: Aereo in aerei:
@@ -98,6 +109,8 @@ func _bersaglio(aerei: Array[Aereo]) -> Aereo:
 		var d: Vector3 = a.pos - pos
 		var q: float = d.length_squared()
 		if q < vicino and d.y > (0.05 if a_bordo == null else -0.03) * sqrt(q):      # dalle navi si tira anche a chi vola a pelo d'acqua
+			if b != null and sopra_il_suolo(b.mondo, a.pos) < b.quota_scoppi:
+				continue
 			vicino = q
 			meglio = a
 	return meglio
@@ -118,7 +131,7 @@ func _cannone(a: Aereo, b: Battaglia, t: float) -> void:
 	var v: Vector3 = Vector3(b.caso.tra(-1.0, 1.0), b.caso.tra(-0.7, 0.7), b.caso.tra(-1.0, 1.0))
 	v = v.normalized() if v.length_squared() > 0.01 else Vector3.UP
 	_quando.append(t + volo)
-	_dove.append(punto + v * lontano)
+	_dove.append(in_quota(b, punto + v * lontano))
 	var e: Evento = b.evento(Evento.Tipo.SPARO, pos + Vector3(0.0, 2.0, 0.0), id)
 	e.nome = arma
 	e.verso = (punto - pos).normalized()
