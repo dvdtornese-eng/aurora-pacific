@@ -31,6 +31,26 @@ func prova_stanno_solo_nella_battaglia_aperta() -> void:
 	uguale(senza.mappa["piste"].size(), 3, "e le piste di Midway sono tre")
 
 
+func prova_nella_battaglia_aperta_ci_sono_meno_piante() -> void:
+	var web: ProfiloGrafico = load("res://profili/web.tres") as ProfiloGrafico
+	var poche: ProfiloGrafico = AmbienteMissione.per_le_piante(Modi.missione(&"atollo"), web)
+	uguale([poche.piante_raggio, poche.nome], [600.0, web.nome], "si disegnano fino a 600 m")
+	uguale([roundi(poche.vegetazione * 100.0), roundi(poche.piante_densita * 100.0)], [67, 50], "un terzo in meno, atollo e isole")
+	uguale(web.piante_raggio, 900.0, "il profilo di tutti non si tocca")
+	uguale(AmbienteMissione.per_le_piante(Campagna.missione(&"op3-m1"), web) == web, true, "la campagna di Midway resta com'era")
+	var veg: VegetazioneAlta = VegetazioneAlta.new()
+	veg.prepara(func(_x: float, _z: float) -> float: return 0.0)
+	var piena: float = 0.0
+	var rada: float = 0.0
+	for i: int in 200:
+		piena += veg.fittezza(i * 37.0, i * -53.0)
+	veg.imposta_profilo(poche)
+	for i: int in 200:
+		rada += veg.fittezza(i * 37.0, i * -53.0)
+	verifica(piena > 0.0 and absf(rada / piena - 0.67) < 0.01, "le chiazze restano, con meno piante dentro (%.2f)" % (rada / maxf(piena, 0.01)))
+	veg.free()
+
+
 func prova_terra_piste_e_punti() -> void:
 	var m: MondoSim = _mondo()
 	verifica(m.quota_suolo(-15000, -2750) > 600.0 or m.quota_suolo(-15300, -2000) > 600.0, "il vulcano è alto")

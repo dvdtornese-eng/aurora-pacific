@@ -90,7 +90,7 @@ func _monta(nome: StringName) -> void:
 		n.call(&"imposta_contorno", AmbienteMissione.contorno(missione))
 	add_child(n)
 	pezzi[nome] = n
-	_chiama(n, &"imposta_profilo", profilo)
+	_chiama(n, &"imposta_profilo", AmbienteMissione.per_le_piante(missione, profilo) if nome == &"isole" else profilo)
 	_chiama(n, &"imposta_camera", regia.camera)
 	_chiama(n, &"imposta_scena", self)
 
