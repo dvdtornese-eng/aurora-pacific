@@ -96,6 +96,7 @@ var _lancio: Dictionary[int, int] = {}        ## id → passo in cui si aprirà 
 var _fumo_detto: Dictionary[int, int] = {}
 var _salto: Dictionary = {}                   ## l'azione «salto» che sta per succedere, vuoto = nessuna
 var _salto_al: int = 0                        ## in che passo
+var cima_al: int = -1                         ## in che passo chi è appontato torna in cima al ponte (Portaerei.in_cima), -1 = no
 
 
 func _notification(cosa: int) -> void:
@@ -714,6 +715,7 @@ func passo(c: ComandiVolo) -> void:
 	for i: int in range(gia, eventi.size()):          # anche ciò che la storia fa succedere (bombe di «colpisci») conta per le sue condizioni
 		storia.ascolta(eventi[i], self)
 		conto.ascolta(eventi[i], self)
+	Portaerei.in_cima(self)                           # dopo la storia: che era fermo a bordo l'ha già visto
 	if infinita != null:
 		infinita.passo(self)
 	Allarme.passo(self)

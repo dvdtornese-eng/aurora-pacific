@@ -3,7 +3,7 @@ extends RefCounted
 ## Le operazioni di ponte in una battaglia: chi comincia in fila sul ponte, le partenze dei gruppi uno alla volta, le ruote che toccano,
 ## l'ufficiale di segnalazione. Tutto statico: lo stato sta in Ponte (dove si sta), Rullaggio (chi ci sta) e GruppoMissione.partenza.
 ## Si parte di corsa, con la nave contro vento [DA VERIFICARE se nel 1942 su Hornet ed Enterprise i Dauntless usassero la catapulta]; dal
-## 1944 anche dalla catapulta di prua.
+## 1944 anche dalla catapulta di prua. Chi gioca, dopo un appontaggio, ricomincia da poppa (in_cima) [scelta di gioco].
 
 const POSTI: int = 7                   ## quanti ne stanno in fila; il posto 0 è il primo a partire e ha il ponte più corto davanti
 const FILA: float = 14.0               ## m fra un aereo e l'altro: il più lungo, il TBF, è 12,5
@@ -182,6 +182,7 @@ static func _tocca(b: Battaglia, a: Aereo, volo: ModelloVolo) -> void:
 		r.sopra = maxf(alto, -Rullaggio.CORSA_GAMBA)
 		r.assetto = Numeri.arcotan2(muso.y, piatto)
 		r.atterra = true
+		r.sceso = true
 		r._scrivi(a, aria)
 		_evento(b, Evento.Tipo.TOCCO, a, p, -r.sale)
 		if -via.y >= DISCESA_DURA:
@@ -194,6 +195,54 @@ static func _tocco_duro(b: Battaglia, a: Aereo) -> void:
 	for i: int in d.sagoma.quante:
 		if d.sagoma.parte[i] == Sagome.Parte.ALA_RADICE:
 			d._botta(a, i, DANNO_DURO * d.pieni[i], b._ev)
+
+
+# ---- chi gioca, appontato, ricomincia da poppa ----
+
+## Appena è quasi fermo, o il ponte che resta non gli basta più per ripartire (Rullaggio.ce_la_fa). Solo dopo un appontaggio: chi aspetta o
+## sta partendo non si tocca, e gli altri aerei mai. Prima la scena si fa nera (SALTO «ponte», forza 0), poi è in cima al ponte, in
+## mezzeria, a motore acceso (forza 1). L'annuncio viene subito dopo che la storia ha guardato, così ha visto che era fermo a bordo; il
+## rifornimento cominciato continua lassù, da fermo
+static func in_cima(b: Battaglia) -> void:
+	var a: Aereo = b.giocatore
+	var r: Rullaggio = a.modello as Rullaggio
+	var si: bool = r != null and r.sceso and r.cavo == 0 and a.vivo and a.a_terra and r.ponte.nave != null and r.ponte.nave.vivo \
+			and b.storia.esito == &""
+	if b.cima_al < 0:
+		if not si or b.passo_n % MotoreMissione.OGNI != 0 or (r.v >= MotoreMissione.FERMO and r.ce_la_fa(a)) or _posto_libero(b, a, r.ponte) < 0:
+			return
+		b.cima_al = b.passo_n + Battaglia.PRIMA_DEL_SALTO
+		_velo(b, 0.0)
+	if si:
+		r.v = 0.0                                  # nel tempo del nero non rotola via
+	if b.passo_n < b.cima_al:
+		return
+	b.cima_al = -1
+	var n: int = _posto_libero(b, a, r.ponte) if si else -1
+	if n >= 0:
+		a.modello = r.volo                         # posa() ne fa un Rullaggio nuovo, con il modello di volo di prima
+		posa(a, r.ponte, n)
+		b.secondo.dalla_cima(b.secondi())
+	_velo(b, 1.0)                                  # sempre, anche se intanto non c'è più niente da spostare: la scena si riapre
+
+
+## il posto in fila più a poppa dove non c'è nessuno; -1 = sono tutti presi
+static func _posto_libero(b: Battaglia, io: Aereo, p: Ponte) -> int:
+	for n: int in range(POSTI - 1, -1, -1):
+		var qui: Vector2 = Vector2(p.corsia, posto(p, n))
+		var preso: bool = false
+		for a: Aereo in b.aerei:
+			var r: Rullaggio = a.modello as Rullaggio
+			preso = preso or (a != io and a.vivo and r != null and r.ponte == p and not r.in_aria and Vector2(r.x, r.z).distance_to(qui) < TOCCATO)
+		if not preso:
+			return n
+	return -1
+
+
+static func _velo(b: Battaglia, forza: float) -> void:
+	var e: Evento = b.evento(Evento.Tipo.SALTO, b.giocatore.pos, b.giocatore.id)
+	e.nome = &"ponte"
+	e.forza = forza
 
 
 # ---- le partenze dei gruppi ----
