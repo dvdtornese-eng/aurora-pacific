@@ -168,5 +168,17 @@
   {"nome": "isole-confine-ovest", "contorno": "midway_isole", "da": [-12500, 600, 0], "guarda": [-18500, 0, 3000], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "isolette sul confine a ovest"},
   {"nome": "isole-confine-sud", "contorno": "midway_isole", "da": [0, 700, 7500], "guarda": [-4000, 0, 15500], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "isolette sul confine a sud"},
   {"nome": "isole-confine-nord", "contorno": "midway_isole", "da": [0, 900, -15000], "guarda": [2000, 0, -23000], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "isolette sul confine a nord, oltre le flotte"},
-  {"nome": "isole-dall-alto", "contorno": "midway_isole", "da": [-3000, 9800, 4000], "guarda": [-6000, 0, -6000], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "dal tetto di quota"}
+  {"nome": "isole-dall-alto", "contorno": "midway_isole", "da": [-3000, 9800, 4000], "guarda": [-6000, 0, -6000], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "dal tetto di quota"},
+  {"nome": "riva-base-alto", "da": [-7430, 350, -3380], "guarda": [-7450, 0, -3520], "contorno": "midway_isole", "fov": 55, "ora": 14.0, "livello": 0.2, "nota": "linea di riva della base ovest vista dall'alto"},
+  {"nome": "riva-base-pelo", "da": [-7280, 14, -3420], "guarda": [-7520, 0, -3540], "contorno": "midway_isole", "fov": 55, "ora": 14.0, "livello": 0.2, "nota": "battigia a pelo d'acqua"},
+  {"nome": "nord-alto", "da": [-8000, 1100, -8900], "guarda": [-10100, 0, -10800], "contorno": "midway_isole", "fov": 55, "ora": 14.0, "livello": 0.2, "nota": "isola nemica da sud-est"},
+  {"nome": "nord-campo", "da": [-9250, 230, -10450], "guarda": [-9950, 0, -10850], "contorno": "midway_isole", "fov": 55, "ora": 14.0, "livello": 0.2, "nota": "il campo d'aviazione nemico"},
+  {"nome": "nord-riva-alto", "da": [-8900, 350, -9800], "guarda": [-8950, 0, -9900], "contorno": "midway_isole", "fov": 55, "ora": 14.0, "livello": 0.2, "nota": "riva dell'isola nemica dall'alto"},
+  {"nome": "nord-riva-pelo", "da": [-8720, 14, -9800], "guarda": [-9100, 0, -9860], "contorno": "midway_isole", "fov": 55, "ora": 14.0, "livello": 0.2, "nota": "battigia dell'isola nemica"},
+  {"nome": "midway-verso-nemico", "da": [-3500, 500, -6500], "guarda": [-10100, 0, -10800], "contorno": "midway_isole", "fov": 55, "ora": 14.0, "livello": 0.2, "nota": "l'isola nemica vista arrivando"},
+  {"nome": "riva-base-50", "da": [-7150, 50, -3000], "guarda": [-7600, 0, -3450], "contorno": "midway_isole", "fov": 55, "ora": 17.05, "azimut": 284, "livello": 0.2, "nota": "riva della base ovest da vicino"},
+  {"nome": "riva-base-300", "da": [-6750, 300, -2650], "guarda": [-7600, 0, -3450], "contorno": "midway_isole", "fov": 55, "ora": 17.05, "azimut": 284, "livello": 0.2, "nota": "riva della base ovest da 300 m"},
+  {"nome": "riva-base-1500", "da": [-7300, 1500, -2300], "guarda": [-8300, 0, -3400], "contorno": "midway_isole", "fov": 55, "ora": 17.05, "azimut": 284, "livello": 0.2, "nota": "riva della base ovest da 1500 m"},
+  {"nome": "riva-vulcano-50", "da": [-12150, 50, -1400], "guarda": [-12650, 0, -2000], "contorno": "midway_isole", "fov": 55, "ora": 17.05, "azimut": 284, "livello": 0.2, "nota": "riva del vulcano da vicino"},
+  {"nome": "riva-isoletta-300", "da": [-11100, 300, 9700], "guarda": [-10500, 0, 10500], "contorno": "midway_isole", "fov": 55, "ora": 17.05, "azimut": 284, "livello": 0.2, "nota": "riva di una isoletta di sfondo"}
 ]
