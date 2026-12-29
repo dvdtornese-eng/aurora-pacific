@@ -140,6 +140,23 @@ func prova_le_flotte_girano_solo_sul_mare() -> void:
 
 
 ## «deve essere uno scenario sempre uguale»: cambia chi arriva e quando, non lo schieramento. E sono le navi di quel giorno
+## una portaerei che scansa un siluro non deve finire sulla secca che ha di fianco (la Hornet, 29/12)
+func prova_chi_scansa_non_va_sulle_secche() -> void:
+	var b: Battaglia = _apri(1)
+	for i: int in 30:                                 # le prime ondate entrano in volo
+		_passo(b, ComandiVolo.new())
+	var n: Nave = b.per_nave[&"hornet"]
+	n.pos = Vector3(-5350.0, 0.0, -7600.0)            # la secca è a est, a mezzo chilometro
+	n.rotta = deg_to_rad(60.0)
+	n.rotta_ordinata = 0.0
+	var a: Aereo = b.aerei.filter(func(x: Aereo) -> bool: return x.squadra != n.squadra)[0]
+	for altro: Aereo in b.aerei:
+		altro.carico_rimasto = 0
+	a.carico_rimasto = 1
+	a.pos = n.pos + Vector3(400.0, 100.0, 0.0)
+	verifica(absf(angle_difference(Navigazione._rotta(b, n), deg_to_rad(-90.0))) < 0.1, "vira dalla parte dell'acqua profonda (%.0f gradi)" % rad_to_deg(Navigazione._rotta(b, n)))
+
+
 func prova_lo_schieramento_e_quello_di_midway() -> void:
 	var uno: Battaglia = _apri(1)
 	var due: Battaglia = _apri(77, {"aereo": "a6m"})

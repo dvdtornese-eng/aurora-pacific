@@ -220,7 +220,25 @@ static func _rotta(b: Battaglia, n: Nave) -> float:
 		return n.rotta_ordinata
 	var prua: float = Numeri.arcotan2(da.x - n.pos.x, -(da.z - n.pos.z))
 	var poppa: float = _giro(prua + Numeri.PIG)
-	return prua if absf(_giro(prua - n.rotta)) < absf(_giro(poppa - n.rotta)) else poppa
+	var prima: float = prua if absf(_giro(prua - n.rotta)) < absf(_giro(poppa - n.rotta)) else poppa
+	for r: float in [prima, _giro(prima + Numeri.PIG)]:      # non si scansa un siluro per finire sulle secche
+		if _profondo(b, n.pos, r):
+			return r
+	return n.rotta_ordinata
+
+
+const SECCA: float = -6.0                ## m di quota del fondo: da qui in su una nave grande tocca
+const VERSO_SECCA: Array[float] = [250.0, 500.0, 750.0]   ## m davanti alla prua, dove si guarda il fondo
+
+
+static func _profondo(b: Battaglia, da: Vector3, rotta: float) -> bool:
+	if not b.mondo.ha_fondale():
+		return true
+	for m: float in VERSO_SECCA:
+		var p: Vector3 = da + _prua(rotta) * m
+		if b.mondo.fondale(p.x, p.z) > SECCA:
+			return false
+	return true
 
 
 ## sotto i 44 m non balla di più: con il conto dei cacciatorpediniere un idrovolante di 10 m, col mare mosso, si rovesciava (110 / 10,3, al quadrato)
