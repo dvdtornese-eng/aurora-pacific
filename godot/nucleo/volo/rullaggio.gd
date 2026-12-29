@@ -11,6 +11,9 @@ const ATTRITO: float = 1.6             ## m/s²: le gomme (da qui a TIENI_GIU: P
 const RESISTENZA: float = 0.035        ## m/s² per ogni m/s
 const FRENO_AUTO: float = 1.6          ## senza motore né freno il pilota rallenta da solo
 const FRENO: float = 9.0
+const FRENO_DOLCE: float = 3.0         ## m/s²: chi atterra col secondo pilota non inchioda
+const RIMBALZO_MAX: float = 0.6        ## m/s: toccando, chi gioca non torna su più di così (e non si ritrova in volo)
+const CODA_GIU: float = 0.15           ## rad/s: il muso di chi ha toccato va al suo posto sulle tre ruote
 const MOLLA: float = 150.0
 const SMORZA: float = 3.4
 const SMORZA_VEL: float = 0.4
@@ -92,6 +95,12 @@ var _porta_a: float = 42.0             ## m/s a cui le ali reggono il peso
 var _vola_da: float = 38.0             ## m/s: da qui guida di nuovo il modello di volo
 var _motore: float = 6.5               ## m/s² a tutta manetta
 
+# chi gioca, sceso dal cielo: atterra a tre punti. `assetto` (le ali, e quindi il freno) fa come sempre; il muso che si vede no
+var _giocatore: bool = false
+var _toccato: bool = false             ## il tocco è già stato letto
+var _incidenza: float = 0.0            ## rad di muso in più che aveva in volo (VoloArcade)
+var _muso_visto: float = -10.0         ## rad; -10 = si vede l'assetto vero
+
 
 static func ruote(tipo: StringName) -> float:
 	return TERRA.get(tipo, TERRA_ALTRI)[0]
@@ -139,6 +148,9 @@ static func su(a: Aereo, p: Ponte, volo_dopo: ModelloVolo, px0: float, pz0: floa
 	r._motore = SPINTA * s.potenza_emergenza / 1000.0 / s.massa
 	r.assetto = r._riposo
 	r.sopra = -Numeri.G / MOLLA            # sotto il peso le gambe sono già scese
+	r._giocatore = a.giocatore
+	var arcade: VoloArcade = volo_dopo as VoloArcade
+	r._incidenza = arcade.incidenza if arcade != null else 0.0
 	a.modello = r
 	r._scrivi(a, r.v)
 	return r
@@ -151,6 +163,11 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	# nell'arcade la manetta è il turbo, come nel gioco web; col volo fisico c'è la leva
 	var gas: float = (1.0 if c.emergenza else (c.manetta if volo is VoloFisico and not c.freno else 0.0)) * a.menomazioni.spinta
 	var destra: float = clampf(c.rollio + c.imbardata, -1.0, 1.0)
+	if atterra and not _toccato:
+		_toccato = true
+		if _giocatore:                                # ciò che si vede resta, le ali tornano all'assetto della traiettoria
+			_muso_visto = assetto
+			assetto -= _incidenza
 	if in_aria:
 		_appeso(a, gas, destra, c.beccheggio, dt)
 	else:
@@ -173,6 +190,8 @@ func _corre(a: Aereo, gas: float, destra: float, su_giu: float, frena: bool, dt:
 	if sopra < 0.0:
 		su_acc -= MOLLA * sopra + (SMORZA + SMORZA_VEL * absf(sale)) * sale
 	sale += su_acc * dt
+	if _muso_visto > -10.0 and gas <= 0.0:
+		sale = minf(sale, RIMBALZO_MAX)
 	sopra += sale * dt
 	if sopra < -CORSA_GAMBA:
 		sopra = -CORSA_GAMBA
@@ -183,13 +202,20 @@ func _corre(a: Aereo, gas: float, destra: float, su_giu: float, frena: bool, dt:
 	var acc: float = -RESISTENZA * v - (ATTRITO * peso if v > 0.0 else 0.0) + _motore * gas
 	if frena:
 		acc -= FRENO * peso
-	elif gas <= 0.0 and v > 2.0 and v < 0.86 * _porta_a:
-		acc -= FRENO_AUTO * peso
+	else:
+		if gas <= 0.0 and v > 2.0 and v < 0.86 * _porta_a:
+			acc -= FRENO_AUTO * peso
+		if a.comandi.freno_dolce and gas <= 0.0:
+			acc -= FRENO_DOLCE * peso
 	if ponte.pendenza != 0.0 and v > 0.0:
 		acc -= Numeri.G * ponte.pendenza * Numeri.coseno(muso)      # in salita ci si ferma prima, in discesa dopo
 	if cavo > 0:
 		acc = -_frena                       # il cavo decide tutto, anche col motore al massimo
 	v = clampf(v + acc * dt, 0.0, VEL_MAX)
+	if a.comandi.freni_tirati and v < 1.0:
+		v = 0.0
+	if _muso_visto > -10.0:
+		_posa_la_coda(gas, dt)
 	if catapulta > 0.0:
 		_tira(gas, dt)
 	if cavo > 0 and v < 1.0:
@@ -209,6 +235,17 @@ func _corre(a: Aereo, gas: float, destra: float, su_giu: float, frena: bool, dt:
 		_lascia_il_ponte(fx, fz)
 	_scrivi(a, aria)
 	a.giri = 0.25 + 0.75 * gas
+
+
+## toccato con le principali, il muso va dove sta sulle tre ruote (chi ha il ruotino di coda lo alza, il triciclo lo abbassa piano).
+## Ridando motore torna quello vero, senza scatti
+func _posa_la_coda(gas: float, dt: float) -> void:
+	if gas > 0.0:
+		_muso_visto = move_toward(_muso_visto, assetto, CODA_GIU * 2.0 * dt)
+		if absf(_muso_visto - assetto) < 0.005:
+			_muso_visto = -10.0
+	else:
+		_muso_visto = move_toward(_muso_visto, _riposo, CODA_GIU * dt)
 
 
 ## sulla catapulta: fermo finché il motore non è al massimo da CAT_MOTORE secondi, poi una spinta sola fino alla fine della corsa
@@ -286,6 +323,7 @@ func _lascia_il_ponte(fx: float, fz: float) -> void:
 	muso += ponte.rotta
 	cavo = 0
 	atterra = false
+	_muso_visto = -10.0
 	in_aria = true
 
 
@@ -349,4 +387,5 @@ func _scrivi(a: Aereo, aria: float) -> void:
 
 
 func _alza() -> Quaternion:
-	return Quaternion(Numeri.sen(assetto * 0.5), 0.0, 0.0, Numeri.coseno(assetto * 0.5))
+	var su: float = maxf(assetto, _muso_visto) if _muso_visto > -10.0 else assetto
+	return Quaternion(Numeri.sen(su * 0.5), 0.0, 0.0, Numeri.coseno(su * 0.5))
