@@ -124,6 +124,31 @@ func prova_mozzo_senza_quadretti() -> void:
 	verifica(not Vestito.ELICA.code.contains("smoothstep(mozzo"), "le pale si sgranano attorno al mozzo")
 
 
+## l'ombra cotta lasciava chiazze nere sotto la fusoliera del B-25 (29/12): sulla pancia che guarda in giù non scende sotto 0,75
+func prova_pancia_senza_chiazze() -> void:
+	var ombra: Image = Image.new()
+	ombra.load_webp_from_buffer(FileAccess.get_file_as_bytes(CARTELLA + "b25/b25_orm.webp"))
+	var m: Node = (load(CARTELLA + "b25/b25.glb") as PackedScene).instantiate()
+	var guardati: int = 0
+	var neri: int = 0
+	for n: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+		for s: int in n.mesh.get_surface_count():
+			var a: Array = n.mesh.surface_get_arrays(s)
+			var p: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV] if a[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+			var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+			for i: int in range(0, idx.size() if not uv.is_empty() else 0, 3):
+				var dove: Vector3 = n.position + (p[idx[i]] + p[idx[i + 1]] + p[idx[i + 2]]) / 3.0
+				var fuori: Vector3 = (p[idx[i + 2]] - p[idx[i]]).cross(p[idx[i + 1]] - p[idx[i]]).normalized()
+				if absf(dove.x) > 0.8 or dove.y > 0.0 or dove.z < -4.0 or dove.z > 10.0 or fuori.y > -0.7:
+					continue
+				var t: Vector2 = (uv[idx[i]] + uv[idx[i + 1]] + uv[idx[i + 2]]) / 3.0
+				guardati += 1
+				neri += 1 if ombra.get_pixel(int(t.x * ombra.get_width()) % ombra.get_width(), int(t.y * ombra.get_height()) % ombra.get_height()).r < 0.75 else 0
+	m.free()
+	verifica(guardati > 100 and neri <= guardati / 50, "B-25: %d triangoli neri su %d sotto la pancia" % [neri, guardati])
+
+
 ## le pale in moto spariscono oltre il «mozzo»: se l'ogiva è più larga di così, sparisce a puntini anche lei (P-38, 22/12)
 func prova_ogiva_resta_intera() -> void:
 	for id: String in _tutti():
