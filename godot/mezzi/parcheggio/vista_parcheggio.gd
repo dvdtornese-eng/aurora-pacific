@@ -18,7 +18,7 @@ const TIPI: Dictionary[StringName, Array] = {
 	&"parcheggiati_pby": [&"pby", 2, 38.0, GRANDI], &"parcheggiati_c47": [&"c47", 2, 36.0, GRANDI],
 	&"parcheggiato_f4f": [&"f4f", 1, 0.0, PICCOLI], &"parcheggiato_sbd": [&"sbd", 1, 0.0, PICCOLI], &"parcheggiato_tbf": [&"tbf", 1, 0.0, PICCOLI],
 	&"parcheggiato_c47": [&"c47", 1, 0.0, GRANDI], &"parcheggiato_pby": [&"pby", 1, 0.0, GRANDI],
-	&"parcheggiati_a6m": [&"a6m", 4, 17.0, PICCOLI], &"parcheggiati_d3a": [&"d3a", 4, 19.0, PICCOLI], &"parcheggiati_b5n": [&"b5n", 3, 21.0, PICCOLI],
+	&"parcheggiati_a6m": [&"a6m", 4, 17.0, PICCOLI], &"parcheggiati_b5n": [&"b5n", 3, 21.0, PICCOLI],
 }
 
 var _fila: MultiMeshInstance3D

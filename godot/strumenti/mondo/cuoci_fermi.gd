@@ -3,7 +3,7 @@ extends SceneTree
 ## ancora più povero per quando è lontano. La vernice è quella della sagoma. Uso, dalla cartella godot/:
 ##   godot --headless --path . -s strumenti/mondo/cuoci_fermi.gd
 
-const AEREI: Array[String] = ["f4f", "sbd", "tbf", "pby", "c47", "a6m", "d3a", "b5n"]
+const AEREI: Array[String] = ["f4f", "sbd", "tbf", "pby", "c47", "a6m", "b5n"]
 const VICINI: int = 900            ## triangoli da vicino (sotto i 300 non è più un aereo)
 const LONTANI: int = 350           ## oltre i seicento metri, dove è largo pochi pixel
 const CAMBIO: float = 0.6          ## la «misura dell'errore» del livello lontano: decide a che distanza Godot lo prende

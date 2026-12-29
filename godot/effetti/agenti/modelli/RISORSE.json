@@ -127,14 +127,6 @@
    "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
   },
   {
-   "file": "fermo_d3a.res",
-   "origine": "Copia alleggerita di mezzi/aerei/d3a/d3a_lontano.glb (cotta il 29/12 con strumenti/mondo/cuoci_fermi.gd), per gli aerei fermi sul campo. Originale: https://sketchfab.com/3d-models/aichi-d3a-val-6f47d38de28b4a879481850b68bca501 «Aichi D3A 'Val'»",
-   "licenza": "cc-by-4.0",
-   "autore": "helijah (Sketchfab)",
-   "modifiche": "Modificato: vertici saldati e triangoli ridotti",
-   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab"
-  },
-  {
    "file": "fermo_b5n.res",
    "origine": "Copia alleggerita di mezzi/aerei/b5n/b5n_lontano.glb (cotta il 29/12 con strumenti/mondo/cuoci_fermi.gd), per gli aerei fermi sul campo. Originale: https://sketchfab.com/3d-models/030b98bbffd6481ebc86f6133e42ebcd «Nakajima B5N \"Kate\"»; sedili e cloche da https://sketchfab.com/3d-models/d4c7c301d2754e9da0a37e9992886a2a «Mitsubishi Zero», mitragliatrice da https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798 «North American B-25 Mitchell», tutti e due di mgg8 (CC0)",
    "licenza": "cc-by-4.0",

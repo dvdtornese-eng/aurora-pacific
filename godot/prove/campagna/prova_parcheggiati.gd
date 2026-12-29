@@ -8,7 +8,7 @@ const NAZIONE: Dictionary = {
 	"caccia_parcheggiati": "usa",            # fila di P-36
 	"parcheggiati_f4f": "usa", "parcheggiati_sbd": "usa", "parcheggiati_tbf": "usa", "parcheggiati_pby": "usa", "parcheggiati_c47": "usa",
 	"parcheggiato_f4f": "usa", "parcheggiato_sbd": "usa", "parcheggiato_tbf": "usa", "parcheggiato_c47": "usa",
-	"parcheggiato_pby": "usa", "parcheggiati_a6m": "giappone", "parcheggiati_d3a": "giappone", "parcheggiati_b5n": "giappone",
+	"parcheggiato_pby": "usa", "parcheggiati_a6m": "giappone", "parcheggiati_b5n": "giappone",
 }
 
 
