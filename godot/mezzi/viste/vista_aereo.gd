@@ -321,7 +321,10 @@ func occhio_alle_canne(nome: String, dove: Vector3) -> Vector3:
 			if m.mitragliere != null:
 				m.mitragliere.visible = false    # è lui: se no la sua testa è davanti alla camera
 			var b: Basis = Basis.looking_at(dove, Vector3.UP)
-			return m.canne.global_position + b.y * m.occhio.x + b.z * m.occhio.y + b.x * m.occhio.z
+			# puntando in alto «dietro le canne» sarebbe dentro la fusoliera e lo schermo resterebbe nero: l'occhio non scende (29/12)
+			var su: Vector3 = global_basis.y.normalized()
+			var dietro: Vector3 = b.z - su * minf(0.0, b.z.dot(su)) * 0.8
+			return m.canne.global_position + b.y * m.occhio.x + dietro * m.occhio.y + b.x * m.occhio.z
 	return Vector3.INF
 
 

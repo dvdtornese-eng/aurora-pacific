@@ -49,7 +49,7 @@
   "op8-m3.radio.p3": {"voce": "marconista", "en": "Course two seven zero. Speed twenty.", "it": "Rotta due sette zero. Velocità venti."},
   "op8-m3.radio.nave_male": {"voce": "nave", "en": "...fleet... where? Say again... you're breaking...", "it": "...flotta... dove? Ripetete... non si capisce..."},
   "op8-m3.radio.salgo": {"voce": "capo", "en": "We're too low, they only hear half of it. I'm climbing. Stay close.", "it": "Siamo bassi, ci sentono a metà. Salgo. Stammi vicino."},
-  "op8-m3.radio.mille": {"voce": "capo", "en": "Three thousand feet. She's a truck, not a plane. Give me time.", "it": "Mille metri. È un camion, non un aereo. Dammi tempo."},
+  "op8-m3.radio.mille": {"voce": "capo", "en": "Three thousand feet. She's a truck, not a plane. Give me time.", "it": "Tremila piedi. È un camion, non un aereo. Dammi tempo."},
   "op8-m3.radio.zero_b": {"voce": "capo", "en": "Two more! From the left, above!", "it": "Altri due! Da sinistra, in alto!"},
   "op8-m3.radio.p4": {"voce": "marconista", "en": "I say again. One five, zero zero north. One three five, two five east.", "it": "Ripeto. Uno cinque, zero zero nord. Uno tre cinque, due cinque est."},
   "op8-m3.radio.p5": {"voce": "marconista", "en": "Two seven zero. Twenty knots. Tell me you got that.", "it": "Due sette zero. Venti nodi. Ditemi che l'avete scritto."},

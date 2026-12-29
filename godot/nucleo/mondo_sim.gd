@@ -16,6 +16,14 @@ var vento_nuvole: Vector2 = VENTO_NUVOLE
 var livello: float = 0.0            ## quanto è brutto il tempo, 0 sereno … 3 temporale
 
 var _terra: GrigliaQuote = null
+## lato delle caselle di `_alti`, m
+const CELLA_ALTA: float = 320.0
+## per casella, la quota più alta che `quota_suolo` può dare lì dentro (0 = solo acqua), -1 = non ancora contata: si conta quando
+## serve. Colpi, aerei lontani e mezzi chiedono il terreno migliaia di volte a fotogramma, quasi sempre in mare aperto
+var _alti: PackedFloat32Array = PackedFloat32Array()
+var _alti_x: float = 0.0
+var _alti_z: float = 0.0
+var _alti_colonne: int = 0
 ## le isole che stanno attorno al teatro (ambiente.contorno: oggi la Battaglia aperta di Midway), o niente
 var _attorno: GrigliaQuote = null
 ## la disposizione delle nuvole che si vede in scena, caricata solo se una missione chiede di nascondercisi. Una per tutti
@@ -35,13 +43,16 @@ func apri(id: String, contorno: String = "") -> void:
 	mappa = leggi_mappa(id)
 	_terra = null
 	_attorno = null
+	_prepara_alti()
 	if mappa.is_empty():
 		return
 	_terra = GrigliaQuote.di_mappa(mappa)
+	_prepara_alti()
 	var sopra: Dictionary = leggi_mappa(contorno) if contorno != "" else {}
 	if sopra.is_empty():
 		return
 	_attorno = GrigliaQuote.di_mappa(sopra)
+	_prepara_alti()
 	mappa["contorno"] = contorno
 	mappa["piste"] = (mappa.get("piste", []) as Array) + (sopra.get("piste", []) as Array)
 	mappa["punti"] = (mappa.get("punti", {}) as Dictionary).merged(sopra.get("punti", {}) as Dictionary)
@@ -57,11 +68,53 @@ func gemello() -> MondoSim:
 	m.livello = livello
 	m._terra = _terra
 	m._attorno = _attorno
+	m._prepara_alti()
 	return m
+
+
+## le caselle coprono tutte le mappe aperte, da rifare quando cambiano
+func _prepara_alti() -> void:
+	var x0: float = INF
+	var z0: float = INF
+	var x1: float = -INF
+	var z1: float = -INF
+	for g: GrigliaQuote in [_terra, _attorno]:
+		if g != null:
+			x0 = minf(x0, g.x0)
+			z0 = minf(z0, g.z0)
+			x1 = maxf(x1, g.x0 + g.nx * g.passo)
+			z1 = maxf(z1, g.z0 + g.nz * g.passo)
+	_alti_x = x0 if x0 < x1 else 0.0
+	_alti_z = z0 if z0 < z1 else 0.0
+	_alti_colonne = ceili(maxf(x1 - x0, z1 - z0) / CELLA_ALTA) if x0 < x1 else 0
+	_alti.resize(_alti_colonne * _alti_colonne)
+	_alti.fill(-1.0)
+
+
+## mai meno di `quota_suolo(x, z)`, e molto più svelta: in mare aperto risponde 0 senza leggere le mappe
+func tetto_suolo(x: float, z: float) -> float:
+	var i: int = floori((x - _alti_x) / CELLA_ALTA)
+	var j: int = floori((z - _alti_z) / CELLA_ALTA)
+	if i < 0 or j < 0 or i >= _alti_colonne or j >= _alti_colonne:
+		return 0.0                     # fuori dalle mappe c'è solo mare
+	var h: float = _alti[j * _alti_colonne + i]
+	if h < 0.0:
+		var ax: float = _alti_x + i * CELLA_ALTA
+		var az: float = _alti_z + j * CELLA_ALTA
+		h = 0.0
+		for g: GrigliaQuote in [_terra, _attorno]:
+			if g != null:
+				h = maxf(h, g.massimo(ax - 1.0, az - 1.0, ax + CELLA_ALTA + 1.0, az + CELLA_ALTA + 1.0))
+		if h > 0.0:
+			h += 0.01                  # il numero tenuto ha meno cifre di quelli veri: mai per difetto
+		_alti[j * _alti_colonne + i] = h
+	return h
 
 
 ## quota del terreno o del mare in un punto, m
 func quota_suolo(x: float, z: float) -> float:
+	if tetto_suolo(x, z) <= 0.0:
+		return 0.0
 	var q: float = maxf(_terra.quota(x, z), 0.0) if _terra != null else 0.0
 	return maxf(q, _attorno.quota(x, z)) if _attorno != null else q
 
@@ -82,7 +135,8 @@ func monte_davanti(x: float, z: float, vx: float, vz: float) -> float:
 		return 0.0
 	var alto: float = 0.0
 	for s: float in [4.5, 7.0, 10.0]:
-		alto = maxf(alto, _attorno.quota(x + vx * s, z + vz * s))
+		if tetto_suolo(x + vx * s, z + vz * s) > alto:
+			alto = maxf(alto, _attorno.quota(x + vx * s, z + vz * s))
 	return alto
 
 
@@ -105,9 +159,9 @@ func aggira(x: float, y: float, z: float, fx: float, fz: float, v: float) -> Vec
 
 
 func _libera(x: float, y: float, z: float, vx: float, vz: float) -> bool:
+	var soglia: float = maxf(1.0, y - 90.0)
 	for i: int in range(1, 13):
-		var q: float = _attorno.quota(x + vx * i, z + vz * i)
-		if q > 1.0 and q > y - 90.0:
+		if tetto_suolo(x + vx * i, z + vz * i) > soglia and _attorno.quota(x + vx * i, z + vz * i) > soglia:
 			return false
 	return true
 
