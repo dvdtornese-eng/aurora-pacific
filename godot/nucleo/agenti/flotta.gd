@@ -353,7 +353,9 @@ func _al_posto(b: Battaglia, p: Plancia, n: Nave, v: Dictionary, t: float) -> vo
 		n.nodi_ordinati = NODI.get(n.classe, [0.0, GIRO_NODI])[1]
 		_verso(b, p, n, qui)
 		return
-	n.nodi_ordinati = clampf(GIRO_NODI + (qui - n.pos).dot(f) * 0.03, 5.0, GIRO_NODI + 10.0)
+	# troppo avanti rallenta; ma chi ha perso il posto e se lo trova alle spalle non si ferma: da fermi non si vira (la Hornet, 29/12)
+	var piano: float = 5.0 if Compiti.piano(n.pos, qui) < GIRO_CURVA else GIRO_NODI
+	n.nodi_ordinati = clampf(GIRO_NODI + (qui - n.pos).dot(f) * 0.03, piano, GIRO_NODI + 10.0)
 	_verso(b, p, n, posto_schierata(v, p.posto, t * GIRO_NODI * Navigazione.NODO + GUARDA_AVANTI))
 
 
