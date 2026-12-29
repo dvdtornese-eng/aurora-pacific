@@ -26,7 +26,7 @@
  "al": "1945-08-15",
  "licenza": "meshy",
  "triangoli": {
-  "vicino": 45208,
+  "vicino": 45189,
   "lontano": 5800
  },
  "texture_px": 2048,
@@ -59,8 +59,8 @@
    "nome": "Torre_3",
    "centro": [
     0.0,
-    2.817,
-    32.148
+    5.391,
+    29.318
    ],
    "guarda": "poppa"
   },
@@ -125,7 +125,7 @@
   ]
  },
  "da_rifare": [
-  "Sovrastrutture e fumaioli sono quelli del Fletcher. [DA VERIFICARE]"
+  "Fumaioli e sovrastrutture sono quelli del Fletcher, plancia e tuga di poppa rimesse a occhio. [DA VERIFICARE]"
  ],
  "fonti": {
   "misure": "https://en.wikipedia.org/wiki/Porter-class_destroyer [misure DA VERIFICARE]",
