@@ -29,6 +29,9 @@ const FUOCHI: Dictionary[StringName, Array] = {
 	&"hangar_caccia": [&"rogo", 1.0, 1.0], &"hangar_bombardieri": [&"rogo", 1.25, 1.2], &"hangar_idrovolanti": [&"rogo", 1.1, 1.1],
 	&"magazzini": [&"rogo", 0.9, 1.0], &"serbatoi_carburante": [&"rogo", 1.1, 1.3], &"deposito_carburante": [&"rogo", 1.0, 1.2],
 	&"caccia_parcheggiati": [&"fila", 1.0, 0.8], &"aerei_parcheggiati": [&"fila", 1.2, 0.9],
+	&"parcheggiati_f4f": [&"fila", 1.0, 0.8], &"parcheggiati_sbd": [&"fila", 1.0, 0.8], &"parcheggiati_tbf": [&"fila", 1.0, 0.8],
+	&"parcheggiati_pby": [&"fila", 1.1, 0.9], &"parcheggiati_c47": [&"fila", 1.1, 0.9],
+	&"parcheggiati_a6m": [&"fila", 1.0, 0.8], &"parcheggiati_d3a": [&"fila", 1.0, 0.8], &"parcheggiati_b5n": [&"fila", 1.0, 0.8],
 	&"corazzata_in_porto": [&"nafta", 1.0, 1.7],
 }
 ## aerei in fila: saltano uno dopo l'altro. [secondi, dove lungo la fila -1..1, grandezza]
