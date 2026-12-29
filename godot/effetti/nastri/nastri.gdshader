@@ -221,6 +221,11 @@ void fragment() {
 		float traverso = abs(vn + scosta * mix(0.25, 0.8, vecchia));
 		float calore = (1.0 - smoothstep(0.0, mix(1.05, 0.70, vecchia), traverso)) * exp(-eta / 0.135);
 		calore = clamp(calore * (1.15 + scosta * mix(0.3, 1.4, vecchia)) - vecchia * 0.10, 0.0, 1.0) * step(0.001, q.w) * tondo;
+		// filamenti tirati lungo la corsa, tra giallo e arancio: senza, da vicino sembrava una pennellata liscia (28/12). Cambiano solo il calore di
+		// ciò che già brucia, mai fino al bruno: il marmo venato del 22/12 non torna
+		vec4 fili = textureLod(rumore, vec2(q.x * 0.55 - eta * 0.8 + stile.z * 2.3, vn * 0.62 + (lingue.g - 0.5) * 0.35 + stile.z * 6.1), 1.6);
+		float vivo = calore + ((fili.a - 0.45) * 0.60 + (fili.r - 0.5) * 0.50) * smoothstep(0.12, 0.45, calore);
+		calore = clamp(vivo, min(calore, 0.34), max(calore, 0.70));      // tra arancio pieno e giallo: il cuore resta chiaro, il bruno non torna
 		fuoco = mix(vec3(0.75, 0.09, 0.006), vec3(1.55, 0.44, 0.045), smoothstep(0.04, 0.32, calore));
 		fuoco = mix(fuoco, vec3(1.95, 1.05, 0.28), smoothstep(0.28, 0.62, calore));
 		fuoco = mix(fuoco, vec3(2.0, 1.75, 1.15), smoothstep(0.62, 0.95, calore));

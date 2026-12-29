@@ -8,7 +8,7 @@ const VELOCITA: float = 11.0            ## m/s [scelta di gioco: un Higgins vero
 const FRA_LORO: float = 60.0            ## m fra un mezzo e l'altro della stessa fila
 const SCARICA_S: float = 7.0            ## s con la prua sulla sabbia
 const RESTA_S: float = 50.0             ## s: senza più una nave a cui tornare resta sulla riva
-const TENUTA: int = 4                   ## colpi dei carri per affondarlo
+const TENUTA: int = 1                   ## colpi da terra per affondarlo (Davide, 28/12: ogni tanto qualcuno va a fondo)
 const GIA_IN_CORSA: float = 3.0         ## s dall'inizio della partita
 const RIVA: float = 0.25                ## m di quota: da qui è spiaggia
 const RAGGIO: float = 9.0               ## m
@@ -19,6 +19,7 @@ var _ondate: Dictionary[StringName, int] = {}         ## voce → file già part
 var _nati: Dictionary[StringName, int] = {}
 var _conto: Dictionary[StringName, int] = {}          ## voce → mezzi in giro adesso
 var caso: Caso = Caso.new(1)
+var affondati: int = 0                                ## dal fuoco da terra, non da chi gioca
 
 
 func aggiungi(b: Battaglia, voce: Dictionary) -> void:
@@ -57,6 +58,14 @@ func passo(b: Battaglia, t: float) -> void:
 ## quanti vanno ancora verso la spiaggia: la fila dopo parte quando questi hanno toccato terra, non quando sono tornati (con `fila_intera` sì)
 func in_corsa(b: Battaglia, id: StringName) -> int:
 	return b.schiera.veicoli.filter(func(x: Veicolo) -> bool: return x.squadra_agenti == id and x.vivo and x.fase == &"corre").size()
+
+
+## Davide, 28/12: i bot distruggono al massimo un oggetto su tre
+func puo_affondare() -> bool:
+	var calati: int = 0
+	for n: int in _nati.values():
+		calati += n
+	return (affondati + 1) * 3 <= calati
 
 
 ## una fila di mezzi dal lato della nave che guarda la spiaggia

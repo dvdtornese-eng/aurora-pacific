@@ -28,6 +28,7 @@ dopo qualche secondo, uno lontano e ignorato lascia il posto a uno più vicino, 
 | `fronti` | le piste degli obiettivi, con i secondi a cui si aprono la prima volta; l'ordine dà la lettera (`portaerei` = A). `episodi[].pista` ne nomina una |
 | `bombe_giocatore` | per quanto si moltiplica una bomba di chi gioca contro una nave (4: una basta per una portaerei già in fiamme, due per una intera) |
 | `flotte[].navi[].presa` | bombe già prese all'inizio: la nave brucia; da metà di `resiste` in su (navi da 6 bombe o più) fa la colonna (`Nave.fumo_alto`, `EffettiTerra`) |
+| `flotte[].navi[].nomi` | i nomi che prende quella nave, uno per volta: il primo si legge a schermo (`Nave.insegna`), e quando affonda chi arriva al suo posto ha il prossimo. `affonda` contro una nave sola fa un obiettivo per nome |
 | `episodi[].subito` | è il primo della sua pista, e la radio non lo annuncia |
 | `episodi[].frasi` | le frasi di un altro obiettivo, per non riscriverle |
 
@@ -66,7 +67,7 @@ Posizioni in metri `[x, z]` (x est, z sud), quote in `[x, quota, z]`, rotte in g
 | `cieli[]` | facoltativo: a ogni volo se ne prende uno a sorte e si mette sopra `ambiente` |
 | `testi` | facoltativo: le parole di questo scenario in sette lingue, con le chiavi di `atollo` in `testi.json` (`radio.via_usa`, `obiettivo.…`, `luogo`); `menu` = la riga sotto il nome |
 | `area`, `partenza{usa,giappone}`, `punti` | zona di volo, da dove si parte da ogni parte, posti con un nome |
-| `flotte[]` | `id, nome, parte, compito` (`pattuglia` con `punto` e `raggio_m`; `sbarca` con `largo`), `inizio, rotta, nodi, base, rinascono[], rinasce_s`, `navi[]` = `id, tipo, classe, posto` (metri avanti e a destra di chi guida), `resiste` (bombe) |
+| `flotte[]` | `id, nome, parte, compito` (`pattuglia` con `punto` e `raggio_m`; `sbarca` con `largo`), `inizio, rotta, nodi, base, rinascono[], rinasce_s`, `navi[]` = `id, tipo, classe, posto` (metri avanti e a destra di chi guida), `resiste` (bombe), `nomi` |
 | `edifici[]`, `cannoni[]` | come `bersagli` e `contraerea` di una missione; `gruppo` = `stazioni` o `aeroporto` |
 | `cannoni[].respiro` | quanto dura la pausa fra due raffiche di una mitragliera (1 = come in campagna; a Midway 2, perché i pezzi sono tanti) |
 | `a_terra[]` | voci `agenti`: carri, jeep, mezzi da sbarco |
@@ -81,12 +82,17 @@ Posizioni in metri `[x, z]` (x est, z sud), quote in `[x, quota, z]`, rotte in g
 | `piste`, `tetto_aerei`, `quota_caccia_m` | di chi è ogni pista, quanti aerei insieme, fin dove salgono i caccia |
 
 ## Regole
+- Chi gioca non deve accorgersi che si ricomincia (24/12): niente compare o sparisce dentro lo schermo (`prove/giocate/testimone.gd`), una nave affondata torna con un altro
+  nome, la radio non parla di riparazioni, un edificio torna in piedi solo a più di 5 km da chi gioca.
+- Un obiettivo si chiude quando la cosa è successa: un'ondata finisce quando l'ultimo siluro ha passato la nave. Di quelli falliti lontano da chi gioca la radio tace, e uno
+  sbarco si propone solo se si fa in tempo ad arrivarci.
 - Le ondate partono solo da ponti e piste veri e chi cade si rimpiazza con un decollo. Una portaerei affondata non manda nessuno finché non ne arriva
   un'altra. Fanno eccezione chi viene `dal_largo`, chi è già per strada all'inizio, la ronda che era lì prima che chi gioca arrivasse e i cacciatori, che compaiono fuori vista dalla
   parte del loro ponte più vicino, e solo se è a galla.
 - Niente battaglia dipinta sullo sfondo, qui e in tutto il gioco (`prova_niente_finto.gd`): ciò che si vede si può colpire.
 - Le flotte restano a circa 6 km o più una dall'altra, oltre la portata dei pezzi grossi (5,5 km): fino al 25/12 erano 9, Davide le ha volute «un po' più vicine». Dalla partenza la prima portaerei nemica è a 2,6 km (americani) e a 9,4 km (giapponesi). Le distanze sono molto più corte di quelle vere, che erano di centinaia di chilometri [scelta di gioco].
-- Nessun momento vuoto: mai più di 6 secondi senza un nemico entro 2,5 km.
+- Nessun momento vuoto: mai più di 6 secondi senza un nemico entro 2,5 km. E se per 8 secondi non c'è nessuno con cui battersi (un aereo entro 1 km o che ci
+  arriva in 10 s, una nave nemica a tiro) qualcuno gli viene incontro, di fronte: chi insegue da dietro non raggiunge chi vola dritto.
 - Chi non è vicino a nessuno si calcola più di rado (gruppi oltre 5 km, navi oltre 4,5): 3-4 ms a passo con 28 navi e 26 aerei su questo computer; su un
   iPhone vero [DA VERIFICARE].
 - Lo sbarco giapponese a Midway era previsto e non avvenne: qui c'è perché si possa fermare [scelta di gioco]. Fonti della composizione: `fonti` nel file.
