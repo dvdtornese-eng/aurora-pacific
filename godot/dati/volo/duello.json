@@ -50,7 +50,7 @@
   },
   "inseguimento": {
     "nota": "coda_m: a questa distanza l'aereo di chi gioca va alla velocità di chi insegue; vicino_m e lontano_m: più addosso il nemico allunga, più indietro aspetta; addosso_m: più vicino di così smette di volare dritto e fa la figura dopo; figure_virata: quanto sono strette le sue virate (1 = come prima: meno, esce meno dallo schermo); coda_fretta: m/s in più per ogni metro di troppo; aspetta e aspetta_max: di quanto rallenta il nemico rimasto avanti; ritorno: volte la velocità di chi gioca, tornando",
-    "coda_m": 90,
+    "lascia_m": 700, "coda_m": 90,
     "vicino_m": 70,
     "lontano_m": 105,
     "addosso_m": 55,

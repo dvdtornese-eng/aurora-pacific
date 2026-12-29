@@ -71,14 +71,14 @@ func _arruola(b: Battaglia, io: Aereo) -> void:
 	for id: int in duellanti.keys():
 		var a: Aereo = b.aereo_di(id)
 		if a == null or not a.vivo or io == null or not b.inseguimento.suoi.has(id) or a.pos.distance_to(io.pos) > float(n["esce_m"]) \
-				or _rimasto_indietro(io, a, float(n["dietro_m"]) * 1.5):
+				or rimasto_indietro(io, a, float(n["dietro_m"]) * 1.5):
 			duellanti.erase(id)
 			_lascia(a)
 	if io == null:
 		return
 	for a: Aereo in b.aerei:
 		if duellanti.has(a.id) or not b.inseguimento.suoi.has(a.id) or not a.vivo or a.a_terra or a.modello is Rullaggio \
-				or a.pos.distance_to(io.pos) > float(n["entra_m"]) or _rimasto_indietro(io, a, float(n["dietro_m"])):
+				or a.pos.distance_to(io.pos) > float(n["entra_m"]) or rimasto_indietro(io, a, float(n["dietro_m"])):
 			continue
 		var q: Duellante = Duellante.new()
 		q.caso = Caso.new((a.id * 7331 + b.passo_n * 17 + 5) & Numeri.M32)
@@ -139,7 +139,7 @@ func carattere(a: Aereo) -> String:
 
 
 ## chi gioca se n'è andato dritto e l'ha lasciato alle spalle: il duello è finito, tocca a chi ha davanti
-static func _rimasto_indietro(io: Aereo, a: Aereo, oltre: float) -> bool:
+static func rimasto_indietro(io: Aereo, a: Aereo, oltre: float) -> bool:
 	var r: Vector3 = a.pos - io.pos
 	return r.dot(io.avanti()) < 0.0 and r.length() > oltre
 
