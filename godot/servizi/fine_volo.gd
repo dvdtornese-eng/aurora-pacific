@@ -55,7 +55,9 @@ static func conta(p: Partita, missione: Dictionary) -> Dictionary:
 
 ## la sopravvivenza ha i suoi punti e la sua classifica, con le regole del gioco di prima
 static func _ondate(p: Partita, missione: Dictionary, resoconto: Dictionary) -> Dictionary:
-	var ondate: int = ModoSopravvivenza.vinte((p as Battaglia).storia.scattati) if p is Battaglia else 0
+	# senza nominare la battaglia: questo file si legge all'apertura, e il suo nome ne porterebbe dietro tutto il codice
+	var storia: Variant = p.get("storia")
+	var ondate: int = 0 if storia == null else ModoSopravvivenza.vinte(storia.scattati)
 	var scelte: Dictionary = missione.get("scelte", {})
 	var sfida: String = scelte.get("sfida", "")
 	return {"punti": ModoSopravvivenza.punti(resoconto, ondate, sfida), "onda": ondate,
