@@ -65,6 +65,7 @@ var benzina: Benzina = Benzina.new()          ## il serbatoio di chi gioca e il 
 var postazioni: Postazioni = Postazioni.new()  ## le torrette e il traguardo dei grandi aerei, e chi porta l'aereo intanto
 var infinita: Infinita = null                 ## la regia delle battaglie che non finiscono; null in tutte le altre
 var resistenza_nuova: bool = false                     ## quanto reggono aerei e navi dal 29/12 (tiro.json «battaglia_aperta»): nella Battaglia aperta, e dove la missione la chiede
+var duello_ravvicinato: bool = false                   ## i nemici ti vengono addosso e restano (29/12): come sopra
 var _giu_dai_bot: Dictionary[StringName, int] = {}        ## per gruppo, quanti ne hanno distrutti gli altri (bot_puo_finire)
 var congedati: Array[Aereo] = []              ## chi è caduto e il cui posto è stato ripreso da altri (Riserve), finché qualcuno può averlo in mente
 var congedati_al: Array[int] = []
@@ -180,6 +181,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 		infinita = Infinita.new()
 		infinita.prepara(_dati["infinita"], seme)
 	resistenza_nuova = infinita != null or bool((_dati.get("regole", {}) as Dictionary).get("resistenza_nuova", false))
+	duello_ravvicinato = infinita != null or bool((_dati.get("regole", {}) as Dictionary).get("duello_ravvicinato", false))
 	if resistenza_nuova:
 		colpi.letalita /= float(armi.aperta["resistenza_aerei"])   # gli aerei reggono di più (Davide, 29/12), l'aiuto al tiro no
 	benzina.prepara(self, _dati)          # dopo ponti, batterie e installazioni: «casa» vuol dire una pista dei nostri
@@ -546,7 +548,7 @@ func _metti_batteria(d: Dictionary) -> void:
 const CODA_LONTANO: float = 1300.0     ## m: fin qui ci si regola su chi si insegue
 const CODA_NEMICO: float = 230.0       ## m: a questa distanza si va alla sua stessa velocità, e si spara
 const CODA_AMICO: float = 140.0
-const CODA_APERTA: float = 180.0      ## m: nella Battaglia aperta il nemico lo si tiene più vicino (Davide, 29/12: fra 120 e 250)
+const CODA_APERTA: float = 180.0      ## m: col duello ravvicinato il nemico lo si tiene più vicino (Davide, 29/12: fra 120 e 250)
 const CODA_FRETTA: float = 0.05        ## m/s in più per ogni metro di troppo
 const CODA_TURBO: float = 12.0         ## m/s: vicino a chi si insegue TURBO non dà di più, se no lo si passa in due secondi
 const CODA_SCATTO: float = 0.2         ## …e per ogni metro di distanza in più
@@ -593,7 +595,7 @@ func _passo_di_chi_e_davanti() -> float:
 	_davanti = meglio.id if meglio != null else -1
 	if meglio == null:
 		return 0.0
-	var giusta: float = (CODA_APERTA if infinita != null else CODA_NEMICO) if meglio.pare_nemico(io) else CODA_AMICO
+	var giusta: float = (CODA_APERTA if duello_ravvicinato else CODA_NEMICO) if meglio.pare_nemico(io) else CODA_AMICO
 	var troppo: float = io.pos.distance_to(meglio.pos) - giusta
 	volo.serrato = clampf((-troppo / giusta - 0.25) * 2.0, 0.0, 1.0)
 	if meglio.pare_nemico(io):
