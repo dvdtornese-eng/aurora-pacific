@@ -6,6 +6,7 @@ import { leggi, controlla, tempi, genereFile, contenuto, sciogliRiferimenti } fr
 import { IMPOSTAZIONI, TEMPO } from './regole.mjs';
 import { nuovaMissione, nemiciPer, obiettiviPer, SENZA_NEMICI, QUANTI_NEMICI, BRAVURA } from './nuova.mjs';
 import { RIPRESE, RIPRESE_AL_MASSIMO, SECONDI, PAROLE_AL_MASSIMO, QUANDI, apertura, durata, soggetti, corta, chiParla, posti, quandi, seNuovo, delGioco, mie, nuovaFrase, togliFrase, radioUsata } from './scena.mjs';
+import { TIPI, possibili, riconosci, serve, metti_serve, scrivi as scriviObiettivo, aggiungiObiettivo, togliObiettivo, tieniTutti, tutti, appesi, paroleUsate, pistaUsata, spostaTutto } from './obiettivi.mjs';
 import { STRUMENTI, PARTI, COMPITI, scelte, aggiungi, nuovoAttacco, ruoloNelCollegamento, compitoNuovo, nuovoId, carico, COMPITO_DI } from './strumenti.mjs';
 import { terreno, dipingiTerreno, disegna, insieme, colore, sciogli, frecceViste } from './disegno.mjs';
 import { posto, conPosto, postoNuovo, fileOrdine, finestraCampagne } from './campagne.mjs';
@@ -22,7 +23,7 @@ const foto = parametri.has('foto');
 /** ciò che la bozza aggiunge alla missione: le parole riscritte (chiave del testo → riga, o righe per il briefing), la radio
  *  nuova e il filmato; {} se restano quelli della missione */
 const riscritte = () => genereFile(s.doc) !== 'missione' ? {} : {
-  ...(Object.keys(s.testi).length && { testi: { ...s.testi } }), ...radioUsata(s.doc, s.radio), ...apertura(s.doc, s.apertura, s.elenco.cat) };
+  ...(Object.keys(s.testi).length && { testi: paroleUsate(s.doc, s.testi) }), ...radioUsata(s.doc, s.radio), ...apertura(s.doc, s.apertura, s.elenco.cat) };
 const aggiunte = () => Object.keys(s.testi).length > 0 || !!s.apertura || mie(s.doc).length > 0;
 /** ciò che si scrive nel file: la bozza con dentro la missione com'è adesso, oppure il documento */
 const documento = () => {
@@ -105,7 +106,7 @@ function salvaPerTutti() {
 }
 function originale() {
   scenaSuGitHub({}, () => {
-    s.doc = structuredClone(s.originale);
+    s.doc = structuredClone(s.originale); s.tutti = null;
     s.testo = s.salvato = riscrivi(s.testo, s.doc);
     s.pubblicata = false;
     s.testi = {}; s.radio = {}; s.apertura = s.filmato ? 'originale' : null;
@@ -130,7 +131,7 @@ async function apri(file) {
   // la missione di partenza: le impostazioni «rispetto all'origine» si misurano da lei (una missione nuova: da com'è salvata)
   s.origine = genereFile(s.doc) !== 'missione' ? null : s.bozza?.nuova ? structuredClone(s.doc) : s.bozza ? await fonte.dato(`campagna/missioni/${s.base}.json`) : contenuto(JSON.parse(s.testo));
   // una scena del gioco salvata per chi gioca si riapre com'è adesso per loro
-  s.originale = null; s.pubblicata = false;
+  s.originale = null; s.pubblicata = false; s.tutti = null;
   let online = null;                     // ciò che di questa missione è già stato salvato per chi gioca
   if (perTutti()) {
     s.originale = structuredClone(s.doc);
@@ -185,6 +186,7 @@ const risorse = () => ({ ...s.elenco, mappa: s.mappa?.meta, quota: s.mappa?.quot
 const prendi = dove => dove.reduce((o, k) => o?.[k], s.doc);
 
 function rileggi() {
+  if (genereFile(s.doc) === 'missione') { tieniTutti(s.doc, s.tutti, risorse()); s.tutti = tutti(s.doc); }
   const l = leggi(s.doc, s.mappa?.meta);
   s.oggetti = l.oggetti; s.frecce = l.frecce;
   for (const f of s.frecce) f.sorgente = prendi(f.ondata);
@@ -224,7 +226,7 @@ function adatta() {
 function segna() { s.prima.push(JSON.stringify(s.doc)); if (s.prima.length > 100) s.prima.shift(); s.gioco = null; }
 function annulla() {
   if (!s.prima.length) return;
-  s.doc = JSON.parse(s.prima.pop()); s.scelto = null; s.collega = null; s.gioco = null;
+  s.doc = JSON.parse(s.prima.pop()); s.scelto = null; s.collega = null; s.gioco = null; s.tutti = null;
   caricaMappa().then(rileggi);
 }
 
@@ -484,7 +486,8 @@ const ICONE = {
   edificio: '<path d="M4 21V9l8-5 8 5v12zM9 21v-6h6v6"/>', cannone: '<path d="M4 20h16M8 20l2-6h4l2 6M12 14l6-9"/>',
   terra: '<path d="M3 16h18l-2 4H5zM7 16v-4h8v4M13 12l7-4"/>', caccia: '<path d="M12 3v18M3 12l9-2 9 2M8 20l4-2 4 2"/>',
   bombardieri: '<path d="M12 2v15M2 11l10-3 10 3M7 16l5-2 5 2"/><circle cx="12" cy="21" r="1.5"/>',
-  partenza: '<path d="M12 3l3 6 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1z"/>', punto: '<path d="M12 4v16M4 12h16"/>', cancella: '<path d="M5 7h14M9 7V4h6v3M7 7l1 14h8l1-14"/>',
+  partenza: '<path d="M12 3l3 6 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1z"/>', punto: '<path d="M12 4v16M4 12h16"/>',
+  tutto: '<path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/>', cancella: '<path d="M5 7h14M9 7V4h6v3M7 7l1 14h8l1-14"/>',
 };
 function barra() {
   const genere = genereFile(s.doc);
@@ -534,7 +537,7 @@ function opzioni() {
   if (dentro.hidden) return;
   const pezzi = [], tasto = (testo, onclick, classe) => crea('button', { textContent: testo, onclick, className: classe || '' });
   if (!s.collega || s.collega.nuovo) {
-    if (!['sposta', 'punto', 'cancella'].includes(x.id)) pezzi.push(...Object.entries(PARTI).map(([k, nome]) =>
+    if (!['sposta', 'tutto', 'punto', 'cancella'].includes(x.id)) pezzi.push(...Object.entries(PARTI).map(([k, nome]) =>
       tasto(nome, () => { s.parte = k; if (s.collega) s.collega = { nuovo: true, da: [], bersagli: [], pos: null }; opzioni(); ridisegna(); }, `parte ${k}${s.parte === k ? ' acceso' : ''}`)));
     const v = valoriDi(x.id);
     for (const q of scelte(s.doc, x.id, s.parte, s.elenco.cat)) {
@@ -577,6 +580,16 @@ function metti(x, z) {
   s.scelto = r.dati;
   rileggi();
   if (r.detto) messaggio(r.detto);
+}
+
+/** tutta la partita in un altro posto: chi gioca comincia dove si è toccato */
+function portaTutto(verso) {
+  const pista = pistaUsata(s.doc, s.mappa?.meta), io = s.oggetti.find(o => o.genere === 'partenza');
+  if (pista || !io) return messaggio(pista ? `Questa partita usa la pista ${pista.replaceAll('_', ' ')}: sta dove sta la pista.` : 'Prima metti la tua partenza.');
+  segna();
+  const km = spostaTutto(s.doc, io.pos(), verso, s.mappa?.quota) / 1000;
+  usa('sposta'); rileggi(); adatta();
+  messaggio(`Tutta la partita spostata di ${km.toFixed(1)} km. Guarda i «Controlli»: dicono chi è finito a terra o in acqua.`);
 }
 
 /** un tocco mentre si scelgono partenze e bersagli */
@@ -761,6 +774,7 @@ function impostazioni(dentro) {
     } })));
   else if (s.scrive) dentro.append(crea('p', { className: 'muto', textContent: 'Questa è una missione del gioco e resta com’è: ciò che cambi si salva in una copia.' }));
   if (s.bozza && genereFile(s.doc) === 'missione') campagne(dentro);
+  if (genereFile(s.doc) === 'missione') obiettivi(dentro);
   dentro.append(crea('h3', { textContent: 'La missione' }));
   for (const i of IMPOSTAZIONI) if (!i.se || i.se(s.doc)) impostazione(dentro, i);
   parole(dentro);
@@ -835,7 +849,6 @@ function parole(dentro) {
   };
   campo(`${s.base}.luogo`, 'luogo e ora', 1);
   campo(`${s.base}.briefing`, 'briefing, una frase per riga', 7);
-  for (const o of s.doc.obiettivi || []) campo(o.testo, o.quando ? 'obiettivo che compare in volo' : 'obiettivo', 2);
   (s.doc.stelle || []).forEach((st, i) => campo(st.testo, `stella ${i + 1}`, 1));
   dentro.append(crea('p', { className: 'muto', textContent: 'Un briefing riscritto si legge e basta: la voce registrata diceva altro.' }));
 }
@@ -849,6 +862,53 @@ const scegliFra = (voci, valore, cambia, dati = {}) => {
   return sel;
 };
 const riga = (nome, campo) => crea('label', {}, crea('span', { textContent: nome }), campo);
+/** che cosa si deve fare in questa partita: il primo obiettivo c'è sempre, gli altri si aggiungono e si tolgono */
+function obiettivi(dentro) {
+  const r = risorse(), l = s.doc.obiettivi, voci = possibili(s.doc, r.mappa);
+  s.aperti.obiettivi ??= true;
+  const pezzo = cassetto('obiettivi', 'Gli obiettivi');
+  pezzo.id = 'obiettivi';
+  const dice = o => s.testi[o.testo] ?? s.parole?.[o.testo]?.it ?? '';
+  l.forEach((o, i) => {
+    const ora = riconosci(s.doc, o, r), t = ora && TIPI[ora.tipo];
+    // cambiando che cosa si fa cambiano anche le parole; le tue restano se cambia solo il bersaglio
+    const cambia = scelta => {
+      const mie = ora && scelta.tipo === ora.tipo && dice(o) !== TIPI[ora.tipo].frase(s.doc, ora);
+      segna();
+      const frase = scriviObiettivo(s.doc, o, scelta, r);
+      if (!mie) s.testi[o.testo] = frase;
+      rileggi();
+    };
+    const parole = crea('textarea', { rows: 2, maxLength: 300, value: dice(o), onchange: e => {
+      const x = e.target.value.replace(/\s+/g, ' ').trim(), del_gioco = !s.bozza?.nuova && s.parole?.[o.testo]?.it;
+      if (del_gioco && (!x || x === del_gioco)) delete s.testi[o.testo]; else if (x) s.testi[o.testo] = x;
+      e.target.value = dice(o); tastoSalva();
+    } });
+    parole.dataset.t = o.testo;
+    const blocco = crea('fieldset', {}, crea('legend', { textContent: o.genere === 'principale' ? 'Per vincere' : `Obiettivo ${i + 1}` }),
+      riga('che cosa', scegliFra([...(ora ? [] : [['', 'come in origine']]), ...voci], ora?.tipo || '', v => v && cambia({ tipo: v }), { obiettivo: i })));
+    if (t) blocco.append(riga('chi o dove', scegliFra(t.chi(s.doc, r.mappa), ora.chi, v => cambia({ ...ora, chi: v }), { chiobiettivo: i })));
+    if (t?.numero) blocco.append(riga(t.numero.nome, crea('input', { type: 'number', min: t.numero.da, max: t.numero.a, value: ora.n, onchange: e => { if (e.target.value !== '') cambia({ ...ora, n: +e.target.value }); } })));
+    blocco.append(crea('label', { className: 'parole' }, crea('span', { textContent: 'che cosa legge chi gioca' }), parole));
+    if (o.genere !== 'principale') blocco.append(
+      riga('serve per vincere', crea('input', { type: 'checkbox', checked: serve(s.doc, o.id), onchange: e => { segna(); metti_serve(s.doc, o.id, e.target.checked); rileggi(); } })),
+      crea('button', { textContent: 'Togli l’obiettivo', onclick: () => {
+        segna();
+        if (togliObiettivo(s.doc, o)) return rileggi();
+        s.prima.pop(); messaggio('Una frase alla radio, una stella o un altro obiettivo aspettano questo: cambia prima quelli.');
+      } }));
+    pezzo.append(blocco);
+  });
+  pezzo.append(crea('button', { id: 'obiettivo', textContent: 'Aggiungi un obiettivo', onclick: () => {
+    segna();
+    const nuovo = aggiungiObiettivo(s.doc, s.base, s.testi, r);
+    if (!nuovo) { s.prima.pop(); return messaggio('Non si può: gli obiettivi sono già tanti, o sulla carta non c’è ancora niente da abbattere, difendere o raggiungere.'); }
+    s.testi[nuovo.o.testo] = nuovo.frase;
+    rileggi();
+  } }), crea('p', { className: 'muto', textContent: 'Nemici, navi, edifici e punti si mettono dalla barra: appena ci sono, qui si possono scegliere. «Sposta tutto» porta la partita in un altro punto della mappa.' }));
+  dentro.append(pezzo);
+}
+
 /** la radio: le frasi della missione da riscrivere e quelle tue, col momento in cui si sentono */
 function radio(dentro) {
   if (!s.parole) return;
@@ -921,7 +981,7 @@ const ondataDi = d => Object.entries(s.doc.ondate || {}).find(([, l]) => (l.giro
 
 function avvisi() {
   const g = s.gioco;
-  const l = [...controlla(s.doc, risorse()), ...(g?.errori || []).map(testo => ({ grado: 'errore', testo })), ...(g?.avvisi || []).map(t => ({ grado: 'avviso', testo: `Prova automatica: ${t}` }))];
+  const l = [...controlla(s.doc, risorse()), ...(genereFile(s.doc) === 'missione' ? appesi(s.doc) : []).map(testo => ({ grado: 'errore', testo })), ...(g?.errori || []).map(testo => ({ grado: 'errore', testo })), ...(g?.avvisi || []).map(t => ({ grado: 'avviso', testo: `Prova automatica: ${t}` }))];
   $('#conta').textContent = g?.attesa ? 'sto provando…' : l.length ? `${l.length} da guardare` : g ? 'provata, tutto in ordine' : 'tutto in ordine';
   $('#avvisi').replaceChildren(...l.map(a => crea('p', { className: a.grado, textContent: a.testo })),
     ...(g?.partite || []).map(testo => crea('p', { className: 'partita', textContent: testo })));
@@ -1007,6 +1067,7 @@ const lascia = e => {
 function tocco(X, Y) {
   if (s.collega) return collegaTocco(X, Y);
   if (s.strumento === 'cancella') { const dito = matchMedia('(pointer: coarse)').matches, o = sotto(X, Y, dito ? RAGGIO : 16) || frecciaSotto(X, Y, dito ? 12 : 6); if (o && o.genere !== 'area') { s.scelto = o.dati; togli(); } return; }
+  if (s.strumento === 'tutto') return portaTutto(mondo(X, Y));
   metti(...mondo(X, Y));
 }
 tela.addEventListener('pointerup', lascia);

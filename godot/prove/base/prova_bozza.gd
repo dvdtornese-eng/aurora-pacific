@@ -176,6 +176,14 @@ func prova_la_missione_salvata_nella_regia_si_gioca_e_si_ritira() -> void:
 	verifica(SceneSalvate.filmato("op3-m1").is_empty(), "resta un filmato scelto")
 
 
+## le file di aerei fermi non hanno una cartella di modello: la Regia le offre su ogni campo, il gioco le accetta anche dove non c'erano
+func prova_una_fila_di_aerei_aggiunta_nella_regia_si_accetta() -> void:
+	for tipo: StringName in VistaParcheggio.TIPI:
+		var m: Dictionary = Campagna.missione(&"op10-m1")
+		m["bersagli"][0]["tipo"] = String(tipo)
+		verifica(not Bozza.leggi(_testo(m, "op10-m1")).is_empty(), "missione rifiutata con %s" % tipo)
+
+
 ## un aggiornamento del gioco che rende impossibile una delle modifiche salvate non butta via le altre
 func prova_un_aggiornamento_non_cancella_cio_che_e_stato_salvato() -> void:
 	SceneSalvate._letto = true

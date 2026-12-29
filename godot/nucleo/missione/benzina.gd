@@ -19,6 +19,8 @@ var livello: float = 1.0             ## 1 = pieno
 var servizio: float = -1.0           ## 0..1 mentre si rifornisce; -1 = no
 var carico: StringName = &""         ## quello da ricaricare: l'ultimo montato (lo scrive Battaglia.carica)
 
+var riarmato: bool = false           ## in questo passo gli sganci sono tornati in volo
+var _vuoto_da: float = -1.0          ## s: da quando non ha più niente da sganciare; -1 = ne ha
 var _durata: float = 0.0             ## s di volo col pieno
 var _sosta: float = 6.0
 var _da: float = 1.0                 ## il livello quando è cominciata la sosta
@@ -77,7 +79,22 @@ func comandi(io: Aereo) -> void:
 		io.comandi.manetta = minf(io.comandi.manetta, SECCO_MANETTA)
 
 
+## finiti gli sganci, dopo `ricarica_s` ne ha altri appesi senza tornare alla base (0 = si ricarica solo a terra)
+func _riarma(b: Battaglia) -> void:
+	var dopo: float = b.regole["ricarica_s"]
+	riarmato = false
+	if dopo <= 0.0 or carico == &"" or b.giocatore.carico_rimasto > 0:
+		_vuoto_da = -1.0
+	elif _vuoto_da < 0.0:
+		_vuoto_da = b.secondi()
+	elif b.secondi() - _vuoto_da >= dopo:
+		b.carica(b.giocatore, carico)
+		riarmato = true
+
+
 func passo(b: Battaglia, dt: float) -> void:
+	if b.giocatore.vivo:
+		_riarma(b)
 	if not attiva or not b.giocatore.vivo:
 		return
 	var io: Aereo = b.giocatore

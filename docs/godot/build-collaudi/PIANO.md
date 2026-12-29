@@ -15,6 +15,12 @@ Qui c'è come lo si fa senza spendere e che cosa resta da provare a mano. Dettag
 
 Nessuno dei due pubblica qualcosa o usa chiavi. Il gioco online resta di `pubblica.yml`.
 
+## Pubblicare il gioco in Godot e tornare indietro
+
+`godot-web-pubblica.yml` parte a ogni push di `godot/` su main: esporta, controlla che menu e Battaglia aperta si aprano (dai pacchetti e in un browser)
+e carica con `godot/strumenti/web/carica.mjs`. La prova completa gira intanto in `godot-prove.yml`. I file della versione di prima restano sul sito (le
+ultime 3): per rimetterla, lanciare a mano il workflow con «torna_indietro» (un minuto). Lanciato da un altro ramo non carica: dice che cosa farebbe.
+
 ## Il gioco nel browser
 
 `prova-browser.mjs` fa ciò che fa chi gioca: apre la pagina, aspetta il menu, tocca «Vola» dove lo vede (lo riconosce dal colore), aspetta lo scarico e il briefing,

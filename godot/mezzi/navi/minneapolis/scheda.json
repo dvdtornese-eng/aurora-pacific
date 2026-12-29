@@ -121,8 +121,9 @@
   "Il nome e il numero sulla prua non ci sono."
  ],
  "fonti": {
-  "misure": "https://www.history.navy.mil/research/histories/ship-histories/danfs/m/minneapolis-ii.html (588 piedi, larga 61'9\", pescaggio 19'5\") [DA VERIFICARE]",
-  "livrea": "https://shipcamouflage.com/measure_21.htm (Navy Blue sulle pareti, Deck Blue sui ponti), la stessa del Fletcher; data del passaggio a Measure 21 per ogni nave [DA VERIFICARE]",
-  "torri": "posizione presa dal modello di Meshy, tre torri trinate da 203 mm: due a prua e una a poppa"
+  "misure": "docs/godot/modelli/misure-vere.json, nave-new-orleans: https://en.wikipedia.org/wiki/New_Orleans-class_cruiser (588 ft 2 in, larga 61 ft 9 in, pescaggio 19 ft 5 in)",
+  "livrea": "https://shipcamouflage.com/measure_12.htm (Measure 12 del 1942: Sea Blue fino al ponte principale, Ocean Gray sulle sovrastrutture, Haze Gray in alto, Deck Blue sui ponti) [DA VERIFICARE le tinte esatte e la nave per nave]",
+  "torri": "posizione presa dal modello di Meshy, tre torri trinate da 203 mm: due a prua e una a poppa",
+  "quota_ponte": "7,8 m al ponte principale, presa dalle proporzioni del modello [DA VERIFICARE]"
  }
 }

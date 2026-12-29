@@ -23,6 +23,7 @@ export const STRUMENTI = [
   { id: 'caccia', nome: 'Caccia', aiuto: 'Tocca il posto da sorvegliare.' },
   { id: 'bombardieri', nome: 'Bombardieri', aiuto: '' },
   { id: 'partenza', nome: 'Partenza', aiuto: 'Tocca dove comincia chi gioca.' },
+  { id: 'tutto', nome: 'Sposta tutto', solo: 'missione', aiuto: 'Tocca dove vuoi cominciare: tutta la partita ti segue, con le stesse distanze.' },
   { id: 'punto', nome: 'Punto', aiuto: 'Un posto con un nome, da usare nei compiti.' },
   { id: 'cancella', nome: 'Cancella', aiuto: 'Tocca ciò che va tolto. «Annulla» lo rimette.' },
 ];

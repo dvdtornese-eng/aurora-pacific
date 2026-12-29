@@ -1,7 +1,7 @@
 class_name AmbienteMissione
 extends RefCounted
 ## Dai dati «ambiente» di una missione al mondo che si vede: mappa, ora con il sole vero di quel giorno e di quel posto, tempo, vento.
-##   { "mappa": "midway", "data": "1942-06-04", "fuso": -12, "lat": 28.2075, "lon": -177.35, "ora": 6.27, "livello": 0.2, "foschia": 0.15, "vento": [x, y, z] }
+##   { "mappa": "midway", "data": "1942-06-04", "fuso": -12, "lat": 28.2075, "lon": -177.35, "ora": 6.27, "livello": 0.2, "foschia": 0.15, "vento": [x, y, z], "sole_max": 50 }
 ## Senza data, fuso, lat e lon l'ora si usa com'è.
 
 ## bersagli che un modello non ce l'hanno: un fumogeno è solo il suo fumo. Serbatoi e fusti ci sono dal 22/12
@@ -78,13 +78,18 @@ static func applica(missione: Dictionary) -> void:
 	Mondo.imposta(ora(missione), a.get("livello", 0.0), a.get("foschia", 0.0), azimut(missione))
 
 
-## l'ora da dare a Mondo perché il sole stia all'altezza vera
+## l'ora da dare a Mondo perché il sole stia all'altezza vera. `sole_max` (gradi, facoltativo) tiene il sole disegnato e la sua
+## luce non più alti di così, per averlo in vista volando: l'azimut resta quello vero e le regole (nucleo) non cambiano
 static func ora(missione: Dictionary) -> float:
 	var a: Dictionary = missione["ambiente"]
+	var massimo: float = a.get("sole_max", 90.0)
 	if not a.has_all(["data", "fuso", "lat", "lon"]):
-		return a["ora"]
+		var h: float = a["ora"]
+		if h > 6.0 and h < 18.0 and SoleVero.altezza_di_tavola(h) > massimo:
+			return SoleVero.ora_ad_altezza(massimo, h < 12.0)
+		return h
 	var g: PackedStringArray = (a["data"] as String).split("-")
-	return SoleVero.ora_di_tavola(g[0].to_int(), g[1].to_int(), g[2].to_int(), a["ora"], a["fuso"], a["lat"], a["lon"])
+	return SoleVero.ora_di_tavola(g[0].to_int(), g[1].to_int(), g[2].to_int(), a["ora"], a["fuso"], a["lat"], a["lon"], massimo)
 
 
 ## da che parte sta il sole vero, gradi da nord; NAN se la missione non dice giorno e luogo (vale la tavola di Mondo)

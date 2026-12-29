@@ -52,6 +52,11 @@ export const IMPOSTAZIONI = [
     leggi: (d, base) => { const s = l => l.filter(g => base?.gruppi.some(x => x.id === g.id)).reduce((t, g) => t + g.quanti, 0), prima = base ? s(nemici(base)) : 0; return prima ? vicino(QUANTI, s(nemici(d)) / prima) : 1; },
     metti: (d, v, base) => metti_quanti(d, +v, base), se: d => nemici(d).length > 0 },
   { id: 'attacchi', nome: 'Quanti ti attaccano insieme', tipo: 'numero', min: 1, max: 4, passo: 1, leggi: d => d.regole?.attaccanti_sul_giocatore_max ?? 2, metti: (d, v) => { (d.regole ||= {}).attaccanti_sul_giocatore_max = +v; } },
+  // senza la voce vale il predefinito di tutte le partite (godot/dati/volo/regole.json)
+  { id: 'benzina', nome: 'La benzina finisce', tipo: 'scelta', valori: [['', 'come in tutto il gioco'], ['si', 'sì'], ['no', 'no']], leggi: d => ({ true: 'si', false: 'no' })[d.regole?.benzina] ?? '',
+    metti: (d, v) => { d.regole ||= {}; if (v) d.regole.benzina = v === 'si'; else delete d.regole.benzina; } },
+  { id: 'ricarica', nome: 'Finite le bombe', tipo: 'scelta', valori: [['', 'come in tutto il gioco'], ['0', 'non ne ha altre'], ['10', 'altre dopo 10 secondi'], ['25', 'altre dopo 25 secondi'], ['60', 'altre dopo un minuto']],
+    leggi: d => String(d.regole?.ricarica_s ?? ''), metti: (d, v) => { d.regole ||= {}; if (v !== '') d.regole.ricarica_s = +v; else delete d.regole.ricarica_s; }, se: d => !!d.giocatore.carico },
   { id: 'contraerea', nome: 'Contraerea nemica', tipo: 'scelta', valori: CONTRAEREA,
     leggi: (d, base) => { const s = x => (x?.contraerea || []).filter(c => nemica(d, c) && base?.contraerea.some(y => y.id === c.id)).reduce((t, c) => t + c.efficacia, 0); return s(base) ? vicino(CONTRAEREA, s(d) / s(base)) : 1; },
     metti: (d, v, base) => { for (const c of d.contraerea) { const prima = base?.contraerea.find(x => x.id === c.id); if (prima && nemica(d, c)) c.efficacia = arrotonda(Math.min(.5, prima.efficacia * v), 3); } },

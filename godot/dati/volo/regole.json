@@ -20,20 +20,21 @@
     "attaccanti_sul_giocatore_max": 2,
     "benzina": true,
     "bombe_giocatore": 1,
+    "ricarica_s": 25,
     "siluri_difettosi": false
   },
   "in_attesa": {
     "op": {
       "sensazioni": false, "duello_vivo": false, "limite_bot_ovunque": false, "a_terra_grande": false, "quota_scoppi_m": 0,
-      "gregario_vicino": false, "navi_nella_zona": false, "lontani_di_rado": false, "fotogrammi": 0
+      "gregario_vicino": false, "navi_nella_zona": false, "lontani_di_rado": false, "fotogrammi": 0, "ricarica_s": 0
     },
     "dogfight": {
       "duello_vivo": false, "duello_ravvicinato": false, "resistenza_nuova": false, "limite_bot": false, "limite_bot_ovunque": false, "a_terra_grande": false,
-      "quota_scoppi_m": 0, "gregario_vicino": false, "navi_nella_zona": false, "lontani_di_rado": false, "fotogrammi": 0
+      "quota_scoppi_m": 0, "gregario_vicino": false, "navi_nella_zona": false, "lontani_di_rado": false, "fotogrammi": 0, "ricarica_s": 0
     },
     "*": {
       "sensazioni": false, "duello_vivo": false, "duello_ravvicinato": false, "resistenza_nuova": false, "limite_bot": false, "limite_bot_ovunque": false,
-      "a_terra_grande": false, "quota_scoppi_m": 0, "gregario_vicino": false, "navi_nella_zona": false, "lontani_di_rado": false, "fotogrammi": 0
+      "a_terra_grande": false, "quota_scoppi_m": 0, "gregario_vicino": false, "navi_nella_zona": false, "lontani_di_rado": false, "fotogrammi": 0, "ricarica_s": 0
     }
   }
 }

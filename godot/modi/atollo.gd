@@ -176,7 +176,7 @@ static func _regia(q: Dictionary, noi: String, loro: String, episodi: Array) -> 
 		"strati": [{"gruppo": "gregario", "quanti": [1, 0, 1], "da": q["cacciatori"][noi]["da"], "m": 2600, "su": 30, "largo": 40, "pausa_s": [0, 0]}],
 		"cacciatori": {"gruppi": ["cacciatori", "altri_cacciatori", "terzi_cacciatori"], "quanti": q["cacciatori"][loro]["quanti"], "da": q["cacciatori"][loro]["da"], "m": 2300, "su": 30, "largo": 100,
 			"subito": {"m": 1700, "su": 40, "largo": 18}, "radio": ["atollo.radio.cacciatori_1", "atollo.radio.cacciatori_2"]},
-		"terra": {"torna_s": 110}, "valgono": {"assi": 300}, "nave_persa": ["atollo.radio.nave_persa"], "episodi": episodi, "ricarica_s": 25.0, "riarmato": ["atollo.radio.riarmato"],
+		"terra": {"torna_s": 110}, "valgono": {"assi": 300}, "nave_persa": ["atollo.radio.nave_persa"], "episodi": episodi, "riarmato": ["atollo.radio.riarmato"],
 	}
 
 
