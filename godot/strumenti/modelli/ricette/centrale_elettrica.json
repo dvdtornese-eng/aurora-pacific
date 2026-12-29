@@ -5,7 +5,7 @@
  "versione": 1,
  "dal": "1941-08-01",
  "al": "1945-08-15",
- "licenza": "cc0",
+ "licenza": "meshy",
  "uso": "Bersaglio di terra a Eastern Island, Midway. Rovina: sventrata da una bomba il 4 giugno 1942.",
  "origine": {
   "avanti": "-y",
@@ -99,16 +99,16 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "«Fortified Barracks», creato con Meshy, file del Mac di Davide del 28/11/2026 (data nel nome del file); originale di circa 1,33 milioni di triangoli, fuori dal repository; dalla Community di Meshy (https://www.meshy.ai/posts/01a22400-2143-758a-91f3-39b40d65757e, CC0; stesso numero di triangoli)",
-   "autore": "msbsbkdjmkhshsowk (Community di Meshy)",
-   "licenza": "cc0",
+   "origine": "«Fortified Barracks», creato con Meshy, file del Mac di Davide del 28/11/2026 (data nel nome del file); originale di circa 1,33 milioni di triangoli, fuori dal repository; autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]",
+   "autore": "Autore non trovato; modello creato con Meshy",
+   "licenza": "meshy",
    "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): misure in scala uniforme, riduzione, tinte mimetiche, copia da lontano. La rovina è lo stesso modello, svuotato con una sua copia rovesciata, tagliato e piegato: le macerie sono pezzi suoi."
   },
   {
    "file": "*.webp",
    "origine": "Dettaglio dell'originale di Meshy; tinte, mimetica, sporco e bruciature dati dallo script",
-   "autore": "msbsbkdjmkhshsowk (Community di Meshy)",
-   "licenza": "cc0"
+   "autore": "Autore non trovato; modello creato con Meshy",
+   "licenza": "meshy"
   }
  ],
  "da_rifare": [

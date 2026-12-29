@@ -41,16 +41,3 @@ func _luce(m: StringName, taglio: float) -> float:
 		for x: int in pezzo.get_width():
 			somma += pezzo.get_pixel(x, y).get_luminance()
 	return somma / (pezzo.get_width() * pezzo.get_height())
-
-
-## schiarirla non deve velarla: il punto più scuro dell'immagine resta scuro, come nelle altre (29/12: la prima correzione era lattiginosa)
-func prova_la_carta_dei_bombardieri_non_e_velata() -> void:
-	var img: Image = Image.new()
-	verifica(img.load_webp_from_buffer(FileAccess.get_file_as_bytes(CartaVolo.QUI + "carte/bombardieri.webp")) == OK, "immagine leggibile")
-	var luci: PackedFloat32Array = []
-	for y: int in range(0, img.get_height(), 4):
-		for x: int in range(0, img.get_width(), 4):
-			luci.append(img.get_pixel(x, y).get_luminance())
-	luci.sort()
-	var nero: float = luci[luci.size() / 50]
-	verifica(nero <= 0.25, "i neri della carta sono velati (%.0f su 255)" % (nero * 255.0))

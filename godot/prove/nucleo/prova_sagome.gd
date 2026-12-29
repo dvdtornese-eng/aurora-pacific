@@ -22,9 +22,7 @@ func prova_lo_zero_e_nel_baricentro() -> void:
 		var s: Sagome.Sagoma = _sagome.di(tipo)
 		var lungo: Vector2 = s.limiti_z()
 		verifica(absf(lungo.y - lungo.x - s.lunghezza) < 0.06 * s.lunghezza, "%s: sagoma lunga %.2f m, vero %.2f" % [tipo, lungo.y - lungo.x, s.lunghezza])
-		# chi ha i piani di quota davanti e il motore dietro (canard) ha il baricentro nella seconda metà
-		var fra: Vector2 = Vector2(0.55, 0.75) if DatiAerei.di(tipo).get("canard", false) else Vector2(0.25, 0.45)
-		verifica(-lungo.x / s.lunghezza > fra.x and -lungo.x / s.lunghezza < fra.y, "%s: baricentro al %.0f%% della lunghezza" % [tipo, -100.0 * lungo.x / s.lunghezza])
+		verifica(-lungo.x / s.lunghezza > 0.25 and -lungo.x / s.lunghezza < 0.45, "%s: baricentro al %.0f%% della lunghezza" % [tipo, -100.0 * lungo.x / s.lunghezza])
 		# un aereo che vola ha il baricentro nella prima metà della corda, subito dietro il bordo d'attacco
 		var bordi: Vector2 = _ala(s, s.apertura * 0.22)
 		var dove: float = -bordi.x / (bordi.y - bordi.x)

@@ -215,15 +215,14 @@ func _draw() -> void:
 	anello(_c, _r, AMBRA, 2.0)
 	for capi: PackedVector2Array in piste:
 		linea(sullo_schermo(capi[0]), sullo_schermo(capi[1]), Color(0.90, 0.88, 0.80, 0.95), 2.0)
+	for l: Dictionary in luoghi:
+		var r: Rect2 = posto_nome(l)
+		scritta(Traduzioni.t(l["nome"]), r.get_center(), 12, Color(CARTA, 0.85), 120.0)
 	# prima ciò che sta sotto: a terra, navi, aerei
 	for genere: int in [2, 1, 0]:
 		for v: Dictionary in contatti:
 			if v["genere"] == genere:
 				_segno(sullo_schermo(v["pos"]), v["chi"], MISURE[genere] * (Minimappa.A_COLPIRE if v["chi"] == Minimappa.BERSAGLIO else 1.0))
-	# i nomi dopo i mezzi, se no i rombi ne coprono le lettere
-	for l: Dictionary in luoghi:
-		var r: Rect2 = posto_nome(l)
-		scritta(Traduzioni.t(l["nome"]), r.get_center(), 12, CARTA, 120.0)
 	var segnate: PackedVector2Array = []
 	for w: Vector2 in mete:
 		var p: Vector2 = sullo_schermo(w)

@@ -5,17 +5,29 @@
  "versione": 1,
  "dal": "1941-12-07",
  "al": "1945-08-15",
- "licenza": "cc0",
+ "licenza": "meshy",
  "uso": "Bersaglio di op1-m3 (Roi): un bimotore fermo sulla piazzola. Rovina: bruciato al centro, restano coda e punte delle ali.",
  "origine": {
   "avanti": "y",
   "destra": "x",
   "alto": "z",
-  "impenna": 5.7
+  "impenna": 4.5,
+  "tappa": true,
+  "togli": [
+   {
+    "y": [
+     9.72,
+     20
+    ]
+   },
+   {
+    "y": [
+     -20,
+     -9.56
+    ]
+   }
+  ]
  },
- "salda": 0.008,
- "lontano_griglia": 1.0,
- "scheda": {"misure": [25.0, 5.34, 19.28], "scatola": [[-12.499, 0.0, -9.64], [12.499, 5.339, 9.64]]},
  "triangoli": {
   "vicino": 6800,
   "lontano": 795,
@@ -37,7 +49,110 @@
  "livrea": {
   "chiaro": 0.95,
   "dettaglio": 0.6,
-  "zone": [],
+  "zone": [
+   {
+    "colore": "#35604A",
+    "luce": [
+     0.16,
+     2
+    ],
+    "y": [
+     -9.4,
+     -7.0
+    ],
+    "z": [
+     3.0,
+     5.0
+    ],
+    "forza": 0.95
+   },
+   {
+    "colore": "#22282A",
+    "x": [
+     -0.75,
+     0.75
+    ],
+    "y": [
+     3.9,
+     6.5
+    ],
+    "z": [
+     4.0,
+     5.0
+    ],
+    "forza": 0.7,
+    "ruvido": 0.2
+   },
+   {
+    "colore": "#22282A",
+    "x": [
+     -0.75,
+     0.75
+    ],
+    "y": [
+     1.7,
+     3.0
+    ],
+    "z": [
+     4.25,
+     5.2
+    ],
+    "forza": 0.7,
+    "ruvido": 0.2
+   },
+   {
+    "colore": "#1D1D1D",
+    "z": [
+     -0.1,
+     1.35
+    ],
+    "y": [
+     2.6,
+     4.4
+    ],
+    "forza": 0.9,
+    "ruvido": 0.95
+   },
+   {
+    "colore": "#1D1D1D",
+    "z": [
+     -0.1,
+     0.62
+    ],
+    "y": [
+     -7,
+     -5
+    ],
+    "forza": 0.9,
+    "ruvido": 0.95
+   },
+   {
+    "colore": "#5A3A2C",
+    "y": [
+     6.35,
+     7.6
+    ],
+    "x": [
+     1.5,
+     5
+    ],
+    "forza": 0.95,
+    "ruvido": 0.55
+   },
+   {
+    "colore": "#5A3A2C",
+    "y": [
+     6.35,
+     7.6
+    ],
+    "x": [
+     -5,
+     -1.5
+    ],
+    "forza": 0.95,
+    "ruvido": 0.55
+   }
+  ],
   "colature": "#4A4538",
   "sabbia": "#9C8E72"
  },
@@ -85,30 +200,26 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "https://sketchfab.com/3d-models/52df65347ae54a028586dbf90e2492a3 «Mitsubishi G4M1 Model 11 «Betty»»: il G4M del gioco (mezzi/aerei/g4m), fermo a terra col carrello fuori",
-   "autore": "mgg8 (Sketchfab)",
-   "licenza": "cc0",
-   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026",
-   "modifiche": "Blender 5.3 (strumenti/modelli/aereo_a_terra.py e prepara_edificio.py): via gli interni che non si vedono e le canne di prua e di coda, vetri scuri, misure di prima, riduzione, copia da lontano, rovina."
+   "origine": "«Emerald Warbird», il G4M, creato con Meshy, file del Mac di Davide, nella versione del gioco web (giocatore-g3m.glb e carrello-g3m.glb); autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]",
+   "autore": "Autore non trovato; modello creato con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/aereo_a_terra.py e prepara_edificio.py): carrello fuori, copia da lontano, rovina."
   },
   {
    "file": "*.webp",
-   "origine": "https://sketchfab.com/3d-models/52df65347ae54a028586dbf90e2492a3 — texture dello stesso aereo nel gioco; sporco e bruciature dati dallo script",
-   "autore": "mgg8 (Sketchfab)",
-   "licenza": "cc0",
-   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
+   "origine": "Texture dello stesso modello; sporco e bruciature dati dallo script",
+   "autore": "Autore non trovato; modello creato con Meshy",
+   "licenza": "meshy"
   }
  ],
  "da_rifare": [
-  "Le canne di prua e di coda sono tolte, come smontate.",
-  "Per tenere le misure di prima (25 x 19,28 x 5,34 m) il modello è accorciato del 3% e alzato del 10%; il G4M vero è alto circa 4,9 m [DA VERIFICARE]."
+  "Viene dalla versione leggera del gioco web: quando il G4M sarà rifatto dall'originale (oggi su iCloud) va rigenerato.",
+  "Le mitragliere di prua e di coda sono senza canna, come smontate: quelle dell'originale leggero erano due spilli."
  ],
  "fonti": {
   "misure": "G4M1: 25 x 20 m [DA VERIFICARE]"
  },
- "misure": {
-  "larghezza": 25.0,
-  "lunghezza": 19.28,
-  "altezza": 5.34
- }
+ "lontano_voxel": 0.08,
+ "scala": 1.0,
+ "briciole": 1.2
 }

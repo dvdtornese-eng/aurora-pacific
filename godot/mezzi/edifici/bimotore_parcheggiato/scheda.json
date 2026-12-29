@@ -23,11 +23,11 @@
  "scena": "res://mezzi/edifici/bimotore_parcheggiato/bimotore_parcheggiato.tscn",
  "dal": "1941-12-07",
  "al": "1945-08-15",
- "licenza": "cc0",
+ "licenza": "meshy",
  "triangoli": {
   "vicino": 6799,
-  "lontano": 795,
-  "rovina": 9499
+  "lontano": 729,
+  "rovina": 9500
  },
  "texture_px": 2048,
  "uso": "Bersaglio di op1-m3 (Roi): un bimotore fermo sulla piazzola. Rovina: bruciato al centro, restano coda e punte delle ali.",
@@ -38,8 +38,8 @@
  "lontano_da": 600,
  "punti": {},
  "da_rifare": [
-  "Le canne di prua e di coda sono tolte, come smontate.",
-  "Per tenere le misure di prima (25 x 19,28 x 5,34 m) il modello è accorciato del 3% e alzato del 10%; il G4M vero è alto circa 4,9 m [DA VERIFICARE]."
+  "Viene dalla versione leggera del gioco web: quando il G4M sarà rifatto dall'originale (oggi su iCloud) va rigenerato.",
+  "Le mitragliere di prua e di coda sono senza canna, come smontate: quelle dell'originale leggero erano due spilli."
  ],
  "fonti": {
   "misure": "G4M1: 25 x 20 m [DA VERIFICARE]"

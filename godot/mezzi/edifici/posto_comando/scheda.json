@@ -23,11 +23,11 @@
  "scena": "res://mezzi/edifici/posto_comando/posto_comando.tscn",
  "dal": "1941-12-07",
  "al": "1945-08-15",
- "licenza": "cc0",
+ "licenza": "meshy",
  "triangoli": {
-  "vicino": 8979,
-  "lontano": 143,
-  "rovina": 11900
+  "vicino": 11731,
+  "lontano": 681,
+  "rovina": 11896
  },
  "texture_px": 2048,
  "uso": "Bersaglio di op3-m1 a Midway; va bene per ogni base avanzata americana del Pacifico.",
@@ -38,11 +38,10 @@
  "lontano_da": 500,
  "punti": {},
  "da_rifare": [
-  "Il vero posto di comando dei Marines a Midway era interrato e mimetizzato: questo è un piccolo edificio in muratura con i muretti di sacchi.",
-  "Mancano antenne, bandiera e persone."
+  "Il vero posto di comando dei Marines a Midway era interrato e mimetizzato: questo è un posto di comando da campo con sacchi di sabbia, tenda e reti, e una torretta d'avvistamento."
  ],
  "fonti": {
-  "misure": "quelle di prima, scelte per la missione [DA VERIFICARE]",
+  "misure": "scala presa dalla porta della tenda, 2,1 m [DA VERIFICARE]",
   "danni": "docs/godot/modelli/riferimenti-midway.md, capitolo 5: colpito in pieno alla fine dell'attacco del 4 giugno 1942",
   "colore": "[DA VERIFICARE]"
  }

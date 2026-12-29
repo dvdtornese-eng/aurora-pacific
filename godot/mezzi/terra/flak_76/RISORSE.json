@@ -2,16 +2,16 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "parapetto: un sacco di «Frontier Supply Depot» di rg6166328, il modello di mezzi/edifici/magazzini (https://www.meshy.ai/posts/01a22200-8a82-7207-bbc2-9a34cd90bc16, CC0), ripetuto; affusto: il piedistallo del cannone di poppa di «Second World War Cargo Ship» di dom111, il modello di mezzi/navi/trasporto (https://www.meshy.ai/posts/second-world-war-cargo-ship-01a2289d-8d64-775a-a62f-5a5022f7f2b9, CC0); canna: una di quelle di prua di «Dreadnought Dawn» di Fiona Ford, il modello di mezzi/navi/ncarolina (https://www.meshy.ai/posts/armored-dreadnought-dawn-01a23044-e30b-749f-9839-87b6bffa1adb, CC0); culatta: una scatola di scatto di «North American B-25J Mitchell» di mgg8, il modello di mezzi/aerei/b25 (https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798, CC0); casse: lo stesso deposito",
-   "autore": "rg6166328, dom111, Fiona Ford e mgg8",
-   "licenza": "cc0",
-   "modifiche": "Blender 5.3 (strumenti/modelli/pezzi_liberi.py e prepara_edificio.py): parapetto a otto lati di sacchi messi uno a uno, affusto rimpicciolito, canna di corazzata ridotta a 3,4 metri e puntata in alto, culatta, casse di proiettili, tinte, copia da lontano, rovina."
+   "origine": "«Iron Bulwark Cannon», creato con Meshy, file del Mac di Davide del 29/10/2026; originale di 2,27 milioni di triangoli, 91,3 MB, fuori dal repository; autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]",
+   "autore": "Autore non trovato; modello creato con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): misure vere, riduzione, tinte, copia da lontano. La rovina è lo stesso modello spezzato."
   },
   {
    "file": "*.webp",
-   "origine": "Immagini degli stessi modelli; tinte, sporco e bruciature dati dallo script",
-   "autore": "rg6166328, dom111, Fiona Ford e mgg8",
-   "licenza": "cc0"
+   "origine": "Dettaglio dell'originale di Meshy; tinte, sporco e bruciature dati dallo script",
+   "autore": "Autore non trovato; modello creato con Meshy",
+   "licenza": "meshy"
   }
  ]
 }

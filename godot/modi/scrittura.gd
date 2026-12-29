@@ -22,7 +22,7 @@ const CACCIA: Dictionary[String, Array] = {"usa": ["f6f", "f4u", "p38", "p40"], 
 const SCAPPATO_A: float = 2400.0     ## m: un ferito più lontano di così non torna
 const PASSO_CHIARO: float = 700.0    ## m: quanto ci si sposta ogni volta cercando un pezzo di cielo libero
 const CERCHI_CHIARI: int = 5
-const GIAPPONESI: Array[String] = ["a5m", "a6m", "b5n", "b6n", "d3a", "d4y", "g3m", "g4m", "ki21", "ki43", "j2m", "j7w"]
+const GIAPPONESI: Array[String] = ["a5m", "a6m", "b5n", "b6n", "d3a", "d4y", "g3m", "g4m", "ki21", "ki43", "j2m"]
 
 
 static func parte_di(aereo: String) -> String:
