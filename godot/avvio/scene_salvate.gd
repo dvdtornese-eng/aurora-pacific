@@ -1,10 +1,9 @@
 class_name SceneSalvate
 extends RefCounted
-## «Salva» della Regia (laboratorio/): le sole differenze dallo scenario del gioco, pubblicate nello studio con la campagna
-## CAMPAGNA e `base` = lo scenario. Il menu le legge; da lì in poi quella scena si gioca così. Se non reggono il controllo delle
-## bozze (Bozza.scenario), o sono state ritirate («Torna all'originale»), vale lo scenario del gioco.
+## «Salva» della Regia (laboratorio/): le sole differenze dallo scenario del gioco, confermate nella repo pubblica
+## (regia/scene/) e pubblicate in `ChiamateTornil.SCENE`. Il menu le legge; da lì in poi quella scena si gioca così. Se non
+## reggono il controllo delle bozze (Bozza.scenario), o sono state ritirate («Torna all'originale»), vale lo scenario del gioco.
 
-const CAMPAGNA: String = "Regia: per tutti"
 const FILE: String = "user://scene_salvate.json"      ## l'ultima cosa letta dal sito: vale dal primo istante, anche senza rete
 
 static var cambi: Dictionary = {}             ## { "midway": differenze }
@@ -59,23 +58,13 @@ static func applica(a: Variant, c: Variant) -> Variant:
 	return t
 
 
-## le scene salvate che il sito dà a chi è entrato (oggi solo all'amministratore: agli altri risponde 404, e vale l'originale)
+## le scene pubblicate adesso: nessun file (404) = nessuna scena salvata; se il sito non risponde vale ciò che si sapeva
 static func aggiorna(chiamate: ChiamateTornil) -> void:
-	var r: Dictionary = await chiamate.studio_pubblicate()
+	var r: Dictionary = await chiamate.scene_salvate()
 	if r["codice"] != 200 and r["codice"] != 404:
-		return                                 # il sito non risponde: vale ciò che si sapeva
-	var nuovi: Dictionary = {}
-	for m: Dictionary in r.get("missioni", []):
-		if m["campagna"] != CAMPAGNA:
-			continue
-		var d: Dictionary = await chiamate.studio_pubblicata(m["id"])
-		if d["codice"] != 200:
-			return
-		var doc: Variant = JSON.parse_string(d["documento"])
-		if doc is Dictionary and (doc as Dictionary).get("cambi") is Dictionary:
-			nuovi[str((doc as Dictionary).get("base"))] = (doc as Dictionary)["cambi"]
+		return
 	_letto = true
-	cambi = nuovi
+	cambi = r["scene"]
 	_pronti.clear()
 	var f: FileAccess = FileAccess.open(FILE, FileAccess.WRITE)
 	if f != null:
