@@ -69,7 +69,7 @@ var infinita: Infinita = null                 ## la regia delle battaglie che no
 var resistenza_nuova: bool = false                     ## quanto reggono aerei e navi dal 29/12 (tiro.json «battaglia_aperta»): nella Battaglia aperta, e dove la missione la chiede
 var duello_ravvicinato: bool = false                   ## i nemici ti vengono addosso e restano (29/12): come sopra
 var duello_vivo: bool = false                          ## il duello molto ravvicinato, per ora solo della Battaglia aperta (29/12)
-var vicino: Duello = Duello.new()                     ## chi guida i caccia del duello vivo e fa scartare chi è sotto tiro (nucleo/ia/duello.gd)
+var vicino: DuelloVicino = DuelloVicino.new()                     ## chi guida i caccia del duello vivo e fa scartare chi è sotto tiro (nucleo/ia/duello.gd)
 var duello: Dictionary                                 ## i suoi numeri e la lente: dati/volo/duello.json
 var limite_bot: bool = false                           ## chi non è chi gioca distrugge al massimo uno su tre (29/12): come sopra
 var _giu_dai_bot: Dictionary[StringName, int] = {}        ## per gruppo, quanti ne hanno distrutti gli altri (bot_puo_finire)

@@ -4,7 +4,7 @@ extends ModelloVolo
 ## ci sono barra e assetto veri, quindi botti, gran volte, rovesciamenti e forbici riescono, e si vedono riuscire.
 ##
 ## Due modi di comandarlo, da Aereo.intento:
-##  - `barra` vero: rollio e muso li dà Duello, in rad/s;
+##  - `barra` vero: rollio e muso li dà DuelloVicino, in rad/s;
 ##  - se no, `dir`: si inclina finché la portanza guarda là, e tira. Con poco da correggere torna ad ali livellate.
 ## Non è fisica: raggio e velocità sono scelte di gioco (dati/volo/manovre.json). Lo stato sta negli assi, mai negli angoli.
 

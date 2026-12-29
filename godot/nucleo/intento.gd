@@ -16,7 +16,7 @@ var fuoco: bool = false
 var bersaglio: int = -1             ## id dell'aereo mirato, -1 nessuno
 var nota: StringName = &""          ## che cosa sta facendo, per radio, prove e debug
 
-## solo per VoloAcrobatico: la barra comandata direttamente (Duello), al posto di `dir`
+## solo per VoloAcrobatico: la barra comandata direttamente (DuelloVicino), al posto di `dir`
 var barra: bool = false
 var barra_rollio: float = 0.0       ## rad/s, + = ala destra giù
 var barra_tira: float = 0.0         ## rad/s, + = muso su

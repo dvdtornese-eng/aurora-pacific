@@ -1,4 +1,4 @@
-class_name Duello
+class_name DuelloVicino
 extends RefCounted
 ## Il duello da vicino con chi gioca: il pezzo base del combattimento aereo, uguale in ogni battaglia che accende «duello_vivo».
 ## Ha l'ultima parola: dopo che gruppi e piloti hanno deciso, guida i caccia che stanno con chi gioca (Inseguimento dice chi sono) e fa
@@ -89,6 +89,8 @@ func _arruola(b: Battaglia, io: Aereo) -> void:
 		duellanti[a.id] = q
 		scarti.erase(a.id)
 		_vola(a, float(dati["volo"]["virata"][_liv(a)]), float(dati["volo"]["rollio"][_liv(a)]), 4.0)
+		# si accorge di chi gioca: la prima cosa che si vede è uno scarto secco
+		_comincia(b, io, a, q, _scegli(b, io, a, q, true))
 	if b.passo_n % 15 == 0 or not duellanti.has(primo):
 		_posti(b, io)
 
@@ -395,7 +397,7 @@ func _sotto_tiro(b: Battaglia, io: Aereo) -> void:
 		var r: Vector3 = a.pos - io.pos
 		var d: float = maxf(r.length(), 1.0)
 		var preso: bool = p.colpito_da == io.id and (x == null and p.tempo - p.colpito_a < 0.2 or x != null and p.colpito_a > x.colpito_a)
-		var guardato: bool = d < float(n["guarda_m"]) and r.dot(muso) > float(n["spara_cos"]) * d
+		var guardato: bool = d < float(n["vicino_m"]) or d < float(n["guarda_m"]) and r.dot(muso) > float(n["guarda_cos"]) * d
 		if io.comandi.fuoco and d < float(n["spara_m"]) and r.dot(muso) > float(n["spara_cos"]) * d:
 			preso = true
 		if x == null:
@@ -413,7 +415,10 @@ func _sotto_tiro(b: Battaglia, io: Aereo) -> void:
 			x.fino = b.passo_n + int(float(n["dura_s"]) / Battaglia.DT)
 		var g: GruppoMissione = b.gruppi.get(b.gruppo_di(a.id))
 		var giu: bool = g != null and g.fase.get(a.id, Compiti.Fase.ARRIVA) == Compiti.Fase.GIU    # in picchiata o in finale: già non va dritto
-		if b.passo_n <= x.fino and not giu:
+		if b.passo_n <= x.fino and giu:
+			a.intento.vel = minf(a.intento.vel, Inseguimento._crociera(io) * float(n["agili"]["vel"]))     # continua l'attacco, ma lo si raggiunge
+			a.passo_coda = a.intento.vel
+		elif b.passo_n <= x.fino:
 			_scarta(b, a, x)
 		elif a.modello is VoloAcrobatico:
 			_lascia(a)
@@ -428,7 +433,8 @@ func _scarta(b: Battaglia, a: Aereo, x: Scarto) -> void:
 	var bancata: float = deg_to_rad(float(n["bancata"]))
 	_vola(a, float(n["virata"]), float(n["rollio"]), bancata if pesante else 4.0)
 	(a.modello as VoloAcrobatico).suolo_m = float(n["suolo_m"])
-	var giro: int = int((b.passo_n - x.da) * Battaglia.DT / float(n["tratto_s"]))
+	# il primo tratto è più corto: così ondeggia attorno alla sua rotta e non scappa tutto da una parte
+	var giro: int = int((b.passo_n - x.da) * Battaglia.DT / float(n["tratto_s"]) + 0.3)
 	var lato: float = x.lato if giro % 2 == 0 else -x.lato
 	var alto: float = a.pos.y - b.mondo.quota_suolo(a.pos.x, a.pos.z)
 	var f: Vector3 = a.avanti()

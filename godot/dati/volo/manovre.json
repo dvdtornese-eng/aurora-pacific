@@ -64,10 +64,10 @@
     "nota": "Chi non è un caccia e si trova sotto tiro. agili: un motore solo; pesanti: più motori. dura_s: quanto continua dopo l'ultimo colpo",
     "spara_m": 750,
     "spara_cos": 0.975,
-    "guarda_m": 650,
+    "guarda_m": 650, "guarda_cos": 0.94, "vicino_m": 260,
     "guarda_s": 0.4,
     "dura_s": 5.0,
-    "agili": {"virata": 1.0, "rollio": 2.8, "bancata": 78, "tratto_s": 1.35, "giu": 0.3, "vel": 0.88, "suolo_m": 16},
-    "pesanti": {"virata": 0.42, "rollio": 1.15, "bancata": 52, "tratto_s": 2.4, "giu": 0.22, "vel": 0.85, "suolo_m": 40}
+    "agili": {"virata": 1.25, "rollio": 3.4, "bancata": 78, "tratto_s": 1.35, "giu": 0.3, "vel": 0.74, "suolo_m": 16},
+    "pesanti": {"virata": 0.5, "rollio": 1.4, "bancata": 52, "tratto_s": 2.4, "giu": 0.22, "vel": 0.76, "suolo_m": 40}
   }
 }
