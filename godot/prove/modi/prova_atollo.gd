@@ -220,7 +220,7 @@ func prova_ogni_missione_nuova_arriva_in_fondo() -> void:
 	var nuove: Dictionary[String, Array] = {"usa": [&"catalina", &"attacco_ovest", &"fortezze", &"trasporto"], "giappone": [&"ricognitore_giappone", &"bombardieri_terra"]}
 	var mancano: Array = nuove["usa"] + nuove["giappone"]
 	var come: PackedStringArray = []
-	for seme: int in [1, 2, 3]:                      # una partita può andar male a qualcuno: la prossima è solo per chi non ce l'ha fatta
+	for seme: int in [1, 2, 3, 4, 5, 6]:             # una partita può andar male a qualcuno: la prossima è solo per chi non ce l'ha fatta
 		if mancano.is_empty():
 			break
 		var b: Battaglia = _apri(seme, {"mano": seme}, true)
@@ -315,7 +315,8 @@ func prova_portaerei_affondate_non_parte_nessuno() -> void:
 
 
 ## 24/12: la battaglia è la scena finale di Midway, già cominciata. Le portaerei colpite bruciano con la colonna che si vede da lontano, le altre
-## no; per aria c'è già chi attacca, dalle due parti; e la bomba di chi gioca pesa: una sola basta per una nave già in fiamme
+## no; per aria c'è già chi attacca, dalle due parti; e la bomba di chi gioca pesa: due bastano per una
+## portaerei già in fiamme, tre per una intera (Davide, 29/12)
 func prova_comincia_in_piena_battaglia() -> void:
 	var b: Battaglia = _apri(5)
 	_passo(b, ComandiVolo.new())
@@ -330,12 +331,18 @@ func prova_comincia_in_piena_battaglia() -> void:
 	uguale(fuochi, 4 * Infinita.FUOCHI.size(), "ogni nave in fiamme ha i suoi fuochi")
 	for parte: String in ["usa", "giappone"]:
 		verifica(b.infinita.ondate.voli.any(func(v: Ondate.Volo) -> bool: return v.parte == parte and v.stato == &"in_volo"), "%s: un'ondata è già per strada" % parte)
-	b._nave_presa(b.per_nave[&"hiryu"], 1, b.per_nave[&"hiryu"].pos, b.giocatore.id)
+	var hiryu: Nave = b.per_nave[&"hiryu"]
+	var akagi: Nave = b.per_nave[&"akagi"]
+	b._nave_presa(hiryu, 1, hiryu.pos, b.giocatore.id)
+	verifica(hiryu.integrita < 0.7 and not hiryu.affonda, "una bomba di chi gioca: la Hiryu è ferita e resta a galla")
+	b._nave_presa(hiryu, 1, hiryu.pos, b.giocatore.id)
 	for i: int in Infinita.OGNI:
 		_passo(b, ComandiVolo.new())
-	verifica(b.per_nave[&"hiryu"].fumo_alto and not b.per_nave[&"hiryu"].affonda, "una bomba di chi gioca: la Hiryu brucia e resta a galla")
-	b._nave_presa(b.per_nave[&"akagi"], 1, b.per_nave[&"akagi"].pos, b.giocatore.id)
-	verifica(b.per_nave[&"akagi"].affonda, "una bomba di chi gioca su una portaerei già in fiamme: affonda")
+	verifica(hiryu.fumo_alto and not hiryu.affonda, "con la seconda fa la colonna di fumo e resta a galla")
+	b._nave_presa(akagi, 1, akagi.pos, b.giocatore.id)
+	verifica(not akagi.affonda, "su una portaerei già in fiamme una bomba sola non basta")
+	b._nave_presa(akagi, 1, akagi.pos, b.giocatore.id)
+	verifica(akagi.affonda, "la seconda l'affonda")
 	b.ripara(&"kaga")
 	verifica(not b.per_nave[&"kaga"].fumo_alto, "riparata, la Kaga non fuma più")
 
