@@ -65,6 +65,8 @@ func passo(dt: float, b: Battaglia) -> void:
 	if a == null:
 		_attesa = 0.25
 		return
+	if a == b.giocatore:
+		b.esposizione.tira(b.secondi())
 	if MITRAGLIERE.has(arma):
 		_mitraglia(a, b)
 	else:
@@ -161,6 +163,7 @@ func _mitraglia(a: Aereo, b: Battaglia) -> void:
 		tiro = storta(tiro, errore)
 	var v: Vector3 = Armi.disperdi(tiro, 0.012 + 0.03 * (1.0 - efficacia), b.caso)
 	var traccia: bool = _raffica % 2 == 0
+	b.colpi.da_terra[id] = true
 	if b.colpi.lancia(bocca, v * w.velocita, w.indice, id, -1 if a_tutti else squadra, traccia, portata / w.velocita * VOLA_PER):
 		var e: Evento = b.evento(Evento.Tipo.SPARO, bocca, id)
 		e.nome = w.chiave

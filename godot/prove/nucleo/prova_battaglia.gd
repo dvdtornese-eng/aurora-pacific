@@ -83,7 +83,15 @@ func prova_contraerea() -> void:
 	var male: int = 0
 	var vivi: int = int(b.giocatore.vivo)
 	for seme: int in [2, 3, 4]:
+		var vera: Battaglia = _apri(m.duplicate(true), seme)
+		_vola(vera, 5.0 + vera.esposizione.grazia_s)
+		uguale(vera.giocatore.salute, 1.0, "appena aprono il fuoco non fanno niente (Esposizione)")
+		# il resto del rischio è in prova_esposizione: qui ogni colpo arrivato vale, per vedere che questi pezzi ci arrivano
 		var altra: Battaglia = _apri(m.duplicate(true), seme)
+		altra.esposizione.grazia_s = -1.0
+		altra.esposizione.massimo_s = 0.0
+		altra.esposizione.p_colpo = 1.0
+		altra.esposizione.p_scoppio = 1.0
 		_vola(altra, 40.0)
 		male += int(altra.giocatore.salute < 1.0)
 		vivi += int(altra.giocatore.vivo)
