@@ -128,6 +128,7 @@ class Armamento:
 
 var elenco: Array[Arma] = []
 var profili: Dictionary = {}
+var esposizione: Dictionary = {}                 ## come fa male il fuoco di navi e terra a chi gioca (tiro.json)
 var giocatore: Dictionary = {}                  ## quanto fanno male i colpi di chi gioca (dati/volo/tiro.json)
 var aperta: Dictionary = {}                      ## le regole della Battaglia aperta: quanto reggono aerei e navi (tiro.json «battaglia_aperta»)
 var _indici: Dictionary = {}
@@ -140,6 +141,7 @@ func _init() -> void:
 	var tiro: Dictionary = DatiAerei.leggi_json(PATH_TIRO)
 	profili = tiro["profili"]
 	giocatore = tiro["giocatore"]
+	esposizione = tiro["esposizione"]
 	aperta = tiro["battaglia_aperta"]
 	_convergenza = tiro["convergenza_m"]
 	gittata = tiro["volo_colpi"]["gittata"]
