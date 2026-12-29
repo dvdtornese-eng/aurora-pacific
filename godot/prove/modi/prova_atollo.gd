@@ -68,6 +68,8 @@ func prova_va_avanti_da_sola() -> void:
 		for v: Ondate.Volo in b.infinita.ondate.voli:
 			if (v.stato == &"decolla" or v.ponte == &"" and v.stato == &"in_volo") and not viste.has(v):
 				viste[v] = true
+				if b.secondi() < 5.0:      # chi era già per strada quando si apre il volo non è partito adesso
+					continue
 				(partite[v.parte] as Array).append(b.secondi())
 				(ritardi[v.parte] as Array).append(maxf(0.0, b.secondi() - float(dovute[v.parte])))
 		if b.passo_n % 6 != 0:
@@ -115,11 +117,6 @@ func _fra_le_flotte(b: Battaglia) -> float:
 	return m
 
 
-## m sul livello del mare, sott'acqua col segno meno: `quota_suolo` là sotto risponde sempre zero
-static func fondo(b: Battaglia, x: float, z: float) -> float:
-	return maxf(b.mondo._terra.quota(x, z), b.mondo._attorno.quota(x, z))
-
-
 ## 25/12: spostata verso chi gioca, la flotta della Yorktown toccava i banchi di sabbia dell'atollo. Dal 29/12 ogni nave schierata fa il suo giro
 ## attorno al suo posto: lungo tutto il giro ci dev'essere acqua fonda, anche BORDO metri più in là
 func prova_le_flotte_girano_solo_sul_mare() -> void:
@@ -136,7 +133,7 @@ func prova_le_flotte_girano_solo_sul_mare() -> void:
 				var qui: Vector3 = Flotta.posto_schierata(v, i, strada)
 				for k: int in 8:
 					var c: Vector3 = qui + Navigazione._prua(k * TAU / 8.0) * BORDO
-					if fondo(b, c.x, c.z) > -4.0:
+					if b.mondo.fondale(c.x, c.z) > -4.0:
 						secche.append("%s [%d, %d]" % [f["navi"][i]["id"], c.x, c.z])
 		verifica(secche.is_empty(), "%s: acqua fonda lungo tutto il giro (%s)" % [f["id"], secche.slice(0, 3)])
 	verifica(viste == 3, "le tre flotte schierate (%d)" % viste)

@@ -28,6 +28,12 @@
     "spiaggia": [-3420, 0, 1060],
     "dentro": [-3180, 0, 620]
   },
+  "luoghi": [
+    {"nome": "Midway Atoll", "pos": [0, 0]},
+    {"nome": "Enemy Island", "pos": [-10100, -10750]},
+    {"nome": "West Outpost", "pos": [-8200, -3500]},
+    {"nome": "East Outpost", "pos": [1500, -11500]}
+  ],
   "flotte": [
     {"id": "nagumo", "nome": "Portaerei di Nagumo", "parte": "giappone", "compito": "schiera", "vira_m": 250, "schiva_m": 700, "mira": 0.25, "punto": [-7910, -8950], "raggio_m": 1500, "inizio": [-7700, -8780], "rotta": 39.4, "nodi": 14, "base": [-5200, -12300], "rinascono": [[-5900, -13000], [-4400, -12000], [-10500, -13700]], "rinasce_s": 150,
       "navi": [
@@ -185,7 +191,7 @@
       {"id": "kate_isola", "compito": "bombarda", "contro": "stazioni", "bersagli": ["hangar", "serbatoi", "deposito", "radio"], "da": ["akagi", "soryu"], "tipo": "b5n", "carico": "bombe_250_250", "velocita": 95, "quanti": [3, 0.3, 6], "per_bersaglio": 2, "quota_m": 560, "errore_m": 45, "scorta": {"tipo": "a6m", "quanti": [2, 0.25, 3]}},
       {"id": "val_yorktown", "compito": "picchiata", "contro": "navi", "bersagli": ["yorktown", "enterprise", "hornet"], "dal_largo": "casa_giappone", "tipo": "d3a", "carico": "bomba_250", "velocita": 95, "quanti": [3, 0.3, 5], "quota_m": 1900, "scorta": {"tipo": "a6m", "quanti": [1, 0.25, 3]}, "gia_per_strada": 0.5},
       {"id": "zero_aeroporto", "compito": "mitraglia", "contro": "aeroporto", "bersagli": ["fila", "centrale", "comando", "mensa"], "da": ["ovest", "kaga"], "tipo": "a6m", "quanti": [3, 0.25, 5], "quota_m": 420, "dura_s": 80},
-      {"id": "kate_siluri", "compito": "silura", "contro": "navi", "bersagli": ["yorktown", "enterprise", "hornet", "astoria"], "dal_largo": "casa_giappone", "tipo": "b5n", "carico": "siluro_91", "velocita": 95, "quanti": [3, 0.3, 5], "quota_m": 420, "scorta": {"tipo": "a6m", "quanti": [1, 0.25, 3]}},
+      {"id": "kate_siluri", "compito": "silura", "contro": "navi", "bersagli": ["yorktown", "enterprise", "hornet", "astoria"], "dal_largo": "casa_giappone", "tipo": "b5n", "carico": "siluro_91", "velocita": 95, "quanti": [3, 0.3, 5], "quota_m": 420, "scorta": {"tipo": "a6m", "quanti": [2, 0.25, 3]}},
       {"id": "ricognitore_giappone", "compito": "ricognizione", "contro": "zona", "bersagli": ["spruance"], "da": ["hiryu", "soryu", "akagi", "kaga"], "tipo": "d4y", "fila": 4, "velocita": 105, "quanti": [1, 0, 1], "quota_m": 620, "punti": [[-6300, 620, -5200], [-4300, 620, -6700], [-3300, 620, -8600], [-4600, 620, -10400]], "dura_s": 70, "peso": 3},
       {"id": "bombardieri_terra", "compito": "bombarda", "contro": "aeroporto", "bersagli": ["centrale", "comando", "mensa", "fila"], "da": ["ovest", "nord"], "tipo": "@pesanti_giappone", "carico": "bombe_250_250", "velocita": 95, "quanti": [3, 0.2, 5], "per_bersaglio": 2, "quota_m": 620, "errore_m": 50, "scorta": {"tipo": "a6m", "quanti": [1, 0.25, 3]}},
       {"id": "tenzan", "compito": "silura", "contro": "navi", "bersagli": ["enterprise", "hornet", "yorktown", "minneapolis"], "da": ["nord", "nord_traversa"], "tipo": "b6n", "carico": "siluro_91", "velocita": 100, "quanti": [3, 0.3, 5], "quota_m": 420, "scorta": {"tipo": "@caccia_giappone", "quanti": [1, 0.25, 3]}}
@@ -198,7 +204,7 @@
       {"id": "catalina", "compito": "ricognizione", "contro": "zona", "bersagli": ["nagumo"], "dal_largo": "pattuglia_usa", "tipo": "pby", "velocita": 72, "quanti": [1, 0, 1], "quota_m": 620, "punti": [[-10400, 620, -5600], [-9700, 620, -7700], [-7600, 620, -8900], [-6700, 620, -11200]], "dura_s": 70, "peso": 3},
       {"id": "fortezze", "compito": "bombarda", "contro": "navi", "bersagli": ["haruna", "kirishima", "tone", "chikuma"], "dal_largo": "casa_usa", "tipo": "@pesanti_usa", "carico": "bombe_500_x4", "velocita": 105, "quanti": [2, 0.2, 3], "per_bersaglio": 3, "quota_m": 900, "errore_m": 90},
       {"id": "attacco_ovest", "compito": "mitraglia", "contro": "stazioni", "bersagli": ["fila_ovest", "serbatoi_ovest", "comando_ovest", "baracca_ovest"], "da": ["yorktown", "enterprise", "hornet"], "tipo": "f4f", "quanti": [2, 0.25, 4], "quota_m": 420, "dura_s": 80},
-      {"id": "attacco_nord", "compito": "bombarda", "contro": "aeroporto", "bersagli": ["hangar_nord_grande", "fila_nord_4", "torre_nord", "magazzini_nord"], "da": ["est", "sud"], "tipo": "@medi_usa", "carico": "bombe_500_x4", "velocita": 100, "quanti": [3, 0.2, 5], "per_bersaglio": 2, "quota_m": 620, "errore_m": 50, "scorta": {"tipo": "@caccia_usa", "quanti": [1, 0.25, 3]}},
+      {"id": "attacco_nord", "compito": "bombarda", "contro": "aeroporto", "bersagli": ["hangar_nord_grande", "fila_nord_4", "torre_nord", "magazzini_nord"], "da": ["est", "sud"], "tipo": "tbf", "carico": "bombe_500_x4", "velocita": 95, "quanti": [3, 0.2, 5], "per_bersaglio": 2, "quota_m": 620, "errore_m": 50, "scorta": {"tipo": "f4f", "quanti": [1, 0.25, 3]}},
       {"id": "trasporto", "compito": "atterra", "contro": "aeroporto", "bersagli": ["aeroporto"], "dal_largo": "casa_usa", "tipo": "c47", "velocita": 86, "quanti": [1, 0, 1], "quota_m": 520, "pista": "nordovest", "punti": [[3565, 190, -2060]], "posto": [540, 30], "peso": 4, "scorta": {"tipo": "f4f", "quanti": [1, 0.2, 2]}, "insidia": {"tipo": "a6m", "da": ["akagi", "kaga", "hiryu", "soryu"], "quanti": [2, 0.2, 3]}}
     ]}
   },

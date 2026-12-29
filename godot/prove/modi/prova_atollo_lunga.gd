@@ -39,7 +39,7 @@ func prova_venti_minuti_sulla_mappa_nuova() -> void:
 		for n: Nave in b.navi:
 			if not n.vivo or n.affonda:
 				continue
-			if maxf(b.mondo._terra.quota(n.pos.x, n.pos.z), b.mondo._attorno.quota(n.pos.x, n.pos.z)) > FONDO and not secche.has(n.nome):
+			if b.mondo.fondale(n.pos.x, n.pos.z) > FONDO and not secche.has(n.nome):
 				secche[n.nome] = "%.0f s [%d, %d]" % [b.secondi(), n.pos.x, n.pos.z]
 			fuori = maxf(fuori, Compiti.piano(n.pos, centro))
 			for x: Nave in b.navi:
