@@ -143,6 +143,31 @@ func prova_tante_canne_insieme() -> void:
 	verifica(due_lati >= 2, "da tutti e due i lati (%d)" % due_lati)
 
 
+## Davide, 29/12: fuoco incrociato da più lati. Le stesse 48 bocche si spartiscono fra tante navi; una sola le ha tutte
+func prova_le_bocche_si_spartiscono_fra_le_navi() -> void:
+	var b: Battaglia = _partita(true)
+	b.sorpresa = false
+	b.tacete = false
+	b.batterie.clear()
+	b.navi.clear()
+	for i: int in 10:
+		var n: Nave = Nave.new()
+		n.id = 9000 + i
+		n.classe = &"portaerei"
+		n.squadra = Mezzo.GIAPPONE if b.giocatore.squadra == Mezzo.USA else Mezzo.USA
+		n.pos = b.giocatore.pos + Vector3(1000.0 + 150.0 * i, 0.0, 0.0)
+		b.navi.append(n)
+	b.fuoco_bordo._scegli(b, b.giocatore)
+	var bocche: int = 0
+	for q: int in b.fuoco_bordo.quante:
+		bocche += q
+	verifica(b.fuoco_bordo.spara.size() >= 8, "con dieci navi a tiro ne sparano almeno otto (%d)" % b.fuoco_bordo.spara.size())
+	verifica(bocche <= FuocoDiBordo.CANNE, "e le bocche in tutto restano quelle di prima (%d)" % bocche)
+	b.navi.resize(1)
+	b.fuoco_bordo._scegli(b, b.giocatore)
+	uguale(Array(b.fuoco_bordo.quante), [16], "una nave sola spara con tutte le sue")
+
+
 ## i colpi in più sono dritti sul bersaglio (con un poco di dispersione) e partono dal ponte delle navi
 func prova_colpi_dritti_dal_ponte() -> void:
 	var b: Battaglia = _partita(true)

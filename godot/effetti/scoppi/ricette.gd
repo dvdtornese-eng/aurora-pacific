@@ -83,13 +83,14 @@ const TUTTE: Dictionary[StringName, Dictionary] = {
 	# contraerea: lampo piccolo, nuvoletta nera frastagliata che resta appesa
 	# nuvole grigio-viola, come nei filmati di Midway che ha mandato Davide (23/12)
 	&"flak": {
-		"fogli": [&"flak", &"fumo"], "durata": 12.0, "lampo": {"colore": Color(1.0, 0.7, 0.4), "forza": 4.0, "raggio": 60.0, "secondi": 0.16}, "scossa": 0.5, "raggio_scossa": 160.0,
+		"fogli": [&"flak", &"fumo"], "durata": 9.0, "lampo": {"colore": Color(1.0, 0.7, 0.4), "forza": 4.0, "raggio": 60.0, "secondi": 0.16}, "scossa": 0.5, "raggio_scossa": 160.0,
 		"strati": [
-			# il fumo morbido c'è da subito attorno allo scoppio: da solo il disegno, coi bordi netti, a luce radente sembrava una zolla di terra
-			{"disegno": "b", "primo": 0.3, "n": 4, "ritardo": [0.02, 0.16], "vita": [6.5, 10.0], "r0": [4.8, 6.0], "r1": [8.0, 11.0], "posto": 2.6, "vel": [0.5, 2.5], "attrito": 1.0, "spinta": 0.1, "vento": 1.0,
-				"compare": 0.03, "sparisce": 0.2, "tinta": Color("#333137"), "tinta2": Color("#4c4950"), "opacita": 0.85, "dirada": 0.9, "angolo": [-3.1, 3.1], "giro": [-0.1, 0.1]},
-			{"disegno": "a", "primo": -0.30, "n": 1, "vita": [2.0, 2.6], "r0": [3.6, 4.0], "r1": [7.8, 8.8], "cresce": 0.3, "attrito": 1.0, "vento": 1.0, "compare": 0.0, "sparisce": 0.15, "tinta": Color("#444148"), "dirada": 0.6, "emissione": 1.05, "sotto": 0.5, "cala": 16.0, "angolo": [-3.1, 3.1]},
-			{"disegno": LAMPO, "n": 1, "vita": [0.05, 0.06], "r0": [3.2, 4.0], "r1": [4.6, 5.4], "emissione": 1.8, "giorno": 0.0, "sparisce": 0.5, "angolo": [-3.1, 3.1]},
+			# Davide, 29/12, riferimento la scena del ponte di «Devotion»: un lampo piccolo e secco, poi fumo grigio spento che si allarga morbido e si
+			# scioglie. Prima era una zolla marrone e nera coi bordi netti, ferma in aria per dieci secondi
+			{"disegno": "b", "primo": 0.3, "n": 5, "ritardo": [0.02, 0.14], "vita": [4.0, 7.0], "r0": [2.6, 3.6], "r1": [8.5, 12.5], "posto": 2.2, "vel": [1.0, 4.5], "attrito": 1.4, "spinta": 0.1, "vento": 1.0,
+				"compare": 0.03, "sparisce": 0.06, "tinta": Color("#48494b"), "tinta2": Color("#85878b"), "opacita": 0.5, "dirada": 0.9, "angolo": [-3.1, 3.1], "giro": [-0.14, 0.14]},
+			{"disegno": "a", "primo": -0.30, "n": 1, "vita": [0.65, 0.9], "r0": [2.4, 2.8], "r1": [5.6, 6.6], "cresce": 0.3, "attrito": 1.0, "vento": 1.0, "compare": 0.0, "sparisce": 0.05, "tinta": Color("#494a4b"), "opacita": 0.75, "dirada": 0.6, "emissione": 1.05, "sotto": 0.5, "cala": 26.0, "angolo": [-3.1, 3.1]},
+			{"disegno": LAMPO, "n": 1, "vita": [0.06, 0.08], "r0": [2.6, 3.2], "r1": [4.0, 4.8], "emissione": 2.0, "giorno": 0.0, "sparisce": 0.5, "angolo": [-3.1, 3.1]},
 			{"disegno": SCINTILLA, "forma": "scintilla", "n": 7, "vita": [0.25, 0.55], "r0": [0.05, 0.08], "r1": [0.02, 0.03], "vel": [50.0, 110.0], "attrito": 4.0, "spinta": -9.8, "posa": 0.016,
 				"emissione": 1.5, "spegne": 1.5, "giorno": 0.0, "sparisce": 0.4, "tinta": Color(1.0, 0.6, 0.25), "fino_a": 450.0},
 		],
@@ -270,11 +271,12 @@ const LUNGHE: Dictionary[StringName, Dictionary] = {
 ## evento, tutti in un disegno solo, ad anello (scoppi.gd, `cortina`). Da vicino c'è l'effetto intero «flak». Raggi grandi: a 5 km si devono
 ## ancora contare
 const CORTINA: Dictionary = {"fogli": [&"flak", &"fumo"], "strati": [
-	{"disegno": "b", "primo": 0.3, "n": 1, "ritardo": [0.04, 0.12], "vita": [7.0, 10.0], "r0": [16.0, 20.0], "r1": [30.0, 40.0], "attrito": 1.0, "spinta": 0.1, "vento": 1.0,
-		"compare": 0.02, "sparisce": 0.4, "tinta": Color("#232127"), "tinta2": Color("#3c3940"), "opacita": 0.93, "senza_aria": 0.55, "angolo": [-3.1, 3.1], "giro": [-0.08, 0.08]},
-	{"disegno": "a", "primo": -0.30, "n": 1, "vita": [2.0, 2.6], "r0": [12.0, 14.0], "r1": [24.0, 30.0], "cresce": 0.3, "attrito": 1.0, "vento": 1.0, "compare": 0.0, "sparisce": 0.15,
-		"tinta": Color("#35323a"), "emissione": 1.05, "senza_aria": 0.55, "angolo": [-3.1, 3.1]},
-	{"disegno": BAGLIORE, "n": 1, "vita": [0.35, 0.5], "r0": [46.0, 54.0], "r1": [28.0, 34.0], "emissione": 2.6, "giorno": 0.0, "sparisce": 0.2, "tinta": Color(1.0, 0.72, 0.36)},
+	{"disegno": "b", "primo": 0.3, "n": 1, "ritardo": [0.04, 0.12], "vita": [6.0, 9.0], "r0": [11.0, 14.0], "r1": [30.0, 40.0], "attrito": 1.0, "spinta": 0.1, "vento": 1.0,
+		"compare": 0.02, "sparisce": 0.12, "tinta": Color("#45464b"), "tinta2": Color("#63656a"), "opacita": 0.78, "senza_aria": 0.55, "angolo": [-3.1, 3.1], "giro": [-0.1, 0.1]},
+	{"disegno": "a", "primo": -0.30, "n": 1, "vita": [0.9, 1.3], "r0": [9.0, 11.0], "r1": [18.0, 22.0], "cresce": 0.3, "attrito": 1.0, "vento": 1.0, "compare": 0.0, "sparisce": 0.05,
+		"tinta": Color("#6a6b70"), "emissione": 1.05, "senza_aria": 0.55, "angolo": [-3.1, 3.1]},
+	# il lampo: di giorno un punto di luce che scatta, non una pallina arancione (29/12); al buio cresce e resta (scoppi.gd, `cortina`)
+	{"disegno": BAGLIORE, "n": 1, "vita": [0.10, 0.16], "r0": [10.0, 13.0], "r1": [5.0, 6.0], "emissione": 2.6, "giorno": 0.0, "sparisce": 0.2, "tinta": Color(1.0, 0.80, 0.52)},
 ]}
 
 ## colpi e schizzi piccoli: tanti insieme, tutti in un disegno solo (scoppi.gd, `colpetto`)
