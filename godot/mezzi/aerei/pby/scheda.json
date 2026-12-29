@@ -182,7 +182,10 @@
   "VENTRAL GUN"
  ],
  "torrette_occhi": [
-  null,
+  [
+   0.32,
+   0.45
+  ],
   null,
   null,
   null

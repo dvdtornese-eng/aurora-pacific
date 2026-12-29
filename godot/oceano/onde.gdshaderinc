@@ -5,8 +5,9 @@ global uniform vec2 fondale_quote;
 // il fondale delle isole attorno alla mappa (Isole.fondale_largo): si legge solo fuori da quello sopra. Spento = rettangolo zero
 uniform sampler2D fondale_largo : repeat_disable, filter_linear, hint_default_black;
 uniform vec4 fondale_largo_rettangolo;
-// il fondale fitto presso le isole dove si vola basso (Isole.fondale_vicino): quattro riquadri in un'immagine. Spento = largo zero
-uniform sampler2D fondale_vicino : repeat_disable, filter_linear, hint_default_black;
+// il fondale fitto presso le isole dove si vola basso: quattro riquadri di 384 punti, in fondo alla stessa immagine (Isole._fondale_suo).
+// Non è un'immagine a parte perché il mare ne può leggere 12 in tutto: con la tredicesima, su Mac e iPhone il cielo diventava nero
+// (lo controlla strumenti/controlla-struttura.mjs). Spento = largo zero
 uniform vec4 fondale_vicino_rettangoli[4];
 
 const float FOTOGRAMMI = 32.0;
@@ -27,6 +28,13 @@ uniform float maglia_raggio = 1900.0;      // oltre non ci sono onde nella magli
 // metà della portata della distanza dalla riva nel canale G (come FONDALE_RIVA in isole/cuoci/rumore.py)
 const float FONDALE_RIVA = 128.0;
 
+// il riquadro grande sta in cima all'immagine ed è quadrato
+vec4 leggi_fondale_largo(vec2 uv) {
+	vec2 lati = vec2(textureSize(fondale_largo, 0));
+	uv.y = min(uv.y, 1.0 - 0.5 / lati.x) * lati.x / lati.y;
+	return textureLod(fondale_largo, uv, 0.0);
+}
+
 // quota del suolo (m, negativa sott'acqua), distanza dalla costa (m, senza segno), corallo
 // (w = quanto mare aperto ha davanti, 0..1: un porto resta basso; fuori mappa è oceano)
 vec4 leggi_fondale_e_apertura(vec2 xz) {
@@ -37,12 +45,12 @@ vec4 leggi_fondale_e_apertura(vec2 xz) {
 		if (fondale_largo_rettangolo.z <= 0.0 || uv.x <= 0.0 || uv.y <= 0.0 || uv.x >= 1.0 || uv.y >= 1.0) {
 			return vec4(-1000.0, FONDALE_RIVA, 0.0, 1.0);
 		}
-		t = textureLod(fondale_largo, uv, 0.0);
+		t = leggi_fondale_largo(uv);
 	} else {
 		t = textureLod(fondale_mappa, uv, 0.0);
 		// il bassofondo di un'isola appena fuori dal riquadro continua anche dentro: vince il fondale più alto. Solo lungo il bordo ovest
 		if (fondale_largo_rettangolo.z > 0.0 && xz.x < fondale_rettangolo.x + 700.0) {
-			vec4 l = textureLod(fondale_largo, (xz - fondale_largo_rettangolo.xy) / fondale_largo_rettangolo.zw, 0.0);
+			vec4 l = leggi_fondale_largo((xz - fondale_largo_rettangolo.xy) / fondale_largo_rettangolo.zw);
 			if (l.r > t.r) {
 				t = l;
 			}
@@ -54,7 +62,8 @@ vec4 leggi_fondale_e_apertura(vec2 xz) {
 		vec4 r = fondale_vicino_rettangoli[i];
 		if (r.z > 0.0 && all(greaterThan(xz, r.xy)) && all(lessThan(xz, r.xy + r.zw))) {
 			vec2 u = clamp((xz - r.xy) / r.zw, vec2(0.5 / 384.0), vec2(1.0 - 0.5 / 384.0));
-			vec4 v = textureLod(fondale_vicino, (vec2(float(i % 2), float(i / 2)) + u) * 0.5, 0.0);
+			vec2 lati = vec2(textureSize(fondale_largo, 0));
+			vec4 v = textureLod(fondale_largo, (vec2(0.0, lati.y - 768.0) + (vec2(float(i % 2), float(i / 2)) + u) * 384.0) / lati, 0.0);
 			if (!dentro_mappa || v.r > t.r) {
 				t = v;
 			}

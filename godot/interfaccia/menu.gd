@@ -122,15 +122,18 @@ func _ready() -> void:
 	_cerca_studio()
 
 
-## lo studio delle missioni: la voce compare solo a chi il sito lo apre
+## la matita della Regia: sul sito la vede chiunque sia entrato col suo account (dal 29/12: si vede e si clicca).
+## Sul link pubblico /p/… non c'è: lì la pagina non si apre. `_studio` (l'amministratore) serve solo alle misure
 func _cerca_studio() -> void:
 	var conto: ServizioConto = Archivio.conto()
+	if conto is ServizioTornil and (conto as ServizioTornil).chiamate.ha_regia():
+		casa.mostra_studio()
+		impagina()
+		SceneSalvate.aggiorna((conto as ServizioTornil).chiamate)     # le scene salvate nella Regia: si chiede senza far aspettare
 	if not _studio and conto is ServizioTornil:
 		_studio = await (conto as ServizioTornil).chiamate.ha_studio()
 	if _studio and is_inside_tree():
-		casa.mostra_studio()
 		PaginaWeb.permetti_misure()
-		impagina()
 	_gia_aperto = true
 	if apre_hangar:
 		apri_hangar()
@@ -272,13 +275,7 @@ func apri_voce(quale: StringName) -> void:
 		&"intero":
 			PaginaWeb.schermo_intero(not PaginaWeb.a_schermo_intero())
 		&"studio":
-			var conto: ServizioConto = Archivio.conto()
-			if not conto is ServizioTornil:
-				PaginaWeb.apri_studio()
-				return
-			var studio: SchermoStudio = SchermoStudio.new((conto as ServizioTornil).chiamate)
-			studio.scelta.connect(func(documento: String) -> void: chiede.emit(&"mia", {"testo": documento}))
-			_apri(studio, &"pilota")
+			PaginaWeb.apri_studio()
 		&"account":
 			_apri((load(scena_conto) as PackedScene).instantiate() as Control, &"pilota")
 
