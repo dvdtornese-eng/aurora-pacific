@@ -35,8 +35,10 @@ func _dito(b: Battaglia, secondi: float) -> Array[Evento]:
 func prova_mai_nel_duello_ne_senza_casa() -> void:
 	verifica(_con_nave().benzina.attiva, "con la portaerei dei nostri il serbatoio c'è")
 	verifica(not _apri(_missione([])).benzina.attiva, "senza un posto dove scendere non c'è serbatoio")
-	for id: String in ["dogfight", "scuola"]:
-		verifica(not _con_nave({"id": id}).benzina.attiva, "mai in «%s»" % id)
+	# lo dicono le regole che la partita vera si porta dietro, non il suo nome: con quelle il serbatoio non c'è nemmeno vicino a una nave nostra
+	for id: StringName in [&"dogfight", &"scuola"]:
+		var sue: Dictionary = Modi.missione(id, {"aereo": "f6f", "seme": 1})["regole"]
+		verifica(not _con_nave({"id": String(id), "regole": sue}).benzina.attiva, "mai in «%s»" % id)
 	for seme: int in [1, 7, 23]:
 		var d: Battaglia = _apri(Modi.missione(&"dogfight", {"aereo": "f4u", "seme": seme}), seme)
 		verifica(not d.benzina.attiva and d.benzina.da_mostrare() < 0.0, "il duello vero, seme %d: niente benzina" % seme)
