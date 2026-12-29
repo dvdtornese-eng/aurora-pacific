@@ -3,12 +3,13 @@ extends Prova
 ## (dove la mano da telefono non finiva più): qui sta l'elenco, perché nessuna si spenga o si accenda senza accorgersene.
 
 const SPENTE: Dictionary = {
-	"op4-m4": ["resistenza_nuova"], "op7-s2": ["resistenza_nuova"], "op8-s1": ["resistenza_nuova"], "op8-s2": ["resistenza_nuova"],
+	"op4-m4": ["resistenza_nuova", "duello_ravvicinato"], "op7-s2": ["resistenza_nuova"], "op8-s1": ["resistenza_nuova"], "op8-s2": ["resistenza_nuova"],
 	"op9-m2": ["resistenza_nuova"], "op9-m3": ["resistenza_nuova"],     # navi che in scena non devono affondare o passano da «colpita»
 	# il duello ravvicinato: dove, acceso, le prove della missione non reggono più (scene saltate, abbattimenti non suoi, partita persa)
 	"op1-m3": ["duello_ravvicinato"], "op1-m4": ["duello_ravvicinato"], "op1-g2": ["duello_ravvicinato"], "op4-g1": ["duello_ravvicinato"],
 	"op6-g2": ["duello_ravvicinato"], "op6-m3": ["duello_ravvicinato"], "op9-s1": ["duello_ravvicinato"], "op9-s2": ["duello_ravvicinato"],
 	"op9-m1": ["duello_ravvicinato"], "op10-m2": ["duello_ravvicinato"],
+	"op3-m1": ["duello_ravvicinato"], "op7-g2": ["duello_ravvicinato"],
 }
 
 
