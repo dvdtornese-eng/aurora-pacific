@@ -299,6 +299,24 @@ def di_involucri(m, scatole):
     return R.unisci(fuori)
 
 
+def chiusa(m, passo):
+    """la pelle chiusa di un pezzo fatto di tante cose (un recinto di sacchi): la forma leggera («pelle», metri) parte da qui"""
+    o = m.crea('chiusa')
+    B.applica(o, 'REMESH', mode='VOXEL', voxel_size=passo)
+    q = B.leggi(o)
+    bpy.data.objects.remove(o)
+    q.uv = np.zeros((len(q.t), 3, 2))
+    q.v[:, 2] = np.maximum(q.v[:, 2], q.v[:, 2].min() + .06)     # il primo corso si schiaccia a terra: niente buchi sotto
+    return q
+
+
+def sorgente(nome, mat, r):
+    """il materiale da cui si cuoce: l'immagine dell'originale, con «normali_sorgente» anche le sue normali, con «fessure» (metri)
+    l'ombra negli incavi dell'originale"""
+    return B.materiale_emette(nome, img=B.immagine_colore(mat), normali=B.immagine_normali(mat) if r.get('normali_sorgente') else None,
+                              fessure=r.get('fessure', 0.0))
+
+
 def lontana(m, q):
     """la copia lontana di un pezzo di «unisci»"""
     if 'involucri_lontano' in q:
@@ -313,17 +331,22 @@ def composto(r, a, m, em):
     T = r['triangoli']
     lm = posa(lontana(m, {'lontano': T['lontano'], **r}), r.get('posto', []))
     m = posa(m, r.get('posto', []))
-    vicino, lontano, alti, cadono = [leggera(m, T['vicino'])], [lm], [(m, em)], [None]
+    primo = chiusa(m, r['pelle']) if 'pelle' in r else m
+    vicino, lontano, alti, cadono = [leggera(primo, T['vicino'])], [lm], [(m, em)], [None]
+    if r.get('primo_intero'):
+        cadono[0] = (r.get('posto', []), r.get('posto', []))
     letti = {}
     for q in r['unisci']:
         if q['nome'] not in letti:
             g, mat = B.importa(file[q['nome']])
-            letti[q['nome']] = g, B.materiale_emette(q['nome'], img=B.immagine_colore(mat))
+            letti[q['nome']] = g, sorgente(q['nome'], mat, {**r, **q})
         g, e = letti[q['nome']]
         p = raddrizza(g, q)
         h = base = leggera(p, q.get('alto', 40000))
         if 'involucri' in q:                                     # casse: listelli e maniglie li dà l'immagine, la forma è il loro involucro
             base = R.unisci([involucro(h, *z) for z in q['involucri']])
+        if 'pelle' in q:
+            base = chiusa(h, q['pelle'])
         v, l = leggera(base, q['vicino']), lontana(h, q)
         for k, posto in enumerate(q['posti']):
             vicino.append(posa(v, posto))
@@ -394,13 +417,29 @@ def visibili(o, soglia=2, alzate=(4, 14, 28, 50, 80), maschera=False, pesi=((1 /
     return si if maschera else m.prendi(si)
 
 
+def nella_scatola(vicino, scatola):
+    """porta il modello esattamente nella scatola che aveva («scatola_fissa», come in scheda.json, coordinate del gioco): chi è
+    colpito e chi no non cambia quando si cambia il disegno. La stessa trasformazione vale per tutte le sue copie"""
+    bpy.context.view_layer.update()
+    (x0, y0, z0), (x1, y1, z1) = scatola
+    lo, hi = np.array([x0, -z1, y0]), np.array([x1, -z0, y1])
+    m = B.leggi(vicino)
+    a, b = m.v.min(0), m.v.max(0)
+    k = (hi - lo) / (b - a)
+    t = Matrix.Translation(Vector(lo)) @ Matrix.Diagonal((*k, 1.0)) @ Matrix.Translation(Vector(-a))
+    for x in [x for x in bpy.data.objects if x.type == 'MESH']:
+        x.data.transform(t @ x.matrix_world)
+        x.matrix_world = Matrix.Identity(4)
+    B.di('scatola fissa: fattori', k.round(3))
+
+
 def forma(r, a, lav):
     B.vuota()
     grezzo, mat = B.importa(a.originale)
     B.di('originale', len(grezzo.t), 'triangoli')
     m = raddrizza(grezzo, r)
     B.di('misure', np.ptp(m.v, axis=0).round(2), len(m.t), 'triangoli tenuti')
-    em = B.materiale_emette('originale', img=B.immagine_colore(mat))
+    em = sorgente('originale', mat, r)
     T = r['triangoli']
     if 'unisci' not in r:
         m.crea('Vicino_alto', em)
@@ -437,6 +476,8 @@ def forma(r, a, lav):
             q = R.fai(B.leggi(c), r['rovina'], spacca).crea('Rovina', B.materiale('Rovina'), liscia=False)
             bpy.data.objects.remove(c)
         B.di('rovina', B.riduci(q, T['rovina'], .004), 'triangoli')
+    if 'scatola_fissa' in r:
+        nella_scatola(o, r['scatola_fissa'])
     bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=f'{lav}/forma.blend')
 
@@ -519,6 +560,8 @@ def dipingi(r, a, lav):
     # mimetica: chiazze larghe di un'altra tinta, date a mano libera su muri e tetto
     for k, q in enumerate(L.get('macchie', [])):
         m = np.clip((B.rumore(p, q['passo'], 60 + k) * .75 + B.rumore(p, [x / 3 for x in q['passo']], 70 + k) * .25 - q['soglia']) * 25, 0, 1)
+        if 'z' in q:                                             # la mimetica solo da una quota in su (non sui sacchi di sabbia)
+            m = m * np.clip((z - q['z'][0]) / .1, 0, 1) * np.clip((q['z'][1] - z) / .1, 0, 1)
         col += (B.srgb(q['colore']) * dett[..., None] - col) * (m * q.get('forza', 1.0))[..., None]
     for q in L.get('insegne', []):
         col = insegna(col, dett, q, p, n)
