@@ -100,6 +100,7 @@ func passo(b: Battaglia) -> void:
 		var p: PilotaIA = a.pilota as PilotaIA
 		a.intento.segno = false        # la piroetta dura finché la comanda qualcuno (chi saluta lo riscrive subito dopo)
 		a.passo_coda = 0.0
+		a.agile = false
 		p.addosso_m = n["addosso_m"] if b.duello_vivo else Manovre.DANZA_ADDOSSO
 		p.figure_virata = n["figure_virata"] if b.duello_vivo else 1.0
 		var g: GruppoMissione = b.gruppi.get(b.gruppo_di(a.id))
@@ -165,12 +166,18 @@ func _scegli_suoi(b: Battaglia, io: Aereo) -> void:
 				and a.squadra != io.squadra and not (a.danni as Danni).fuori_combattimento() \
 				and (suo or a.secondi_carrello <= 0.0 or a.carrello < 0.05) \
 				and a.pos.distance_squared_to(io.pos) < (MOLLA_M * MOLLA_M if suo else chiama_m * chiama_m)
+		# nel duello vivo i nemici vanno più piano di chi gioca: chi gli resta alle spalle lascia il posto a uno che ha davanti
+		if suo and b.duello_vivo and not ingaggiati.has(a.id) and DuelloVicino.rimasto_indietro(io, a, float(b.duello["inseguimento"]["lascia_m"])):
+			va = false
 		if suo and not va:
 			suoi.erase(a.id)
 		elif not suo and va:
 			liberi.append(a)
 	if suoi.size() < quanti:
-		liberi.sort_custom(func(x: Aereo, y: Aereo) -> bool: return x.pos.distance_squared_to(io.pos) < y.pos.distance_squared_to(io.pos))
+		var voto: Callable = func(a: Aereo) -> float:
+			var r: Vector3 = a.pos - io.pos
+			return r.length() * (1.6 - r.normalized().dot(io.avanti())) if b.duello_vivo else r.length()      # meglio chi è davanti
+		liberi.sort_custom(func(x: Aereo, y: Aereo) -> bool: return voto.call(x) < voto.call(y))
 		for a: Aereo in liberi.slice(0, quanti - suoi.size()):
 			suoi[a.id] = true
 
@@ -271,8 +278,10 @@ func _scarto_secco(b: Battaglia, a: Aereo) -> void:
 	var muso: Vector3 = a.avanti()
 	var destra: Vector3 = muso.cross(Vector3.UP).normalized() * (1.0 if ((n + a.id) / 3) % 2 == 0 else -1.0)
 	var alto: float = a.pos.y - b.mondo.quota_suolo(a.pos.x, a.pos.z)
-	var dir: Vector3 = muso * 0.3 + destra * 0.95 + Vector3.UP * 0.25
-	match (n + a.id) % 3:
+	# vicino alle nuvole non si sale più, si scarta di lato e giù: di cabrata in cabrata il duello finiva sopra le nuvole
+	var alta: bool = a.pos.y > float(b.duello["sotto_tiro"]["cima_m"]) and alto > 350.0
+	var dir: Vector3 = muso * 0.3 + destra * 0.95 + Vector3.UP * (-0.3 if alta else 0.25)
+	match 2 if alta and (n + a.id) % 3 == 1 else (n + a.id) % 3:
 		1:
 			dir = muso * 0.45 + destra * 0.3 + Vector3.UP * 0.85
 		2:
@@ -484,6 +493,23 @@ func scansa(b: Battaglia) -> void:
 		a.intento.virata_max = maxf(a.intento.virata_max, 1.6)
 		a.intento.bancata = NAN
 		a.intento.segno = false
+	if b.duello_vivo:
+		_tetto_velocita(b, io)
+
+
+## i nemici vicini vanno più piano del giocatore, e ingaggiati ancora di più, così si raggiungono sempre. Se lui va
+## molto piano restano alla minima velocità che li tiene in aria. Frena soltanto: non fa mai correre nessuno
+func _tetto_velocita(b: Battaglia, io: Aereo) -> void:
+	var n: Dictionary = b.duello["velocita"]
+	for a: Aereo in b.aerei:
+		if a.pilota == null or not a.vivo or a.a_terra or a.squadra == io.squadra or a.modello is Rullaggio:
+			continue
+		if a.pos.distance_to(io.pos) > float(n["entro_m"]):
+			continue
+		var tetto: float = maxf(io.tas * float(n["ingaggiato" if ingaggiati.has(a.id) else "normale"]), float(VoloLontano.scheda(a.tipo)[5]) + float(n["margine_minima_ms"]))
+		a.agile = true
+		if a.passo_coda > tetto or a.passo_coda <= 0.0 and a.tas > tetto:
+			a.passo_coda = tetto
 
 
 ## un caccia abbattuto davanti a chi gioca lascia la sua linea di volo invece di restargli sul muso

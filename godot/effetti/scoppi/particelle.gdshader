@@ -19,7 +19,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, skip_
 #include "res://comune/aria.gdshaderinc"
 #include "res://effetti/uscita.gdshaderinc"
 
-const int STRATI = 13;
+const int STRATI = 15;
 const float SI_VEDE_FINO_A = 60.0;       // metri, come in scoppi.gd: da qui in là il centro di un colpo cresce con la distanza, se no su un telefono è mezzo pixel
 const float ACQUA_GRIGIA = 0.75, ACQUA_SOLE = 0.85, ACQUA_CIELO = 1.5, ACQUA_VETRO = 0.36;   // l'acqua sollevata: quanto il sole perde la sua tinta, quanto pesano sole, cielo e la luce che la attraversa da dietro
 const float LAMPO_S = 0.05;     // quanto dura il lampo di chi salta la parte a punte del filmato
@@ -118,6 +118,12 @@ void vertex() {
 		a *= clamp(r / (px * 0.6), 0.25, 1.0);
 		posto = centro - alto * lunga * 0.5 + destra * (m.x * largo * 3.0) + alto * (m.y * (lunga * 0.5 + largo));
 	} else {
+		if (quale == 2 && forma == 0 && lume[s].x > 0.0) {
+			// lampi e aloni: un quadro piatto infilato nello scafo o nel terreno si vede tagliato. Sta davanti a ciò che illumina, grande uguale sullo schermo
+			float via = min(r, d * 0.4);
+			centro += n * via;
+			r *= 1.0 - via / d;
+		}
 		// il «su» del disegno è quello vero, finché non si guarda dall'alto: lì si passa piano a quello della camera
 		vec3 su = forma == 1 ? normalize(v0) : normalize(mix(vec3(0.0, 1.0, 0.0), INV_VIEW_MATRIX[1].xyz, smoothstep(0.75, 0.97, abs(n.y))));
 		float lungo = dot(su, n);

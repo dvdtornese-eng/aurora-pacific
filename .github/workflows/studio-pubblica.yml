@@ -14,6 +14,7 @@ on:
       - 'godot/dati/**'
       - 'godot/strumenti/campagna/**'
       - 'godot/mezzi/**/scheda.json'
+      - 'godot/mezzi/parcheggio/vista_parcheggio.gd'
       - 'godot/nucleo/evento.gd'
       - 'godot/nucleo/missione/**'
       - 'godot/audio/suoni.json'
@@ -39,6 +40,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      - name: La Regia sa salvare ogni scena e missione del gioco
+        run: node laboratorio/lab.mjs controlla tutti
       - name: La pagina con i dati del gioco
         run: node laboratorio/online/pubblica.mjs uscita-studio
       - name: Campagne e missioni pubblicate dalla repo
