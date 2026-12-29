@@ -892,6 +892,8 @@ def scrivi_scheda(fuori, r, finali, lont, lato):
     angoli = lambda via: [o.matrix_world @ v.co for o in finali if not o.name.startswith(via) for v in o.data.vertices]      # i punti veri: la scatola di un timone girato sul perno è più grande di lui
     pt = angoli(('Elica', 'Carrello', 'Portello', 'Ruotino')); giu = [min(p[i] for p in pt) for i in range(3)]; su = [max(p[i] for p in pt) for i in range(3)]
     su[1] = max(p[1] for p in angoli(('Carrello', 'Portello', 'Ruotino')))
+    if e.get('spingente'):                        # elica dietro: la lunghezza vera arriva alla punta dell'ogiva, non alla coda della fusoliera
+        giu[1] = min(p[1] for p in angoli(('Carrello', 'Portello', 'Ruotino')))
     scatola = [[round(v, 3) for v in P.G(Vector((giu[0], su[1], giu[2])))], [round(v, 3) for v in P.G(Vector((su[0], giu[1], su[2])))]]
     s = {'id': nome, 'categoria': r.get('categoria', 'aereo'), 'nome': r['nome'], 'versione': r['scheda'].get('versione', 1), 'misure': [round(scatola[1][i] - scatola[0][i], 2) for i in range(3)], 'scatola': scatola,
          'scena': f"res://mezzi/{'navi' if r.get('categoria') == 'nave' else 'aerei'}/{nome}/{nome}.tscn", **{k: v for k, v in r['scheda'].items() if k != 'versione'}, 'materiali': ['vernice', 'vetro'],
