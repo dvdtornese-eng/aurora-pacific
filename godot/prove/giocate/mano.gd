@@ -28,6 +28,7 @@ var posto_voluto: String = ""        ## sui grandi aerei: la scritta del posto d
 var _posto_da: float = 0.0           ## quando ha toccato il tasto del posto l'ultima volta
 
 var raso: float = 0.0                ## m: con le bombe che rimbalzano, la quota chiesta dal briefing («quasi sull'acqua»); 0 = vola come viene
+var sorvola: float = 0.0       ## m sull'altimetro: su una nostra nave non si scende sotto (0 dove ci si deve posare)
 var entro: float = INF               ## m: e non molla da più lontano di così («sgancia a quattrocento metri»)
 
 var _memoria: Array[Dictionary] = []
@@ -210,7 +211,11 @@ func _decidi(visto: Dictionary, _delta: float) -> Vector2:
 		elif distanza > 0.0 and distanza < 500.0 and errore * _stretti() < 26.0 and not r.is_empty():
 			_tasto_voluto = &"fuoco"
 		# un puntino è la stessa nave vista senza riquadro
-		return _sopra_il_mare(visto, o if specie == Segni.Specie.PUNTO else r, distanza, _verso(o["p"] - mira))
+		var meta: Vector2 = _verso(o["p"] - mira)
+		# una nostra nave si sorvola: chi ci porta un rapporto non punta il ponte fin contro l'isola (op2-s1, 29/12)
+		if o["nave"] and r.is_empty() and visto["quota"] < sorvola:
+			meta.y = -RICHIAMA
+		return _sopra_il_mare(visto, o if specie == Segni.Specie.PUNTO else r, distanza, meta)
 	# 3. una freccia al bordo: prima quella ambra
 	for specie: int in [Segni.Specie.OBIETTIVO_FUORI, Segni.Specie.FRECCIA]:
 		var f: Dictionary = _cerca(visto, specie)

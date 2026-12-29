@@ -97,6 +97,9 @@ func _ready() -> void:
 	var salta: bool = Ordigno.RITARDATI.has(StringName(io.get("carico", "")))
 	_mano.raso = _opzioni.get("raso", "30" if salta else "0").to_float()
 	_mano.entro = _opzioni.get("entro", "430" if salta else "100000").to_float()
+	# dove non ci si deve posare, una nostra nave si passa alta: il rapporto si lascia sorvolandola, senza puntare il ponte fin contro l'isola
+	var passi: String = JSON.stringify(Campagna.missione(StringName(_opzioni.get("missione", "op1-m1"))))
+	_mano.sorvola = 0.0 if passi.contains("appontaggio") or passi.contains("a_bordo") or passi.contains("sentiero") else 70.0
 	_mano.posto_voluto = _opzioni.get("posto", "").replace("_", " ")
 	Sessione.evento.connect(_evento)
 	Sessione.passo_fatto.connect(func() -> void: _misure.passo(Sessione.partita as Battaglia))

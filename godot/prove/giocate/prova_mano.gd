@@ -52,3 +52,15 @@ func prova_addosso_alla_nave_si_richiama() -> void:
 	verifica(_picchia(_nemica(250.0), 120.0) < 0.0, "a 250 m dalla nave si smette di picchiare")
 	verifica(_picchia([_segno(Segni.Specie.PUNTO, Vector2(420, 330), 450.0)], 30.0) < 0.0, "anche se la nave è solo un puntino")
 	verifica(_picchia([_segno(Segni.Specie.OBIETTIVO, Vector2(420, 330), 150.0)], 30.0) > 0.0, "una nave amica non ha il riquadro: per appontare si scende")
+
+
+## op2-s1: il rapporto si lascia passando sopra la nostra portaerei. La mano puntava il ponte, l'aereo si metteva da sé per posarsi e finiva
+## contro l'isola subito dopo la consegna
+func prova_dove_non_ci_si_posa_una_nave_amica_si_passa_alta() -> void:
+	_con_hud(func(mano: Mano) -> void:
+		mano.sorvola = 70.0
+		var visto: Dictionary = _visto([_segno(Segni.Specie.OBIETTIVO, Vector2(420, 330), 150.0)], 30.0)
+		visto.erase("caduta")                             # il ricognitore non ha bombe
+		visto["carico"] = false
+		var leva: Vector2 = mano._decidi(visto, 0.033)
+		verifica(leva.y < 0.0, "a 30 m dal mare si tira su: %.0f" % leva.y))
