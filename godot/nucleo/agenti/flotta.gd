@@ -229,16 +229,11 @@ func _decidi(b: Battaglia, p: Plancia, n: Nave, v: Dictionary, t: float) -> void
 
 # ---- andare ----
 
-## il ponte che lancia fila dritto solo se davanti resta nella zona: con le ondate di continuo l'Akagi usciva dalla mappa (29/12)
-static func puo_filare(b: Battaglia, n: Nave) -> bool:
-	return b.infinita == null or Compiti.piano(n.pos + Navigazione._prua(n.rotta) * MARGINE, b._centro) < b._raggio - MARGINE
-
-
 func _esegui(b: Battaglia, p: Plancia, n: Nave, v: Dictionary, t: float) -> void:
 	var nodi: Array = NODI.get(n.classe, [v.get("nodi", 12.0), float(v.get("nodi", 12.0)) + 3.0])
 	var svelti: float = nodi[1]
 	n.nodi_ordinati = nodi[0]
-	if n.classe == &"portaerei" and puo_filare(b, n) and Ondate.decolla_da(b, p.nave) and acque.libera(n.pos, n.pos + Navigazione._prua(n.rotta) * MARGINE):
+	if n.classe == &"portaerei" and Ondate.decolla_da(b, p.nave) and acque.libera(n.pos, n.pos + Navigazione._prua(n.rotta) * MARGINE):
 		n.nodi_ordinati = svelti               # chi sta correndo sul ponte ha bisogno di una nave dritta e veloce
 		n.rotta_ordinata = n.rotta
 		return

@@ -48,7 +48,6 @@
   }
  },
  "pezzi": [
-  {"gruppo": "paratia", "materiale": "^paratia", "scatola": [[-1.8, 1.8], [-2.6, 1.8], [-2.65, -2.25]], "colore": "#3E4830", "ruvido": 0.75},
   {
    "nodo": "via",
    "nota": "una leva del B-25 che qui resta per aria",
@@ -893,7 +892,7 @@
    }
   }
  },
- "triangoli": {"paratia": 120, 
+ "triangoli": {
   "fusoliera": 7000,
   "pilone": 1000,
   "ali": 4200,
@@ -1899,8 +1898,7 @@
      ]
     }
    ]
-  },
-  {"file": "north-american-b-25-mitchell_aperto.glb", "nome": "paratia", "origine": {"muso": "-y", "apertura": 20.6, "beccheggio": 0, "centro": [0, 2.14, -1.68]}, "nota": "la paratia del B-25 dietro i sedili: girandosi si vedevano la coda e le ruote per aria", "pezzi": [{"scatola": [[-0.67, 0.67], [-0.82, 0.92], [-4.5, -4.42]], "facce": [188, 188], "materiale": "PaletteMaterial001"}], "volte": [{"sposta": [0, -0.85, 2.01], "scala": [2.1, 1.55, 1]}]}
+  }
  ],
  "fodera": [
   {

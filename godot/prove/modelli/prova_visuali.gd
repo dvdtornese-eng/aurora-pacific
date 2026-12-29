@@ -24,8 +24,6 @@ func prova_camere_fuori_dalla_lamiera() -> void:
 		var campo: CampoVisivo = CampoVisivo.new(v)
 		for vista: Regia.Vista in DA_FUORI:
 			var nome: String = Regia.PUNTO[vista]
-			# senza un punto suo la camera va in una posizione di ripiego: su Val e P-51 «muso» mostrava solo cielo (29/12)
-			verifica(v.scheda.punti.has(Regia.PUNTO[vista]), "%s, visuale %s: manca il punto nella scheda (prove/modelli/cerca_punti)" % [id, nome])
 			var p: Vector3 = v.punto(Regia.PUNTO[vista])
 			var q: Dictionary[StringName, float] = campo.schermo(p, vista)
 			var aria: float = campo.libero(p)
@@ -34,7 +32,7 @@ func prova_camere_fuori_dalla_lamiera() -> void:
 			verifica(q[&"addosso"] <= 0.06, "%s, visuale %s: il %d%% dello schermo è coperto da qualcosa a meno di 70 cm" % [id, nome, roundi(q[&"addosso"] * 100)])
 			verifica(q[&"sopra"] <= 0.06, "%s, visuale %s: davanti c'è l'aereo, non il cielo (%d%%)" % [id, nome, roundi(q[&"sopra"] * 100)])
 			verifica(q[&"mezzo"] <= 0.5, "%s, visuale %s: il centro dello schermo è coperto (%d%%)" % [id, nome, roundi(q[&"mezzo"] * 100)])
-			verifica(q[&"pieno"] >= (0.01 if vista == Regia.Vista.MUSO else 0.04), "%s, visuale %s: non si vede di essere sull'aereo" % [id, nome])
+			verifica(vista == Regia.Vista.MUSO or q[&"pieno"] >= 0.04, "%s, visuale %s: non si vede di essere sull'aereo" % [id, nome])
 		v.free()
 
 

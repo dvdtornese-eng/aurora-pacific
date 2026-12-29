@@ -119,11 +119,6 @@ func _gemelli(id: String) -> Array[String]:
 	return suoi
 
 
-## il taglio delle pale al mozzo è netto: sfumato a grana lasciava quadretti neri attorno all'ogiva, visibili da vicino (29/12)
-func prova_mozzo_senza_quadretti() -> void:
-	verifica(not Vestito.ELICA.code.contains("smoothstep(mozzo"), "le pale si sgranano attorno al mozzo")
-
-
 ## le pale in moto spariscono oltre il «mozzo»: se l'ogiva è più larga di così, sparisce a puntini anche lei (P-38, 22/12)
 func prova_ogiva_resta_intera() -> void:
 	for id: String in _tutti():

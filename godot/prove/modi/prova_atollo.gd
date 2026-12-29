@@ -157,17 +157,6 @@ func prova_chi_scansa_non_va_sulle_secche() -> void:
 	verifica(absf(angle_difference(Navigazione._rotta(b, n), deg_to_rad(-90.0))) < 0.1, "vira dalla parte dell'acqua profonda (%.0f gradi)" % rad_to_deg(Navigazione._rotta(b, n)))
 
 
-func prova_chi_lancia_non_esce_dalla_zona() -> void:
-	var b: Battaglia = _apri(1)
-	var n: Nave = b.per_nave[&"akagi"]
-	n.pos = Vector3(b._centro.x, 0.0, b._centro.z - b._raggio + 600.0)   # a 600 m dal confine nord
-	n.rotta = 0.0
-	verifica(not Flotta.puo_filare(b, n), "verso fuori non tira dritto per finire il lancio")
-	n.rotta = deg_to_rad(180.0)
-	n.pos.z += 2000.0
-	verifica(Flotta.puo_filare(b, n), "dentro la zona sì")
-
-
 func prova_lo_schieramento_e_quello_di_midway() -> void:
 	var uno: Battaglia = _apri(1)
 	var due: Battaglia = _apri(77, {"aereo": "a6m"})

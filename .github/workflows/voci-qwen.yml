@@ -2,7 +2,7 @@ name: Voci naturali
 # Registra le battute col motore Qwen3-TTS (scelta di Davide, 22/12) e le porta sul ramo delle voci. Parte quando cambia giro_voci.json
 on:
   push:
-    branches: ['claude/project-thread-nh4zch', 'claude/project-thread-yynjdl']
+    branches: ['claude/project-thread-nh4zch']
     paths: ['godot/strumenti/personaggi/giro_voci.json']
 permissions:
   contents: write

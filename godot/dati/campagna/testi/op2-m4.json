@@ -22,7 +22,7 @@
   "op2-m4.stella.3": { "en": "Finish with at least 60% health", "it": "Finisci la missione con almeno il 60% di salute" },
   "op2-m4.radio.radar": { "voce": "nave", "en": "Lexington to all patrols. Many bandits, bearing zero two zero, coming fast.", "it": "Lexington a tutte le pattuglie. Molti nemici, rilevamento zero due zero, arrivano veloci." },
   "op2-m4.radio.pochi_caccia": { "voce": "capo", "en": "There aren't enough Wildcats. So today the dive bombers are the fighters.", "it": "Non ci sono abbastanza Wildcat. Oggi i caccia li fanno i bombardieri." },
-  "op2-m4.radio.rientra": { "voce": "capo", "en": "We've drifted too far out. Back toward the ship, and stay under two thousand feet.", "it": "Ci siamo allontanati troppo. Torniamo verso la nave, e restate sotto i duemila piedi." },
+  "op2-m4.radio.rientra": { "voce": "capo", "en": "We've drifted too far out. Back toward the ship, and stay under two thousand feet.", "it": "Ci siamo allontanati troppo. Torniamo verso la nave, e restate sotto i seicento metri." },
   "op2-m4.radio.perche": { "voce": "capo", "en": "They come in high and fast. But to drop, they have to go low and slow.", "it": "Arrivano alti e veloci. Ma per lanciare un siluro devono scendere e rallentare." },
   "op2-m4.radio.sopra": { "voce": "mitragliere", "en": "They're going right over our heads! Five of them, with torpedoes!", "it": "Ci passano sopra la testa! Sono in cinque, con i siluri!" },
   "op2-m4.radio.lasciali": { "voce": "capo", "en": "Let them pass, then drop in behind them. They're about to slow down!", "it": "Lasciateli passare, poi mettetevi dietro. Stanno per rallentare!" },

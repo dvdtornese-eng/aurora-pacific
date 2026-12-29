@@ -106,21 +106,6 @@ func quota(x: float, z: float) -> float:
 	return lerpf(quota_min, quota_max, lerpf(a, b, v - j) / 65535.0)
 
 
-## la quota più alta che `quota` può dare nel rettangolo da (ax, az) a (bx, bz): guarda tutti i campioni che ci entrano
-func massimo(ax: float, az: float, bx: float, bz: float) -> float:
-	if bx < x0 or bz < z0 or ax >= x0 + nx * passo or az >= z0 + nz * passo:
-		return quota_min
-	var i0: int = int(clampf((ax - x0) / passo - 0.5, 0.0, nx - 1.001))
-	var i1: int = int(clampf((bx - x0) / passo - 0.5, 0.0, nx - 1.001)) + 1
-	var j0: int = int(clampf((az - z0) / passo - 0.5, 0.0, nz - 1.001))
-	var j1: int = int(clampf((bz - z0) / passo - 0.5, 0.0, nz - 1.001)) + 1
-	var piu: int = 0
-	for j: int in range(j0, j1 + 1):
-		for i: int in range(i0, i1 + 1):
-			piu = maxi(piu, byte.decode_u16((j * nx + i) * 2))
-	return lerpf(quota_min, quota_max, piu / 65535.0)
-
-
 ## quota più bassa e più alta dentro un quadrato, a campioni: per scartare il mare e fare le scatole delle piastrelle
 func estremi(x: float, z: float, lungo: float) -> Vector2:
 	var salto: float = maxf(lungo / 24.0, passo)

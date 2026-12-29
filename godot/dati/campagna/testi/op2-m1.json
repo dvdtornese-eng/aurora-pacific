@@ -134,8 +134,8 @@
   },
   "op2-m1.radio.poco": {
    "voce": "secondo",
-   "en": "Four hundred and sixty feet. After that, there's the ocean.",
-   "it": "Quattrocentosessanta piedi. Poi c'è il mare."
+   "en": "A hundred and forty meters. After that, there's the ocean.",
+   "it": "Centoquaranta metri. Poi c'è il mare."
   },
   "op2-m1.radio.guarda": {
    "voce": "secondo",
@@ -189,8 +189,8 @@
   },
   "op2-m1.radio.flap": {
    "voce": "secondo",
-   "en": "Flaps all the way down. We need every foot.",
-   "it": "Flap giù, tutti. Ci serve ogni palmo."
+   "en": "Flaps all the way down. We need every meter.",
+   "it": "Flap giù, tutti. Ci serve ogni metro."
   },
   "op2-m1.radio.corre": {
    "voce": "secondo",
@@ -294,8 +294,8 @@
   },
   "op2-m1.radio.su": {
    "voce": "puntatore",
-   "en": "Now climb! Thirteen hundred feet!",
-   "it": "Adesso su! Milletrecento piedi!"
+   "en": "Now climb! Four hundred meters!",
+   "it": "Adesso su! Quattrocento metri!"
   },
   "op2-m1.radio.nuvolette": {
    "voce": "secondo",

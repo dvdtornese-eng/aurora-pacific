@@ -526,7 +526,7 @@
 		}
 	}).catch(() => {});
 	const prendiVero = window.fetch.bind(window);
-	const primi = [...new Map(Object.values(config.file).flatMap((f) => f.pezzi).map((p) => [p.nome, p])).values()];   // due tratti uguali sono un file solo
+	const primi = Object.values(config.file).flatMap((f) => f.pezzi);
 	const daScaricare = primi.reduce((n, p) => n + p.byte, 0);
 	const scesi = {};                               // nome del pezzo → byte arrivati
 
@@ -675,7 +675,7 @@
 		}
 	}
 
-	/** i pezzi di un file, aperti e in ordine, come un flusso solo (ognuno è compresso per conto suo); intanto si scaricano i successivi */
+	/** i pezzi di un file, in ordine, come un flusso solo; intanto si scaricano i successivi */
 	function flusso(f) {
 		const attesi = [];
 		let prossimo = 0;
@@ -692,16 +692,16 @@
 				if (!attesi.length) { via.close(); return; }
 				const dati = await attesi.shift().catch((e) => { dallaRete = true; fermato(e); throw e; });
 				lancia();
-				via.enqueue(new Uint8Array(await new Response(new Blob([dati]).stream().pipeThrough(new DecompressionStream(f.come))).arrayBuffer()));
+				via.enqueue(new Uint8Array(dati));
 			},
 		}, { highWaterMark: 0 });
 	}
 
-	const aperto = (f, tipo) => new Response(flusso(f), { headers: { 'Content-Type': tipo } });
+	const aperto = (f, tipo) => new Response(flusso(f).pipeThrough(new DecompressionStream(f.come)), { headers: { 'Content-Type': tipo } });
 
 	/** un file aperto in un blocco solo della misura giusta: su iPhone il momento più pesante è l'apertura, e ogni copia in più conta doppio */
 	async function intero(f) {
-		const dati = new Uint8Array(f.byte), lettore = flusso(f).getReader();
+		const dati = new Uint8Array(f.byte), lettore = flusso(f).pipeThrough(new DecompressionStream(f.come)).getReader();
 		let n = 0;
 		for (;;) {
 			const { done, value } = await lettore.read();

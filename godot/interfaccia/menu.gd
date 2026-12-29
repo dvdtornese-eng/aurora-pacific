@@ -625,7 +625,7 @@ func _righe_dati(c: VBoxContainer, p: float) -> void:
 		return
 	var d: Dictionary = CatalogoHangar.dati(a.id)
 	if d.has("vel_max_kmh"):
-		c.add_child(RigheMenu.dato(Traduzioni.t("Top speed"), Traduzioni.t("{} knots", [roundi(float(d["vel_max_kmh"]) / 1.852)]), p))
+		c.add_child(RigheMenu.dato(Traduzioni.t("Top speed"), Traduzioni.t("{} km/h", [roundi(d["vel_max_kmh"])]), p))
 	var armi: PackedStringArray = []
 	for v: Variant in d.get("armi", []):
 		if v is Dictionary:

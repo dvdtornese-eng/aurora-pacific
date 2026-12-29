@@ -33,7 +33,7 @@
   "op1-g1.radio.dischi_rossi": { "voce": "io", "en": "Red circles on the wings. They're ours! That's the Army!", "it": "Dischi rossi sulle ali. Sono nostri! Sono dell'Esercito!" },
   "op1-g1.radio.devo_battere": { "voce": "io", "en": "My wings. I have to rock them close to him, where he can see me.", "it": "Le ali. Devo battere le ali vicino a lui, che mi veda." },
   "op1-g1.radio.mi_ha_visto": { "voce": "io", "en": "He saw me. He's pulling up. One more second and...", "it": "Mi ha visto. Ha tirato su il muso. Un altro secondo e..." },
-  "op1-g1.radio.da_solo": { "voce": "io", "en": "He didn't fire. He caught it himself, three hundred feet out.", "it": "Non ha sparato. Se n'è accorto da solo, a trecento piedi." },
+  "op1-g1.radio.da_solo": { "voce": "io", "en": "He didn't fire. He caught it himself, a hundred meters out.", "it": "Non ha sparato. Se n'è accorto da solo, a cento metri." },
   "op1-g1.radio.sui_nostri": { "voce": "io", "en": "Back to our own. Now I know how easy it is.", "it": "Torniamo sui nostri. Adesso so com'è facile." },
 
   "op1-g1.radio.clark": { "voce": "io", "en": "Clark. The planes are on the ground, all lined up. Like a parade.", "it": "Clark. Gli aerei sono a terra, in fila. Come a una parata." },

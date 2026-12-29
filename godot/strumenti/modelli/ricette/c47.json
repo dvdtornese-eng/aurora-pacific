@@ -817,8 +817,7 @@
     34000,
     34600
    ]
-  },
-  {"gruppo": "paratia", "materiale": "^paratia", "scatola": [[-1.8, 1.8], [-2.6, 1.8], [-3.40, -3.00]], "colore": "#46503A", "ruvido": 0.75}
+  }
  ],
  "elica": {
   "centro": [
@@ -848,7 +847,7 @@
    }
   }
  },
- "triangoli": {"paratia": 120, 
+ "triangoli": {
   "fusoliera": 7500,
   "ali": 6300,
   "raccordi": 900,
@@ -1799,8 +1798,7 @@
      ]
     }
    ]
-  },
-  {"file": "north-american-b-25-mitchell_aperto.glb", "nome": "paratia", "origine": {"muso": "-y", "apertura": 20.6, "beccheggio": 0, "centro": [0, 2.14, -1.68]}, "nota": "la paratia del B-25 dietro i sedili: girandosi si vedevano la coda e le ruote per aria", "pezzi": [{"scatola": [[-0.67, 0.67], [-0.82, 0.92], [-4.5, -4.42]], "facce": [188, 188], "materiale": "PaletteMaterial001"}], "volte": [{"sposta": [0, 0.02, 1.26], "scala": [1.62, 1.50, 1]}]}
+  }
  ],
  "fodera": [
   {
@@ -1823,8 +1821,7 @@
    "colore": "#5E6B4A",
    "dentro": 0.007,
    "triangoli": 2700
-  },
-  {"gruppo": "fusoliera", "nota": "l'anello attorno alla paratia: senza, fra lei e la fiancata si vedeva fuori", "scatola": [[0, 1.3], [-1.3, 1.8], [-3.25, -2.7]], "colore": "#4A5438", "dentro": 0.006}
+  }
  ],
  "cruscotto": {
   "disegno": "usa",

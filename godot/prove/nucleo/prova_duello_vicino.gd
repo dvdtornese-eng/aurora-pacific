@@ -31,8 +31,6 @@ func _volo(seme: int) -> Dictionary:
 	var via_presto: int = 0
 	var insieme: int = 0
 	var aspetta: PackedFloat32Array = []
-	var frontali: int = 0
-	var di_fronte: Dictionary[int, bool] = {}
 	while b.secondi() < SECONDI and not b.finita:
 		b.eventi.clear()
 		b.passo(c)
@@ -57,9 +55,6 @@ func _volo(seme: int) -> Dictionary:
 			if not vivo:
 				continue
 			primo = minf(primo, d)
-			var testa: bool = d < 300.0 and a.avanti().dot(io.avanti()) < -0.5
-			frontali += int(testa and not di_fronte.get(a.id, false))
-			di_fronte[a.id] = testa
 			var p: PilotaIA = a.pilota as PilotaIA
 			if b.inseguimento.suoi.has(a.id) and p.vietato == io.id and d < SEMPRE_ENTRO_M and b.secondi() > 30.0:     # arrivato
 				aspetta.append(d)
@@ -75,24 +70,20 @@ func _volo(seme: int) -> Dictionary:
 		vuoto_max = maxf(vuoto_max, vuoto)
 		insieme = maxi(insieme, addosso)
 	aspetta.sort()
-	return {"giro": aspetta[aspetta.size() / 2] if aspetta.size() > 0 else 0.0, "vicino": float(vicino) / maxi(campioni, 1), "vuoto": vuoto_max, "duelli": duelli.size(), "via_presto": via_presto, "insieme": insieme, "frontali": frontali}
+	return {"giro": aspetta[aspetta.size() / 2] if aspetta.size() > 0 else 0.0, "vicino": float(vicino) / maxi(campioni, 1), "vuoto": vuoto_max, "duelli": duelli.size(), "via_presto": via_presto, "insieme": insieme}
 
 
 func prova_il_nemico_resta_addosso() -> void:
 	var vicino: float = 0.0
-	var frontali: int = 0
 	for seme: int in SEMI:
 		var r: Dictionary = _volo(seme)
 		print("DUELLO seme %d: %s" % [seme, r])
 		vicino += r["vicino"] / SEMI.size()
-		frontali += r["frontali"]
 		verifica(r["vuoto"] <= 20.0, "seme %d: nessun vuoto più lungo di 20 s (%.0f)" % [seme, r["vuoto"]])
 		uguale(r["via_presto"], 0, "seme %d: chi è nel duello non se ne va prima di 60 s" % seme)
 		verifica(r["insieme"] <= 2, "seme %d: ti attaccano al massimo in due (%d)" % [seme, r["insieme"]])
 		verifica(r["duelli"] >= 2, "seme %d: ci sono duelli (%d)" % [seme, r["duelli"]])
 		verifica(r["giro"] > 400.0 and r["giro"] < 700.0, "seme %d: chi aspetta il turno gira lì attorno (%.0f m)" % [seme, r["giro"]])
-	# come nel vecchio gioco (0,8 al minuto): anche volando dritto qualcuno ti viene incontro
-	verifica(frontali >= 5, "in %d minuti solo %d nemici ti vengono incontro" % [int(SEMI.size() * SECONDI / 60.0), frontali])
 	verifica(vicino >= 0.5, "volando dritto un caccia nemico è entro 700 m per metà del tempo (%.0f%%)" % (vicino * 100.0))
 
 

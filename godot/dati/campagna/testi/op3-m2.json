@@ -21,7 +21,7 @@
   "op3-m2.obiettivo.incrociatore": { "en": "The plane is falling apart: drop on the nearest ship", "it": "L'aereo cade a pezzi: lancia sulla nave più vicina" },
   "op3-m2.obiettivo.copri_sei": { "en": "Get the Zeros off Six: he knows the way home", "it": "Libera il Sei dagli Zero: è lui che sa la strada" },
   "op3-m2.stella.1": { "en": "You made it back to Midway", "it": "Sei tornato a Midway" },
-  "op3-m2.stella.2": { "en": "Drop from under 900 yards away, lower than 140 feet", "it": "Lancia da meno di 900 iarde, sotto i 140 piedi di quota" },
+  "op3-m2.stella.2": { "en": "Drop from under 900 meters away, lower than 45 meters", "it": "Lancia da meno di 900 metri, sotto i 45 metri di quota" },
   "op3-m2.stella.3": { "en": "Come home with at least a third of your armor", "it": "Rientra con almeno un terzo della corazza" },
 
   "op3-m2.radio.flotta": { "voce": "capo", "en": "Ships on the horizon. Fifteen miles. I see carriers.", "it": "Navi all'orizzonte. Quindici miglia. Vedo le portaerei." },
