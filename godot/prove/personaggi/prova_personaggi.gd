@@ -55,7 +55,7 @@ func prova_il_volto_arriva_dappertutto() -> void:
 		for da: String in ResourceLoader.get_dependencies(p.modello):
 			var via: String = da.get_slice("::", 2) if "::" in da else da
 			verifica(ResourceLoader.exists(via), "%s: manca %s" % [chi, via])
-			verifica(Taglio.di(via) in [Taglio.PARTENZA, Taglio.VOLO, StringName("volti-" + chi)], "%s arriva prima di ogni missione in cui parla" % via)
+			verifica(Taglio.di(via) in [Taglio.PARTENZA, &"volo-piloti", StringName("volti-" + chi)], "%s arriva prima di ogni missione in cui parla" % via)
 			immagini += int(via.ends_with(".webp"))
 		uguale(immagini, 8, "%s: immagini del modello" % chi)
 		uguale(Taglio.di(p.modello), StringName("volti-" + chi), "%s arriva prima di ogni missione in cui parla" % p.modello)
