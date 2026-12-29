@@ -237,6 +237,19 @@ func _rinnova_stacchi(b: Battaglia, io: Aereo) -> void:
 			_stacca(b, a.id)
 
 
+## chi gioca lo ha colpito, o gli sta sparando addosso: scarta subito, e finché il fuoco dura continua a cambiare
+func _sotto_il_fuoco(b: Battaglia, io: Aereo, a: Aereo, p: PilotaIA) -> bool:
+	var n: Dictionary = b.duello["sotto_tiro"]
+	var fino: int = stacco_fino.get(a.id, 0)
+	if b.passo_n >= fino + int(float(n["pausa_s"]) / Battaglia.DT):
+		var r: Vector3 = a.pos - io.pos
+		var mirato: bool = io.comandi.fuoco and r.length() < float(n["entro_m"]) and r.dot(io.avanti()) > float(n["cos"]) * r.length()
+		if mirato or p.colpito_da == io.id and p.tempo - p.colpito_a < 0.1:
+			_stacca(b, a.id)
+			fino = stacco_fino[a.id]
+	return b.passo_n < fino
+
+
 ## davanti e abbastanza vicino perché uno stacco si noti
 func _in_vista(b: Battaglia, io: Aereo, a: Aereo) -> bool:
 	var r: Vector3 = a.pos - io.pos
@@ -431,14 +444,17 @@ func scansa(b: Battaglia) -> void:
 	if io == null:
 		return
 	for a: Aereo in b.aerei:
-		if a.pilota == null or not a.vivo or a.a_terra or a.ruolo != &"caccia" or a.squadra == io.squadra:
+		if a.pilota == null or not a.vivo or a.a_terra or a.squadra == io.squadra or a.modello is Rullaggio:
 			continue
 		var p: PilotaIA = a.pilota as PilotaIA
-		if not p.libero:
+		var sotto: bool = b.duello_vivo and _sotto_il_fuoco(b, io, a, p)
+		if a.ruolo != &"caccia" or not p.libero:     # bombardieri e chi ha un compito: scartano lo stesso, poi riprendono
+			if sotto:
+				_scarto_secco(b, a)
 			continue
 		if suoi.has(a.id):
 			_stai_addosso(b, io, a, p)
-		if ingaggiati.has(a.id) and b.passo_n < stacco_fino.get(a.id, 0):
+		if sotto or ingaggiati.has(a.id) and b.passo_n < stacco_fino.get(a.id, 0):
 			_scarto_secco(b, a)
 		var r: Vector3 = a.pos - io.pos
 		var d: float = r.length()
