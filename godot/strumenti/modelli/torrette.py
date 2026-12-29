@@ -20,9 +20,9 @@ torrette.json, per aereo, una voce per postazione (misure in metri nel sistema d
   riposo       dove puntano le canne così come sono nel modello
   canne        scatole [[x0,y0,z0],[x1,y1,z1]]: le isole del Corpo che ci stanno per intero
   cupola       scatole: le isole di Corpo e Vetro che girano di lato con la torretta (si prendono dopo le canne)
-  occhio       [su, indietro, di lato, sporgenza, chino, salita] in metri dal perno delle canne, per chi ci sta (indietro < 0 = oltre il perno):
-               sporgenza = avanti mirando molto in alto o in basso; chino = giù mirando dalla parte opposta al riposo; salita = su mirando
-               quasi a picco. Gli ultimi quattro si possono omettere. Si prova con prove/modelli/foto_postazioni.gd
+  occhio       [su, indietro, di lato, sporgenza, chino] in metri dal perno delle canne, per chi ci sta (indietro < 0 = oltre il perno):
+               sporgenza = avanti mirando molto in alto o in basso; chino = giù mirando dalla parte opposta al riposo. Gli ultimi tre si
+               possono omettere. Si prova con prove/modelli/foto_postazioni.gd
   copia        {"scatole", "perno", "riposo", "da": altro aereo, "scala", "uv": [u,v] punto scuro della texture di arrivo}
 """
 import json

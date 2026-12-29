@@ -156,8 +156,8 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 39628,
-  "lontano": 2698
+  "vicino": 37921,
+  "lontano": 2699
  },
  "texture_px": 4096,
  "elica_verso": 1,
@@ -165,13 +165,6 @@
   "REAR GUN"
  ],
  "torrette_occhi": [
-  [
-   0.35,
-   0,
-   0,
-   0,
-   0,
-   0.2
-  ]
+  null
  ]
 }

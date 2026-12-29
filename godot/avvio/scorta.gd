@@ -56,11 +56,6 @@ static func modelli(missione: Dictionary, profilo: ProfiloGrafico = null) -> Pac
 		elif v["cosa"] == "contraerea":
 			a_terra.append(TipiAgenti.di(v))
 	for tipo: StringName in a_terra:
-		if VistaParcheggio.ha(tipo):              # aerei fermi: solo la sagoma lontana dell'aereo, mai il modello intero
-			for via: String in VistaParcheggio.vie(tipo):
-				if not via in t:
-					t.append(via)
-			continue
 		var cat: StringName = VistaTerra.cartella(tipo)
 		if cat != &"":
 			_mezzo(t, SchedaMezzo.di(tipo, cat), "", profilo)

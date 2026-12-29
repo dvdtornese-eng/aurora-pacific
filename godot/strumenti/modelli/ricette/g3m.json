@@ -32,14 +32,6 @@
  "dividi": [{"nodo": "Doppia", "in": {"Flap": [4.0, 7.98], "Alettone": [7.98, 12.1]}}],
  "elica": {"centro": [2.92, -0.12, -2.38], "raggio": 1.72, "pale": 3, "verso": 1, "specchio": true},
  "carrello": {"Carrello_dx": {"perno": [2.92, -0.75, -0.55], "chiuso": {"piega": -102}}},
- "giunte_nota": "capi dei montanti che l'originale lascia a mezz'aria, portati fino al montante vicino o alla base del vetro",
- "giunte": [
-  [[0.209,0.506,-3.853],[0.212,0.47,-3.92],[0.203,0.575,-3.731]],
-  [[0.43,0.564,-3.353],[0.425,0.502,-3.603],[0.433,0.603,-3.195]],
-  [[0,1.001,1.747],[0,0.84,1.455],[0,1.086,1.903]],
-  [[0.234,0.932,1.747],[0.158,0.83,1.49],[0.28,0.993,1.902]],
-  [[0.254,0.986,3.146],[0.218,0.932,3.31],[0.287,1.037,2.991]]
- ],
  "triangoli": {
   "fusoliera": 6900,
   "gondole": 3300,

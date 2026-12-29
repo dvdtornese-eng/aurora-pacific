@@ -50,7 +50,7 @@ static func manca(m: Dictionary) -> PackedStringArray:
 			r.append(TipiAgenti.di(v))
 	SchedaMezzo.ripieghi = prima
 	for x: Dictionary in m.get("bersagli", []):
-		if VistaTerra.cartella(StringName(x["tipo"])) == &"" and not StringName(x["tipo"]) in SENZA_MODELLO and not VistaParcheggio.ha(StringName(x["tipo"])):
+		if VistaTerra.cartella(StringName(x["tipo"])) == &"" and not StringName(x["tipo"]) in SENZA_MODELLO:
 			r.append(x["tipo"])
 	return r
 

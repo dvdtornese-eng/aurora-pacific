@@ -165,7 +165,6 @@ func prova_le_raffiche_danneggiano_ma_non_affondano() -> void:
 		verifica(n.canne_vive(8) < 8, "%s: e zittiscono pezzi" % classe)
 		for k: int in passaggi:                        # altri il doppio di ciò che serve per arrivare al fondo
 			_passaggio(b, n, fuoco)
-		# si guarda la parte persa per le raffiche, non l'integrità: nella mischia un colpo degli altri può arrivare sulla stessa nave
-		vicino(n.raffiche, 0.7, 0.03, "%s: di sole raffiche non scende sotto il 30%%" % classe)
+		vicino(n.integrita, 0.3, 0.03, "%s: di sole raffiche non scende sotto il 30%%" % classe)
 		verifica(not n.affonda, "%s: e resta a galla" % classe)
 		verifica(_bomba(b, n), "%s: da lì basta una bomba" % classe)

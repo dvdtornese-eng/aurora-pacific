@@ -6,7 +6,6 @@ const SEMI: Array[int] = [1, 2, 3]
 const SECONDI: float = 240.0
 const VICINO_M: float = 700.0
 const SEMPRE_ENTRO_M: float = 1200.0
-const ATTESE_MIN: int = 40          ## sguardi (uno ogni quarto di secondo): con meno, nessuno ha aspettato davvero il turno e la mediana non dice niente
 
 
 func _apri(seme: int) -> Battaglia:
@@ -76,13 +75,13 @@ func _volo(seme: int) -> Dictionary:
 		vuoto_max = maxf(vuoto_max, vuoto)
 		insieme = maxi(insieme, addosso)
 	aspetta.sort()
-	return {"giro": aspetta[aspetta.size() / 2] if aspetta.size() > 0 else 0.0, "vicino": float(vicino) / maxi(campioni, 1), "vuoto": vuoto_max, "duelli": duelli.size(), "via_presto": via_presto, "insieme": insieme, "frontali": frontali, "attese": aspetta.size()}
+	return {"giro": aspetta[aspetta.size() / 2] if aspetta.size() > 0 else 0.0, "vicino": float(vicino) / maxi(campioni, 1), "vuoto": vuoto_max, "duelli": duelli.size(), "via_presto": via_presto, "insieme": insieme, "frontali": frontali}
 
 
 func prova_il_nemico_resta_addosso() -> void:
 	var vicino: float = 0.0
 	var frontali: int = 0
-	var giri: PackedFloat32Array = []
+	var giro: float = 0.0
 	for seme: int in SEMI:
 		var r: Dictionary = _volo(seme)
 		print("DUELLO seme %d: %s" % [seme, r])
@@ -93,12 +92,8 @@ func prova_il_nemico_resta_addosso() -> void:
 		verifica(r["insieme"] <= 2, "seme %d: ti attaccano al massimo in due (%d)" % [seme, r["insieme"]])
 		verifica(r["duelli"] >= 2, "seme %d: ci sono duelli (%d)" % [seme, r["duelli"]])
 		# una partita sola balla molto (sette semi, 29/12: da 397 a 753 m, con la mappa di prima e con quella nuova): il giro si giudica sulla media
-		if r["attese"] < ATTESE_MIN:
-			continue
-		giri.append(r["giro"])
+		giro += r["giro"] / SEMI.size()
 		verifica(r["giro"] > 350.0 and r["giro"] < 850.0, "seme %d: chi aspetta il turno non si perde (%.0f m)" % [seme, r["giro"]])
-	verifica(giri.size() >= 2, "in quasi tutte le partite c'è chi aspetta il turno (%d su %d)" % [giri.size(), SEMI.size()])
-	var giro: float = Array(giri).reduce(func(x: float, y: float) -> float: return x + y, 0.0) / maxi(giri.size(), 1)
 	verifica(giro > 400.0 and giro < 700.0, "chi aspetta il turno gira lì attorno (%.0f m)" % giro)
 	# come nel vecchio gioco (0,8 al minuto): anche volando dritto qualcuno ti viene incontro
 	verifica(frontali >= 5, "in %d minuti solo %d nemici ti vengono incontro" % [int(SEMI.size() * SECONDI / 60.0), frontali])

@@ -530,10 +530,10 @@ func _metti_nave(d: Dictionary) -> void:
 const CANNONE_RAGGIO: float = 10.0      ## m: quanto è larga una postazione contraerea [scelta di gioco]
 ## nella Battaglia aperta mezzi e cannoni a terra sono una volta e mezza, da vedere e da colpire: prima si notavano solo quando
 ## sparavano (Davide, 29/12). Le missioni aspettano il suo ok
-const TERRA_GRANDI: float = 2.0
-## carri e jeep si disegnano già 1,7 volte il vero (`ModelliLeggeri.GRANDI_A_TERRA`): sopra quello arrivano a 2,6 in tutto. Gli aerei
-## fermi sono 1,9 volte il vero (`VistaParcheggio`): un carro resta più piccolo di un caccia
-const CARRI_GRANDI: float = 2.6 / 1.7
+const TERRA_GRANDI: float = 1.5
+## carri e jeep si disegnano già 1,7 volte il vero (`ModelliLeggeri.GRANDI_A_TERRA`): sopra quello arrivano a 2 in tutto. A 1,7 × 1,5
+## un carro era più lungo di un caccia parcheggiato (foto del 29/12)
+const CARRI_GRANDI: float = 2.0 / 1.7
 
 ## hangar, baracche e file di aerei fermi: un terzo in più, se no da un chilometro erano sassolini in mezzo al verde
 const EDIFICI_GRANDI: float = 1.3
@@ -576,7 +576,6 @@ func _metti_batteria(d: Dictionary) -> void:
 # ---- stare dietro a qualcuno ----
 
 const CODA_LONTANO: float = 1300.0     ## m: fin qui ci si regola su chi si insegue
-const SUOI_PRIMA_M: float = 900.0      ## m di vantaggio nel turno a chi è del duello di chi gioca
 const CODA_NEMICO: float = 230.0       ## m: a questa distanza si va alla sua stessa velocità, e si spara
 const CODA_AMICO: float = 140.0
 const CODA_APERTA: float = 180.0      ## m: col duello ravvicinato il nemico lo si tiene più vicino (Davide, 29/12: fra 120 e 250)
@@ -910,10 +909,9 @@ func _turni() -> void:
 		(vicini[i].pilota as PilotaIA).vietato = -1 if i < _max_assalitori else giocatore.id
 
 
-## chi lo sta già attaccando ha la precedenza, così il turno non cambia di continuo. Nella Battaglia aperta viene prima chi sta con lui
-## (Inseguimento.suoi): uno di passaggio gli toglierebbe il posto e dopo un giro se ne andrebbe
+## chi lo sta già attaccando ha la precedenza, così il turno non cambia di continuo
 func _distanza_turno(a: Aereo) -> float:
-	var d: float = (a.pos - giocatore.pos).length() - (SUOI_PRIMA_M if infinita != null and inseguimento.suoi.has(a.id) else 0.0)
+	var d: float = (a.pos - giocatore.pos).length()
 	return d - (900.0 if (a.pilota as PilotaIA).bersaglio_corrente == giocatore.id else 0.0) + 0.001 * a.id
 
 

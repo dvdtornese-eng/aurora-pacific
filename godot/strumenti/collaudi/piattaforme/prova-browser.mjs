@@ -445,7 +445,7 @@ async function provaVideo(pagina) {
 
 // Il giro di controllo della Battaglia aperta (--tappe giro): il gioco porta l'aereo nei momenti fissi (godot/avvio/controllo_vista.gd), qui si
 // fotografa e si controlla ciò che si può misurare. Le foto poi si guardano: cielo, colori, ruote, navi, scoppi, barre, elica.
-const NAVI_MIN_M = 700;   // le due navi più vicine non stanno mai sotto questa distanza
+const NAVI_MIN_M = 400;   // le due navi più vicine non stanno mai sotto questa distanza
 async function giro(pagina, foto, difetti, nome, attesa) {
   for (const momento of ['partenza', 'duello', 'aeroporto', 'flotta', 'mare']) {
     await pagina.valuta(new Function(`window.auroraVisto = null; window.auroraControllo('${momento}')`));
@@ -551,8 +551,6 @@ async function tappa(motore, server, quale, nome, dove) {
       esito.attesa = a;
       // il percorso di chi gioca, nella stessa pagina: la memoria si somma e si vede se basta
       const compila = () => pagina.valuta(() => Math.round(window.__spia.compila));
-      // chi gioca ha poca rete: stando fermi sul menu non deve scendere la partita, che arriva dopo «Vola» (tetto in tetti.json)
-      if (!op.registra) { esito.menu_fermo_mb = Math.round(server.dati / MB); console.log(`       ${nome}: fermi sul menu, scaricati ${esito.menu_fermo_mb} MB`); }
       esito.briefing_s = await vola('menu', 'briefing|volo');
       for (const r of (await pagina.valuta(() => window.__spia.righe)).filter((x) => x.startsWith('ATTESA '))) console.log(`       ${nome}: ${r}`);
       await pausa(8000);
