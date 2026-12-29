@@ -34,10 +34,8 @@
     "stacco_vira": 2.6
   },
   "velocita": {
-    "nota": "I nemici entro questa distanza vanno più piano di chi gioca (quote della sua velocità), ingaggiati ancora di più; mai sotto la minima del loro aereo più il margine, per restare in aria",
+    "nota": "I nemici entro questa distanza non vanno mai più forte della crociera di chi gioca; mai sotto la minima del loro aereo più il margine, per restare in aria",
     "entro_m": 1500,
-    "normale": 0.7,
-    "ingaggiato": 0.55,
     "margine_minima_ms": 2
   },
   "sotto_tiro": {
