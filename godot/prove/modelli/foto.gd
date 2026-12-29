@@ -9,8 +9,9 @@ extends Node3D
 ##   --posto=coda [--dal=5]: dai tanti secondi chi gioca si mette a quella postazione (col dito: lo sparo è automatico)
 ##   --corre=20: quanti secondi si vedono scorrere prima di ogni foto (se no 2). Il fumo di navi e fabbriche ci mette un po' a salire
 ##   --scala=0.67 cambia la risoluzione del 3D a volo cominciato, come fa Risoluzione quando la scheda grafica non ce la fa
-##   --guarda=hangar,comando[,flak…] [--da=200 --su=60 --giro=225]  invece della camera di gioco: i bersagli a terra e le navi di quella
+##   --guarda=hangar,comando[,flak,jeep…] [--da=200 --su=60 --giro=225]  invece della camera di gioco: i bersagli a terra e le navi di quella
 ##   missione, uno per foto, da quella distanza, altezza e direzione (gradi bussola, da dove si guarda)
+##   --sotto-tiro: con --guarda, chi gioca sta fermo lì da dove si guarda e la nave gli spara; --scatti=6: sei foto di fila
 ## Altre opzioni: --livrea=… --solo=cielo (senza mare) --attesa=N fotogrammi.
 
 const PEZZI: Array[StringName] = [&"cielo", &"oceano", &"nuvole"]
@@ -104,6 +105,7 @@ func _in_gioco(profilo: ProfiloGrafico) -> void:
 			v.passo_fatto()
 			v.passo_fatto()
 		scena.regia.inquadra(scena.viste[battaglia.giocatore.id])
+		RenderingServer.render_loop_enabled = not _opzioni.has("guarda")
 		while battaglia.secondi() < float(quando):
 			await get_tree().process_frame
 		if _opzioni.has("guarda"):
@@ -126,14 +128,24 @@ func _guarda(scena: ScenaVolo, b: Battaglia, quando: String) -> void:
 	ferma.da = Vector3.FORWARD.rotated(Vector3.UP, -deg_to_rad(float(_opzioni.get("giro", "225")))) * float(_opzioni.get("da", "200"))
 	ferma.da.y = float(_opzioni.get("su", "60"))
 	for id: String in _opzioni["guarda"].split(","):
-		ferma.dove = (b.per_nave[StringName(id)] if b.per_nave.has(StringName(id)) else b.installazioni[StringName(id)]).pos
+		var in_marcia: Array[Mezzo] = b.altri.filter(func(m: Mezzo) -> bool: return m.vivo and m.tipo == StringName(id) and m.vel.length() > 2.0)
+		if not in_marcia.is_empty():                       # il nome di un tipo di mezzo a terra: il primo che si muove
+			ferma.dove = in_marcia[0].pos
+		else:
+			ferma.dove = (b.per_nave[StringName(id)] if b.per_nave.has(StringName(id)) else b.installazioni[StringName(id)]).pos
 		scena.regia.proietta(ferma)
-		for i: int in int(_opzioni.get("attesa", "12")):
-			await get_tree().process_frame
-		await RenderingServer.frame_post_draw
-		var via: String = _opzioni.get("foto", "user://").path_join("%s-%s-%s.png" % [_opzioni.get("nome", "guarda"), id, quando])
-		get_viewport().get_texture().get_image().save_png(via)
-		print("FOTO ", via)
+		for scatto: int in int(_opzioni.get("scatti", "1")):
+			for i: int in int(_opzioni.get("attesa", "12")):
+				if _opzioni.has("sotto-tiro"):            # chi gioca sta poco sotto la camera: il fuoco viene verso chi guarda
+					b.giocatore.metti(ferma.dove + ferma.da * 0.98 + Vector3.DOWN * 12.0, -Vector3(ferma.da.x, 0.0, ferma.da.z), 110.0)
+					if b.giocatore.modello is VoloArcade:
+						(b.giocatore.modello as VoloArcade).inizia(b.giocatore)
+				RenderingServer.render_loop_enabled = i >= int(_opzioni.get("attesa", "12")) - 4       # si disegna solo ciò che si fotografa
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			var via: String = _opzioni.get("foto", "user://").path_join("%s-%s-%s%s.png" % [_opzioni.get("nome", "guarda"), id, quando, "" if scatto == 0 else "-%d" % scatto])
+			get_viewport().get_texture().get_image().save_png(via)
+			print("FOTO ", via)
 
 
 ## la camera della Regia tenuta ferma su un punto del mondo

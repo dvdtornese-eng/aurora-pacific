@@ -28,9 +28,16 @@ const COLPI_VISTI: Dictionary[StringName, float] = {&"usa_50": 10.0, &"usa_30": 
 ## Navi e armi a terra: quanti colpi dello stesso tiratore stanno in cielo insieme, al massimo (Davide, 25/12: «ogni nave ne fa partire tipo 4-5 max
 ## in base a quanto sono grandi», e meno fitti anche da terra). Il nucleo ne conta di più (colpi a segno, suono): qui se ne disegnano solo questi
 const IN_CIELO_NAVE: Dictionary[StringName, int] = {&"portaerei": 5, &"corazzata": 5, &"incrociatore": 4, &"cacciatorpediniere": 3}
-const IN_CIELO_ALTRI: int = 2              ## trasporti, petroliere e ogni postazione a terra
-const IN_CIELO_S: float = 2.6              ## quanto al più resta in cielo uno di questi colpi
+const IN_CIELO_ALTRI: int = 2              ## trasporti e petroliere
+const IN_CIELO_TERRA: int = 1              ## ogni postazione a terra (Davide, 29/12: «un po' meno i traccianti di ciò che arriva da terra»)
+## Davide, 29/12: «vedi i lampi, poi magari solo la linea un po' prima che arrivi verso la tua posizione». Di un colpo di navi e terra il lampo
+## si vede sempre; la linea solo nell'ultima metà del volo, e mai per più di questi secondi: così il posto si libera e il ritmo raddoppia
+const LINEA_S: float = 1.1
+const VOLO_ALTRI_S: float = 2.2            ## durata del volo di un colpo che non viene verso chi gioca (dove arriva qui non si sa)
+const PASSA_S: float = 0.12                ## la linea continua un attimo oltre chi gioca: gli passa accanto, non si ferma a mezz'aria
 const CORTINA_DA_M: float = 700.0        ## oltre questi metri da chi guarda uno scoppio contraereo è un punto della cortina
+const SCOPPIO_INTERO_M: float = 260.0    ## più vicino di così lo scoppio è un effetto intero, con schegge e luce
+const SCOPPIO_NELLA_CORTINA: float = 0.3 ## le particelle della cortina sono grandi per vedersi a 5 km: qui tornano grandi come nell'effetto intero
 const DA_MOSTRARE: Array[StringName] = [&"scie", &"feriti", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce", &"veicoli", &"fari"]
 
 var armi: ArmiViste = ArmiViste.new()
@@ -62,11 +69,13 @@ var _fumano: Dictionary[int, bool] = {}       ## i razzi col motore acceso
 var _strappi: Dictionary[int, float] = {}             ## chi è colpito -> quando gli si è visto l'ultimo strappo
 var _batterie: Array[Batteria] = []                   ## le contraeree della partita: è la loro lista, non si tocca
 var _botte: Dictionary[Vector2i, float] = {}        ## per (aereo, mazzo di canne): quando può partire la prossima raffica disegnata
-var _in_cielo: Dictionary[int, PackedFloat64Array] = {}   ## per tiratore (nave o postazione a terra): quando sparisce ogni suo colpo
+var _in_cielo: Dictionary[int, PackedFloat64Array] = {}   ## per tiratore (nave o postazione a terra): quando sparisce ogni sua linea
+var _ultima: Dictionary[int, float] = {}                 ## e quando è comparsa l'ultima
 var _primo_passo: int = -1                         ## il primo passo di simulazione di questo fotogramma
 
 
 func _init() -> void:
+	veicoli.scoppi = scoppi
 	for n: Node3D in [chiazze, scie, terra, nastri, scoppi, aerei, navi, traccianti, rottami, luci, notte, rovesci, veicoli]:
 		add_child(n)
 	aerei.scoppi = scoppi
@@ -173,6 +182,7 @@ func stacco(p: Partita) -> void:
 	_arrivi.clear()
 	_botte.clear()
 	_in_cielo.clear()
+	_ultima.clear()
 	_strappi.clear()
 	terra.sfondo(p.ambiente.get("fumi", []))
 	rovesci.svuota()
@@ -201,6 +211,7 @@ func svuota() -> void:
 	_arrivi.clear()
 	_botte.clear()
 	_in_cielo.clear()
+	_ultima.clear()
 	_strappi.clear()
 	_da_spegnere.clear()
 
@@ -381,7 +392,12 @@ func evento(e: Evento) -> void:
 		Evento.Tipo.SCOPPIO_FLAK:
 			# Davide, 24/12: da lontano la cortina si deve vedere tutta. Un effetto intero occupa un posto (14 sul telefono): con dieci scoppi
 			# al secondo i lontani sparivano appena nati
-			if scoppi.distanza(e.pos) > CORTINA_DA_M:
+			var lontano: float = scoppi.distanza(e.pos)
+			if lontano > SCOPPIO_INTERO_M and lontano <= CORTINA_DA_M:
+				# sette al secondo per dodici secondi non stanno in 14 posti: sparivano davanti agli occhi. A mezza distanza lo stesso
+				# scoppio, grande uguale, sta nel disegno della cortina, che ne tiene centinaia
+				scoppi.cortina(e.pos, SCOPPIO_NELLA_CORTINA * clampf(e.forza / 15.0, 0.75, 1.8), 1)
+			elif lontano > CORTINA_DA_M:
 				scoppi.cortina(e.pos, clampf(e.forza / 26.0, 0.6, 1.2))
 			else:
 				lancia(&"flak", e.pos, Vector3.UP, clampf(e.forza / 15.0, 0.75, 1.8))
@@ -540,26 +556,40 @@ func _si_vede(chi: int, mazzo: int, arma: StringName, ora: float) -> float:
 	return ora
 
 
-## Se di questa nave o postazione a terra si può disegnare un altro colpo che parte `ora` e resta `dura` secondi: se sì, ne tiene il conto.
-## Le armi montate su una nave contano per la nave. Fra un colpo e il seguente passa un po', mai uguale: non escono a grappolo
-func _c_e_posto(pezzo: Mezzo, ora: float, dura: float) -> bool:
+## Se di questa nave o postazione a terra si può disegnare un'altra linea, che compare `da` e resta `dura` secondi: se sì, ne tiene il conto.
+## Le armi montate su una nave contano per la nave. Fra una linea e la seguente passa un po', mai uguale: non escono a grappolo
+func _c_e_posto(pezzo: Mezzo, da: float, dura: float) -> bool:
 	var nave: Nave = (pezzo as Batteria).a_bordo if pezzo is Batteria else pezzo as Nave
 	if nave == null and not pezzo is Batteria:
 		return true
 	var chi: int = nave.id if nave != null else pezzo.id
-	var posti: int = IN_CIELO_NAVE.get(nave.classe, IN_CIELO_ALTRI) if nave != null else IN_CIELO_ALTRI
+	var posti: int = IN_CIELO_NAVE.get(nave.classe, IN_CIELO_ALTRI) if nave != null else IN_CIELO_TERRA
+	var ultima: float = _ultima.get(chi, -1.0e12)
 	var fini: PackedFloat64Array = _in_cielo.get(chi, PackedFloat64Array())
-	while not fini.is_empty() and (fini[0] <= ora or fini[0] > ora + dura + 1.0):     # spariti, o il tempo è tornato indietro
-		fini.remove_at(0)
-	var presto: bool = false
-	if not fini.is_empty():
-		var ultimo: float = fini[fini.size() - 1]
-		presto = ora - (ultimo - dura) < dura / float(posti) * (0.6 + 0.6 * fposmod(ultimo * 7.31, 1.0))
-	var si: bool = fini.size() < posti and not presto
+	if ultima > da + 5.0:                      # nel replay il tempo torna indietro
+		ultima = -1.0e12
+		fini.clear()
+	for i: int in range(fini.size() - 1, -1, -1):
+		if fini[i] <= da:
+			fini.remove_at(i)
+	var si: bool = fini.size() < posti and da - ultima >= dura / float(posti) * (0.6 + 0.6 * fposmod(ultima * 7.31, 1.0))
 	if si:
-		fini.append(ora + dura)
+		fini.append(da + dura)
+		_ultima[chi] = da
 	_in_cielo[chi] = fini
 	return si
+
+
+## La linea di un colpo di navi e terra: solo l'ultima metà del volo, se c'è posto. `bersaglio` a INF: il colpo non viene verso chi gioca
+func _linea(e: Evento, pezzo: Mezzo, a: ArmiViste.Vista, tipo: StringName, nato: float, bersaglio: Vector3, k: float) -> void:
+	var volo: float = minf(a.vita, VOLO_ALTRI_S)
+	var oltre: float = 0.0
+	if bersaglio.is_finite():
+		volo = e.pos.distance_to(bersaglio) / a.velocita
+		oltre = PASSA_S
+	var dura: float = minf(volo * 0.5, LINEA_S)
+	if _c_e_posto(pezzo, nato + volo - dura, dura + oltre):
+		traccianti.spara(_sul_mezzo(e, &"bocche"), e.vel + e.verso.normalized() * a.velocita, dura + oltre, tipo, e.chi, k, nato, volo - dura)
 
 
 ## Le bocche di tutte le canne di quest'arma, come le ha il nucleo: sparano insieme, ognuna dalla sua (Davide, 24/12).
@@ -615,11 +645,12 @@ func _sparo(e: Evento) -> void:
 	if su_di_lui and _scena != null:
 		_scena.regia.colpo_secco(sotto_tiro(e.pos, e.verso, lui.mezzo.pos))
 	var tipo: StringName = a.tipo
-	if di_bordo and not String(tipo).begins_with("contraerea"):
-		tipo = &"contraerea_25"
 	# nei nastri di munizioni uno su quattro o cinque è tracciante: chi ne vale quattro ne ha sempre uno dentro
-	if e.forza <= 0.0 and a.veri < 4:
+	var solo_lampo: bool = e.forza <= 0.0 and a.veri < 4
+	if solo_lampo and not di_bordo:
 		return
+	if di_bordo and not String(tipo).begins_with("contraerea"):
+		tipo = &"contraerea_40" if solo_lampo else &"contraerea_25"      # i pezzi grossi: solo la vampa, più larga
 	if _primo_passo < 0:
 		_primo_passo = e.passo
 	# due passi di simulazione nello stesso fotogramma: il secondo colpo parte un sessantesimo dopo, non insieme al primo
@@ -629,7 +660,7 @@ func _sparo(e: Evento) -> void:
 	# le canne di un'arma fanno una raffica insieme; una torretta fa la sua, per posto
 	var mazzo: int = hash(e.nome) if not canne.is_empty() else hash([e.nome, locale.snappedf(0.5)])
 	nato = _si_vede(e.chi, mazzo, tipo, nato)
-	if nato == NON_SI_VEDE or (di_bordo and not _c_e_posto(pezzo, nato, minf(a.vita, IN_CIELO_S))):
+	if nato == NON_SI_VEDE:
 		return
 	# il filo va alla velocità del colpo della simulazione: quelli di chi gioca frenano meno
 	var k: float = 0.0 if su_di_lui else (a.resistenza_tesa if e.chi == aerei.giocatore else a.resistenza) * MondoSim.densita_relativa(e.pos.y)
@@ -638,7 +669,10 @@ func _sparo(e: Evento) -> void:
 		return
 	if di_bordo:
 		traccianti.vampa_fissa(e.pos, e.verso, tipo, lampo)
-	elif v != null:
+		if not solo_lampo:
+			_linea(e, pezzo, a, tipo, nato, lui.mezzo.pos if su_di_lui else Vector3.INF, k)
+		return
+	if v != null:
 		traccianti.vampa(v, locale, tipo, lampo)
 	traccianti.spara(_sul_mezzo(e, &"bocche"), e.vel + e.verso.normalized() * a.velocita, a.vita, tipo, e.chi, k, nato)
 
