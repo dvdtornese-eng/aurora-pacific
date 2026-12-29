@@ -1,6 +1,7 @@
 extends Node3D
 ## Che cosa vede chi gioca da ogni torretta, aereo per aereo, senza la partita: un colpo d'occhio dopo aver cambiato un modello.
 ##   SCENA=res://prove/modelli/foto_postazioni.tscn strumenti/mondo/scatta.sh --res 422x195 --profilo=web --tipo=pb4y,b25 --foto=CARTELLA
+##   --versi=x,y,z;x,y,z   invece della direzione di sempre, una foto per ognuna (foto numerate)
 
 ## dove si guarda di solito da quel posto (assi dell'aereo): x destra, y alto, -z avanti
 const GUARDA: Dictionary[String, Vector3] = {"dorsale": Vector3(0.3, 0.22, 0.93), "dorsale_2": Vector3(0.3, 0.3, 0.9), "muso": Vector3(0.12, 0.05, -1.0),
@@ -50,20 +51,27 @@ func _ready() -> void:
 			var v: VistaAereo = VistaAereo.new()
 			add_child(v)
 			v.prepara(a, profilo)
-			var dove: Vector3 = (GUARDA.get(String(x["nome"]), Vector3.BACK) as Vector3).normalized()
-			for t: Armi.Torretta in (a.danni as Danni).armamento.torrette:
-				if t.nome == String(x["torretta"]):
-					t.verso = dove
-			for i: int in 3:
-				v.disegna(1.0, 1.0)
-			var occhio: Vector3 = v.occhio_alle_canne(String(x["torretta"]), dove)
-			if not occhio.is_finite():
-				occhio = v.global_transform * Sagome._v(x["occhi"])
-			camera.look_at_from_position(occhio, occhio + dove * 100.0, Vector3.UP)
-			for i: int in 3:
-				await get_tree().process_frame
-			await RenderingServer.frame_post_draw
-			get_viewport().get_texture().get_image().save_png(cartella.path_join("%s-%s.png" % [tipo, x["nome"]]))
+			var versi: PackedStringArray = _opzioni.get("versi", "").split(";", false)
+			for n: int in maxi(1, versi.size()):
+				var dove: Vector3 = (GUARDA.get(String(x["nome"]), Vector3.BACK) as Vector3).normalized()
+				var coda: String = ""
+				if not versi.is_empty():
+					var q: PackedStringArray = versi[n].split(",")
+					dove = Vector3(float(q[0]), float(q[1]), float(q[2])).normalized()
+					coda = "-%d" % n
+				for t: Armi.Torretta in (a.danni as Danni).armamento.torrette:
+					if t.nome == String(x["torretta"]):
+						t.verso = dove
+				for i: int in 3:
+					v.disegna(1.0, 1.0)
+				var occhio: Vector3 = v.occhio_alle_canne(String(x["torretta"]), dove)
+				if not occhio.is_finite():
+					occhio = v.global_transform * Sagome._v(x["occhi"])
+				camera.look_at_from_position(occhio, occhio + dove * 100.0, Vector3.UP)
+				for i: int in 3:
+					await get_tree().process_frame
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png(cartella.path_join("%s-%s%s.png" % [tipo, x["nome"], coda]))
 			v.queue_free()
 			await get_tree().process_frame
 	get_tree().quit()
