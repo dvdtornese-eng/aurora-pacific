@@ -34,6 +34,7 @@ class Duellante extends RefCounted:
 	var posto: int = 0
 	var sotto: int = 0                  ## passi di fila col fuoco di chi gioca addosso
 	var via: Vector3 = Vector3.FORWARD  ## da che parte si allarga
+	var dentro: bool = false            ## è già arrivato vicino: da qui in poi va alla velocità di chi è ingaggiato
 	var largo_a: int = 0                ## fino a questo passo non si allarga di nuovo
 	var quota: float = 0.0              ## a che quota è cominciato il duello
 	var caso: Caso
@@ -182,7 +183,8 @@ func _conduci(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 	if q.fase == Fase.FINESTRA and q.sotto * Battaglia.DT > float(n["sotto_tiro_s"][liv]):
 		q.sotto = 0
 		_comincia(b, io, a, q, _scegli(b, io, a, q, true))
-	var quota: float = float(n["ingaggiato"] if d < float(n["viene_m"]) else b.duello["velocita"]["normale"])
+	q.dentro = q.dentro or d < float(n["viene_m"])      # arrivato nel duello ci resta, a quella velocità, finché il duello non finisce
+	var quota: float = float(n["ingaggiato"] if q.dentro else b.duello["velocita"]["normale"])
 	# troppo addosso: smette di girare in tondo con lui, tira via di lato quanto basta per avere spazio e poi ricomincia
 	if d < float(n["allarga_m"]) and q.fase != Fase.ALLARGA and b.passo_n > q.largo_a:
 		_fase(b, q, Fase.ALLARGA)
