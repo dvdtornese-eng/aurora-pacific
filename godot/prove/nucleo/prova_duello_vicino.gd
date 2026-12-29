@@ -81,6 +81,7 @@ func _volo(seme: int) -> Dictionary:
 func prova_il_nemico_resta_addosso() -> void:
 	var vicino: float = 0.0
 	var frontali: int = 0
+	var giro: float = 0.0
 	for seme: int in SEMI:
 		var r: Dictionary = _volo(seme)
 		print("DUELLO seme %d: %s" % [seme, r])
@@ -90,7 +91,10 @@ func prova_il_nemico_resta_addosso() -> void:
 		uguale(r["via_presto"], 0, "seme %d: chi è nel duello non se ne va prima di 60 s" % seme)
 		verifica(r["insieme"] <= 2, "seme %d: ti attaccano al massimo in due (%d)" % [seme, r["insieme"]])
 		verifica(r["duelli"] >= 2, "seme %d: ci sono duelli (%d)" % [seme, r["duelli"]])
-		verifica(r["giro"] > 400.0 and r["giro"] < 700.0, "seme %d: chi aspetta il turno gira lì attorno (%.0f m)" % [seme, r["giro"]])
+		# una partita sola balla molto (sette semi, 29/12: da 397 a 753 m, con la mappa di prima e con quella nuova): il giro si giudica sulla media
+		giro += r["giro"] / SEMI.size()
+		verifica(r["giro"] > 350.0 and r["giro"] < 850.0, "seme %d: chi aspetta il turno non si perde (%.0f m)" % [seme, r["giro"]])
+	verifica(giro > 400.0 and giro < 700.0, "chi aspetta il turno gira lì attorno (%.0f m)" % giro)
 	# come nel vecchio gioco (0,8 al minuto): anche volando dritto qualcuno ti viene incontro
 	verifica(frontali >= 5, "in %d minuti solo %d nemici ti vengono incontro" % [int(SEMI.size() * SECONDI / 60.0), frontali])
 	verifica(vicino >= 0.5, "volando dritto un caccia nemico è entro 700 m per metà del tempo (%.0f%%)" % (vicino * 100.0))

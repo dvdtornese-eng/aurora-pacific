@@ -63,6 +63,7 @@ var nodi_ordinati: float = 0.0
 var urta: StringName = &""        ## la storia vuole che finisca addosso a questa (op5-m3, l'Arashio e la Nojima): fra le due non ci si scansa
 var scansa: bool = false           ## sta accostando per non finire addosso a un'altra (Navigazione)
 var resiste: int = 0               ## bombe che la affondano; 0 = non affonda
+var come_prima: bool = false       ## la scena vuole i colpi di una volta ("come_prima" sulla nave, o regole "navi_come_prima")
 var bombe: int = 0                 ## prese finora
 var mezze: float = 0.0             ## il resto sotto la bomba intera: nella Battaglia aperta i colpi di chi gioca contano a frazioni
 var raffiche: float = 0.0          ## parte di nave persa sotto le raffiche di chi gioca: zittiscono anche i pezzi (canne_vive)
