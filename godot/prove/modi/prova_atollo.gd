@@ -473,7 +473,8 @@ func prova_il_gregario_attacca_senza_sparire() -> void:
 		var sordo: int = 0
 		for i: int in 150 * 60:
 			var c: ComandiVolo = ComandiVolo.new()
-			if i == 10 * 60:
+			# il tasto, e di nuovo se il gruppo attaccato è già stato abbattuto: il gregario torna e chi gioca lo rimanda
+			if i == 10 * 60 or (i in [20 * 60, 35 * 60, 50 * 60] and not Ordini.attacca_per_me(b)):
 				c.ordine = Ordini.TASTO
 			elif i == 80 * 60:
 				c.ordine = Ordini.Ordine.COPRIMI
