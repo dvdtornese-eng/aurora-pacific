@@ -15,6 +15,10 @@ const ALZARSI_DA: float = 60.0          ## m sul suolo, oppure
 const ALZARSI_A: float = 65.0           ## m/s: sotto tutti e due (decollo, richiamata) il posto di pilotaggio non si lascia
 
 
+## le canne misurate sui modelli (prove/modelli/prova_bocche.gd)
+static var _bocche: Dictionary = DatiAerei.leggi_json("res://nucleo/volo/bocche.json")
+
+
 class Posto:
 	extends RefCounted
 	var nome: StringName = &""
@@ -142,7 +146,11 @@ func tiro(b: Battaglia, io: Aereo, c: ComandiVolo) -> void:
 	var t: Armi.Torretta = d.armamento.torrette[p.torretta]
 	if (d.armamento.torrette_fuori & (1 << p.torretta)) == 0:
 		t.verso = dove
-	var bocca: Vector3 = io.pos + io.assetto * t.pos + dove * 1.2
+	var canne: PackedVector3Array = punte(io.tipo, t, io.assetto.inverse() * dove)
+	var mezzo: Vector3 = Vector3.ZERO
+	for x: Vector3 in canne:
+		mezzo += x
+	var bocca: Vector3 = io.pos + io.assetto * (mezzo / canne.size())
 	var meglio: float = INF
 	var tiro_a_lui: Vector3 = dove
 	var aiuto: float = 0.0
@@ -173,10 +181,32 @@ func tiro(b: Battaglia, io: Aereo, c: ComandiVolo) -> void:
 	while _attesa <= 0.0:
 		_attesa += intervallo
 		_colpi += 1
-		var canna: float = 0.0 if t.canne < 2 else (0.22 if (_colpi & 1) == 1 else -0.22)
-		var lato: Vector3 = dove.cross(Vector3.UP).normalized()
 		var versore: Vector3 = Armi.disperdi(Presa.gira(dove, tiro_a_lui, b.presa.quota * aiuto, b.presa.piega), w.dispersione, b.caso)
-		b.armi.colpo_di_torretta(io, b.colpi, b.coda_eventi(), w, bocca + lato * canna, versore, _colpi)
+		b.armi.colpo_di_torretta(io, b.colpi, b.coda_eventi(), w, io.pos + io.assetto * canne[_colpi % canne.size()], versore, _colpi)
+
+
+## dove escono i colpi della torretta puntata verso `d` (assi dell'aereo), nei suoi assi: le punte delle canne del modello (bocche.json),
+## che girano e si alzano come le muove la vista. Un aereo senza misure spara davanti al perno scritto nei dati
+static func punte(tipo: StringName, t: Armi.Torretta, d: Vector3) -> PackedVector3Array:
+	var m: Variant = (_bocche.get(String(tipo), {}) as Dictionary).get(t.nome)
+	d.y = clampf(d.y, -0.98, 0.98)
+	d = d.normalized()
+	if m == null:
+		var davanti: Vector3 = t.pos + d * 1.2
+		var lato: Vector3 = d.cross(Vector3.UP).normalized() * 0.22
+		return PackedVector3Array([davanti] if t.canne < 2 else [davanti + lato, davanti - lato])
+	var riposo: Array = m["riposo"]
+	var piano: Vector2 = Vector2(d.x, d.z).normalized()
+	var c: float = float(riposo[0]) * piano.x + float(riposo[1]) * piano.y
+	var s: float = float(riposo[1]) * piano.x - float(riposo[0]) * piano.y
+	var giro: Basis = Basis(Vector3(c, 0.0, -s), Vector3.UP, Vector3(s, 0.0, c))
+	var perno: Vector3 = Sagome._v(m["torretta"]) + giro * Sagome._v(m["canne"])
+	var lungo: Vector3 = Vector3.UP.cross(-d).normalized()
+	var canne: Basis = Basis(lungo, (-d).cross(lungo), -d)       # come le gira la vista, senza la matematica del sistema
+	var fuori: PackedVector3Array = PackedVector3Array()
+	for p: Array in m["punte"]:
+		fuori.append(perno + canne * Sagome._v(p))
+	return fuori
 
 
 func _punta_entrando(b: Battaglia, io: Aereo, p: Posto) -> void:
