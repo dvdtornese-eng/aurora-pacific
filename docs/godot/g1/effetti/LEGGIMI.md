@@ -147,7 +147,7 @@ Solo spunto, guardando i fotogrammi pubblici: lampi piccoli da più lati, linee 
 - **Lampi**: lato minimo in punti sul lato CORTO dello schermo (0,9%). Un iPhone vero ha tre volte i punti delle foto a 390: coi 3,5 punti di prima erano la metà.
 - **Alone** (29/12, a parità di costo): il bagliore a schermo intero nel browser resta spento. Ogni scoppio e
   ogni fuoco ha una particella `BAGLIORE` di tinta `ALONE` al posto di una scintilla o di una fiamma; il lampo di navi e terra ce l'ha dentro lo stesso quadro.
-- **Quasi a terra** (29/12, solo in Battaglia aperta: campo `quota_scoppi`): sotto `ModoAtollo.QUOTA_SCOPPI` (150 m sopra terra o mare) non scoppia niente, da nessuna fonte, e i pezzi grossi non tirano a chi ci vola.
+- **Quasi a terra** (29/12, regola `quota_scoppi_m` di `dati/volo/regole.json`): sotto quella quota (150 m sopra terra o mare) non scoppia niente, da nessuna fonte, e i pezzi grossi non tirano a chi ci vola.
 - **Fuoco da terra**: postazioni, cannoni degli aeroporti e carri usano lo stesso lampo e la stessa linea delle navi (`Effetti._sparo`: tutto ciò che non è `VistaAereo`).
   La granata di un carro alza terra (`COLPO_TERRA`, nome `granata`). Prova: `prova_a_terra_come_sulle_navi`.
 

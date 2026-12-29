@@ -1,4 +1,4 @@
-// Prove del laboratorio: node laboratorio/prova.mjs [--pagina]   (--pagina prova anche la pagina vera con Playwright)
+// Prove del laboratorio: node laboratorio/prova.mjs [--pagina]   (--pagina prova anche la pagina vera con Playwright; SOLO=parola solo le prove che l'hanno nel nome)
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, cpSync, symlinkSync, rmSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -15,11 +15,12 @@ import { insieme } from './online/scene.mjs';
 import { controllaGioco } from './gioco.mjs';
 import { RIPRESE, inquadrature, durata, soggetti, apertura, nuovaFrase, togliFrase, mie, seNuovo, quandi, radioUsata, corta } from './scena.mjs';
 import { nuovaMissione, nemiciPer, obiettiviPer, OBIETTIVI, CARICHI_DI, SGANCI } from './nuova.mjs';
+import { TIPI, possibili, riconosci, serve, metti_serve, scrivi, aggiungiObiettivo, togliObiettivo, tieniTutti, tutti as tuttiDi, appesi, paroleUsate, pistaUsata, spostaTutto, principale } from './obiettivi.mjs';
 import { controllaApertura, controllaMissione, leggi as dellaCampagna } from '../godot/strumenti/campagna/missione.mjs';
 
 const DATI = join(dirname(fileURLToPath(import.meta.url)), '..', 'godot', 'dati');
 let fatte = 0;
-const prova = async (nome, f) => { try { await f(); fatte++; } catch (e) { if (process.env.TRACCIA) console.error(e.stack); console.error(`✗ ${nome}\n  ${e.message}`); process.exitCode = 1; } };
+const prova = async (nome, f) => { if (process.env.SOLO && !nome.includes(process.env.SOLO)) return; try { await f(); fatte++; } catch (e) { if (process.env.TRACCIA) console.error(e.stack); console.error(`✗ ${nome}\n  ${e.message}`); process.exitCode = 1; } };
 const tutti = elenco().file.filter(f => !f.startsWith('bozze/'));
 
 await prova('salvare senza cambiare non tocca un solo carattere', () => {
@@ -82,7 +83,7 @@ await prova('ogni strumento della barra mette qualcosa di valido in uno scenario
   for (const parte of ['usa', 'giappone']) {
     for (const composizione of ['portaerei', 'corazzate', 'incrociatori', 'convoglio'])
       assert.ok(aggiungi(d, 'flotta', { parte, composizione, compito: composizione === 'convoglio' ? 'sbarca' : 'pattuglia' }, mare[parte], ctx).dati.navi.length >= 3, `flotta ${composizione} ${parte} senza navi`);
-    for (const s of STRUMENTI.filter(x => !['sposta', 'cancella', 'bombardieri', 'flotta'].includes(x.id))) {
+    for (const s of STRUMENTI.filter(x => x.solo !== 'missione' && !['sposta', 'cancella', 'bombardieri', 'flotta'].includes(x.id))) {
       const liste = scelte(d, s.id, parte, cat);
       assert.ok(liste.every(l => l.valori.length), `${s.id} ${parte}: scelta vuota`);
       // ogni voce di ogni tendina almeno una volta
@@ -231,7 +232,7 @@ await prova('ciò che la barra aggiunge a una missione è leggibile dal gioco, i
 await prova('ogni impostazione si scrive, si rilegge e il gioco la accetta', () => {
   for (const id of ['op3-m1', 'op1-s1', 'op5-m1', 'op7-s2']) {
     const origine = missioneDi(id);
-    for (const [chiave, v] of [['ora', 21.5], ['tempo', 2.5], ['foschia', .7], ['vento_nodi', 20], ['vento_da', 90], ['bravura', 'asso'], ['quanti', 2], ['quanti', .5], ['attacchi', 4], ['contraerea', 2]]) {
+    for (const [chiave, v] of [['ora', 21.5], ['tempo', 2.5], ['foschia', .7], ['vento_nodi', 20], ['vento_da', 90], ['bravura', 'asso'], ['quanti', 2], ['quanti', .5], ['attacchi', 4], ['contraerea', 2], ['benzina', 'no']]) {
       const d = structuredClone(origine), i = IMPOSTAZIONI.find(x => x.id === chiave);
       if (i.se && !i.se(d)) continue;
       i.metti(d, v, origine);
@@ -294,6 +295,90 @@ await prova('«Nuova»: gli esemplari che il gioco vero gioca sono quelli che lo
     if (process.env.AGGIORNA) writeFileSync(file, JSON.stringify(bozza) + '\n');
     assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), bozza, `nuova_${obiettivo}.json non è più quello che lo studio scrive`);
   }
+});
+
+// gli obiettivi scelti nella Regia: ogni cosa che si può chiedere, a chiunque la si possa chiedere, il gioco la accetta e la pagina la rilegge
+await prova('obiettivi: ogni scelta possibile, come principale e in più, il gioco la accetta e si rilegge uguale', () => {
+  const e = elenco(), visti = new Set(), guai = [];
+  const casi = [[e.modelli.midway, 'nave', true], [e.modelli.midway, 'terra', true], [e.modelli.iwo, 'campo', true]];
+  for (const id of ['op3-m1', 'op4-m4', 'op6-s2']) casi.push([id, null, false]);
+  for (const [base, obiettivo, nuova] of casi) {
+    const modello = dellaCampagna(`missioni/${base}.json`), r = risorse(modello), testiDi = dellaCampagna(`testi/${base}.json`).testi;
+    const m = !nuova ? structuredClone(modello) : nuovaMissione(modello, { obiettivo, aereo: 'f4f', nemico: 'b5n', quanti: 2, gregari: 2, ora: 10, tempo: .3, mappa: r.mappa, quota: r.quota }, cat).doc;
+    for (const [tipo] of possibili(m, r.mappa)) for (const [chi] of TIPI[tipo].chi(m, r.mappa)) for (const in_piu of [true, false]) {
+      const solo = { abbatti: tuttiDi(m).nemici, distruggi: tuttiDi(m).aTerra }[tipo]?.length === 1 ? '*' : chi;      // se ce n'è uno, «tutti» è lui
+      const d = structuredClone(m), testi = {}, o = in_piu ? aggiungiObiettivo(d, base, testi, r).o : principale(d), scelta = { tipo, chi, n: TIPI[tipo].numero?.parte ?? 0 };
+      testi[o.testo] = scrivi(d, o, scelta, r);
+      // «nuova» anche per le copie: qui conta che il gioco la legga, i piloti finti sono lenti
+      const errori = controllaGioco(d, base, { nuova: true, testi }).errori, dove = `${base} ${tipo} ${chi} ${in_piu ? 'in più' : 'principale'}`;
+      // posarsi non sta in una copia d'aria: lo dice il controllo del gioco, e chi crea lo legge
+      if (errori.length && !(tipo === 'posati' && !nuova)) guai.push(`${dove}: ${errori.join(' · ')}`);
+      assert.deepEqual(riconosci(d, o, r), { ...scelta, chi: solo }, `${dove}: riletto diverso`);
+      assert.ok(testi[o.testo] && (in_piu || testiDi[o.testo]), `${dove}: senza parole`);
+      assert.equal(serve(d, o.id), true, `${dove}: non serve per vincere`);
+      visti.add(tipo);
+    }
+  }
+  assert.deepEqual(guai.slice(0, 6), [], `${guai.length} obiettivi rifiutati`);
+  assert.deepEqual([...visti].sort(), Object.keys(TIPI).sort(), 'un obiettivo non si può mai scegliere');
+});
+
+await prova('obiettivi: servire o no, «tutti» resta tutti, togliere non lascia niente appeso', () => {
+  const m = missioneDi('op3-m1'), prima = JSON.stringify(m.esito), testi = {}, r = risorse(m);
+  const { o } = aggiungiObiettivo(m, 'op3-m1', testi, r);
+  testi[o.testo] = scrivi(m, o, { tipo: 'abbatti', chi: '*' }, r);
+  assert.ok(serve(m, o.id) && JSON.stringify(m.esito.sconfitta).includes(o.id));
+  metti_serve(m, o.id, false);
+  assert.equal(JSON.stringify(m.esito), prima, 'chi non serve più lascia segni in come finisce la missione');
+  metti_serve(m, o.id, true);
+  // un nemico in più: chi chiedeva «tutti» chiede anche lui; chi ne chiedeva uno solo resta con quello
+  const uno = aggiungiObiettivo(m, 'op3-m1', testi, r).o, solo = tuttiDi(m).nemici[0], ieri = tuttiDi(m);
+  scrivi(m, uno, { tipo: 'abbatti', chi: solo }, r);
+  m.gruppi.push({ ...structuredClone(m.gruppi.find(g => g.id === solo)), id: 'arrivato' });
+  tieniTutti(m, ieri, r);
+  assert.ok(o.riesce.gruppo.includes('arrivato') && o.segna.includes('arrivato'), '«tutti» non comprende chi è arrivato');
+  assert.equal(uno.riesce.gruppo, solo);
+  assert.deepEqual(appesi(m), []);
+  m.gruppi = m.gruppi.filter(g => g.id !== solo);
+  assert.match(appesi(m).join(), /non c’è più/);
+  // una frase alla radio lo aspetta: non si toglie finché lei c'è
+  m.inneschi.push({ id: 'dopo', se: { tipo: 'obiettivo', id: o.id, stato: 'riuscito' }, allora: [] });
+  assert.equal(togliObiettivo(m, o), false);
+  m.inneschi.pop();
+  assert.ok(togliObiettivo(m, o) && togliObiettivo(m, uno));
+  assert.equal(JSON.stringify(m.esito), prima);
+  assert.equal(togliObiettivo(m, principale(m)), false, 'si può restare senza obiettivi');
+  assert.deepEqual(paroleUsate(m, testi), {}, 'restano le parole di un obiettivo tolto');
+});
+
+// una partita intera fatta nella Regia: portata altrove, con una nave e un secondo obiettivo in più. Il gioco vero la gioca
+// (godot/prove/base/prova_nuove.gd). AGGIORNA=1 riscrive l'esemplare
+await prova('una partita si porta in un altro posto tutta intera, coi suoi obiettivi, ed è quella che Godot gioca', () => {
+  const e = elenco(), base = e.modelli.midway, modello = dellaCampagna(`missioni/${base}.json`), r = risorse(modello);
+  const { doc, testi } = nuovaMissione(modello, { obiettivo: 'abbatti', aereo: 'f4f', nemico: 'a6m', quanti: 3, gregari: 1, bravura: 'normale', ora: 12, tempo: .3, mappa: r.mappa, quota: r.quota }, cat);
+  const verso = [14000, 6000], posti = d => leggi(d, r.mappa).oggetti.map(o => o.pos()), io = d => [d.giocatore.pos[0], d.giocatore.pos[2]];
+  const messa = aggiungi(doc, 'nave', { parte: 'giappone', tipo: 'trasporto' }, [io(doc)[0], io(doc)[1]], { cat, mappa: r.mappa });
+  assert.ok(messa.dati, messa.no);
+  const prima = posti(doc), da = io(doc);
+  spostaTutto(doc, da, verso, r.quota);
+  posti(doc).forEach((p, i) => assert.ok(Math.abs(p[0] - prima[i][0] - verso[0] + da[0]) <= 2 && Math.abs(p[1] - prima[i][1] - verso[1] + da[1]) <= 2, `l'oggetto ${i} non ha seguito`));
+  for (const g of [doc.giocatore, ...doc.gruppi]) if (g.pos) assert.ok(g.pos[1] >= r.quota(g.pos[0], g.pos[2]) + 299, 'qualcuno vola dentro un monte');
+  const { o } = aggiungiObiettivo(doc, base, testi, r);
+  testi[o.testo] = scrivi(doc, o, { tipo: 'affonda', chi: messa.dati.id }, r);
+  assert.deepEqual(controllaGioco(doc, base, { nuova: true, testi }).errori, []);
+  senzaErrori(doc, 'partita spostata');
+  // sopra i monti di un'altra mappa ci si alza; chi usa una pista resta dove sta la pista
+  const monte = missioneDi('op5-m2'), q = risorse(monte).quota;
+  let cima = [0, 0];
+  for (let x = -20000; x <= 20000; x += 1000) for (let z = -20000; z <= 20000; z += 1000) if (q(x, z) > q(...cima)) cima = [x, z];
+  spostaTutto(monte, io(monte), cima, q);
+  assert.ok(q(...cima) > 500 && monte.giocatore.pos[1] >= q(...cima) + 299, 'spostata sopra un monte, si comincia dentro la roccia');
+  const pista = nuovaMissione(modello, { obiettivo: 'atterra', aereo: 'f4f', nemico: 'a6m', quanti: 0, ora: 10, tempo: .3, mappa: r.mappa, quota: r.quota }, cat).doc;
+  assert.ok(pistaUsata(pista, r.mappa) && !pistaUsata(doc, r.mappa));
+  const bozza = { studio: 1, titolo: testi[`${base}.titolo`], base, nuova: true, missione: doc, testi: paroleUsate(doc, testi) };
+  const file = join(DATI, '..', 'prove', 'base', 'partita_regia.json');
+  if (process.env.AGGIORNA) writeFileSync(file, JSON.stringify(bozza) + '\n');
+  assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), bozza, 'partita_regia.json non è più quella che la Regia scrive');
 });
 
 await prova('filmato: ogni ripresa di ogni soggetto, in ogni missione, sta nel quadro e fuori da ciò che inquadra', () => {
@@ -465,6 +550,25 @@ if (process.argv.includes('--pagina')) await prova('la pagina: trascinare, copia
       assert.deepEqual([mia().campagna, mia().capitolo, mia().numero, mia().nuova], ['Guerra mia', 'Primo', 2, true]);
       assert.equal(mia().testi[stella], 'Vinci la missione');
       assert.deepEqual(await p.evaluate(() => window.lab.s.gioco.errori), []);
+      // gli obiettivi: un secondo che serve per vincere; un nemico in più entra in «tutti»; poi tutta la partita in un altro posto
+      await p.click('#obiettivo');
+      await p.selectOption('[data-obiettivo="1"]', 'resisti');
+      assert.equal(await p.inputValue(`[data-t="${mia().base}.obiettivo.studio_1"]`), 'Resisti per 180 secondi.', 'cambiando obiettivo le parole restano quelle di prima');
+      await p.selectOption('[data-obiettivo="1"]', 'abbatti');
+      await p.fill(`[data-t="${mia().base}.obiettivo.studio_1"]`, 'Nessuno deve tornare.'); await p.press(`[data-t="${mia().base}.obiettivo.studio_1"]`, 'Tab');
+      await p.evaluate(() => document.querySelector('#obiettivi').scrollIntoView());
+      await p.screenshot({ path: join(tmpdir(), `lab-obiettivi-${misura.width}.png`) });
+      const ora = await p.evaluate(() => window.lab.s.doc.giocatore.pos);
+      await p.click('[data-s=tutto]');
+      const carta = await p.locator('#carta').boundingBox();
+      await p.mouse.click(carta.x + carta.width * .3, carta.y + carta.height * .4);
+      const poi = await p.evaluate(() => { const d = window.lab.s.doc; return { io: d.giocatore.pos, loro: d.gruppi.find(g => g.id === 'nemici').pos }; });
+      assert.ok(Math.hypot(poi.io[0] - ora[0], poi.io[2] - ora[2]) > 500, 'la partita non si è spostata');
+      await p.click('#salva');
+      await p.waitForFunction(() => window.lab.s.gioco?.partite?.length || window.lab.s.gioco?.errori?.length, null, { timeout: 60000 });
+      assert.deepEqual(await p.evaluate(() => window.lab.s.gioco.errori), []);
+      assert.deepEqual([mia().missione.obiettivi.length, mia().testi[`${mia().base}.obiettivo.studio_1`], mia().missione.giocatore.pos, mia().missione.gruppi.find(g => g.id === 'nemici').pos],
+        [2, 'Nessuno deve tornare.', poi.io, poi.loro]);
       // la radio e il filmato: si aprono i due cassetti, si scrive una frase e si sceglie una ripresa
       await p.click('#radio summary');
       await p.click('#frase');
@@ -515,7 +619,7 @@ if (process.argv.includes('--pagina')) await prova('la pagina: trascinare, copia
       await p.screenshot({ path: join(tmpdir(), `lab-barra-${misura.width}.png`) });
       await p.click('#barra [data-s=cancella]'); await centra();
       await tocca(...loro[1]);
-      assert.deepEqual(await conta(), [2, 7, 1]);
+      assert.deepEqual(await conta(), [2, 7, 0], 'l’attacco che aveva solo quel bersaglio doveva sparire con lui');
       await p.click('#annulla');
       assert.deepEqual(await conta(), [2, 8, 1]);
       assert.deepEqual(errori, []);
