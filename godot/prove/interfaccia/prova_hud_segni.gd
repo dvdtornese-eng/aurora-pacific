@@ -4,7 +4,6 @@ extends Prova
 ## vera: strumenti/interfaccia/misura_hud.tscn -- --prova.
 
 const Banco := preload("res://prove/interfaccia/banco_volo.gd")
-const FintaVolo := preload("res://prove/interfaccia/finta_volo.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
 const Minimappa := preload("res://interfaccia/hud/minimappa.gd")
 const Pezzo := preload("res://interfaccia/hud/pezzo.gd")
@@ -203,15 +202,19 @@ func prova_la_freccia_solo_se_non_si_vede_niente() -> void:
 		b.smonta()
 
 
+class ConRegole extends "res://prove/interfaccia/finta_volo.gd":
+	var regole: Dictionary = {}
+
+
 ## L'avversario non si perde: uscito dallo schermo, la freccia resta su di lui anche se un altro nemico è più
 ## vicino; nelle partite in attesa del suo ok va al più vicino, come prima
 func prova_la_freccia_resta_sull_avversario() -> void:
 	for acceso: bool in [true, false]:
-		var vuota: FintaVolo = FintaVolo.new()         # solo i due che contano: nessun altro nemico gli passa sul muso
+		var vuota: ConRegole = ConRegole.new()         # solo i due che contano: nessun altro nemico gli passa sul muso
 		vuota.zeri = []
 		var b: Banco = Banco.new(radice, "iphone-di-lato", vuota)
 		b.passi()
-		var p: FintaVolo = b.partita
+		var p: ConRegole = b.partita as ConRegole
 		p.regole = {"sensazioni": acceso}
 		var io: Aereo = p.giocatore
 		var lui: Aereo = p.aggiungi(&"a6m", Mezzo.GIAPPONE, io.pos + Vector3(0, 0, -150), 110.0)

@@ -73,6 +73,7 @@ func prova_sopra_del_volo() -> void:
 class ConLente:
 	extends PartitaFinta
 	var duello: Dictionary = DatiAerei.leggi_json("res://dati/volo/duello.json")
+	var regole: Dictionary = {}
 
 
 ## Un modello di gioco solo: il campo si stringe sul nemico in qualunque partita con le sensazioni accese
@@ -80,7 +81,7 @@ func prova_il_campo_si_stringe_sul_nemico_in_ogni_partita() -> void:
 	for acceso: bool in [true, false]:
 		var s: ScenaVolo = _scena(ConLente.new())
 		var p: Partita = Sessione.partita
-		p.regole = {"sensazioni": acceso}
+		p.set(&"regole", {"sensazioni": acceso})
 		_avanza(s, 30)
 		var largo: float = s.regia.camera.fov
 		var lui: Aereo = p.aerei[1]
@@ -208,10 +209,10 @@ func prova_il_campo_e_largo_e_si_regola() -> void:
 func prova_orizzonte_e_tremito_uguali_in_ogni_partita() -> void:
 	for caso: Array in [[&"dogfight", true], [&"atollo", true], [&"libera", true], [&"dogfight", false]]:
 		var acceso: bool = caso[1]
-		var s: ScenaVolo = _scena()
+		var s: ScenaVolo = _scena(ConLente.new())
 		var p: Partita = Sessione.partita
 		p.missione = caso[0]
-		p.regole = {"sensazioni": acceso}
+		p.set(&"regole", {"sensazioni": acceso})
 		_avanza(s, 60)
 		var fermo: Vector3 = _visto(s)
 		vicino(_rollio(s), 0.0, 0.002, "in volo dritto l'orizzonte è dritto")
