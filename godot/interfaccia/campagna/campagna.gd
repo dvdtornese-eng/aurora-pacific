@@ -7,6 +7,7 @@ extends Control
 signal chiusa
 signal vola                      ## la missione è già in SceltaVolo
 signal missione_scelta
+signal nuove                     ## si vuole l'elenco delle missioni nuove fatte nella Regia
 
 const ALTA_TESTA: float = 44.0
 const ALTA_SCHEDA: float = 62.0  ## la testa della scheda: frecce, nome, periodo, stelle
@@ -24,6 +25,7 @@ var carta: CartaPacifico = CartaPacifico.new()
 var leggenda: LeggendaCampagna = LeggendaCampagna.new()   ## che cosa vogliono dire i segni delle tessere
 var targhe: Array[TargaOperazione] = []
 var atti: Array[Button] = []
+var tasto_nuove: Button = KitMenu.pulsante("piena")   ## accanto agli atti, solo se è pubblicato qualcosa
 var tessere: Array[TesseraMissione] = []
 var tasto_indietro: Button = KitMenu.pulsante("targa")
 var precedente: Button = KitMenu.pulsante("targa")
@@ -81,6 +83,9 @@ func _init() -> void:
 		b.pressed.connect(apri_atto.bind(a + 1))
 		atti.append(b)
 		add_child(b)
+	tasto_nuove.name = "Nuove"
+	tasto_nuove.pressed.connect(func() -> void: nuove.emit())
+	add_child(tasto_nuove)
 	for i: int in 8:
 		var t: TesseraMissione = TesseraMissione.new()
 		t.pressed.connect(_premuta.bind(t))
@@ -239,7 +244,7 @@ func impagina(subito: bool = false) -> void:
 	var in_piedi: bool = area.size.x < area.size.y
 	var testa: float = ALTA_TESTA * p
 	var spazio: float = SPAZIO * p
-	for b: Button in [tasto_vola] + atti:
+	for b: Button in [tasto_vola, tasto_nuove] + atti:
 		KitMenu.vesti(b, p)
 	KitMenu.icona(precedente, "precedente", p, 24.0)
 	KitMenu.icona(successiva, "avanti", p, 24.0)
@@ -293,20 +298,27 @@ func impagina(subito: bool = false) -> void:
 	_impagina_testata(Rect2(libera.position, Vector2(libera.size.x, testa)))
 	var y_atti: float = rett.position.y - testa - spazio if in_piedi else area.end.y - testa
 	var w_atti: float = minf(libera.size.x, 560.0 * p)
-	for i: int in atti.size():
-		var b: Button = atti[i]
-		b.size = Vector2((w_atti - 2.0 * spazio) / 3.0, testa)
+	tasto_nuove.visible = not MissioniSalvate.tutte().is_empty()
+	var fila: Array[Button] = atti.duplicate()
+	if tasto_nuove.visible:
+		fila.append(tasto_nuove)
+	for i: int in fila.size():
+		var b: Button = fila[i]
+		b.size = Vector2((w_atti - (fila.size() - 1) * spazio) / fila.size(), testa)
 		b.position = Vector2(libera.get_center().x - w_atti * 0.5 + i * (b.size.x + spazio), y_atti)
 		b.clip_text = true
 		b.set_pressed_no_signal(i + 1 == atto_di(operazione))
 		for stile: String in ["normal", "hover", "pressed", "hover_pressed"]:
 			b.get_theme_stylebox(stile).content_margin_left = 4.0 * p
 			b.get_theme_stylebox(stile).content_margin_right = 4.0 * p
-		var atto: String = Traduzioni.t(StatoCampagna.ATTI[i])
 		var posto: float = b.size.x - 10.0 * p
-		if TemaUI.corpo_adatto("III · " + atto, TemaUI.voci(), int(16.0 * p), int(ceil(TemaUI.CORPO_MINIMO * p)), posto) > 0:
+		if b == tasto_nuove:
+			KitMenu.adatta(b, Traduzioni.t("NEW"), TemaUI.forte(), 17.0, posto, p)
+			continue
+		var atto: String = Traduzioni.t(StatoCampagna.ATTI[i])
+		if TemaUI.corpo_adatto("III · " + atto, TemaUI.forte(), int(17.0 * p), int(ceil(TemaUI.CORPO_MINIMO * p)), posto) > 0:
 			atto = "%s · %s" % ["III".left(i + 1), atto]   # il numero solo se ci sta
-		KitMenu.adatta(b, atto, TemaUI.voci(), 16.0, posto, p)
+		KitMenu.adatta(b, atto, TemaUI.forte(), 17.0, posto, p)
 	carta.position = Vector2.ZERO
 	carta.size = Vector2(vista.x, fondo.position.y) if in_piedi else Vector2(fondo.position.x, vista.y)
 	# la legenda dei segni sta sulla carta, subito sopra gli atti: le targhe le lasciano il posto.
@@ -342,9 +354,9 @@ func _impagina_testata(r: Rect2) -> void:
 	var scritta: String = Traduzioni.t("CAMPAIGN")
 	# chi arriva qui deve capire subito che può scegliere qualunque missione (se la riga ci sta)
 	var aperta: String = scritta + " · " + Traduzioni.t("ALL OPEN")
-	if not StatoCampagna.graduale and TemaUI.corpo_adatto(aperta, TemaUI.voci(), int(24.0 * p), int(ceil(TemaUI.CORPO_MINIMO * p)), largo) > 0:
+	if not StatoCampagna.graduale and TemaUI.corpo_adatto(aperta, TemaUI.azione(), int(27.0 * p), int(ceil(TemaUI.CORPO_MINIMO * p)), largo) > 0:
 		scritta = aperta
-	KitMenu.adatta(_titolo, scritta, TemaUI.voci(), 24.0, largo, p)
+	KitMenu.adatta(_titolo, scritta, TemaUI.azione(), 27.0, largo, p)
 	_titolo.position = Vector2(x, r.position.y)
 	_titolo.size = Vector2(largo, r.size.y)
 	for l: Label in [_titolo, _totale]:
@@ -362,7 +374,7 @@ func _impagina_testa_scheda(r: Rect2, bassa: bool) -> void:
 	successiva.position = Vector2(r.end.x - freccia.x, y_freccia)
 	var x: float = r.position.x + freccia.x + 8.0 * p
 	var largo: float = r.size.x - 2.0 * (freccia.x + 8.0 * p)
-	KitMenu.adatta(_nome, Traduzioni.t(StatoCampagna.OPERAZIONI[operazione - 1]["nome"]), TemaUI.voci(), 21.0, largo, p)
+	KitMenu.adatta(_nome, Traduzioni.t(StatoCampagna.OPERAZIONI[operazione - 1]["nome"]), TemaUI.forte(), 23.0, largo, p)
 	KitMenu.adatta(_conto, "%d/%d" % [StatoCampagna.stelle(operazione), 3 * tessere.size()], TemaUI.note(), 13.0, largo, p)
 	var w_stelle: float = _largo_di(_conto) + 18.0 * p
 	var w_periodo: float = largo - (w_stelle + 12.0 * p if bassa else 0.0)
@@ -417,7 +429,7 @@ func _scritte() -> void:
 		sotto = TestiMissione.testo(missione + ".luogo").get_slice(". ", 0)
 	TesseraMissione.scrivi(_luogo, sotto, TemaUI.note(), 14.0, p)
 	tasto_vola.visible = StatoCampagna.si_gioca(missione)
-	KitMenu.adatta(tasto_vola, Traduzioni.t("FLY"), TemaUI.voci(), 28.0, tasto_vola.size.x - 24.0 * p, p)
+	KitMenu.adatta(tasto_vola, Traduzioni.t("FLY"), TemaUI.azione(), 30.0, tasto_vola.size.x - 24.0 * p, p)
 
 
 # ---------------------------------------------------------------- la carta
@@ -495,7 +507,8 @@ func _posa_targhe() -> void:
 		if not targhe.any(func(t: TargaOperazione) -> bool: return t.visible and r.intersects(Rect2(t.position, t.size))):
 			break
 	# sotto testata, atti e scheda i nomi dei luoghi non si leggerebbero
-	for c: Control in [tasto_indietro, _titolo, _totale, _scheda, leggenda] + atti:
-		presi.append(Rect2(c.position, c.size))
+	for c: Control in [tasto_indietro, _titolo, _totale, _scheda, leggenda, tasto_nuove] + atti:
+		if c.visible:
+			presi.append(Rect2(c.position, c.size))
 	carta.occupati = presi
 	carta.aggiorna()

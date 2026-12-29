@@ -907,10 +907,11 @@ func prova_una_raffica_a_segno_non_copre_il_bersaglio() -> void:
 		verifica(not (d is String or (d is Array and d == RicetteScoppi.SCHEGGE)), "il colpo comune non fa né fumo né pezzetti")
 
 
-## a Samar ogni nave giapponese aveva le granate di un colore suo: la colonna d'acqua lo prende, e quella di una bomba resta bianca
+## l'acqua che si alza è bianca, in Battaglia aperta e ovunque; solo a Samar, dove la radio lo racconta, ogni nave giapponese ha il colore suo
 func prova_le_granate_giapponesi_colorano_l_acqua() -> void:
 	var e: Effetti = _effetti()
 	var visti: Array[Color] = []
+	var bianchi: int = 0
 	for id: int in [10, 11, 12]:
 		var n := Nave.new()
 		n.id = id
@@ -919,7 +920,17 @@ func prova_le_granate_giapponesi_colorano_l_acqua() -> void:
 		radice.add_child(v)
 		v.mezzo = n
 		_viste[id] = v
+		e.granate_colorate = false
+		bianchi += int(e.colore_granata(id) == Color.WHITE)
+		e.granate_colorate = true
 		visti.append(e.colore_granata(id))
+	uguale(bianchi, 3, "senza la richiesta della missione l'acqua è sempre bianca")
+	var chiedono: Array[String] = []
+	for cartella: String in ["res://dati/campagna/missioni", "res://modi"]:
+		for f: String in DirAccess.get_files_at(cartella):
+			if FileAccess.get_file_as_string(cartella.path_join(f)).contains("granate_colorate"):
+				chiedono.append(f)
+	uguale(chiedono, ["op9-m4.json"] as Array[String], "la chiede solo Samar")
 	uguale(visti[2], Color.WHITE, "le granate americane alzano acqua bianca")
 	uguale(e.colore_granata(-1), Color.WHITE, "e anche le bombe")
 	verifica(visti[0] != visti[1] and visti[0] != Color.WHITE, "due navi, due colori")

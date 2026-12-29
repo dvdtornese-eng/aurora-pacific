@@ -14,6 +14,8 @@ on:
       - '.github/workflows/godot-*.yml'
       - 'laboratorio/**'                                                  # lo studio delle missioni ha il suo (studio-pubblica.yml)
       - '.github/workflows/studio-pubblica.yml'
+      - 'regia/**'                                                        # le scene salvate dalla Regia hanno il loro (regia-scene.yml)
+      - '.github/workflows/regia-scene.yml'
       - '.specify/**'                                                    # (25/12) Spec Kit: attrezzo di lavoro, non è il gioco
       - 'specs/**'
   workflow_dispatch:

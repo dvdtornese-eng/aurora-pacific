@@ -20,6 +20,7 @@ const SCENE: Dictionary[StringName, String] = {
 const PARTITA_VERA: String = "res://nucleo/battaglia.gd"
 const COMANDI: String = "res://comandi/comandi_giocatore.gd"
 const SEGNI_SCUOLA: String = "res://modi/segni_scuola.gd"        ## per percorso, come FINALE: nominano la battaglia, e all’apertura si leggerebbe tutta
+const CONTROLLO_VISTA: String = "res://avvio/controllo_vista.gd"
 const MISSIONI: String = "res://dati/campagna/missioni/%s.json"
 const FINALE: String = "res://foto/ripresa_finale.gd"
 const FILMATI: String = "res://dati/campagna/filmati/%s.json"
@@ -160,7 +161,7 @@ func scegli(id_missione: StringName, scelte: Dictionary = {}) -> bool:
 		return true
 	var via: String = MISSIONI % id_missione
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(via)) if FileAccess.file_exists(via) else null
-	missione = d if d is Dictionary else { "id": String(id_missione) }
+	missione = SceneSalvate.missione(String(id_missione), d) if d is Dictionary else { "id": String(id_missione) }      # come salvata nella Regia
 	return d is Dictionary
 
 
@@ -321,6 +322,8 @@ func _comincia_il_volo() -> void:
 	RegoleOfficina.in_missione(Archivio.officina(), missione)
 	FaseProva.metti(missione)
 	Sessione.inizia(p, missione, seme if seme != 0 else (randi() & 0x7fffffff) + 1, comandi)
+	if OS.has_feature("web") and _la_prova_chiede_il_giro():   # il controllo prima di pubblicare (avvio/controllo_vista.gd)
+		attuale.add_child((load(CONTROLLO_VISTA) as GDScript).new() as Node)
 	if missione.has("scuola"):
 		attuale.add_child((load(SEGNI_SCUOLA) as GDScript).new(attuale) as Node)
 	var f: Filmato = apertura_di(String(missione.get("id", "")))
@@ -333,6 +336,9 @@ func _comincia_il_volo() -> void:
 static func apertura_di(id: String) -> Filmato:
 	if Bozza.aperta and Bozza.apertura is Dictionary:
 		return Filmato.da_dizionario({"id": id, "comandi_fermi": true, "inquadrature": Bozza.apertura["inquadrature"]})
+	var scelto: Dictionary = SceneSalvate.filmato(id)      # quello scelto nella Regia per la missione salvata, o nessuno
+	if scelto.has("apertura"):
+		return Filmato.da_dizionario({"id": id, "comandi_fermi": true, "inquadrature": scelto["apertura"]["inquadrature"]}) if scelto["apertura"] is Dictionary else null
 	var via: String = FILMATI % id
 	if (Bozza.aperta and Bozza.apertura != "originale") or not FileAccess.file_exists(via):
 		return null
@@ -368,3 +374,9 @@ func _partita_finita(_esito: StringName) -> void:
 	if attuale.has_method(&"imposta_esito"):
 		attuale.call(&"imposta_esito", p)
 		SceltaVolo.anticipa()                  # il rapporto ha già scelto la missione dopo: intanto scende
+
+
+## vero solo nella pagina di prova (127.0.0.1 e ?controllo=1): mai sul sito
+static func _la_prova_chiede_il_giro() -> bool:
+	var luogo: JavaScriptObject = JavaScriptBridge.get_interface("location")
+	return luogo != null and str(luogo.hostname) == "127.0.0.1" and str(luogo.search).contains("controllo=1")
