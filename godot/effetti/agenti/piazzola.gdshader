@@ -16,8 +16,10 @@ void vertex() {
 	vec3 mondo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_aria = aria_verso(mondo, CAMERA_POSITION_WORLD);
 	v_luce = sole_colore * sole_tra_nuvole(mondo) * max(sole_dir.y, 0.0) + cielo_colore(vec3(0.0, 1.0, 0.0));
-	// un filo verso la camera: il terreno disegnato da lontano è più rozzo di quello che si urta e la coprirebbe
-	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(mondo + (CAMERA_POSITION_WORLD - mondo) * 0.006, 1.0);
+	// un filo verso la camera: il terreno disegnato da lontano è più rozzo di quello che si urta e la coprirebbe.
+	// Al massimo 30 cm: di più la macchia passava davanti alle ali degli aerei fermi (29/12)
+	vec3 occhio = CAMERA_POSITION_WORLD - mondo;
+	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(mondo + occhio * min(0.001, 0.3 / max(length(occhio), 1.0)), 1.0);
 }
 
 void fragment() {

@@ -3,10 +3,10 @@ extends RefCounted
 ## Le macchie sul terreno (piazzola.gdshader): chi le usa ne fa un MultiMesh solo, un comando di disegno per tutte.
 
 const OMBREGGIO: Shader = preload("res://effetti/agenti/piazzola.gdshader")
-const TERRA := Color(1.9, 1.55, 1.05, 0.85)     ## terra chiara battuta, sotto aerei fermi
-const POSTAZIONE := Color(2.0, 1.65, 1.1, 0.9) ## la piazzola di un cannone
+const TERRA := Color(0.5, 0.35, 0.2, 0.9)       ## terra battuta sotto gli aerei fermi: bruna, o da lontano è un bollino bianco
+const POSTAZIONE := Color(0.6, 0.45, 0.28, 0.9) ## la piazzola di un cannone
 const OMBRA := Color(0.006, 0.006, 0.005, 0.6)    ## sotto carri e jeep
-const SU: float = 0.5                             ## m sopra il suolo, o da lontano sfarfalla
+const SU: float = 0.15                            ## m sopra il suolo: le ali di un aereo fermo stanno sotto il metro e non vanno coperte
 
 
 static func nuove(quante: int) -> MultiMesh:
