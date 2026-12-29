@@ -185,11 +185,45 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 40000,
-  "lontano": 2744
+  "vicino": 38938,
+  "lontano": 2747
  },
  "texture_px": 4096,
  "elica_verso": 1,
+ "torrette_mobili": [
+  "DORSAL TURRET",
+  "NOSE GUN",
+  "LEFT WINDOW GUN",
+  "RIGHT WINDOW GUN",
+  "VENTRAL GUN",
+  "TAIL GUN"
+ ],
+ "torrette_occhi": [
+  [
+   0.3,
+   0.35
+  ],
+  [
+   0.22,
+   0.4
+  ],
+  [
+   0.16,
+   0.25
+  ],
+  [
+   0.16,
+   0.25
+  ],
+  [
+   0.2,
+   0.3
+  ],
+  [
+   0.2,
+   0.3
+  ]
+ ],
  "vano": {
   "apre": 100,
   "siluri": false,

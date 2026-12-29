@@ -24,7 +24,7 @@
  "dal": "1944-06-01",
  "al": "1945-12-31",
  "licenza": "cc0",
- "tettuccio": "opaco",
+ "tettuccio": "trasparente",
  "uso": "bombardiere alleato da scortare (op10-m2, il cielo di Tokyo)",
  "lontano_da": 420,
  "elica_raggio": 2.52,
@@ -154,6 +154,13 @@
     -0.959,
     2.75
    ]
+  ],
+  "occhi": [
+   [
+    -0.3,
+    0.775,
+    -8.62
+   ]
   ]
  },
  "da_rifare": [
@@ -167,10 +174,11 @@
  },
  "materiali": [
   "vernice",
-  "vetro"
+  "vetro",
+  "cruscotto"
  ],
  "triangoli": {
-  "vicino": 39750,
+  "vicino": 39743,
   "lontano": 2892
  },
  "texture_px": 4096,

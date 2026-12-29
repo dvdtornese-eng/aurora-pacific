@@ -26,7 +26,24 @@
   "cd_freno": 0.02,
   "rollio_kmh_gradi": [[200, 18], [300, 24], [450, 14]]
  },
+ "armamento": {
+  "nota": "Ki-21-IIb: un 12,7 (Ho-103) nella torretta del dorso, 7,7 nel muso, nel ventre, nei due fianchi e in coda (comandata da lontano). Il 7,7 dell'esercito (Type 89 / Te-4) spara coi dati del Type 92",
+  "gruppi": [],
+  "torrette": [
+   {"nome": "DORSAL TURRET", "arma": "ho103", "pos": [0, 0.95, 3.81], "asse": [0, 1, 0.35], "cos": 0.15, "canne": 1, "colpi": 500, "portata": 480},
+   {"nome": "NOSE GUN", "arma": "tipo92", "pos": [0, -0.7, -5.35], "asse": [0, 0, -1], "cos": 0.7, "canne": 1, "colpi": 600, "portata": 480},
+   {"nome": "LEFT WINDOW GUN", "arma": "tipo92", "pos": [-0.75, -0.4, 5.71], "asse": [-1, -0.1, 0.55], "cos": 0.5, "canne": 1, "colpi": 600, "portata": 480},
+   {"nome": "RIGHT WINDOW GUN", "arma": "tipo92", "pos": [0.75, -0.4, 5.71], "asse": [1, -0.1, 0.55], "cos": 0.5, "canne": 1, "colpi": 600, "portata": 480},
+   {"nome": "VENTRAL GUN", "arma": "tipo92", "pos": [0, -1.25, 5.6], "asse": [0, -0.45, 1], "cos": 0.6, "canne": 1, "colpi": 600, "portata": 480},
+   {"nome": "TAIL GUN", "arma": "tipo92", "pos": [0, -0.3, 10.6], "asse": [0, 0, 1], "cos": 0.95, "canne": 1, "colpi": 400, "portata": 480}
+  ]
+ },
  "postazioni": [
+    {"nome": "dorsale", "torretta": "DORSAL TURRET", "occhi": [0, 1.9, 3.81], "asse": [0, 1, 0], "cos": -0.12},
+    {"nome": "muso", "torretta": "NOSE GUN", "occhi": [0, -0.1, -6.1], "asse": [0, 0, -1], "cos": 0.55},
+    {"nome": "fianco_sx", "torretta": "LEFT WINDOW GUN", "occhi": [-1.35, 0.05, 5.71], "asse": [-1, 0, 0], "cos": 0.4},
+    {"nome": "fianco_dx", "torretta": "RIGHT WINDOW GUN", "occhi": [1.35, 0.05, 5.71], "asse": [1, 0, 0], "cos": 0.4},
+    {"nome": "ventre", "torretta": "VENTRAL GUN", "occhi": [0, -1.65, 5.2], "asse": [0, -0.4, 1], "cos": 0.45},
     {"nome": "puntamento", "tipo": "sgancio", "occhi": [0, -1.2, -6.5]}
  ],
  "sagoma": {
