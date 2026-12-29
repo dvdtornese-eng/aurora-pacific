@@ -4,6 +4,7 @@ extends Prova
 
 const SPENTE: Dictionary = {
 	"op4-m4": ["resistenza_nuova"], "op7-s2": ["resistenza_nuova"], "op8-s1": ["resistenza_nuova"], "op8-s2": ["resistenza_nuova"],
+	"op9-m2": ["resistenza_nuova"], "op9-m3": ["resistenza_nuova"],     # navi che in scena non devono affondare o passano da «colpita»
 }
 
 
