@@ -17,14 +17,13 @@ extends RefCounted
 const OGNI: int = 6                    ## passi fra uno sguardo e l'altro
 const TERRA_OGNI: int = 30
 const ARIA_MAX: int = 17               ## aerei in volo tutti insieme, chi gioca compreso, se la missione non dice `tetto_aerei`
-const VUOTO_ENTRO: float = 2400.0      ## m: più lontano un nemico è un puntino
+const ADDOSSO: float = 1200.0          ## m: sempre almeno un nemico così vicino (Davide, 29/12: «molto più ravvicinati»). Più in là è un puntino
+const ARRIVA_S: float = 10.0           ## s: chi ci arriva entro tanto conta come se ci fosse già
 const VUOTO_S: float = 0.5             ## s senza nessuno prima che qualcuno venga a cercare chi gioca
 const RINCALZO_S: float = 6.0          ## s con un nemico solo: i prossimi partono già, così arrivano prima che finisca
-const ADDOSSO: float = 1000.0            ## m: entro qui ci si batte
-const ARRIVA_S: float = 10.0             ## s: chi ci arriva entro tanto conta come se ci fosse già
-const FERMO_S: float = 8.0               ## s senza nessuno con cui battersi, anche se qualcuno si vede lontano, prima che ne parta un altro
-const INTANTO_S: float = 20.0            ## s dati a chi è appena partito per arrivare
-const DAVANTI_M: float = 4100.0          ## m: chi viene incontro parte da qui, dove è ancora due punti
+const INTANTO_S: float = 12.0          ## s dati a chi è appena partito per arrivare
+const DAVANTI_M: float = 3700.0        ## m: chi viene incontro parte da qui, dove è ancora due punti; a 230 m/s in due è addosso in dieci secondi
+const DUELLO_S: float = 60.0           ## s: chi si sta battendo con chi gioca non se ne va prima
 const FRA_CACCIA: float = 40.0           ## s fra un «Caccia in arrivo!» e l'altro
 const POSTI_CACCIA: int = 3            ## aerei tenuti da parte per chi viene a cercare chi gioca
 const FRA_RADIO: float = 5.0           ## s
@@ -69,9 +68,9 @@ var ondate: Ondate = Ondate.new()
 var fine: Array[String] = []                    ## le ultime cose riuscite, per lo schermo: «chiave|punti|secondi»
 
 var _colpo: float = -INF                        ## s: l'ultimo punto fatto
-var _visto: float = -VUOTO_S                    ## s: l'ultima volta che c'era un nemico vicino. Appena aperti gli occhi ce n'è già
+var _visto: float = -VUOTO_S                    ## s: l'ultima volta che c'era un nemico addosso. Appena aperti gli occhi ce n'è già
 var _in_tanti: float = 0.0                      ## s: l'ultima volta che ce n'erano almeno due
-var _alle_prese: float = 0.0                    ## s: l'ultima volta che aveva qualcuno con cui battersi
+var duello_da: Dictionary[String, float] = {}   ## gruppo di cacciatori → s: da quando si batte con chi gioca
 var _mandati: float = -INF                      ## s: l'ultima volta che qualcuno è partito a cercarlo
 var _caccia_al: float = -INF                    ## s: l'ultimo «Caccia in arrivo!»
 var _vuoto_da: float = 0.0                      ## s: da quando non ha più niente da sganciare
@@ -242,48 +241,54 @@ func _manda(b: Battaglia, v: Dictionary) -> bool:
 
 func _nessun_vuoto(b: Battaglia, t: float) -> void:
 	var c: Dictionary = dati["cacciatori"]
-	var io: Aereo = b.giocatore
-	var vicini: int = 0
-	for a: Aereo in b.aerei:
-		vicini += int(a.vivo and a.squadra != io.squadra and not a.modello is Rullaggio and a.pos.distance_squared_to(io.pos) < VUOTO_ENTRO * VUOTO_ENTRO)
+	var vicini: int = _con_cui_battersi(b)
 	if vicini > 0:
 		_visto = t
 	if vicini > 1:
 		_in_tanti = t
-	if _si_batte(b):
-		_alle_prese = t
-	var pochi: bool = t - _visto >= VUOTO_S or t - _in_tanti >= RINCALZO_S
-	if not pochi and (t - _alle_prese < FERMO_S or t - _mandati < INTANTO_S):
+	for x: String in c["gruppi"]:
+		if not duello_da.has(x) and _piu_vicino_di(b, b.gruppi[StringName(x)]) < ADDOSSO:
+			duello_da[x] = t
+	if (t - _visto < VUOTO_S and t - _in_tanti < RINCALZO_S) or t - _mandati < INTANTO_S:
 		return
 	for x: String in c["gruppi"]:
 		var nome: StringName = StringName(x)
-		if b.gruppi[nome].in_volo:                 # ci sono ma si sono persi per strada: si richiamano da un'altra parte
+		if b.gruppi[nome].in_volo and t - duello_da.get(x, -INF) > DUELLO_S:      # ci sono ma si sono persi per strada: si richiamano da un'altra parte
 			Riserve.congeda(b, nome)
-		var come: Dictionary = c.merged({"gruppo": x, "incontro": not pochi})
+		if not Riserve.pronto(b, nome):
+			continue
+		var come: Dictionary = c.merged({"gruppo": x, "incontro": true})
 		if t <= 1.0:                               # il volo si apre adesso: davanti c'è già chi affrontare, senza dieci secondi di mare
-			come.merge(c.get("subito", {}), true)
-		if Riserve.pronto(b, nome) and _manda(b, come):
-			_visto = t
-			_in_tanti = t
-			_mandati = _mandati if pochi else t
+			come.merge(c.get("subito", {}).merged({"incontro": false}), true)
+		if _manda(b, come) or _manda(b, come.merged({"incontro": false}, true)):
+			duello_da.erase(x)
+			_mandati = t
 			if t > 1.0 and t - _caccia_al > FRA_CACCIA:      # detto ogni volta sembra un disco
 				_caccia_al = t
 				parla(b, c.get("radio", []), t)
 			return
 
 
-## c'è qualcuno con cui battersi: un aereo addosso o che ci arriva fra poco, o una nave a tiro. Un caccia a due chilometri che gli va dietro senza
-## raggiungerlo, o uno che scappa, è come se non ci fosse: in scorta passavano novanta secondi così (28/12)
-func _si_batte(b: Battaglia) -> bool:
+## quanti nemici in volo ha addosso, o ce li avrà fra pochi secondi. Un caccia a due chilometri che gli va dietro senza raggiungerlo, o uno che
+## scappa, è come se non ci fosse: in scorta passavano novanta secondi così (28/12)
+func _con_cui_battersi(b: Battaglia) -> int:
 	var io: Aereo = b.giocatore
+	var n: int = 0
 	for a: Aereo in b.aerei:
 		if not a.vivo or a.squadra == io.squadra or a.modello is Rullaggio:
 			continue
 		var d: Vector3 = a.pos - io.pos
 		var l: float = d.length()
-		if l < ADDOSSO or (l < VUOTO_ENTRO * 2.0 and l + d.dot(a.vel - io.vel) / maxf(l, 1.0) * ARRIVA_S < ADDOSSO):
-			return true
-	return b.navi.any(func(n: Nave) -> bool: return n.squadra != io.squadra and not n.affonda and Compiti.piano(n.pos, io.pos) < ADDOSSO * 1.5)
+		n += int(l < ADDOSSO or (l < DAVANTI_M * 1.2 and l + d.dot(a.vel - io.vel) / maxf(l, 1.0) * ARRIVA_S < ADDOSSO))
+	return n
+
+
+static func _piu_vicino_di(b: Battaglia, g: GruppoMissione) -> float:
+	var r: float = INF
+	for a: Aereo in g.membri:
+		if g.in_volo and a.vivo:
+			r = minf(r, a.pos.distance_to(b.giocatore.pos))
+	return r
 
 
 ## finite le bombe, dopo un po' ne ha altre appese: in una battaglia senza fine non si torna alla base

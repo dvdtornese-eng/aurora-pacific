@@ -1849,14 +1849,14 @@
    "ja": "西の基地の飛行機、燃料、指揮所を壊す",
    "pt": "Destrua a base a oeste: aviões, combustível e comando"
   },
-  "obiettivo.base_sud": {
-   "en": "Destroy the south base: command post, fuel, radio",
-   "it": "Distruggi la base a sud: comando, carburante, radio",
-   "es": "Destruye la base del sur: mando, combustible y radio",
-   "fr": "Détruis la base au sud : commandement, carburant, radio",
-   "de": "Zerstör die Basis im Süden: Kommando, Treibstoff, Funk",
-   "ja": "南の基地の指揮所、燃料、無線所を壊す",
-   "pt": "Destrua a base ao sul: comando, combustível e rádio"
+  "obiettivo.base_nord": {
+   "en": "Destroy the north base: command post, fuel, radio",
+   "it": "Distruggi la base a nord: comando, carburante, radio",
+   "es": "Destruye la base del norte: mando, combustible y radio",
+   "fr": "Détruis la base au nord : commandement, carburant, radio",
+   "de": "Zerstör die Basis im Norden: Kommando, Treibstoff, Funk",
+   "ja": "北の基地の指揮所、燃料、無線所を壊す",
+   "pt": "Destrua a base ao norte: comando, combustível e rádio"
   },
   "obiettivo.base_est": {
    "en": "Destroy the east base: command post and fuel",
@@ -1867,14 +1867,14 @@
    "ja": "東の基地の指揮所と燃料を壊す",
    "pt": "Destrua a base a leste: comando e combustível"
   },
-  "obiettivo.copri_sbarco_sud": {
-   "en": "Cover the south landing until three tanks are ashore",
-   "it": "Proteggi lo sbarco a sud: tre carri a terra",
-   "es": "Cubre el desembarco del sur: tres tanques en tierra",
-   "fr": "Couvre le débarquement au sud : trois chars à terre",
-   "de": "Deck die Landung im Süden: drei Panzer an Land",
-   "ja": "南の上陸を援護し戦車三両を揚げる",
-   "pt": "Cubra o desembarque ao sul: três tanques em terra"
+  "obiettivo.copri_sbarco_ovest": {
+   "en": "Cover the west landing until three tanks are ashore",
+   "it": "Proteggi lo sbarco a ovest: tre carri a terra",
+   "es": "Cubre el desembarco del oeste: tres tanques en tierra",
+   "fr": "Couvre le débarquement à l'ouest : trois chars à terre",
+   "de": "Deck die Landung im Westen: drei Panzer an Land",
+   "ja": "西の上陸を援護し戦車三両を揚げる",
+   "pt": "Cubra o desembarque a oeste: três tanques em terra"
   },
   "radio.base_ovest_1": {
    "voce": "gregario",
@@ -1896,25 +1896,25 @@
    "ja": "西の基地はまだ動いている。止めろ。",
    "pt": "Ainda decolam da base a oeste. Feche-a."
   },
-  "radio.base_sud_1": {
+  "radio.base_nord_1": {
    "voce": "gregario",
-   "en": "Enemy base on the south island. Go get it.",
-   "it": "Base nemica sull'isola a sud. Vai.",
-   "es": "Base enemiga en la isla del sur. Ve.",
-   "fr": "Base ennemie sur l'île au sud. Vas-y.",
-   "de": "Feindliche Basis auf der Insel im Süden. Los.",
-   "ja": "南の島に敵の基地。行け。",
-   "pt": "Base inimiga na ilha ao sul. Vá."
+   "en": "Enemy base on the north island. Go get it.",
+   "it": "Base nemica sull'isola a nord. Vai.",
+   "es": "Base enemiga en la isla del norte. Ve.",
+   "fr": "Base ennemie sur l'île au nord. Vas-y.",
+   "de": "Feindliche Basis auf der Insel im Norden. Los.",
+   "ja": "北の島に敵の基地。行け。",
+   "pt": "Base inimiga na ilha ao norte. Vá."
   },
-  "radio.base_sud_2": {
+  "radio.base_nord_2": {
    "voce": "gregario",
-   "en": "The south base is still on the radio. Hit it.",
-   "it": "La base a sud trasmette ancora. Colpiscila.",
-   "es": "La base del sur sigue transmitiendo. Atácala.",
-   "fr": "La base au sud émet encore. Frappe-la.",
-   "de": "Die Basis im Süden funkt noch. Greif sie an.",
-   "ja": "南の基地はまだ動いている。叩け。",
-   "pt": "A base ao sul ainda transmite. Ataque."
+   "en": "The north base is still on the radio. Hit it.",
+   "it": "La base a nord trasmette ancora. Colpiscila.",
+   "es": "La base del norte sigue transmitiendo. Atácala.",
+   "fr": "La base au nord émet encore. Frappe-la.",
+   "de": "Die Basis im Norden funkt noch. Greif sie an.",
+   "ja": "北の基地はまだ動いている。叩け。",
+   "pt": "A base ao norte ainda transmite. Ataque."
   },
   "radio.base_est_1": {
    "voce": "gregario",
@@ -1936,25 +1936,25 @@
    "ja": "東の基地はまだ動いている。叩け。",
    "pt": "A base a leste ainda está de pé. Ataque."
   },
-  "radio.copri_sbarco_sud_1": {
+  "radio.copri_sbarco_ovest_1": {
    "voce": "gregario",
-   "en": "Our men are landing on the south island. Cover them.",
-   "it": "I nostri sbarcano sull'isola a sud. Coprili.",
-   "es": "Los nuestros desembarcan en la isla del sur. Cúbrelos.",
-   "fr": "Les nôtres débarquent sur l'île au sud. Couvre-les.",
-   "de": "Unsere Männer landen auf der Insel im Süden. Deck sie.",
-   "ja": "味方が南の島に上陸する。援護しろ。",
-   "pt": "Os nossos desembarcam na ilha ao sul. Cubra-os."
+   "en": "Our men are landing on the west island. Cover them.",
+   "it": "I nostri sbarcano sull'isola a ovest. Coprili.",
+   "es": "Los nuestros desembarcan en la isla del oeste. Cúbrelos.",
+   "fr": "Les nôtres débarquent sur l'île à l'ouest. Couvre-les.",
+   "de": "Unsere Männer landen auf der Insel im Westen. Deck sie.",
+   "ja": "味方が西の島に上陸する。援護しろ。",
+   "pt": "Os nossos desembarcam na ilha a oeste. Cubra-os."
   },
-  "radio.copri_sbarco_sud_2": {
+  "radio.copri_sbarco_ovest_2": {
    "voce": "gregario",
-   "en": "Another landing in the south. Clear the beach.",
-   "it": "Un altro sbarco a sud. Libera la spiaggia.",
-   "es": "Otro desembarco en el sur. Despeja la playa.",
-   "fr": "Un autre débarquement au sud. Dégage la plage.",
-   "de": "Noch eine Landung im Süden. Mach den Strand frei.",
-   "ja": "南でまた上陸だ。浜を空けろ。",
-   "pt": "Outro desembarque ao sul. Limpe a praia."
+   "en": "Another landing in the west. Clear the beach.",
+   "it": "Un altro sbarco a ovest. Libera la spiaggia.",
+   "es": "Otro desembarco en el oeste. Despeja la playa.",
+   "fr": "Un autre débarquement à l'ouest. Dégage la plage.",
+   "de": "Noch eine Landung im Westen. Mach den Strand frei.",
+   "ja": "西でまた上陸だ。浜を空けろ。",
+   "pt": "Outro desembarque a oeste. Limpe a praia."
   }
  },
  "bombardieri": {

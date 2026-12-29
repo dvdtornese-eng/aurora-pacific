@@ -174,7 +174,9 @@ static func _flotte(q: Dictionary, navi: Array, cannoni: Array) -> Array:
 			var classe: String = x["classe"]
 			navi.append({"id": x["id"], "tipo": x["tipo"], "classe": classe, "parte": f["parte"], "pos": p.map(func(n: float) -> float: return roundf(n)), "rotta": f["rotta"],
 				"nodi": 0 if f["compito"] == "sbarca" else f["nodi"], "resiste": x["resiste"],
-				"compito": {"tipo": "naviga", "schiva_m": 0 if classe in ["trasporto", "petroliera"] else (2500 if classe == "portaerei" else 900)}})
+				"compito": {"tipo": "naviga", "schiva_m": 0 if classe in ["trasporto", "petroliera"] else f.get("schiva_m", 2500 if classe == "portaerei" else 900)}})
+			if f.has("vira_m"):                  # due flotte in poco mare: tutte virano allo stesso modo, più strette del vero
+				navi[-1]["vira_m"] = f["vira_m"]
 			if x.has("nomi"):                    # il nome sullo schermo è il suo, non quello del modello; quella che la sostituisce ha il prossimo
 				navi[-1].merge({"nomi": x["nomi"], "insegna": (x["nomi"][0] as String).to_upper()})
 			if x.has("presa"):                   # all'inizio brucia già: tante bombe le ha prese prima che chi gioca arrivasse
