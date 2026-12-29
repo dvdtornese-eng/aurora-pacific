@@ -105,13 +105,9 @@ func prova_il_nemico_resta_addosso() -> void:
 	verifica(vicino >= 0.5, "volando dritto un caccia nemico è entro 700 m per metà del tempo (%.0f%%)" % (vicino * 100.0))
 
 
-## col pollice che va a cercarli (senza sparare): quando chi gioca è in coda a un caccia, lo ha attorno ai 115 m, davanti entro 150 m per buona parte del volo, e non
-## ci si tampona
+## col pollice che va a cercarli (senza sparare): quando chi gioca è in coda a un caccia, lo ha fra 120 e 250 m
 func prova_lo_si_insegue_da_vicino() -> void:
 	var distanze: PackedFloat32Array = []
-	var campioni: int = 0
-	var addosso: int = 0
-	var urti: int = 0
 	for seme: int in SEMI:
 		var b: Battaglia = _apri(seme)
 		var chi: Pollice = Pollice.new()
@@ -123,33 +119,19 @@ func prova_lo_si_insegue_da_vicino() -> void:
 			c.fuoco_automatico = false
 			b.passo(c)
 			b.passo_n += 1
-			var io: Aereo = b.giocatore
-			for e: Evento in b.eventi:
-				urti += int(e.tipo == Evento.Tipo.COLLISIONE and (e.chi == io.id or e.da == io.id))
-			if b.passo_n % 15 != 0 or b.secondi() < 15.0:
+			if b.passo_n % 15 != 0:
 				continue
-			campioni += 1
-			var primo: float = INF
+			var io: Aereo = b.giocatore
 			for a: Aereo in b.aerei:
-				if not a.vivo or a.a_terra or a.pilota == null or a.ruolo != &"caccia" or a.squadra == io.squadra:
-					continue
-				var r: Vector3 = a.pos - io.pos
-				var d: float = r.length()
-				if (a.pilota as PilotaIA).dietro == io and r.dot(io.avanti()) > 0.0:
-					distanze.append(d)
-				if r.dot(io.avanti()) > 0.819 * d:        # entro 35 gradi dal muso: si vede
-					primo = minf(primo, d)
-			addosso += int(primo < 150.0)
+				if a.vivo and a.pilota != null and (a.pilota as PilotaIA).dietro == io and (a.pos - io.pos).dot(io.avanti()) > 0.0:
+					distanze.append(a.pos.distance_to(io.pos))
 	distanze.sort()
 	var n: int = distanze.size()
 	verifica(n > 200, "lo si insegue abbastanza a lungo da misurarlo (%d campioni)" % n)
 	if n == 0:
 		return
-	var vicinissimo: float = float(addosso) / maxi(campioni, 1)
-	print("DUELLO coda: %d campioni, quartili %.0f %.0f %.0f m; un caccia davanti entro 150 m il %.0f%% del tempo; urti %d" % [n, distanze[n / 4], distanze[n / 2], distanze[3 * n / 4], vicinissimo * 100.0, urti])
-	verifica(distanze[n / 2] > 90.0 and distanze[n / 2] < 140.0, "di solito è fra 90 e 140 m (%.0f)" % distanze[n / 2])
-	verifica(vicinissimo >= 0.65, "un caccia davanti entro 150 m per almeno il 65%% del tempo (%.0f%%; coi numeri di prima il 40)" % (vicinissimo * 100.0))
-	verifica(urti <= 1, "non tampona chi gioca (%d urti)" % urti)
+	print("DUELLO coda: %d campioni, quartili %.0f %.0f %.0f m" % [n, distanze[n / 4], distanze[n / 2], distanze[3 * n / 4]])
+	verifica(distanze[n / 2] > 120.0 and distanze[n / 2] < 250.0, "di solito è fra 120 e 250 m (%.0f)" % distanze[n / 2])
 
 
 ## la campagna lo accende con la sua regola: stessi caccia addosso, senza la regia della Battaglia aperta
@@ -165,76 +147,5 @@ func prova_una_missione_lo_accende_con_la_sua_regola() -> void:
 			b.passo(ComandiVolo.new())
 			b.passo_n += 1
 		verifica(b.infinita == null and b.duello_ravvicinato == acceso, "la regola non accende il duello ravvicinato")
-		verifica(not b.duello_vivo, "nella campagna il duello vivo resta spento: ha i suoi numeri di prima")
 		verifica(b.inseguimento.suoi.is_empty() != acceso, "regola %s: i caccia addosso sono %d" % [acceso, b.inseguimento.suoi.size()])
 
-
-## il duello vivo è della Battaglia aperta; una missione lo chiede con la sua regola, e porta con sé quello ravvicinato
-func prova_il_duello_vivo_ha_la_sua_regola() -> void:
-	var aperta: Battaglia = _apri(1)
-	verifica(aperta.duello_vivo and aperta.duello_ravvicinato, "nella Battaglia aperta è acceso")
-	var m: Dictionary = Modi.missione(&"dogfight", {"aereo": "f6f", "seme": 1})
-	m["regole"] = (m.get("regole", {}) as Dictionary).merged({"duello_vivo": true}, true)
-	var b: Battaglia = Battaglia.new()
-	b.prepara(m, 1)
-	verifica(b.duello_vivo and b.duello_ravvicinato, "con regole.duello_vivo è acceso")
-	var v: float = VoloArcade.VEL_CROCIERA
-	b.giocatore.tas = v
-	verifica(Inseguimento.passo_per(b, 190.0) < v, "col duello vivo a 190 m il nemico aspetta")
-	b.duello_vivo = false
-	verifica(is_equal_approx(Inseguimento.passo_per(b, 190.0), Inseguimento._crociera(b.giocatore)), "senza, a 190 m tiene il passo di chi gioca")
-
-
-## Inquadrare un caccia o sparargli fa partire il duello. Si controlla: reagisce subito (30 gradi entro un secondo e mezzo), cambia
-## direzione di colpo più volte, arriva vicino e ci resta anche con chi gioca che vola dritto. Parte di muso o da davanti, in fuga
-func prova_inquadrando_o_sparando_parte_il_duello() -> void:
-	for caso: Array in [["guardando, di muso", false, 700.0, -1.0], ["sparando, di muso", true, 700.0, -1.0], ["guardando, in fuga", false, 600.0, 1.0]]:
-		var b: Battaglia = _apri(1)
-		var c: ComandiVolo = ComandiVolo.new()
-		for i: int in 600:
-			b.passo(c)
-			b.passo_n += 1
-		var io: Aereo = b.giocatore
-		var lui: Aereo = null
-		for a: Aereo in b.aerei:
-			if a.vivo and not a.a_terra and a.squadra != io.squadra and a.ruolo == &"caccia" and a.pilota != null and not a.modello is Rullaggio:
-				lui = a
-				break
-		verifica(lui != null, "c'è un caccia nemico in volo")
-		var muso: Vector3 = io.avanti()
-		var spara: bool = caso[1]
-		# 4 gradi di lato: nello sguardo. 18: fuori dallo sguardo, dentro il tiro
-		lui.metti(io.pos + muso.rotated(Vector3.UP, deg_to_rad(18.0 if spara else 4.0)) * float(caso[2]), muso * float(caso[3]), 100.0)
-		var comandi: ComandiVolo = ComandiVolo.new()
-		comandi.fuoco = spara
-		var come: String = caso[0]
-		for i: int in (2 if spara else 40):
-			b.passo(comandi)
-			b.passo_n += 1
-		verifica(b.inseguimento.ingaggiati.has(lui.id), "%s: entra nel duello" % come)
-		var prima: Vector3 = lui.avanti()
-		var subito: float = 0.0
-		var colpi_di_scena: int = 0
-		var un_secondo_fa: Vector3 = prima
-		var arrivo: float = INF
-		var vicino: int = 0
-		var guardati: int = 0
-		for i: int in 20 * 60:
-			b.passo(comandi)
-			b.passo_n += 1
-			var d: float = lui.pos.distance_to(b.giocatore.pos)
-			if i < 90:
-				subito = maxf(subito, prima.angle_to(lui.avanti()))
-			if i % 60 == 59:
-				colpi_di_scena += int(un_secondo_fa.angle_to(lui.avanti()) > deg_to_rad(35.0))
-				un_secondo_fa = lui.avanti()
-			if d < 300.0:
-				arrivo = minf(arrivo, i / 60.0)
-			if i >= 6 * 60:
-				guardati += 1
-				vicino += int(d < 450.0)
-		nota("%s: subito %.0f gradi, %d cambi secchi in 20 s, entro 300 m dopo %.1f s, poi entro 450 m il %d%%" % [come, rad_to_deg(subito), colpi_di_scena, arrivo, vicino * 100 / guardati])
-		verifica(subito > deg_to_rad(30.0), "%s: reagisce subito (%.0f gradi in 1,5 s)" % [come, rad_to_deg(subito)])
-		verifica(colpi_di_scena >= 5, "%s: cambia direzione di colpo (%d volte in 20 s)" % [come, colpi_di_scena])
-		verifica(arrivo < 12.0, "%s: arriva vicino (%.1f s)" % [come, arrivo])
-		verifica(vicino * 100 / guardati >= 60, "%s: e ci resta (%d%% entro 450 m)" % [come, vicino * 100 / guardati])

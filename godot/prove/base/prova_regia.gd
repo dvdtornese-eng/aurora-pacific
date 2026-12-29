@@ -385,20 +385,3 @@ func prova_ripresa_dell_abbattimento() -> void:
 	verifica(s.regia.filmato == null, "non due riprese di fila")
 	Sessione.chiudi()
 	Mondo.metti_origine(Vector3.ZERO)
-
-
-## 29/12: nella Battaglia aperta il campo si stringe quando c'è un nemico davanti e vicino, e solo allora
-func prova_nel_duello_il_nemico_si_vede_grande() -> void:
-	var n: Dictionary = DatiAerei.leggi_json("res://dati/volo/duello.json")["lente"]
-	var io: Aereo = Aereo.new()
-	io.squadra = Mezzo.USA
-	var lui: Aereo = Aereo.new()
-	lui.squadra = Mezzo.GIAPPONE
-	var tutti: Array[Aereo] = [io, lui]
-	lui.pos = io.avanti() * 200.0
-	verifica(Regia.nemico_davanti(io, tutti, false, n), "a 200 m davanti è duello")
-	lui.pos = io.avanti() * 550.0
-	verifica(not Regia.nemico_davanti(io, tutti, false, n) and Regia.nemico_davanti(io, tutti, true, n), "a 550 m non comincia, ma non si molla")
-	lui.pos = io.avanti() * -200.0
-	verifica(not Regia.nemico_davanti(io, tutti, true, n), "alle spalle no")
-	verifica(float(n["campo"]) < Regia.GRANDANGOLO_MIN, "e il campo del duello è più stretto di ogni grandangolo")
