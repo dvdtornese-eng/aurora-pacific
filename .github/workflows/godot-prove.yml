@@ -217,7 +217,16 @@ jobs:
             ~/.local/share/godot/export_templates
           key: godot-4.8-stable-linux-modelli-web-1
       - run: godot/strumenti/collaudi/piattaforme/installa-godot.sh ~/godot web_nothreads_release.zip
+      # le due cache grosse (importazioni e brotli, quasi 2 GB) le salva solo main: salvate da ogni ramo riempivano lo spazio di GitHub, main le
+      # perdeva e il caricamento sul sito ripartiva da zero (29/12: 29 minuti invece di 6)
       - uses: actions/cache@v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: godot-prove/.lavoro/gioco-web/.godot
+          key: importati-gioco-web-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
+          restore-keys: importati-gioco-web-
+      - uses: actions/cache/restore@v5
+        if: github.ref != 'refs/heads/main'
         with:
           path: godot-prove/.lavoro/gioco-web/.godot
           key: importati-gioco-web-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
@@ -230,6 +239,13 @@ jobs:
           retention-days: 1
           compression-level: 1
       - uses: actions/cache@v5   # le copie brotli dei pacchetti: si ricomprime solo ciò che è cambiato (la stessa di godot-web-pubblica.yml)
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: godot-prove/brotli
+          key: brotli-web-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
+          restore-keys: brotli-web-
+      - uses: actions/cache/restore@v5
+        if: github.ref != 'refs/heads/main'
         with:
           path: godot-prove/brotli
           key: brotli-web-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
