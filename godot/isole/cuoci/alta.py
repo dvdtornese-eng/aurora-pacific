@@ -916,10 +916,14 @@ class Alta:
         s.palmeto *= 1.0 - s.paese
         s.erbalta *= 1.0 - s.paese
 
+    def spiazzi(self):
+        """Dove non cresce niente (centro, rotta, mezzo lungo, mezzo largo): di solito tutto ciò che è spianato."""
+        return [v[:4] for v in self.SPIANATE]
+
     def strato_prati(self, s):
         """Campi d'aviazione: erba rasa e terra pestata attorno alle piste."""
         prati = np.zeros(s.x.shape, np.float32)
-        for centro, rotta, lungo, largo, _q, _s in self.SPIANATE:
+        for centro, rotta, lungo, largo in self.spiazzi():
             prati = np.maximum(prati, liscio(-70.0, 25.0, rettangolo(s.x, s.z, centro, verso(rotta), lungo, largo)
                                              + 50.0 * s.fine + 22.0 * s.minuto))
         prati *= liscio(8.0, 40.0, s.d)
@@ -998,7 +1002,7 @@ class Alta:
         q[(pend > 0.55) & (rocce > 0.7)] = ROCCE                        # pendii nudi: pietre al posto degli alberi
         q[(d < 10.0) | (strada > -4.0)] = NIENTE
         q[(d > 2.0) & (d < 14.0) & (rocce > 1.8) & (strada < -4.0)] = ROCCE      # qualche tratto di riva ha i suoi sassi
-        for centro, rotta, lungo, largo, _q, _s in self.SPIANATE:
+        for centro, rotta, lungo, largo in self.spiazzi():
             q[rettangolo(x, z, centro, verso(rotta), lungo, largo) > -8.0] = NIENTE
         for p in self.PISTE:
             q[rettangolo(x, z, p["centro"], p["direzione"], p["lunghezza"] / 2, p["larghezza"] / 2) > -35.0] = NIENTE
