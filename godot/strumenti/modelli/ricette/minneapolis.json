@@ -338,58 +338,24 @@
   }
  ],
  "livrea": {
-  "nome": "Measure 12, 1942",
+  "nome": "Measure 21, 1942",
   "sotto_acqua": "#4A2420",
   "fasce": [
    {
     "da": -0.3,
-    "colore": "#141516"
+    "colore": "#161718"
    },
    {
     "da": 0.4,
-    "colore": "#474D57"
-   },
-   {
-    "da": 6.2,
-    "colore": "#686D72"
-   },
-   {
-    "da": 24.0,
-    "colore": "#80858A"
+    "colore": "#3A4656"
    }
   ],
   "coperta": {
    "dove": "in_su",
    "sopra": 2.0,
    "sotto": 9.5,
-   "colore": "#50555C"
-  },
-  "bordi": 0.2,
-  "spigoli_da": 50,
-  "dettaglio": 0.4,
-  "ombra": 0.22,
-  "doghe": {
-   "passo": 2.4,
-   "largo": 0.07,
-   "colore": "#363A40",
-   "forza": 0.6
-  },
-  "oblo": [
-   {
-    "z": 3.2,
-    "passo": 3.0,
-    "raggio": 0.26,
-    "da": -70,
-    "a": 72
-   },
-   {
-    "z": 5.0,
-    "passo": 3.0,
-    "raggio": 0.26,
-    "da": -70,
-    "a": 72
-   }
-  ]
+   "colore": "#2C3542"
+  }
  },
  "punti": {
   "occhi": [
@@ -475,7 +441,7 @@
  ],
  "fonti": {
   "misure": "docs/godot/modelli/misure-vere.json, nave-new-orleans: https://en.wikipedia.org/wiki/New_Orleans-class_cruiser (588 ft 2 in, larga 61 ft 9 in, pescaggio 19 ft 5 in)",
-  "livrea": "https://shipcamouflage.com/measure_12.htm (Measure 12 del 1942: Sea Blue fino al ponte principale, Ocean Gray sulle sovrastrutture, Haze Gray in alto, Deck Blue sui ponti) [DA VERIFICARE le tinte esatte e la nave per nave]",
+  "livrea": "https://shipcamouflage.com/measure_21.htm (Navy Blue sulle pareti, Deck Blue sui ponti), la stessa del Fletcher; data del passaggio a Measure 21 per ogni nave [DA VERIFICARE]",
   "torri": "posizione presa dal modello di Meshy, tre torri trinate da 203 mm: due a prua e una a poppa",
   "quota_ponte": "7,8 m al ponte principale, presa dalle proporzioni del modello [DA VERIFICARE]"
  },
@@ -490,25 +456,6 @@
     -2.0,
     8.0
    ]
-  }
- ],
- "finestre": [
-  {
-   "x": [
-    -8.0,
-    8.0
-   ],
-   "y": [
-    20.0,
-    36.0
-   ],
-   "z": [
-    20.0,
-    26.0
-   ],
-   "quota": 23.0,
-   "alte": 0.55,
-   "passo": 0.85
   }
  ]
 }

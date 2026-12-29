@@ -94,33 +94,14 @@
    },
    {
     "da": 0.35,
-    "colore": "#676C70"
+    "colore": "#565C62"
    }
   ],
   "coperta": {
    "dove": "bruno",
    "sopra": 2.0,
-   "colore": "#5C4436"
-  },
-  "bordi": 0.2,
-  "spigoli_da": 50,
-  "dettaglio": 0.4,
-  "ombra": 0.22,
-  "doghe": {
-   "passo": 1.8,
-   "largo": 0.09,
-   "colore": "#A39063",
-   "forza": 0.7
-  },
-  "oblo": [
-   {
-    "z": 2.0,
-    "passo": 2.7,
-    "raggio": 0.24,
-    "da": -38,
-    "a": 46
-   }
-  ]
+   "colore": "#6B4630"
+  }
  },
  "punti": {
   "occhi": [
@@ -223,25 +204,6 @@
     4.9,
     13.0
    ]
-  }
- ],
- "finestre": [
-  {
-   "x": [
-    -5.0,
-    5.0
-   ],
-   "y": [
-    20.0,
-    34.0
-   ],
-   "z": [
-    8.0,
-    14.0
-   ],
-   "quota": 11.0,
-   "alte": 0.55,
-   "passo": 0.85
   }
  ]
 }
