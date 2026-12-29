@@ -110,8 +110,9 @@ func _guarda() -> Dictionary:
 	v["su"] = hud.spia.visible and hud.spia.allarme == "PULL UP"
 	v["fuoco"] = hud.spia.visible and hud.spia.allarme == "FIRE"
 	v["basso"] = hud.radente
-	v["kmh"] = hud.kmh.valore
-	v["quota"] = hud.quota.valore
+	# la mano ragiona in metri e km/h: dove il cruscotto è in nodi e piedi li riporta
+	v["kmh"] = hud.kmh.valore * 3.6 / HudVolo.Strumento.NODI if hud.aperta else float(hud.kmh.valore)
+	v["quota"] = hud.quota.valore / HudVolo.Strumento.PIEDI if hud.aperta else float(hud.quota.valore)
 	v["carico"] = hud.pulsanti[&"sgancio"].visible
 	if hud.caduta.ora != null:                            # il mirino di caduta: il cerchietto della bomba, o la linea del siluro e la porta
 		var c: PackedVector2Array = hud.caduta._porta

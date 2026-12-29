@@ -18,6 +18,9 @@ uniform vec2 scala2;
 uniform vec2 qui;                       // chi gioca (x, z)
 uniform vec2 avanti = vec2(0.0, -1.0);  // dove ha il muso
 uniform float raggio = 4000.0;          // metri dal centro al bordo del tondo
+// la mappa a tutto schermo: metà del rettangolo in metri (zero = il tondo della carta) e il cerchio (x, z, raggio) oltre cui non si vola
+uniform vec2 mezzo = vec2(0.0);
+uniform vec3 confine = vec3(0.0);
 
 float quota_m(vec2 w) {
 	vec2 uv = (w - area.xy) / area.zw;
@@ -38,7 +41,9 @@ void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
 	float d = length(p);
 	vec2 destra = vec2(-avanti.y, avanti.x);
-	vec2 w = qui + (destra * p.x - avanti * p.y) * raggio;
+	bool intera = mezzo.x > 0.0;
+	vec2 metri = intera ? mezzo : vec2(raggio);
+	vec2 w = qui + destra * p.x * metri.x - avanti * p.y * metri.y;
 	float h = quota_m(w);
 	// il mare: dal blu scuro al turchese dei bassi fondali
 	vec3 c = mix(vec3(0.055, 0.13, 0.19), vec3(0.09, 0.25, 0.31), smoothstep(-30.0, -10.0, h));
@@ -54,5 +59,11 @@ void fragment() {
 	float largo = max(fwidth(h), 0.001);
 	c = mix(c, vec3(0.80, 0.76, 0.56), 0.75 * (1.0 - clamp(abs(h - 0.4) / largo - 0.4, 0.0, 1.0)));
 	float orlo = clamp((1.0 - d) / max(fwidth(d), 0.0001), 0.0, 1.0);
-	COLOR = vec4(c, 0.93 * orlo);
+	if (intera) {
+		float oltre = distance(w, confine.xy) - confine.z;
+		c *= mix(1.0, 0.42, clamp(oltre / max(fwidth(oltre), 0.001), 0.0, 1.0));
+		COLOR = vec4(c, 1.0);
+	} else {
+		COLOR = vec4(c, 0.93 * orlo);
+	}
 }

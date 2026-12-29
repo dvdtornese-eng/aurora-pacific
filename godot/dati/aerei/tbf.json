@@ -32,10 +32,6 @@
    {"nome": "VENTRAL GUN", "arma": "an_30_dif", "pos": [0, -0.7, 5.0], "asse": [0, -1, 0.7], "cos": 0.5, "canne": 1, "colpi": 500, "portata": 480}
   ]
  },
- "postazioni": [
-  {"nome": "dorsale", "torretta": "DORSAL TURRET", "occhi": [0, 1.75, 2.6], "asse": [0, 1, 0.35], "cos": 0.0},
-  {"nome": "ventre", "torretta": "VENTRAL GUN", "occhi": [0, -0.35, 4.6], "asse": [0, -1, 0.7], "cos": 0.35}
- ],
  "sagoma": {
   "misure": {"apertura": 16.51, "lunghezza": 12.48, "altezza": 5.0},
   "struttura": {

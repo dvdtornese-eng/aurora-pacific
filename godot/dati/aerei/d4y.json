@@ -31,9 +31,6 @@
   "gruppi": [{"arma": "tipo97", "comando": "fuoco", "colpi": 800, "bocche": [[-0.12, 0.665, -2.35], [0.12, 0.665, -2.35]]}],
   "torrette": [{"nome": "REAR GUN", "arma": "tipo92", "pos": [0, 1.0, 2.6], "asse": [0, 0.25, 1], "cos": 0.2, "canne": 1, "colpi": 500, "portata": 480}]
  },
- "postazioni": [
-  {"nome": "coda", "torretta": "REAR GUN", "occhi": [0, 1.6, 2.38], "asse": [0, 0.25, 1], "cos": 0.05}
- ],
  "sagoma": {
   "geometria": {
    "nota": "misurata sul modello del gioco (mezzi/aerei/d4y, 22/12), origine nel baricentro al 28% della corda media",

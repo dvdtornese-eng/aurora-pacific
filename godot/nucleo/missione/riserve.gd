@@ -10,7 +10,8 @@ const LONTANO_VIA: float = 6000.0      ## m: chi si stava guardando può sparire
 const LARGO: float = 300.0             ## m
 const PIU_IN_LA: float = 1.7
 const APRE_S: float = 2.0              ## s: il volo si sta aprendo, chi c'è c'è già
-const VICINO: float = 2200.0           ## m: più vicino di così non compare niente, nemmeno alle spalle
+const VICINO: float = 1300.0           ## m: più vicino di così non compare niente, nemmeno alle spalle
+const LASCIA: float = 2600.0           ## m: e chi è più vicino di così non viene tolto, anche se non lo si vede: potrebbe essere in coda a chi gioca
 const RIFATTO: float = 5000.0          ## m: un edificio torna in piedi solo se chi gioca è ben lontano. Lì accanto le macerie le ha viste adesso
 const VISTA: float = 0.35              ## coseno: più di lato di così è fuori dallo schermo
 const PROVE: int = 9                   ## posti provati ogni volta, si tiene il migliore
@@ -40,7 +41,7 @@ static func pronto(b: Battaglia, nome: StringName) -> bool:
 static func congeda(b: Battaglia, nome: StringName) -> void:
 	var g: GruppoMissione = b.gruppi[nome]
 	for a: Aereo in g.membri.duplicate():
-		if a.vivo and not g.tolto.has(a.id) and b.aerei.has(a) and fuori_vista(b, a.pos, LONTANO_VIA):
+		if a.vivo and not g.tolto.has(a.id) and b.aerei.has(a) and fuori_vista(b, a.pos, LONTANO_VIA, LASCIA):
 			b.esce(a, g)
 
 

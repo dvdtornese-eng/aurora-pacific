@@ -94,6 +94,29 @@ func _prepara(caso: String) -> void:
 				_menu.hangar.avanza(0.05)
 		"volo", "pilota":
 			_menu.apri_voce(StringName(caso))
+		"passaggio":  # gli aerei amici a metà del cielo del portone (passaggio_3.0 = dopo tanti secondi)
+			MosseUI.attive = true
+			_menu.hangar.vita._parti()
+			for i: int in int(float(caso.get_slice("_", 1) if caso.contains("_") else "3.0") * 20.0):
+				_menu.hangar.vita.avanza(0.05, 0.0)
+			MosseUI.attive = false
+		"regia":      # una ripresa di regia (regia_3)
+			_menu.hangar.riprendi(StringName("regia" + caso.get_slice("_", 1)), 0.0)
+		"motore":     # il motore acceso col tocco, l'elica in moto
+			MosseUI.attive = true
+			_menu.hangar.prova_motore(30.0)
+			for i: int in 26:
+				_menu.hangar.avanza(0.05)
+			MosseUI.attive = false
+		"lampo":      # la luce che passa cambiando schermata e quella su VOLA, ferme a metà
+			for r: Riflesso in [_menu.lampo, _menu.casa.lampo_vola]:
+				r.visible = true
+				(r.material as ShaderMaterial).set_shader_parameter("misura", r.size)
+				(r.material as ShaderMaterial).set_shader_parameter("t", 0.55)
+		"stelle":     # una stella presa: la riga dice quella che manca
+			Archivio.apri(ServizioLocale.new("user://foto_stelle"))
+			Archivio.fine_missione({"missione": String(SceltaVolo.missione_campagna), "vinta": true, "stelle": [true, false, false], "secondi": 200})
+			_menu._scrivi_casa()
 
 
 func _attendi(n: int) -> void:

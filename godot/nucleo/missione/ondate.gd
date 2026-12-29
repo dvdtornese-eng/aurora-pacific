@@ -26,6 +26,7 @@ class Volo:
 	var id: StringName = &""
 	var parte: String = ""
 	var ponte: StringName = &""
+	var ingresso: String = ""              ## il punto in mare aperto da cui entra chi non parte da un ponte
 	var bersagli: Array[String] = []
 	var partita_a: float = 0.0
 	var stato: StringName = &"pronta"      ## pronta (in fila sul ponte), decolla, in_volo, finita
@@ -192,11 +193,15 @@ func _in_ritardo(b: Battaglia, t: float) -> int:
 
 ## chi viene da una base lontana entra dal bordo della mappa, già in rotta, in quanti ci stanno. Falso se chi gioca lo vedrebbe comparire: aspetta
 func _dal_largo(b: Battaglia, i: Infinita, v: Volo, t: float) -> bool:
-	var qui: Vector3 = _partenza(b, v)
 	var x: Dictionary = _voce(v.parte, v.id)
 	var liberi: int = posti(b, i)
-	if liberi < (1 if x["compito"] in DA_SOLI else 2) or not Riserve.fuori_vista(b, qui, Riserve.LONTANO_ARIA + 2.0 * Riserve.LARGO):
+	if liberi < (1 if x["compito"] in DA_SOLI else 2):
 		return false
+	var da_dove: Array = _ingressi(x).filter(func(n: String) -> bool: return Riserve.fuori_vista(b, b.luogo(StringName(n)), Riserve.LONTANO_ARIA + 2.0 * Riserve.LARGO))
+	if da_dove.is_empty():
+		return false
+	v.ingresso = da_dove[0]                     # se chi gioca sta guardando il primo, si entra dal secondo
+	var qui: Vector3 = _partenza(b, v)
 	var scortati: bool = _rifai(b, i, v, x, liberi).y > 0
 	var a: Vector3 = b.luogo(StringName(v.bersagli[0]))
 	var verso: Vector3 = Vector3(a.x - qui.x, 0.0, a.z - qui.z).normalized()
@@ -227,6 +232,8 @@ func _scegli(b: Battaglia, x: Dictionary, parte: String, di_nascosto: bool) -> V
 	v.id = id
 	v.parte = parte
 	v.bersagli = _contro(b, x)
+	if x.has("dal_largo"):
+		v.ingresso = _ingressi(x)[0]
 	v.ponte = &"" if x.has("dal_largo") else ponte_libero(b, x["da"], di_nascosto)
 	return null if v.bersagli.is_empty() or (v.ponte == &"" and not x.has("dal_largo")) else v
 
@@ -285,7 +292,11 @@ func compito(b: Battaglia, x: Dictionary, v: Volo) -> Dictionary:
 
 ## il punto dello scenario vicino a cui sta il suo ponte, o quello da cui è entrato: chi ha finito torna lì
 func casa(v: Volo) -> String:
-	return _voce(v.parte, v.id)["dal_largo"] if v.ponte == &"" else dati["case"][String(v.ponte)]
+	return v.ingresso if v.ponte == &"" else dati["case"][String(v.ponte)]
+
+
+static func _ingressi(x: Dictionary) -> Array:
+	return x["dal_largo"] if x["dal_largo"] is Array else [x["dal_largo"]]
 
 
 func _partenza(b: Battaglia, v: Volo) -> Vector3:
