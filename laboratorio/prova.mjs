@@ -232,7 +232,7 @@ await prova('ciò che la barra aggiunge a una missione è leggibile dal gioco, i
 await prova('ogni impostazione si scrive, si rilegge e il gioco la accetta', () => {
   for (const id of ['op3-m1', 'op1-s1', 'op5-m1', 'op7-s2']) {
     const origine = missioneDi(id);
-    for (const [chiave, v] of [['ora', 21.5], ['tempo', 2.5], ['foschia', .7], ['vento_nodi', 20], ['vento_da', 90], ['bravura', 'asso'], ['quanti', 2], ['quanti', .5], ['attacchi', 4], ['contraerea', 2], ['benzina', 'no']]) {
+    for (const [chiave, v] of [['ora', 21.5], ['tempo', 2.5], ['foschia', .7], ['vento_nodi', 20], ['vento_da', 90], ['bravura', 'asso'], ['quanti', 2], ['quanti', .5], ['attacchi', 4], ['contraerea', 2], ['ricarica', '60'], ['benzina', 'no']]) {
       const d = structuredClone(origine), i = IMPOSTAZIONI.find(x => x.id === chiave);
       if (i.se && !i.se(d)) continue;
       i.metti(d, v, origine);

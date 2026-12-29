@@ -222,6 +222,9 @@ static func leggi(testo: String) -> Dictionary:
 	m["id"] = base                         # testi, voci e filmati sono quelli della missione di partenza
 	if d.get("nuova") == true:             # una partita nuova gioca con le regole di tutti (dati/volo/regole.json)
 		m["motore_comune"] = true
+		for i: Dictionary in m["inneschi"]:     # chi restava senza bombe perdeva: ora tornano (regola ricarica_s), e le bozze di prima non lo sanno
+			if i["id"] == "a_vuoto":
+				i["se"] = {"tipo": "tempo", "secondi": 1e6}
 	return m
 
 

@@ -98,23 +98,27 @@ func prova_chi_non_difende_perde_la_nave_e_l_aeroporto() -> void:
 		Bozza.chiudi()
 
 
-func prova_la_nave_si_affonda_e_con_la_bomba_sprecata_si_perde() -> void:
+## una bomba non basta (tiro.json «bombe_per_affondare»), e quella sprecata torna: la missione si può sempre vincere
+func prova_la_nave_si_affonda_e_la_bomba_sprecata_torna() -> void:
 	var b: Battaglia = _apri("affonda")
-	_aperta(b, "affonda")
-	_nemici_giu(b)
-	b.colpisci(&"bersaglio", b.giocatore.id)
-	_vola(b, ComandiVolo.new(), 30.0)
-	uguale(b.storia.esito, &"vittoria", "affondata la nave la missione non è vinta")
-	Bozza.chiudi()
-	b = _apri("affonda")
 	_aperta(b, "affonda")
 	_nemici_giu(b)
 	var comandi: ComandiVolo = ComandiVolo.new()
 	comandi.sgancio = true
-	_vola(b, comandi, 2.0)
+	_vola(b, comandi, 1.0)
 	comandi.sgancio = false
-	_vola(b, comandi, 60.0)
-	uguale(b.storia.esito, &"sconfitta", "sganciata l'unica bomba a vuoto la missione resta aperta per sempre")
+	uguale(b.giocatore.carico_rimasto, 0, "la bomba non è partita")
+	var dopo: float = b.regole["ricarica_s"]
+	_vola(b, comandi, dopo - 3.0)
+	uguale(b.giocatore.carico_rimasto, 0, "la bomba è tornata troppo presto")
+	_vola(b, comandi, 6.0)
+	uguale(b.giocatore.carico_rimasto, 1, "la bomba sprecata non torna")
+	uguale(b.storia.esito, &"", "si perde per una bomba sprecata")
+	b.colpisci(&"bersaglio", b.giocatore.id)
+	verifica(b.in_piedi(&"bersaglio"), "una bomba sola affonda la nave")
+	b.colpisci(&"bersaglio", b.giocatore.id)
+	_vola(b, ComandiVolo.new(), 30.0)
+	uguale(b.storia.esito, &"vittoria", "affondata la nave la missione non è vinta")
 	Bozza.chiudi()
 
 

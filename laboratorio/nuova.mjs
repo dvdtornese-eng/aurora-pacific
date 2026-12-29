@@ -273,14 +273,11 @@ export function nuovaMissione(modello, o, cat) {
     metti(avantiDestra(s, rotta, -6000, 0), alta, rotta);
     area(avantiDestra(s, rotta, -2500, 0), 13000);
     nemici(avantiDestra(s, rotta, 1500, 1200), Math.max(alta, 1500), (rotta + 180) % 360);
-    // finiti gli sganci e niente più in aria, con la nave a galla: non si può più vincere
-    doc.inneschi.push({ id: 'a_vuoto', se: { tipo: 'tutte', di: [{ tipo: 'evento', evento: 'SGANCIO', chi: 'giocatore', almeno: colpi }, { tipo: 'ordigni', gruppo: 'giocatore', al_massimo: 0 },
-      { tipo: 'vivi', gruppo: 'bersaglio', almeno: 1 }] }, allora: [{ tipo: 'fase', id: 'a_vuoto' }] });
     riesce = { tipo: 'vivi', gruppo: 'bersaglio', al_massimo: 0 };
-    fallisce = { tipo: 'una', di: [caduto, { tipo: 'dopo', innesco: 'a_vuoto', secondi: 3 }] };
+    fallisce = caduto;                  // finiti gli sganci non si perde: dopo un po’ sono di nuovo appesi (regola ricarica_s)
     segna = ['bersaglio'];
     testo = 'Affonda la nave nemica.';
-    briefing = [`In mare c’è ${laNave(tipo)} del nemico.`, siluro ? 'Scendi basso, va’ dritto e lancia il siluro.' : colpi === 1 ? 'Hai una bomba sola: non sprecarla.' : `Hai ${colpi} sganci: non sprecarli.`];
+    briefing = [`In mare c’è ${laNave(tipo)} del nemico.`, siluro ? 'Scendi basso, va’ dritto e lancia il siluro.' : 'Colpiscila con le bombe.', 'Finiti gli sganci, dopo poco ne hai altri.'];
     titolo = `Affonda ${laNave(tipo)} a`;
   } else if (fare === 'terra') {
     const cose = aTerra(nemica, [['hangar_caccia', -150], [parcheggiati(nemica), 20], [parcheggiati(nemica), 140], ['deposito_carburante', 300]]);
