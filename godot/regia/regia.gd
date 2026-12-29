@@ -412,7 +412,7 @@ func _da_dietro(t: Transform3D, delta: float) -> void:
 static func al_suolo(a: Aereo, alto: float) -> bool:
 	if not a.vivo or a.comandi.fuoco:
 		return false
-	if a.modello is Rullaggio:
+	if a.a_terra:          # non per nome di classe: `Rullaggio` si porterebbe dietro la battaglia prima della barra d'attesa
 		return true
 	return a.comandi.carrello and a.carrello > 0.5 and a.vel.length() < TERRA_PIANO and alto < TERRA_BASSO
 
@@ -493,6 +493,8 @@ func _alla_postazione(t: Transform3D, posti: Object, delta: float) -> void:
 
 
 func _suolo_vero(p: Vector3) -> float:
+	if Sessione.partita == null:
+		return 0.0
 	return maxf(0.0, Sessione.partita.mondo.quota_suolo(p.x, p.z))
 
 

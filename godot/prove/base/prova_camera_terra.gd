@@ -18,5 +18,5 @@ func prova_quando_la_camera_scende() -> void:
 	a.comandi.fuoco = false
 	a.comandi.carrello = false
 	verifica(not Regia.al_suolo(a, 20.0), "a carrello dentro no")
-	a.modello = Rullaggio.new()
+	a.a_terra = true
 	verifica(Regia.al_suolo(a, 0.0), "sulle ruote sì")
