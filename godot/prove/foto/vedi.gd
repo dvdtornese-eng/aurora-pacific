@@ -6,6 +6,7 @@ extends Node
 ## Con --accanto=akagi:900:260:40,tbf_midway:150:20:30 ogni foto parte da lì: metri dalla nave, dal gruppo o dal punto, metri sopra, gradi di lato;
 ## l'aereo va dritto verso di lui.
 ## Con --pulita niente strumenti: solo la scena, per le figure del menu.
+## Con --mappa dopo ogni foto anche quella della mappa a tutto schermo (solo Battaglia aperta).
 ## Con --ripresa gioca la missione fino in fondo e fotografa la giocata migliore, una foto ogni 4 fotogrammi (bastano 10 al secondo: --passo 10).
 
 var _opzioni: Dictionary[String, String] = {}
@@ -98,6 +99,13 @@ func _ready() -> void:
 		while b.secondi() < float(quando):
 			await get_tree().process_frame
 		await _foto("volo-" + quando)
+		if _opzioni.has("mappa"):                 # la mappa a tutto schermo della Battaglia aperta
+			var iv: InterfacciaVolo = s.pezzi[&"interfaccia"]
+			iv.apri_mappa()
+			for i: int in 20:
+				await get_tree().process_frame
+			await _foto("mappa-" + quando)
+			iv.chiudi_mappa()
 	if _opzioni.has("filtri") or not _opzioni.has("solo_volo"):
 		await _modo_foto(s)
 	get_tree().quit()
