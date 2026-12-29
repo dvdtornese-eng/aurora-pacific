@@ -141,7 +141,7 @@ func integrita(p: Sagome.Parte, lato: int = 0) -> float:
 ## Un proiettile entra nella parte `prima` nel punto `entra` andando verso `verso` (assi dell'aereo). Attraversa le parti
 ## in fila: le corazze lo fermano, gli esplosivi scoppiano alla prima. `relativa` = velocità d'urto in m/s.
 func colpo(a: Aereo, prima: int, entra: Vector3, verso: Vector3, w: Armi.Arma, relativa: float, letalita: float,
-		attaccante: int, eventi: Eventi, caso: Caso) -> void:
+		attaccante: int, eventi: Eventi, caso: Caso, solo_segno: bool = false) -> void:
 	if not presente():
 		return
 	colpi_presi += 1
@@ -163,7 +163,7 @@ func colpo(a: Aereo, prima: int, entra: Vector3, verso: Vector3, w: Armi.Arma, r
 	if materiale == Eventi.Materiale.METALLO:
 		eventi.aggiungi(Eventi.Tipo.SCINTILLE, mondo_punto, mondo_verso.bounce(mondo_normale), a.vel, a.id, w.energia / 45000.0,
 				p_prima, sagoma.lato[prima], materiale, attaccante, mondo_normale)
-	if intoccabile:
+	if intoccabile or solo_segno:       # solo_segno: si vede e si sente, il danno lo decide chi chiama (Esposizione)
 		return
 
 	if w.raggio_scoppio > 0.0:

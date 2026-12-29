@@ -406,6 +406,7 @@ func _appendi() -> void:
 
 func disegna(f: float, delta: float) -> void:
 	super(f, delta)
+	_muovi_carrello(delta)
 	if _volo_a.length_squared() > 0.5 and _volo_b.length_squared() > 0.5:
 		_volo = _volo_a.slerp(_volo_b, f)
 
@@ -417,10 +418,6 @@ func assetto_volo() -> Quaternion:
 func _anima(delta: float) -> void:
 	var a: Aereo = mezzo as Aereo
 	_gira_eliche(a.giri * GIRI_MAX, delta, (a.danni as Danni).motore_fermo if a.danni is Danni else 0)
-	var giu: float = 1.0 if a.comandi.carrello or a.secondi_carrello <= 0.0 else 0.0
-	if _carrello != giu:
-		_carrello = move_toward(_carrello, giu, delta / maxf(a.secondi_carrello, 0.1))
-		_mostra_carrello()
 	if not minuta:
 		return
 	var voluti: Vector4 = Vector4(a.comandi.rollio, a.comandi.beccheggio, a.comandi.imbardata, a.comandi.flap)
@@ -456,6 +453,15 @@ func _anima(delta: float) -> void:
 func _gira(parte: StringName, asse: Vector3, angolo: float) -> void:
 	if _parti.has(parte):
 		_parti[parte].basis = _riposo[parte] * Basis(asse, angolo)
+
+
+## il carrello si muove anche per chi nessuno inquadra: fermato lì (vedi Quadro), un nemico decollato tornava in vista a ruote giù
+func _muovi_carrello(delta: float) -> void:
+	var a: Aereo = mezzo as Aereo
+	var giu: float = 1.0 if a.comandi.carrello or a.secondi_carrello <= 0.0 else 0.0
+	if _carrello != giu:
+		_carrello = move_toward(_carrello, giu, delta / maxf(a.secondi_carrello, 0.1))
+		_mostra_carrello()
 
 
 ## l'animazione «carrello» del modello va da tutto su (inizio) a tutto giù (fine)
