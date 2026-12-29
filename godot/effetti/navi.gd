@@ -243,11 +243,12 @@ func _va_giu(s: Stato) -> void:
 		s.schiuma_a = ora + _passo_schiuma
 		_caso.seed = hash([s.chi, roundi(ora * 60.0)])
 		var fianco: float = (1.0 if _caso.randf() > 0.5 else -1.0) * n.larga() * 0.55
-		chiazze.sul_mare(_sul_mare(s, fianco, _caso.randf_range(-0.42, 0.42) * n.lunga()), _caso.randf_range(11.0, 19.0), 26.0, 0.0 if s.come == &"sotto" else 0.25)
+		chiazze.sul_mare(_sul_mare(s, fianco, _caso.randf_range(-0.42, 0.42) * n.lunga()), _caso.randf_range(11.0, 19.0) * lerpf(1.0, 1.7, n.allagamento), 26.0, 0.0 if s.come == &"sotto" else 0.25)
 	if ora >= s.bolle_a and (n.allagamento > 0.25 or s.come == &"sotto"):
 		_caso.seed = hash([s.chi, roundi(ora * 60.0), 1])
-		s.bolle_a = ora + _caso.randf_range(5.0, 8.0)
-		_ribolle(s, lerpf(0.7, 1.3, n.allagamento), _caso.randf_range(-0.40, 0.40))
+		# più lo scafo va sotto, più aria esce: negli ultimi secondi il mare intorno bolle
+		s.bolle_a = ora + _caso.randf_range(5.0, 8.0) * lerpf(1.0, 0.5, n.allagamento)
+		_ribolle(s, lerpf(0.7, 1.9, n.allagamento), _caso.randf_range(-0.40, 0.40))
 
 
 # è andata: l'aria che risale, la chiazza larga, la nafta che brucia ancora un po'
@@ -258,7 +259,7 @@ func _sparisce(s: Stato) -> void:
 	if s.come == &"":
 		return
 	for i: int in 3:
-		_ribolle(s, 1.5 - 0.3 * absf(i - 1.0), (i - 1) * 0.26)
+		_ribolle(s, 2.0 - 0.4 * absf(i - 1.0), (i - 1) * 0.26)
 	if s.come == &"sotto":
 		chiazze.sul_mare(s.pos, 24.0, 60.0)
 		return
@@ -279,15 +280,16 @@ func _ribolle(s: Stato, quanto: float, lungo: float) -> void:
 	chiazze.sul_mare(p, 15.0 * quanto, 30.0)
 
 
-# l'acqua sul fuoco: due sbuffi di vapore bianco, e le fiamme non ci sono più
+# l'acqua sul fuoco: un velo di vapore largo quanto il fuoco (tutti nello stesso punto erano una palla di cotone), e le fiamme non ci sono più
 func _soffoca(s: Stato, k: int) -> void:
 	if k < 0 or k >= s.fuochi.size() or s.nodo == null:
 		return
 	var rid: RID = s.nodo.multimesh.get_rid()
 	var posti: int = Scoppi.SBUFFI_AEREO - FIAMME * focolai
 	var p: Vector3 = _sulla_nave(s, s.fuochi[k].locale) if is_instance_valid(s.vista) else s.pos
-	for i: int in 4:
-		scoppi.sbuffo(rid, s.n % posti, VAPORE, Vector3(p.x + 2.5 * cos(i * 2.1), maxf(p.y, 0.5), p.z + 2.5 * sin(i * 2.1)), Vector3(cos(i * 2.1), 5.0, sin(i * 2.1)), Mondo.tempo + 0.25 * i, s.fuochi[k].forza, 1.0, fposmod(i * 0.37, 1.0))
+	for i: int in 6:
+		var largo: float = (1.5 + 1.3 * i) * s.fuochi[k].forza
+		scoppi.sbuffo(rid, s.n % posti, VAPORE, Vector3(p.x + largo * cos(i * 2.1), maxf(p.y, 0.5), p.z + largo * sin(i * 2.1)), Vector3(cos(i * 2.1), 5.5 - 0.6 * i, sin(i * 2.1)), Mondo.tempo + 0.45 * i, s.fuochi[k].forza, 1.0, fposmod(i * 0.37, 1.0))
 		s.n += 1
 	s.fumo_fino = maxf(s.fumo_fino, Mondo.tempo + 7.0)
 	s.fuochi.remove_at(k)
