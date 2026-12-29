@@ -24,7 +24,7 @@
  "scena": "res://mezzi/navi/sdakota/sdakota.tscn",
  "dal": "1942-03-20",
  "al": "1945-08-15",
- "licenza": "meshy",
+ "licenza": "cc0",
  "triangoli": {
   "vicino": 79152,
   "lontano": 5800

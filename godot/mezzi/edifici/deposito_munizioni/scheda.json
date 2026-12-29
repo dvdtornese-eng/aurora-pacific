@@ -11,7 +11,7 @@
  "scatola": [
   [
    -15.895,
-   -0.0,
+   0.0,
    -10.498
   ],
   [
@@ -23,11 +23,11 @@
  "scena": "res://mezzi/edifici/deposito_munizioni/deposito_munizioni.tscn",
  "dal": "1941-12-07",
  "al": "1944-02-01",
- "licenza": "meshy",
+ "licenza": "cc0",
  "triangoli": {
-  "vicino": 11337,
-  "lontano": 510,
-  "rovina": 10801
+  "vicino": 10078,
+  "lontano": 504,
+  "rovina": 10899
  },
  "texture_px": 2048,
  "uso": "Bersaglio di op1-m3 (Roi): piazzole di sacchi di sabbia piene di casse, all'aperto. Rovina: saltato in aria.",
@@ -38,8 +38,7 @@
  "lontano_da": 700,
  "punti": {},
  "da_rifare": [
-  "Quello vero di Roi non lo conosco: qui è un deposito all'aperto verosimile.",
-  "Le casse vengono da un originale con scritte americane del 1943, scolorite dalla tinta."
+  "Quello vero di Roi non lo conosco: qui è un deposito all'aperto verosimile."
  ],
  "fonti": {
   "misure": "[DA VERIFICARE]",

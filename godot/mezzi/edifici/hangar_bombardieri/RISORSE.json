@@ -2,16 +2,16 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "«Industrial Hangar at Dawn», creato con Meshy, file del Mac di Davide del 15/11/2026; originale di 1,7 milioni di triangoli, fuori dal repository; autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]",
-   "autore": "Autore non trovato; modello creato con Meshy",
-   "licenza": "meshy",
-   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): via la porta a ribalta, gli scaffali e la scala moderni; misure, riduzione, copia da lontano. La rovina è lo stesso modello tagliato e piegato."
+   "origine": "«Industrial Aircraft Hangar» di federic20, il modello di mezzi/edifici/hangar_caccia (https://www.meshy.ai/posts/019f3fd0-23bb-74dc-96f5-d0e8aa61ea87, CC0)",
+   "autore": "federic20 (Community di Meshy)",
+   "licenza": "cc0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/pezzi_liberi.py e prepara_edificio.py): via le officine di lato (il muro dietro è la copia del tratto col portone) e gli stipiti del portone, campata allargata e accorciata alle misure di prima, lamiere ondulate e ruggine, copia da lontano. La rovina è lo stesso modello tagliato e piegato."
   },
   {
    "file": "*.webp",
-   "origine": "Dettaglio dell'originale di Meshy; tinte, lamiere, sporco e bruciature dati dallo script",
-   "autore": "Autore non trovato; modello creato con Meshy",
-   "licenza": "meshy"
+   "origine": "Immagini degli stessi modelli; tinte, sporco e bruciature dati dallo script",
+   "autore": "federic20 (Community di Meshy)",
+   "licenza": "cc0"
   }
  ]
 }
