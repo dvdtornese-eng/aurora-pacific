@@ -91,7 +91,8 @@ Posizioni in metri `[x, z]` (x est, z sud), quote in `[x, quota, z]`, rotte in g
   parte del loro ponte più vicino, e solo se è a galla.
 - Niente battaglia dipinta sullo sfondo, qui e in tutto il gioco (`prova_niente_finto.gd`): ciò che si vede si può colpire.
 - Le flotte restano a circa 6 km o più una dall'altra, oltre la portata dei pezzi grossi (5,5 km): fino al 25/12 erano 9, Davide le ha volute «un po' più vicine». Dalla partenza la prima portaerei nemica è a 2,6 km (americani) e a 9,4 km (giapponesi). Le distanze sono molto più corte di quelle vere, che erano di centinaia di chilometri [scelta di gioco].
-- Nessun momento vuoto: mai più di 6 secondi senza un nemico entro 2,5 km.
+- Nessun momento vuoto: mai più di 6 secondi senza un nemico entro 2,5 km. E se per 8 secondi non c'è nessuno con cui battersi (un aereo entro 1 km o che ci
+  arriva in 10 s, una nave nemica a tiro) qualcuno gli viene incontro, di fronte: chi insegue da dietro non raggiunge chi vola dritto.
 - Chi non è vicino a nessuno si calcola più di rado (gruppi oltre 5 km, navi oltre 4,5): 3-4 ms a passo con 28 navi e 26 aerei su questo computer; su un
   iPhone vero [DA VERIFICARE].
 - Lo sbarco giapponese a Midway era previsto e non avvenne: qui c'è perché si possa fermare [scelta di gioco]. Fonti della composizione: `fonti` nel file.

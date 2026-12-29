@@ -361,7 +361,8 @@
 	const LARGO = 1280, TIPI_VIDEO = ['video/mp4;codecs=avc1.42E028,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
 	const tipoVideo = typeof MediaRecorder === 'function' && HTMLCanvasElement.prototype.captureStream ? TIPI_VIDEO.find((x) => MediaRecorder.isTypeSupported(x)) : undefined;
 	const alloSpeaker = new Set();
-	let ripresa = null, filmato = null;
+	let ripresa = null, filmato = null, toccoVisto = null;
+	const aOgniVsync = window.requestAnimationFrame.bind(window);      // senza il ritmo fisso: serve a ?misura=1
 	if (Vero && tipoVideo) {
 		const collega = AudioNode.prototype.connect;
 		AudioNode.prototype.connect = function (a, ...r) {
@@ -370,7 +371,7 @@
 		};
 	}
 	// il gioco passa di qui: al ritmo voluto, e dopo ogni suo giro la copia per il video
-	window.requestAnimationFrame = aRitmo(window.requestAnimationFrame.bind(window), (ora) => { if (ripresa) ripresa.copia(ora); });
+	window.requestAnimationFrame = aRitmo(aOgniVsync, (ora) => { if (ripresa) ripresa.copia(ora); if (toccoVisto) toccoVisto(); });
 	const giraVideo = () => {
 		const giu = Math.min(1, LARGO / Math.max(tela.width, tela.height)), pari = (n) => Math.round(n * giu / 2) * 2;      // H.264 vuole misure pari
 		const piccola = document.createElement('canvas');
@@ -566,6 +567,8 @@
 	class SenzaAccesso extends Error {}
 	class Superata extends Error {}                 // quel pezzo sul server non c'è più: questa pagina è di una versione vecchia
 
+	let superata = false;                           // versione nuova uscita a volo aperto: si riapre quando il volo è finito
+
 	/** si riapre da sola con la versione nuova; se è appena successo e non è bastato, è un guasto come gli altri */
 	function rinnova() {
 		let ultima = 0;
@@ -721,7 +724,7 @@
 			statoPacchetti[nome] = 2;
 		}).catch((e) => {
 			console.error('pacchetto ' + nome + ': ' + e.message);
-			if (e instanceof Superata) rinnova();
+			if (e instanceof Superata) { if (fase === 'volo') superata = true; else rinnova(); }   // non sotto le mani di chi vola
 			// sessione del sito scaduta a gioco aperto: «riprova» dal gioco non basterebbe mai, serve rientrare
 			else if (e instanceof SenzaAccesso) guasto(t('accesso'), t('entra'), entra);
 			statoPacchetti[nome] = -1;
@@ -777,6 +780,15 @@
 		const info = gl && gl.getExtension('WEBGL_debug_renderer_info');
 		const scheda = gl ? gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) : '?';
 		let tempi = [], prima = performance.now(), ultima = prima, peggio = 0;
+		// dal dito al fotogramma che lo mostra (il vetro dello schermo ne aggiunge un po', uguale per tutti)
+		let tocco = 0;
+		const attese = [];
+		for (const tipo of ['touchstart', 'touchmove']) addEventListener(tipo, (e) => { tocco ||= e.timeStamp; }, { capture: true, passive: true });
+		toccoVisto = () => {                 // il gioco ha appena fatto un fotogramma, con dentro i tocchi arrivati fin qui
+			const da = tocco;
+			tocco = 0;
+			if (da && fase === 'volo') aOgniVsync((ora) => { attese.push(ora - da); if (attese.length > 120) attese.shift(); });
+		};
 		const passo = (ora) => {
 			tempi.push(ora - prima);
 			prima = ora;
@@ -786,7 +798,9 @@
 				peggio = Math.max(peggio, tempi[tempi.length - 1]);
 				riquadro.textContent = fps.toFixed(0) + ' fps · 95%: ' + lento.toFixed(0) + ' ms · peggiore ' + peggio.toFixed(0) + ' ms · ' + fase + '\n'
 					+ tela.width + '×' + tela.height + ' · ' + punto().mega + ' MB · ' + String(scheda).slice(0, 34) + '\n' + config.versione;
-				window.__misura = { fps, lento, peggio };
+				const messe = [...attese].sort((a, b) => a - b), tocchi = messe.length ? Math.round(messe[messe.length >> 1]) : 0;
+				if (tocchi) riquadro.textContent += '\ntocco → schermo ' + tocchi + ' ms · 95%: ' + Math.round(messe[Math.floor(messe.length * 0.95)]) + ' ms';
+				window.__misura = { fps, lento, peggio, tocchi };
 				ultima = ora; tempi = [];
 			}
 			quadro(passo);
@@ -818,7 +832,7 @@
 		onPrint: (...a) => {
 			console.log(...a);
 			const scena = /^SCENA (\w+)/.exec(a.join(' '));
-			if (scena) { segna(scena[1]); scenaMisurata(scena[1]); alzaIlSipario(); }
+			if (scena) { segna(scena[1]); scenaMisurata(scena[1]); alzaIlSipario(); if (superata && scena[1] !== 'volo') rinnova(); }
 		},
 	});
 	/** il gioco è pronto lì sotto: video e barra se ne vanno in dissolvenza */

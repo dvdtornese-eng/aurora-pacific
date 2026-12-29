@@ -10,7 +10,7 @@ extends RefCounted
 ##    missione, e così segni, radio e guida lo mostrano. Con `facoltativi` chi gioca ne fa quanti ne vuole: quello a cui non ha badato si
 ##    chiude in silenzio, e se ne va lontano il fronte gli propone qualcosa di più vicino;
 ##  - navi con `presa`: all'inizio bruciano già, la battaglia era cominciata prima;
-##  - nessun momento vuoto: se attorno a chi gioca non c'è un nemico per qualche secondo, dal ponte nemico più vicino qualcuno viene a cercarlo;
+##  - nessun momento vuoto: se chi gioca non ha nessuno con cui battersi per qualche secondo, dalle portaerei nemiche qualcuno gli viene incontro;
 ##  - equilibrio: chi sta perdendo riceve di più. I punti si contano qui.
 ## Lo stato sta tutto nei campi con un tipo: un ritratto della partita (Copia) riparte identico. `dati` viene dalla missione e non si tocca.
 
@@ -20,6 +20,11 @@ const ARIA_MAX: int = 17               ## aerei in volo tutti insieme, chi gioca
 const VUOTO_ENTRO: float = 2400.0      ## m: più lontano un nemico è un puntino
 const VUOTO_S: float = 0.5             ## s senza nessuno prima che qualcuno venga a cercare chi gioca
 const RINCALZO_S: float = 6.0          ## s con un nemico solo: i prossimi partono già, così arrivano prima che finisca
+const ADDOSSO: float = 1000.0            ## m: entro qui ci si batte
+const ARRIVA_S: float = 10.0             ## s: chi ci arriva entro tanto conta come se ci fosse già
+const FERMO_S: float = 8.0               ## s senza nessuno con cui battersi, anche se qualcuno si vede lontano, prima che ne parta un altro
+const INTANTO_S: float = 20.0            ## s dati a chi è appena partito per arrivare
+const DAVANTI_M: float = 4100.0          ## m: chi viene incontro parte da qui, dove è ancora due punti
 const FRA_CACCIA: float = 40.0           ## s fra un «Caccia in arrivo!» e l'altro
 const POSTI_CACCIA: int = 3            ## aerei tenuti da parte per chi viene a cercare chi gioca
 const FRA_RADIO: float = 5.0           ## s
@@ -66,6 +71,8 @@ var fine: Array[String] = []                    ## le ultime cose riuscite, per 
 var _colpo: float = -INF                        ## s: l'ultimo punto fatto
 var _visto: float = -VUOTO_S                    ## s: l'ultima volta che c'era un nemico vicino. Appena aperti gli occhi ce n'è già
 var _in_tanti: float = 0.0                      ## s: l'ultima volta che ce n'erano almeno due
+var _alle_prese: float = 0.0                    ## s: l'ultima volta che aveva qualcuno con cui battersi
+var _mandati: float = -INF                      ## s: l'ultima volta che qualcuno è partito a cercarlo
 var _caccia_al: float = -INF                    ## s: l'ultimo «Caccia in arrivo!»
 var _vuoto_da: float = 0.0                      ## s: da quando non ha più niente da sganciare
 var _radio_al: float = -INF
@@ -214,7 +221,13 @@ func _manda(b: Battaglia, v: Dictionary) -> bool:
 	var centro: Vector3 = b.giocatore.pos
 	centro.y = minf(centro.y, dati.get("quota_massima_m", INF))
 	var da: Vector3 = ponte.punto(0.0, 0.0) - centro
-	var p: Vector3 = Riserve.posto(b, centro, v["m"], rad_to_deg(Numeri.arcotan2(da.x, -da.z)), v.get("largo", 50.0), v["su"], caso)
+	var m: float = v["m"]
+	var largo: float = v.get("largo", 50.0)
+	if v.get("incontro", false):                   # da dietro o di fianco chi vola dritto non si raggiunge: gli si va incontro
+		da = b.giocatore.avanti()
+		m = DAVANTI_M
+		largo = 35.0
+	var p: Vector3 = Riserve.posto(b, centro, m, rad_to_deg(Numeri.arcotan2(da.x, -da.z)), largo, v["su"], caso)
 	if is_inf(p.x):
 		return false
 	Riserve.rifai(b, nome, {"quanti": n, "esperienza": esperienza(nostro)})
@@ -237,22 +250,40 @@ func _nessun_vuoto(b: Battaglia, t: float) -> void:
 		_visto = t
 	if vicini > 1:
 		_in_tanti = t
-	if t - _visto < VUOTO_S and t - _in_tanti < RINCALZO_S:
+	if _si_batte(b):
+		_alle_prese = t
+	var pochi: bool = t - _visto >= VUOTO_S or t - _in_tanti >= RINCALZO_S
+	if not pochi and (t - _alle_prese < FERMO_S or t - _mandati < INTANTO_S):
 		return
 	for x: String in c["gruppi"]:
 		var nome: StringName = StringName(x)
 		if b.gruppi[nome].in_volo:                 # ci sono ma si sono persi per strada: si richiamano da un'altra parte
 			Riserve.congeda(b, nome)
-		var come: Dictionary = c.merged({"gruppo": x})
+		var come: Dictionary = c.merged({"gruppo": x, "incontro": not pochi})
 		if t <= 1.0:                               # il volo si apre adesso: davanti c'è già chi affrontare, senza dieci secondi di mare
 			come.merge(c.get("subito", {}), true)
 		if Riserve.pronto(b, nome) and _manda(b, come):
 			_visto = t
 			_in_tanti = t
+			_mandati = _mandati if pochi else t
 			if t > 1.0 and t - _caccia_al > FRA_CACCIA:      # detto ogni volta sembra un disco
 				_caccia_al = t
 				parla(b, c.get("radio", []), t)
 			return
+
+
+## c'è qualcuno con cui battersi: un aereo addosso o che ci arriva fra poco, o una nave a tiro. Un caccia a due chilometri che gli va dietro senza
+## raggiungerlo, o uno che scappa, è come se non ci fosse: in scorta passavano novanta secondi così (28/12)
+func _si_batte(b: Battaglia) -> bool:
+	var io: Aereo = b.giocatore
+	for a: Aereo in b.aerei:
+		if not a.vivo or a.squadra == io.squadra or a.modello is Rullaggio:
+			continue
+		var d: Vector3 = a.pos - io.pos
+		var l: float = d.length()
+		if l < ADDOSSO or (l < VUOTO_ENTRO * 2.0 and l + d.dot(a.vel - io.vel) / maxf(l, 1.0) * ARRIVA_S < ADDOSSO):
+			return true
+	return b.navi.any(func(n: Nave) -> bool: return n.squadra != io.squadra and not n.affonda and Compiti.piano(n.pos, io.pos) < ADDOSSO * 1.5)
 
 
 ## finite le bombe, dopo un po' ne ha altre appese: in una battaglia senza fine non si torna alla base

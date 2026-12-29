@@ -43,6 +43,7 @@ const DI_FIANCO: float = -0.30        ## in piedi la prima schermata guarda l'ae
 const BECCHEGGIO_MIN: float = 0.02
 const BECCHEGGIO_MAX: float = 0.52
 const FINTO: Vector3 = Vector3(12.5, 3.6, 10.0)   ## l'ingombro che si inquadra a sala vuota
+const ARIA_ELICA: float = 0.012       ## frazione dello schermo fra la punta di una pala e il bordo, quando l'aereo si guarda intero
 
 ## quello che l'attesa ha già costruito per il menu, aereo compreso; chi lo prende lo toglie da qui
 static var pronto: HangarScena = null
@@ -444,15 +445,15 @@ static func assi(a: float, p: float) -> Basis:
 
 
 ## Distanza e spostamento per cui tutti i punti stanno nel riquadro (frazioni dello schermo). Torna (x, y, distanza).
-static func adatta(punti: PackedVector3Array, centro: Vector3, b: Basis, r: Rect2, tv: float, aspetto: float, fissa: float = 0.0, almeno: float = 0.0) -> Vector3:
+## `altri` sono punti con un riquadro loro (le punte delle eliche, che possono uscire dal riquadro ma non dallo schermo).
+static func adatta(punti: PackedVector3Array, centro: Vector3, b: Basis, r: Rect2, tv: float, aspetto: float, fissa: float = 0.0, almeno: float = 0.0,
+		altri: PackedVector3Array = PackedVector3Array(), r_altri: Rect2 = Rect2()) -> Vector3:
 	var th: float = tv * aspetto
-	var sinistra: float = r.position.x * 2.0 - 1.0
-	var destra: float = r.end.x * 2.0 - 1.0
-	var alto: float = 1.0 - r.position.y * 2.0
-	var basso: float = 1.0 - r.end.y * 2.0
+	var gruppi: Array = _gruppi(punti, r, altri, r_altri)
 	var minima: float = 1.0
-	for p: Vector3 in punti:
-		minima = maxf(minima, (p - centro).dot(b.z) + 1.0)
+	for g: Array in gruppi:
+		for p: Vector3 in g[0]:
+			minima = maxf(minima, (p - centro).dot(b.z) + 1.0)
 	var da: float = minima
 	var a: float = minima + 300.0
 	var esito: Vector3 = Vector3.ZERO
@@ -462,16 +463,22 @@ static func adatta(punti: PackedVector3Array, centro: Vector3, b: Basis, r: Rect
 		var x1: float = INF
 		var y0: float = -INF
 		var y1: float = INF
-		for p: Vector3 in punti:
-			var q: Vector3 = p - centro
-			var w: float = maxf(0.5, d - q.dot(b.z))
-			var qx: float = q.dot(b.x)
-			var qy: float = q.dot(b.y)
-			x0 = maxf(x0, qx - destra * th * w)
-			x1 = minf(x1, qx - sinistra * th * w)
-			y0 = maxf(y0, qy - alto * tv * w)
-			y1 = minf(y1, qy - basso * tv * w)
-		esito = Vector3((x0 + x1) * 0.5, (y0 + y1) * 0.5, d)
+		var suo: Vector2 = Vector2.ZERO    # dove starebbe la camera coi soli `punti`
+		for i: int in gruppi.size():
+			var bordi: Vector4 = gruppi[i][1]
+			for p: Vector3 in gruppi[i][0]:
+				var q: Vector3 = p - centro
+				var w: float = maxf(0.5, d - q.dot(b.z))
+				var qx: float = q.dot(b.x)
+				var qy: float = q.dot(b.y)
+				x0 = maxf(x0, qx - bordi.y * th * w)
+				x1 = minf(x1, qx - bordi.x * th * w)
+				y0 = maxf(y0, qy - bordi.z * tv * w)
+				y1 = minf(y1, qy - bordi.w * tv * w)
+			if i == 0:
+				suo = Vector2((x0 + x1) * 0.5, (y0 + y1) * 0.5)
+		# gli altri la spostano solo di quanto serve
+		esito = Vector3(clampf(suo.x, x0, x1) if x0 <= x1 else (x0 + x1) * 0.5, clampf(suo.y, y0, y1) if y0 <= y1 else (y0 + y1) * 0.5, d)
 		if fissa > 0.0:
 			break
 		if x0 <= x1 and y0 <= y1:
@@ -479,12 +486,26 @@ static func adatta(punti: PackedVector3Array, centro: Vector3, b: Basis, r: Rect
 		else:
 			da = d
 	if fissa <= 0.0:
-		esito = adatta(punti, centro, b, r, tv, aspetto, maxf(a, almeno))
+		esito = adatta(punti, centro, b, r, tv, aspetto, maxf(a, almeno), 0.0, altri, r_altri)
 	return esito
 
 
+## ogni insieme di punti col suo riquadro, già in coordinate di schermo da -1 a 1: (sinistra, destra, alto, basso)
+static func _gruppi(punti: PackedVector3Array, r: Rect2, altri: PackedVector3Array, r_altri: Rect2) -> Array:
+	var esito: Array = [[punti, _bordi(r)]]
+	if not altri.is_empty():
+		esito.append([altri, _bordi(r_altri)])
+	return esito
+
+
+static func _bordi(r: Rect2) -> Vector4:
+	return Vector4(r.position.x * 2.0 - 1.0, r.end.x * 2.0 - 1.0, 1.0 - r.position.y * 2.0, 1.0 - r.end.y * 2.0)
+
+
 ## il campo visivo verticale (in gradi) con cui, a distanza fissa, i punti stanno nel riquadro
-static func _campo_per(punti: PackedVector3Array, centro: Vector3, b: Basis, r: Rect2, aspetto: float, d: float) -> float:
+static func _campo_per(punti: PackedVector3Array, centro: Vector3, b: Basis, r: Rect2, aspetto: float, d: float,
+		altri: PackedVector3Array = PackedVector3Array(), r_altri: Rect2 = Rect2()) -> float:
+	var gruppi: Array = _gruppi(punti, r, altri, r_altri)
 	var da: float = 0.05
 	var a: float = 1.6
 	for i: int in 16:
@@ -494,13 +515,15 @@ static func _campo_per(punti: PackedVector3Array, centro: Vector3, b: Basis, r: 
 		var x1: float = INF
 		var y0: float = -INF
 		var y1: float = INF
-		for p: Vector3 in punti:
-			var q: Vector3 = p - centro
-			var w: float = maxf(0.5, d - q.dot(b.z))
-			x0 = maxf(x0, q.dot(b.x) - (r.end.x * 2.0 - 1.0) * th * w)
-			x1 = minf(x1, q.dot(b.x) - (r.position.x * 2.0 - 1.0) * th * w)
-			y0 = maxf(y0, q.dot(b.y) - (1.0 - r.position.y * 2.0) * tv * w)
-			y1 = minf(y1, q.dot(b.y) - (1.0 - r.end.y * 2.0) * tv * w)
+		for g: Array in gruppi:
+			var bordi: Vector4 = g[1]
+			for p: Vector3 in g[0]:
+				var q: Vector3 = p - centro
+				var w: float = maxf(0.5, d - q.dot(b.z))
+				x0 = maxf(x0, q.dot(b.x) - bordi.y * th * w)
+				x1 = minf(x1, q.dot(b.x) - bordi.x * th * w)
+				y0 = maxf(y0, q.dot(b.y) - bordi.z * tv * w)
+				y1 = minf(y1, q.dot(b.y) - bordi.w * tv * w)
 		if x0 <= x1 and y0 <= y1:
 			a = tv
 		else:
@@ -526,15 +549,30 @@ func _dentro(p: Vector3) -> bool:
 
 ## l'aereo intero, o la parte su cui stringe la ripresa: gli stessi punti, avvicinati a quello che si guarda
 func _punti_ripresi() -> PackedVector3Array:
-	if is_equal_approx(_ora.z, 1.0) and _mira.is_zero_approx():
-		return _punti_larghi()
+	return _avvicinati(_punti_larghi())
+
+
+func _avvicinati(punti: PackedVector3Array) -> PackedVector3Array:
+	if punti.is_empty() or (is_equal_approx(_ora.z, 1.0) and _mira.is_zero_approx()):
+		return punti
 	var c: Vector3 = _centro()
-	return Transform3D(Basis.from_scale(Vector3.ONE * _ora.z), c + _mira - c * _ora.z) * _punti_larghi()
+	return Transform3D(Basis.from_scale(Vector3.ONE * _ora.z), c + _mira - c * _ora.z) * punti
+
+
+## le punte delle eliche, riprese come l'aereo
+func _pale_riprese() -> PackedVector3Array:
+	return _avvicinati(aereo.pale) if aereo != null else PackedVector3Array()
+
+
+## dove devono stare le pale: tutto lo schermo, meno un filo. Stringendo su un particolare il limite si allontana e non conta più
+func _riquadro_pale() -> Rect2:
+	var intero: float = smoothstep(0.7, 1.0, _ora.z)
+	return Rect2(Vector2.ZERO, Vector2.ONE).grow(-ARIA_ELICA).grow((1.0 - intero) * 4.0)
 
 
 func _larga(c: Vector3, b: Basis, r: Rect2) -> Vector3:
 	var lungo: float = maxf(_ingombro().size.x, _ingombro().size.z)
-	return adatta(_punti_ripresi(), c, b, r, tan(deg_to_rad(_campo(true)) * 0.5), _aspetto(), 0.0, lungo * 0.9 * _ora.z)
+	return adatta(_punti_ripresi(), c, b, r, tan(deg_to_rad(_campo(true)) * 0.5), _aspetto(), 0.0, lungo * 0.9 * _ora.z, _pale_riprese(), _riquadro_pale())
 
 
 func _stretta(c: Vector3, b: Basis, r: Rect2) -> Vector3:
@@ -611,9 +649,10 @@ func inquadra() -> void:
 			dove.y = clampf(dove.y, 0.6, l.w)
 		var punti: PackedVector3Array = _punti_stretti(c, b) if s > 0.5 else _punti_ripresi()
 		var r: Rect2 = _riq_vicino if s > 0.5 else _riq_largo
-		campo = clampf(_campo_per(punti, c, b, r, asp, d), campo, 100.0)
+		var pale: PackedVector3Array = PackedVector3Array() if s > 0.5 else _pale_riprese()
+		campo = clampf(_campo_per(punti, c, b, r, asp, d, pale, _riquadro_pale()), campo, 100.0)
 		# con il campo nuovo lo spostamento che centra l'aereo nel riquadro cambia
-		var centrato: Vector3 = adatta(punti, c, b, r, tan(deg_to_rad(campo) * 0.5), asp, d)
+		var centrato: Vector3 = adatta(punti, c, b, r, tan(deg_to_rad(campo) * 0.5), asp, d, 0.0, pale, _riquadro_pale())
 		var prova: Vector3 = c + b * centrato
 		if _dentro(prova):
 			dove = prova
