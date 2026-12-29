@@ -98,34 +98,22 @@ func imposta_esito(p: Partita) -> void:
 	if _letto:
 		return
 	_letto = true
-	_resoconto = p.resoconto()
-	vinta = p.esito == &"vittoria"
-	_abbandono = p.esito == &"abbandono"
-	_abbattuto = p.giocatore != null and not p.giocatore.vivo
-	_secondi = p.secondi()
+	var fatto: Dictionary = FineVolo.conta(p, missione)    # di solito è già contata: lo fa la regia appena il volo finisce
+	var dati: Dictionary = fatto["dati"]
+	_resoconto = fatto["resoconto"]
+	rapporto = fatto["rapporto"]
+	_ondate = fatto["ondate"]
+	_infinita = fatto["infinita"]
+	vinta = dati["vinta"]
+	_abbandono = not dati["finito"]
+	_abbattuto = dati["volte_abbattuto"] == 1
+	_secondi = dati["secondi"]
 	if p is Battaglia and (p as Battaglia).storia != null:
 		var veri: Dictionary = (p as Battaglia).storia.stati
 		for quale: String in veri:
 			_spunte[quale] = 1 if veri[quale] == &"riuscito" else (-1 if veri[quale] == &"fallito" else 0)
 	var id: String = id_missione()
 	_libero = Modi.ha(StringName(id))
-	var dati: Dictionary = {"missione": "" if _libero else id, "vinta": vinta, "finito": not _abbandono, "secondi": _secondi, "partita": p,
-		"difficile": str(missione.get("difficolta", Impostazioni.leggi("gioco/difficolta"))) == "difficile",
-		"volte_abbattuto": 1 if _abbattuto else 0}
-	if p.giocatore != null:
-		dati["aereo"] = String(p.giocatore.tipo)
-	if vinta:   # nelle missioni vincere è riuscire l'obiettivo della prima stella: vale anche se la partita non dice le stelle
-		dati["stelle"] = [true, false, false]
-	dati.merge(_resoconto, true)
-	dati["dati_missione"] = missione
-	dati["asso"] = AssiNemici.preso(p)
-	rapporto = Archivio.fine_missione(dati)
-	if id == "sopravvivenza":
-		_conta_le_ondate(p)
-	elif id == "atollo":
-		_infinita = _resoconto.get("infinita", {"punti": 0, "episodi": 0})
-		if rapporto.get("contato", false):
-			rapporto["primato"] = Archivio.fine_infinita(_infinita)
 	# con la campagna tutta aperta si va avanti anche senza aver vinto (Davide, 22/12: «in modo che posso scegliere tutti i quadri»)
 	_prossima = StatoCampagna.dopo(StringName(id)) if vinta or not StatoCampagna.graduale else &""
 	if _prossima == StringName(id) or _libero:
@@ -147,20 +135,6 @@ func imposta_esito(p: Partita) -> void:
 		if is_inside_tree() and PaginaWeb.ha_video():
 			tasto_video.visible = true
 			impagina()
-
-
-## la sopravvivenza ha i suoi punti e la sua classifica, con le regole del gioco di prima
-func _conta_le_ondate(p: Partita) -> void:
-	_ondate = ModoSopravvivenza.vinte((p as Battaglia).storia.scattati) if p is Battaglia else 0
-	if rapporto.get("contato", false):
-		var scelte: Dictionary = missione.get("scelte", {})
-		var sfida: String = scelte.get("sfida", "")
-		var punti: int = ModoSopravvivenza.punti(_resoconto, _ondate, sfida)
-		var primati: Dictionary = Archivio.fine_sopravvivenza({"punti": punti, "onda": _ondate, "aereo": String(p.giocatore.tipo) if p.giocatore != null else "",
-			"giorno": scelte.get("giorno", ""), "sfida": sfida})
-		rapporto["primato"] = primati["record"]
-		rapporto["primato_di_oggi"] = primati["oggi"]
-		rapporto["punti_ondate"] = punti
 
 
 func _principale() -> Button:

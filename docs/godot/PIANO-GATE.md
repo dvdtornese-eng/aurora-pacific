@@ -36,6 +36,7 @@ Scelta del pilota, traccianti, rifornimento a terra e posto di mitragliere sono 
 ## G5 account e salvataggi: provato contro il codice del sito in copia, manca il sito vero
 - **Si chiude quando:** accesso, salvataggio, statistiche e classifica funzionano sul sito vero, anche con linea che cade, sessione scaduta e cambio account.
 - **C’è:** accesso, salvataggio, statistiche e classifica provati col codice del sito in copia locale (password sbagliata, due apparecchi, sessione scaduta, linea che cade, cambio account, account disattivato). Nel browser: tornando nel gioco o col ritorno della linea si riallinea; uscire senza linea non finge; la sessione scaduta mentre scarica una missione chiede di rientrare.
+- **Rifatto il 28/12** (da unire): il volo si salva appena finisce; quello rimasto a metà (gioco chiuso in volo) conta al menu dopo; atterraggi, appontaggi e schianti ora si contano; un errore del server non fa più chiedere di rientrare.
 - **Manca:** [DA VERIFICARE] su tornil.it vero, da iPhone, con l’accesso di Davide. Il replay in classifica non c’è (lo chiedeva il piano di prima, non la direttiva).
 - **Chi:** «Salvare account e classifiche sul sito» (riaperto il 28/12).
 

@@ -125,6 +125,7 @@ func prova_dal_volo_al_rapporto() -> void:
 	p.esito = &"vittoria"
 	p.finita = true
 	Sessione.un_passo()
+	var alla_fine: float = p.secondi()      # poi si vola ancora qualche secondo: quelli non sono del volo
 	for i: int in 900:
 		if Sessione.in_ripresa() and (g.attuale as ScenaVolo).regia.filmato != null:
 			break
@@ -148,7 +149,7 @@ func prova_dal_volo_al_rapporto() -> void:
 		await g.scena_cambiata
 	await fotogrammi(4)
 	var d: SchermataDebriefing = g.attuale as SchermataDebriefing
-	verifica(d.vinta and is_equal_approx(d._secondi, p.secondi()), "il rapporto è della partita vera")
+	verifica(d.vinta and is_equal_approx(d._secondi, alla_fine), "il rapporto è della partita vera, col tempo alla fine del volo")
 	verifica(not Sessione.in_ripresa() and g._finale.migliore == null, "e la ripresa è finita")
 	uguale(Engine.time_scale, 1.0, "il tempo è quello normale")
 	Sessione.chiudi()

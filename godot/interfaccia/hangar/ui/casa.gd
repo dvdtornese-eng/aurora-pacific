@@ -6,11 +6,14 @@ extends Control
 signal vola
 signal voce(quale: StringName)   ## &"volo" (che cosa si vola: duelli, battaglie, sfida del giorno), &"campagna", &"scuola" (si parte subito), &"hangar", &"pilota", &"impostazioni"; nel browser &"esci", &"intero" e, per l'amministratore, &"studio"
 signal trascina(quanto: float)   ## il dito gira l'aereo, in radianti
+signal tocca_aereo              ## un tocco secco sulla scena, dove sta l'aereo
 
 const GRANDI: Array[Array] = [[&"campagna", "CAMPAIGN", "campagna"], [&"scuola", "SCHOOL", "scuola"], [&"volo", "BATTLES", "battaglie"], [&"hangar", "HANGAR", "hangar"]]
 const PICCOLI: Array[Array] = [[&"pilota", "PILOT", "pilota"], [&"impostazioni", "SETTINGS", "impostazioni"]]
 const SEGNI: String = "res://interfaccia/hangar/ui/segni/%s.svg"
 const LATO: float = 48.0                             ## punti: i tasti tondi in alto
+const RICHIAMO: float = 4.5                          ## secondi fra due lampi su VOLA
+const RICHIAMI: int = 6                              ## poi basta, finché non si torna su questa pagina
 
 var tasti: Dictionary[StringName, Button] = {}
 var tasto_vola: Button = KitMenu.pulsante("via")
@@ -29,6 +32,16 @@ var _nome_aereo: String = ""
 var _in_piedi: bool = false
 var _punto: float = 0.0               ## il punto di questa impaginazione: su tablet e computer è più grande (`punto_scena`)
 var _premuto: bool = false
+var _da_dove: Vector2                 # dove si è posato il dito, quanto ha camminato e da quando: per capire se è un tocco secco
+var _strada: float = 0.0
+var _quando: int = 0
+var lampo_vola: Riflesso = Riflesso.new(0.42, 0.09)   ## la luce che ogni tanto passa su VOLA
+var _richiamo: Timer = Timer.new()
+var _richiami: int = 0
+var conto_stelle: Label = KitMenu.etichetta("", TemaUI.AMBRA)   ## su CAMPAGNA: le stelle prese su tutte
+var _stella_conto: StellaUI = StellaUI.new(true, 12.0)
+var _pastiglia: Panel = Panel.new()
+var segno_oggi: Panel = Panel.new()   ## su BATTAGLIE: la sfida di oggi non è ancora stata volata
 
 
 func _init() -> void:
@@ -53,9 +66,32 @@ func _init() -> void:
 	tasto_volo.pressed.connect(func() -> void: voce.emit(&"volo"))
 	for c: Control in [_riga_volo, _sotto, _riga_aereo]:
 		tasto_volo.add_child(c)
+		c.add_theme_color_override("font_shadow_color", Color(TemaUI.NOTTE, 0.8))    # in regia sotto passa anche un'ala chiara
+		c.add_theme_constant_override("shadow_outline_size", 6)
 	add_child(tasto_vola)
 	tasto_vola.name = "Vola"
 	tasto_vola.pressed.connect(func() -> void: vola.emit())
+	tasto_vola.add_child(lampo_vola)
+	lampo_vola.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_richiamo.wait_time = RICHIAMO
+	_richiamo.timeout.connect(func() -> void:
+		_richiami += 1
+		if _richiami > RICHIAMI:
+			_richiamo.stop()
+		elif is_visible_in_tree():
+			lampo_vola.passa(0.8))
+	add_child(_richiamo)
+	_pastiglia.name = "Pastiglia"
+	_pastiglia.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tasti[&"campagna"].add_child(_pastiglia)
+	tasti[&"campagna"].add_child(_stella_conto)
+	conto_stelle.name = "Stelle"
+	tasti[&"campagna"].add_child(conto_stelle)
+	segno_oggi.name = "Oggi"
+	segno_oggi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tasti[&"volo"].add_child(segno_oggi)
+	for b: Button in tasti.values() + angoli.values() + [tasto_volo, tasto_vola]:
+		MosseUI.premi(b)
 
 
 func _tasto(quale: StringName, genere: String, segno: String) -> Button:
@@ -71,15 +107,27 @@ func _tasto(quale: StringName, genere: String, segno: String) -> Button:
 func mostra_studio() -> void:
 	if not angoli.has(&"studio"):
 		angoli[&"studio"] = _tasto(&"studio", "tondo", "studio")
+		MosseUI.premi(angoli[&"studio"])
 
 
 func _gesto(e: InputEvent) -> void:
 	var b: InputEventMouseButton = e as InputEventMouseButton
 	var m: InputEventMouseMotion = e as InputEventMouseMotion
 	if b != null and b.button_index == MOUSE_BUTTON_LEFT:
+		if b.pressed:
+			_da_dove = b.position
+			_strada = 0.0
+			_quando = Time.get_ticks_msec()
+		elif _premuto and _strada < 12.0 * _punto and Time.get_ticks_msec() - _quando < 450 and _sull_aereo(_da_dove):
+			tocca_aereo.emit()
 		_premuto = b.pressed
 	elif m != null and _premuto:
+		_strada += m.relative.length()
 		trascina.emit(-m.relative.x / KitMenu.punto(get_viewport()) * 0.0075)
+
+
+func _sull_aereo(dove: Vector2) -> bool:
+	return Rect2(riquadro.position * size, riquadro.size * size).has_point(dove)
 
 
 func aggiorna(nome_aereo: String) -> void:
@@ -89,6 +137,9 @@ func aggiorna(nome_aereo: String) -> void:
 
 ## i pezzi arrivano ognuno dal suo bordo, uno dopo l'altro. `ritardo` in secondi: all'apertura la camera ha qualche istante da sola
 func entra(ritardo: float = 0.0) -> void:
+	_richiami = 0
+	if is_inside_tree():
+		_richiamo.start()
 	var p: float = KitMenu.punto(get_viewport())
 	var dal_basso: Vector2 = Vector2(0.0, 46.0 * p)
 	MosseUI.entra(_titolo, Vector2(0.0, -34.0 * p), ritardo, 0.6)
@@ -148,10 +199,68 @@ func _scritte() -> void:
 	KitMenu.adatta(_riga_volo, _che_cosa(), TemaUI.voci(), 21.0, largo, p)
 	_riga_volo.position = Vector2(0.0, 3.0 * p)
 	_riga_volo.size = Vector2(largo, 27.0 * p)
-	KitMenu.adatta(_sotto, _dove(), TemaUI.note(), 14.0, dentro, p)
+	var da_prendere: String = _da_prendere()
+	_sotto.add_theme_color_override("font_color", TemaUI.SPENTO if da_prendere.is_empty() else TemaUI.AMBRA)
+	KitMenu.adatta(_sotto, _dove() if da_prendere.is_empty() else da_prendere, TemaUI.note(), 14.0, dentro, p)
 	_sotto.position = Vector2(0.0, 29.0 * p)
 	_sotto.size = Vector2(dentro, 20.0 * p)
 	KitMenu.adatta(tasto_vola, Traduzioni.t("FLY"), TemaUI.voci(), 34.0, tasto_vola.size.x - 24.0 * p, p)
+	_inviti(p)
+
+
+## invito a tornare: le stelle prese su quelle che ci sono, e un punto finché la sfida di oggi non è stata volata
+func _inviti(p: float) -> void:
+	var prese: int = 0
+	var missioni: Array[StringName] = SceltaVolo.campagna()
+	var carriera: Dictionary = Archivio.conto().leggi_carriera()     # una lettura sola: ogni lettura copia tutto
+	var fatte: Dictionary = RegoleCarriera.missioni(carriera)
+	for id: StringName in missioni:
+		for s: Variant in fatte.get(String(id), {}).get("stelle", []):
+			prese += 1 if int(s) > 0 else 0
+	var tessera: Button = tasti[&"campagna"]
+	conto_stelle.visible = prese > 0                     # «0 su 240» non invoglia nessuno
+	_stella_conto.visible = prese > 0
+	var testo: String = "%d/%d" % [prese, missioni.size() * 3]
+	KitMenu.adatta(conto_stelle, testo, TemaUI.note(), 11.0, tessera.size.x * 0.6, p)
+	var largo: float = conto_stelle.get_theme_font("font").get_string_size(testo, HORIZONTAL_ALIGNMENT_LEFT, -1, conto_stelle.get_theme_font_size("font_size")).x + 2.0 * p
+	# una pastiglia a cavallo del bordo di sopra: dentro la tessera coprirebbe il disegno
+	var alto: float = 16.0 * p
+	_pastiglia.size = Vector2(largo + 22.0 * p, alto)
+	_pastiglia.position = Vector2(tessera.size.x - _pastiglia.size.x - 3.0 * p, -alto * 0.45)
+	_pastiglia.visible = prese > 0
+	var fondo: StyleBoxFlat = StyleBoxFlat.new()
+	fondo.bg_color = TemaUI.NOTTE
+	fondo.set_corner_radius_all(int(alto * 0.5))
+	fondo.set_border_width_all(int(maxf(1.0, p)))
+	fondo.border_color = Color(TemaUI.AMBRA, 0.55)
+	_pastiglia.add_theme_stylebox_override("panel", fondo)
+	_stella_conto.custom_minimum_size = Vector2(12.0, 12.0) * p
+	_stella_conto.size = Vector2(12.0, 12.0) * p
+	_stella_conto.position = _pastiglia.position + Vector2(5.0 * p, 2.0 * p)
+	conto_stelle.size = Vector2(largo, alto)
+	conto_stelle.position = _pastiglia.position + Vector2(19.0 * p, 0.0)
+	var battaglie: Button = tasti[&"volo"]
+	var tondo: StyleBoxFlat = StyleBoxFlat.new()
+	tondo.bg_color = TemaUI.CIELO
+	tondo.set_corner_radius_all(int(5.0 * p))
+	segno_oggi.add_theme_stylebox_override("panel", tondo)
+	segno_oggi.size = Vector2(10.0, 10.0) * p
+	segno_oggi.position = Vector2(battaglie.size.x - 16.0 * p, 7.0 * p)
+	segno_oggi.visible = carriera.get("sopravvivenza", {}).get("giorno", {}).get("d", "") != ModoSopravvivenza.oggi()
+
+
+## la prima stella che manca alla missione scelta, se qualcuna c'è già: la si riprova per prenderla
+func _da_prendere() -> String:
+	if SceltaVolo.modalita != &"campagna":
+		return ""
+	var stelle: Array = Archivio.missione(SceltaVolo.missione_campagna)["stelle"]
+	var prese: int = stelle.filter(func(s: Variant) -> bool: return int(s) > 0).size()
+	if prese == 0 or prese >= stelle.size():
+		return ""
+	for i: int in stelle.size():
+		if int(stelle[i]) == 0:
+			return TestiMissione.testo("%s.stella.%d" % [SceltaVolo.missione_campagna, i + 1])
+	return ""
 
 
 func _che_cosa() -> String:
@@ -258,6 +367,7 @@ func impagina(area: Rect2, p: float) -> void:
 	var aria: float = area.size.x * 0.03                   # la camera dondola: senza, l'elica uscirebbe dal bordo
 	riquadro = _frazioni(Rect2(area.position.x + aria, su, area.size.x - aria * 2.0, giu - su), vista)
 	tasto_vola.clip_text = true
+	(lampo_vola.material as ShaderMaterial).set_shader_parameter("raggio", 6.0 * p)     # gli angoli di VOLA
 	for riga: Label in [_riga_volo, _riga_aereo, _sotto]:
 		riga.clip_text = true
 	_scritte()

@@ -66,7 +66,8 @@ quelli del gioco: si colpiscono, si distruggono e tornano dopo un po' quando nes
 | `base_est` | Stati Uniti | comando, serbatoi, baracca, cannoni: la difende chi vola americano, la attacca chi vola giapponese |
 
 Obiettivi facoltativi, sulle piste che ci sono già: `base_ovest`, `base_nord`, `copri_sbarco_ovest` (americani), `base_est`, `affonda_harris`, `sbarco_ovest` (giapponesi).
-Gli edifici stanno in spiazzi senza alberi, larghi abbastanza da riconoscerli dall'alto. Gli aerei in volo restano quelli di prima (`tetto_aerei`): una ronda aspetta
+Gli edifici stanno in spiazzi senza alberi, larghi abbastanza da riconoscerli dall'alto. Quantità dal 29/12 (consegna 3): 34 navi, 44 edifici, 32 cannoni e mitragliere, 36 mezzi a terra (14 in giro), 12 mezzi da sbarco insieme da quattro
+trasporti (`tanaka`, `tanaka_2`, `turner`, `turner_2`); le controlla `prova_le_quantita_approvate`. Gli aerei in volo restano quelli di prima (`tetto_aerei`): una ronda aspetta
 se c'è un'ondata in ritardo (`Ondate._in_ritardo`). Che su quelle isole ci fossero basi, e lo sbarco americano, è [scelta di gioco].
 
 ## Natale (`natale.json`, spento dal 24/12)
@@ -100,6 +101,7 @@ Posizioni in metri `[x, z]` (x est, z sud), quote in `[x, quota, z]`, rotte in g
 | `cacciatori`, `assi` | chi viene a cercare chi gioca; `altri` = {gruppo: tipo} per dare a un gruppo di cacciatori un aereo suo |
 | `episodi{parte}` | gli obiettivi: `che` (`affonda`, `distruggi_edifici`, `distruggi_squadra`, `difendi_squadra`), `su[]`, `pista` (una di `fronti`), `peso, punti, entro_s`, `carico: true` = solo con le bombe. Fermare le ondate loro e scortare le nostre nascono da sole da `ondate` |
 | `piste`, `tetto_aerei`, `quota_caccia_m` | di chi è ogni pista, quanti aerei insieme, fin dove salgono i caccia |
+| `computer` | solo sul computer: `tetto_aerei` più alto, `ogni_s` delle ondate, quante ondate in più insieme. Telefono e iPad restano a 26 aerei (Davide, 29/12). Lo decide `modi.gd` con `Schermo.e_telefono()` e resta nelle scelte della partita |
 
 ## Regole
 - Chi gioca non deve accorgersi che si ricomincia (24/12): niente compare o sparisce dentro lo schermo (`prove/giocate/testimone.gd`), una nave affondata torna con un altro

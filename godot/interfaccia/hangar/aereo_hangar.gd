@@ -154,6 +154,20 @@ func gira_elica(da: float, dt: float) -> void:
 	_posa.position.y = _a_terra + sin(da * 71.0) * 0.006 * smoothstep(0.2, 0.8, da)
 
 
+## si spegne: le pale rallentano e tornano a vedersi (k da 1, acceso, a 0, fermo)
+func rallenta_elica(k: float, dt: float) -> void:
+	var giri: float = 92.0 * k * k
+	var mosso: float = smoothstep(22.0, 55.0, giri)
+	for e: Node3D in _eliche:
+		e.rotate_object_local(Vector3.BACK, -giri * dt * scheda.elica_verso)
+		if e is GeometryInstance3D and not _dischi.is_empty():
+			(e as GeometryInstance3D).set_instance_shader_parameter(&"sparita", mosso)
+	for d: MeshInstance3D in _dischi:
+		d.visible = mosso > 0.0
+		d.set_instance_shader_parameter(&"forza", mosso)
+	_posa.position.y = _a_terra
+
+
 func ferma_elica() -> void:
 	for e: Node3D in _eliche:
 		if e is GeometryInstance3D:
