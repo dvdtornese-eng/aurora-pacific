@@ -13,7 +13,6 @@ const RISERVA: float = 0.25
 const DA_SERVIRE: float = 0.9        ## con più di così, e l'aereo intero e carico, non c'è niente da fare: si riparte subito
 const SI_VEDE: float = 0.5           ## sotto questa il serbatoio compare sullo schermo
 const SECCO_MANETTA: float = 0.45    ## volo pieno: la manetta che resta a secco
-const SENZA_BENZINA: Array[String] = ["dogfight", "scuola"]
 
 var attiva: bool = false
 var livello: float = 1.0             ## 1 = pieno
@@ -45,8 +44,7 @@ func da_mostrare() -> float:
 
 
 func prepara(b: Battaglia, dati: Dictionary) -> void:
-	var regole: Dictionary = dati.get("regole", {})
-	attiva = regole.get("benzina", true) and not SENZA_BENZINA.has(String(dati.get("id", ""))) and casa(b) != null
+	attiva = b.regole["benzina"] and casa(b) != null
 	var serbatoio: float = float((dati["giocatore"] as Dictionary).get("serbatoio", 1.0))   # il potenziamento dell'officina
 	_durata = 60.0 * float(MINUTI[b.difficolta]) * maxf(serbatoio, 0.1)
 	_sosta = float(SOSTA_S[b.difficolta])

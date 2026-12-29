@@ -218,10 +218,8 @@ static func leggi(testo: String) -> Dictionary:
 	if d.has("apertura") and not _apertura_buona(d["apertura"]):
 		return {}
 	m["id"] = base                         # testi, voci e filmati sono quelli della missione di partenza
-	if d.get("nuova") == true:             # una missione inventata nello Studio vale coi numeri scritti lì (quante bombe regge la nave)
-		var regole: Dictionary = m.get("regole", {})
-		regole.merge({"resistenza_nuova": false, "limite_bot": false})
-		m["regole"] = regole
+	if d.get("nuova") == true:             # una partita nuova gioca con le regole di tutti (dati/volo/regole.json)
+		m["motore_comune"] = true
 	return m
 
 
