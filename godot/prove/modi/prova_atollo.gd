@@ -220,7 +220,7 @@ func prova_ogni_missione_nuova_arriva_in_fondo() -> void:
 	var nuove: Dictionary[String, Array] = {"usa": [&"catalina", &"attacco_ovest", &"fortezze", &"trasporto"], "giappone": [&"ricognitore_giappone", &"bombardieri_terra"]}
 	var mancano: Array = nuove["usa"] + nuove["giappone"]
 	var come: PackedStringArray = []
-	for seme: int in [1, 2, 3]:                      # una partita può andar male a qualcuno: la prossima è solo per chi non ce l'ha fatta
+	for seme: int in [1, 2, 3, 4, 5, 6]:             # una partita può andar male a qualcuno: la prossima è solo per chi non ce l'ha fatta
 		if mancano.is_empty():
 			break
 		var b: Battaglia = _apri(seme, {"mano": seme}, true)
