@@ -170,7 +170,7 @@ func prova_chi_ha_un_ordine_lo_lascia() -> void:
 	var provati: Dictionary[int, bool] = {}
 	var ordini: Dictionary[String, int] = {}
 	var tira_dritto: PackedStringArray = []
-	while b.secondi() < 215.0:
+	while b.secondi() < 330.0:
 		var a: Aereo = _con_un_ordine(b, provati) if b.secondi() > 20.0 else null
 		if a == null:
 			_un_passo(b, c)

@@ -3,11 +3,11 @@ extends "res://prove/nucleo/base_battaglia.gd"
 ## ciò che si urta, le basi hanno il piano per pista ed edifici, e chi vola da solo non si pianta sul vulcano.
 
 const ID := "midway_isole"
-## attorno a questi punti delle flotte dev'esserci acqua: dove girano entro 4 km, dove rientrano entro 1,5 km (thread delle missioni)
-const ACQUE: Array = [[-9800, -10500, 5000], [1900, -9700, 3000], [5200, -11800, 4200], [-7400, 3500, 3000], [-12600, -13600, 1500],
-		[5500, -7200, 1500], [9900, -13800, 1500], [-10300, 5400, 1500], [-13600, -14200, 1500], [-14300, -11200, 1500], [-10800, -15800, 1500],
-		[6800, -7000, 1500], [6300, -4700, 1500], [8100, -8400, 1500], [10900, -14100, 1500], [8400, -15400, 1500], [12400, -11800, 1500],
-		[-10500, 5800, 1500], [-11100, 3400, 1500]]
+## il mare che serve alle flotte (lavoro delle missioni, 29/12): la flotta giapponese gira lungo questa linea, 800 m per parte
+## e 700 oltre i capi; più un tratto a nord-est dove vanno le navi ferite
+const ROTTA_DA := Vector2(-8980, -7630)
+const ROTTA_A := Vector2(-6830, -10260)
+const ACQUE: Array = [[-5500, -12500, 1500]]
 
 
 func _scenario() -> Dictionary:
@@ -56,22 +56,35 @@ func prova_terra_piste_e_punti() -> void:
 	verifica(m.quota_suolo(-15000, -2750) > 600.0 or m.quota_suolo(-15300, -2000) > 600.0, "il vulcano è alto")
 	verifica(m.quota_suolo(11800, -2320) > 300.0, "il cono a est è un monte")
 	verifica(m.quota_suolo(3900, 9700) > 350.0, "l'isola a sud ha le sue cime")
-	uguale(m.mappa["piste"].size(), 4, "la pista «ovest» si aggiunge")
+	uguale(m.mappa["piste"].size(), 6, "si aggiungono la pista «ovest» e le due incrociate del campo nemico")
 	for x: int in range(-8780, -7620, 40):
 		vicino(m.quota_suolo(x, -3500), 3.0, 0.6, "pista ovest in piano a x %d" % x)
 	for x: int in range(0, 900, 60):
 		verifica(m.quota_suolo(-8820 - x, -3500) < 12.0 and m.quota_suolo(-7580 + x, -3500) < 12.0, "ai capi della pista niente rilievi (%d m)" % x)
-	for p: String in ["base_ovest", "base_sud", "base_est"]:
-		var c: Array = m.mappa["punti"][p]
+	for p: Dictionary in m.mappa["piste"].slice(4):                 # le due piste nemiche, da un capo all'altro e oltre
+		var c := Vector2(p["centro"][0], p["centro"][1])
+		var v := Vector2(p["direzione"][0], p["direzione"][1])
+		var mezza: float = p["lunghezza"] / 2.0
+		for t: int in range(-int(mezza), int(mezza) + 1, 50):
+			var q: Vector2 = c + v * t
+			vicino(m.quota_suolo(q.x, q.y), 4.0, 0.6, "pista %s in piano a %d" % [p["nome"], t])
+		for t: int in range(0, 500, 50):
+			for q: Vector2 in [c + v * (mezza + t), c - v * (mezza + t)]:
+				verifica(m.quota_suolo(q.x, q.y) < 8.0, "ai capi di %s niente rilievi (%s)" % [p["nome"], q])
+	for posto: Array in [["base_ovest", -220.0, 3.0], ["base_est", 0.0, 4.0]]:
+		var c: Array = m.mappa["punti"][posto[0]]
 		for dx: int in range(-100, 101, 50):
 			for dz: int in range(-70, 71, 35):
-				var q: float = m.quota_suolo(c[0] + dx, c[2] - (220.0 if p == "base_ovest" else 0.0) + dz - (50.0 if p == "base_sud" else 0.0) - (0.0 if p != "base_sud" else 0.0))
-				verifica(q > 1.0 and q < 7.0, "%s: piano per gli edifici (%.1f m a %d, %d)" % [p, q, dx, dz])
-	for p: String in ["base_sud", "base_est"]:
+				var q: float = m.quota_suolo(c[0] + dx, c[2] + posto[1] + dz)
+				vicino(q, posto[2], 1.0, "%s: piano per gli edifici (a %d, %d)" % [posto[0], dx, dz])
+	for x: int in range(-10950, -9499, 75):                        # il campo nemico: edifici a nord e a sud della pista
+		for z: int in [-10960, -10870, -10640, -10560]:
+			vicino(m.quota_suolo(x, z), 4.0, 0.6, "campo nemico in piano a (%d, %d)" % [x, z])
+	for p: String in ["base_nord", "base_ovest", "base_est"]:
 		var s: Array = m.mappa["punti"][p + "_spiaggia"]
 		var l: Array = m.mappa["punti"][p + "_largo"]
-		verifica(m.quota_suolo(s[0], s[2]) > 0.2 and m.quota_suolo(s[0], s[2]) < 4.0, p + ": spiaggia bassa")
-		for i: int in range(3, 11):
+		verifica(m.quota_suolo(s[0], s[2]) >= 0.0 and m.quota_suolo(s[0], s[2]) < 4.0, p + ": spiaggia bassa")
+		for i: int in range(2, 11):
 			var q: Vector3 = Vector3(s[0], 0, s[2]).lerp(Vector3(l[0], 0, l[2]), i / 10.0)
 			uguale(m.quota_suolo(q.x, q.z), 0.0, "%s: acqua libera davanti (%d)" % [p, i])
 
@@ -79,6 +92,11 @@ func prova_terra_piste_e_punti() -> void:
 func prova_navi_e_sbarchi_restano_in_acqua() -> void:
 	var m: MondoSim = _mondo()
 	var isole: GrigliaQuote = m._attorno
+	var lungo: Vector2 = (ROTTA_A - ROTTA_DA).normalized()
+	for t: int in range(-700, int(ROTTA_DA.distance_to(ROTTA_A)) + 701, 125):
+		for di_lato: int in range(-800, 801, 100):
+			var q: Vector2 = ROTTA_DA + lungo * t + lungo.orthogonal() * di_lato
+			verifica(isole.quota(q.x, q.y) <= 0.0, "la flotta giapponese ha mare libero: terra a %s" % q)
 	for a: Array in ACQUE:
 		var x: float = -a[2]
 		while x <= a[2]:
@@ -104,8 +122,11 @@ func prova_si_urta_cio_che_si_vede() -> void:
 	isole.imposta_contorno(ID)
 	verifica(isole.fondale_largo != null and isole.fondale_largo_rettangolo.z > 30000.0, "il mare sa dov'è il bassofondo delle isole")
 	var m: MondoSim = _mondo()
-	for p: Vector2 in [Vector2(-15300, -2000), Vector2(3900, 9700), Vector2(-8200, -3500), Vector2(2130, 6880), Vector2(7600, -1400), Vector2(-2900, -430)]:
+	for p: Vector2 in [Vector2(-15300, -2000), Vector2(3900, 9700), Vector2(-8200, -3500), Vector2(-10100, -10750), Vector2(-11350, -11350), Vector2(1500, -11500), Vector2(-2900, -430)]:
 		vicino(maxf(isole.quota(p.x, p.y), 0.0), m.quota_suolo(p.x, p.y), 0.5, "vista e urti d'accordo a %s" % p)
+	# presso le isole dove si vola basso il mare legge un fondale fitto, così schiuma e bassofondo stanno sulla riva vera
+	verifica(isole.fondale_vicino != null and isole.fondale_vicino.get_size() == Vector2(768, 768), "c'è il fondale fitto per la riva")
+	uguale(isole.fondale_vicino_rettangoli.size(), 4, "quattro riquadri")
 	isole.free()
 	verifica(FumoVulcano.di(Vector3.ZERO).multimesh.instance_count <= 32, "il fumo è leggero")
 

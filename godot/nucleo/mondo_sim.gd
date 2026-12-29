@@ -66,6 +66,15 @@ func quota_suolo(x: float, z: float) -> float:
 	return maxf(q, _attorno.quota(x, z)) if _attorno != null else q
 
 
+func ha_fondale() -> bool:
+	return _attorno != null
+
+
+## come `quota_suolo`, ma sott'acqua dice quanto è fondo, col segno meno. Solo dove il fondale c'è: nelle mappe con le isole attorno
+func fondale(x: float, z: float) -> float:
+	return maxf(_terra.quota(x, z), _attorno.quota(x, z)) if _attorno != null else (0.0 if quota_suolo(x, z) > 0.0 else -INF)
+
+
 ## il rilievo più alto delle isole attorno sulla rotta, a qualche secondo: un vulcano va visto da lontano, i due secondi e mezzo
 ## di chi pilota bastano alle colline ma non a lui. Senza contorno non c'è niente (0)
 func monte_davanti(x: float, z: float, vx: float, vz: float) -> float:

@@ -80,6 +80,7 @@ var tira_ogni: float = 20.0        ## s fra una salva e l'altra
 var tira_errore: float = 150.0     ## m: quanto lontano dallo scafo può cadere la rosa
 var tira_quando: float = 0.0       ## quando parte la prossima salva
 var tira_da_prima: bool = false    ## sparava già: le granate partite prima stanno per cadere
+var vira_m: float = 0.0           ## raggio di virata voluto dalla missione, dove il mare è poco; 0 = quello della sua classe
 var tira_danno: float = 0.0        ## quante salve su una vanno a segno alla distanza `tira_bene`; 0 = mai da sole, decide la missione (Flotta)
 var tira_bene: float = 4500.0      ## m
 var a_segno_su: int = -1           ## la nave che sta per prendere un colpo, e quando
@@ -118,7 +119,7 @@ func alta() -> float:
 
 
 func raggio_virata() -> float:
-	return MISURE[classe][4]
+	return vira_m if vira_m > 0.0 else MISURE[classe][4]
 
 
 ## un punto del mondo visto dalla nave: x a dritta, y in su dal galleggiamento, z verso poppa
