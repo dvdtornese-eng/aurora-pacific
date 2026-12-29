@@ -158,15 +158,18 @@ static func _aereo_sullo_schermo(b: Banco, tipo: StringName, vel: float) -> Arra
 	var scheda: SchedaMezzo = SchedaMezzo.di(tipo)
 	var schermo: Vector2 = b.hud.size
 	var fov: float = Regia.campo_di(Regia.Vista.INSEGUI, schermo)
-	var mezzo_campo: float = tan(deg_to_rad(fov) * 0.5)
 	var quanto: float = Inquadratura.quanto_a(Inquadratura.per_velocita(scheda.misure, Regia.CAMPO_MISURA, schermo / b.hud.k, scheda.centro), vel)
-	quanto *= Inquadratura.arretra(Regia.CAMPO_MISURA, fov)
 	var punti: PackedVector3Array = Inquadratura.sagoma(scheda.misure, scheda.centro)
 	var pezzi: Array[Rect2] = []
-	for i: int in range(0, punti.size(), 8):
-		var r: Rect2 = Inquadratura.proietta(punti.slice(i, i + 8), Inquadratura.distanza(vel) * quanto, Inquadratura.SOPRA * quanto,
-				mezzo_campo, schermo.x / schermo.y)
-		pezzi.append(Rect2(r.position * schermo / b.hud.k, r.size * schermo / b.hud.k))
+	var vicino_: float = Regia.campo_vicino(schermo, Regia.VISTA_MIN.x)     # la camera di prima e la vista vicina: nessun tasto su nessuna
+	for camera: Array in [[fov, Vector2.ONE * Inquadratura.arretra(Regia.CAMPO_MISURA, fov)],
+			[vicino_, Inquadratura.stretta(Regia.CAMPO_MISURA, fov, vicino_)]]:
+		var mezzo_campo: float = tan(deg_to_rad(float(camera[0])) * 0.5)
+		var scala: Vector2 = camera[1]
+		for i: int in range(0, punti.size(), 8):
+			var r: Rect2 = Inquadratura.proietta(punti.slice(i, i + 8), Inquadratura.distanza(vel) * quanto * scala.x,
+					Inquadratura.SOPRA * quanto * scala.y, mezzo_campo, schermo.x / schermo.y)
+			pezzi.append(Rect2(r.position * schermo / b.hud.k, r.size * schermo / b.hud.k))
 	return pezzi
 
 
