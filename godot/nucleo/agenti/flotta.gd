@@ -237,7 +237,7 @@ func _decidi(b: Battaglia, p: Plancia, n: Nave, v: Dictionary, t: float) -> void
 
 ## il ponte che lancia fila dritto solo se davanti resta nella zona: con le ondate di continuo l'Akagi usciva dalla mappa (29/12)
 static func puo_filare(b: Battaglia, n: Nave) -> bool:
-	return not b.regole["navi_nella_zona"] or Compiti.piano(n.pos + Navigazione._prua(n.rotta) * MARGINE, b._centro) < b._raggio - MARGINE
+	return b.infinita == null or Compiti.piano(n.pos + Navigazione._prua(n.rotta) * MARGINE, b._centro) < b._raggio - MARGINE
 
 
 func _esegui(b: Battaglia, p: Plancia, n: Nave, v: Dictionary, t: float) -> void:

@@ -70,8 +70,6 @@ Ciò che gli strumenti a schermo leggono da `Aereo`: `salute` (1 intero, 0 perso
 
 **Un pezzo che manca non rompe niente**: così ognuno consegna quando è pronto.
 
-**Un solo motore**: come si comporta il gioco sta in `dati/volo/regole.json`, uguale per ogni partita, e si legge da `Battaglia.regole` (`nucleo/regole.gd`). Una partita è dati: posto, nemici, obiettivi, più le poche regole che può cambiare (parte `partita` del file). Nessuno chiede «che partita è»: lo guarda `prove/nucleo/prova_regole.gd`. Il blocco `in_attesa` tiene i numeri di prima per le partite non ancora passate: tolto lui, sono passate tutte.
-
 ## 6. Mondo e nucleo vedono la stessa terra
 
 Le quote del terreno sono dati, non il risultato di uno shader. Per ogni teatro: `dati/mappe/<id>.json` (rettangolo, passo, quota minima e massima, nome del file) e `dati/mappe/<id>.bin` (interi a 16 bit senza segno, righe da nord a sud, byte basso prima). Li legge `MondoSim.quota_suolo` per la simulazione e `isole/` per il disegno. Le piste sono rettangoli nel JSON.

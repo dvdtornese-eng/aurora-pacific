@@ -39,8 +39,7 @@ enum Tipo {
 	FINE,               ## nome = vittoria, sconfitta, abbandono
 	STRUMENTO,          ## uno strumento del giocatore: nome = bussola, mappa, velocita, quota, radio; forza 0 = spento, 1 = acceso
 	SALTO,              ## la missione passa a un altro posto e a un'altra ora: nome = chiave della scritta sul nero; forza 0 = sta per
-						## succedere (la scena si fa nera), 1 = fatto (il giocatore è già di là). nome = ponte: nessuna scritta, chi gioca,
-						## appontato, torna in cima al ponte della sua nave (Portaerei.in_cima)
+						## succedere (la scena si fa nera), 1 = fatto (il giocatore è già di là)
 	PERDITA,            ## un serbatoio bucato: carburante che esce da un'ala, forza 0..1 (0 = finito o richiuso)
 	RIMBALZO,           ## una bomba ritardata tocca e non scoppia ancora: nome = mare (salta via), nave (è contro la fiancata, chi = la nave)
 	ALLARME,            ## una formazione con bombe o siluri è a 6 km da ciò che deve colpire: nome = base, nave; chi = il bersaglio, da = il capo,

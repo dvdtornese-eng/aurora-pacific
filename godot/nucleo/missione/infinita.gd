@@ -76,6 +76,7 @@ var _in_tanti: float = 0.0                      ## s: l'ultima volta che ce n'er
 var duello_da: Dictionary[String, float] = {}   ## gruppo di cacciatori → s: da quando si batte con chi gioca
 var _mandati: float = -INF                      ## s: l'ultima volta che qualcuno è partito a cercarlo
 var _caccia_al: float = -INF                    ## s: l'ultimo «Caccia in arrivo!»
+var _vuoto_da: float = 0.0                      ## s: da quando non ha più niente da sganciare
 var _radio_al: float = -INF
 var _frasi: Dictionary[String, int] = {}
 
@@ -92,8 +93,6 @@ func passo(b: Battaglia) -> void:
 	for e: Evento in b.eventi:
 		_conta(e, b)
 		ondate.conta(e, b)
-	if b.benzina.riarmato:
-		parla(b, dati.get("riarmato", []), b.secondi())
 	if b.passo_n % OGNI != 0 or not b.giocatore.vivo or b.storia.esito != &"":
 		return
 	var t: float = b.secondi()
@@ -109,6 +108,7 @@ func passo(b: Battaglia) -> void:
 	_episodi(b, t)
 	_nessun_vuoto(b, t)
 	_strati(b, t)
+	_riarma(b, t)
 	if b.passo_n % TERRA_OGNI == 0:
 		_terra(b, t)
 
@@ -297,6 +297,16 @@ static func _piu_vicino_di(b: Battaglia, g: GruppoMissione) -> float:
 		if g.in_volo and a.vivo:
 			r = minf(r, a.pos.distance_to(b.giocatore.pos))
 	return r
+
+
+## finite le bombe, dopo un po' ne ha altre appese: in una battaglia senza fine non si torna alla base
+func _riarma(b: Battaglia, t: float) -> void:
+	var carico: String = (b._dati["giocatore"] as Dictionary).get("carico", "")
+	if carico == "" or b.giocatore.carico_rimasto > 0:
+		_vuoto_da = t
+	elif t - _vuoto_da >= float(dati["ricarica_s"]):
+		b.carica(b.giocatore, StringName(carico))
+		parla(b, dati.get("riarmato", []), t)
 
 
 # ---- gli episodi ----

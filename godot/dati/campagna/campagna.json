@@ -2898,7 +2898,7 @@
      "carico": "nessuno",
      "gesto_unico": "Farsi inseguire: colpire una volta chi attacca gli aerosiluranti, tirarselo dietro, poi tornare subito dai propri.",
      "storicita": "ispirata",
-     "briefing_it": "Un nostro ricognitore ha trovato le due portaerei americane. Andiamo in sessantanove. I più lenti sono quelli con il siluro, e li portiamo noi. Nelle ultime miglia non possono virare e non possono combattere. Quindi non contate gli abbattuti. Colpite il nemico una volta e fatevi inseguire. Chi guarda voi non guarda loro. Poi tornate subito: ne arrivano sempre altri.",
+     "briefing_it": "Un nostro ricognitore ha trovato le due portaerei americane. Andiamo in sessantanove. I più lenti sono quelli con il siluro, e li portiamo noi. Negli ultimi chilometri non possono virare e non possono combattere. Quindi non contate gli abbattuti. Colpite il nemico una volta e fatevi inseguire. Chi guarda voi non guarda loro. Poi tornate subito: ne arrivano sempre altri.",
      "obiettivo": "Porta al lancio almeno tre aerosiluranti",
      "stelle": [
       "Almeno quattro aerosiluranti arrivano al lancio",
@@ -3527,7 +3527,7 @@
      "briefing_it": "Le portaerei giapponesi sono state avvistate. Andiamo senza caccia di scorta. Restate uniti finché potete, scendete bassi, tenete fermo l'aereo e sganciate vicino. Poi non guardate indietro: virate, restate sul pelo dell'acqua e riportate a casa l'equipaggio. Mitraglieri, occhi aperti.",
      "obiettivo": "Lancia il siluro contro una nave, poi riporta l'equipaggio a Midway",
      "stelle": [
-      "Lancia da meno di 900 iarde, sotto i 140 piedi di quota",
+      "Lancia da meno di 900 metri, sotto i 45 metri di quota",
       "Rientra con almeno un terzo della corazza"
      ],
      "svolgimento": [
@@ -6450,7 +6450,7 @@
      "carico": "4 bombe da 500 libbre con spoletta ritardata",
      "gesto_unico": "Far rimbalzare la bomba sull'acqua contro il fianco della nave, poi saltarne gli alberi.",
      "storicita": "documentata",
-     "briefing_it": "Il convoglio porta una divisione a Lae. Il tuo B-25 ha le mitragliatrici nel muso, e bombe che aspettano prima di scoppiare. Prima passano i Beaufighter australiani, sui cannoni delle navi. Poi tocca a te: quasi sull'acqua, spazza il ponte, sgancia a quattrocento iarde. La bomba rimbalza e prende il fianco. Tu salti gli alberi.",
+     "briefing_it": "Il convoglio porta una divisione a Lae. Il tuo B-25 ha le mitragliatrici nel muso, e bombe che aspettano prima di scoppiare. Prima passano i Beaufighter australiani, sui cannoni delle navi. Poi tocca a te: quasi sull'acqua, spazza il ponte, sgancia a quattrocento metri. La bomba rimbalza e prende il fianco. Tu salti gli alberi.",
      "obiettivo": "Affondare due trasporti.",
      "stelle": [
       "Due centri a rimbalzo di seguito",
@@ -9794,7 +9794,7 @@
      "briefing_it": "Questa notte si va sulle navi al largo delle Gilbert. Volate bassi e uniti, senza luci. Le navi virano verso chi hanno più vicino, e di prua una nave è sottile come una lama. Quindi lasciate entrare prima gli altri. Aspettate al buio, davanti a lei, e andate quando è larga davanti a voi. Dopo il lancio restate sull'acqua e allontanatevi.",
      "obiettivo": "Lanciare il siluro su una nave in manovra",
      "stelle": [
-      "Lanciare sotto i 90 piedi di quota",
+      "Lanciare sotto i 30 metri di quota",
       "Rientrare con meno del 50% di danni"
      ],
      "svolgimento": [
@@ -10347,7 +10347,7 @@
      "obiettivo": "Abbattere i caccia in difesa sopra Aslito",
      "stelle": [
       "Non perdere nessun gregario",
-      "Restare sempre sopra i 2000 piedi sul campo"
+      "Restare sempre sopra i 600 metri sul campo"
      ],
      "svolgimento": [
       "0:00 in quota sul mare, Saipan davanti: il capo sezione detta la regola dei 600 metri",
@@ -10905,7 +10905,7 @@
      "carico": "bombe",
      "gesto_unico": "Mettere due crateri nei punti giusti della pista, ai lati di quello del capo, per spezzarla in quattro.",
      "storicita": "ispirata",
-     "briefing_it": "Tinian sta a tre miglia e mezzo da qui. Si vede dalla fila per il rancio. Una pista serve solo intera. Tagliala, e non decolla più niente. Tre crateri: io prendo il centro, tu i due lati. Poi i cannoni intorno. Poi a casa, per pranzo.",
+     "briefing_it": "Tinian sta a cinque chilometri da qui. Si vede dalla fila per il rancio. Una pista serve solo intera. Tagliala, e non decolla più niente. Tre crateri: io prendo il centro, tu i due lati. Poi i cannoni intorno. Poi a casa, per pranzo.",
      "obiettivo": "Taglia la pista: un cratere per lato, accanto a quello del capo",
      "stelle": [
       "I due crateri sono tutti e due tuoi",
@@ -12991,7 +12991,7 @@
      "carico": "nessuno: solo mitragliatrici, razzi e napalm li hanno già usati alle 08:05",
      "gesto_unico": "Smettere di sparare: all'ordine il tiro lascia la spiaggia e va 500 metri nell'interno, nell'istante in cui i mezzi toccano la sabbia.",
      "storicita": "documentata",
-     "briefing_it": "Fra tre minuti i nostri sono su quella spiaggia. Il colonnello vuole che strisciamo la pancia sulla sabbia. Parole sue. Quando dico di allungare, allunghi. Subito. Cinquecento iarde più in là. Davanti al fumo bianco ci sono loro. Dietro, ci siamo noi.",
+     "briefing_it": "Fra tre minuti i nostri sono su quella spiaggia. Il colonnello vuole che strisciamo la pancia sulla sabbia. Parole sue. Quando dico di allungare, allunghi. Subito. Cinquecento metri più in là. Davanti al fumo bianco ci sono loro. Dietro, ci siamo noi.",
      "obiettivo": "Copri lo sbarco: colpisci ciò che spara sulla spiaggia",
      "stelle": [
       "Fai tacere il monte, la cava e i quattro mortai",
@@ -13094,7 +13094,7 @@
      "obiettivo": "Porta i B-29 oltre il bersaglio e fino al mare",
      "stelle": [
       "Non perdere nessun B-29",
-      "Abbatti 7 caccia senza allontanarti più di due miglia dai bombardieri"
+      "Abbatti 7 caccia senza allontanarti più di 3 km dai bombardieri"
      ],
      "svolgimento": [
       "0:00 quota 5.000, il Fuji alle spalle, nove B-29 dietro la coda e un mitragliere che non si fida",
@@ -13218,7 +13218,7 @@
      "carico": "siluro",
      "gesto_unico": "Cercare il fianco scoperto di una corazzata sbandata, che si sposta a ogni virata.",
      "storicita": "documentata",
-     "briefing_it": "La corazzata più grande del mondo punta su Okinawa. Senza un caccia sopra. Le prime ondate l'hanno colpita. Pende a sinistra. Da quella parte ci sono sedici pollici d'acciaio. Dall'altra le esce la pancia dall'acqua. Cercate il fianco che si alza. Lei virerà, e il fianco si sposterà. Seguitelo.",
+     "briefing_it": "La corazzata più grande del mondo punta su Okinawa. Senza un caccia sopra. Le prime ondate l'hanno colpita. Pende a sinistra. Da quella parte ci sono quaranta centimetri d'acciaio. Dall'altra le esce la pancia dall'acqua. Cercate il fianco che si alza. Lei virerà, e il fianco si sposterà. Seguitelo.",
      "obiettivo": "Colpisci la Yamato sul fianco scoperto",
      "stelle": [
       "A segno alla prima corsa",
@@ -13353,7 +13353,7 @@
      "obiettivo": "Tieni a galla Hadley ed Evans fino all'arrivo dei soccorsi",
      "stelle": [
       "Evans e Hadley restano entrambi a galla con scafo oltre il 40%",
-      "Ferma 6 attaccanti entro un miglio dalle navi"
+      "Ferma 6 attaccanti entro 2 km dalle navi"
      ],
      "svolgimento": [
       "0:00 due Corsair soli sopra due navi: gli altri caccia sono tutti impegnati",

@@ -147,20 +147,9 @@ Solo spunto, guardando i fotogrammi pubblici: lampi piccoli da più lati, linee 
 - **Lampi**: lato minimo in punti sul lato CORTO dello schermo (0,9%). Un iPhone vero ha tre volte i punti delle foto a 390: coi 3,5 punti di prima erano la metà.
 - **Alone** (29/12, a parità di costo): il bagliore a schermo intero nel browser resta spento. Ogni scoppio e
   ogni fuoco ha una particella `BAGLIORE` di tinta `ALONE` al posto di una scintilla o di una fiamma; il lampo di navi e terra ce l'ha dentro lo stesso quadro.
-- **Quasi a terra** (29/12, regola `quota_scoppi_m` di `dati/volo/regole.json`): sotto quella quota (150 m sopra terra o mare) non scoppia niente, da nessuna fonte, e i pezzi grossi non tirano a chi ci vola.
+- **Quasi a terra** (29/12, solo in Battaglia aperta: campo `quota_scoppi`): sotto `ModoAtollo.QUOTA_SCOPPI` (150 m sopra terra o mare) non scoppia niente, da nessuna fonte, e i pezzi grossi non tirano a chi ci vola.
 - **Fuoco da terra**: postazioni, cannoni degli aeroporti e carri usano lo stesso lampo e la stessa linea delle navi (`Effetti._sparo`: tutto ciò che non è `VistaAereo`).
   La granata di un carro alza terra (`COLPO_TERRA`, nome `granata`). Prova: `prova_a_terra_come_sulle_navi`.
-
-### Lampi dentro la nave (29/12, sera)
-Vale più di quanto scritto sopra sull'alone e sulla misura dei lampi di navi e terra. Il lampo (`traccianti.gdshader`, classe 1,25) non ha più l'alone largo il doppio e non passa `LAMPO_MAX` (6,5 m), per quanto lontano.
-È la luce di due volumi sfumati, fiammata lungo la canna e sbuffo in cima: cambia con l'angolo di chi guarda. Il quadro sta davanti alla bocca, verso la camera e grande uguale sullo schermo: così lo scafo non lo taglia, senza leggere
-la profondità (su Safari costerebbe una copia dello schermo). Lo stesso per lampi e aloni degli scoppi (`particelle.gdshader`), ridotti a 34 m al massimo. `Effetti.alla_bocca` porta ogni vampa sull'arma più vicina del modello
-(`punti.bocche` della scheda) o sulla canna della postazione. Prova: `prova_lampi_dentro_la_nave`. Foto delle postazioni nemiche: `--guarda=flak_76,mitragliere_25`.
-
-### Polvere e acqua sotto l'aereo (29/12)
-`Effetti._raso`: chi corre su una pista o vola sotto i 24 m dalle ruote alza polvere ai lati (`polverone`); sull'acqua una nebbiolina (`nebbia_mare`) e una striscia mossa
-(`ScieMare.periscopio`, lunga e larga). Forza da quota e velocità (`smuove`); niente sul ponte di una nave. Vale per chi gioca e i tre aerei vicini. Nessun disegno in più: anello dei colpetti e scie già esistenti.
-Lo sbuffo viaggia un po' con l'aereo (`eredita`): fermo nell'aria, dalla camera dietro non si vedrebbe. Foto: `foto.tscn … --gioco --missione=atollo --raso=x,z,quota,velocità,rotta`. Prova: `prova_raso.gd`.
 
 ## Traccianti e colpi a segno (22/12, dopo la prova di Davide: «aghi che volano all'infinito», «i colpi li trapassano senza effetto»)
 - Un colpo di mitragliatrice vive 2,2 secondi nel nucleo, ma la sua **luce** 0,8-1,2 (`brucia` in `Traccianti.TIPI`), poi arrossa, sfarfalla, cala più in

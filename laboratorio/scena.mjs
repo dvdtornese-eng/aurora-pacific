@@ -125,7 +125,6 @@ export const radioUsata = (m, radio) => {
 export function testiConRadio(testi, riscritte = {}, radio = {}) {
   const fuori = { ...testi, testi: { ...testi.testi } };
   for (const [k, t] of Object.entries(riscritte)) if (/\.radio\./.test(k) && fuori.testi[k]) fuori.testi[k] = { voce: fuori.testi[k].voce, en: t, it: t };
-    else if (/\.obiettivo\.studio_\d+$/.test(k)) fuori.testi[k] = { en: t, it: t };
   for (const [k, r] of Object.entries(radio)) fuori.testi[k] = { voce: r.voce, en: r.testo, it: r.testo };
   return fuori;
 }

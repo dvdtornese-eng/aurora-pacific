@@ -329,9 +329,7 @@ func prova_appontaggio() -> void:
 		var dove: Vector3 = _da_bordo(b)
 		verifica(b.giocatore.vivo and b.giocatore.a_terra and absf(dove.x) < 12.8 and dove.z > -60.0 and dove.z < 122.0, "seme %d: fermo sul ponte (%s)" % [seme, dove])
 		verifica(b.giocatore.salute >= 1.0, "seme %d: intero" % seme)
-		_vola(b, 2.0)                                           # intanto è rimesso in cima al ponte (prova_decollo_vero)
-		var prima: Vector3 = _da_bordo(b)
-		verifica(prima.z > 100.0, "seme %d: ricomincia da poppa (%.0f)" % [seme, prima.z])
+		var prima: Vector3 = dove
 		_vola(b, 5.0)
 		vicino((_da_bordo(b) - prima).length(), 0.0, 0.05, "seme %d: e la nave lo porta" % seme)
 	uguale(presi.size(), 8, "tutti e otto presi")

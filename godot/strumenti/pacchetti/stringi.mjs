@@ -2,11 +2,9 @@
 // livello 19: stesso contenuto byte per byte, dal 20 al 50% in meno da scaricare e da tenere in memoria, e si aprono con un colpo solo.
 // Lo fa confeziona.mjs sulla cartella dell'esportazione, prima di tagliarla in pacchetti (formato: FileAccessCompressed di Godot).
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import crypto from 'node:crypto';
-import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 
 const ZSTD = 2, MAGIA = Buffer.from('RSCC');
 const stringe = (d) => zlib.zstdCompressSync(d, { params: { [zlib.constants.ZSTD_c_compressionLevel]: 19 } });
@@ -67,42 +65,18 @@ export function ordinaUid(dati) {
   return tutto;
 }
 
-// il livello 19 è il grosso del tempo di tutta questa fase: si fa su più fili. Stessi byte di un filo solo (la compressione «asincrona» di
-// Node no: non scrive la misura del contenuto, e ogni modello risulterebbe cambiato)
-if (!isMainThread && workerData === 'stringi') parentPort.on('message', ([i, d]) => parentPort.postMessage([i, impacca(Buffer.from(d.buffer, d.byteOffset, d.byteLength))]));
-function impaccaTutti(lista) {
-  const esiti = new Array(lista.length);
-  let prossimo = 0, fatti = 0;
-  return new Promise((si, no) => {
-    if (!lista.length) si(esiti);
-    for (let f = Math.min(os.availableParallelism(), lista.length); f > 0; f--) {
-      const filo = new Worker(new URL(import.meta.url), { workerData: 'stringi' });
-      const dai = () => { if (prossimo < lista.length) filo.postMessage([prossimo, lista[prossimo++]]); else filo.terminate(); };
-      filo.on('message', ([i, z]) => { esiti[i] = Buffer.from(z.buffer, z.byteOffset, z.byteLength); if (++fatti === lista.length) si(esiti); dai(); });
-      filo.on('error', no);
-      dai();
-    }
-  });
-}
-
 /** stringe tutti i file RSCC di una cartella; ognuno viene riaperto e confrontato prima di sostituire l'originale */
-export async function stringiCartella(cartella) {
+export function stringiCartella(cartella) {
   let quanti = 0, prima = 0, dopo = 0, fissi = 0;
-  const lista = [];
   for (const nome of fs.readdirSync(cartella, { recursive: true })) {
     const via = path.join(cartella, String(nome));
     if (!/\.(scn|res|mesh)$/.test(via)) continue;
     const f = fs.readFileSync(via), dentro = contenuto(f);
     const toccati = fissaNodi(dentro || f, String(nome).replaceAll('\\', '/'));
     fissi += toccati;
-    if (dentro) lista.push({ via, f, dentro, toccati });
-    else if (toccati) fs.writeFileSync(via, f);
-  }
-  const nuovi = await impaccaTutti(lista.map((x) => x.dentro));
-  for (const [i, { via, f, dentro, toccati }] of lista.entries()) {
-    const nuovo = nuovi[i];
+    const nuovo = dentro && impacca(dentro);
     // una scena coi nodi riscritti si salva comunque, anche quando ripacchettarla non fa guadagnare niente
-    if (nuovo.length >= f.length && !toccati) continue;
+    if (!nuovo || nuovo.length >= f.length && !toccati) { if (toccati) fs.writeFileSync(via, f); continue; }
     if (!contenuto(nuovo).equals(dentro)) throw new Error(`${via}: ripacchettato è diverso`);
     fs.writeFileSync(via, nuovo);
     quanti++; prima += f.length; dopo += nuovo.length;
