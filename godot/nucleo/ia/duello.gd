@@ -17,6 +17,8 @@ extends RefCounted
 ## Figure, tempi e distanze stanno in dati/volo/manovre.json. Vola con VoloAcrobatico finché è nel duello, poi torna a VoloLontano.
 
 enum Fase { VIENE, INCROCIA, FINESTRA, MANOVRA, ATTACCA, ALLARGA, ATTESA }
+const CORREGGE: float = 1.2          ## 1/s
+const INDIETRO: float = 0.28         ## s: di tanto il muso di VoloAcrobatico resta indietro su una direzione che gira
 const FILE: String = "res://dati/volo/manovre.json"
 const NOTE: Array[StringName] = [&"arrivo", &"gli vado incontro", &"davanti a lui", &"manovro", &"gli sto in coda", &"mi allargo", &"aspetto il turno"]
 
@@ -36,11 +38,15 @@ class Duellante extends RefCounted:
 	var colpito_a: float = -100.0
 	var posto: int = 0
 	var sotto: int = 0                  ## passi di fila col mirino di chi gioca addosso
+	var corretto: Vector3 = Vector3.ZERO ## mirando: quanto punta più in là perché il muso arrivi dove vuole
+	var voluta: Vector3 = Vector3.ZERO
+	var tasso: Vector3 = Vector3.ZERO
 	var turno_a: int = 0                ## passo dell'ultimo attacco
 	var rapide: int = 0                 ## strappi rapidi già fatti in questo duello…
 	var rapida_a: int = -100000         ## …e passo dell'ultimo
 	var fianco: Vector3 = Vector3.RIGHT ## rompendo: da che parte
-	var alto: float = 0.0               ## serpeggiando, quanto sale o scende
+	var curva: float = 0.0              ## davanti a chi gioca: gradi di questa curva, 0 = tratto dritto
+	var alto: float = 0.0               ## …e quanto sale o scende
 	var quota: float = 0.0              ## a che quota è cominciato il duello
 	var caso: Caso
 
@@ -105,6 +111,7 @@ func _arruola(b: Battaglia, io: Aereo) -> void:
 		_vola(a, 1.2, float(dati["volo"]["rollio"][_liv(a)]), 4.0)
 		var m: VoloAcrobatico = a.modello as VoloAcrobatico
 		m.parte = float(dati["volo"]["parte"][_liv(a)])
+		m.perde_in_curva = float(dati["volo"]["perde_in_curva"])
 		# si accorge di chi gioca: la prima cosa che si vede è uno scarto secco
 		_comincia(b, io, a, q, _scegli(b, io, a, q, true))
 	if b.passo_n % 15 == 0 or not duellanti.has(primo):
@@ -224,26 +231,32 @@ func _conduci(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 			elif d < (gira_da if q.posto == 0 else float(n["rompe_m"])) or avanti < 25.0 or tempo > 12.0:
 				_comincia(b, io, a, q, _rovescio(b, a, q) if q.posto == 0 else "rovesciata")
 		Fase.FINESTRA:
-			var asse: Vector3 = Vector3(muso.x, 0.0, muso.z)
-			asse = asse.normalized() if asse.length_squared() > 0.04 else a.avanti()
-			# a velocità uguale la distanza la fanno le curve: serpeggia largo quando è lontano, così lo si riprende tagliando; stretto quando
-			# lo si ha addosso; e quasi per niente se chi gioca non lo ha ancora davanti al muso
-			var largo: float = clampf((d - float(n["stretto_m"])) / (float(n["largo_m"]) - float(n["stretto_m"])), 0.35, 1.25)
-			var angolo: float = deg_to_rad(float(n["serpeggia_gradi"][liv])) * (largo if mirino > float(n["ripreso_cos"]) else 0.25)
-			var su: float = q.alto - clampf((a.pos.y - lerpf(q.quota, io.pos.y, 0.5)) / 260.0, -0.35, 0.35)
-			_verso(it, a, a.pos + _ruota(asse, -q.lato * angolo) + Vector3.UP * su, vel)
+			# una curva vera, da una parte, poi un tratto quasi dritto in cui chi gioca lo rimette al centro; e da capo appena ce l'ha.
+			# Se nella curva lo sta perdendo la finisce prima: a velocità uguale chi segue resta indietro di mezzo giro
+			var f: Vector3 = a.avanti()
+			var piano: Vector3 = Vector3(f.x, 0.0, f.z)
+			piano = piano.normalized() if piano.length_squared() > 0.04 else muso
+			q.girato += rad_to_deg(sqrt(a.omega.x * a.omega.x + a.omega.y * a.omega.y)) * Battaglia.DT
+			if q.curva > 0.0 and (q.girato >= q.curva or mirino < float(n["perso_cos"]) and q.girato > 25.0):
+				q.curva = 0.0
+				q.tratto_da = b.passo_n
+			var su: float = -clampf((a.pos.y - lerpf(q.quota, io.pos.y, 0.5)) / 260.0, -0.4, 0.4)
+			if q.curva > 0.0:
+				_verso(it, a, a.pos + _ruota(piano, -q.lato * 1.3) + Vector3.UP * (q.alto + su), vel)
+			else:
+				_verso(it, a, a.pos + piano + Vector3.UP * su, vel)
 			if avanti < 5.0:
 				_dopo(b, io, a, q, avanti, stessa)
 			elif d > float(n["viene_m"]) * 1.3:
 				_fase(b, q, Fase.VIENE)
-			elif tempo > float(n["tratto_max_s"]):
+			elif q.curva <= 0.0 and (b.passo_n - q.tratto_da) * Battaglia.DT > float(n["dritto_max_s"][liv]) and mirino > float(n["ripreso_cos"]):
 				_cambia(b, io, a, q)
 		Fase.MANOVRA:
 			_esegui(b, io, a, q)
 			if q.mossa == "":
 				_dopo(b, io, a, q, avanti, stessa)
 		Fase.ATTACCA:
-			_verso(it, a, _punto_mirato(b, a, io, q, d, liv), vel)
+			_verso(it, a, _punto_mirato(b, a, io, q, liv), vel)
 			it.fuoco = _raffica(b, a, q, io, d)
 			if d < float(n["rompe_da_m"]) or d > float(n["coda_max_m"]) and avanti < 0.0 or tempo > float(n["attacca_s"][liv]):
 				q.turno_a = b.passo_n
@@ -274,7 +287,7 @@ func _conduci(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 				_dopo(b, io, a, q, avanti, stessa)
 			elif d > float(n["viene_m"]) * 1.3:
 				_fase(b, q, Fase.VIENE)
-			elif (b.passo_n - q.turno_a) * Battaglia.DT > float(n["turno_ogni_s"][liv]) and _libero(q):
+			elif (b.passo_n - q.turno_a) * Battaglia.DT > float(n["turno_ogni_s"][liv]) and _libero(q, liv):
 				_fase(b, q, Fase.ATTACCA)
 	a.passo_coda = it.vel
 	if not (a.modello as VoloAcrobatico).libera:
@@ -283,22 +296,23 @@ func _conduci(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 
 ## finita una fase, la prossima la dice la geometria. Fuori dalla vista di chi gioca: gli va in coda (più spesso a difficoltà alta) o torna davanti
 func _dopo(b: Battaglia, io: Aereo, a: Aereo, q: Duellante, avanti: float, stessa: float) -> void:
+	q.curva = 0.0
 	if q.posto > 0:
 		_fase(b, q, Fase.ATTESA)
 	elif avanti > 0.0:
 		_fase(b, q, Fase.FINESTRA if stessa > -0.2 else Fase.INCROCIA)
-	elif _libero(q) and q.caso.numero() < float(dati["duello"]["in_coda_p"][_liv(a)]):
+	elif _libero(q, _liv(a)) and q.caso.numero() < float(dati["duello"]["in_coda_p"][_liv(a)]):
 		_fase(b, q, Fase.ATTACCA)
 	else:
 		_allarga(b, io, a, q)
 
 
 ## può attaccare: gli altri non lo stanno già facendo
-func _libero(q: Duellante) -> bool:
+func _libero(q: Duellante, liv: int) -> bool:
 	var altri: int = 0
 	for id: int in duellanti:
 		altri += int(duellanti[id] != q and duellanti[id].fase == Fase.ATTACCA)
-	return altri < int(dati["duello"]["attaccano_insieme"])
+	return altri < int(dati["duello"]["attaccano_insieme"][liv])
 
 
 ## cambia direzione: di solito una curva dall'altra parte, che si segue; a volte una figura intera
@@ -308,8 +322,15 @@ func _cambia(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 		_comincia(b, io, a, q, _scegli(b, io, a, q, true))
 		return
 	_fase(b, q, Fase.FINESTRA)
-	q.lato = -q.lato
-	q.alto = (q.caso.numero() - 0.5) * 0.7
+	# se stava curvando, dall'altra parte; se no da una parte qualsiasi, di solito attraverso lo schermo di chi gioca
+	if q.curva > 0.0:
+		q.lato = -q.lato
+	else:
+		q.lato = (-1.0 if (a.pos - io.pos).dot(io.destra()) > 0.0 else 1.0) * (1.0 if q.caso.numero() < 0.65 else -1.0)
+	var c: Array = dati["duello"]["curva_gradi"]
+	q.curva = lerpf(float(c[0]), float(c[1]), q.caso.numero())
+	q.girato = 0.0
+	q.alto = (q.caso.numero() * 2.0 - 1.0) * float(dati["duello"]["sale_scende"])
 
 
 ## uno strappo rapido, uguale ai due di chi gioca e con la sua ricarica: al massimo `rapide_max` per duello
@@ -326,6 +347,7 @@ func _rapida(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> bool:
 static func _fase(b: Battaglia, q: Duellante, quale: int) -> void:
 	q.fase = quale
 	q.da = b.passo_n
+	q.tratto_da = b.passo_n
 	q.mossa = ""
 
 
@@ -379,16 +401,27 @@ static func _verso(it: Intento, a: Aereo, meta: Vector3, vel: float) -> void:
 	it.vel = vel
 
 
-## dove punta chi spara: l'anticipo giusto più l'errore della sua mano, che gira attorno piano (si vedono i traccianti cercare chi gioca)
-func _punto_mirato(b: Battaglia, a: Aereo, io: Aereo, q: Duellante, d: float, liv: int) -> Vector3:
+## dove punta chi spara: l'anticipo giusto (PilotaIA.mira) più l'errore della sua mano, che gira attorno piano (si vedono i traccianti
+## cercare chi gioca). Il muso resta indietro su un bersaglio che si sposta: quello che manca lo corregge guardandolo
+func _punto_mirato(b: Battaglia, a: Aereo, io: Aereo, q: Duellante, liv: int) -> Vector3:
 	var t: float = b.secondi() + a.id * 1.7
-	var sbaglia: float = float(dati["duello"]["errore_mira"][liv]) * d
-	return io.pos + (io.vel - a.vel) * (d / 800.0) + io.destra() * sbaglia * Numeri.sen(t * 1.1) + Vector3.UP * sbaglia * 0.6 * Numeri.sen(t * 1.7 + q.lato)
+	var sbaglia: float = float(dati["duello"]["errore_mira"][liv])
+	var voluta: Vector3 = (a.pilota as PilotaIA).mira(a, io, false) + a.destra() * sbaglia * Numeri.sen(t * 1.1) + a.sopra() * sbaglia * 0.6 * Numeri.sen(t * 1.7 + q.lato)
+	var tasso: Vector3 = (voluta - q.voluta) / Battaglia.DT
+	q.voluta = voluta
+	if tasso.length_squared() < 2.0:
+		q.tasso += (tasso - q.tasso) * 0.15
+	var manca: Vector3 = voluta - a.avanti()
+	if manca.length_squared() < 0.04:
+		q.corretto = (q.corretto + manca * (CORREGGE * Battaglia.DT)).limit_length(0.15)
+	else:
+		q.corretto = q.corretto * 0.97
+	return a.pos + (voluta + q.tasso * INDIETRO + q.corretto) * 300.0
 
 
 func _raffica(b: Battaglia, a: Aereo, q: Duellante, io: Aereo, d: float) -> bool:
 	var n: Dictionary = dati["duello"]
-	if (a.pilota as PilotaIA).munizioni <= 0.0 or d > 560.0 or a.avanti().dot((io.pos - a.pos) / d) < float(n["fuoco_cos"]):
+	if (a.pilota as PilotaIA).munizioni <= 0.0 or d > 560.0 or a.avanti().dot((a.pilota as PilotaIA).mira(a, io, false)) < float(n["fuoco_cos"]):
 		return false
 	var giro: float = float(n["raffica_s"]) + float(n["pausa_s"])
 	return fmod((b.passo_n - q.da) * Battaglia.DT, giro) < float(n["raffica_s"])

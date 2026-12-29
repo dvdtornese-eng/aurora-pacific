@@ -23,6 +23,7 @@ var bancata_max: float = 4.0         ## rad: i grandi non si rovesciano
 
 var legge: VoloArcade = null         ## l'aereo di chi gioca: allora vira, accelera e perde velocità come lui (i numeri qui sopra non contano)
 var parte: float = 1.0               ## …e quanta di quella virata sa usare questo pilota
+var perde_in_curva: float = 1.0      ## …e quanto rallenta in curva: 1 = come lui
 var libera: bool = false             ## strappo rapido: la barra vale così com'è, come in VoloArcade._passo_manovra
 
 var f: Vector3 = Vector3.FORWARD     ## muso
@@ -123,7 +124,7 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	_raddrizza_assi()
 	var voluta: float = clampf(it.vel, 38.0, 185.0)
 	if legge != null:
-		v += ((voluta * (0.62 + 0.38 * m.spinta) - v) * VoloArcade.SPINTA - 9.8 * f.y * VoloArcade.GRAVITA - VoloArcade.ATTRITO * (_wp * _wp + _wy * _wy)) * dt
+		v += ((voluta * (0.62 + 0.38 * m.spinta) - v) * VoloArcade.SPINTA - 9.8 * f.y * VoloArcade.GRAVITA - VoloArcade.ATTRITO * perde_in_curva * (_wp * _wp + _wy * _wy)) * dt
 	else:
 		v += (clampf((voluta - v) * 2.2, -FRENA, ACCELERA * maxf(m.spinta, 0.55)) - Numeri.G * f.y * PESO) * dt
 	v = clampf(v, 34.0, 190.0)
