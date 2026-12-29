@@ -155,13 +155,14 @@ func _montata_sagoma(modello: Node3D) -> void:
 		_dischi_sagoma.append(d)
 
 
-## dove stanno le eliche di un tipo, secondo i volumi dei motori della sua sagoma (il davanti del motore, un poco avanti)
+## dove stanno le eliche di un tipo, secondo i volumi dei motori della sua sagoma (il davanti del motore, un poco avanti;
+## chi ha l'elica dietro lo dice con «elica_z»)
 static func motori_di(tipo: StringName) -> PackedVector3Array:
 	var sagoma_sua: Dictionary = DatiAerei.di(tipo).get("sagoma", {})
 	var posti: PackedVector3Array = PackedVector3Array()
 	for parte: Dictionary in sagoma_sua.get("parti", []):
 		if parte.get("parte") == "motore" and parte.has("p0"):
-			posti.append(Vector3(parte["p0"][0], parte["p0"][1], float(parte["p0"][2]) - 0.15))
+			posti.append(Vector3(parte["p0"][0], parte["p0"][1], float(parte.get("elica_z", float(parte["p0"][2]) - 0.15))))
 	if posti.is_empty():
 		for m: Dictionary in sagoma_sua.get("geometria", {}).get("motori", []):
 			posti.append(Vector3(float(m.get("x", 0.0)), float(m.get("y", 0.0)), float(m["z"][0]) - 0.15))
@@ -418,7 +419,9 @@ func _anima(delta: float) -> void:
 	# x del perno verso destra, bordo d'uscita verso +z: un angolo positivo abbassa il bordo d'uscita
 	_gira(&"Alettone_dx", Vector3.RIGHT, -_angoli.x * ALETTONE)
 	_gira(&"Alettone_sx", Vector3.RIGHT, _angoli.x * ALETTONE)
-	_gira(&"Equilibratore", Vector3.RIGHT, -_angoli.y * EQUILIBRATORE)
+	# nei canard (J7W) l'equilibratore sta davanti: per tirare su il bordo d'uscita va giù
+	var canard: float = -1.0 if scheda.grezza.get("canard", false) else 1.0
+	_gira(&"Equilibratore", Vector3.RIGHT, -_angoli.y * EQUILIBRATORE * canard)
 	_gira(&"Timone", Vector3.UP, _angoli.z * TIMONE)
 	_gira(&"Timone_2", Vector3.UP, _angoli.z * TIMONE)       # il secondo, a sinistra, di chi ha due derive (B-25)
 	var flap: float = _angoli.w * FLAP
