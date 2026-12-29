@@ -21,6 +21,7 @@ const ERRORE_SILURO: float = 3.5 * Numeri.GRADI
 const RASO: float = 34.0               ## m sull'acqua per chi fa rimbalzare le bombe: sopra gli alberi di una nave da carico
 const LANCIO_RASO: float = 400.0       ## m dalla nave (Rodman: giù all'altezza degli alberi fra le 400 e le 600 iarde)
 const AFFONDA: float = 1.5             ## m sotto la pista: dove si mira per posarsi a mezzo metro al secondo
+const IN_ASSE: float = 600.0             ## m di lato: chi ha passato l'ultimo punto più in là di così non è in finale, ci deve ancora andare
 const TOCCA_A: float = 110.0           ## m dal capo della pista: dove posa le ruote chi atterra da solo
 const RALLENTA_DA: float = 2000.0      ## m prima: motori al minimo e carrello fuori
 const CODA_M: float = 350.0            ## m: un nemico in coda entro qui si fa sentire
@@ -738,7 +739,7 @@ static func _atterra(b: Battaglia, g: GruppoMissione) -> void:
 	var qui: Vector3 = pista.dentro(a.pos)
 	if g.tappa < punti.size():
 		var meta: Vector3 = Campagna.punto(punti[g.tappa])
-		if piano(a.pos, meta) < 350.0 or (g.tappa == punti.size() - 1 and qui.z * lungo < pista.dentro(ultimo).z * lungo):
+		if piano(a.pos, meta) < 350.0 or (g.tappa == punti.size() - 1 and qui.z * lungo < pista.dentro(ultimo).z * lungo and absf(qui.x) < IN_ASSE):
 			g.tappa += 1
 		# si scende poco per volta: chi lasciava il giro voltato dall'altra parte arrivava basso sulle colline mentre ancora virava
 		meta.y += maxf(piano(a.pos, meta) - 400.0, 0.0) * SCENDE

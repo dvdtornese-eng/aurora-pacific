@@ -6,7 +6,7 @@ const MINUTI: float = 20.0
 const FONDO: float = -4.0              ## m: sotto una nave ci sta sempre almeno tanta acqua
 const VUOTO_MAX: float = 20.0          ## s: mai di più senza un nemico entro Infinita.ADDOSSO
 const STRETTO: float = 700.0           ## m: per metà del tempo il nemico più vicino è qui dentro («li voglio più vicini», Davide, 29/12)
-const FRA_LORO: float = 600.0          ## m: le due flotte sono vicine, ma non si vengono addosso
+const FRA_LORO: float = 250.0          ## m: un cacciatorpediniere può andare a silurare un trasporto, ma nessuno si viene addosso
 const IN_ARIA_MIN: int = 8             ## aerei in volo: la battaglia non si spegne mai
 
 

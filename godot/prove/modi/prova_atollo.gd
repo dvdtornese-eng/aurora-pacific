@@ -176,8 +176,9 @@ func prova_ogni_gruppo_ha_il_suo_compito() -> void:
 		for x: Dictionary in regia["ondate"][parte]["giro"]:
 			tipi[x["tipo"]] = true
 			if x.has("dal_largo"):
-				var qui: Vector3 = b.luogo(StringName(x["dal_largo"]))
-				verifica(b.ponti.all(func(p: Ponte) -> bool: return Compiti.piano(p.punto(0.0, 0.0), qui) > 4000.0), "%s entra dal mare aperto, lontano da ogni ponte e pista" % x["id"])
+				for nome: String in Ondate._ingressi(x):
+					var qui: Vector3 = b.luogo(StringName(nome))
+					verifica(b.ponti.all(func(p: Ponte) -> bool: return Compiti.piano(p.punto(0.0, 0.0), qui) > 4000.0), "%s entra dal mare aperto (%s), lontano da ogni ponte e pista" % [x["id"], nome])
 			else:
 				verifica((x["da"] as Array).all(func(p: String) -> bool: return da_dove.has(p)), "%s parte da ponti e piste che ci sono" % x["id"])
 			contro[x["contro"]] = true
@@ -185,6 +186,15 @@ func prova_ogni_gruppo_ha_il_suo_compito() -> void:
 				verifica((b.per_nave as Dictionary if x["contro"] == "navi" else b.installazioni as Dictionary).has(StringName(t)), "%s: il bersaglio %s c'è" % [x["id"], t])
 		verifica(tipi.size() >= 3, "%s: bombardieri, siluranti e altri (%s)" % [parte, tipi.keys()])
 	verifica(contro.has_all(["navi", "stazioni", "aeroporto"]), "chi attacca le navi, chi le stazioni a terra, chi l'aeroporto (%s)" % [contro.keys()])
+	# chi gioca guarda il primo ingresso: si entra dal secondo, l'ondata non resta ad aspettare che si volti
+	var g: Aereo = b.giocatore
+	var v: Ondate.Volo = Ondate.Volo.new()
+	v.id = &"kate_siluri"
+	v.parte = "giappone"
+	v.bersagli = ["yorktown"]
+	v.ingresso = "casa_giappone"
+	g.pos = b.luogo(&"casa_giappone") - g.avanti() * 2000.0
+	verifica(b.infinita.ondate._dal_largo(b, b.infinita, v, 0.0) and v.ingresso == "casa_giappone_nord", "chi guarda un ingresso non ferma l'ondata: entra dall'altro (%s)" % v.ingresso)
 	uguale(regia["ondate"]["usa"]["ogni_s"], regia["ondate"]["giappone"]["ogni_s"], "stesso ritmo da una parte e dall'altra")
 
 
@@ -247,15 +257,20 @@ func prova_ogni_missione_nuova_arriva_in_fondo() -> void:
 
 ## Davide, 28/12: da terra ogni tanto un mezzo da sbarco va a fondo, ma i bot non ne distruggono più di uno su tre
 func prova_da_terra_qualche_mezzo_va_a_fondo() -> void:
-	var b: Battaglia = _apri(7)
-	var chi: PilotaFinto = PilotaMissione.per(&"midway")
-	while b.secondi() < 360.0:
-		_passo(b, chi.decidi(b))
-	var calati: int = 0
-	for n: int in b.schiera.sbarchi._nati.values():
-		calati += n
-	var giu: int = b.schiera.sbarchi.affondati
-	verifica(giu >= 1 and giu * 3 <= calati, "affondati da terra %d mezzi su %d" % [giu, calati])
+	var giu: int = 0
+	for seme: int in [1, 7, 2, 4]:                # in una partita sola può andar bene a tutti
+		var b: Battaglia = _apri(seme)
+		var chi: PilotaFinto = PilotaMissione.per(&"midway")
+		while b.secondi() < 360.0:
+			_passo(b, chi.decidi(b))
+		var calati: int = 0
+		for n: int in b.schiera.sbarchi._nati.values():
+			calati += n
+		giu = b.schiera.sbarchi.affondati
+		verifica(giu * 3 <= calati, "affondati da terra %d mezzi su %d" % [giu, calati])
+		if giu > 0:
+			break
+	verifica(giu > 0, "e ogni tanto qualcuno affonda")
 
 
 ## «delle isole dove ci sono delle basi avversarie»: tutto poggia sulla terra, spara, si distrugge; a sud gli americani sbarcano davvero
