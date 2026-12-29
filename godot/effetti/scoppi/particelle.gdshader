@@ -118,6 +118,12 @@ void vertex() {
 		a *= clamp(r / (px * 0.6), 0.25, 1.0);
 		posto = centro - alto * lunga * 0.5 + destra * (m.x * largo * 3.0) + alto * (m.y * (lunga * 0.5 + largo));
 	} else {
+		if (quale == 2 && forma == 0 && lume[s].x > 0.0) {
+			// lampi e aloni: un quadro piatto infilato nello scafo o nel terreno si vede tagliato. Sta davanti a ciò che illumina, grande uguale sullo schermo
+			float via = min(r, d * 0.4);
+			centro += n * via;
+			r *= 1.0 - via / d;
+		}
 		// il «su» del disegno è quello vero, finché non si guarda dall'alto: lì si passa piano a quello della camera
 		vec3 su = forma == 1 ? normalize(v0) : normalize(mix(vec3(0.0, 1.0, 0.0), INV_VIEW_MATRIX[1].xyz, smoothstep(0.75, 0.97, abs(n.y))));
 		float lungo = dot(su, n);

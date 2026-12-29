@@ -464,6 +464,8 @@ const RASO_VEL: Vector2 = Vector2(8.0, 75.0)     ## m/s: sotto la prima niente, 
 const RASO_LATO_M: float = 3.0                   ## m dal centro dell'aereo: davanti a chi guarda da dietro resta libero
 const RASO_ALTRI: int = 3                        ## aerei vicini, oltre a quello di chi gioca, che ne alzano insieme
 const RASO_VISTO_M: float = 900.0
+const CANNA_TERRA_M: float = 1.5       ## m, quanto sporge la canna di una mitragliera di terra
+const CANNA_GROSSA_M: float = 2.6      ## e quella di un cannone
 const CARREGGIATA: float = 1.6     ## m: mezza distanza fra le due ruote principali
 
 
@@ -756,7 +758,7 @@ func _sparo(e: Evento) -> void:
 		_raffica(e, v, a, tipo, canne, k, nato, lampo)
 		return
 	if di_bordo:
-		traccianti.vampa_fissa(e.pos, e.verso, tipo, lampo)
+		traccianti.vampa_fissa(alla_bocca(e.pos, e.verso, pezzo), e.verso, tipo, lampo)
 		if not solo_lampo:
 			_linea(e, pezzo, a, tipo, nato, lui.mezzo.pos if su_di_lui else Vector3.INF, k)
 		if su_di_lui:
@@ -765,6 +767,26 @@ func _sparo(e: Evento) -> void:
 	if v != null:
 		traccianti.vampa(v, locale, tipo, lampo)
 	traccianti.spara(_sul_mezzo(e, &"bocche"), e.vel + e.verso.normalized() * a.velocita, a.vita, tipo, e.chi, k, nato)
+
+
+## Il lampo esce da un'arma che si vede. La simulazione spara da punti spartiti lungo la nave o in cerchio attorno alla postazione: qui vanno sulla
+## bocca più vicina del modello, o sulla canna della postazione. Senza, le vampe stanno sospese sopra il ponte o sull'erba
+static func alla_bocca(dove: Vector3, verso: Vector3, pezzo: Mezzo) -> Vector3:
+	var x: Batteria = pezzo as Batteria
+	if x != null and x.a_bordo == null:
+		return x.pos + Vector3(0.0, 1.6, 0.0) + verso.normalized() * (CANNA_TERRA_M if Batteria.MITRAGLIERE.has(x.arma) else CANNA_GROSSA_M)
+	var n: Nave = x.a_bordo if x != null else pezzo as Nave
+	var s: SchedaMezzo = SchedaMezzo.di(n.tipo, &"nave") if n != null else null
+	var bocche: int = s.punti.get(&"bocche", []).size() if s != null else 0
+	if bocche == 0:
+		return dove
+	var qui: Vector3 = n.assetto.inverse() * (dove - n.pos)
+	var scelta: Vector3 = s.punto(&"bocche", 0)
+	for i: int in range(1, bocche):
+		var q: Vector3 = s.punto(&"bocche", i)
+		if q.distance_squared_to(qui) < scelta.distance_squared_to(qui):
+			scelta = q
+	return n.pos + n.assetto * scelta
 
 
 func _pezzo(id: int) -> Mezzo:

@@ -150,7 +150,10 @@ func _guarda(scena: ScenaVolo, b: Battaglia, quando: String) -> void:
 	ferma.da.y = float(_opzioni.get("su", "60"))
 	for id: String in _opzioni["guarda"].split(","):
 		var in_marcia: Array[Mezzo] = b.altri.filter(func(m: Mezzo) -> bool: return m.vivo and m.tipo == StringName(id) and m.vel.length() > 2.0)
-		if not in_marcia.is_empty():                       # il nome di un tipo di mezzo a terra: il primo che si muove
+		var pezzi: Array[Batteria] = b.batterie.filter(func(x: Batteria) -> bool: return x.vivo and x.a_bordo == null and x.arma == StringName(id) and x.squadra != b.giocatore.squadra)
+		if not pezzi.is_empty():                           # il nome di un'arma di terra: la prima postazione nemica che ce l'ha
+			ferma.dove = pezzi[0].pos
+		elif not in_marcia.is_empty():                     # il nome di un tipo di mezzo a terra: il primo che si muove
 			ferma.dove = in_marcia[0].pos
 		else:
 			ferma.dove = (b.per_nave[StringName(id)] if b.per_nave.has(StringName(id)) else b.installazioni[StringName(id)]).pos
