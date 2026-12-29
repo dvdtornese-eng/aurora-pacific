@@ -238,3 +238,41 @@ func prova_inquadrando_o_sparando_parte_il_duello() -> void:
 		verifica(colpi_di_scena >= 5, "%s: cambia direzione di colpo (%d volte in 20 s)" % [come, colpi_di_scena])
 		verifica(arrivo < 12.0, "%s: arriva vicino (%.1f s)" % [come, arrivo])
 		verifica(vicino * 100 / guardati >= 60, "%s: e ci resta (%d%% entro 450 m)" % [come, vicino * 100 / guardati])
+
+
+## Colpito o sotto il fuoco, chiunque scarta subito: anche un bombardiere e chi sta eseguendo un compito (mitraglia, scorta)
+func prova_sotto_tiro_scartano_tutti() -> void:
+	for caso: Array in [["un bombardiere sotto tiro", false, true], ["un bombardiere colpito", false, false], ["un caccia col suo compito", true, true]]:
+		var b: Battaglia = _apri(1)
+		var c: ComandiVolo = ComandiVolo.new()
+		var lui: Aereo = null
+		for i: int in 200 * 60:
+			b.passo(c)
+			b.passo_n += 1
+			if i < 600 or i % 60 != 0:
+				continue
+			for a: Aereo in b.aerei:
+				if a.vivo and not a.a_terra and a.squadra != b.giocatore.squadra and a.pilota != null and not a.modello is Rullaggio \
+						and (a.ruolo == &"caccia") == bool(caso[1]) and (not caso[1] or not (a.pilota as PilotaIA).libero) and a.pos.y > 150.0:
+					lui = a
+					break
+			if lui != null:
+				break
+		verifica(lui != null, "%s: c'è" % caso[0])
+		if lui == null:
+			continue
+		var io: Aereo = b.giocatore
+		var muso: Vector3 = io.avanti()
+		lui.metti(io.pos + muso * 400.0, muso, 90.0)
+		var prima: Vector3 = lui.avanti()
+		var comandi: ComandiVolo = ComandiVolo.new()
+		comandi.fuoco = caso[2]
+		var quanto: float = 0.0
+		for i: int in 90:
+			if not caso[2] and i == 1:
+				(lui.pilota as PilotaIA).colpito(io.id)
+			b.passo(comandi)
+			b.passo_n += 1
+			quanto = maxf(quanto, prima.angle_to(lui.avanti()))
+		nota("%s: %.0f gradi in 1,5 s" % [caso[0], rad_to_deg(quanto)])
+		verifica(quanto > deg_to_rad(20.0), "%s: scarta subito (%.0f gradi)" % [caso[0], rad_to_deg(quanto)])
