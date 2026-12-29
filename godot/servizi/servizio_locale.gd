@@ -28,6 +28,11 @@ func nome() -> String:
 	return conto
 
 
+## un altro file di questo dispositivo, accanto alla carriera (FineVolo)
+func accanto(file: String) -> String:
+	return _cartella.path_join(file)
+
+
 func leggi_carriera() -> Dictionary:
 	return _carriera.duplicate(true)
 

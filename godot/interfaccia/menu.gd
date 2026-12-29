@@ -37,6 +37,7 @@ var _in_partenza: bool = false     # il motore sta partendo: si aspetta solo di 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Traduzioni.prepara()
+	FineVolo.recupera()      # il volo che la volta scorsa è rimasto a metà (gioco chiuso in volo)
 	KitMenu.azioni_controller()
 	_povero_di_prima = OS.low_processor_usage_mode
 	hangar = HangarScena.prendi()
