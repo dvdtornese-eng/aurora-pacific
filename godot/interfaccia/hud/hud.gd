@@ -35,7 +35,8 @@ const NOMI_POSTI: Dictionary[StringName, String] = {
 const QUOTA_RADENTE_VIA: float = 130.0
 ## i raggi di carta e quadranti, in punti: telefono, tablet, computer. Nella Battaglia aperta la carta è due millimetri più larga (Davide, 29/12)
 const RAGGI: Array[Vector2] = [Vector2(46, 21), Vector2(62, 28), Vector2(78, 34)]
-const RAGGI_APERTA: Array[Vector2] = [Vector2(52, 21), Vector2(67, 28), Vector2(82, 34)]
+const RAGGI_APERTA: Array[Vector2] = [Vector2(52, 21), Vector2(67, 28), Vector2(82, 34)]    # con 340 punti di larghezza o più
+const COLONNA_FRASE: float = 150.0   ## punti: più stretta di così la frase dell'obiettivo andrebbe a capo dentro le parole
 const AVVISO_CONFINE: float = 1000.0  ## m prima del bordo della mappa, andandoci incontro
 const AVVISO_TETTO: float = 150.0     ## m sotto la quota massima
 const INGRANDITA: float = 1.6         ## quanto cresce la carta toccata, coi suoi quadranti
@@ -282,7 +283,7 @@ func disponi() -> void:
 
 	# la carta coi tre quadranti attaccati. Col tocco sta in alto, dalla parte dove il pollice che vola non arriva: sotto la leva
 	# virtuale sparirebbe (22/12: anche sui tablet). Senza tocco, in basso a sinistra come sul cruscotto
-	var raggi: Vector2 = (RAGGI_APERTA if aperta else RAGGI)[0 if telefono else (1 if a_tocco else 2)]
+	var raggi: Vector2 = (RAGGI_APERTA if aperta and dim.x >= 340.0 else RAGGI)[0 if telefono else (1 if a_tocco else 2)]
 	_base_carta = raggi
 	var pausa_sopra: bool = stretto or not a_tocco
 	if grande:
@@ -309,7 +310,7 @@ func disponi() -> void:
 	var largo_r: float = 200.0 if telefono else (230.0 if a_tocco else 270.0)
 	if stretto:
 		largo_r = area.size.x - lato - 10.0
-	guida.senza_frase = stretto and grande
+	guida.senza_frase = stretto and (grande or largo_r < COLONNA_FRASE)
 	_largo_radio = minf(largo_r, dim.x / 3.0 - sx) if stretto and grande else largo_r
 	# la salute di chi gioca: in basso al centro, sotto l'aereo; sul telefono in piedi lì ci sono i pollici: sotto l'obiettivo
 	if stretto:

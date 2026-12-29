@@ -6,6 +6,7 @@ extends Prova
 const Banco := preload("res://prove/interfaccia/banco_volo.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
 const Strumento := preload("res://interfaccia/hud/strumento.gd")
+const Guida := preload("res://interfaccia/hud/guida.gd")
 const TERRA: int = 400
 const AMICA: int = 401
 const NAVE: int = 100
@@ -210,3 +211,26 @@ func prova_ogni_missione_ha_la_mappa() -> void:
 			verifica(Vector2(p["pos"][0], p["pos"][-1]).distance_to(c["centro"]) < c["raggio"], "%s: si parte dentro" % file)
 		viste += 1
 	verifica(viste >= 80, "tutte le missioni guardate (%d)" % viste)
+
+
+## in piedi la carta più larga toglie posto alla scheda dell'obiettivo: su ogni iPhone (320 = schermo ingrandito) le parole restano intere
+func prova_la_scheda_in_piedi() -> void:
+	var prima: String = Traduzioni.lingua
+	for largo: int in [320, 375, 390, 402, 430]:
+		var b: Banco = _banco("iphone-in-piedi")
+		HudVolo.punto_prova = 1.0 / minf(largo / 1280.0, 844.0 / 720.0)
+		b.finestra.size = Vector2i(largo, 844)
+		b.hud.disponi()
+		var g: Control = b.hud.guida
+		verifica(not b.hud.grande and g.dim().x >= 120.0, "%d punti: la scheda è larga %.0f" % [largo, g.dim().x])
+		for lingua: String in Traduzioni.LINGUE:
+			Traduzioni.imposta(lingua)
+			for azione: StringName in PianoVolo.PAROLE:
+				g.azzera()
+				g.metti({"id": "x", "azione": azione, "testo": TestiMissione.testo("Ferma gli aerosiluranti prima della nostra portaerei"), "distanza": 12400.0, "quanti": 0, "lettera": "C"}, {}, 0.016)
+				verifica(g.testi_stretti().is_empty(), "%d punti, %s: %s" % [largo, lingua, g.testi_stretti()])
+			for parola: String in ["aerosiluranti", "Flugzeugträger", "torpilleurs"]:
+				var intera: float = TemaUI.testo().get_string_size(parola, HORIZONTAL_ALIGNMENT_LEFT, -1, Guida.CORPO_FRASE).x
+				verifica(g.senza_frase or intera <= g._largo_appunto(), "%d punti: «%s» si spezza (%.0f su %.0f)" % [largo, parola, intera, g._largo_appunto()])
+		Traduzioni.imposta(prima)
+		_via(b)
