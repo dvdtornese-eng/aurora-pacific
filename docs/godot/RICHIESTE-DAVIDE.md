@@ -177,7 +177,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 23/12 | Lo studio sta dentro il gioco, visibile solo a lui; avvisarlo col link appena può entrare | provata (tasto nel menu e «Le tue missioni» in `prova_studio`; un giocatore qualsiasi trova 404); manca il giudizio suo | Studio | accesso suo sì, altro giocatore no |
 | 29/12 15:54 | La Regia si apre dal menu del gioco con un tocco, visibile a tutti, senza password (la matita resta; cambia la regola precedente) | da unire: consegna 1 | Studio | la matita c'è, si apre su iPhone, iPad, computer |
 | 29/12 15:54 | «Salva» nella Regia: da lì in poi chiunque gioca quella Battaglia aperta o missione la gioca così | consegna 2 provata, da unire: vale per la Battaglia aperta e per chi vede lo studio; missioni e altri giocatori non ancora | Studio | salva, rigioca, «Torna all'originale» |
-| 29/12 15:49 | Dalla mappa a tutto schermo spostare, aggiungere e togliere oggetti; creare missioni e campagne | in corso: consegne 4 e 5 (`specs/20261229-155000-regia/`) | Studio | una scena cambiata e giocata |
+| 29/12 15:49 | Dalla mappa a tutto schermo spostare, aggiungere e togliere oggetti; creare missioni e campagne | consegna 4 provata («Modifica la scena» sulla mappa grande), da unire; consegna 5 (missioni e campagne) in corso | Studio | una scena cambiata e giocata |
 | 29/12 15:45 | Ora del giorno, sole e condizioni della Battaglia aperta modificabili da lui nella Regia | consegna 3 provata (ora, sole, tempo, foschia, vento con disegno del cielo), da unire | Studio | cambia l'ora, la vede in volo |
 
 ## Progetto e gate
