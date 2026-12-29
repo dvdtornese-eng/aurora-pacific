@@ -151,6 +151,11 @@ Solo spunto, guardando i fotogrammi pubblici: lampi piccoli da più lati, linee 
 - **Fuoco da terra**: postazioni, cannoni degli aeroporti e carri usano lo stesso lampo e la stessa linea delle navi (`Effetti._sparo`: tutto ciò che non è `VistaAereo`).
   La granata di un carro alza terra (`COLPO_TERRA`, nome `granata`). Prova: `prova_a_terra_come_sulle_navi`.
 
+### Polvere e acqua sotto l'aereo (29/12)
+`Effetti._raso`: chi corre su una pista o vola sotto i 24 m dalle ruote alza polvere ai lati (`polverone`); sull'acqua una nebbiolina (`nebbia_mare`) e una striscia mossa
+(`ScieMare.periscopio`, lunga e larga). Forza da quota e velocità (`smuove`); niente sul ponte di una nave. Vale per chi gioca e i tre aerei vicini. Nessun disegno in più: anello dei colpetti e scie già esistenti.
+Lo sbuffo viaggia un po' con l'aereo (`eredita`): fermo nell'aria, dalla camera dietro non si vedrebbe. Foto: `foto.tscn … --gioco --missione=atollo --raso=x,z,quota,velocità,rotta`. Prova: `prova_raso.gd`.
+
 ## Traccianti e colpi a segno (22/12, dopo la prova di Davide: «aghi che volano all'infinito», «i colpi li trapassano senza effetto»)
 - Un colpo di mitragliatrice vive 2,2 secondi nel nucleo, ma la sua **luce** 0,8-1,2 (`brucia` in `Traccianti.TIPI`), poi arrossa, sfarfalla, cala più in
   fretta (`CEDE`) e si spegne. La contraerea brucia 6-9 secondi. Dietro resta 0,75 secondi un filo di fumo (`FILO`) che si torce e si dirada.

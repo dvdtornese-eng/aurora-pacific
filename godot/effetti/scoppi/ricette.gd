@@ -324,6 +324,14 @@ const COLPETTI: Dictionary[StringName, Dictionary] = {
 	&"polvere": {"strati": [
 		{"disegno": "b", "primo": 0.3, "n": 1, "vita": [1.5, 2.3], "r0": [0.7, 1.0], "r1": [2.6, 3.8], "vel": [0.6, 1.6], "cono": 40.0, "eredita": 1.0, "attrito": 1.6, "spinta": 0.15, "vento": 0.8, "compare": 0.12, "sparisce": 0.15, "tinta": Color("#80817c"), "opacita": 0.36, "contatto": 0.5, "angolo": [-3.1, 3.1], "giro": [-0.2, 0.2]},
 	]},
+	# sotto un aereo che corre o passa raso (Effetti._raso): a terra la polvere si alza ai lati, sull'acqua una nebbiolina bassa.
+	# `lontano`: chi ci sta dentro con la camera non ne resta accecato
+	&"polverone": {"strati": [
+		{"disegno": "b", "primo": 0.5, "n": 1, "vita": [1.5, 2.4], "r0": [0.9, 1.4], "cresce": 0.7, "r1": [4.2, 6.2], "vel": [3.0, 6.0], "cono": 25.0, "eredita": 0.62, "attrito": 1.1, "spinta": 0.25, "vento": 0.8, "compare": 0.02, "sparisce": 0.2, "tinta": Color("#ab9c7c"), "tinta2": Color("#978a6f"), "opacita": 0.26, "contatto": 0.6, "lontano": 5.0, "angolo": [-3.1, 3.1], "giro": [-0.3, 0.3]},
+	]},
+	&"nebbia_mare": {"strati": [
+		{"disegno": "b", "acqua": true, "primo": 0.72, "n": 1, "vita": [0.9, 1.6], "r0": [1.3, 1.9], "r1": [4.4, 6.4], "vel": [3.0, 6.5], "cono": 25.0, "eredita": 0.68, "attrito": 1.1, "spinta": -0.8, "vento": 1.0, "compare": 0.02, "sparisce": 0.2, "tinta": Color("#f2f6f8"), "opacita": 0.12, "contatto": 0.6, "lontano": 5.0, "angolo": [-3.1, 3.1], "giro": [-0.3, 0.3]},
+	]},
 	# la gomma ferma che tocca e prende di colpo la velocità della pista: uno sbuffo chiaro per ruota (Davide, 16/12)
 	&"gomma": {"strati": [
 		{"disegno": "b", "primo": 0.25, "n": 2, "vita": [0.45, 0.85], "r0": [0.25, 0.40], "r1": [1.3, 2.1], "vel": [0.5, 3.0], "cono": 60.0, "eredita": 0.3, "attrito": 2.2, "spinta": 0.4, "vento": 1.0, "compare": 0.03, "sparisce": 0.15, "tinta": Color("#cfcbc4"), "opacita": 0.6, "angolo": [-3.1, 3.1]},

@@ -105,12 +105,14 @@ func _in_gioco(profilo: ProfiloGrafico) -> void:
 			v.passo_fatto()
 			v.passo_fatto()
 		scena.regia.inquadra(scena.viste[battaglia.giocatore.id])
-		RenderingServer.render_loop_enabled = not _opzioni.has("guarda")
+		RenderingServer.render_loop_enabled = not (_opzioni.has("guarda") or _opzioni.has("raso"))
 		while battaglia.secondi() < float(quando):
 			await get_tree().process_frame
 		if _opzioni.has("guarda"):
 			await _guarda(scena, battaglia, quando)
 			continue
+		if _opzioni.has("raso"):
+			await _vola_raso(battaglia)
 		await RenderingServer.frame_post_draw
 		var via: String = _opzioni.get("foto", "user://").path_join("gioco-%s-%s.png" % [_opzioni.get("nome", profilo.nome), quando])
 		get_viewport().get_texture().get_image().save_png(via)
@@ -119,6 +121,25 @@ func _in_gioco(profilo: ProfiloGrafico) -> void:
 			conti += " %s %d/%dk" % [["scena", "ombre", "schermo"][genere], get_viewport().get_render_info(genere, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),
 				get_viewport().get_render_info(genere, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000]
 		print("FOTO %s · chiamate/triangoli%s · aerei %d · colpi %d · %.2f ms a passo" % [via, conti, battaglia.aerei.size(), battaglia.colpi.quanti, costo * 0.001])
+
+
+## --raso=x,z,quota,velocità,rotta: chi gioca passa lì, a quei metri dalla superficie, visto dalla camera di sempre
+func _vola_raso(b: Battaglia) -> void:
+	var r: PackedFloat64Array = _opzioni["raso"].split_floats(",")
+	var via: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, -deg_to_rad(r[4]))
+	var qui := Vector3(r[0], 0.0, r[1])
+	var fine: float = Mondo.tempo + 3.0
+	RenderingServer.render_loop_enabled = false
+	while Mondo.tempo < fine:
+		var dove: Vector3 = qui + via * r[3] * (Mondo.tempo - fine)
+		dove.y = maxf(b.mondo.quota_suolo(dove.x, dove.z), 0.0) + r[2]
+		b.giocatore.metti(dove, via, r[3])
+		if b.giocatore.modello is VoloArcade:
+			(b.giocatore.modello as VoloArcade).inizia(b.giocatore)
+		if fine - Mondo.tempo < 0.1:
+			RenderingServer.render_loop_enabled = true
+		await get_tree().process_frame
+	RenderingServer.render_loop_enabled = true
 
 
 func _guarda(scena: ScenaVolo, b: Battaglia, quando: String) -> void:
