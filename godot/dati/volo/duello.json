@@ -1,5 +1,6 @@
 {
   "nota": "Il duello ravvicinato. Acceso nella Battaglia aperta; una missione lo accende con la regola «duello_vivo».",
+  "occhio": {"nota": "Gradi. La camera si sporge verso il caccia con cui si duella: oltre `fermo` dal mirino, della parte `segue`, al massimo (di lato, in alto); oltre `fino_a` di lato torna dritta", "entro_m": 700, "fermo": 7, "segue": 0.5, "al_massimo": [20, 15], "fino_a": 95},
   "lente": {
     "nota": "Col grandangolo un nemico si vede un terzo più piccolo che nel gioco di prima: con un aereo nemico davanti il campo si stringe al suo (56 gradi).",
     "campo": 56,
