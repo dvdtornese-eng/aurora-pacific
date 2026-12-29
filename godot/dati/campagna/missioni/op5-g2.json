@@ -21,7 +21,7 @@
  "navi": [],
  "bersagli": [
   {"id": "magazzini", "tipo": "magazzini", "parte": "usa", "pos": [2507, 7], "rotta": 31.6, "raggio_m": 70, "bombe_per_cadere": 1, "brucia": "grande"},
-  {"id": "parcheggio", "tipo": "caccia_parcheggiati", "parte": "usa", "pos": [1790, 447], "rotta": 31.6, "raggio_m": 70, "bombe_per_cadere": 1, "brucia": "nero"},
+  {"id": "parcheggio", "tipo": "aerei_parcheggiati", "parte": "usa", "pos": [1790, 447], "rotta": 31.6, "raggio_m": 70, "bombe_per_cadere": 1, "brucia": "nero"},
   {"id": "fusti", "tipo": "deposito_carburante", "parte": "usa", "pos": [-560, 5230], "rotta": 18, "raggio_m": 60, "bombe_per_cadere": 3, "brucia": "nero"}
  ],
  "contraerea": [

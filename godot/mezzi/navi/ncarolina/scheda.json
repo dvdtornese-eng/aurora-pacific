@@ -23,7 +23,7 @@
  "scena": "res://mezzi/navi/ncarolina/ncarolina.tscn",
  "dal": "1941-04-09",
  "al": "1945-08-15",
- "licenza": "cc0",
+ "licenza": "meshy",
  "triangoli": {
   "vicino": 80398,
   "lontano": 5800

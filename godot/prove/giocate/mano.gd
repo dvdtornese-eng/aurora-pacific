@@ -12,10 +12,6 @@ const SVELTO: float = 420.0          ## punti al secondo del pollice sinistro
 const CAMBIA_TASTO: float = 0.22     ## s per spostare il pollice destro
 const PAZIENZA: float = 30.0         ## s dietro a uno che non si riesce ad avvicinare; poi si torna a fare la missione
 const ALLARGA: float = 9.0           ## s: passati sopra un bersaglio a terra si tira dritto, poi si torna (se no gli si gira intorno all'infinito)
-const ALBERI: float = 45.0           ## m sull'altimetro: sotto, addosso a una nave si tira su
-const RICHIAMA_M: float = 300.0      ## m dalla nave: più vicini di così, e sotto RICHIAMA_QUOTA, si smette di picchiare
-const RICHIAMA_QUOTA: float = 150.0
-const RICHIAMA: float = 32.0         ## punti di leva con cui si richiama: mezza
 const PIENO: float = 64.0            ## punti di leva per il massimo (ComandiGiocatore.RAGGIO_STICK)
 
 var hud: HudVolo
@@ -26,10 +22,6 @@ var errore: float = -1.0             ## punti fra mirino e anticipo, -1 se non c
 var distanza: float = -1.0
 var posto_voluto: String = ""        ## sui grandi aerei: la scritta del posto dove stare («BOMB SIGHT», «TOP GUN»); vuoto = non lo tocca
 var _posto_da: float = 0.0           ## quando ha toccato il tasto del posto l'ultima volta
-
-var raso: float = 0.0                ## m: con le bombe che rimbalzano, la quota chiesta dal briefing («quasi sull'acqua»); 0 = vola come viene
-var sorvola: float = 0.0       ## m sull'altimetro: su una nostra nave non si scende sotto (0 dove ci si deve posare)
-var entro: float = INF               ## m: e non molla da più lontano di così («sgancia a quattrocento metri»)
 
 var _memoria: Array[Dictionary] = []
 var _pollice: Vector2 = Vector2.ZERO
@@ -53,8 +45,6 @@ var _segue_prima: int = -1
 var _quota_prima: float = 0.0
 var _quota_da: float = -1.0
 var _salita: float = 0.0             ## m/s, come li legge chi guarda l'altimetro
-var _vario: float = 0.0              ## m/s, di chi l'altimetro lo tiene d'occhio di continuo (volo raso)
-var _altimetro: float = -1.0
 
 
 func _init(seme: int = 1) -> void:
@@ -77,12 +67,7 @@ func muovi(delta: float) -> void:
 		return
 	if fmod(_tempo, 0.4) < delta:
 		_tremo = Vector2(_caso.randf_range(-1.0, 1.0), _caso.randf_range(-1.0, 1.0)) * lerpf(9.0, 2.0, bravura)
-	if _altimetro >= 0.0:
-		_vario = lerpf(_vario, (visto["quota"] - _altimetro) / delta, minf(1.0, delta * 8.0))
-	_altimetro = visto["quota"]
 	var leva: Vector2 = _decidi(visto, delta)
-	if raso > 0.0 and visto["carico"] and guida not in [&"tira_su", &"brucia", &"traguardo"]:
-		leva = _raso(visto, leva)
 	_tieni_leva(leva + _tremo if leva != Vector2.ZERO else leva, delta)
 	# il tasto del posto si tocca e si lascia: un tocco, poi si guarda che cosa c'è scritto
 	if posto_voluto != "" and _tempo - _posto_da > 1.2:
@@ -211,12 +196,7 @@ func _decidi(visto: Dictionary, _delta: float) -> Vector2:
 			_tasto_voluto = &"turbo"
 		elif distanza > 0.0 and distanza < 500.0 and errore * _stretti() < 26.0 and not r.is_empty():
 			_tasto_voluto = &"fuoco"
-		# un puntino è la stessa nave vista senza riquadro
-		var meta: Vector2 = _verso(o["p"] - mira)
-		# una nostra nave si sorvola: chi ci porta un rapporto non punta il ponte fin contro l'isola (op2-s1, 29/12)
-		if o["nave"] and r.is_empty() and visto["quota"] < sorvola:
-			meta.y = -RICHIAMA
-		return _sopra_il_mare(visto, o if specie == Segni.Specie.PUNTO else r, distanza, meta)
+		return _verso(o["p"] - mira)
 	# 3. una freccia al bordo: prima quella ambra
 	for specie: int in [Segni.Specie.OBIETTIVO_FUORI, Segni.Specie.FRECCIA]:
 		var f: Dictionary = _cerca(visto, specie)
@@ -265,29 +245,9 @@ func _attacca(visto: Dictionary, mira: Vector2) -> Vector2:
 		var x: float = c["porta"].x - c["p"].x if c["porta"].is_finite() else o["p"].x - mira.x
 		# smorzato e misurato in gradi come gli altri mirini: se no in piedi e su tablet la mano insegue la porta dondolando, e sgancia storto
 		return Vector2(_verso(Vector2(x, 0.0)).x, clampf((_salita - vuole) * 3.0, -40.0, 40.0))
-	var r: Dictionary = _cerca(visto, Segni.Specie.RIQUADRO, segue)      # c'è solo sui nemici: una nostra portaerei non è un bersaglio
-	if not r.is_empty() and distanza > 0.0 and distanza < 700.0:      # passati sopra si tira dritto e si torna, come senza bombe
-		_passato_id = segue
-		_passato_a = _tempo
 	if c["bordo"] or distanza > 2500.0:
-		return _sopra_il_mare(visto, r, distanza, _verso(o["p"] - mira))
-	return _sopra_il_mare(visto, r, distanza, _verso(o["p"] - c["p"]))
-
-
-## addosso a una nave nemica si richiama in tempo e non si passa fra gli alberi: chi guarda l'altimetro non la punta fin dentro il mare
-func _sopra_il_mare(visto: Dictionary, riquadro: Dictionary, lontano: float, leva: Vector2) -> Vector2:
-	if riquadro.get("nave", false) and (visto["quota"] < ALBERI or (lontano < RICHIAMA_M and visto["quota"] < RICHIAMA_QUOTA)):
-		leva.y = -RICHIAMA
-	return leva
-
-
-## con la bomba che rimbalza: la quota la tiene il pollice guardando l'altimetro (sopra la nave, gli alberi), il mirino sposta solo di lato
-func _raso(visto: Dictionary, leva: Vector2) -> Vector2:
-	var sotto: bool = distanza > 0.0 and distanza < 260.0
-	var vuole: float = clampf(((raso + 35.0 if sotto else raso) - visto["quota"]) * 0.5, -12.0, 12.0)
-	if _tasto_voluto == &"sgancio" and distanza > entro:
-		_tasto_voluto = &""
-	return Vector2(leva.x, clampf((_vario - vuole) * 2.0, -30.0, 30.0))
+		return _verso(o["p"] - mira)
+	return _verso(o["p"] - c["p"])
 
 
 ## al traguardo il pollice sinistro sposta solo la rotta (l'aereo lo porta il copilota) e il destro molla quando il segno si accende

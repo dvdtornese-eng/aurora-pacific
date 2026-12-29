@@ -146,9 +146,9 @@
   },
   {
    "file": "modelli/piante*",
-   "origine": "Il file src/modelli/piante.glb del gioco web, con la roccia rifatta (strumenti/modelli/roccia_isole.py) coi pezzi del muro di «Mossy Battery» di hogemin, il modello di mezzi/terra/mitragliere_127 (https://www.meshy.ai/posts/019d4a4d-3230-7913-9c57-9550c8d600c9, CC0): stessi ingombri, triangoli e colore medio di prima; albero e foglie del cespuglio da «Island Tree 01» di Poly Haven, scansione di Rob Tuytel, pulizia di Rico Cilliers (CC0); palma fatta da noi; rami del cespuglio generati con EZ-Tree di Daniel Greenheck (MIT)",
-   "autore": "hogemin, Community di Meshy (roccia); Rob Tuytel e Rico Cilliers, Poly Haven (albero); Daniel Greenheck, EZ-Tree (forma dei rami); progetto Aurora Pacific",
-   "licenza": "mit"
+   "origine": "Il file src/modelli/piante.glb del gioco web, copiato senza modifiche (vedi CREDITS.md del gioco): roccia «Low Poly Rock Formation» fatta con Meshy (CC BY 4.0, «Model created with Meshy – CC BY 4.0 License»); albero e foglie del cespuglio da «Island Tree 01» di Poly Haven, scansione di Rob Tuytel, pulizia di Rico Cilliers (CC0); palma fatta da noi; rami del cespuglio generati con EZ-Tree di Daniel Greenheck (MIT)",
+   "autore": "Community di Meshy, autore non trovato [DA VERIFICARE] (roccia); Rob Tuytel e Rico Cilliers, Poly Haven (albero); Daniel Greenheck, EZ-Tree (forma dei rami); progetto Aurora Pacific",
+   "licenza": "cc-by-4.0"
   }
  ]
 }

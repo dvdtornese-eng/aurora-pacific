@@ -23,7 +23,7 @@
  "scena": "res://mezzi/edifici/hangar_caccia/hangar_caccia.tscn",
  "dal": "1937-01-01",
  "al": "1945-08-15",
- "licenza": "cc0",
+ "licenza": "meshy",
  "triangoli": {
   "vicino": 11599,
   "lontano": 779,

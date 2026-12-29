@@ -797,16 +797,8 @@ static func pericolo(sul_suolo: float, salita: float, carrello: bool) -> bool:
 	return salita < -3.0 and sul_suolo < -salita * clampf(remap(-salita, 30.0, 70.0, 2.0, 5.0), 2.0, 5.0)
 
 
-## una collina, una scogliera o una nave sulla strada dei prossimi due secondi e mezzo: anche volando in piano
+## una collina o una scogliera sulla strada dei prossimi due secondi e mezzo: anche volando in piano
 static func muro_davanti(p: Partita, pos: Vector3, vel: Vector3) -> bool:
-	# le navi a pezzi di un quarto di secondo: `taglia` guarda dove finisce il tratto, uno lungo salterebbe lo scafo
-	var sotto: Vector3 = pos - Vector3(0.0, 3.0, 0.0)
-	for n: Nave in p.navi:
-		if Compiti.piano(n.pos, pos) > 600.0:
-			continue
-		for k: int in 10:
-			if n.taglia(sotto + vel * (k * 0.25), sotto + vel * ((k + 1) * 0.25)) >= 0.0:
-				return true
 	for s: float in [0.8, 1.6, 2.5]:
 		var q: Vector3 = pos + vel * s
 		var suolo: float = p.mondo.quota_suolo(q.x, q.z)

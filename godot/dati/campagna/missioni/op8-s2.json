@@ -6,7 +6,7 @@
  "apertura_s": 12.7,
  "ambiente": {"mappa": "saipan", "data": "1944-07-05", "fuso": 10, "lat": 15.119, "lon": 145.729, "ora": 9.0, "livello": 0.06, "foschia": 0.12, "vento": [-5, 0, 1]},
  "area": {"centro": [-9000, 4500], "raggio_m": 11500, "tetto_m": 3800, "richiamo": "op8-s2.radio.torna"},
- "regole": {"resistenza_nuova": false, "attaccanti_sul_giocatore_max": 2},
+ "regole": {"attaccanti_sul_giocatore_max": 2},
  "punti": {"canale": [-5200, 700, 700], "largo_est": [-3000, 2400, 5200], "largo": [-14500, 500, 3200], "ushi": [-9900, 32, 4420]},
  "giocatore": {"tipo": "p47", "parte": "usa", "ruolo": "caccia", "carico": "bombe_500_500", "pos": [-4980, 610, 3552], "rotta": 260, "velocita": 112, "manetta": 0.8},
  "gruppi": [

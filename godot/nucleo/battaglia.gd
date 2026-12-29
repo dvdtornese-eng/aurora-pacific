@@ -66,7 +66,6 @@ var postazioni: Postazioni = Postazioni.new()  ## le torrette e il traguardo dei
 var infinita: Infinita = null                 ## la regia delle battaglie che non finiscono; null in tutte le altre
 var resistenza_nuova: bool = false                     ## quanto reggono aerei e navi dal 29/12 (tiro.json «battaglia_aperta»): nella Battaglia aperta, e dove la missione la chiede
 var duello_ravvicinato: bool = false                   ## i nemici ti vengono addosso e restano (29/12): come sopra
-var limite_bot: bool = false                           ## chi non è chi gioca distrugge al massimo uno su tre (29/12): come sopra
 var _giu_dai_bot: Dictionary[StringName, int] = {}        ## per gruppo, quanti ne hanno distrutti gli altri (bot_puo_finire)
 var congedati: Array[Aereo] = []              ## chi è caduto e il cui posto è stato ripreso da altri (Riserve), finché qualcuno può averlo in mente
 var congedati_al: Array[int] = []
@@ -181,13 +180,8 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	if _dati.has("infinita"):
 		infinita = Infinita.new()
 		infinita.prepara(_dati["infinita"], seme)
-	# Davide, 29/12: la giocabilità della Battaglia aperta vale anche in campagna. Dove una missione diventa impossibile (o si vince stando
-	# fermi) tiene i numeri suoi, scrivendo false nelle sue «regole»
-	var regole: Dictionary = _dati.get("regole", {})
-	var campagna: bool = str(_dati.get("id", "")).begins_with("op")
-	resistenza_nuova = infinita != null or bool(regole.get("resistenza_nuova", campagna))
-	duello_ravvicinato = infinita != null or bool(regole.get("duello_ravvicinato", false))
-	limite_bot = infinita != null or bool(regole.get("limite_bot", campagna))
+	resistenza_nuova = infinita != null or bool((_dati.get("regole", {}) as Dictionary).get("resistenza_nuova", false))
+	duello_ravvicinato = infinita != null or bool((_dati.get("regole", {}) as Dictionary).get("duello_ravvicinato", false))
 	if resistenza_nuova:
 		colpi.letalita /= float(armi.aperta["resistenza_aerei"])   # gli aerei reggono di più (Davide, 29/12), l'aiuto al tiro no
 	benzina.prepara(self, _dati)          # dopo ponti, batterie e installazioni: «casa» vuol dire una pista dei nostri
@@ -1272,18 +1266,18 @@ func _nave_presa(n: Nave, quante: int, dove: Vector3, chi: int, vale: float = 1.
 ## Davide, 29/12: nella Battaglia aperta chi non è chi gioca distrugge al massimo uno su tre di ogni gruppo (flotta, base, cannoni,
 ## colonna), e da lì in poi i suoi colpi non finiscono nessuno. Ciò che distrugge chi gioca non conta
 func bot_puo_finire(m: Mezzo) -> bool:
-	if not limite_bot or (infinita == null and m.squadra == giocatore.squadra):    # in missione le nostre cose il nemico le prende: è la sfida
+	if infinita == null:
 		return true
-	if infinita != null and m is Veicolo and (m as Veicolo).cosa == &"sbarco":       # i mezzi da sbarco hanno il loro conto, su quanti ne sono scesi
+	if m is Veicolo and (m as Veicolo).cosa == &"sbarco":       # i mezzi da sbarco hanno il loro conto, su quanti ne sono scesi
 		return schiera.sbarchi.puo_affondare()
 	var g: Array = _gruppo_scenario(m)
 	return g.is_empty() or (_giu_dai_bot.get(g[0], 0) + 1) * 3 <= g[1]
 
 
 func bot_ha_finito(m: Mezzo) -> void:
-	if not limite_bot or (infinita == null and m.squadra == giocatore.squadra):    # in missione le nostre cose il nemico le prende: è la sfida
+	if infinita == null:
 		return
-	if infinita != null and m is Veicolo and (m as Veicolo).cosa == &"sbarco":
+	if m is Veicolo and (m as Veicolo).cosa == &"sbarco":
 		schiera.sbarchi.affondati += 1
 		return
 	var g: Array = _gruppo_scenario(m)
@@ -1293,12 +1287,6 @@ func bot_ha_finito(m: Mezzo) -> void:
 
 ## [il nome del gruppo, quanti sono] secondo lo scenario; vuoto = di nessun gruppo
 func _gruppo_scenario(m: Mezzo) -> Array:
-	if m is Nave and infinita == null:                   # nelle missioni le navi di una parte sono un gruppo solo
-		var parte: String = ""
-		for d: Dictionary in _dati.get("navi", []):
-			if d["id"] == String((m as Nave).nome):
-				parte = str(d.get("parte", ""))
-		return [StringName("navi_" + parte), _dati.get("navi", []).filter(func(d: Dictionary) -> bool: return str(d.get("parte", "")) == parte).size()]
 	if m is Nave or m is Veicolo:
 		var chi: String = String((m as Nave).nome) if m is Nave else String((m as Veicolo).squadra_agenti)
 		for v: Dictionary in _dati.get("agenti", []):

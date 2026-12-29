@@ -23,7 +23,7 @@
  "scena": "res://mezzi/edifici/corazzata_in_porto/corazzata_in_porto.tscn",
  "dal": "1941-12-07",
  "al": "1945-08-15",
- "licenza": "cc0",
+ "licenza": "meshy",
  "triangoli": {
   "vicino": 45999,
   "lontano": 3578,

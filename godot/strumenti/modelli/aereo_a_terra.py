@@ -2,32 +2,16 @@
 prepara_edificio.py fa le file di aerei parcheggiati. Dice anche di quanti gradi impennarlo perché tocchi con ruote e ruotino.
 
   python aereo_a_terra.py uscita.glb corpo.glb [--colore immagine.webp] [--carrello altro.glb] [--elica aereo.glb:x,y,z,scala]… [--vetri x0,x1,y0,y1,z0,z1]…
-                                        [--senza nome]… [--gira-elica gradi] [--vetro-scuro] [--solo-fuori]
 
 Ciò che si aggiunge (carrello ed eliche di un altro file) non ha la sua immagine: la tinta gliela dà la ricetta con le «zone».
-Con gli aerei nuovi del gioco (vetri e abitacolo veri): «--vetro-scuro» dà ai vetri il punto più scuro dell'immagine, «--solo-fuori»
-toglie ciò che a terra non si vede mai (l'abitacolo chiuso) perché non consumi triangoli, «--gira-elica» ferma le pale a un altro angolo,
-«--senza» leva un pezzo intero (una canna di mitragliatrice che a terra si smonta).
 """
 import argparse
 
 import bpy  # prima di bmesh: sta dentro bpy
 import bmesh
 import numpy as np
-from mathutils import Matrix
-from PIL import Image
 
 import base as B
-from prepara_edificio import visibili
-
-
-def punto_scuro(file, lato=16):
-    """le coordinate di texture del quadratino più scuro e uniforme dell'immagine"""
-    a = np.asarray(Image.open(file).convert('L'), np.float32)
-    h, w = a.shape[0] // lato, a.shape[1] // lato
-    q = a[:h * lato, :w * lato].reshape(h, lato, w, lato)
-    y, x = np.unravel_index((q.mean((1, 3)) + 2 * q.std((1, 3))).argmin(), (h, w))
-    return (x + .5) * lato / a.shape[1], 1 - (y + .5) * lato / a.shape[0]
 
 
 def main():
@@ -38,10 +22,6 @@ def main():
     p.add_argument('--carrello')
     p.add_argument('--vetri', action='append', default=[])
     p.add_argument('--elica', action='append', default=[])
-    p.add_argument('--senza', action='append', default=[])
-    p.add_argument('--gira-elica', type=float, default=0.0)
-    p.add_argument('--vetro-scuro', action='store_true')
-    p.add_argument('--solo-fuori', action='store_true')
     a = p.parse_args()
     B.vuota()
     bpy.ops.import_scene.gltf(filepath=a.corpo)
@@ -80,27 +60,18 @@ def main():
         bm.to_mesh(d)
         bm.free()
         bpy.context.scene.collection.objects.link(bpy.data.objects.new('Vetri', d))
-    pezzi = [o for o in bpy.data.objects if o.type == 'MESH' and o.name not in a.senza]
+    pezzi = [o for o in bpy.data.objects if o.type == 'MESH']
     posti = [o.matrix_world.copy() for o in pezzi]
     for o in pezzi:
         o.animation_data_clear()
-    for o in [o for o in bpy.data.objects if o.name in a.senza]:
-        bpy.data.objects.remove(o)
-    suoi = [o for o in suoi if o in pezzi]
     for o, m in zip(pezzi, posti):
         o.parent = None
-        if a.gira_elica and o.name.startswith('Elica'):          # attorno al suo mozzo, lungo l'asse di volo
-            t = Matrix.Translation(m.translation)
-            m = t @ Matrix.Rotation(np.radians(a.gira_elica), 4, 'Y') @ t.inverted() @ m
         o.matrix_world = m
         B.solo(o)
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
         B.di(o.name, B.triangoli(o), B.leggi(o).v.min(0).round(2), B.leggi(o).v.max(0).round(2))
     ruote = np.concatenate([B.leggi(o).v for o in pezzi])
     av, die = ruote[ruote[:, 1] > ruote[:, 1].min() * .3], ruote[ruote[:, 1] < ruote[:, 1].min() * .5]
-    coda = [o for o in pezzi if o.name.startswith('Carrello_coda')]  # un ruotino a parte: la pancia può stare più bassa di lui
-    if coda:
-        die = np.concatenate([B.leggi(o).v for o in coda])
     d, c = av[av[:, 2].argmin()], die[die[:, 2].argmin()]
     B.di('impenna', round(float(np.degrees(np.arctan2(c[2] - d[2], d[1] - c[1]))), 2), 'ruote', d.round(2), 'ruotino', c.round(2))
     if a.colore:
@@ -119,23 +90,7 @@ def main():
             o.data.uv_layers.new(name='UVMap')
         for u in o.data.uv_layers.active.data:
             u.uv = (.5, .5)
-    if a.vetro_scuro and a.colore:
-        scuro = punto_scuro(a.colore)
-        for o in pezzi:
-            if o.name.startswith('Vetro'):
-                for u in o.data.uv_layers.active.data:
-                    u.uv = scuro
-    tutto = B.fondi([o for o in pezzi if o in suoi] + altri, 'Aereo')
-    if a.solo_fuori:                                             # da ogni parte, anche da sotto: resta tutta la pelle di fuori
-        angoli = [(.9, .05, .05), (.05, .9, .05), (.05, .05, .9)]          # un triangolo grande coperto a metà resta
-        si = visibili(tutto, 1, (-70, -35, -8, 4, 14, 28, 50, 80), True, [(1 / 3,) * 3, *angoli, (.45, .45, .1), (.1, .45, .45), (.45, .1, .45)])
-        B.di('solo fuori:', int(si.sum()), 'triangoli di', len(si))
-        bm = bmesh.new()                                         # tolti sul posto: spigoli vivi e normali restano quelli
-        bm.from_mesh(tutto.data)
-        bm.faces.ensure_lookup_table()
-        bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.where(~si)[0]], context='FACES')
-        bm.to_mesh(tutto.data)
-        bm.free()
+    B.fondi([o for o in pezzi if o in suoi] + altri, 'Aereo')
     bpy.ops.export_scene.gltf(filepath=a.uscita, export_format='GLB', export_image_format='AUTO', export_animations=False)
     B.di('scritto', a.uscita)
 

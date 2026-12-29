@@ -49,8 +49,8 @@
  ],
 
  "bersagli": [
-  { "id": "fila_1", "tipo": "caccia_parcheggiati", "parte": "usa", "pos": [-420, -40], "rotta": 90, "raggio_m": 60, "bombe_per_cadere": 2, "brucia": "nero" },
-  { "id": "fila_2", "tipo": "caccia_parcheggiati", "parte": "usa", "pos": [0, 0], "rotta": 90, "raggio_m": 60, "bombe_per_cadere": 2, "brucia": "nero" },
+  { "id": "fila_1", "tipo": "aerei_parcheggiati", "parte": "usa", "pos": [-420, -40], "rotta": 90, "raggio_m": 60, "bombe_per_cadere": 2, "brucia": "nero" },
+  { "id": "fila_2", "tipo": "aerei_parcheggiati", "parte": "usa", "pos": [0, 0], "rotta": 90, "raggio_m": 60, "bombe_per_cadere": 2, "brucia": "nero" },
   { "id": "fila_3", "tipo": "hangar_bombardieri", "parte": "usa", "pos": [420, 60], "rotta": 90, "raggio_m": 60, "bombe_per_cadere": 2, "brucia": "nero" }
  ],
 

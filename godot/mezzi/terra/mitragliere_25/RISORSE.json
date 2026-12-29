@@ -2,16 +2,16 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "parapetto: un sacco di «Frontier Supply Depot» di rg6166328, il modello di mezzi/edifici/magazzini (https://www.meshy.ai/posts/01a22200-8a82-7207-bbc2-9a34cd90bc16, CC0), ripetuto; affusto: il piedistallo del cannone di poppa di «Second World War Cargo Ship» di dom111, il modello di mezzi/navi/trasporto (https://www.meshy.ai/posts/second-world-war-cargo-ship-01a2289d-8d64-775a-a62f-5a5022f7f2b9, CC0); canne gemelle e culatta: la torretta dorsale di «North American B-25J Mitchell» di mgg8, il modello di mezzi/aerei/b25 (https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798, CC0)",
-   "autore": "rg6166328, dom111 e mgg8",
-   "licenza": "cc0",
-   "modifiche": "Blender 5.3 (strumenti/modelli/pezzi_liberi.py e prepara_edificio.py): parapetto basso di sacchi messi uno a uno, affusto rimpicciolito, le due canne del B-25 allungate a 2,3 metri e puntate in alto, culatta, tinte, copia da lontano, rovina."
+   "origine": "«Fortress Twin Cannons», creato con Meshy, file del Mac di Davide del 15/11/2026; originale di 842 mila triangoli, fuori dal repository; autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]",
+   "autore": "Autore non trovato; modello creato con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): via casse e fusto, misura vera, riduzione, tinte, copia da lontano, rovina."
   },
   {
    "file": "*.webp",
-   "origine": "Immagini degli stessi modelli; tinte, sporco e bruciature dati dallo script",
-   "autore": "rg6166328, dom111 e mgg8",
-   "licenza": "cc0"
+   "origine": "Dettaglio dell'originale; tinte, sporco e bruciature dati dallo script",
+   "autore": "Autore non trovato; modello creato con Meshy",
+   "licenza": "meshy"
   }
  ]
 }
