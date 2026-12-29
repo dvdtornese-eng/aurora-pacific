@@ -1,6 +1,7 @@
 // La pagina del laboratorio: scegli un file, trascina, cambia, salva.
 import { riscrivi } from './json.mjs';
 import { differenze, applica } from './differenze.mjs';
+import { disegnoCielo } from './cielo.mjs';
 import { leggi, controlla, tempi, genereFile, contenuto } from './modello.mjs';
 import { IMPOSTAZIONI, TEMPO } from './regole.mjs';
 import { nuovaMissione, nemiciPer, obiettiviPer, SENZA_NEMICI, QUANTI_NEMICI, BRAVURA } from './nuova.mjs';
@@ -576,6 +577,7 @@ function scheda() {
   if (!d) {
     dentro.append(crea('p', { className: 'muto', textContent: 'Tocca un oggetto per cambiarlo, trascinalo per spostarlo. Trascina il mare per girare la carta.' }));
     if (genereFile(s.doc) === 'missione') impostazioni(dentro);
+    else if (genereFile(s.doc) === 'battaglia') cieloScena(dentro);
     if (perTutti()) dentro.append(crea('p', { className: 'muto', textContent: '«Salva» cambia la Battaglia aperta per chi la gioca. «Torna all’originale» annulla.' }));
     return;
   }
@@ -645,20 +647,35 @@ function impostazioni(dentro) {
   else if (s.scrive) dentro.append(crea('p', { className: 'muto', textContent: 'Questa è una missione del gioco e resta com’è: ciò che cambi si salva in una copia.' }));
   if (s.bozza && genereFile(s.doc) === 'missione') campagne(dentro);
   dentro.append(crea('h3', { textContent: 'La missione' }));
-  for (const i of IMPOSTAZIONI) {
-    if (i.se && !i.se(s.doc)) continue;
-    const metti = async v => { segna(); i.metti(s.doc, v, s.origine); if (i.id === 'mappa') await caricaMappa(); rileggi(); };
-    let campo;
-    if (i.tipo === 'scelta') {
-      const valori = typeof i.valori === 'function' ? i.valori(s.elenco.mappe) : i.valori;
-      campo = crea('select', { onchange: e => metti(e.target.value) }, ...valori.map(([v, t]) => new Option(t, v)));
-    } else campo = crea('input', { type: 'number', min: i.min, max: i.max, step: i.passo, onchange: e => { if (e.target.value !== '') metti(Math.min(i.max, Math.max(i.min, +e.target.value))); } });
-    campo.value = i.leggi(s.doc, s.origine);
-    campo.dataset.i = i.id;
-    dentro.append(crea('label', {}, crea('span', { textContent: i.nome }), campo));
-  }
+  for (const i of IMPOSTAZIONI) if (!i.se || i.se(s.doc)) impostazione(dentro, i);
   parole(dentro);
   if (genereFile(s.doc) === 'missione') { radio(dentro); filmato(dentro); }
+}
+
+/** una voce di regole.mjs col suo campo; l'ora è un cursore col disegno del cielo, che segue il dito */
+function impostazione(dentro, i) {
+  const metti = async v => { segna(); i.metti(s.doc, v, s.origine); if (i.id === 'mappa') await caricaMappa(); rileggi(); };
+  let campo;
+  if (i.tipo === 'scelta') {
+    const valori = typeof i.valori === 'function' ? i.valori(s.elenco.mappe) : i.valori;
+    campo = crea('select', { onchange: e => metti(e.target.value) }, ...valori.map(([v, t]) => new Option(t, v)));
+  } else campo = crea('input', { type: i.id === 'ora' ? 'range' : 'number', min: i.min, max: i.max, step: i.passo, onchange: e => { if (e.target.value !== '') metti(Math.min(i.max, Math.max(i.min, +e.target.value))); } });
+  campo.value = i.leggi(s.doc, s.origine);
+  campo.dataset.i = i.id;
+  dentro.append(crea('label', {}, crea('span', { textContent: i.nome }), campo));
+  if (i.id !== 'ora' || !s.doc.ambiente.data) return;
+  const cielo = crea('figure', { id: 'cielo' });
+  const mostra = ora => { const d = disegnoCielo({ ...s.doc.ambiente, ora }); cielo.innerHTML = d.svg; cielo.append(crea('figcaption', { className: 'muto', textContent: d.riga })); };
+  campo.oninput = e => mostra(+e.target.value);
+  mostra(s.doc.ambiente.ora);
+  dentro.append(cielo);
+}
+
+/** ora, sole e tempo di una battaglia: le stesse voci delle missioni */
+function cieloScena(dentro) {
+  dentro.append(crea('h3', { textContent: 'Cielo e tempo' }));
+  for (const i of IMPOSTAZIONI.filter(i => ['ora', 'tempo', 'foschia', 'vento_nodi', 'vento_da'].includes(i.id))) impostazione(dentro, i);
+  dentro.append(crea('p', { className: 'muto', textContent: 'Premi «Gioca» per vederlo in volo.' }));
 }
 
 /** dove sta nelle tue campagne: nel menu del gioco le missioni si raccolgono per campagna e capitolo, in ordine di numero */
