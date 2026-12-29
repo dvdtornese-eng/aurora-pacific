@@ -4,7 +4,9 @@ extends RefCounted
 ## moltiplicano per `punto()`. Colori e caratteri vengono da TemaUI.
 
 const MARGINE: float = 10.0          ## punti lasciati sempre liberi ai bordi
-const RAGGIO: int = 6
+const RAGGIO: int = 6                ## l'angolo tagliato di serie, se chi veste non ne sceglie un altro
+## quanto pendono i tasti, come il corsivo delle scritte: positivo = «/»
+const PENDENZA: Dictionary[String, float] = {"via": 0.18, "piena": 0.16, "targa": 0.14, "voce": 0.05, "tondo": 0.12, "tessera": 0.08}
 
 ## Le prove non hanno uno schermo vero: punto > 0 dice quante unità vale un punto, `sicura_finta` i margini (sx, su, dx, giù) in punti.
 static var punto_finto: float = 0.0
@@ -51,6 +53,7 @@ static func stile(fondo: Color, bordo: Color, spesso: float = 1.0, lato: float =
 	else:
 		s.set_border_width_all(int(spesso))
 	s.set_corner_radius_all(RAGGIO)
+	s.corner_detail = 1            # angoli tagliati, mai tondi: niente rettangoli arrotondati nei menu
 	s.anti_aliasing = true
 	if ombra > 0.0:
 		s.shadow_color = Color(0.0, 0.0, 0.0, 0.35)
@@ -59,10 +62,10 @@ static func stile(fondo: Color, bordo: Color, spesso: float = 1.0, lato: float =
 	return s
 
 
-## la carta dei pannelli: scura, bordo sottile, angoli morbidi
+## la carta dei pannelli: scura, bordo sottile, angoli tagliati
 static func carta(p: float, pieno: float = 0.94) -> StyleBoxFlat:
-	var s: StyleBoxFlat = stile(Color(TemaUI.NOTTE, pieno), Color(TemaUI.CARTA, 0.14), p, 0.0, 14.0 * p)
-	s.set_corner_radius_all(int(16.0 * p))
+	var s: StyleBoxFlat = stile(Color(TemaUI.NOTTE, pieno), Color(TemaUI.CARTA, 0.16), p, 0.0, 14.0 * p)
+	s.set_corner_radius_all(int(18.0 * p))
 	return s
 
 
@@ -89,9 +92,10 @@ static func adatta(c: Control, testo: String, font: Font, corpo: float, largo: f
 
 
 ## La luce sui pezzi: più chiaro in alto, più scuro in basso e un filo di luce sul bordo di sopra. Dà spessore senza immagini.
-## Si disegna sopra lo stile del pezzo (e sotto i figli), con gli stessi angoli tondi.
-static func luce(c: Control, chiaro: float = 0.09, scuro: float = 0.12, filo: float = 0.20) -> void:
+## Si disegna sopra lo stile del pezzo (e sotto i figli), con lo stesso taglio: angoli tagliati e pendenza.
+static func luce(c: Control, chiaro: float = 0.09, scuro: float = 0.12, filo: float = 0.20, tinta: Color = Color(1.0, 0.97, 0.9)) -> void:
 	c.set_meta(&"luce", Vector3(chiaro, scuro, filo))
+	c.set_meta(&"luce_tinta", tinta)
 	if not c.has_meta(&"luce_collegata"):
 		c.set_meta(&"luce_collegata", true)
 		c.draw.connect(_disegna_luce.bind(c))
@@ -104,38 +108,29 @@ static func _disegna_luce(c: Control) -> void:
 	var s: StyleBoxFlat = c.get_theme_stylebox(stile_di) as StyleBoxFlat
 	if s == null or c.size.x < 8.0 or c.size.y < 8.0:
 		return
-	var r: float = clampf(float(s.corner_radius_top_left), 0.0, minf(c.size.x, c.size.y) * 0.5)
-	var meta: float = c.size.y * 0.5
-	var alto: PackedVector2Array = _arco(Vector2(r, r), r, PI, PI * 1.5) + _arco(Vector2(c.size.x - r, r), r, PI * 1.5, TAU)
-	alto.append_array([Vector2(c.size.x, meta), Vector2(0.0, meta)])
-	var basso: PackedVector2Array = [Vector2(0.0, meta), Vector2(c.size.x, meta)]
-	basso += _arco(Vector2(c.size.x - r, c.size.y - r), r, 0.0, PI * 0.5) + _arco(Vector2(r, c.size.y - r), r, PI * 0.5, PI)
+	var w: float = c.size.x
+	var h: float = c.size.y
+	var a: float = clampf(float(s.corner_radius_top_left), 1.0, minf(w, h) * 0.45)
+	var meta: float = h * 0.5
+	var k: float = s.skew.x
+	var q: Callable = func(x: float, y: float) -> Vector2: return Vector2(x - k * (y - meta), y)   # come inclina StyleBoxFlat
+	var alto: PackedVector2Array = [q.call(0.0, meta), q.call(0.0, a), q.call(a, 0.0), q.call(w - a, 0.0), q.call(w, a), q.call(w, meta)]
+	var basso: PackedVector2Array = [q.call(0.0, meta), q.call(w, meta), q.call(w, h - a), q.call(w - a, h), q.call(a, h), q.call(0.0, h - a)]
 	var colori_alto: PackedColorArray = []
-	for q: Vector2 in alto:
-		colori_alto.append(Color(1.0, 1.0, 1.0, v.x * clampf(1.0 - q.y / meta, 0.0, 1.0)))
+	for punto_alto: Vector2 in alto:
+		colori_alto.append(Color(1.0, 1.0, 1.0, v.x * clampf(1.0 - punto_alto.y / meta, 0.0, 1.0)))
 	var colori_basso: PackedColorArray = []
-	for q: Vector2 in basso:
-		colori_basso.append(Color(0.0, 0.0, 0.0, v.y * clampf((q.y - meta) / meta, 0.0, 1.0)))
+	for punto_basso: Vector2 in basso:
+		colori_basso.append(Color(0.0, 0.0, 0.0, v.y * clampf((punto_basso.y - meta) / meta, 0.0, 1.0)))
 	c.draw_polygon(alto, colori_alto)
 	c.draw_polygon(basso, colori_basso)
-	if v.z > 0.0 and r > 1.0:
-		var bordo: PackedVector2Array = _arco(Vector2(r, r), r - 0.75, PI * 1.08, PI * 1.5) + _arco(Vector2(c.size.x - r, r), r - 0.75, PI * 1.5, PI * 1.92)
-		c.draw_polyline(bordo, Color(1.0, 0.97, 0.9, v.z), maxf(1.0, c.size.y * 0.012), true)
+	if v.z > 0.0:
+		var bordo: PackedVector2Array = [q.call(1.0, a), q.call(a, 1.0), q.call(w - a, 1.0), q.call(w - 1.0, a)]
+		c.draw_polyline(bordo, Color(c.get_meta(&"luce_tinta", Color.WHITE) as Color, v.z), maxf(1.0, h * 0.012), true)
 
 
-## i punti di un quarto di cerchio; con raggio nullo, il solo angolo
-static func _arco(centro: Vector2, raggio: float, da: float, a: float) -> PackedVector2Array:
-	if raggio < 0.5:
-		return PackedVector2Array([centro])
-	var punti: PackedVector2Array = []
-	for i: int in 7:
-		var t: float = lerpf(da, a, i / 6.0)
-		punti.append(centro + Vector2(cos(t), sin(t)) * raggio)
-	return punti
-
-
-## genere: "via" (il pulsante che fa partire), "voce" (riga di menu), "targa", "piena" (scelta accesa/spenta), "nudo";
-## sulla scena, senza cornici: "tessera" (figura sopra e scritta sotto), "tondo" (solo figura), "riga" (testo che si tocca)
+## genere: "via" (il pulsante che fa partire), "voce" (riga di menu), "targa", "piena" (scelta accesa/spenta), "nudo", "carta" (si disegna da sé);
+## sulla scena: "tessera" (figura sopra e scritta sotto), "tondo" (solo figura), "riga" (testo che si tocca)
 static func pulsante(genere: String = "targa") -> Button:
 	var b: Button = Button.new()
 	b.focus_mode = Control.FOCUS_ALL
@@ -152,8 +147,10 @@ static func vesti(b: Button, p: float) -> void:
 	var giu: StyleBoxFlat
 	var scritta: Color = TemaUI.CREMA
 	var scritta_giu: Color = TemaUI.AMBRA
+	var angolo: float = 10.0 * p
 	match genere:
 		"via":
+			angolo = 13.0 * p
 			normale = stile(TemaUI.AMBRA, TemaUI.OTTONE_SCURO, 0.0, 0.0, 6.0 * p)
 			normale.border_width_bottom = int(3.0 * p)
 			normale.shadow_color = Color(TemaUI.AMBRA, 0.38)     # un alone caldo: l'occhio va qui
@@ -175,21 +172,19 @@ static func vesti(b: Button, p: float) -> void:
 			sopra = stile(Color(TemaUI.CARTA, 0.15), Color(0, 0, 0, 0), 0.0)
 			giu = stile(Color(TemaUI.CARTA, 0.92), Color(0, 0, 0, 0), 0.0)     # l'ambra piena è solo di VOLA: due tasti d'ambra si contendono il pollice
 			scritta_giu = TemaUI.INCHIOSTRO
-		"nudo":
+		"nudo", "carta":
 			normale = stile(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0.0)
 			sopra = normale
 			giu = normale
 		"tessera", "tondo":
-			normale = stile(Color(TemaUI.NOTTE, 0.46), Color(0, 0, 0, 0), 0.0)
-			sopra = stile(Color(TemaUI.INCHIOSTRO, 0.82), Color(0, 0, 0, 0), 0.0)
-			giu = stile(Color(TemaUI.AMBRA, 0.94), Color(0, 0, 0, 0), 0.0)
+			normale = stile(Color(TemaUI.NOTTE, 0.62), Color(TemaUI.CARTA, 0.22), p)
+			sopra = stile(Color(TemaUI.INCHIOSTRO, 0.90), TemaUI.AMBRA, 1.5 * p)
+			giu = stile(Color(TemaUI.AMBRA, 0.94), TemaUI.AMBRA, p)
 			scritta_giu = TemaUI.INCHIOSTRO
 			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			b.expand_icon = true
 			if genere == "tessera":
 				b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-			for s: StyleBoxFlat in [normale, sopra, giu]:
-				s.set_corner_radius_all(int(14.0 * p))
 			for c: String in ["icon_normal_color", "icon_focus_color", "icon_hover_color"]:
 				b.add_theme_color_override(c, TemaUI.CREMA)
 			for c: String in ["icon_pressed_color", "icon_hover_pressed_color"]:
@@ -202,13 +197,14 @@ static func vesti(b: Button, p: float) -> void:
 			normale = stile(Color(TemaUI.NOTTE, 0.66), Color(TemaUI.CARTA, 0.28), p)
 			sopra = stile(Color(TemaUI.INCHIOSTRO, 0.90), TemaUI.OTTONE, p)
 			giu = stile(Color(TemaUI.INCHIOSTRO, 0.98), TemaUI.AMBRA, 1.5 * p)
+	var pendenza: float = PENDENZA.get(genere, 0.0)
 	for s: StyleBoxFlat in [normale, sopra, giu]:
 		s.content_margin_left = 10.0 * p
 		s.content_margin_right = 10.0 * p
 		s.content_margin_top = 2.0 * p
 		s.content_margin_bottom = 2.0 * p
-		if s.corner_radius_top_left <= RAGGIO:   # quelli che non hanno già scelto il loro angolo
-			s.set_corner_radius_all(int(10.0 * p))
+		s.set_corner_radius_all(int(angolo))
+		s.skew = Vector2(pendenza, 0.0)
 		if genere == "tessera":
 			s.content_margin_left = 4.0 * p
 			s.content_margin_right = 4.0 * p
@@ -219,6 +215,7 @@ static func vesti(b: Button, p: float) -> void:
 	var fuoco: StyleBoxFlat = stile(Color(0, 0, 0, 0), Color.WHITE if genere == "via" else TemaUI.AMBRA, 2.5 * p)
 	fuoco.draw_center = false
 	fuoco.set_corner_radius_all(normale.corner_radius_top_left + int(2.0 * p))
+	fuoco.skew = normale.skew
 	fuoco.expand_margin_left = 3.0 * p
 	fuoco.expand_margin_right = 3.0 * p
 	fuoco.expand_margin_top = 3.0 * p

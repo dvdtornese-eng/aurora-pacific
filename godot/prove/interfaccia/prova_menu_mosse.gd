@@ -156,7 +156,7 @@ func prova_le_scritte_della_casa_crescono_coi_tasti() -> void:
 		var m: MenuPrincipale = await _con_le_mosse(formato)
 		var p: float = KitMenu.punto_scena(m.get_viewport())
 		verifica(p > KitMenu.punto(m.get_viewport()) * 1.2, "%s: lo schermo è grande, i comandi crescono" % formato)
-		vicino(float(m.casa._riga_volo.get_theme_font_size("font_size")), 21.0 * p, 1.5, "%s: il nome della missione cresce" % formato)
+		verifica(float(m.casa._riga_volo.get_theme_font_size("font_size")) > 28.0 * p, "%s: il nome del volo sulla carta grande cresce" % formato)
 		verifica(float(m.casa.tasto_vola.get_theme_font_size("font_size")) > 33.0 * p, "%s: la scritta di VOLA cresce" % formato)
 		dopo(v)
 
