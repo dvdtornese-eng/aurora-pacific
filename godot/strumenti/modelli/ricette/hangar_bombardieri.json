@@ -5,159 +5,37 @@
  "versione": 1,
  "dal": "1941-12-07",
  "al": "1944-02-01",
- "licenza": "meshy",
+ "licenza": "cc0",
  "uso": "Bersaglio di op1-m3 (Roi): capannone di lamiera ad arco basso, aperto davanti, ci stanno due G4M affiancati. Rovina: bruciato.",
- "origine": {
-  "avanti": "-y",
-  "destra": "-x",
-  "alto": "z",
-  "togli": [
-   {
-    "y": [
-     0.592,
-     2
-    ]
-   },
-   {
-    "x": [
-     -0.832,
-     -0.32
-    ],
-    "y": [
-     -0.912,
-     -0.74
-    ],
-    "z": [
-     -0.3,
-     0.17
-    ]
-   },
-   {
-    "x": [
-     0.33,
-     0.546
-    ],
-    "y": [
-     -0.912,
-     -0.7
-    ],
-    "z": [
-     -0.3,
-     0.17
-    ]
-   }
-  ],
-  "tappa": true
- },
- "misure": {
-  "larghezza": 55,
-  "lunghezza": 48,
-  "altezza": 14
- },
- "triangoli": {
-  "vicino": 11600,
-  "lontano": 780,
-  "rovina_base": 6000,
-  "rovina": 11900
- },
- "texture": {
-  "vicino": 2048,
-  "lontano": 512
- },
+ "origine": {"avanti": "y", "destra": "x", "alto": "z", "togli": [{"x": [-15.75, 15.75], "y": [21.5, 31], "z": [-1, 6.15]}]},
+ "triangoli": {"vicino": 11600, "lontano": 340, "rovina_base": 6000, "rovina": 11900},
+ "texture": {"vicino": 2048, "lontano": 512},
  "lontano_da": 1000,
  "sporge": 0.2,
  "raggio": 0.7,
  "ombra_m": 5,
  "livrea": {
   "chiaro": 0.8,
-  "dettaglio": 0.9,
+  "dettaglio": 0.75,
   "zone": [
-   {
-    "colore": "#7E837B",
-    "luce": [
-     0.08,
-     2
-    ]
-   },
-   {
-    "colore": "#66665A",
-    "su": [
-     0.6,
-     1.1
-    ],
-    "z": [
-     8,
-     20
-    ],
-    "forza": 0.9,
-    "ruvido": 0.85
-   },
-   {
-    "colore": "#3E423E",
-    "luce": [
-     0,
-     0.16
-    ],
-    "forza": 0.6
-   }
+   {"colore": "#7E837B", "luce": [0.08, 2]},
+   {"colore": "#66665A", "su": [0.6, 1.1], "z": [8, 20], "forza": 0.9, "ruvido": 0.85},
+   {"colore": "#3E423E", "luce": [0, 0.16], "forza": 0.6}
   ],
-  "macchie": [
-   {
-    "colore": "#6B4A33",
-    "passo": [
-     7,
-     7,
-     5
-    ],
-    "soglia": 0.62,
-    "forza": 0.55
-   }
-  ],
-  "fogli": {
-   "largo": 0.95,
-   "alto": 2.4,
-   "scarto": 0.2
-  },
+  "macchie": [{"colore": "#6B4A33", "passo": [7, 7, 5], "soglia": 0.62, "forza": 0.55}],
+  "fogli": {"largo": 0.95, "alto": 2.4, "scarto": 0.2},
   "colature": "#5A3A24",
   "sabbia": "#CFC4A8"
  },
  "rovina": {
   "seme": 201,
-  "colpi": [
-   [
-    -6,
-    4,
-    20
-   ],
-   [
-    15,
-    -10,
-    14
-   ],
-   [
-    -18,
-    -14,
-    9
-   ]
-  ],
-  "tetto_da": 10.6,
+  "colpi": [[-6, 4, 20], [15, -10, 14], [-18, -14, 9]],
+  "tetto_da": 9.2,
   "spessore": 0.35,
-  "celle": [
-   4.4,
-   4.4,
-   3.8
-  ],
+  "celle": [4.4, 4.4, 3.8],
   "soglia": 0.12,
   "muri": 0.75,
-  "travi": {
-   "asse": 1,
-   "passo": 6,
-   "mezza": 0.3,
-   "passo_corto": 3.8,
-   "mezza_corta": 0.14,
-   "alta": 0.6,
-   "tratto": 6.5
-  },
+  "travi": {"asse": 1, "passo": 6, "mezza": 0.3, "passo_corto": 3.8, "mezza_corta": 0.14, "alta": 0.6, "tratto": 6.5},
   "rompe_trave": 0.95,
   "rompe_arcareccio": 0.7,
   "cede": 3,
@@ -167,33 +45,35 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "«Industrial Hangar at Dawn», creato con Meshy, file del Mac di Davide del 15/11/2026; originale di 1,7 milioni di triangoli, fuori dal repository; autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]",
-   "autore": "Autore non trovato; modello creato con Meshy",
-   "licenza": "meshy",
-   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): via la porta a ribalta, gli scaffali e la scala moderni; misure, riduzione, copia da lontano. La rovina è lo stesso modello tagliato e piegato."
+   "origine": "«Industrial Aircraft Hangar» di federic20, il modello di mezzi/edifici/hangar_caccia (https://www.meshy.ai/posts/019f3fd0-23bb-74dc-96f5-d0e8aa61ea87, CC0)",
+   "autore": "federic20 (Community di Meshy)",
+   "licenza": "cc0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/pezzi_liberi.py e prepara_edificio.py): via le officine di lato (il muro dietro è la copia del tratto col portone) e gli stipiti del portone, campata allargata e accorciata alle misure di prima, lamiere ondulate e ruggine, copia da lontano. La rovina è lo stesso modello tagliato e piegato."
   },
   {
    "file": "*.webp",
-   "origine": "Dettaglio dell'originale di Meshy; tinte, lamiere, sporco e bruciature dati dallo script",
-   "autore": "Autore non trovato; modello creato con Meshy",
-   "licenza": "meshy"
+   "origine": "Immagini degli stessi modelli; tinte, sporco e bruciature dati dallo script",
+   "autore": "federic20 (Community di Meshy)",
+   "licenza": "cc0"
   }
  ],
  "da_rifare": [
-  "Le misure sono scelte perché ci stiano due G4M: quelle vere di Roi non le ho trovate."
+  "Le misure sono scelte perché ci stiano due G4M: quelle vere di Roi non le ho trovate.",
+  "È la campata dell'hangar dei caccia americani, allargata e aperta davanti: la forma di quelli giapponesi di Roi non l'ho trovata [DA VERIFICARE]."
  ],
  "fonti": {
   "misure": "[DA VERIFICARE]",
   "colore": "[DA VERIFICARE]",
   "danni": "due hangar distrutti il 1º febbraio 1942 (Early Raids in the Pacific Ocean, https://www.ibiblio.org/hyperwar//USN/USN-CN-Raids/USN-CN-Raids-1.html)"
  },
- "voxel": {
-  "vicino": 0.16,
-  "lontano": 0.32,
-  "gonfia": [
-   0.09,
-   0.18
-  ]
- },
- "spigoli": 35
+ "spigoli": 35,
+ "scatola_fissa": [[-27.561, -0.023, -24.065], [27.499, 14.088, 24.009]],
+ "involucri_lontano": [
+  {"z": [7.0, 20], "triangoli": 120},
+  {"x": [-40, -21.5], "z": [-1, 8.6], "triangoli": 44},
+  {"x": [21.5, 40], "z": [-1, 8.6], "triangoli": 44},
+  {"y": [-40, -21], "z": [-1, 8.6], "triangoli": 28}
+ ],
+ "misure": {"larghezza": 55.06, "lunghezza": 48.07, "altezza": 14.11},
+ "normali_sorgente": true
 }
