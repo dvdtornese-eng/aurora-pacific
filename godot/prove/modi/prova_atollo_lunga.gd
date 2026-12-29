@@ -5,6 +5,7 @@ extends Prova
 const MINUTI: float = 20.0
 const FONDO: float = -4.0              ## m: sotto una nave ci sta sempre almeno tanta acqua
 const VUOTO_MAX: float = 20.0          ## s: mai di più senza un nemico entro Infinita.ADDOSSO
+const STRETTO: float = 700.0           ## m: per metà del tempo il nemico più vicino è qui dentro («li voglio più vicini», Davide, 29/12)
 const FRA_LORO: float = 600.0          ## m: le due flotte sono vicine, ma non si vengono addosso
 const IN_ARIA_MIN: int = 8             ## aerei in volo: la battaglia non si spegne mai
 
@@ -20,7 +21,10 @@ func prova_venti_minuti_sulla_mappa_nuova() -> void:
 	var a_terra: Dictionary[StringName, Dictionary] = {&"sbarcati": {}, &"sbarcati_usa": {}}
 	var da: float = 0.0
 	var vuoto: float = 0.0
+	var sguardi: int = 0
+	var stretti: int = 0
 	var fra: float = INF
+	var chi_due: String = ""
 	var fuori: float = 0.0
 	var pochi: int = 99
 	var area: Dictionary = m["area"]
@@ -31,8 +35,14 @@ func prova_venti_minuti_sulla_mappa_nuova() -> void:
 		b.passo_n += 1
 		if b.passo_n % 15 != 0:
 			continue
-		if b.aerei.any(func(a: Aereo) -> bool: return a.vivo and a.squadra != b.giocatore.squadra and a.pos.distance_to(b.giocatore.pos) < Infinita.ADDOSSO):
+		var primo: float = INF
+		for a: Aereo in b.aerei:
+			if a.vivo and a.squadra != b.giocatore.squadra:
+				primo = minf(primo, a.pos.distance_to(b.giocatore.pos))
+		if primo < Infinita.ADDOSSO:
 			da = b.secondi()
+		sguardi += 1
+		stretti += int(primo < STRETTO)
 		vuoto = maxf(vuoto, b.secondi() - da)
 		if b.passo_n % 60 != 0:
 			continue
@@ -43,19 +53,21 @@ func prova_venti_minuti_sulla_mappa_nuova() -> void:
 				secche[n.nome] = "%.0f s [%d, %d]" % [b.secondi(), n.pos.x, n.pos.z]
 			fuori = maxf(fuori, Compiti.piano(n.pos, centro))
 			for x: Nave in b.navi:
-				if x.vivo and not x.affonda and n.squadra < x.squadra:
-					fra = minf(fra, Compiti.piano(n.pos, x.pos))
+				if x.vivo and not x.affonda and n.squadra < x.squadra and Compiti.piano(n.pos, x.pos) < fra:
+					fra = Compiti.piano(n.pos, x.pos)
+					chi_due = "%s e %s a %.0f s" % [n.nome, x.nome, b.secondi()]
 		for x: Veicolo in b.schiera.veicoli:
 			if a_terra.has(x.squadra_agenti):
 				a_terra[x.squadra_agenti][x.id] = true
 		if b.secondi() > 30.0:
 			pochi = mini(pochi, b.infinita.in_aria(b))
-	nota("vuoto più lungo %.1f s, flotte a %.0f m al minimo, in volo mai meno di %d, sbarcati %d e %d" % [vuoto, fra, pochi, a_terra[&"sbarcati"].size(), a_terra[&"sbarcati_usa"].size()])
+	nota("nemico entro 700 m per il %d%% del tempo, vuoto più lungo %.1f s, flotte a %.0f m al minimo, in volo mai meno di %d, sbarcati %d e %d" % [stretti * 100 / sguardi, vuoto, fra, pochi, a_terra[&"sbarcati"].size(), a_terra[&"sbarcati_usa"].size()])
 	verifica(not b.finita and b.giocatore.vivo, "dopo %d minuti si gioca ancora" % int(MINUTI))
 	uguale(secche, {} as Dictionary[StringName, String], "ogni nave resta sempre in acqua profonda")
 	verifica(fuori < float(area["raggio_m"]), "e dentro i confini (%.1f km dal centro)" % (fuori / 1000.0))
-	verifica(fra > FRA_LORO, "le due flotte non si vengono addosso (%.0f m)" % fra)
+	verifica(fra > FRA_LORO, "le due flotte non si vengono addosso (%.0f m, %s)" % [fra, chi_due])
 	verifica(vuoto <= VUOTO_MAX, "mai più di %d s senza un nemico vicino (%.1f)" % [int(VUOTO_MAX), vuoto])
+	verifica(stretti * 2 >= sguardi, "per metà del tempo il nemico più vicino è entro %d m (%d%%)" % [int(STRETTO), stretti * 100 / sguardi])
 	verifica(pochi >= IN_ARIA_MIN, "in cielo c'è sempre qualcuno (%d aerei)" % pochi)
 	for chi_sbarca: StringName in a_terra:
 		verifica(a_terra[chi_sbarca].size() >= 3, "%s: gli sbarchi arrivano a terra (%d mezzi)" % [chi_sbarca, a_terra[chi_sbarca].size()])

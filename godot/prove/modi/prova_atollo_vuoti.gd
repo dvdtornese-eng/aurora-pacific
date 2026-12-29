@@ -63,6 +63,7 @@ func prova_chi_vola_dritto_trova_chi_lo_affronta() -> void:
 		b.prepara(m, caso[1])
 		var da: float = 0.0
 		var peggio: float = 0.0
+		var primo: float = -1.0
 		var detto: float = -INF
 		var disco: float = INF
 		while b.secondi() < 110.0:
@@ -75,6 +76,9 @@ func prova_chi_vola_dritto_trova_chi_lo_affronta() -> void:
 					detto = b.secondi()
 			if b.aerei.any(func(a: Aereo) -> bool: return a.vivo and a.squadra != b.giocatore.squadra and a.pos.distance_to(b.giocatore.pos) < Infinita.ADDOSSO):
 				da = b.secondi()
+				if primo < 0.0:
+					primo = b.secondi()
 			peggio = maxf(peggio, b.secondi() - da)
-		verifica(peggio <= 40.0, "%s: %.0f s senza nessuno addosso" % [caso[0], peggio])
+		verifica(primo >= 0.0 and primo <= 30.0, "%s: il primo gli è addosso entro 30 s (%.0f)" % [caso[0], primo])
+		verifica(peggio <= 20.0, "%s: %.0f s senza nessuno addosso" % [caso[0], peggio])
 		verifica(disco >= Infinita.FRA_CACCIA, "%s: «Caccia in arrivo!» al più ogni %.0f s (%.0f)" % [caso[0], Infinita.FRA_CACCIA, disco])

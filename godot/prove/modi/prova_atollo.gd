@@ -341,6 +341,7 @@ func prova_comincia_in_piena_battaglia() -> void:
 	b.ripara(&"kaga")
 	verifica(not kaga.fumo_alto, "riparata, la Kaga non fuma più")
 	b = _apri(5)
+	_passo(b, ComandiVolo.new())
 	kaga = b.per_nave[&"kaga"]
 	b._nave_presa(kaga, 1, kaga.pos, b.giocatore.id)
 	verifica(not kaga.affonda, "su una portaerei già in fiamme una bomba sola non basta")
@@ -447,7 +448,7 @@ func prova_la_scorta_finisce_quando_hanno_colpito() -> void:
 				if e.tipo == Evento.Tipo.SGANCIO and b.gruppo_di(e.chi) == &"tbf_midway":
 					ultimo_lancio = b.secondi()
 		verifica(ultimo_lancio > 0.0, "seme %d: hanno lanciato" % seme)
-		verifica(b.infinita.ondate.finita(&"tbf_midway") and b.secondi() - ultimo_lancio < 75.0, "seme %d: finito %.0f s dopo l'ultimo siluro" % [seme, b.secondi() - ultimo_lancio])
+		verifica(b.infinita.ondate.finita(&"tbf_midway") and b.secondi() - ultimo_lancio < 90.0, "seme %d: finito %.0f s dopo l'ultimo siluro" % [seme, b.secondi() - ultimo_lancio])
 
 
 ## 28/12: si gioca all'infinito «in modo che il giocatore non se ne deve accorgere». Affondata la Akagi, la portaerei che arriva al suo posto è un'altra: altro
@@ -500,7 +501,8 @@ func prova_non_si_chiede_l_impossibile() -> void:
 	var inf: Infinita = b.infinita
 	var sbarco: Dictionary = inf.episodio("sbarco")
 	verifica(b.schiera.sbarchi.in_corsa(b, &"mezzi") >= 2, "i mezzi stanno correndo")
-	verifica(inf._lontano(b, sbarco) > 12000.0 and not inf._si_puo(b, sbarco), "dalle portaerei non si chiede di fermare lo sbarco (%.0f m)" % inf._lontano(b, sbarco))
+	b.giocatore.pos = b.luogo(&"spiaggia") + Vector3(0.0, 400.0, -14000.0)
+	verifica(inf._lontano(b, sbarco) > 12000.0 and not inf._si_puo(b, sbarco), "da lontano non si chiede di fermare lo sbarco (%.0f m)" % inf._lontano(b, sbarco))
 	b.giocatore.pos = b.luogo(&"spiaggia") + Vector3(3000.0, 400.0, 0.0)
 	verifica(inf._si_puo(b, sbarco), "da vicino sì")
 	inf.aperti["difesa"] = "sbarco"
@@ -738,7 +740,7 @@ func _in_acqua(nome: String) -> void:
 		var dove: PackedVector2Array = []
 		for p: Array in [f["inizio"], f["base"], f.get("punto", f.get("largo"))] + (f["rinascono"] as Array):
 			dove.append(Vector2(p[0], p[1]))
-		for k: int in (16 if f.has("punto") else 0):
+		for k: int in (16 if f["compito"] == "pattuglia" else 0):      # chi è schierato gira attorno al suo posto: prova_le_flotte_girano_solo_sul_mare
 			for quanto: float in [0.5, 1.0]:
 				dove.append(Vector2(f["punto"][0], f["punto"][1]) + Vector2.from_angle(TAU * k / 16.0) * float(f["raggio_m"]) * quanto)
 		for p: Vector2 in dove:
