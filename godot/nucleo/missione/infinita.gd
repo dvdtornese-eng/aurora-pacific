@@ -21,8 +21,10 @@ const ADDOSSO: float = 1200.0          ## m: sempre almeno un nemico così vicin
 const ARRIVA_S: float = 10.0           ## s: chi ci arriva entro tanto conta come se ci fosse già
 const VUOTO_S: float = 0.5             ## s senza nessuno prima che qualcuno venga a cercare chi gioca
 const RINCALZO_S: float = 6.0          ## s con un nemico solo: i prossimi partono già, così arrivano prima che finisca
-const INTANTO_S: float = 12.0          ## s dati a chi è appena partito per arrivare
+const INTANTO_S: float = 9.0           ## s dati a chi è appena partito per arrivare
 const DAVANTI_M: float = 3700.0        ## m: chi viene incontro parte da qui, dove è ancora due punti; a 230 m/s in due è addosso in dieci secondi
+const FIANCO_M: float = 1900.0          ## m: se non c'è nessuno si entra da qui, appena fuori dallo schermo e davanti alle ali: tagliando la strada ci vogliono cinque secondi
+const FIANCO: float = 84.0             ## gradi dalla prua di chi gioca
 const DUELLO_S: float = 60.0           ## s: chi si sta battendo con chi gioca non se ne va prima
 const FRA_CACCIA: float = 40.0           ## s fra un «Caccia in arrivo!» e l'altro
 const POSTI_CACCIA: int = 3            ## aerei tenuti da parte per chi viene a cercare chi gioca
@@ -222,15 +224,20 @@ func _manda(b: Battaglia, v: Dictionary) -> bool:
 	var da: Vector3 = ponte.punto(0.0, 0.0) - centro
 	var m: float = v["m"]
 	var largo: float = v.get("largo", 50.0)
-	if v.get("incontro", false):                   # da dietro o di fianco chi vola dritto non si raggiunge: gli si va incontro
+	var lato: float = 0.0
+	if v.get("incontro", "") != "":                   # da dietro chi vola dritto non si raggiunge: gli si va incontro
 		da = b.giocatore.avanti()
 		m = DAVANTI_M
 		largo = 35.0
-	var p: Vector3 = Riserve.posto(b, centro, m, rad_to_deg(Numeri.arcotan2(da.x, -da.z)), largo, v["su"], caso)
+		if v["incontro"] == "fianco":
+			lato = FIANCO if caso.tra(-1.0, 1.0) > 0.0 else -FIANCO
+			m = FIANCO_M
+			largo = 5.0
+	var p: Vector3 = Riserve.posto(b, centro, m, rad_to_deg(Numeri.arcotan2(da.x, -da.z)) + lato, largo, v["su"], caso)
 	if is_inf(p.x):
 		return false
 	Riserve.rifai(b, nome, {"quanti": n, "esperienza": esperienza(nostro)})
-	var verso: Vector3 = centro - p
+	var verso: Vector3 = centro - p + (b.giocatore.vel * p.distance_to(centro) / 250.0 if v.get("incontro", "") != "" else Vector3.ZERO)      # dove sarà, non dov'è
 	verso.y = 0.0
 	Riserve.metti(b, nome, p, verso.normalized())
 	libero_da.erase(String(nome))
@@ -257,10 +264,10 @@ func _nessun_vuoto(b: Battaglia, t: float) -> void:
 			Riserve.congeda(b, nome)
 		if not Riserve.pronto(b, nome):
 			continue
-		var come: Dictionary = c.merged({"gruppo": x, "incontro": true})
+		var come: Dictionary = c.merged({"gruppo": x, "incontro": "fronte"})
 		if t <= 1.0:                               # il volo si apre adesso: davanti c'è già chi affrontare, senza dieci secondi di mare
-			come.merge(c.get("subito", {}).merged({"incontro": false}), true)
-		if _manda(b, come) or _manda(b, come.merged({"incontro": false}, true)):
+			come.merge(c.get("subito", {}).merged({"incontro": ""}), true)
+		if (vicini == 0 and t > 1.0 and _manda(b, come.merged({"incontro": "fianco"}, true))) or _manda(b, come) or _manda(b, come.merged({"incontro": ""}, true)):
 			duello_da.erase(x)
 			_mandati = t
 			if t > 1.0 and t - _caccia_al > FRA_CACCIA:      # detto ogni volta sembra un disco
