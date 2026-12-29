@@ -24,7 +24,6 @@ static func _media(orm: Texture2D) -> Color:
 
 ## Le navi e gli aerei lontani erano quasi neri: senza la mappa «orm» lo shader leggeva bianco, cioè metallo pieno senza niente da riflettere
 func prova_lontano_non_e_metallo() -> void:
-	Vestito.dimentica()     # i materiali restano dalle prove di prima, magari fatti con altri pacchetti arrivati: si riparte da capo
 	var viste: int = 0
 	for profilo: String in ["mobile", "high"]:
 		var p: ProfiloGrafico = load("res://profili/%s.tres" % profilo) as ProfiloGrafico
