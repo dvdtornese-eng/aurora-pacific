@@ -64,6 +64,7 @@ var danni: DanniVisibili = DanniVisibili.new()
 var veicoli: VeicoliVisti = VeicoliVisti.new()          ## carri e jeep veri degli agenti (agenti/)
 var viste: Dictionary[int, VistaMezzo] = {}        ## i mezzi in scena: lo stesso dizionario di ScenaVolo
 var _scena: ScenaVolo
+var granate_colorate: bool = false       ## vedi colore_granata
 var _isole: Node
 var _cielo: Node
 var _da_spegnere: Dictionary[int, float] = {}      ## id -> ora del mondo
@@ -159,6 +160,7 @@ func _partita_iniziata(p: Partita) -> void:
 	var ambiente: Dictionary = p.ambiente if not p.ambiente.is_empty() else (_scena.missione.get("ambiente", {}) if _scena != null else {})
 	terra.sfondo(ambiente.get("fumi", []))
 	rovesci.prepara(ambiente)
+	granate_colorate = ambiente.get("granate_colorate", false)
 	notte.prepara(p)
 	DanniVisibili.prepara_maglie(maglie_di(p, rottami.telefono))
 	_batterie = (p as Battaglia).batterie if p is Battaglia else ([] as Array[Batteria])
@@ -482,11 +484,11 @@ func _bomba(e: Evento) -> void:
 		Vector3.ZERO, colore_granata(e.da) if tipo == &"bomba_mare" else Color.WHITE)
 
 
-## le granate delle navi giapponesi portavano un colorante, uno per nave, per riconoscere i propri tiri: la colonna d'acqua è rosa, verde,
-## gialla, rossa o viola. Quale nave avesse quale colore non è documentato: qui decide il suo numero
+## L'acqua che si alza è bianca. Solo dove la missione lo chiede (`ambiente.granate_colorate`: Samar, dove la radio lo racconta) vale il colorante
+## delle granate giapponesi, uno per nave: rosa, verde, giallo, rosso o viola. Quale nave avesse quale non è documentato: decide il suo numero
 func colore_granata(chi: int) -> Color:
 	var m: Mezzo = viste[chi].mezzo if viste.has(chi) else null
-	return GRANATE[chi % GRANATE.size()] if m is Nave and m.squadra == Mezzo.GIAPPONE else Color.WHITE
+	return GRANATE[chi % GRANATE.size()] if granate_colorate and m is Nave and m.squadra == Mezzo.GIAPPONE else Color.WHITE
 
 
 # un siluro è arrivato allo scafo. forza 0 = un tonfo e basta: quelli del 1942 spesso non scoppiavano
