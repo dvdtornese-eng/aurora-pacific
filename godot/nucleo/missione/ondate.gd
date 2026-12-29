@@ -153,7 +153,7 @@ func _lancia(b: Battaglia, i: Infinita, parte: String, t: float) -> void:
 		var n: int = b.gruppi[v.id].vivi() + (b.gruppi[_scorta(v.id)].vivi() if b.gruppi.has(_scorta(v.id)) else 0)
 		var nave: Nave = b.per_nave.get(v.ponte)
 		var affonda: bool = nave != null and nave.affonda          # chi fa in tempo parte lo stesso
-		if not affonda and (t < prossima[parte] or in_giro >= int(dati["ondate"][parte]["in_volo_insieme"]) or (v.ponte != &"" and posti(b, i) < n)):
+		if not affonda and (t < prossima[parte] or in_giro >= int(dati["ondate"][parte]["in_volo_insieme"]) or (v.ponte != &"" and posti_di(b, i, parte) < n)):
 			return
 		if v.ponte == &"":
 			if _dal_largo(b, i, v, t):
@@ -182,6 +182,19 @@ func posti(b: Battaglia, i: Infinita) -> int:
 	return i.tetto() - i.in_aria(b) - in_corsa
 
 
+## quanti ne può ancora alzare una parte. Con «fetta_nemica» nello scenario il cielo è diviso: i nostri non si prendono tutti i posti lasciando
+## chi gioca con pochi nemici
+func posti_di(b: Battaglia, i: Infinita, parte: String) -> int:
+	var loro: float = dati.get("fetta_nemica", 0.0)
+	if loro <= 0.0:
+		return posti(b, i)
+	var squadra: int = Mezzo.USA if parte == "usa" else Mezzo.GIAPPONE
+	var suoi: int = 0
+	for a: Aereo in b.aerei:
+		suoi += int(a.vivo and a.squadra == squadra and (not a.modello is Rullaggio or (b.gruppi.has(b.gruppo_di(a.id)) and not b.gruppi[b.gruppo_di(a.id)].fermi)))
+	return mini(posti(b, i), int(i.tetto() * (1.0 - loro if squadra == b.giocatore.squadra else loro)) - suoi)
+
+
 ## gli aerei di un'ondata che dovrebbe già essere partita e aspetta posto: le ronde non glielo prendono uno alla volta
 func _in_ritardo(b: Battaglia, t: float) -> int:
 	var n: int = 0
@@ -194,7 +207,7 @@ func _in_ritardo(b: Battaglia, t: float) -> int:
 ## chi viene da una base lontana entra dal bordo della mappa, già in rotta, in quanti ci stanno. Falso se chi gioca lo vedrebbe comparire: aspetta
 func _dal_largo(b: Battaglia, i: Infinita, v: Volo, t: float) -> bool:
 	var x: Dictionary = _voce(v.parte, v.id)
-	var liberi: int = posti(b, i)
+	var liberi: int = posti_di(b, i, v.parte)
 	if liberi < (1 if x["compito"] in DA_SOLI else 2):
 		return false
 	var da_dove: Array = _ingressi(x).filter(func(n: String) -> bool: return Riserve.fuori_vista(b, b.luogo(StringName(n)), Riserve.LONTANO_ARIA + 2.0 * Riserve.LARGO))
