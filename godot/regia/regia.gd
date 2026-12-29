@@ -368,12 +368,13 @@ static func nemico_davanti(io: Aereo, aerei: Array[Aereo], dentro: bool, n: Dict
 ## mentre si duella la camera si sporge di pochi gradi verso il caccia che si ha davanti, così resta nel quadro quando scarta di lato
 ## o sale. Se è vicino al mirino, o alle spalle, o se il dito sta già guardando altrove, resta dritta. I numeri: duello.json, «occhio»
 func _occhio_nel_duello(t: Transform3D, delta: float) -> Vector2:
-	var p: Battaglia = Sessione.partita as Battaglia
+	var p: Partita = Sessione.partita      # niente nomi di classe del combattimento: chi apre il menu se li porterebbe dietro prima della barra
 	var voluto: Vector2 = Vector2.ZERO
-	if p != null and p.duello_vivo and p.giocatore != null and p.giocatore.vivo and soggetto.mezzo == p.giocatore \
+	if p != null and p.get(&"duello_vivo") == true and p.giocatore != null and p.giocatore.vivo and soggetto.mezzo == p.giocatore \
 			and sguardo == Vector2.ZERO and not Sessione.in_ripresa():
-		var n: Dictionary = p.duello["occhio"]
-		var lui: Aereo = p.aereo_di(p.vicino.primo)
+		var n: Dictionary = (p.get(&"duello") as Dictionary)["occhio"]
+		var duello: RefCounted = p.get(&"vicino")
+		var lui: Aereo = p.call(&"aereo_di", duello.get(&"primo")) if duello != null else null
 		if lui != null and lui.vivo and lui.pos.distance_to(p.giocatore.pos) < float(n["entro_m"]):
 			var r: Vector3 = t.basis.inverse() * (lui.pos - t.origin)
 			var gradi: Vector2 = Vector2(rad_to_deg(atan2(r.x, -r.z)), rad_to_deg(atan2(r.y, Vector2(r.x, r.z).length())))
