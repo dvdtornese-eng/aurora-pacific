@@ -79,6 +79,7 @@ func _metti_sagoma() -> bool:
 	Vestito.metti(modello, scheda, profilo, mezzo.livrea)
 	Vestito.sempre(lontano)
 	add_child(modello)
+	_montata_sagoma(modello)
 	return true
 
 
@@ -109,6 +110,10 @@ func categoria() -> StringName:
 
 
 ## agganci per le viste particolari
+func _montata_sagoma(_modello: Node3D) -> void:
+	pass
+
+
 func _montato() -> void:
 	pass
 
@@ -125,7 +130,6 @@ func _monta_eliche() -> void:
 		if d != null:
 			n.get_parent().add_child(d)
 			d.position = (n as Node3D).position
-			d.visibility_range_end = Vestito.stacco_di(scheda, profilo)
 			_dischi.append(d)
 			_mosse.append(-1.0)
 

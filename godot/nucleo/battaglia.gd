@@ -505,6 +505,13 @@ func _metti_nave(d: Dictionary) -> void:
 
 
 const CANNONE_RAGGIO: float = 10.0      ## m: quanto è larga una postazione contraerea [scelta di gioco]
+## nella Battaglia aperta mezzi e cannoni a terra sono una volta e mezza, da vedere e da colpire: prima si notavano solo quando
+## sparavano (Davide, 29/12). Gli edifici restano veri. Le missioni aspettano il suo ok
+const TERRA_GRANDI: float = 1.5
+
+
+func scala_terra() -> float:
+	return TERRA_GRANDI if _dati.has("infinita") else 1.0
 
 
 func _metti_batteria(d: Dictionary) -> void:
@@ -519,7 +526,8 @@ func _metti_batteria(d: Dictionary) -> void:
 	batterie.append(x)
 	if not d.has("nave"):
 		# il cannone a terra è un bersaglio come gli altri: una bomba o due passate di mitraglia
-		x.raggio = CANNONE_RAGGIO
+		x.grandezza = scala_terra()
+		x.raggio = CANNONE_RAGGIO * x.grandezza
 		x.bombe_per_cadere = 1
 		x.raffiche_per_cadere = 2
 		x.brucia = &"piccolo"
