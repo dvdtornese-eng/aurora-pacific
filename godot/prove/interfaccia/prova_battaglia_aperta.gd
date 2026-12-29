@@ -59,6 +59,34 @@ func prova_barre_e_bersagli_a_terra() -> void:
 	verifica(Segni.BARRA_APERTA.x >= 28.0 and Segni.BARRA_APERTA.y >= 3.0 and Segni.BARRA_APERTA_NAVE.x > Segni.BARRA_APERTA.x, "barre grandi abbastanza da vedersi")
 
 
+## una flotta lontana: le barre non si sovrappongono in una striscia sola, e chi è già colpito tiene la sua
+func prova_barre_di_una_flotta() -> void:
+	for formato: String in Banco.FORMATI:
+		var b: Banco = _banco(formato)
+		var io: Aereo = b.partita.giocatore
+		for i: int in 12:
+			var n: Nave = Nave.new()
+			n.id = 500 + i
+			n.squadra = Mezzo.GIAPPONE
+			n.tipo = &"fletcher"
+			n.pos = io.pos * Vector3(1, 0, 1) + Vector3(-300.0 + 50.0 * i, 0, -4000.0 - 20.0 * i)
+			n.integrita = 0.5 if i == 7 else 1.0
+			b.partita.navi.append(n)
+		b.passi(2)
+		var viste: Array[Rect2] = []
+		var colpita: bool = false
+		for i: int in b.hud.segni.quanti:
+			var s: RefCounted = b.hud.segni.segni[i]
+			if s.vita < 0.0 or s.coperta or s.alfa <= 0.0 or s.specie not in [Segni.Specie.RIQUADRO, Segni.Specie.PUNTO, Segni.Specie.AMICO, Segni.Specie.BARRA]:
+				continue
+			var q: Rect2 = b.hud.segni._dove_barra(s, Segni._cima(s.forma, Segni.MARCA))
+			verifica(not viste.any(func(o: Rect2) -> bool: return o.intersects(q)), "%s: la barra di %d copre un'altra" % [formato, s.id])
+			viste.append(q)
+			colpita = colpita or s.id == 507
+		verifica(colpita, "%s: la nave già colpita tiene la sua barra" % formato)
+		_via(b)
+
+
 func prova_nodi_e_piedi() -> void:
 	var b: Banco = _banco("iphone-di-lato")
 	var io: Aereo = b.partita.giocatore
