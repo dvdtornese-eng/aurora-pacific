@@ -62,6 +62,7 @@ var _toni_voluti := PackedFloat32Array()     # pesi del cubo che si sta preparan
 var _toni_fetta: int = -1                    # prossima fetta da mescolare, -1 = niente in corso
 var _cielo_di: Array[float] = []             # com'era il mondo quando si è rifatta la radianza
 var _fulmini := Fulmini.new()
+var _abbaglio := Abbaglio.new()       ## il sole guardato in faccia (cielo/abbaglio.gd)
 var _pioggia := Pioggia.new()
 var _ombre_aerei: OmbreAerei                  ## solo dove il sole non fa ombre (il browser)
 var _camera: Camera3D
@@ -144,6 +145,7 @@ func _ready() -> void:
 	add_child(_sole)
 	add_child(_fulmini)
 	add_child(_pioggia)
+	add_child(_abbaglio)
 
 	Mondo.cambiato.connect(aggiorna)
 	aggiorna()
@@ -153,9 +155,11 @@ func imposta_camera(c: Camera3D) -> void:
 	_camera = c
 	_fulmini.camera = c
 	_pioggia.camera = c
+	_abbaglio.camera = c
 
 
 func imposta_scena(s: ScenaVolo) -> void:
+	_abbaglio.scena = s
 	prepara_ombre_aerei(RenderingServer.get_current_rendering_method())
 	if _ombre_aerei != null:
 		_ombre_aerei.imposta_scena(s)
@@ -221,6 +225,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 		RenderingServer.directional_soft_shadow_filter_set_quality(filtro)
 		RenderingServer.positional_soft_shadow_filter_set_quality(filtro)
 
+	_abbaglio.riflessi = p.nome != &"low"     # sul profilo più basso restano solo velo e raggi
 	_pioggia.quante = p.pioggia_gocce
 	_pioggia.tende_max = Pioggia.TENDE if avanti else 8
 	aggiorna()
