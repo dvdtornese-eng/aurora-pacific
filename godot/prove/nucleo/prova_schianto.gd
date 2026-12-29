@@ -80,6 +80,7 @@ func prova_contro_una_nave_si_muore() -> void:
 	var x: Array = _volo(10.0, false, {"navi": [nave]}, "mare", 0.0, 700.0, 0.0)
 	var r: Dictionary = _finche_cade(x[0], x[1], 0.0, 15.0)
 	verifica(r["caduto"] > 0.0, "nella murata si esplode anche nella fase di prova")
+	verifica(r["avviso"] >= 0.0 and r["caduto"] - r["avviso"] > 1.5, "nave davanti: «PULL UP» %.1f s prima" % (r["caduto"] - r["avviso"]))
 
 
 ## `q` sono le quote del terreno a 0, 300, 600, 900 e 1200 m di rotta: il primo punto che va bene, [x, z, rotta]
