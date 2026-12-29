@@ -2,6 +2,14 @@
  "nota": "Armi e armamenti. Posizioni delle bocche da src/aerei/*.js (dove ci sono; le terze e quarte canne sono stimate [DA VERIFICARE]), torrette da src/sim/mitraglieri.js (scelte di gioco). Colpi a bordo F4U da dati/storici.json (ACP_F4U1D); gli altri colpi a bordo e i dati balistici [DA VERIFICARE]. danno e p_incendio valgono per UN colpo vero; un colpo del gioco ne rappresenta veri_per_colpo. resistenza = k in 1/m (dv/ds = -k v) a quota zero.",
  "convergenza_m": 250,
  "profili": {"arcade": {"letalita": 1.8}, "realistica": {"letalita": 1.0}},
+ "battaglia_aperta": {
+  "nota": "Davide, 29/12, solo Battaglia aperta. resistenza_aerei: gli aerei reggono tante volte di più (l'aiuto al tiro resta quello). bombe_per_affondare: bombe di chi gioca che mandano giù una nave nemica intatta, per classe; il siluro ne vale siluro_vale. raffiche_a_meta_s: secondi di colpi a segno che portano la nave a metà (3 s a segno ogni 30, cioè 5, 10 e 15 minuti di passaggi); sotto raffiche_fondo le raffiche non la portano",
+  "resistenza_aerei": 1.3,
+  "bombe_per_affondare": {"trasporto": 2, "petroliera": 2, "cacciatorpediniere": 2, "incrociatore": 3, "portaerei": 3, "corazzata": 4},
+  "siluro_vale": 2,
+  "raffiche_a_meta_s": {"trasporto": 30, "petroliera": 30, "cacciatorpediniere": 30, "incrociatore": 60, "portaerei": 90, "corazzata": 90},
+  "raffiche_fondo": 0.3
+ },
  "volo_colpi": {
   "nota": "23/12, Davide: i colpi fra aerei vanno dritti (nessuna caduta) e arrivano lontano. «resistenza» moltiplica quella scritta in ogni arma (meno di 1 = perdono meno velocità). La contraerea tira ancora a parabola",
   "resistenza": 0.5,
