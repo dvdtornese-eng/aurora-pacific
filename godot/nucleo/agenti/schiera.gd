@@ -282,10 +282,11 @@ func _tira(b: Battaglia, x: Veicolo, t: float) -> void:
 	e.forza = 1.0
 	var in_acqua: bool = meglio.cosa == &"sbarco"
 	if caso.numero() < (s["mira"] as float) * (IN_ACQUA if in_acqua else 1.0) and (not in_acqua or sbarchi.puo_affondare()):
-		meglio.tenuta -= 1
+		if meglio.tenuta > 1 or in_acqua or b.bot_puo_finire(meglio):     # in acqua decide già il conto qui sopra
+			meglio.tenuta -= 1
 		if meglio.tenuta <= 0:
 			meglio.vivo = false
-			sbarchi.affondati += int(in_acqua)
+			b.bot_ha_finito(meglio)
 			var boom: Evento = b.evento(Evento.Tipo.ESPLOSIONE, meglio.pos, meglio.id, x.id)
 			boom.nome = meglio.tipo
 			boom.forza = 1.2
