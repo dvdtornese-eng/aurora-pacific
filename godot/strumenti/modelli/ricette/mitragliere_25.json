@@ -5,53 +5,105 @@
  "versione": 1,
  "dal": "1941-12-07",
  "al": "1945-08-15",
- "licenza": "meshy",
+ "licenza": "cc0",
  "uso": "Difesa vicina delle basi giapponesi: Roi e Namur (op1-m3) e le altre isole. Il modello è fisso: non gira e non alza le canne.",
- "origine": {"avanti": "-x", "destra": "y", "alto": "z", "pezzi": 1},
- "scala": 1.71,
- "triangoli": {"vicino": 9800, "lontano": 560, "rovina_base": 4600, "rovina": 9000},
+ "origine": {"avanti": "y", "destra": "x", "alto": "z"},
+ "triangoli": {"vicino": 6200, "lontano": 16, "rovina_base": 4600, "rovina": 7500},
  "texture": {"vicino": 2048, "lontano": 256},
  "lontano_da": 350,
  "sporge": 0.02,
  "raggio": 0.08,
  "ombra_m": 0.8,
  "spigoli": 40,
- "lontano_intero": true,
- "involucri_lontano": [
-  {"x": [-0.24, -0.03], "y": [0.3, 1.5], "z": [0.95, 3], "triangoli": 28},
-  {"x": [0.03, 0.24], "y": [0.3, 1.5], "z": [0.95, 3], "triangoli": 28},
-  {"x": [-0.35, 0.35], "y": [-0.75, 0.45], "z": [0.62, 1.35], "triangoli": 90},
-  {"x": [-0.3, 0.3], "y": [-0.5, 0.3], "z": [0.2, 0.9], "triangoli": 60},
-  {"raggio": [0, 0.62], "z": [0, 0.32], "triangoli": 70},
-  {"z": [0, 0.13], "triangoli": 90}
- ],
  "lontano_cuoci": [0.15, 0.6],
  "livrea": {
-  "chiaro": 1.0, "dettaglio": 0.95,
+  "chiaro": 1.0,
+  "dettaglio": 0.95,
   "zone": [
-   {"colore": "#55584C", "forza": 0.8, "ruvido": 0.6, "metallo": 0.2},
-   {"z": [-1, 0.21], "colore": "#A89C82", "forza": 0.9, "ruvido": 0.95}
+   {"colore": "#A89C82", "forza": 0.75, "ruvido": 0.94},
+   {"colore": "#4F5348", "x": [-0.42, 0.42], "y": [-0.85, 0.05], "z": [0.02, 9], "forza": 0.92, "ruvido": 0.55, "metallo": 0.25},
+   {"colore": "#4F5348", "z": [0.8, 9], "forza": 0.92, "ruvido": 0.5, "metallo": 0.25}
   ],
-  "colature": "#5A4632", "sabbia": "#CDBF9F"
+  "colature": "#5A4632",
+  "sabbia": "#CDBF9F"
  },
  "rovina": {
-  "seme": 25, "colpi": [[0.3, 0.2, 1.1]], "tetto_da": 0.9, "spessore": 0.08, "celle": [0.34, 0.34, 0.3], "soglia": 0.1, "muri": 0.55,
+  "seme": 25,
+  "colpi": [[0.3, 0.2, 1.1]],
+  "tetto_da": 0.9,
+  "spessore": 0.08,
+  "celle": [0.34, 0.34, 0.3],
+  "soglia": 0.1,
+  "muri": 0.55,
   "travi": {"asse": 1, "passo": 50, "mezza": 0.01, "passo_corto": 50, "mezza_corta": 0.01},
-  "cede": 0.25, "storce": 0.12, "macerie": 0.8, "macerie_sparse": 0.35, "suolo": 0.03, "briciole": 0.6, "nero": 0.8,
-  "pende": [
-   {"scatola": {"x": [-0.27, 0.27], "y": [0.22, 1.6], "z": [0.85, 3]}, "perno": [0.2, 0.95], "gradi": 50, "porta": [0.05, -0.34, -0.24]}
-  ]
+  "cede": 0.25,
+  "storce": 0.12,
+  "macerie": 0.8,
+  "macerie_sparse": 0.35,
+  "suolo": 0.03,
+  "briciole": 0.6,
+  "nero": 0.8,
+  "pende": [{"scatola": {"x": [-0.35, 0.35], "y": [-0.05, 1.5], "z": [1.12, 3]}, "perno": [-0.05, 1.12], "gradi": 55, "porta": [0.05, -0.1, -0.2]}]
  },
  "risorse": [
-  {"file": "*.glb", "origine": "«Fortress Twin Cannons», creato con Meshy, file del Mac di Davide del 15/11/2026; originale di 842 mila triangoli, fuori dal repository; autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]", "autore": "Autore non trovato; modello creato con Meshy", "licenza": "meshy", "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): via casse e fusto, misura vera, riduzione, tinte, copia da lontano, rovina."},
-  {"file": "*.webp", "origine": "Dettaglio dell'originale; tinte, sporco e bruciature dati dallo script", "autore": "Autore non trovato; modello creato con Meshy", "licenza": "meshy"}
+  {
+   "file": "*.glb",
+   "origine": "parapetto: un sacco di «Frontier Supply Depot» di rg6166328, il modello di mezzi/edifici/magazzini (https://www.meshy.ai/posts/01a22200-8a82-7207-bbc2-9a34cd90bc16, CC0), ripetuto; affusto: il piedistallo del cannone di poppa di «Second World War Cargo Ship» di dom111, il modello di mezzi/navi/trasporto (https://www.meshy.ai/posts/second-world-war-cargo-ship-01a2289d-8d64-775a-a62f-5a5022f7f2b9, CC0); canne gemelle e culatta: la torretta dorsale di «North American B-25J Mitchell» di mgg8, il modello di mezzi/aerei/b25 (https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798, CC0)",
+   "autore": "rg6166328, dom111 e mgg8",
+   "licenza": "cc0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/pezzi_liberi.py e prepara_edificio.py): parapetto basso di sacchi messi uno a uno, affusto rimpicciolito, le due canne del B-25 allungate a 2,3 metri e puntate in alto, culatta, tinte, copia da lontano, rovina."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Immagini degli stessi modelli; tinte, sporco e bruciature dati dallo script",
+   "autore": "rg6166328, dom111 e mgg8",
+   "licenza": "cc0"
+  }
  ],
  "da_rifare": [
-  "Arma fissa: non gira. Mancano i caricatori curvi sopra le armi; i tre piedi del basamento vanno bene per una postazione di terra [DA VERIFICARE]."
+  "Arma fissa: non gira. Non è la vera montatura Tipo 96: le canne sono due mitragliatrici da 12,7 mm ingrandite, senza caricatori né sedili [DA VERIFICARE]."
  ],
  "fonti": {
   "misure": "arma lunga 2,296 m, canna 1,5 m: http://www.navweaps.com/Weapons/WNJAP_25mm-60_mg.php",
   "uso": "montature doppie e triple fisse attorno alle piste: TM-E 30-480, 1/10/1944, http://www.lonesentry.com/manuals/handbook-japanese-military/japanese-antiaircraft.html",
   "colore": "[DA VERIFICARE]"
- }
+ },
+ "scatola_fissa": [[-1.181, 0.0, -1.402], [1.177, 2.062, 1.399]],
+ "scala": 1.0,
+ "pelle": 0.06,
+ "fessure": 0.14,
+ "lontano_intero": true,
+ "involucri_lontano": [
+  {"x": [0, 9], "y": [0, 9], "raggio": [0.75, 9], "triangoli": 36},
+  {"x": [-9, 0], "y": [0, 9], "raggio": [0.75, 9], "triangoli": 36},
+  {"x": [0, 9], "y": [-9, 0], "raggio": [0.75, 9], "triangoli": 36},
+  {"x": [-9, 0], "y": [-9, 0], "raggio": [0.75, 9], "triangoli": 36}
+ ],
+ "unisci": [
+  {
+   "nome": "affusto",
+   "origine": {"avanti": "y", "destra": "x", "alto": "z"},
+   "misure": {"larghezza": 0.66, "lunghezza": 0.76, "altezza": 0.86},
+   "vicino": 700,
+   "lontano": 40,
+   "posti": [[0, -0.42, 0, 0]]
+  },
+  {
+   "nome": "canne",
+   "origine": {"avanti": "y", "destra": "x", "alto": "z"},
+   "misure": {"larghezza": 0.5, "lunghezza": 2.3, "altezza": 0.28},
+   "vicino": 324,
+   "lontano": 40,
+   "involucri_lontano": [{"x": [-9, 0], "triangoli": 16}, {"x": [0, 9], "triangoli": 16}],
+   "posti": [[0, 0.183, 1.229, 0, 37]]
+  },
+  {
+   "nome": "culatta",
+   "origine": {"avanti": "y", "destra": "x", "alto": "z"},
+   "misure": {"larghezza": 0.22, "lunghezza": 0.8, "altezza": 0.32},
+   "vicino": 160,
+   "lontano": 24,
+   "posti": [[0, -0.308, 0.834, 0, 37]]
+  }
+ ]
 }

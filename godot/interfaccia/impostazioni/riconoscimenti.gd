@@ -39,11 +39,12 @@ const MUSICHE: Array = [["At Launch", MAC + "USUAN1100539"], ["Americana", MAC +
 ## CC0: nessun obbligo, li ringraziamo lo stesso
 const MODELLI_CC0: Array[String] = ["mgg8", "Ghostface", "theanh75", "dom111", "ibanezhcu", "rg6166328", "SonicBadger796",
 	"brave_thistle598", "lucasmedeirosanjo", "quyngaihotran", "humble_fern904", "rtbill2770", "A1einater", "Marlowe Barlow",
-	"Rob Tuytel", "Rico Cilliers", "Poly Haven"]
+	"Fiona Ford", "federic20", "msbsbkdjmkhshsowk", "hogemin", "Rob Tuytel", "Rico Cilliers", "Poly Haven"]
 const SUONI: Array[String] = ["USC Optical Sound Effects Library", "Craig Smith", "craigsmith", "squashy555"]
 ## il codice e i programmi di altri, con la loro riga di diritti
 const ALTRI: Array[String] = ["ez-tree © Daniel Greenheck · MIT", "AgX © Benjamin Wrensch · MIT",
-	"Godot Engine © Juan Linietsky, Ariel Manzur & contributors · MIT"]
+	"Godot Engine © Juan Linietsky, Ariel Manzur & contributors · MIT",
+	"Jolt Physics © Jorrit Rouwe · MIT", "FreeType © The FreeType Project · FTL"]
 const MAPPE: String = "United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey; Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration."
 
 

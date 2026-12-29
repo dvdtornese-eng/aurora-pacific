@@ -5,7 +5,7 @@
  "versione": 1,
  "dal": "1941-12-07",
  "al": "1945-08-15",
- "licenza": "meshy",
+ "licenza": "cc0",
  "uso": "Pearl Harbor, 7 dicembre 1941 (op1-s1): dalla parte intera è all'ormeggio, la rovina è l'Arizona appoggiata sul fondo e in fiamme.",
  "origine": {
   "avanti": "-x", "destra": "y", "alto": "z", "tappa": "dopo",
@@ -63,8 +63,8 @@
  },
  "punti": {},
  "risorse": [
-  {"file": "*.glb", "origine": "«Dreadnought Dawn», creato con Meshy, file del Mac di Davide; originale di 2,05 milioni di triangoli, 94 MB, fuori dal repository; autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]", "autore": "Autore non trovato; modello creato con Meshy", "licenza": "meshy", "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): lunghezza vera, via antenne, secondo fumaiolo e albero a palo; il traliccio di prua copiato a poppa come sull'Arizona; riduzione, tinte del 1941. La rovina è lo stesso modello spezzato e abbassato."},
-  {"file": "*.webp", "origine": "Rilievo e sporco dell'originale di Meshy, tinte e bruciature date dallo script", "autore": "Autore non trovato; modello creato con Meshy", "licenza": "meshy"}
+  {"file": "*.glb", "origine": "«Dreadnought Dawn», creato con Meshy, file del Mac di Davide; originale di 2,05 milioni di triangoli, 94 MB, fuori dal repository; dalla Community di Meshy (https://www.meshy.ai/posts/armored-dreadnought-dawn-01a23044-e30b-749f-9839-87b6bffa1adb, CC0; stesso numero di triangoli)", "autore": "Fiona Ford (Community di Meshy)", "licenza": "cc0", "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): lunghezza vera, via antenne, secondo fumaiolo e albero a palo; il traliccio di prua copiato a poppa come sull'Arizona; riduzione, tinte del 1941. La rovina è lo stesso modello spezzato e abbassato."},
+  {"file": "*.webp", "origine": "Rilievo e sporco dell'originale di Meshy, tinte e bruciature date dallo script", "autore": "Fiona Ford (Community di Meshy)", "licenza": "cc0"}
  ],
  "da_rifare": [
   "L'originale è una corazzata americana generica: una torre sola a poppa (l'Arizona ne aveva due) e torri con due cannoni (erano tre).",

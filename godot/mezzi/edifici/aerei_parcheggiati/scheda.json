@@ -23,10 +23,10 @@
  "scena": "res://mezzi/edifici/aerei_parcheggiati/aerei_parcheggiati.tscn",
  "dal": "1941-12-07",
  "al": "1945-08-15",
- "licenza": "meshy",
+ "licenza": "cc0",
  "triangoli": {
-  "vicino": 11956,
-  "lontano": 756,
+  "vicino": 11944,
+  "lontano": 752,
   "rovina": 11796
  },
  "texture_px": 2048,

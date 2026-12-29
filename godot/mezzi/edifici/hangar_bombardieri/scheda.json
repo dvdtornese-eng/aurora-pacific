@@ -23,10 +23,10 @@
  "scena": "res://mezzi/edifici/hangar_bombardieri/hangar_bombardieri.tscn",
  "dal": "1941-12-07",
  "al": "1944-02-01",
- "licenza": "meshy",
+ "licenza": "cc0",
  "triangoli": {
-  "vicino": 11595,
-  "lontano": 335,
+  "vicino": 11600,
+  "lontano": 154,
   "rovina": 11900
  },
  "texture_px": 2048,
@@ -38,7 +38,8 @@
  "lontano_da": 1000,
  "punti": {},
  "da_rifare": [
-  "Le misure sono scelte perché ci stiano due G4M: quelle vere di Roi non le ho trovate."
+  "Le misure sono scelte perché ci stiano due G4M: quelle vere di Roi non le ho trovate.",
+  "È la campata dell'hangar dei caccia americani, allargata e aperta davanti: la forma di quelli giapponesi di Roi non l'ho trovata [DA VERIFICARE]."
  ],
  "fonti": {
   "misure": "[DA VERIFICARE]",
