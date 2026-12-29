@@ -7,10 +7,12 @@ const MINUTI_A_META: Dictionary[StringName, int] = {&"trasporto": 5, &"cacciator
 	&"corazzata": 15}
 
 
-func _apri(modo: StringName = &"atollo") -> Battaglia:
+func _apri(modo: StringName = &"atollo", regole: Dictionary = {}) -> Battaglia:
 	var m: Dictionary = Modi.missione(modo, {"aereo": "f6f", "seme": 1})
 	m["difficolta"] = "medio"
 	m["senza_danni"] = true
+	if not regole.is_empty():
+		m["regole"] = regole
 	var b: Battaglia = Battaglia.new()
 	b.prepara(m, 1)
 	_passo(b, ComandiVolo.new())      # le navi già in fiamme prendono le loro bombe al primo passo
@@ -57,6 +59,8 @@ func prova_gli_aerei_reggono_il_30_in_piu() -> void:
 	var aperta: Battaglia = _apri()
 	var altrove: Battaglia = _apri(&"dogfight")
 	vicino(altrove.colpi.letalita / aperta.colpi.letalita, 1.3, 0.001, "solo nella Battaglia aperta i colpi fanno meno male")
+	var chiesta: Battaglia = _apri(&"dogfight", {"resistenza_nuova": true})
+	vicino(chiesta.colpi.letalita, aperta.colpi.letalita, 0.001, "e nelle missioni che la chiedono")
 	# e si vede: gli stessi colpi sugli stessi aerei ne servono circa il 30% in più per metterli fuori combattimento
 	var normali: float = _colpi_per_abbattere(altrove, altrove.colpi.letalita)
 	var duri: float = _colpi_per_abbattere(altrove, aperta.colpi.letalita)
