@@ -7,7 +7,7 @@
  "apertura_s": 14,
  "ambiente": {"mappa": "truk", "data": "1944-02-17", "fuso": 12, "lat": 7.42, "lon": 151.78, "ora": 8.3, "livello": 0.3, "foschia": 0.2, "vento": [0, 0, 0], "fumi": [{"pos": [7120, 395], "tipo": "bimotore_parcheggiato", "brucia": "nero"}, {"pos": [7025, -4565], "tipo": "bimotore_parcheggiato", "brucia": "nero"}, {"pos": [1130, 6930], "tipo": "caccia_parcheggiati", "brucia": "nero"}]},
  "area": {"centro": [11800, 7000], "raggio_m": 13000, "tetto_m": 4000, "richiamo": "op7-g2.radio.torna"},
- "regole": {"duello_ravvicinato": false, "attaccanti_sul_giocatore_max": 2},
+ "regole": {"duello_suoi": 1, "duello_chiama_m": 1800, "attaccanti_sul_giocatore_max": 2},
  "punti": {"pista": [11640, 3, 7020], "laguna": [8200, 150, 9400], "largo": [14800, 350, 4400], "mare": [21000, 1300, 2500]},
  "giocatore": {"tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "pos": [12103, 15, 6638], "rotta": 50.5, "velocita": 50, "manetta": 1},
  "gruppi": [
