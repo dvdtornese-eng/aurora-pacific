@@ -20,6 +20,8 @@ const SCENE: Dictionary[StringName, String] = {
 const PARTITA_VERA: String = "res://nucleo/battaglia.gd"
 const COMANDI: String = "res://comandi/comandi_giocatore.gd"
 const SEGNI_SCUOLA: String = "res://modi/segni_scuola.gd"        ## per percorso, come FINALE: nominano la battaglia, e all’apertura si leggerebbe tutta
+const CONTROLLO_VISTA: String = "res://avvio/controllo_vista.gd"
+const PROVA_CHIEDE_IL_GIRO: String = "location.hostname === '127.0.0.1' && location.search.includes('controllo=1')"   ## mai sul sito
 const MISSIONI: String = "res://dati/campagna/missioni/%s.json"
 const FINALE: String = "res://foto/ripresa_finale.gd"
 const FILMATI: String = "res://dati/campagna/filmati/%s.json"
@@ -321,6 +323,8 @@ func _comincia_il_volo() -> void:
 	RegoleOfficina.in_missione(Archivio.officina(), missione)
 	FaseProva.metti(missione)
 	Sessione.inizia(p, missione, seme if seme != 0 else (randi() & 0x7fffffff) + 1, comandi)
+	if OS.has_feature("web") and bool(JavaScriptBridge.eval(PROVA_CHIEDE_IL_GIRO)):   # il controllo prima di pubblicare (avvio/controllo_vista.gd)
+		attuale.add_child((load(CONTROLLO_VISTA) as GDScript).new() as Node)
 	if missione.has("scuola"):
 		attuale.add_child((load(SEGNI_SCUOLA) as GDScript).new(attuale) as Node)
 	var f: Filmato = apertura_di(String(missione.get("id", "")))
