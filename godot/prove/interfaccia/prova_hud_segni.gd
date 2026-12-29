@@ -4,6 +4,7 @@ extends Prova
 ## vera: strumenti/interfaccia/misura_hud.tscn -- --prova.
 
 const Banco := preload("res://prove/interfaccia/banco_volo.gd")
+const FintaVolo := preload("res://prove/interfaccia/finta_volo.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
 const Minimappa := preload("res://interfaccia/hud/minimappa.gd")
 const Pezzo := preload("res://interfaccia/hud/pezzo.gd")
@@ -199,6 +200,28 @@ func prova_la_freccia_solo_se_non_si_vede_niente() -> void:
 		verifica(_del(b, dietro.id, Segni.Specie.OBIETTIVO_FUORI) != null, "%s: tutti fuori vista, c'è la freccia" % formato)
 		_rifai_segni(b, [NAVE, dietro.id])
 		uguale(_del(b, dietro.id, Segni.Specie.OBIETTIVO_FUORI) != null, formato == "mac", "%s: la nave si vede già" % formato)
+		b.smonta()
+
+
+## L'avversario non si perde: uscito dallo schermo, la freccia resta su di lui anche se un altro nemico è più
+## vicino; nelle partite in attesa del suo ok va al più vicino, come prima
+func prova_la_freccia_resta_sull_avversario() -> void:
+	for acceso: bool in [true, false]:
+		var vuota: FintaVolo = FintaVolo.new()         # solo i due che contano: nessun altro nemico gli passa sul muso
+		vuota.zeri = []
+		var b: Banco = Banco.new(radice, "iphone-di-lato", vuota)
+		b.passi()
+		var p: FintaVolo = b.partita
+		p.regole = {"sensazioni": acceso}
+		var io: Aereo = p.giocatore
+		var lui: Aereo = p.aggiungi(&"a6m", Mezzo.GIAPPONE, io.pos + Vector3(0, 0, -150), 110.0)
+		_rifai_segni(b, [])
+		uguale(b.hud.segni.preda, lui.id, "chi sta sul muso è l'avversario")
+		lui.pos = io.pos + Vector3(300, 0, 900)         # passa alle spalle, e un altro gli si mette in mezzo
+		var altro: Aereo = p.aggiungi(&"a6m", Mezzo.GIAPPONE, io.pos + Vector3(-200, 0, 300), 110.0)
+		_rifai_segni(b, [])
+		uguale(_del(b, lui.id, Segni.Specie.FRECCIA) != null, acceso, "sensazioni %s: la freccia sull'avversario" % acceso)
+		uguale(_del(b, altro.id, Segni.Specie.FRECCIA) != null, not acceso, "sensazioni %s: la freccia sul più vicino" % acceso)
 		b.smonta()
 
 

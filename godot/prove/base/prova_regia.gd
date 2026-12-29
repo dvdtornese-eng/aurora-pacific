@@ -69,23 +69,31 @@ func prova_sopra_del_volo() -> void:
 	verifica(rad_to_deg(lontano) < 5.0, "nel giro della morte su resta su (scarto %.1f°)" % rad_to_deg(lontano))
 
 
-## la Battaglia aperta per la regia: conta solo che il duello sia vivo
-class ApertaFinta:
+## le regole di una partita come le legge la regia: i numeri del duello e l'interruttore delle sensazioni
+class ConLente:
 	extends PartitaFinta
-	var duello_vivo: bool = true
 	var duello: Dictionary = DatiAerei.leggi_json("res://dati/volo/duello.json")
 
 
-func prova_nella_battaglia_aperta_sparando_trema() -> void:
-	var s: ScenaVolo = _scena(ApertaFinta.new())
-	_avanza(s, 60)
-	var zitto: float = _girata(s, 60)
-	Sessione.partita.giocatore.comandi.fuoco = true
-	var girata: float = _girata(s, 60)
-	verifica(girata > zitto + 0.0008 and girata < 0.008, "sparando trema appena (%.4f rad, senza sparare %.4f)" % [girata, zitto])
-	Sessione.chiudi()
-	s.queue_free()
-	Mondo.metti_origine(Vector3.ZERO)
+## Un modello di gioco solo: il campo si stringe sul nemico in qualunque partita con le sensazioni accese
+func prova_il_campo_si_stringe_sul_nemico_in_ogni_partita() -> void:
+	for acceso: bool in [true, false]:
+		var s: ScenaVolo = _scena(ConLente.new())
+		var p: Partita = Sessione.partita
+		p.regole = {"sensazioni": acceso}
+		_avanza(s, 30)
+		var largo: float = s.regia.camera.fov
+		var lui: Aereo = p.aerei[1]
+		lui.squadra = Mezzo.GIAPPONE
+		lui.pos = p.giocatore.pos + p.giocatore.avanti() * 200.0
+		_avanza(s, 90)
+		if acceso:
+			verifica(s.regia.camera.fov < largo - 5.0, "col nemico davanti il campo si stringe (%.0f da %.0f)" % [s.regia.camera.fov, largo])
+		else:
+			vicino(s.regia.camera.fov, largo, 0.01, "nelle partite in attesa resta com'era")
+		Sessione.chiudi()
+		s.queue_free()
+		Mondo.metti_origine(Vector3.ZERO)
 
 
 func _scena(partita: Partita = null) -> ScenaVolo:
@@ -195,13 +203,15 @@ func prova_il_campo_e_largo_e_si_regola() -> void:
 	Mondo.metti_origine(Vector3.ZERO)
 
 
-## 23/12, Davide, «Prova leggera, solo nel duello»: virando l'orizzonte si inclina fino a 15 gradi e sparando la camera trema
-## appena; l'aereo resta dov'è sullo schermo. Nelle altre modalità niente di tutto questo
-func prova_orizzonte_e_tremolio_solo_nel_duello() -> void:
-	for duello: bool in [true, false]:
+## Virando l'orizzonte si inclina fino a 15 gradi e sparando la camera trema appena, uguale in ogni partita;
+## l'aereo resta dov'è sullo schermo. Lo decidono le regole, non la modalità: nelle partite in attesa del suo ok niente
+func prova_orizzonte_e_tremito_uguali_in_ogni_partita() -> void:
+	for caso: Array in [[&"dogfight", true], [&"atollo", true], [&"libera", true], [&"dogfight", false]]:
+		var acceso: bool = caso[1]
 		var s: ScenaVolo = _scena()
 		var p: Partita = Sessione.partita
-		p.missione = &"dogfight" if duello else &""
+		p.missione = caso[0]
+		p.regole = {"sensazioni": acceso}
 		_avanza(s, 60)
 		var fermo: Vector3 = _visto(s)
 		vicino(_rollio(s), 0.0, 0.002, "in volo dritto l'orizzonte è dritto")
@@ -209,8 +219,8 @@ func prova_orizzonte_e_tremolio_solo_nel_duello() -> void:
 		var dritto: Quaternion = io.assetto
 		io.assetto = Quaternion(io.avanti(), deg_to_rad(70.0)) * dritto      # ala destra giù
 		_avanza(s, 120)
-		vicino(_rollio(s), Inquadratura.PIEGA_MAX if duello else 0.0, 0.005,
-			"virando a destra la camera si inclina %s" % ("di 15 gradi" if duello else "no, fuori dal duello"))
+		vicino(_rollio(s), Inquadratura.PIEGA_MAX if acceso else 0.0, 0.005,
+			"%s: virando a destra la camera si inclina %s" % [p.missione, "di 15 gradi" if acceso else "no, è in attesa"])
 		verifica(_visto(s).distance_to(fermo) < 0.1, "e l'aereo resta al suo posto sullo schermo (%.3f m)" % _visto(s).distance_to(fermo))
 		io.assetto = dritto
 		_avanza(s, 120)
@@ -223,10 +233,10 @@ func prova_orizzonte_e_tremolio_solo_nel_duello() -> void:
 			girata = maxf(girata, _girata(s, 1))
 			spostato = maxf(spostato, _visto(s).distance_to(fermo))
 		nota("la camera si muove di %.4f rad senza sparare e di %.4f sparando" % [zitto, girata])
-		if duello:
-			verifica(girata > zitto + 0.0008 and girata < 0.008, "sparando trema appena")
+		if acceso:
+			verifica(girata > zitto + 0.0008 and girata < 0.008, "%s: sparando trema appena" % p.missione)
 		else:
-			verifica(girata < zitto + 0.0003, "fuori dal duello sparare non muove la camera")
+			verifica(girata < zitto + 0.0003, "%s in attesa: sparare non muove la camera" % p.missione)
 		verifica(spostato < 0.06, "e l'aereo non si sposta (%.3f m)" % spostato)
 		Sessione.chiudi()
 		s.queue_free()
@@ -416,8 +426,9 @@ func prova_nel_duello_il_nemico_si_vede_grande() -> void:
 	var tutti: Array[Aereo] = [io, lui]
 	lui.pos = io.avanti() * 200.0
 	verifica(Regia.nemico_davanti(io, tutti, false, n), "a 200 m davanti è duello")
-	lui.pos = io.avanti() * 550.0
-	verifica(not Regia.nemico_davanti(io, tutti, false, n) and Regia.nemico_davanti(io, tutti, true, n), "a 550 m non comincia, ma non si molla")
+	var in_mezzo: float = (float(n["entra_m"]) + float(n["esce_m"])) / 2.0
+	lui.pos = io.avanti() * in_mezzo
+	verifica(not Regia.nemico_davanti(io, tutti, false, n) and Regia.nemico_davanti(io, tutti, true, n), "a %.0f m non comincia, ma non si molla" % in_mezzo)
 	lui.pos = io.avanti() * -200.0
 	verifica(not Regia.nemico_davanti(io, tutti, true, n), "alle spalle no")
 	verifica(float(n["campo"]) < Regia.GRANDANGOLO_MIN, "e il campo del duello è più stretto di ogni grandangolo")
