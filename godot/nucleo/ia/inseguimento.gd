@@ -272,8 +272,10 @@ func _scarto_secco(b: Battaglia, a: Aereo) -> void:
 	var muso: Vector3 = a.avanti()
 	var destra: Vector3 = muso.cross(Vector3.UP).normalized() * (1.0 if ((n + a.id) / 3) % 2 == 0 else -1.0)
 	var alto: float = a.pos.y - b.mondo.quota_suolo(a.pos.x, a.pos.z)
-	var dir: Vector3 = muso * 0.3 + destra * 0.95 + Vector3.UP * 0.25
-	match (n + a.id) % 3:
+	# vicino alle nuvole non si sale più, si scarta di lato e giù: di cabrata in cabrata il duello finiva sopra le nuvole
+	var alta: bool = a.pos.y > float(b.duello["sotto_tiro"]["cima_m"]) and alto > 350.0
+	var dir: Vector3 = muso * 0.3 + destra * 0.95 + Vector3.UP * (-0.3 if alta else 0.25)
+	match 2 if alta and (n + a.id) % 3 == 1 else (n + a.id) % 3:
 		1:
 			dir = muso * 0.45 + destra * 0.3 + Vector3.UP * 0.85
 		2:

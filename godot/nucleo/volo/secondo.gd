@@ -174,6 +174,11 @@ func _passa(f: Fase, t: float) -> void:
 	_indietro = false
 
 
+## appontato e rimesso in cima al ponte (Portaerei.in_cima): sul ponte si ricomincia da capo, con la sua attesa
+func dalla_cima(t: float) -> void:
+	_passa(Fase.A_TERRA, t)
+
+
 ## una spinta decisa, o il TURBO: si riprende l'aereo e per un po' nessuno ci riprova. Non se è la missione a volerlo giù lì: la
 ## freccia chiama verso la pista, chi gioca la segue col TURBO, e girava sopra il campo per cinque minuti (op4-m4, 22/12)
 func _barra(c: ComandiVolo, t: float) -> void:

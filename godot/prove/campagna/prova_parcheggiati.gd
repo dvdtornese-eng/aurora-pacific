@@ -24,6 +24,12 @@ func _file_di_aerei(dato: Variant, trovate: Array) -> void:
 			_file_di_aerei(v, trovate)
 
 
+## la Regia li mette e il gioco li riapre: chi li disegna e chi legge le scene salvate conoscono gli stessi
+func prova_le_file_sulle_piazzole_si_possono_salvare() -> void:
+	for tipo: StringName in VistaParcheggio.TIPI:
+		verifica(String(tipo) in Bozza.SENZA_SCHEDA, "%s: una scena salvata che ne ha uno non si aprirebbe" % tipo)
+
+
 func prova_gli_aerei_a_terra_hanno_le_insegne_di_chi_tiene_il_campo() -> void:
 	var viste: int = 0
 	for cartella: String in ["res://dati/campagna/missioni", "res://dati/modi"]:

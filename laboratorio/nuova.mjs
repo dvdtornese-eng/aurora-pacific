@@ -46,6 +46,21 @@ export function caricoPer(aereo, contro) {
 /** la pista più lunga della mappa: senza, a terra non c'è né da colpire né da atterrare */
 export const pistaLunga = mappa => (mappa?.piste || []).filter(p => dentro(p.centro)).sort((a, b) => b.lunghezza - a.lunghezza)[0];
 
+/**
+ * per posarsi su una pista: da che parte si arriva, e i due punti che servono. `soglia` = il segno da seguire; `dove` = dove ci si ferma
+ * davvero, poco oltre la soglia, perché «fermo lì» vale entro 500 metri e le piste lunghe hanno il centro più lontano. Quel punto porta il
+ * nome della pista: così il secondo pilota di chi gioca a dito sa dove deve portarlo
+ */
+export function segniPista(pista, q) {
+  const suolo = pista.quota ?? 0;
+  // si arriva dal capo da cui ci sono meno monti in mezzo
+  const monti = v => { let n = 0; for (let a = 500; q && a <= 4500; a += 250) n = Math.max(n, q(...avantiDestra(pista.centro, v, -(pista.lunghezza / 2 + a), 0)) - suolo - a * 0.07 - 40); return n; };
+  const verso = [rottaDi(...pista.direzione), rottaDi(-pista.direzione[0], -pista.direzione[1])].sort((a, b) => monti(a) - monti(b))[0];
+  const capo = d => tondo(avantiDestra(pista.centro, verso, -(pista.lunghezza / 2 + d), 0));
+  const alto = (p, y) => [Math.round(p[0]), Math.round(y), Math.round(p[1])];
+  return { verso, suolo, capo, soglia: alto(capo(400), suolo + 40), dove: alto(avantiDestra(pista.centro, verso, -Math.max(0, pista.lunghezza / 2 - 400), 0), suolo) };
+}
+
 /** quali nemici hanno senso per quell'obiettivo */
 export function nemiciPer(obiettivo, parte, cat) {
   const loro = cat.aerei.filter(a => a.parte !== parte);
@@ -258,14 +273,11 @@ export function nuovaMissione(modello, o, cat) {
     metti(avantiDestra(s, rotta, -6000, 0), alta, rotta);
     area(avantiDestra(s, rotta, -2500, 0), 13000);
     nemici(avantiDestra(s, rotta, 1500, 1200), Math.max(alta, 1500), (rotta + 180) % 360);
-    // finiti gli sganci e niente più in aria, con la nave a galla: non si può più vincere
-    doc.inneschi.push({ id: 'a_vuoto', se: { tipo: 'tutte', di: [{ tipo: 'evento', evento: 'SGANCIO', chi: 'giocatore', almeno: colpi }, { tipo: 'ordigni', gruppo: 'giocatore', al_massimo: 0 },
-      { tipo: 'vivi', gruppo: 'bersaglio', almeno: 1 }] }, allora: [{ tipo: 'fase', id: 'a_vuoto' }] });
     riesce = { tipo: 'vivi', gruppo: 'bersaglio', al_massimo: 0 };
-    fallisce = { tipo: 'una', di: [caduto, { tipo: 'dopo', innesco: 'a_vuoto', secondi: 3 }] };
+    fallisce = caduto;                  // finiti gli sganci non si perde: dopo un po’ sono di nuovo appesi (regola ricarica_s)
     segna = ['bersaglio'];
     testo = 'Affonda la nave nemica.';
-    briefing = [`In mare c’è ${laNave(tipo)} del nemico.`, siluro ? 'Scendi basso, va’ dritto e lancia il siluro.' : colpi === 1 ? 'Hai una bomba sola: non sprecarla.' : `Hai ${colpi} sganci: non sprecarli.`];
+    briefing = [`In mare c’è ${laNave(tipo)} del nemico.`, siluro ? 'Scendi basso, va’ dritto e lancia il siluro.' : 'Colpiscila con le bombe.', 'Finiti gli sganci, dopo poco ne hai altri.'];
     titolo = `Affonda ${laNave(tipo)} a`;
   } else if (fare === 'terra') {
     const cose = aTerra(nemica, [['hangar_caccia', -150], [parcheggiati(nemica), 20], [parcheggiati(nemica), 140], ['deposito_carburante', 300]]);
@@ -284,15 +296,8 @@ export function nuovaMissione(modello, o, cat) {
     briefing = ['Sul campo nemico ci sono un hangar, aerei in fila e il carburante.', carico ? 'Usa le bombe, poi finisci con le armi di bordo.' : 'Passaci sopra basso e mitraglia.'];
     titolo = 'Colpisci il campo di';
   } else if (fare === 'atterra') {
-    const pista = pistaLunga(o.mappa), suolo = pista.quota ?? 0;
-    // si arriva dal capo da cui ci sono meno monti in mezzo
-    const monti = v => { let n = 0; for (let a = 500; q && a <= 4500; a += 250) n = Math.max(n, q(...avantiDestra(pista.centro, v, -(pista.lunghezza / 2 + a), 0)) - suolo - a * 0.07 - 40); return n; };
-    const verso = [rottaDi(...pista.direzione), rottaDi(-pista.direzione[0], -pista.direzione[1])].sort((a, b) => monti(a) - monti(b))[0];
-    const capo = d => tondo(avantiDestra(pista.centro, verso, -(pista.lunghezza / 2 + d), 0));
-    posto('soglia', capo(400), suolo + 40);
-    // il punto ha il nome della pista: così il secondo pilota di chi gioca a dito sa dove deve portarlo. Sta dove ci si ferma davvero,
-    // poco oltre la soglia, perché «fermo lì» vale entro 500 metri e le piste lunghe hanno il centro più lontano
-    posto(pista.nome, avantiDestra(pista.centro, verso, -Math.max(0, pista.lunghezza / 2 - 400), 0), suolo);
+    const pista = pistaLunga(o.mappa), { verso, suolo, capo, soglia, dove } = segniPista(pista, q);
+    Object.assign(doc.punti, { soglia, [pista.nome]: dove });
     metti(capo(3500), Math.round(suolo + 320), verso);
     Object.assign(tu, { velocita: 70, manetta: 0.5 });
     area(pista.centro, 12000);

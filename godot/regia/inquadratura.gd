@@ -18,7 +18,7 @@ const SEGUE_SU: float = 6.0
 const LARGO_IN_PIEDI: float = 0.75       ## telefono in piedi: l'apertura alare non supera questa parte della larghezza
 const CROCIERA: float = 82.0
 const PIU_LONTANA: float = 19.5           ## m: più indietro, dentro una nuvola, spariscono i bombardieri e il loro pilota non li vede
-## 23/12, Davide: «Prova leggera, solo nel duello». L'orizzonte si inclina con la virata e la camera trema appena sparando
+## L'orizzonte che si inclina con la virata e il tremito allo sparo, uguali in ogni partita
 const PIEGA_QUOTA: float = 0.25          ## quanta parte della bancata prende la camera
 const PIEGA_MAX: float = 0.2618          ## rad (15 gradi)
 const PIEGA_SEGUE: float = 3.5           ## 1/s: quanto in fretta ci arriva

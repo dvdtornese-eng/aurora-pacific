@@ -4,7 +4,7 @@
     "nota": "Col grandangolo un nemico si vede un terzo più piccolo che nel gioco di prima: con un aereo nemico davanti il campo si stringe al suo (56 gradi).",
     "campo": 56,
     "campo_in_piedi": 72,
-    "entra_m": 620,
+    "entra_m": 540,
     "esce_m": 800,
     "entra_cos": 0.8,
     "esce_cos": 0.55,
@@ -41,6 +41,7 @@
     "margine_minima_ms": 2
   },
   "sotto_tiro": {
+    "cima_m": 500,
     "nota": "Chi è colpito, o ha chi gioca che gli spara entro pochi gradi e a questa distanza, scarta subito: caccia, bombardieri, chi mitraglia. Fra uno scarto e l'altro resta un momento per colpirlo",
     "entro_m": 700,
     "cos": 0.985,

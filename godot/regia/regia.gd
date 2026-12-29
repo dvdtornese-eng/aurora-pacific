@@ -5,8 +5,9 @@ extends Node3D
 ##   guarda_bersaglio(sì)  torna_al_volo()   la vista sul bersaglio e quella sul punto dove cade la bomba
 ## Regole di Davide che valgono qui: l'aereo si vede intero; in virata l'orizzonte resta dritto; in volo la camera è ferma e trema
 ## appena, e solo per scoppi e colpi presi; da dietro a tremare è il mondo, l'aereo non si sposta di un pixel.
-## Solo nel duello (23/12, sua scelta «prova leggera», da giudicare giocando): l'orizzonte si inclina con la virata fino a 15 gradi
-## e la camera trema appena mentre si spara. Il tremito allo sparo vale anche nella Battaglia aperta.
+## Uno stesso modello in ogni partita: l'orizzonte si inclina con la virata fino a 15 gradi, la camera trema appena
+## mentre si spara e il campo si stringe su un nemico lì davanti, con gli stessi numeri ovunque. Se vale lo dicono le regole della
+## partita (`regole.sensazioni`), mai il nome della modalità.
 
 signal vista_cambiata(v: Vista)
 signal filmato_finito
@@ -252,6 +253,7 @@ func aggiorna(delta: float) -> void:
 	_tempo += delta
 	if filmato != null:
 		_soggettiva(false)
+		_raffica = 0.0
 		if filmato.aggiorna(delta, camera):
 			_trema(delta, Vector3.INF)
 			return
@@ -271,6 +273,8 @@ func _camera_scelta(delta: float) -> Vector3:
 	_su = _sopra_del_volo(t, delta)
 	var posti: Object = _al_posto()
 	if posti != null:
+		_piega = 0.0
+		_raffica = 0.0
 		_alla_postazione(t, posti, delta)
 		return Vector3.INF
 	_mira_posto = Vector3.ZERO
@@ -333,12 +337,12 @@ func _sopra_le_viste(delta: float, centro: Vector3) -> Vector3:
 
 
 ## Col grandangolo un nemico
-## alla stessa distanza si vede un terzo più piccolo che là (campo 56). Nella Battaglia aperta, finché un aereo nemico è lì davanti,
-## il campo si stringe a quello; il proprio aereo resta grande uguale, perché la camera arretra (`Inquadratura.arretra`).
+## alla stessa distanza si vede un terzo più piccolo che là (campo 56). Finché un aereo nemico è lì davanti, il campo si stringe
+## a quello; il proprio aereo resta grande uguale, perché la camera arretra (`Inquadratura.arretra`).
 ## I numeri stanno in dati/volo/duello.json, parte «lente».
 func _campo_nel_duello(campo: float, delta: float) -> float:
 	var p: Partita = Sessione.partita
-	if p == null or p.get(&"duello_vivo") != true or p.giocatore == null:
+	if not sensazioni(p) or p.giocatore == null or not p.get(&"duello") is Dictionary:
 		_stretto = 0.0
 		_tiene = 0.0
 		return campo
@@ -442,7 +446,7 @@ func _da_dietro(t: Transform3D, delta: float) -> void:
 		mira = t.origin + giro * (mira - t.origin)
 		posto.y = maxf(posto.y, _suolo(posto) + SOPRA_SUOLO)
 	_metti(posto, mira, _su)
-	_duello(t, delta)
+	_piega_e_trema(t, delta)
 
 
 ## il proprio aereo è sulle ruote, o ci sta arrivando o le ha appena lasciate (`alto`: m sul suolo o sul mare). Chi spara guarda la mira
@@ -454,14 +458,13 @@ static func al_suolo(a: Aereo, alto: float) -> bool:
 	return a.comandi.carrello and a.carrello > 0.5 and a.vel.length() < TERRA_PIANO and alto < TERRA_BASSO
 
 
-## nel duello la camera gira di poco attorno alla linea di volo, che passa per l'aereo: l'aereo e il mirino restano al loro posto
-## sullo schermo, a inclinarsi è il mondo
-func _duello(t: Transform3D, delta: float) -> void:
-	var si: bool = _nel_duello()
-	var vuole: float = Inquadratura.piega(t.basis.x.y) if si else 0.0
+## in virata la camera gira di poco attorno alla linea di volo, che passa per l'aereo: l'aereo e il mirino restano al loro posto
+## sullo schermo, a inclinarsi è il mondo. Mentre si spara trema appena
+func _piega_e_trema(t: Transform3D, delta: float) -> void:
+	var io: Aereo = _il_suo_in_volo()
+	var vuole: float = Inquadratura.piega(t.basis.x.y) if io != null else 0.0
 	_piega += (vuole - _piega) * (1.0 - exp(-Inquadratura.PIEGA_SEGUE * delta))
-	var fuoco: bool = _spara_il_suo()
-	_raffica = move_toward(_raffica, 1.0 if fuoco else 0.0, delta / 0.1)
+	_raffica = move_toward(_raffica, 1.0 if io != null and io.comandi.fuoco else 0.0, delta / 0.1)
 	if absf(_piega) < 1e-4:
 		return
 	var giro: Basis = Basis((-t.basis.z).normalized(), _piega)
@@ -469,19 +472,18 @@ func _duello(t: Transform3D, delta: float) -> void:
 	camera.global_basis = (giro * camera.global_basis).orthonormalized()
 
 
-## il tremito mentre si spara vale nel duello singolo e, uguale, nella Battaglia aperta (l'orizzonte che si piega resta solo del duello)
-func _spara_il_suo() -> bool:
-	var p: Partita = Sessione.partita
-	if p == null or p.giocatore == null or soggetto.mezzo != p.giocatore or Sessione.in_ripresa():
-		return false
-	return (p.missione == &"dogfight" or p.get(&"duello_vivo") == true) and p.giocatore.vivo and p.giocatore.comandi.fuoco
+## le regole della partita dicono se ciò che si sente in volo è acceso: lo stesso per tutte, senza guardare che partita è
+static func sensazioni(p: Partita) -> bool:
+	var r: Variant = p.get(&"regole") if p != null else null
+	return r is Dictionary and bool((r as Dictionary).get("sensazioni", false))
 
 
-func _nel_duello() -> bool:
+## l'aereo di chi gioca, vivo, inquadrato e non in un replay, in una partita con le sensazioni accese; se no null
+func _il_suo_in_volo() -> Aereo:
 	var p: Partita = Sessione.partita
-	if p == null or p.missione != &"dogfight" or p.giocatore == null or soggetto.mezzo != p.giocatore or Sessione.in_ripresa():
-		return false
-	return p.giocatore.vivo
+	if not sensazioni(p) or p.giocatore == null or soggetto.mezzo != p.giocatore or Sessione.in_ripresa() or not p.giocatore.vivo:
+		return null
+	return p.giocatore
 
 
 ## quanto stringere: si va verso il campo stretto finché si spara a un nemico in coda, e un secondo oltre
