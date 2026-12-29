@@ -249,9 +249,11 @@ func prova_ogni_gruppo_ha_il_suo_compito() -> void:
 ## tanti da riempire il telefono; in poche battaglie di fila tutti quelli del gioco. Lo stesso volo riscritto ha gli stessi
 func prova_si_vedono_tutti_gli_aerei() -> void:
 	var del_gioco: Array[String] = []
+	var solo_hangar: Array[String] = []      # prototipi e dopoguerra: li vola solo chi li sceglie, mai i bot (Davide, 28/12)
 	for f: String in ResourceLoader.list_directory("res://dati/aerei/"):
 		if f.ends_with(".json"):
-			del_gioco.append(f.trim_suffix(".json"))
+			var id: String = f.trim_suffix(".json")
+			(solo_hangar if DatiAerei.di(StringName(id)).get("solo_hangar", false) else del_gioco).append(id)
 	verifica(del_gioco.size() >= 28, "gli aerei del gioco (%d)" % del_gioco.size())
 	for mio: String in ["sbd", "a6m"]:
 		var visti: Dictionary[String, bool] = {}
@@ -262,6 +264,7 @@ func prova_si_vedono_tutti_gli_aerei() -> void:
 			for t: String in tipi:
 				visti[t] = true
 		uguale(del_gioco.filter(func(t: String) -> bool: return not visti.has(t)), [] as Array[String], "%s: in quattro battaglie si vedono tutti" % mio)
+		uguale(solo_hangar.filter(func(t: String) -> bool: return visti.has(t)), [] as Array[String], "%s: quelli dell'hangar non li vola nessun altro" % mio)
 
 
 func _tipi(mio: String, mano: int) -> Array[String]:
