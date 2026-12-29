@@ -20,6 +20,7 @@ const ARIA_MAX: int = 17               ## aerei in volo tutti insieme, chi gioca
 const VUOTO_ENTRO: float = 2400.0      ## m: più lontano un nemico è un puntino
 const VUOTO_S: float = 0.5             ## s senza nessuno prima che qualcuno venga a cercare chi gioca
 const RINCALZO_S: float = 6.0          ## s con un nemico solo: i prossimi partono già, così arrivano prima che finisca
+const FRA_CACCIA: float = 40.0           ## s fra un «Caccia in arrivo!» e l'altro
 const POSTI_CACCIA: int = 3            ## aerei tenuti da parte per chi viene a cercare chi gioca
 const FRA_RADIO: float = 5.0           ## s
 const RESPIRO: Vector2 = Vector2(4.0, 8.0)      ## s fra un episodio e il prossimo della stessa pista
@@ -40,6 +41,7 @@ const FINE_MAX: int = 6
 const LONTANO_EPISODIO: float = 14000.0   ## m: più in là non si chiede di andare
 const VEL_GIOCATORE: float = 150.0        ## m/s: per dire se si arriva in tempo
 const SUL_POSTO: float = 1500.0           ## m
+const IN_TEMPO: float = 0.5               ## parte del tempo di uno sbarco che si può passare in viaggio: il resto serve a fermarlo
 const FRA_TROPPO: float = 150.0           ## s: un'ondata così lontana si dirà più avanti
 
 var dati: Dictionary = {}
@@ -64,6 +66,7 @@ var fine: Array[String] = []                    ## le ultime cose riuscite, per 
 var _colpo: float = -INF                        ## s: l'ultimo punto fatto
 var _visto: float = -VUOTO_S                    ## s: l'ultima volta che c'era un nemico vicino. Appena aperti gli occhi ce n'è già
 var _in_tanti: float = 0.0                      ## s: l'ultima volta che ce n'erano almeno due
+var _caccia_al: float = -INF                    ## s: l'ultimo «Caccia in arrivo!»
 var _vuoto_da: float = 0.0                      ## s: da quando non ha più niente da sganciare
 var _radio_al: float = -INF
 var _frasi: Dictionary[String, int] = {}
@@ -246,7 +249,8 @@ func _nessun_vuoto(b: Battaglia, t: float) -> void:
 		if Riserve.pronto(b, nome) and _manda(b, come):
 			_visto = t
 			_in_tanti = t
-			if t > 1.0:
+			if t > 1.0 and t - _caccia_al > FRA_CACCIA:      # detto ogni volta sembra un disco
+				_caccia_al = t
 				parla(b, c.get("radio", []), t)
 			return
 
@@ -291,13 +295,14 @@ func _episodi(b: Battaglia, t: float) -> void:
 			grado = mini(1 + fatti / EPISODI_A_GRADO, GRADO_MAX)
 			_punti(e["id"], int(e["punti"]), t, false)
 			parla(b, e.get("bene", []), t)
-		elif not _facoltativi() or t - provato[pista] < CI_PROVAVA_S:
+		elif tuo(e["id"], t):                          # di ciò a cui non ha badato la radio tace: non è andata male a lui
 			persi += 1
 			vantaggio = maxi(vantaggio - 1, -3)
 			parla(b, e.get("male", []), t)
 
 
-## vero se quell'obiettivo riguarda chi gioca. Uno facoltativo che gli altri hanno compiuto senza di lui non dà «Fatto!», punti né stelle
+## vero se quell'obiettivo riguarda chi gioca. Uno facoltativo che gli altri hanno compiuto senza di lui non dà «Fatto!», punti né stelle, e se è fallito
+## lontano da lui nessuno glielo rinfaccia
 func tuo(id: String, t: float) -> bool:
 	return not _facoltativi() or t - float(c_era.get(id, -INF)) < CI_PROVAVA_S
 
@@ -394,6 +399,10 @@ func _si_puo(b: Battaglia, e: Dictionary) -> bool:
 	for chi: String in e.get("servono", []):
 		if not b.in_piedi(StringName(chi)):
 			return false
+	if e.has("nome") and b.per_nave[StringName(e["su"][0])].insegna != (e["nome"] as String).to_upper():
+		return false                               # è quello di un'altra nave, che prima o dopo prende quel posto
+	if e.has("corrono") and _lontano(b, e) / VEL_GIOCATORE > float(e["entro_s"]) * IN_TEMPO:
+		return false                               # i mezzi toccherebbero la spiaggia prima che lui arrivi
 	var a_terra: Dictionary = e.get("agenti", {})      # le squadre di terra di cui parla: quanti almeno, e quanti al massimo
 	for chi: String in a_terra:
 		var n: int = b.schiera.vivi(b, StringName(chi))
@@ -435,7 +444,7 @@ func _terra(b: Battaglia, t: float) -> void:
 			continue
 		if not libero_da.has(String(nome)):
 			libero_da[String(nome)] = t
-		elif t - libero_da[String(nome)] >= float(r["torna_s"]) and Riserve.fuori_vista(b, b.installazioni[nome].pos):
+		elif t - libero_da[String(nome)] >= float(r["torna_s"]) and Riserve.fuori_vista(b, b.installazioni[nome].pos, Riserve.LONTANO, Riserve.RIFATTO):
 			Riserve.terra(b, nome)
 			libero_da.erase(String(nome))
 			return                                 # uno per volta: un modello nuovo costa un attimo
