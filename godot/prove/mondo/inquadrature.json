@@ -180,5 +180,5 @@
   {"nome": "riva-base-300", "da": [-6750, 300, -2650], "guarda": [-7600, 0, -3450], "contorno": "midway_isole", "fov": 55, "ora": 17.05, "azimut": 284, "livello": 0.2, "nota": "riva della base ovest da 300 m"},
   {"nome": "riva-base-1500", "da": [-7300, 1500, -2300], "guarda": [-8300, 0, -3400], "contorno": "midway_isole", "fov": 55, "ora": 17.05, "azimut": 284, "livello": 0.2, "nota": "riva della base ovest da 1500 m"},
   {"nome": "riva-vulcano-50", "da": [-12150, 50, -1400], "guarda": [-12650, 0, -2000], "contorno": "midway_isole", "fov": 55, "ora": 17.05, "azimut": 284, "livello": 0.2, "nota": "riva del vulcano da vicino"},
-  {"nome": "riva-isoletta-300", "da": [-11100, 300, 9700], "guarda": [-10500, 0, 10500], "contorno": "midway_isole", "fov": 55, "ora": 17.05, "azimut": 284, "livello": 0.2, "nota": "riva di una isoletta di sfondo"}
+  {"nome": "riva-isoletta-300", "da": [-10300, 300, 7100], "guarda": [-11500, 0, 5700], "contorno": "midway_isole", "fov": 55, "ora": 17.05, "azimut": 284, "livello": 0.2, "nota": "riva di una isoletta di sfondo"}
 ]
