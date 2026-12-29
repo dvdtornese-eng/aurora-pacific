@@ -288,6 +288,9 @@ func _process(delta: float) -> void:
 ## gli aerei lontani, a camera ferma al suo posto, si disegnano un po' più grandi (`VistaAereo.da_lontano`)
 func _ingrandisci_i_lontani(p: Partita) -> void:
 	var occhio: Vector3 = regia.camera.global_position
+	var altri: Array[VistaAereo] = []
 	for v: VistaMezzo in viste.values():
 		if v is VistaAereo and v.mezzo != p.giocatore:
 			(v as VistaAereo).da_lontano(occhio.distance_to(v.global_position))
+			altri.append(v as VistaAereo)
+	VistaAereo.scegli_interi(altri, occhio)
