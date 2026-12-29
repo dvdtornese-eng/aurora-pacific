@@ -42,7 +42,7 @@ func _ready() -> void:
 		if b.passo_n % 6 == 0:
 			var n: int = 0
 			for a: Aereo in b.aerei:
-				n += int(a.vivo and a.squadra != b.giocatore.squadra and not a.modello is Rullaggio and a.pos.distance_to(b.giocatore.pos) < Infinita.VUOTO_ENTRO)
+				n += int(a.vivo and a.squadra != b.giocatore.squadra and not a.modello is Rullaggio and a.pos.distance_to(b.giocatore.pos) < Infinita.ADDOSSO)
 			vicini += n
 			vuoto = vuoto + 1 if n == 0 else 0
 			vuoti += int(n == 0)

@@ -263,6 +263,13 @@ try {
   await p.waitForFunction(() => window.auroraPagina.statoPacchetto('aerei-f4f') === -1, null, { timeout: 10000 });
   await p.waitForTimeout(2000);
   prova('ma non gira a vuoto se il pezzo manca davvero', await p.evaluate(() => window.__vecchia === true));
+  // la stessa cosa a volo aperto: non si ricarica sotto le mani di chi gioca, si aspetta la fine del volo
+  await p.evaluate(() => { sessionStorage.clear(); window.__config.onPrint('SCENA volo'); window.auroraPagina.chiediPacchetto('aerei-f4f'); });
+  await p.waitForFunction(() => window.auroraPagina.statoPacchetto('aerei-f4f') === -1, null, { timeout: 10000 });
+  await p.waitForTimeout(2000);
+  prova('versione nuova a volo aperto: il volo non si interrompe', await p.evaluate(() => window.__vecchia === true));
+  await p.evaluate(() => window.__config.onPrint('SCENA menu'));
+  prova('finito il volo la pagina si riapre', await p.waitForFunction(() => !window.__vecchia && window.__arrivati, null, { timeout: 15000 }).then(() => true, () => false));
   spariti = false;
 
   // iPhone: la grafica tolta da iOS si spiega, con un tasto per ripartire

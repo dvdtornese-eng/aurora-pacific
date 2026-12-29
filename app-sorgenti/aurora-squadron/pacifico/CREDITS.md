@@ -235,6 +235,7 @@ rifatto il 6/12 (schiocco, corpo basso e coda, quattro varianti calcolate all'av
 | Che cosa | Da dove | Licenza |
 |---|---|---|
 | `gdscript-patterns`, `gdscript-advanced`, `shader-basics`, `particles-vfx`, `3d-essentials`, `godot-testing`, `godot-optimization`, `mobile-development`, `export-pipeline` | GodotPrompter, https://github.com/jame581/godotprompter, commit 27fb5b2, ridotte e corrette da noi | MIT, testo in ogni cartella |
+| `hud-system`, `camera-system`, `assets-pipeline` | GodotPrompter, https://github.com/jame581/godotprompter, commit c44b1fe, ridotte da noi (29/12) | MIT, testo in ogni cartella |
 | `godot-run`, `godot-headless-harness`, `godot-unit-tests`, `godot-screenshot` | godot-claude-kit di Jakub Hübner, https://github.com/hibi/godot-claude-kit, commit 121589b, corrette da noi | MIT, testo in ogni cartella |
 | `ccgs-asset-audit`, `ccgs-balance-check`, `ccgs-perf-profile`, `ccgs-playtest-report`, `ccgs-soak-test`, `ccgs-test-flakiness`, `ccgs-tech-debt`, `ccgs-godot-reference` | Claude Code Game Studios di Donchitos, https://github.com/Donchitos/Claude-Code-Game-Studios, commit abc0de7, ridotte e adattate da noi | MIT, testo in ogni cartella |
 | `ecc-blender-motion-state-inspection`, `ecc-change-impact`, `ecc-godot-patterns`, `ecc-mcp-dependency-review`, `ecc-verification-loop` | Everything Claude Code di Affaan Mustafa, https://github.com/affaan-m/everything-claude-code, commit 2cf567c, adattate da noi | MIT, testo in ogni cartella |
