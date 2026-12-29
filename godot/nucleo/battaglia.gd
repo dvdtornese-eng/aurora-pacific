@@ -576,6 +576,7 @@ func _metti_batteria(d: Dictionary) -> void:
 # ---- stare dietro a qualcuno ----
 
 const CODA_LONTANO: float = 1300.0     ## m: fin qui ci si regola su chi si insegue
+const SUOI_PRIMA_M: float = 900.0      ## m di vantaggio nel turno a chi è del duello di chi gioca
 const CODA_NEMICO: float = 230.0       ## m: a questa distanza si va alla sua stessa velocità, e si spara
 const CODA_AMICO: float = 140.0
 const CODA_APERTA: float = 180.0      ## m: col duello ravvicinato il nemico lo si tiene più vicino (Davide, 29/12: fra 120 e 250)
@@ -909,9 +910,10 @@ func _turni() -> void:
 		(vicini[i].pilota as PilotaIA).vietato = -1 if i < _max_assalitori else giocatore.id
 
 
-## chi lo sta già attaccando ha la precedenza, così il turno non cambia di continuo
+## chi lo sta già attaccando ha la precedenza, così il turno non cambia di continuo. Nella Battaglia aperta viene prima chi sta con lui
+## (Inseguimento.suoi): uno di passaggio gli toglierebbe il posto e dopo un giro se ne andrebbe
 func _distanza_turno(a: Aereo) -> float:
-	var d: float = (a.pos - giocatore.pos).length()
+	var d: float = (a.pos - giocatore.pos).length() - (SUOI_PRIMA_M if infinita != null and inseguimento.suoi.has(a.id) else 0.0)
 	return d - (900.0 if (a.pilota as PilotaIA).bersaglio_corrente == giocatore.id else 0.0) + 0.001 * a.id
 
 
