@@ -1,12 +1,11 @@
 {
   "nota": "Il duello ravvicinato. Acceso nella Battaglia aperta; una missione lo accende con la regola «duello_vivo».",
-  "occhio": {"nota": "Gradi. La camera si sporge verso il caccia con cui si duella: oltre `fermo` dal mirino, della parte `segue`, al massimo (di lato, in alto); oltre `fino_a` di lato torna dritta", "entro_m": 700, "fermo": 7, "segue": 0.5, "al_massimo": [20, 15], "fino_a": 95},
   "lente": {
     "nota": "Col grandangolo un nemico si vede un terzo più piccolo che nel gioco di prima: con un aereo nemico davanti il campo si stringe al suo (56 gradi).",
     "campo": 56,
     "campo_in_piedi": 72,
-    "entra_m": 620,
-    "esce_m": 800,
+    "entra_m": 450,
+    "esce_m": 650,
     "entra_cos": 0.8,
     "esce_cos": 0.55,
     "tiene_s": 1.5
@@ -42,6 +41,7 @@
     "margine_minima_ms": 2
   },
   "sotto_tiro": {
+    "cima_m": 500,
     "nota": "Chi è colpito, o ha chi gioca che gli spara entro pochi gradi e a questa distanza, scarta subito: caccia, bombardieri, chi mitraglia. Fra uno scarto e l'altro resta un momento per colpirlo",
     "entro_m": 700,
     "cos": 0.985,
@@ -50,7 +50,7 @@
   },
   "inseguimento": {
     "nota": "coda_m: a questa distanza l'aereo di chi gioca va alla velocità di chi insegue; vicino_m e lontano_m: più addosso il nemico allunga, più indietro aspetta; addosso_m: più vicino di così smette di volare dritto e fa la figura dopo; figure_virata: quanto sono strette le sue virate (1 = come prima: meno, esce meno dallo schermo); coda_fretta: m/s in più per ogni metro di troppo; aspetta e aspetta_max: di quanto rallenta il nemico rimasto avanti; ritorno: volte la velocità di chi gioca, tornando",
-    "coda_m": 90,
+    "lascia_m": 700, "coda_m": 90,
     "vicino_m": 70,
     "lontano_m": 105,
     "addosso_m": 55,

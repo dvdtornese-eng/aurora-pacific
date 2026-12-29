@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { fuoriTetto } from './pacchetti/rilievi.mjs';
 import { difettiMotore } from './web/motore/controlla-motore.mjs';
@@ -170,6 +171,14 @@ controlla("nessun segno di conflitto lasciato da un'unione", file.filter(f => /\
   leggi(f).split('\n').flatMap((r, i) => /^(<{7}|>{7}) /.test(r) ? [`${f}:${i + 1}  ${r.slice(0, 40)}`] : [])));
 controlla('nessuna chiave o password nei file', file.filter(f => /\.(gd|cfg|json|md|sh|mjs|py|tres|tscn|godot|yml)$/.test(f)).filter(f =>
   /-----BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{24,}|(password|passwd|api_?key|secret|token)\s*[:=]\s*["'][^"'\s]{12,}["']/i.test(leggi(f))));
+
+// la Regia (laboratorio/) controlla prima di salvare: un tipo o un campo nuovo dei dati che lei non conosce spegne «Salva» sul sito
+const regia = path.join(RAD, '..', 'laboratorio', 'lab.mjs');
+if (fs.existsSync(regia)) {
+  const r = spawnSync(process.execPath, [regia, 'controlla', 'tutti'], { encoding: 'utf8' });
+  esito(r.status === 0, 'la Regia salva ogni scena e missione del gioco (node laboratorio/lab.mjs controlla tutti)',
+    `${r.stdout}${r.stderr}`.split('\n').filter(x => x.includes(': errore: ') || /Error/.test(x)));
+}
 
 const peso = file.reduce((s, f) => s + MB(f), 0);
 console.log(`STRUTTURA: ${male ? 'FAIL' : 'PASS'} · ${file.length} file, ${gd.length} script, ${classi.size} classi, ${peso.toFixed(1)} MB${male ? `, ${male} controlli falliti` : ''}`);
