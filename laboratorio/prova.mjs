@@ -319,6 +319,7 @@ if (process.argv.includes('--pagina')) await prova('la pagina: trascinare, copia
       const p = await b.newPage({ viewport: misura, hasTouch: misura.width < 500 }), errori = [];
       p.on('pageerror', e => errori.push(e.message));
       p.on('console', m => m.type() === 'error' && errori.push(m.text()));
+      await p.addInitScript(() => localStorage.setItem('aurora_regia_guida', '1'));      // la guida la prova la pagina online
       // l'elenco vero più il file di prova, che sta solo nella cartella temporanea
       await p.route('**/api/elenco', async r => { const j = await (await r.fetch()).json(); j.file.push('modi/_prova.json'); await r.fulfill({ json: j }); });
       await p.goto(`${base}/laboratorio/index.html?file=${file}`);
@@ -455,6 +456,7 @@ if (process.argv.includes('--pagina')) await prova('la pagina: trascinare, copia
     for (const [width, height] of [[390, 750], [844, 340]]) {
       const c = await b.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true }), p = await c.newPage(), errori = [];
       p.on('pageerror', e => errori.push(e.message));
+      await p.addInitScript(() => localStorage.setItem('aurora_regia_guida', '1'));
       await p.goto(`${base}/laboratorio/index.html?file=${file}`);
       await p.waitForFunction(() => window.pronto);
       const piccoli = await p.evaluate(() => {

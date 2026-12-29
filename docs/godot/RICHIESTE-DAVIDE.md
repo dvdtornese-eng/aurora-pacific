@@ -175,6 +175,10 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 23/12 | R23-R24 Laboratorio semplice tipo SimCity con barra strumenti per aggiungere e piazzare oggetti (flotte, aeroporti, aerei): prima strumento nostro, poi entra lui a cambiare | provata (23/12: prove dello studio, giro col dito in quattro formati, accesso 36/36 nella prova del sito); iPhone vero [DA VERIFICARE]; correzioni del giro [DA VERIFICARE]: nessuna modifica allo studio su main dopo il 23/12 | Studio | schiera, salva, gioca |
 | 23/12 | Il gioco non dipende dall'IA: nello studio crea senza prompt campagne, capitoli, missioni e partite (mappa, ora, nemici, testi), risparmiando token | provata (23/12: campagna, capitolo e missione da zero, mezzi, testi, radio, filmato, gioco e pubblicazione nei formati iPhone e iPad; online); manca il giudizio suo | Studio | una missione nuova fatta solo lì |
 | 23/12 | Lo studio sta dentro il gioco, visibile solo a lui; avvisarlo col link appena può entrare | provata (tasto nel menu e «Le tue missioni» in `prova_studio`; un giocatore qualsiasi trova 404); manca il giudizio suo | Studio | accesso suo sì, altro giocatore no |
+| 29/12 15:54 | La Regia si apre dal menu del gioco con un tocco, visibile a tutti, senza password (la matita resta; cambia la regola precedente) | da unire: consegna 1 | Studio | la matita c'è, si apre su iPhone, iPad, computer |
+| 29/12 15:54 | «Salva» nella Regia: da lì in poi chiunque gioca quella Battaglia aperta o missione la gioca così | in corso: consegna 2 | Studio | salva, rigioca, «Torna all'originale» |
+| 29/12 15:49 | Dalla mappa a tutto schermo spostare, aggiungere e togliere oggetti; creare missioni e campagne | in corso: consegne 4 e 5 (`specs/20261229-155000-regia/`) | Studio | una scena cambiata e giocata |
+| 29/12 15:45 | Ora del giorno, sole e condizioni della Battaglia aperta modificabili da lui nella Regia | in corso: consegna 3 | Studio | cambia l'ora, la vede in volo |
 
 ## Progetto e gate
 | Data | Che cosa vuole | Stato | Chi | Si prova |

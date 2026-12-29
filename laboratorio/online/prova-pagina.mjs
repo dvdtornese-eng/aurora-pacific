@@ -1,7 +1,7 @@
 // Prova la pagina costruita (pubblica.mjs) come su tornil.it, con un sito finto: stessa CSP, API studio.* in memoria.
 //   node laboratorio/online/prova-pagina.mjs <cartella costruita> [chromium webkit]
 // Su iPhone e iPad: si apre, si riscrive il briefing, si salva la copia, «Pubblica», «Gioca» apre il gioco con la bozza,
-// «‹ Gioco» torna al gioco di sempre. Poi lo stesso con lo scenario di Midway.
+// «‹ Gioco» torna al gioco di sempre. Poi lo stesso con lo scenario di Midway, e da ultimo chi non è l'amministratore.
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -14,12 +14,13 @@ const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src
 const TIPI = { '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript', '.css': 'text/css', '.bin': 'application/octet-stream' };
 const STUDIO = '/apps/aurora-pacific-3d/studio/', GIOCO = '/apps/aurora-pacific-3d/gioco/';
 
-let missioni = [];
+let missioni = [], lettore = false;       // lettore: chi non è l'amministratore, per cui le azioni studio.* non esistono
 const sito = http.createServer(async (q, r) => {
   const u = new URL(q.url, 'http://x');
   const json = d => { r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(d)); };
   if (u.pathname === '/api/sessione.php') return json({ autenticato: true, utente: 'prova', csrf: 'x' });
   if (u.pathname === '/api/gestione.php') {
+    if (lettore) { r.writeHead(404, { 'content-type': 'application/json' }); return r.end(JSON.stringify({ ok: false, errore: 'Azione sconosciuta.' })); }
     let corpo = '';
     for await (const p of q) corpo += p;
     const d = corpo ? JSON.parse(corpo) : {}, azione = u.searchParams.get('azione');
@@ -51,6 +52,7 @@ for (const motore of MOTORI) {
     p.on('pageerror', e => errori.push(e.message));
     p.on('console', m => m.type() === 'error' && errori.push(m.text()));
     const pronta = () => p.waitForFunction(() => window.pronto, null, { timeout: 120000 });
+    await p.addInitScript(() => localStorage.setItem('aurora_regia_guida', '1'));
     try {
       await p.goto(base + STUDIO);
       await pronta();
@@ -113,6 +115,27 @@ for (const motore of MOTORI) {
       await p.click('#al-gioco');
       await p.waitForURL(base + GIOCO);
       assert.deepEqual(errori, []);
+      // chi non è l'amministratore: la guida la prima volta, le bozze nel suo browser, niente «Pubblica», niente scritto sul sito
+      const quante = missioni.length, c = await browser.newContext({ viewport: { width, height }, hasTouch: true }), q = await c.newPage(), guasti = [];
+      q.on('pageerror', e => guasti.push(e.message));
+      const aperta = () => q.waitForFunction(() => window.pronto, null, { timeout: 120000 });
+      lettore = true;
+      await q.goto(base + STUDIO);
+      await aperta();
+      await q.click('#guida button');
+      await q.selectOption('#file', 'modi/midway.json');
+      await aperta();
+      await q.click('#salva');
+      await q.waitForFunction(() => window.lab.s.file === 'bozze/1' && window.pronto);
+      assert.equal(await q.isVisible('#pubblica'), false, 'il lettore vede «Pubblica»');
+      await q.reload();
+      await aperta();
+      assert.deepEqual([await q.isVisible('#guida'), await q.inputValue('#file'), await q.evaluate(() => window.lab.s.doc.flotte.length > 0)], [false, 'bozze/1', true], 'la bozza del lettore non si ritrova');
+      await q.click('#gioca');
+      await q.waitForURL(`${base}${GIOCO}?bozza=1`);
+      assert.deepEqual([missioni.length, guasti], [quante, []]);
+      await c.close();
+      lettore = false;
       console.log(`ok   ${motore}, ${nome}`);
     } catch (e) {
       guai++;
