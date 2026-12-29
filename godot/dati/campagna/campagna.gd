@@ -23,7 +23,7 @@ static func giocabili() -> Array[StringName]:
 
 ## i dati di una missione; vuoto se non è ancora giocabile. È una copia: chi la riceve può cambiarla
 static func missione(id: StringName) -> Dictionary:
-	return _leggi("missioni/%s.json" % id).duplicate(true)
+	return SceneSalvate.missione(String(id), _leggi("missioni/%s.json" % id)).duplicate(true)
 
 
 ## la bozza dello studio prende il posto della sua missione di partenza finché non si ripristina(): chi la cerca per id (HUD,

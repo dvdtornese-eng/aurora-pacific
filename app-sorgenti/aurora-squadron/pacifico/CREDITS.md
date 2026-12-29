@@ -345,3 +345,7 @@ Scaricati da Sketchfab con l'accesso di Davide. Tutti modificati con `godot/stru
 ## Sparo del gioco Godot (24/12, `godot/effetti/fogli/sparo.webp`)
 
 Vampate, colpi e fumo ritagliati (`godot/strumenti/effetti/ritaglia-sparo.py`) dalla tavola di riferimento che Davide ha disegnato con Gemini (Google) e consegnato al progetto.
+
+## Gioco Godot: caratteri dei menu (29/12)
+
+- Barlow Condensed 800 e 900 corsivi (titoli, carte e tasti dei menu), oltre ai 500 e 600 dritti: The Barlow Project Authors, SIL Open Font License 1.1, da Fontsource (`godot/interfaccia/tema/font/`, licenza in `LICENZA-barlow-condensed.txt`).
