@@ -13,7 +13,7 @@
     "esce_m": 2600,
     "viene_m": 650,
     "posti": [[82, 0, 4], [150, 55, 25], [215, -80, 40]],
-    "finestra_s": [2.8, 2.2, 1.7, 1.25],
+    "finestra_s": [2.6, 2.1, 1.6, 1.2], "sotto_tiro_s": [0.9, 0.7, 0.5, 0.35],
     "molla": 0.75,
     "ondeggia_m": 8,
     "incrocia_largo_m": 26,

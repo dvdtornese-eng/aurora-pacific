@@ -31,6 +31,7 @@ class Duellante extends RefCounted:
 	var scarto_a: int = -100000         ## passo dell'ultimo scarto per un colpo
 	var colpito_a: float = -100.0
 	var posto: int = 0
+	var sotto: int = 0                  ## passi di fila col fuoco di chi gioca addosso
 	var quota: float = 0.0              ## a che quota è cominciato il duello
 	var caso: Caso
 
@@ -173,6 +174,11 @@ func _conduci(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 		if (b.passo_n - q.scarto_a) * Battaglia.DT > float(n["scarta_ogni_s"][liv]) and q.fase != Fase.MANOVRA:
 			q.scarto_a = b.passo_n
 			_comincia(b, io, a, q, _scegli(b, io, a, q, true))
+	# gli sta sparando addosso, anche se manca: un attimo per mirarlo, poi scarta
+	q.sotto = q.sotto + 1 if io.comandi.fuoco and avanti > float(dati["scarti"]["spara_cos"]) * d and d < float(dati["scarti"]["spara_m"]) else 0
+	if q.fase == Fase.FINESTRA and q.sotto * Battaglia.DT > float(n["sotto_tiro_s"][liv]):
+		q.sotto = 0
+		_comincia(b, io, a, q, _scegli(b, io, a, q, true))
 	match q.fase:
 		Fase.VIENE:
 			# chi è davanti e gli va incontro non ha fretta; chi è rimasto dietro o lontano corre per tornare
