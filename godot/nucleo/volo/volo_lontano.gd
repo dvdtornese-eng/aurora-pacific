@@ -253,7 +253,7 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	var dura: float = 1.0 - 0.45 * clampf((v - vdura) / 35.0, 0.0, 1.0)
 	var ist: float = _s[1]
 	var portanza: float = minf(m.portanza_sx, m.portanza_dx)
-	var piena: float = float(_s[0]) * clampf(v / 85.0, 0.5, 1.0) * dura * m.beccheggio * (0.3 + 0.7 * portanza)
+	var piena: float = float(_s[0]) * (1.0 if a.agile else clampf(v / 85.0, 0.5, 1.0)) * dura * m.beccheggio * (0.3 + 0.7 * portanza)
 	var virata: float = piena * clampf(it.virata_max, 0.1, ist)
 	var rollio: float = float(_s[2]) * m.rollio * (0.5 + 0.5 * dura)
 	if it.virata_max >= ist:
