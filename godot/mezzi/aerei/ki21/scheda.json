@@ -37,8 +37,20 @@
     -1.39
    ]
   ],
-  "equipaggio": [[0.32, 0.28, -1.39]],
-  "mitragliere": [[0, 0.89, 3.56]],
+  "equipaggio": [
+   [
+    0.32,
+    0.28,
+    -1.39
+   ]
+  ],
+  "mitragliere": [
+   [
+    0,
+    0.89,
+    3.56
+   ]
+  ],
   "torrette": [
    [
     0,
@@ -148,6 +160,13 @@
     -0.8,
     -3.21
    ]
+  ],
+  "vano": [
+   [
+    0.0,
+    -1.138,
+    0.7
+   ]
   ]
  },
  "da_rifare": [
@@ -166,9 +185,14 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 39348,
+  "vicino": 40000,
   "lontano": 2744
  },
  "texture_px": 4096,
- "elica_verso": 1
+ "elica_verso": 1,
+ "vano": {
+  "apre": 100,
+  "siluri": false,
+  "gonfia": 1.0
+ }
 }

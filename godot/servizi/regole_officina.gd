@@ -159,6 +159,14 @@ static func compra(c: Dictionary, chiave: String) -> bool:
 	return true
 
 
+## un emblema che si guadagna (l'asso abbattuto): non si compra e non costa. Falso se non è un premio o c'era già
+static func premia(c: Dictionary, emblema: String) -> bool:
+	if not (catalogo()["emblemi_premio"] as Array).has(emblema) or comprato(c, "emblema:" + emblema):
+		return false
+	_da_scrivere(c)["comprati"]["emblema:" + emblema] = Carriera.oggi()
+	return true
+
+
 ## il livello comprato di un potenziamento: 0 = di serie
 static func livello(c: Dictionary, id: String, voce: String) -> int:
 	var lv: int = 0
@@ -203,7 +211,7 @@ static func _ammesso(c: Dictionary, campo: String, valore: Variant) -> Variant:
 			return n if catalogo()["nastri"].has(n) else null
 		"emblema":
 			var e: String = str(valore)
-			return e if (e == "" or catalogo()["emblemi"].has(e)) and emblema_mio(c, e) else null
+			return e if (e == "" or catalogo()["emblemi"].has(e) or (catalogo()["emblemi_premio"] as Array).has(e)) and emblema_mio(c, e) else null
 		"fascia":
 			var f: String = str(valore)
 			return f if f == "" or (catalogo()["fasce"] as Array).has(f) else null

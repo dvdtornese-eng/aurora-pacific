@@ -33,6 +33,12 @@ var _vegetazione: VegetazioneAlta         ## idem: canna e alberi attorno alla c
 var _case: CaseAlte                       ## idem: le case vere, nelle mappe che ne hanno (Giappone)
 var _camera: Camera3D
 var _profilo: ProfiloGrafico
+## le isole attorno al teatro: un altro `Isole`, figlio di questo, che non tocca il fondale del mare di questo
+var _attorno: Isole = null
+var secondaria: bool = false
+## il fondale delle isole attorno: il mare lo legge fuori dal rettangolo della mappa principale (onde.gdshaderinc)
+var fondale_largo: Texture2D = null
+var fondale_largo_rettangolo: Vector4 = Vector4.ZERO
 
 
 func _ready() -> void:
@@ -55,7 +61,10 @@ func imposta_mappa(id: String) -> void:
 	var cartella: String = DATI + id + "/"
 	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(cartella + "isole.json"))
 	var alta: bool = mappa.get("tipo", "") == "alta"
-	_pubblica_fondale(cartella, info["fondale"]["lati"])
+	if secondaria:
+		_fondale_suo(cartella, info["fondale"]["lati"])
+	else:
+		_pubblica_fondale(cartella, info["fondale"]["lati"])
 	if _suolo != null:
 		_suolo.queue_free()
 	_suolo = Node3D.new()
@@ -104,6 +113,34 @@ func imposta_mappa(id: String) -> void:
 		imposta_profilo(_profilo)
 
 
+## posa le isole di `dati/mappe/<id>` attorno a questo teatro (dopo `imposta_mappa`); con "" le toglie
+func imposta_contorno(id: String) -> void:
+	if _attorno != null:
+		_attorno.queue_free()
+		_attorno = null
+	fondale_largo = null
+	fondale_largo_rettangolo = Vector4.ZERO
+	if id == "" or not FileAccess.file_exists(MAPPE + id + ".json"):
+		return
+	var a := Isole.new()
+	a.name = "Attorno"
+	a.secondaria = true
+	a.imposta_mappa(id)
+	if a.mappa.is_empty() or a._globale == null:
+		a.free()
+		return
+	_attorno = a
+	fondale_largo = a.fondale_largo
+	fondale_largo_rettangolo = a.fondale_largo_rettangolo
+	add_child(a)
+	if _profilo != null:
+		a.imposta_profilo(_profilo)
+	if _camera != null:
+		a.imposta_camera(_camera)
+	for f: Array in a.mappa.get("fumi", []):
+		a._suolo.add_child(FumoVulcano.di(Vector3(f[0], f[1], f[2])))
+
+
 ## un'isola alta e grande: quote e normali di tutta la mappa, colori larghi e, dove si vola basso, fitti
 func _monta_alta(cartella: String, info: Dictionary) -> void:
 	var shader: Shader = load("res://isole/oahu.gdshader")
@@ -146,6 +183,7 @@ func _monta_alta(cartella: String, info: Dictionary) -> void:
 		_vegetazione.aggiungi_mappa(Rect2(tutta.x, tutta.y, tutta.z, tutta.w), tutta.z / float(info["piante_largo"]),
 				GrigliaQuote.apri_gz(cartella + "piante_largo.bin"))
 	_suolo.add_child(_vegetazione)
+	_vegetazione.evita_le_strade(mappa.get("strade", {}) as Dictionary)
 	if info.has("case"):
 		var modelli: PackedScene = load(info["case"]["modelli"]) as PackedScene if ResourceLoader.exists(info["case"]["modelli"]) else null
 		if modelli != null:
@@ -157,6 +195,7 @@ func _monta_alta(cartella: String, info: Dictionary) -> void:
 			if OmbreTerra.servono():
 				_case.fai_ombre(largo)
 			_suolo.add_child(_case)
+			_vegetazione.evita_le_case(_case)
 		else:
 			push_warning("Isole: mancano le case di " + String(mappa["id"]))
 
@@ -179,6 +218,8 @@ func _materiale_alto(shader: Shader, quote: ImageTexture, cartella: String, nome
 	var piste := PackedVector4Array()
 	var misure := PackedVector3Array()
 	var attorno := Rect2()
+	var da: int = PISTE_ALTE
+	var fino: int = 0
 	for p: Dictionary in mappa["piste"]:
 		var c := Vector2(p["centro"][0], p["centro"][1])
 		piste.append(Vector4(c.x, c.y, p["direzione"][0], p["direzione"][1]))
@@ -188,6 +229,11 @@ func _materiale_alto(shader: Shader, quote: ImageTexture, cartella: String, nome
 		# solo le piste che cadono in quest'area: nelle altre piastrelle il conto si salta
 		if Rect2(area.x, area.y, area.z, area.w).intersects(giro):
 			attorno = giro if attorno.size == Vector2.ZERO else attorno.merge(giro)
+			da = mini(da, piste.size() - 1)
+			fino = piste.size()
+	# e il giro sulle piste si ferma a quelle: nell'elenco le piste di un campo stanno vicine
+	m.set_shader_parameter(&"piste_da", mini(da, fino))
+	m.set_shader_parameter(&"piste_a", fino)
 	# i posti vuoti vanno lontano: con direzione e misure a zero lo shader vedrebbe una pista dappertutto
 	while piste.size() < PISTE_ALTE:
 		piste.append(Vector4(1e7, 1e7, 1.0, 0.0))
@@ -199,19 +245,33 @@ func _materiale_alto(shader: Shader, quote: ImageTexture, cartella: String, nome
 	return m
 
 
+## dove non crescono alberi: un cerchio (x, z, raggio) attorno a ogni cosa che la missione posa a terra
+func lascia_liberi(cerchi: Array[Vector3]) -> void:
+	if _vegetazione != null:
+		_vegetazione.lascia_liberi(cerchi)
+	if _attorno != null:
+		_attorno.lascia_liberi(cerchi)
+
+
 ## al prossimo fotogramma piante e case attorno alla camera si costruiscono tutte insieme: per le foto e dove si può aspettare
 func tutto_subito() -> void:
 	for n: Node in [_vegetazione, _case]:
 		if n != null:
 			n.set(&"_primo_giro", true)
+	if _attorno != null:
+		_attorno.tutto_subito()
 
 
 func imposta_camera(c: Camera3D) -> void:
 	_camera = c
+	if _attorno != null:
+		_attorno.imposta_camera(c)
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
 	_profilo = p
+	if _attorno != null:
+		_attorno.imposta_profilo(p)
 	if _alto != null:
 		_alto.imposta_profilo(p)
 		_vegetazione.imposta_profilo(p)
@@ -231,10 +291,12 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 
 ## quota del suolo (e del fondale) in metri, com'è disegnato; il mare è a 0
 func quota(x: float, z: float) -> float:
+	var q: float = _globale.quota(x, z) if _globale != null else FONDALE_QUOTE.x
 	for g: GrigliaQuote in _isole:
 		if g.contiene(x, z):
-			return g.quota(x, z)
-	return _globale.quota(x, z) if _globale != null else FONDALE_QUOTE.x
+			q = g.quota(x, z)
+			break
+	return maxf(q, _attorno.quota(x, z)) if _attorno != null else q
 
 
 func _process(_delta: float) -> void:
@@ -265,6 +327,15 @@ func _pubblica_fondale(cartella: String, lati: Array) -> void:
 	Mondo.mappa(&"fondale_mappa", ImageTexture.create_from_image(img))
 	RenderingServer.global_shader_parameter_set(&"fondale_rettangolo", fondale_rettangolo)
 	RenderingServer.global_shader_parameter_set(&"fondale_quote", fondale_quote)
+
+
+## come `_pubblica_fondale`, ma resta in mano a queste isole: il globale è della mappa principale
+func _fondale_suo(cartella: String, lati: Array) -> void:
+	var img: Image = Image.create_from_data(int(lati[0]), int(lati[1]), false, Image.FORMAT_RGBA8,
+			GrigliaQuote.apri_gz(cartella + "fondale.bin"))
+	var r: Array = mappa["rettangolo"]
+	fondale_largo_rettangolo = Vector4(r[0], r[1], r[2], r[3])
+	fondale_largo = ImageTexture.create_from_image(img)
 
 
 ## R distanza dalla costa, G macchia, B strade e spiazzi, A erba secca (vedi cuoci_midway.py)

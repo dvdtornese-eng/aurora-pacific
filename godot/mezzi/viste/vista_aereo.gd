@@ -11,6 +11,16 @@ const FLAP: float = deg_to_rad(40.0)
 const FRENO_GIU: float = deg_to_rad(42.0)
 const FRENO_SU: float = deg_to_rad(37.5)
 const FRENO_LENTO: float = 2.5            ## 1/s: i martinetti ci mettono un paio di secondi
+## da lontano un aereo è un puntino: si disegna un po' più grande, fra questi metri dalla camera (Davide, 24/12: «io devo vedere
+## l'aereo avversario»). Solo il disegno: la mezza apertura disegnata non supera quella vera più `GRANDE_PIU_M`, così un caccia
+## lontano arriva a 1,9 volte e un bombardiere, che già si vede, molto meno
+const GRANDE_DA: float = 300.0
+const GRANDE_A: float = 900.0
+const GRANDE_PIU_M: float = 5.0
+## e si fa scuro, come una sagoma contro il cielo: chiaro com'è sul cielo chiaro sparisce, anche ingrandito
+const SCURO_PIENO: float = 0.75           ## quanto copre al più la tinta scura
+const SCURO_PASSI: int = 8                ## a gradini: pochi materiali, buoni per tutti gli aerei
+static var _scuri: Array[StandardMaterial3D] = []
 
 var _parti: Dictionary[StringName, Node3D] = {}
 var _riposo: Dictionary[StringName, Basis] = {}
@@ -19,16 +29,72 @@ var _freni: float = 0.0                   ## freni in picchiata: 0 chiusi, 1 ape
 var _anim: AnimationPlayer
 var _carrello: float = 0.0
 var _pilota: PilotaInCabina
+var _abitacolo: Abitacolo
 var _equipaggio: Array[PilotaInCabina] = []
 var _appesi: Array[Node3D] = []           ## bombe, razzi o siluri ancora attaccati
 var _quanti_appesi: int = 0
+var _intero: bool = true                     ## falso quando è a pezzi: vedi _a_pezzi
+var _grande: float = 1.0                  ## quanto è ingrandito il modello da lontano
+var _nodo_lontano: Node3D = null
+var _gradino: int = 0                     ## quanto è scurito, 0..SCURO_PASSI
 var _quale_appeso: StringName = &""
 var _carico: Array[StringName] = []       ## quello di quando si sono appesi: ricaricando può cambiare
+const VANO_APRE: float = 1.4             ## s perché i portelli del vano si aprano (o si chiudano)
+const VANO_DI_COLPO: float = 0.75        ## quanto sono già aperti se si sgancia a portelli chiusi: la bomba non li attraversa
+
+var _portelli: Array[Node3D] = []        ## Vano_sx, Vano_dx e, col secondo vano, Vano2_… (strumenti/modelli/vano.py)
+var _fondo: Node3D = null                ## l'interno del vano: si disegna solo a portelli aperti
+var _aperto: float = 0.0
+var _dentro: bool = false                ## il carico sta nel vano
 var _andati: int = 0                      ## in questo passo
 var _volo_a: Quaternion
 var _volo_b: Quaternion
 var _volo: Quaternion = Quaternion(0.0, 0.0, 0.0, 0.0)
 var _mobili: Array[Mobile] = []           ## le torrette e le canne che girano
+
+
+## quante volte si disegna un aereo a `d` m dalla camera, con `apertura` m di ali
+static func quanto_grande(d: float, apertura: float) -> float:
+	var massimo: float = 1.0 + GRANDE_PIU_M / maxf(apertura / 2.0, 1.0)
+	return lerpf(1.0, massimo, smoothstep(GRANDE_DA, GRANDE_A, d))
+
+
+## la tinta scura del gradino `g` (da 1): senza luce e senza foschia, così il contrasto resta
+static func scuro(g: int) -> StandardMaterial3D:
+	if _scuri.is_empty():
+		for i: int in SCURO_PASSI + 1:
+			var m: StandardMaterial3D = StandardMaterial3D.new()
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.disable_fog = true
+			m.albedo_color = Color(0.05, 0.07, 0.1, SCURO_PIENO * i / SCURO_PASSI)
+			_scuri.append(m)
+	return _scuri[g]
+
+
+## più grande e più scuro, secondo i metri dalla camera. Solo il modello da lontano: il nodo dell'aereo, e con lui fumo e scie, resta vero
+func da_lontano(d: float) -> void:
+	# la sagoma provvisoria lascia il posto al modello intero: il nodo va ritrovato
+	if _nodo_lontano == null or not is_instance_valid(_nodo_lontano) or not _nodo_lontano.is_inside_tree():
+		_nodo_lontano = find_child("Lontano", true, false) as Node3D
+		_grande = 1.0
+		_gradino = 0
+	if _nodo_lontano == null:
+		return
+	var quanto: float = quanto_grande(d, misure().x)
+	if absf(quanto - _grande) > 0.005 or (quanto == 1.0 and _grande != 1.0):
+		_grande = quanto
+		_nodo_lontano.scale = Vector3.ONE * quanto
+	var g: int = roundi(smoothstep(GRANDE_DA, GRANDE_A, d) * SCURO_PASSI)
+	if g != _gradino:
+		var coi_suoi_colori: bool = _gradino == 0
+		_gradino = g
+		for n: Node in _nodo_lontano.find_children("*", "MeshInstance3D", true, false):
+			var pezzo: MeshInstance3D = n as MeshInstance3D
+			# sopra il modello possono esserci le scritte (ScritteAereo): si mettono da parte e tornano da vicino
+			if coi_suoi_colori:
+				pezzo.set_meta(&"sotto_lo_scuro", pezzo.material_overlay)
+			pezzo.material_overlay = pezzo.get_meta(&"sotto_lo_scuro", null) if g == 0 else scuro(g)
 
 
 ## Una postazione che gira: i nodi Torretta_i e Canne_i del modello (strumenti/modelli/torrette.py), nell'ordine di
@@ -93,6 +159,42 @@ func _montato() -> void:
 			p.rotation.y = PI if posto == &"mitragliere" else 0.0
 			_equipaggio.append(p)
 	_monta_torrette()
+	_monta_vano()
+
+
+func _monta_vano() -> void:
+	_fondo = find_child("Vano_fondo", true, false) as Node3D
+	for n: Node in find_children("Vano*_?x", "Node3D", true, false):
+		_portelli.append(n as Node3D)
+		_riposo[n.name] = (n as Node3D).basis      # z del perno lungo la cerniera
+	_apri_vano()
+
+
+## a che punto sono i portelli: 0 chiusi, 1 aperti
+func apertura_vano() -> float:
+	return _aperto
+
+
+func _muovi_vano(a: Aereo, delta: float) -> void:
+	var voluto: float = 1.0 if a.vano_s > 0.0 and a.vivo else 0.0
+	if _aperto != voluto:
+		_aperto = move_toward(_aperto, voluto, delta / VANO_APRE)
+		_apri_vano()
+
+
+func _apri_vano() -> void:
+	var v: Dictionary = scheda.grezza.get("vano", {}) if scheda != null else {}
+	var angolo: float = deg_to_rad(float(v.get("apre", 0.0))) * smoothstep(0.0, 1.0, _aperto)
+	# quelli a serranda del B-24 salgono lungo i fianchi: un filo più larghi, per scorrere fuori dalla pelle
+	var largo: float = lerpf(1.0, float(v.get("gonfia", 1.0)), minf(_aperto * 5.0, 1.0))
+	for n: Node3D in _portelli:
+		var verso: float = 1.0 if String(n.name).ends_with("dx") else -1.0
+		n.basis = (_riposo[n.name] * Basis(Vector3.BACK, verso * angolo)).scaled(Vector3(largo, largo, 1.0))
+	if _fondo != null:
+		_fondo.visible = _aperto > 0.0 and (_portelli.is_empty() or _portelli[0].visible)     # nell'aereo a pezzi no
+	if _dentro:
+		for n: Node3D in _appesi:
+			n.visible = _aperto > 0.0
 
 
 func _monta_torrette() -> void:
@@ -159,12 +261,35 @@ func pilota() -> PilotaInCabina:
 	return _pilota
 
 
+## si guarda dal posto di guida: la cabina prende i suoi particolari e gli strumenti si muovono. Lo chiama la regia a ogni fotogramma
+func abitacolo(si: bool) -> void:
+	if not si:
+		if _abitacolo != null:
+			_abitacolo.spegni()
+		return
+	if sagoma or scheda == null or not scheda.punti.has(&"occhi"):
+		return
+	if _abitacolo == null:
+		_abitacolo = Abitacolo.new(self)
+	_abitacolo.accendi(punto(&"occhi"))
+
+
 func passo_fatto() -> void:
 	super()
 	_volo_a = _volo_b
 	_volo_b = (mezzo as Aereo).assetto_volo
 	if (mezzo as Aereo).carico_rimasto != _quanti_appesi or (mezzo as Aereo).appeso != _quale_appeso:
 		_appendi()
+	_a_pezzi((mezzo as Aereo).danni as Danni)
+
+
+## Esploso o schiantato: il corpo intero sparisce e restano i pezzi e il fumo degli effetti. Gli altri aerei li toglie la simulazione;
+## quello di chi gioca resta nell'elenco perché la camera lo guarda, e si vedeva sano, fermo sull'acqua, fino alla fine della partita
+func _a_pezzi(d: Danni) -> void:
+	var intero: bool = d == null or d.presente()
+	if intero != _intero:
+		_intero = intero
+		visible = intero
 
 
 ## dov'era appeso il prossimo pezzo che se ne va, rispetto all'aereo: chi ne segue la caduta parte da lì. INF se non si vedeva
@@ -181,6 +306,9 @@ func _appendi() -> void:
 	_quale_appeso = a.appeso
 	_andati = 0
 	# ognuno ha il suo posto: se ne vanno i primi, gli altri non si toccano
+	if via > 0 and _dentro and _aperto < VANO_DI_COLPO:
+		_aperto = VANO_DI_COLPO
+		_apri_vano()
 	if via > 0 and _appesi.size() == a.carico_rimasto + via and _carico == a.portati:
 		for i: int in via:
 			(_appesi.pop_front() as Node3D).queue_free()
@@ -191,8 +319,10 @@ func _appendi() -> void:
 	_carico.assign(a.portati)
 	if scheda == null or a.carico_rimasto > a.portati.size():
 		return
+	_dentro = VistaOrdigno.nel_vano(scheda, a.portati)
 	_appesi = VistaOrdigno.sotto(scheda, a.portati, a.carico_rimasto, profilo)
 	for n: Node3D in _appesi:
+		n.visible = not _dentro or _aperto > 0.0
 		add_child(n)
 
 
@@ -209,6 +339,12 @@ func assetto_volo() -> Quaternion:
 func _anima(delta: float) -> void:
 	var a: Aereo = mezzo as Aereo
 	_gira_eliche(a.giri * GIRI_MAX, delta, (a.danni as Danni).motore_fermo if a.danni is Danni else 0)
+	var giu: float = 1.0 if a.comandi.carrello or a.secondi_carrello <= 0.0 else 0.0
+	if _carrello != giu:
+		_carrello = move_toward(_carrello, giu, delta / maxf(a.secondi_carrello, 0.1))
+		_mostra_carrello()
+	if not minuta:
+		return
 	var voluti: Vector4 = Vector4(a.comandi.rollio, a.comandi.beccheggio, a.comandi.imbardata, a.comandi.flap)
 	_angoli = _angoli.lerp(voluti, 1.0 - exp(-12.0 * delta))
 	# x del perno verso destra, bordo d'uscita verso +z: un angolo positivo abbassa il bordo d'uscita
@@ -225,16 +361,16 @@ func _anima(delta: float) -> void:
 		flap = maxf(flap, _freni * FRENO_GIU)
 	_gira(&"Flap_sx", Vector3.RIGHT, flap)
 	_gira(&"Flap_dx", Vector3.RIGHT, flap)
-	var giu: float = 1.0 if a.comandi.carrello or a.secondi_carrello <= 0.0 else 0.0
-	if _carrello != giu:
-		_carrello = move_toward(_carrello, giu, delta / maxf(a.secondi_carrello, 0.1))
-		_mostra_carrello()
 	if _pilota != null:
 		_pilota.segui(a, delta)
+	if _abitacolo != null:
+		_abitacolo.aggiorna(a, delta)
 	for p: PilotaInCabina in _equipaggio:
 		p.segui(a, delta)
 	if not _mobili.is_empty():
 		_punta_torrette(a, delta)
+	if not _portelli.is_empty():
+		_muovi_vano(a, delta)
 
 
 func _gira(parte: StringName, asse: Vector3, angolo: float) -> void:

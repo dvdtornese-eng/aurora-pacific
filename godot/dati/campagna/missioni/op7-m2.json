@@ -50,9 +50,9 @@
 
  "navi": [
   { "id": "enterprise", "tipo": "enterprise", "classe": "portaerei", "parte": "usa", "pos": [0, 0, 0], "rotta": 170, "nodi": 20, "resiste": 9, "compito": { "tipo": "naviga", "schiva_m": 950 } },
-  { "id": "belleauwood", "tipo": "independence", "insegna": "BELLEAU WOOD", "classe": "portaerei", "parte": "usa", "pos": [1250, 0, -420], "rotta": 170, "nodi": 20, "resiste": 9, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "fletcher", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-1500, 0, 700], "rotta": 170, "nodi": 20, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "boyd", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-1250, 0, -1150], "rotta": 170, "nodi": 20, "compito": { "tipo": "naviga", "schiva_m": 0 } }
+  { "id": "belleauwood", "tipo": "independence", "insegna": "BELLEAU WOOD", "classe": "portaerei", "parte": "usa", "pos": [1250, 0, -420], "rotta": 170, "nodi": 20, "resiste": 9, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "fletcher", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-1500, 0, 700], "rotta": 170, "nodi": 20, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "boyd", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-1250, 0, -1150], "rotta": 170, "nodi": 20, "compito": { "tipo": "naviga", "schiva_m": 900 } }
  ],
 
  "bersagli": [
@@ -65,7 +65,9 @@
   { "id": "cannoni_fletcher", "parte": "usa", "nave": "fletcher", "arma": "cannone_navale_127", "portata_m": 3800, "efficacia": 0.05 },
   { "id": "mitragliere_enterprise", "parte": "usa", "nave": "enterprise", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.08 },
   { "id": "mitragliere_fletcher", "parte": "usa", "nave": "fletcher", "arma": "mitragliere_127", "portata_m": 1600, "efficacia": 0.1 },
-  { "id": "mitragliere_boyd", "parte": "usa", "nave": "boyd", "arma": "mitragliere_127", "portata_m": 1600, "efficacia": 0.08 }
+  { "id": "mitragliere_boyd", "parte": "usa", "nave": "boyd", "arma": "mitragliere_127", "portata_m": 1600, "efficacia": 0.08 },
+  {"id": "bordo_cannoni_belleauwood", "parte": "usa", "nave": "belleauwood", "arma": "cannone_navale_127", "portata_m": 3800, "efficacia": 0.04},
+  {"id": "bordo_leggere_belleauwood", "parte": "usa", "nave": "belleauwood", "arma": "mitragliere_127", "portata_m": 1600, "efficacia": 0.08, "respiro": 2}
  ],
 
  "obiettivi": [

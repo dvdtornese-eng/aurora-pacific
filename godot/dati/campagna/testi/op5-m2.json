@@ -332,6 +332,7 @@
   "op5-m2.storia": {
    "en": "Nine bombers and twenty-nine fighters arrived while the C-47s were landing. Their bombs destroyed a Wirraway and killed three men in the signals hut. One C-47, \"Early Delivery\", never came back: its wreck was found in 1988. The others took off again at once, low, with 87 Australians on board. The Japanese lost seven planes, far fewer than the pilots claimed.",
    "it": "Nove bombardieri e ventinove caccia arrivarono mentre i C-47 atterravano. Le bombe distrussero un Wirraway e uccisero tre uomini nella baracca della radio. Un C-47, l'«Early Delivery», non tornò: il relitto fu trovato nel 1988. Gli altri ripartirono subito, bassi, con 87 australiani a bordo. I giapponesi persero sette aerei, molti meno di quanti ne dichiararono i piloti."
-  }
+  },
+  "op5-m2.radio.asso": {"voce": "capo", "en": "Black band, coming in alone: that's Kurogane. Watch yourself.", "it": "Fascia nera, arriva da solo: è Kurogane. Occhio."}
  }
 }

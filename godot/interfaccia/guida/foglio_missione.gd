@@ -12,6 +12,7 @@ const SOTTO: float = 40.0        ## punti: la scritta «tocca» e la barra del t
 const GRANDE: float = 1.3        ## su tablet e computer la pagina si ingrandisce, scritte comprese
 
 var pagina: Taccuino = Taccuino.new()
+var col_dito: bool = true       ## senza schermo a tocco (Mac, PC) non si scrive «tocca»
 var partenza: bool = true
 var area: Rect2 = Rect2()        ## area sicura in punti
 var punto: float = 1.0
@@ -50,7 +51,8 @@ func _ready() -> void:
 	add_child(_velo)
 	_velo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(pagina)
-	_tocca.text = Traduzioni.t("TAP TO FLY" if partenza else "TAP TO CLOSE")
+	var verbo: String = "TAP" if col_dito else "CLICK"
+	_tocca.text = Traduzioni.t(verbo + (" TO FLY" if partenza else " TO CLOSE"))
 	_tocca.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_tocca.add_theme_font_override(&"font", TemaUI.voci())
 	_tocca.add_theme_color_override(&"font_color", TemaUI.CREMA)

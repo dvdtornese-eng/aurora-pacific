@@ -20,6 +20,7 @@ extends Node3D
 signal finito
 
 const PEZZI: Array[StringName] = [&"cielo", &"isole", &"oceano", &"nuvole"]
+const PilotaParla := preload("res://effetti/trailer/pilota_parla.gd")
 const FPS: int = 60
 const FINITO: int = 30                     ## al secondo nel video che si consegna: `--fps` è un suo multiplo
 const DT: float = 1.0 / FPS
@@ -63,6 +64,7 @@ var _effetti: Effetti
 var _viste: Dictionary[int, VistaMezzo] = {}
 var _da_fare: Array[Dictionary] = []
 var _t: float = 0.0
+var _bocche: Dictionary = {}   ## id aereo → PilotaParla: chi ha il primo piano col pilota che parla
 var _passo: int = 0
 var _quadro: Vector2i = Vector2i.ZERO     ## il pezzo di immagine che si tiene, al centro; zero = tutta
 var _riscaldo: Riscaldo = Riscaldo.new()
@@ -255,6 +257,8 @@ func _prepara(n: int) -> void:
 		var p: PilotaInCabina = (_viste[x.id] as VistaAereo).pilota()
 		if p != null:
 			p.mani_ferme = true                       # come vuole Davide: gira la testa, non alza le mani
+			if x.parla != "":                          # e in primo piano parla (chiesto da Davide)
+				_bocche[x.id] = PilotaParla.siedi(p, StringName(x.parla), x.parla_frase, x.parla_da)
 	for s: RipresaFilm.Scafo in ripresa.scafi.values():
 		var m := Nave.new()
 		m.id = s.id
@@ -336,6 +340,8 @@ func _muovi(dt: float) -> void:
 			p.bersaglio = m.pos + Mondo.direzione_sole() * 2000.0 if x.guarda is String else ripresa.attori[int(x.guarda)].pos(_t)
 		v.passo_fatto()
 		v.disegna(1.0, dt)
+		if _bocche.has(x.id):
+			_bocche[x.id].aggiorna(_t)
 	for o: RipresaFilm.Caduta in ripresa.cadute.values():
 		var v: VistaMezzo = _viste[o.id]
 		v.visible = _t >= o.da and _t < o.fino + 0.05

@@ -48,9 +48,9 @@
  "navi": [
   { "id": "independence", "tipo": "independence", "classe": "portaerei", "parte": "usa", "pos": [0, 0, 0], "rotta": 100, "nodi": 20, "resiste": 13, "compito": { "tipo": "naviga", "schiva_m": 950 } },
   { "id": "bunkerhill", "tipo": "essex", "classe": "portaerei", "parte": "usa", "pos": [820, 0, -1180], "rotta": 100, "nodi": 20, "resiste": 12, "compito": { "tipo": "naviga", "schiva_m": 2500 } },
-  { "id": "essex", "tipo": "essex", "classe": "portaerei", "parte": "usa", "pos": [2000, 0, 560], "rotta": 100, "nodi": 20, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "pensacola", "tipo": "pensacola", "classe": "incrociatore", "parte": "usa", "pos": [640, 0, 1650], "rotta": 100, "nodi": 20, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "hale", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-1320, 0, -1150], "rotta": 100, "nodi": 20, "compito": { "tipo": "naviga", "schiva_m": 0 } }
+  { "id": "essex", "tipo": "essex", "classe": "portaerei", "parte": "usa", "pos": [2000, 0, 560], "rotta": 100, "nodi": 20, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "pensacola", "tipo": "pensacola", "classe": "incrociatore", "parte": "usa", "pos": [640, 0, 1650], "rotta": 100, "nodi": 20, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "hale", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-1320, 0, -1150], "rotta": 100, "nodi": 20, "compito": { "tipo": "naviga", "schiva_m": 900 } }
  ],
 
  "bersagli": [],
@@ -64,7 +64,9 @@
   { "id": "mitragliere_pensacola", "parte": "usa", "nave": "pensacola", "arma": "mitragliere_127", "portata_m": 1800, "efficacia": 0.12 },
   { "id": "mitragliere_independence", "parte": "usa", "nave": "independence", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.08 },
   { "id": "pronte_a_dritta", "parte": "usa", "nave": "independence", "arma": "mitragliere_127", "portata_m": 1900, "efficacia": 0.2 },
-  { "id": "pronte_a_prua", "parte": "usa", "nave": "independence", "arma": "mitragliere_127", "portata_m": 1900, "efficacia": 0.2 }
+  { "id": "pronte_a_prua", "parte": "usa", "nave": "independence", "arma": "mitragliere_127", "portata_m": 1900, "efficacia": 0.2 },
+  {"id": "bordo_cannoni_independence", "parte": "usa", "nave": "independence", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.05},
+  {"id": "bordo_leggere_essex", "parte": "usa", "nave": "essex", "arma": "mitragliere_127", "portata_m": 1800, "efficacia": 0.08, "respiro": 2}
  ],
 
  "obiettivi": [
@@ -142,7 +144,7 @@
    { "tipo": "fase", "id": "prima_ondata" },
    { "tipo": "radio", "battuta": "op7-m1.radio.visti", "da": "capo" },
    { "tipo": "compito", "gruppo": "independence", "compito": { "tipo": "naviga", "schiva_m": 1800 } },
-   { "tipo": "contraerea", "stato": "fuoco", "elenco": ["pronte_a_dritta", "pronte_a_prua"] },
+   { "tipo": "contraerea", "stato": "fuoco", "elenco": ["pronte_a_dritta", "pronte_a_prua", "bordo_cannoni_independence", "bordo_leggere_essex"] },
    { "tipo": "compito", "gruppo": "capo", "compito": { "tipo": "attacca", "gruppi": ["linea"], "stile": "passata" } },
    { "tipo": "compito", "gruppo": "altri", "compito": { "tipo": "attacca", "gruppi": ["linea"], "stile": "passata" } } ] },
   { "id": "pronti_a_virare", "se": { "tipo": "dopo", "innesco": "visti", "secondi": 5 }, "allora": [
@@ -162,7 +164,7 @@
   { "id": "a_tiro", "se": { "tipo": "una", "di": [
     { "tipo": "distanza", "a": "linea", "b": "independence", "sotto_m": 5200 },
     { "tipo": "distanza", "a": "giro", "b": "independence", "sotto_m": 5200 } ] }, "allora": [
-   { "tipo": "contraerea", "stato": "fuoco", "elenco": ["cannoni_bunkerhill", "cannoni_essex", "cannoni_pensacola", "cannoni_hale", "mitragliere_bunkerhill", "mitragliere_pensacola", "mitragliere_independence"] },
+   { "tipo": "contraerea", "stato": "fuoco", "elenco": ["cannoni_bunkerhill", "cannoni_essex", "cannoni_pensacola", "cannoni_hale", "mitragliere_bunkerhill", "mitragliere_pensacola", "mitragliere_independence", "bordo_cannoni_independence", "bordo_leggere_essex"] },
    { "tipo": "radio", "battuta": "op7-m1.radio.a_tiro" } ] },
   { "id": "siluri_a", "se": { "tipo": "evento", "evento": "SGANCIO", "chi": "linea", "almeno": 1 }, "allora": [
    { "tipo": "radio", "battuta": "op7-m1.radio.siluri_a", "urgente": true } ] },

@@ -9,6 +9,7 @@
 	const BROTLI = (() => { try { new DecompressionStream('brotli'); return !localStorage.getItem(SOLO_GZIP); } catch (e) { return false; } })();
 	for (const f of [...Object.values(config.file), ...Object.values(config.pacchetti || {})]) {
 		f.come = BROTLI && f.br ? 'brotli' : 'gzip';
+		f.gz = f.pezzi;
 		if (f.come === 'brotli') f.pezzi = f.br;
 	}
 	const elemento = (id) => document.getElementById(id);
@@ -127,11 +128,13 @@
 	// nomi e niente invii. La schermata la vede l'amministratore (lo dice il gioco) o chi ha aperto il gioco con ?misure=1 (?misure=0 toglie).
 	const MISURE = 'aurora-pacific-3d-misure', PERMESSE = MISURE + '-si';
 	const conto = () => ({ n: 0, ms: 0, peggio: 0, blocchi: 0, isto: {} });
-	const vuote = () => ({ versione: config.versione, da: Date.now(), volo: conto(), menu: conto(), aperture: [], volte: 1, cadute: 0, wasm: 0, js: 0 });
+	const vuote = () => ({ versione: config.versione, da: Date.now(), volo: conto(), menu: conto(), aperture: [], volte: 1, cadute: 0, wasm: 0, js: 0, scala: 0, scalaMin: 0 });
 	let misure = leggi(MISURE), alMenu = false, prima = 0, foglioMisure = null;
 	if (misure && misure.versione === config.versione) misure.volte++; else misure = vuote();
 	const permetti = (si) => { try { if (si) localStorage.setItem(PERMESSE, '1'); else localStorage.removeItem(PERMESSE); } catch (e) { /* senza memoria non si ricorda */ } };
 	if (domanda.has('misure')) permetti(domanda.get('misure') !== '0');
+	// quanta risoluzione sta usando il disegno 3D (lo dice il gioco: scende da sola se i fotogrammi non arrivano)
+	const scalaDisegno = (s) => { misure.scala = s; misure.scalaMin = misure.scalaMin ? Math.min(misure.scalaMin, s) : s; };
 	const salvaMisure = () => {
 		misure.wasm = Math.max(misure.wasm, punto().mega);
 		if (performance.memory) misure.js = Math.max(misure.js, Math.round(performance.memory.usedJSHeapSize / 1e6));
@@ -143,8 +146,20 @@
 		misure.aperture = [...misure.aperture, Math.round(performance.now() / 100) / 10].slice(-20);
 		salvaMisure();
 	};
-	// chi conta i fotogrammi usa quello vero del browser: quello di sotto copia la tela per il video dopo ogni giro, e la copierebbe vuota
-	const quadro = window.requestAnimationFrame.bind(window);
+	// In battaglia sull'iPhone il gioco va a ritmo fisso (`ritmo`, più sotto): si salta un richiamo del browser sì e uno no. Il `max_fps`
+	// di Godot qui non va bene: la sua scadenza cade proprio sul quadro dello schermo e i fotogrammi oscillano fra 17, 33 e 50 ms
+	let minimo = 0;                              // ms fra due fotogrammi, 0 = tutti
+	const aRitmo = (richiama, dopo) => {
+		const visto = new WeakMap();
+		return (f) => richiama(function passo(ora) {
+			if (minimo && ora - (visto.get(f) ?? -1e9) < minimo) { richiama(passo); return; }
+			visto.set(f, ora);
+			f(ora);
+			if (dopo) dopo(ora);
+		});
+	};
+	// chi conta i fotogrammi non passa dalla copia per il video di sotto: la copierebbe vuota
+	const quadro = aRitmo(window.requestAnimationFrame.bind(window));
 	const fotogramma = (ora) => {
 		const d = ora - prima, dove = foglioMisure ? null : fase === 'volo' ? misure.volo : fase === 'menu' ? misure.menu : null;
 		if (dove && prima && d > 0) {
@@ -172,6 +187,7 @@
 			['Volo misurato', Math.floor(m.volo.ms / 60000) + ' min ' + Math.floor(m.volo.ms / 1000) % 60 + ' s'],
 			['Apertura fino al menu', a.length ? 'ultima ' + a[a.length - 1] + ' s · la più lunga ' + Math.max(...a) + ' s' : 'non ancora'],
 			['In volo', fotogrammi(m.volo)],
+			['Nitidezza del disegno', m.scala ? 'adesso ' + Math.round(100 * m.scala) + '% · la più bassa ' + Math.round(100 * m.scalaMin) + '%' : 'non ancora'],
 			['Blocchi in volo', m.volo.n ? 'il più lungo ' + Math.round(m.volo.peggio) + ' ms · ' + m.volo.blocchi + ' oltre un decimo di secondo' : 'non ancora'],
 			['Nel menu', fotogrammi(m.menu)],
 			['Memoria del gioco', 'al massimo ' + mb(m.wasm) + (m.js ? ' · pagina ' + mb(m.js) : '')],
@@ -197,9 +213,20 @@
 
 	// ---------------------------------------------------------------- il video di presentazione, mentre il gioco si scarica
 	// Non fa aspettare nessuno: appena il gioco è pronto lascia il posto. Parte muto, perché i telefoni non fanno suonare una pagina prima
-	// di un tocco; se il telefono risparmia batteria o dati resta la prima immagine, e va bene lo stesso.
+	// di un tocco; se il telefono risparmia batteria o dati resta la prima immagine, e va bene lo stesso. Resta l'immagine anche con la rete
+	// lenta: i 6 MB del video scenderebbero insieme al gioco e lo farebbero aspettare di più (Davide, 23/12: «c'è pochissima banda»)
 	const video = elemento('presentazione'), tastoAudio = elemento('audio'), inPiedi = matchMedia('(orientation: portrait)');
-	let coiVideo = false;
+	let coiVideo = false, soloH264 = false;
+	// la copia HEVC, se il browser la sa aprire (iPhone, iPad, Mac): stessa immagine, meno byte. Se poi non parte si passa all'altra
+	const quale = (v) => v.leggero && !soloH264 && video.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0, mp4a.40.2"') ? v.leggero : v.video;
+	const solito = () => {
+		if (!coiVideo || soloH264 || !video.getAttribute('src')) return;
+		soloH264 = true;
+		video.src = config.presentazione[inPiedi.matches ? 'verticale' : 'orizzontale'].video;
+		video.play().catch(() => {});
+	};
+	video.addEventListener('error', solito);
+	video.addEventListener('loadedmetadata', () => { if (!video.videoWidth) solito(); });      // suono senza immagine: non è partito
 	function mettiVideo() {
 		const v = config.presentazione && config.presentazione[inPiedi.matches ? 'verticale' : 'orizzontale'];
 		if (!v || attesa.classList.contains('guasto')) return;
@@ -209,9 +236,13 @@
 		video.hidden = false;
 		video.style.backgroundImage = 'url("' + v.foto + '")';     // non «poster»: resta anche sotto un video che non parte
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) return;
-		video.src = v.video;
-		if (da) video.addEventListener('loadedmetadata', () => { video.currentTime = Math.min(da, video.duration || da); }, { once: true });   // girato il telefono si continua da lì
-		video.play().then(() => { tastoAudio.hidden = false; }, () => { /* risparmio energetico: parte al primo tocco */ });
+		reteRegge().then((regge) => {
+			// intanto il gioco può essere già pronto, o il telefono girato dall'altra parte
+			if (!regge || !coiVideo || v !== config.presentazione[inPiedi.matches ? 'verticale' : 'orizzontale']) return;
+			video.src = quale(v);
+			if (da) video.addEventListener('loadedmetadata', () => { video.currentTime = Math.min(da, video.duration || da); }, { once: true });   // girato il telefono si continua da lì
+			video.play().then(() => { tastoAudio.hidden = false; }, () => { /* risparmio energetico: parte al primo tocco */ });
+		});
 	}
 	/** lo toglie e gli fa mollare la memoria: da qui in poi serve tutta al gioco */
 	function togliVideo() {
@@ -337,9 +368,9 @@
 			if (a instanceof AudioDestinationNode) alloSpeaker.add(this);
 			return collega.call(this, a, ...r);
 		};
-		const fotogramma = window.requestAnimationFrame.bind(window);
-		window.requestAnimationFrame = (f) => fotogramma((ora) => { f(ora); if (ripresa) ripresa.copia(ora); });
 	}
+	// il gioco passa di qui: al ritmo voluto, e dopo ogni suo giro la copia per il video
+	window.requestAnimationFrame = aRitmo(window.requestAnimationFrame.bind(window), (ora) => { if (ripresa) ripresa.copia(ora); });
 	const giraVideo = () => {
 		const giu = Math.min(1, LARGO / Math.max(tela.width, tela.height)), pari = (n) => Math.round(n * giu / 2) * 2;      // H.264 vuole misure pari
 		const piccola = document.createElement('canvas');
@@ -397,6 +428,7 @@
 		misureVisibili: () => { try { return !!localStorage.getItem(PERMESSE); } catch (e) { return false; } },
 		permettiMisure: () => permetti(true),
 		misure: () => mostraMisure(),
+		scala: scalaDisegno,
 		densita: () => window.devicePixelRatio || 1,
 		/** spazio di tacca, angoli e barra Home, in punti CSS */
 		margini() {
@@ -428,6 +460,14 @@
 			if (ripresa) { ripresa.buttata = true; ripresa.ferma(); }
 			ripresa = filmato = null;
 		},
+		/** un telefono (non un tablet né un computer): il gioco gli fa arrivare le immagini ridotte dei mezzi degli altri */
+		telefono: () => /iPhone|iPod/.test(navigator.userAgent) || (/Android/.test(navigator.userAgent) && /Mobile/.test(navigator.userAgent)),
+		/** fotogrammi al secondo fissi, solo sull'iPhone (0 = tutti). Restituisce il ritmo messo */
+		ritmo(fps) {
+			const si = fps > 0 && /iPhone|iPod/.test(navigator.userAgent);
+			minimo = si ? 1000 / fps - 6 : 0;       // 6 ms di agio: a 60 e a 120 Hz ne passa uno ogni 33, e se iOS è già a 30 passano tutti
+			return si ? fps : 0;
+		},
 		/** i pacchetti che il gioco può chiedere mentre va: {nome: {scaricare, disco}} in byte, come testo */
 		pacchetti: () => JSON.stringify(Object.fromEntries(Object.entries(config.pacchetti || {}).map(
 			([nome, f]) => [nome, { scaricare: f.pezzi.reduce((a, p) => a + p.byte, 0), disco: f.byte }]))),
@@ -454,17 +494,58 @@
 		},
 	};
 
-	// ---------------------------------------------------------------- scaricare: pezzi piccoli, tre alla volta, tenuti sul dispositivo
-	const INSIEME = 3, TENTATIVI = 6;
+	// ---------------------------------------------------------------- scaricare: pezzi piccoli, pochi alla volta, tenuti sul dispositivo
+	// Su una rete debole una richiesta può restare appesa per sempre, senza nessun errore: la barra si fermava lì (Davide, 25/12: «si blocca il
+	// caricamento»). Ogni richiesta ha una scadenza sul silenzio, non sulla durata: finché arrivano byte si aspetta, quando tacciono si richiede
+	const INSIEME = 3;                              // pezzi in anticipo per ogni file
+	const STRADE = 4;                               // richieste vere insieme, in tutto: la banda poca non si divide in dieci
+	const SILENZIO = config.silenzio || 20000;      // ms senza un byte (le prove lo accorciano)
+	const PAZIENZA = 8;                             // giri di fila senza un byte in più prima di dirlo e fermarsi
 	const aspetta = (ms) => new Promise((fatto) => setTimeout(fatto, ms));
+	// anche il magazzino del browser può non rispondere (Safari, ogni tanto): dopo un po' si fa senza
+	const entro = (promessa, ms) => Promise.race([promessa.catch(() => null), aspetta(ms).then(() => null)]);
 	const DISPENSA = 'aurora-pacific-3d';
-	const dispensa = 'caches' in window ? caches.open(DISPENSA).catch(() => null) : Promise.resolve(null);
+	const dispensa = 'caches' in window ? entro(caches.open(DISPENSA), 4000) : Promise.resolve(null);
+	let libere = STRADE;
+	const fila = [];
+	const prenota = () => (libere > 0 ? (libere--, Promise.resolve()) : new Promise((tocca) => fila.push(tocca)));
+	const libera = () => { const tocca = fila.shift(); if (tocca) tocca(); else libere++; };
+	/** fra un giro e l'altro: poco, poi sempre di più; se il telefono ritrova la linea si riparte subito */
+	const respiro = (giri) => new Promise((fatto) => {
+		const vai = () => { clearTimeout(tempo); window.removeEventListener('online', vai); fatto(); };
+		const tempo = setTimeout(vai, Math.min(8000, 500 * 2 ** giri));
+		window.addEventListener('online', vai);
+	});
 	const tenuti = new Set();                       // i pezzi già sul dispositivo
-	dispensa.then((d) => d && d.keys()).then((k) => { for (const r of k || []) tenuti.add(r.url.replace(/^.*\/(?=pezzi\/)/, '')); }).catch(() => {});
+	dispensa.then((d) => d && d.keys()).then((k) => {
+		for (const r of k || []) tenuti.add(r.url.replace(/^.*\/(?=pezzi\/)/, ''));
+		// un pacchetto già sul dispositivo nella copia gzip (preso quando non c'era ancora quella brotli) si tiene: non si riscarica
+		for (const f of Object.values(config.pacchetti || {})) {
+			if (f.come === 'brotli' && f.gz.every((p) => tenuti.has(p.nome))) { f.come = 'gzip'; f.pezzi = f.gz; }
+		}
+	}).catch(() => {});
 	const prendiVero = window.fetch.bind(window);
 	const primi = Object.values(config.file).flatMap((f) => f.pezzi);
 	const daScaricare = primi.reduce((n, p) => n + p.byte, 0);
 	const scesi = {};                               // nome del pezzo → byte arrivati
+
+	// quanto va la rete, contando solo ciò che scende davvero da lì (Safari non lo dice). Si guarda un attimo dopo il primo byte; ciò che è
+	// già sul dispositivo, o arriva tutto subito, vale come rete buona
+	const LENTA = 1.2e6, MISURA = 1500;             // byte al secondo (circa 10 megabit), millisecondi
+	const rete = { byte: 0, da: 0 };
+	let reggeRete = null;
+	function reteRegge() {
+		if (!reggeRete) reggeRete = new Promise((fatto) => {
+			const guarda = setInterval(() => {
+				const tutto = primi.every((p) => scesi[p.nome] === p.byte);
+				const durata = rete.da ? performance.now() - rete.da : 0;
+				if (!tutto && durata < MISURA) return;
+				clearInterval(guarda);
+				fatto(durata < MISURA / 3 || rete.byte * 1000 / durata >= LENTA);
+			}, 100);
+		});
+		return reggeRete;
+	}
 	const statoPacchetti = {};
 	let dallaRete = false;                          // si è fermato perché un pezzo non arrivava, non perché non si apriva
 	let motore = null, motoreAcceso = false;
@@ -502,7 +583,10 @@
 		if (BROTLI && !dallaRete) try { localStorage.setItem(SOLO_GZIP, '1'); } catch (e) { /* si riprova così com'è */ }
 		if (attesa.classList.contains('guasto')) return;   // vale il primo: quelli che seguono sono la sua eco nel motore
 		if (errore instanceof SenzaAccesso) guasto(t('accesso'), t('entra'), entra);
-		else if (!(errore instanceof Superata) || !rinnova()) guasto(t('fallito'), t('riprova'), ricarica);
+		else if (!(errore instanceof Superata) || !rinnova()) {
+			guasto(t('fallito'), t('riprova'), ricarica);
+			window.addEventListener('online', ricarica, { once: true });   // tornata la linea si riparte da sé, coi pezzi già presi
+		}
 	}
 
 	// lo stesso pezzo può servire a due insieme (scendeva in anticipo e il gioco lo chiede): si scarica una volta sola
@@ -511,42 +595,80 @@
 
 	async function prendiPezzo(p) {
 		const d = await dispensa;
-		const gia = d && await d.match(p.nome).catch(() => null);
+		const gia = d && await entro(d.match(p.nome), 4000);
 		if (gia) {
-			const dati = await gia.arrayBuffer();
-			if (dati.byteLength === p.byte) { scesi[p.nome] = p.byte; avanza(); return dati; }
-			await d.delete(p.nome).catch(() => {});
+			const dati = await entro(gia.arrayBuffer(), 8000);
+			if (dati && dati.byteLength === p.byte) { scesi[p.nome] = p.byte; avanza(); return dati; }
+			await entro(d.delete(p.nome), 4000);
 			tenuti.delete(p.nome);
 		}
-		for (let giro = 1; ; giro++) {
+		for (let giri = 0, meglio = 0; ;) {
+			await prenota();
+			let n = 0;
 			try {
-				const r = await prendiVero(p.nome, { credentials: 'same-origin' });
-				if (r.redirected || (r.headers.get('Content-Type') || '').startsWith('text/html')) throw new SenzaAccesso();
-				if (r.status === 404) throw new Superata('HTTP 404');
-				if (!r.ok) throw new Error('HTTP ' + r.status);
-				const dati = new Uint8Array(p.byte);
-				const lettore = r.body.getReader();
-				let n = 0;
-				for (;;) {
-					const { done, value } = await lettore.read();
-					if (done) break;
-					if (n + value.length > p.byte) throw new Error('più lungo del previsto');
-					dati.set(value, n);
-					n += value.length;
-					scesi[p.nome] = n;
-					avanza();
-				}
-				if (n !== p.byte) throw new Error('interrotto a ' + n + ' su ' + p.byte);
+				const dati = await scarica(p, giri > 0, (quanti) => { n = quanti; });
 				// se lo spazio sul dispositivo è finito si gioca lo stesso: la prossima volta si riscarica
 				if (d) p.tenuto = d.put(p.nome, new Response(dati.slice(0), { headers: { 'Content-Type': 'application/octet-stream' } })).then(() => { tenuti.add(p.nome); }).catch((e) => console.warn('non tenuto sul dispositivo: ' + e.name + ' ' + e.message));
 				return dati.buffer;
 			} catch (e) {
-				if (e instanceof SenzaAccesso || e instanceof Superata || giro >= TENTATIVI) throw e;
+				// un giro arrivato più avanti di tutti i precedenti non è tempo perso: si ricomincia a contare
+				giri = n > meglio ? 1 : giri + 1;
+				meglio = Math.max(meglio, n);
+				if (e instanceof SenzaAccesso || e instanceof Superata || giri >= PAZIENZA) throw e;
 				scesi[p.nome] = 0;
 				if (!motoreAcceso) nota.textContent = t('persa');
-				console.warn('pezzo ' + p.nome + ', giro ' + giro + ': ' + e.message);
-				await aspetta(Math.min(8000, 500 * 2 ** giro));
+				console.warn('pezzo ' + p.nome + ', giro ' + giri + ': ' + e.message);
+			} finally {
+				libera();
 			}
+			await respiro(giri);
+		}
+	}
+
+	/** una richiesta sola: si abbandona se per SILENZIO millisecondi non arriva niente, nemmeno la risposta */
+	async function scarica(p, daCapo, conta) {
+		const ferma = new AbortController();
+		let sveglia = 0, taci = null;
+		const muto = new Promise((_, no) => { taci = no; });
+		muto.catch(() => {});
+		const sorveglia = () => {
+			clearTimeout(sveglia);
+			sveglia = setTimeout(() => {
+				if (document.hidden) { sorveglia(); return; }   // pagina dietro le altre: il telefono ferma tutto, non è la linea
+				taci(new Error('muto da ' + Math.round(SILENZIO / 1000) + ' s'));
+				ferma.abort();
+			}, SILENZIO);
+		};
+		try {
+			sorveglia();
+			// dopo un giro andato male non ci si fida della copia che il browser può avere tenuto
+			const r = await Promise.race([prendiVero(p.nome, { credentials: 'same-origin', signal: ferma.signal, cache: daCapo ? 'reload' : 'default' }), muto]);
+			if (r.redirected || (r.headers.get('Content-Type') || '').startsWith('text/html')) throw new SenzaAccesso();
+			if (r.status === 404) throw new Superata('HTTP 404');
+			if (!r.ok) throw new Error('HTTP ' + r.status);
+			const dati = new Uint8Array(p.byte);
+			const lettore = r.body.getReader();
+			let n = 0;
+			for (;;) {
+				sorveglia();
+				const { done, value } = await Promise.race([lettore.read(), muto]);
+				if (done) break;
+				if (n + value.length > p.byte) throw new Error('più lungo del previsto');
+				dati.set(value, n);
+				n += value.length;
+				conta(n);
+				scesi[p.nome] = n;
+				if (!rete.da) rete.da = performance.now();
+				rete.byte += value.length;
+				avanza();
+			}
+			if (n !== p.byte) throw new Error('interrotto a ' + n + ' su ' + p.byte);
+			return dati;
+		} catch (e) {
+			ferma.abort();
+			throw e;
+		} finally {
+			clearTimeout(sveglia);
 		}
 	}
 
@@ -600,6 +722,8 @@
 		}).catch((e) => {
 			console.error('pacchetto ' + nome + ': ' + e.message);
 			if (e instanceof Superata) rinnova();
+			// sessione del sito scaduta a gioco aperto: «riprova» dal gioco non basterebbe mai, serve rientrare
+			else if (e instanceof SenzaAccesso) guasto(t('accesso'), t('entra'), entra);
 			statoPacchetti[nome] = -1;
 		});
 	}
@@ -617,9 +741,9 @@
 			while (coda.length) {
 				while (document.hidden || Object.values(statoPacchetti).includes(0)) await aspetta(500);
 				const p = coda.shift();
-				if (!p || await d.match(p.nome)) continue;
+				if (!p || await entro(d.match(p.nome), 4000)) continue;
 				await pezzo(p);
-				await p.tenuto;
+				await entro(Promise.resolve(p.tenuto), 8000);
 				scesi[p.nome] = 0;                                    // chi lo chiederà conta da capo, e lo troverà qui
 			}
 		} catch (e) {
@@ -671,6 +795,13 @@
 	}
 
 	// ---------------------------------------------------------------- partenza
+	const soccorso = elemento('soccorso');          // il «tocca per ricaricare» di riserva: c'è finché questo file non ha preso in mano le cose
+	if (soccorso) soccorso.remove();
+	// il motore è un file a parte: se non è arrivato intero non c'è niente da accendere, e prima la pagina restava ferma senza dire niente
+	if (typeof Engine === 'undefined') {
+		guasto(t('fallito'), t('riprova'), () => Promise.all([...document.querySelectorAll('script[src]')].map((x) => prendiVero(x.src, { cache: 'reload' }).catch(() => {}))).then(ricarica));
+		return;
+	}
 	const manca = Engine.getMissingFeatures({ threads: false });
 	if (!('DecompressionStream' in window)) manca.push('DecompressionStream');
 	if (manca.length) {

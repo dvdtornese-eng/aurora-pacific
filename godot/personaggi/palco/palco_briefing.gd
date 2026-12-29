@@ -17,6 +17,7 @@ const AVVICINA: float = 0.045     ## m: di quanto la camera si fa avanti durante
 const IN_QUANTO: float = 26.0     ## s
 
 var personaggio: Personaggio = null
+var _atteso: StringName = &""             ## chi deve stare in scena: se il suo volto arriva dopo, non entra al posto di un altro
 var _dietro: StringName = &"ponte"
 var _tempo: float = 0.0
 var _avanti: float = 0.0
@@ -78,6 +79,9 @@ func presenta(battuta: StringName) -> void:
 		_voce.parla(battuta)
 		return
 	metti(b.chi)
+	if personaggio == null:                # il volto non è ancora arrivato: intanto parla la voce
+		_voce.parla(battuta)
+		return
 	personaggio.parla(battuta)
 
 
@@ -87,13 +91,24 @@ func metti(chi: StringName) -> void:
 		if personaggio.name == String(chi):
 			return
 		_senza_volto()
-	personaggio = (load("res://personaggi/%s/%s.tscn" % [chi, chi]) as PackedScene).instantiate() as Personaggio
+	var via: String = "res://personaggi/%s/%s.tscn" % [chi, chi]
+	_atteso = chi
+	if Pacchetti.deve_arrivare(via):
+		_quando_arriva(chi, via)
+		return
+	personaggio = (load(via) as PackedScene).instantiate() as Personaggio
 	personaggio.name = String(chi)
 	_metti_sfondo(&"giap" if String(chi).ends_with("giap") else &"usa")
 	personaggio.position.y = ALZATA.get(chi, 0.0)
 	add_child(personaggio)
 	personaggio.frase.connect(frase.emit)
 	personaggio.finito.connect(finito.emit)
+
+
+## Nel browser, sul telefono, il volto di una battaglia libera scende a volo cominciato: se il rapporto arriva prima, entra appena c'è
+func _quando_arriva(chi: StringName, via: String) -> void:
+	if await Pacchetti.prendi([Taglio.di(via)] as Array[StringName]) and is_inside_tree() and _atteso == chi and personaggio == null:
+		metti(chi)
 
 
 ## In scena senza niente da dire (missione interrotta, o ancora senza voce): il pilota di quella missione, nel posto da cui si parte.
@@ -120,6 +135,7 @@ func salta() -> void:
 
 
 func _senza_volto() -> void:
+	_atteso = &""
 	if personaggio != null:
 		personaggio.queue_free()
 		personaggio = null

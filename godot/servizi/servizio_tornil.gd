@@ -20,6 +20,8 @@ var _errori: int = 0
 var _prenotazione: int = 0
 var _ultimo_ms: int = -1000000
 var _futura: bool = false
+var _uscendo: bool = false
+var _non_uscito: bool = false     # nel browser: l'uscita chiesta non è arrivata al sito
 
 
 func _init(cartella: String = "user://", indirizzo_di_prova: String = "") -> void:
@@ -27,6 +29,7 @@ func _init(cartella: String = "user://", indirizzo_di_prova: String = "") -> voi
 	chiamate = ChiamateTornil.new(indirizzo_di_prova)
 	chiamate.sveglia.connect(_sveglia)
 	chiamate.sonno.connect(_sonno)
+	chiamate.linea.connect(_linea_tornata)
 	# i cookie non si conservano: chi era entrato deve rientrare
 	stato = _senza_sessione()
 
@@ -40,6 +43,8 @@ func collegato() -> bool:
 
 
 func avviso() -> String:
+	if _non_uscito:
+		return "non_uscito"
 	return "futura" if _futura else locale.avviso()
 
 
@@ -73,6 +78,11 @@ func accedi(utente: String, password: String) -> Dictionary:
 	if r["codice"] != 200:
 		_metti(prima)
 		return {"ok": false, "codice": r["codice"]}
+	# ciò che era per strada (una ripresa, un salvataggio di prima) non riguarda più nessuno
+	_epoca += 1
+	_prenotazione += 1
+	_occupato = false
+	_non_uscito = false
 	_collega()
 	@warning_ignore("missing_await")
 	sincronizza()
@@ -80,6 +90,19 @@ func accedi(utente: String, password: String) -> Dictionary:
 
 
 func esci() -> void:
+	if chiamate.web and collegato():
+		# nel browser il cookie è del sito e lo chiude solo il sito: se la richiesta non arriva si resta dentro, e lo si dice
+		# (se no alla riapertura si rientrava da soli nell'account da cui si era «usciti»)
+		if _uscendo:
+			return
+		_uscendo = true
+		var codice: int = await chiamate.chiudi_sessione()
+		_uscendo = false
+		_non_uscito = _passeggero(codice)
+		if _non_uscito:
+			stato_cambiato.emit(stato)
+			return
+		chiamate.dimentica()
 	_epoca += 1
 	_prenotazione += 1
 	_occupato = false
@@ -91,17 +114,21 @@ func esci() -> void:
 
 
 func riprendi() -> void:
+	if _accesso:
+		return
 	var epoca: int = _epoca
 	_ultimo_ms = Time.get_ticks_msec()
-	var s: Dictionary = await chiamate.sessione()
-	if epoca != _epoca or s["codice"] != 200:
+	var codice: int = await _riconosci()
+	if epoca != _epoca:
 		return
-	if s["utente"] == "":
-		chiamate.dimentica()
-		_metti(_senza_sessione())
-		return
-	_collega()
-	sincronizza()
+	if codice == 200:
+		_errori = 0
+		sincronizza()
+	elif _passeggero(codice):
+		# senza linea la sessione può essere ancora buona: si richiede più avanti, e intanto non la si dice scaduta
+		if not collegato():
+			_metti(Stato.ERRORE)
+		_riprova_dopo(codice)
 
 
 func sincronizza() -> void:
@@ -118,6 +145,7 @@ func sincronizza() -> void:
 	_occupato = false
 	if codice == 200:
 		_errori = 0
+		_non_uscito = false
 		_metti(Stato.CONNESSO)
 		if _modifiche != _lette:
 			_prenota(attesa_s)
@@ -129,17 +157,25 @@ func sincronizza() -> void:
 		push_warning("[conto] carriera non sincronizzata (codice %d)" % codice)
 		# rifiuti che non cambiano ripetendo (403, 404, 413, versione nuova): niente tentativi a raffica
 		if codice not in [403, 404, 413, 426]:
-			var fra: float = minf(riprova_s * pow(2.0, _errori), riprova_max_s)
-			_errori += 1
-			_prenota(fra * (4.0 if codice == 429 else 1.0))
+			_riprova_dopo(codice)
 
 
 ## si è in classifica da quando la si guarda la prima volta: aprendola si segnano i punti della carriera, se sono più di quelli che
 ## il sito conosce. Nient'altro ci mette nessuno
 func classifica() -> Dictionary:
+	var epoca: int = _epoca
+	if chiamate.web:
+		# la sessione è del sito: può essere tornata la linea, o un'altra scheda può aver cambiato account
+		var prima: String = locale.conto
+		var codice: int = await _riconosci()
+		if epoca != _epoca:
+			return {"codice": 0}
+		if codice != 200:
+			return {"codice": codice}
+		if prima != locale.conto:
+			await sincronizza()
 	if not collegato():
 		return super()
-	var epoca: int = _epoca
 	var r: Dictionary = await chiamate.classifica()
 	var punti: int = locale.leggi_carriera()["punti"]
 	if epoca == _epoca and r["codice"] == 200 and punti > (0 if r["mio"] == null else int(r["mio"])):
@@ -159,6 +195,34 @@ func chiudi() -> void:
 	_prenotazione += 1
 	_occupato = false
 	chiamate.chiudi()
+
+
+## nel browser la sessione è del sito: la si richiede → 200 (e la carriera è di quell'account), 401 non c'è nessuno,
+## altro: non si sa
+func _riconosci() -> int:
+	var epoca: int = _epoca
+	var s: Dictionary = await chiamate.sessione()
+	if epoca != _epoca:
+		return 0
+	if s["codice"] != 200:
+		return s["codice"]
+	if s["utente"] == "":
+		chiamate.dimentica()
+		_metti(_senza_sessione())
+		return 401
+	_collega()
+	return 200
+
+
+# guasti che possono passare da soli
+static func _passeggero(codice: int) -> bool:
+	return codice <= 0 or codice == 429 or codice >= 500
+
+
+func _riprova_dopo(codice: int) -> void:
+	var fra: float = minf(riprova_s * pow(2.0, _errori), riprova_max_s)
+	_errori += 1
+	_prenota(fra * (4.0 if codice == 429 else 1.0))
 
 
 func _senza_sessione() -> Stato:
@@ -183,6 +247,14 @@ func _allinea(epoca: int) -> int:
 	var r: Dictionary = await chiamate.scarica()
 	if epoca != _epoca or r["codice"] != 200:
 		return r["codice"]
+	if chiamate.web:
+		# la lettura non porta il nome: se intanto un'altra scheda ha cambiato account, quei dati non sono di questa carriera
+		var di_chi: String = chiamate.utente
+		var s: Dictionary = await chiamate.sessione()
+		if epoca != _epoca or s["codice"] != 200:
+			return s["codice"]
+		if s["utente"] != di_chi:
+			return 409
 	var remota: Variant = r["dati"]
 	var giro: int = r["giro"]
 	for tentativo: int in 4:
@@ -217,8 +289,21 @@ func _prenota(secondi: float) -> void:
 
 
 func _scattata(quale: int) -> void:
-	if quale == _prenotazione:
+	if quale != _prenotazione:
+		return
+	if collegato():
 		sincronizza()
+	else:
+		@warning_ignore("missing_await")
+		riprendi()
+
+
+func _linea_tornata() -> void:
+	_errori = 0
+	if collegato():
+		sincronizza()
+	elif chiamate.web:
+		riprendi()
 
 
 func _passati(secondi: float) -> bool:

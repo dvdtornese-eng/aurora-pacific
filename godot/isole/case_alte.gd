@@ -65,6 +65,11 @@ var _piccole: Piccole = Piccole.VICINO
 var _rimpicciolita := Vector3.ONE         ## quanto si stringe la grande per fare la piccola
 
 
+## quanto è grande il modello di una casa (a scala 1): la vegetazione non ci cresce dentro
+func misura(nome: StringName) -> Vector3:
+	return _maglie[nome].get_aabb().size
+
+
 ## `modelli`: il .glb con casa_grande, casa_piccola, capannone, ciminiera e, se ci sono, le copie leggere «_lontana» o «_lontano»
 func prepara(quota: Callable, modelli: PackedScene, byte: PackedByteArray, piccole: Piccole = Piccole.VICINO) -> void:
 	_quota = quota

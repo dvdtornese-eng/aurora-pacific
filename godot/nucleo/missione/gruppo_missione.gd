@@ -10,6 +10,7 @@ var membri: Array[Aereo] = []                   ## tutti, nell'ordine di partenz
 var sq: Squadriglia = null                      ## chi vola adesso (senza caduti né usciti); null per il giocatore
 var in_volo: bool = true                        ## falso finché un'azione «entra» non lo mette in volo
 var velocita: float = 90.0
+var figure_piane: bool = false                 ## «figure»: «piane» nella missione: inseguito, resta alla sua quota (Inseguimento)
 var inizio: Vector3 = Vector3.ZERO              ## dov'era il capo alla partenza, per i posti di chi lo segue
 
 var compito: Dictionary = {}
@@ -30,6 +31,7 @@ var gesto: StringName = &""                     ## il segno che sta facendo con 
 var gesto_da: float = 0.0
 
 var ordinato: Ordini.Ordine = Ordini.Ordine.NESSUNO   ## l'ordine del giocatore che sta eseguendo, finché non riceve un altro compito
+var gregario: bool = false                       ## il compagno del giocatore (Gregario): obbedisce e sta un po' davanti
 var obbedisce: bool = true                      ## falso: la missione non lascia che il giocatore gli dia ordini (Ordini)
 enum Partenza { IN_VOLO, SUL_PONTE, FATTA }
 var partenza: Partenza = Partenza.IN_VOLO       ## SUL_PONTE finché non sono tutti in volo e riuniti (Portaerei); FATTA = è decollato da lì

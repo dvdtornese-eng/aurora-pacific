@@ -3,11 +3,13 @@ extends RefCounted
 ## Un suono che dura finché serve (motore, vento, raffica): si regola a ogni fotogramma e si spegne quando non si sente.
 
 const MUTO_DB: float = -55.0
+const PAUSA_RUBATA: float = 1.0     ## s: chi ha perso la voce per una sorgente più vicina non la richiede subito
 
 var scheda: SchedaSuono
 var posizionale: bool
 var priorita: int
 var voce: VoceAudio
+var _riprova: float = 0.0
 
 
 func _init(s: SchedaSuono, nel_mondo: bool = false, prio: int = -1) -> void:
@@ -23,6 +25,11 @@ func regola(pool: PoolVoci, guadagno: float, tono: float = 1.0, pos: Vector3 = V
 		ferma(pool)
 		return
 	if voce == null or not voce.viva:
+		if voce != null:      # rubata: ripartire subito da capo si sente come una raffica
+			voce = null
+			_riprova = pool.tempo() + PAUSA_RUBATA
+		if pool.tempo() < _riprova:
+			return
 		voce = pool.avvia(scheda, livello, tono, posizionale, pos, priorita)
 		if voce == null:
 			return

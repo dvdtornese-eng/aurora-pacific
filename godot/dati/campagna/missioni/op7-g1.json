@@ -35,9 +35,9 @@
  "navi": [
   { "id": "incrociatore", "tipo": "minneapolis", "classe": "incrociatore", "parte": "usa", "pos": [0, 0, 0], "rotta": 295, "nodi": 20, "resiste": 9, "compito": { "tipo": "naviga", "schiva_m": 4000 } },
   { "id": "portaerei", "tipo": "casablanca", "classe": "portaerei", "parte": "usa", "pos": [1250, 0, -350], "rotta": 295, "nodi": 18, "resiste": 9, "compito": { "tipo": "naviga", "schiva_m": 3000 } },
-  { "id": "guardia", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-7930, 0, -2926], "rotta": 295, "nodi": 20, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "prua", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-1500, 0, 350], "rotta": 295, "nodi": 20, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "poppa", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [900, 0, 1450], "rotta": 295, "nodi": 20, "compito": { "tipo": "naviga", "schiva_m": 0 } }
+  { "id": "guardia", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-7930, 0, -2926], "rotta": 295, "nodi": 20, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "prua", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-1500, 0, 350], "rotta": 295, "nodi": 20, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "poppa", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [900, 0, 1450], "rotta": 295, "nodi": 20, "compito": { "tipo": "naviga", "schiva_m": 900 } }
  ],
 
  "bersagli": [
@@ -66,7 +66,8 @@
   { "id": "cannoni_prua", "parte": "usa", "nave": "prua", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.04 },
   { "id": "mitragliere_prua", "parte": "usa", "nave": "prua", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.08 },
   { "id": "mitragliere_poppa", "parte": "usa", "nave": "poppa", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.08 },
-  { "id": "sotto_i_fari", "parte": "usa", "nave": "prua", "arma": "cannone_navale_127", "portata_m": 5500, "efficacia": 0.35 }
+  { "id": "sotto_i_fari", "parte": "usa", "nave": "prua", "arma": "cannone_navale_127", "portata_m": 5500, "efficacia": 0.35 },
+  {"id": "bordo_cannoni_portaerei", "parte": "usa", "nave": "portaerei", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.04}
  ],
 
  "obiettivi": [
@@ -118,7 +119,7 @@
 
   { "id": "guardia", "se": { "tipo": "distanza", "a": "giocatore", "b": "guardia", "sotto_m": 2300 }, "allora": [
    { "tipo": "fase", "id": "guardia" },
-   { "tipo": "contraerea", "stato": "fuoco", "elenco": ["mitragliere_guardia", "cannoni_guardia"] },
+   { "tipo": "contraerea", "stato": "fuoco", "elenco": ["mitragliere_guardia", "cannoni_guardia", "bordo_cannoni_portaerei"] },
    { "tipo": "radio", "battuta": "op7-g1.radio.guardia", "da": "giocatore", "urgente": true } ] },
   { "id": "non_girate", "se": { "tipo": "dopo", "innesco": "guardia", "secondi": 4.5 }, "allora": [
    { "tipo": "radio", "battuta": "op7-g1.radio.non_girate", "da": "capo" } ] },
@@ -134,7 +135,7 @@
   { "id": "guardia_tace", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "oltre_la_guardia", "secondi": 5 },
     { "tipo": "distanza", "a": "giocatore", "b": "guardia", "sopra_m": 2500 } ] }, "allora": [
-   { "tipo": "contraerea", "stato": "ferma", "elenco": ["mitragliere_guardia", "cannoni_guardia"] } ] },
+   { "tipo": "contraerea", "stato": "ferma", "elenco": ["mitragliere_guardia", "cannoni_guardia", "bordo_cannoni_portaerei"] } ] },
 
   { "id": "luci", "se": { "tipo": "tempo", "secondi": 46 }, "allora": [
    { "tipo": "fase", "id": "luci" },
@@ -163,7 +164,7 @@
     { "tipo": "distanza", "a": "giocatore", "b": "incrociatore", "sotto_m": 4900 },
     { "tipo": "dopo", "innesco": "viste", "secondi": 30 } ] }, "allora": [
    { "tipo": "fase", "id": "attesa" },
-   { "tipo": "contraerea", "stato": "fuoco", "elenco": ["cannoni_incrociatore", "mitragliere_incrociatore", "mitragliere_portaerei", "cannoni_prua", "mitragliere_prua", "mitragliere_poppa"] },
+   { "tipo": "contraerea", "stato": "fuoco", "elenco": ["cannoni_incrociatore", "mitragliere_incrociatore", "mitragliere_portaerei", "cannoni_prua", "mitragliere_prua", "mitragliere_poppa", "bordo_cannoni_portaerei"] },
    { "tipo": "ripresa" },
    { "tipo": "radio", "battuta": "op7-g1.radio.arrivati", "da": "capo" } ] },
   { "id": "da_sud", "se": { "tipo": "tutte", "di": [
@@ -179,12 +180,12 @@
     { "tipo": "dopo", "innesco": "arrivati", "secondi": 4 },
     { "tipo": "quota", "chi": "giocatore", "sopra_m": 90 },
     { "tipo": "distanza", "a": "giocatore", "b": "incrociatore", "sotto_m": 5500 } ] }, "allora": [
-   { "tipo": "contraerea", "stato": "fuoco", "elenco": ["sotto_i_fari"] },
+   { "tipo": "contraerea", "stato": "fuoco", "elenco": ["sotto_i_fari", "bordo_cannoni_portaerei"] },
    { "tipo": "radio", "battuta": ["op7-g1.radio.troppo_alti", "op7-g1.radio.troppo_alti_2"], "da": "giocatore", "urgente": true } ] },
   { "id": "di_nuovo_bassi", "ripete_ogni_s": 6, "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "troppo_alti", "secondi": 0 },
     { "tipo": "quota", "chi": "giocatore", "sotto_m": 60 } ] }, "allora": [
-   { "tipo": "contraerea", "stato": "ferma", "elenco": ["sotto_i_fari"] } ] },
+   { "tipo": "contraerea", "stato": "ferma", "elenco": ["sotto_i_fari", "bordo_cannoni_portaerei"] } ] },
   { "id": "sta_girando", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "arrivati", "secondi": 8 },
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "lanciato", "secondi": 0 } },

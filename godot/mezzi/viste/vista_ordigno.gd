@@ -42,12 +42,15 @@ static func modello(tipo: StringName, p: ProfiloGrafico) -> Node3D:
 	return n
 
 
-## Tutto quello che l'aereo ha ancora attaccato, ogni pezzo al suo posto: il primo sotto la pancia, gli altri sotto le ali. Niente se lo
-## porta nella stiva, come l'Avenger: a portelli chiusi non si vede. Si chiama come il pezzo, col numero dal secondo in poi
+## Tutto quello che l'aereo ha ancora attaccato, ogni pezzo al suo posto: il primo sotto la pancia, gli altri sotto le ali. Chi ha il vano
+## (scheda «vano», strumenti/modelli/vano.py) porta lì le bombe, e si vedono a portelli aperti; l'Avenger anche il siluro. Si chiama come il
+## pezzo, col numero dal secondo in poi
 static func sotto(aereo: SchedaMezzo, portati: Array[StringName], rimasti: int, p: ProfiloGrafico) -> Array[Node3D]:
 	var r: Array[Node3D] = []
 	# i razzi hanno i loro attacchi, più fuori: due alla volta, dalla punta dell'ala verso la fusoliera
 	var dove: StringName = &"razzi" if not portati.is_empty() and Ordigno.RAZZI.has(portati[0]) else &"carichi"
+	if nel_vano(aereo, portati):
+		return _nel_vano(aereo.punti[&"vano"], portati, rimasti, p)
 	if aereo.grezza.get("stiva", false) or not aereo.punti.has(dove):
 		return r
 	var attacchi: Array = aereo.punti[dove]
@@ -59,6 +62,40 @@ static func sotto(aereo: SchedaMezzo, portati: Array[StringName], rimasti: int, 
 		n.name = tipo if r.is_empty() else StringName("%s_%d" % [tipo, r.size() + 1])
 		n.position = (attacchi[d.y] as Vector3) + _dorso(tipo)
 		if not r.is_empty() and n.has_node(^"Lontano"):       # sotto le ali si guarda da vicino: da lontano non costa niente
+			n.get_node(^"Lontano").free()
+		r.append(n)
+	return r
+
+
+## questo carico sta dentro la fusoliera: le bombe di chi ha il vano (i razzi mai, il siluro solo se ci entra)
+static func nel_vano(aereo: SchedaMezzo, portati: Array[StringName]) -> bool:
+	if not aereo.punti.has(&"vano") or portati.is_empty() or Ordigno.RAZZI.has(portati[0]):
+		return false
+	return not Ordigno.SILURI.has(portati[0]) or aereo.grezza.get("vano", {}).get("siluri", false)
+
+
+## Nel vano: divisi fra i vani (il B-29 ne ha due), in ognuno su due file affiancate, dal primo che cade in poi
+static func _nel_vano(vani: Array, portati: Array[StringName], rimasti: int, p: ProfiloGrafico) -> Array[Node3D]:
+	var r: Array[Node3D] = []
+	var quanti: int = portati.size()
+	@warning_ignore("integer_division")
+	var per_vano: int = (quanti + vani.size() - 1) / vani.size()
+	for i: int in range(quanti - rimasti, quanti):
+		var tipo: StringName = portati[i]
+		var n: Node3D = null if IN_STIVA.has(tipo) else modello(tipo, p)
+		if n == null:
+			continue
+		n.name = tipo if r.is_empty() else StringName("%s_%d" % [tipo, r.size() + 1])
+		@warning_ignore("integer_division")
+		var j: int = i / vani.size()
+		var lato: float = 0.0 if per_vano < 2 else (-0.21 if j % 2 == 0 else 0.21)
+		@warning_ignore("integer_division")
+		var file: int = (per_vano + 1) / 2
+		@warning_ignore("integer_division")
+		var fila: int = j / 2
+		var lungo: float = SchedaMezzo.di(tipo, &"ordigno").misure.z + 0.1
+		n.position = (vani[i % vani.size()] as Vector3) + Vector3(lato, 0.0, (fila - (file - 1) * 0.5) * lungo) + _dorso(tipo)
+		if n.has_node(^"Lontano"):       # dentro la fusoliera si guarda solo da vicino
 			n.get_node(^"Lontano").free()
 		r.append(n)
 	return r

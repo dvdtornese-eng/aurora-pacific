@@ -30,7 +30,7 @@ Se i criteri e le sue parole non vanno d'accordo valgono le sue parole; una fras
 - **R23** Si schiera sulla mappa e il file che ne esce è quello che il gioco legge; ciò che è già stato fatto non cambia
 - **R24** Davide vi accede e salva le sue varianti; un giocatore qualsiasi no
 
-Segni (R12): dal 23/12 ore 11:24 il **rombo** è l'avversario (giallo il bersaglio della missione, rosso gli altri) e il **quadrato blu** l'amico.
+Segni (R12): il **rombo rosso** è l'avversario (il bersaglio della missione ha un secondo rombo attorno) e il **quadrato blu** l'amico; la barretta della salute ha lo stesso colore. Dal 24/12: mai giallo né verde.
 Il caso serve solo a variare, sempre dal seme (`Caso`). «Verificato su iPhone vero» solo quando lo dice lui.
 
 ## Regole dell'officina (numeri di gioco in `godot/servizi/officina.json`, da tarare giocando)

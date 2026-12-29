@@ -58,14 +58,17 @@ func sparo(e: Evento, mia: bool, squadra: int, ora: float) -> void:
 
 
 func aggiorna(ora: float, ascolto: Vector3, partita: Partita) -> void:
+	var per_id: Dictionary[int, Mezzo] = {}
+	if partita != null and not in_corso.is_empty():
+		per_id = partita.per_id()
 	for chiave: String in in_corso.keys():
 		var r: Raffica = in_corso[chiave]
-		var m: Mezzo = partita.mezzo(r.chi) if partita != null else null
+		var m: Mezzo = per_id.get(r.chi)
 		if m != null:
 			r.pos = m.pos
 		var ritardo: float = 0.0 if r.mia else r.pos.distance_to(ascolto) / velocita_suono
 		if ora > r.ultimo + tenuta + ritardo:
-			var suonava: bool = r.strato.voce != null
+			var suonava: bool = r.strato.suona()
 			r.strato.ferma(pool)
 			if suonava:
 				pool.avvia(r.coda, r.coda.db, r.tono, not r.mia, r.pos)

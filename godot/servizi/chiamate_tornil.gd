@@ -12,6 +12,8 @@ const STUDIO: String = "/apps/aurora-pacific-3d/studio/"      ## lo studio delle
 ## l'app è tornata in primo piano / sta per andare sotto
 signal sveglia
 signal sonno
+## il telefono ha ritrovato la linea
+signal linea
 
 
 class Rete extends Node:
@@ -49,6 +51,20 @@ func _init(indirizzo_di_prova: String = "") -> void:
 		pubblico = String(posto.pathname).split("/")[1] == "p"
 	elif indirizzo_di_prova != "":
 		base = indirizzo_di_prova if indirizzo_ammesso_in_prova(indirizzo_di_prova) else ""
+	# nel browser Godot non manda le notifiche dell'app (primo piano, pausa): lo dice la pagina, che sa anche quando torna la linea
+	PaginaWeb.ascolta(_in_vista)
+	PaginaWeb.ascolta_linea(_in_linea)
+
+
+func _in_vista(si: bool) -> void:
+	if si:
+		sveglia.emit()
+	else:
+		sonno.emit()
+
+
+func _in_linea() -> void:
+	linea.emit()
 
 
 static func indirizzo_ammesso_in_prova(indirizzo: String) -> bool:
@@ -57,7 +73,11 @@ static func indirizzo_ammesso_in_prova(indirizzo: String) -> bool:
 
 ## → { codice, utente }: utente "" se il sito dice che non c'è accesso
 func sessione() -> Dictionary:
+	var epoca: int = _epoca
 	var r: Dictionary = await _chiama("/api/sessione.php")
+	# nel frattempo si è entrati o usciti: questa risposta parla di prima, non tocca niente
+	if epoca != _epoca:
+		return {"codice": 0, "utente": ""}
 	if r["codice"] != 200 or not r["json"].has("autenticato"):
 		return {"codice": _strana(r["codice"]), "utente": ""}
 	var j: Dictionary = r["json"]
@@ -83,9 +103,19 @@ func accedi(chi: String, password: String) -> Dictionary:
 		gettone = str(r["json"].get("csrf", ""))
 	if r["codice"] != 200 or not r["json"].has("csrf"):
 		return {"codice": _strana(r["codice"])}
+	_epoca += 1
 	_csrf = str(r["json"]["csrf"])
 	utente = str(r["json"].get("utente", chi.strip_edges().to_lower()))
 	return {"codice": 200}
+
+
+## chiede al sito di chiudere la sessione e aspetta di saperlo, senza dimenticare niente → codice
+func chiudi_sessione() -> int:
+	var corpo: String = JSON.stringify({"csrf": _csrf})
+	var r: Dictionary = await _invia("/api/esci.php", corpo, _intestazioni(corpo))
+	if r["codice"] == 200 and not r["json"].has("ok"):
+		return -1                     # la pagina di un wifi, non il sito
+	return r["codice"]
 
 
 ## chiude la sessione sul sito; qui si dimentica subito, senza aspettare
@@ -149,7 +179,34 @@ func ha_studio() -> bool:
 	return web and not pubblico and (await _chiama(STUDIO))["codice"] == 200
 
 
+## le missioni pubblicate nello studio → { codice, missioni: [{ id, titolo, campagna, capitolo, numero }] }
+func studio_pubblicate() -> Dictionary:
+	var r: Dictionary = await _chiama("/api/gestione.php?azione=studio.pubblicate")
+	var elenco: Variant = r["json"].get("missioni")
+	if r["codice"] != 200 or not elenco is Array:
+		return {"codice": _strana(r["codice"])}
+	var missioni: Array[Dictionary] = []
+	for x: Variant in elenco as Array:
+		var m: Dictionary = {"id": Carriera.intero(Carriera.voce(x, "id"), 1e9), "numero": Carriera.intero(Carriera.voce(x, "numero"), 99)}
+		for chiave: String in ["titolo", "campagna", "capitolo"]:
+			m[chiave] = Carriera.pulisci_testo(Carriera.voce(x, chiave), 60 if chiave != "titolo" else 80)
+		if m["id"] > 0 and m["titolo"] != "":
+			missioni.append(m)
+	return {"codice": 200, "missioni": missioni}
+
+
+## la versione pubblicata di una missione → { codice, documento } (il testo com'è, lo controlla Bozza)
+func studio_pubblicata(id: int) -> Dictionary:
+	var r: Dictionary = await _chiama("/api/gestione.php?azione=studio.pubblicata&id=%d" % id)
+	var testo: Variant = r["json"].get("documento")
+	if r["codice"] != 200 or not testo is String:
+		return {"codice": _strana(r["codice"]), "documento": ""}
+	return {"codice": 200, "documento": testo}
+
+
 func chiudi() -> void:
+	PaginaWeb.non_ascoltare(_in_vista)
+	PaginaWeb.non_ascoltare(_in_linea)
 	if is_instance_valid(_rete):
 		_rete.queue_free()
 	_rete = null

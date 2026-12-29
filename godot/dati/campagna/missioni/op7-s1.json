@@ -33,7 +33,8 @@
   {"id": "cannone_est", "parte": "giappone", "pos": [960, -1350], "arma": "flak_76", "portata_m": 4000, "efficacia": 0.07},
   {"id": "mitragliere_mare", "parte": "giappone", "pos": [-550, 330], "arma": "mitragliere_25", "portata_m": 1300, "efficacia": 0.07},
   {"id": "mitragliere_est", "parte": "giappone", "pos": [900, -480], "arma": "mitragliere_25", "portata_m": 1300, "efficacia": 0.07},
-  {"id": "cannoni_nagara", "parte": "giappone", "nave": "nagara", "arma": "mitragliere_25", "portata_m": 1700, "efficacia": 0.06}
+  {"id": "cannoni_nagara", "parte": "giappone", "nave": "nagara", "arma": "mitragliere_25", "portata_m": 1700, "efficacia": 0.06},
+  {"id": "bordo_cannoni_nagara", "parte": "giappone", "nave": "nagara", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05}
  ],
  "obiettivi": [
   {"id": "foto", "genere": "principale", "testo": "op7-s1.obiettivo.foto", "segna": [{"cosa": "f1", "fino": "foto_1"}, {"cosa": "f2", "dopo": "foto_1", "fino": "foto_2"}, {"cosa": "f3", "dopo": "foto_2", "fino": "foto_3"}, {"cosa": "f4", "dopo": "foto_3", "fino": "foto_4"}, {"cosa": "casa", "casa": true, "dopo": "chiusa"}], "riesce": {"tipo": "dopo", "innesco": "arrivo", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "tardi", "secondi": 4}},

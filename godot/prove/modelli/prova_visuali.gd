@@ -8,7 +8,7 @@ const SENZA_CRUSCOTTO: Array[String] = []
 ## fessure trovate il 22/12 e non ancora chiuse, coi raggi che passano oggi: non devono crescere, e chi le chiude toglie il nome da qui
 const FIANCATE_DA_CHIUDERE: Dictionary[String, int] = { "sbd": 26, "a5m": 14, "b6n": 91, "d4y": 12 }
 ## cabine ancora bucate davanti, misurate il 22/12: raggi che passano la lamiera su 1435. Non devono crescere; chi rifà l'aereo toglie il nome
-const BUCATE: Dictionary[String, int] = {"f4u": 8, "p51": 13, "a5m": 73, "b6n": 45, "d4y": 36, "ki21": 25, "p40": 15, "b25": 11, "ki43": 10}
+const BUCATE: Dictionary[String, int] = {"f4u": 8, "p51": 13, "a5m": 73, "b6n": 41, "d4y": 28, "ki21": 25, "p40": 15, "b25": 11, "ki43": 10}
 ## sotto il sedile e sotto le ruote: ciò che resta di altri aerei, misurato il 22/12
 const SOTTO_BUCATI: Dictionary[String, int] = {}
 const GOMME_CHIARE: Array[String] = ["pby"]          ## ha le ruote nei vani dello scafo: sotto c'è lo sportello
@@ -177,6 +177,24 @@ func prova_dalla_cabina_non_si_passa_attraverso() -> void:
 		v.free()
 
 
+## Sotto il cruscotto niente cielo: in Judy e Jill del 23/12, fra il pannello e il pavimento, si vedeva fuori in avanti (il muso non
+## era foderato). Solo i due aerei corretti: negli altri lì sotto ci sono aperture già contate dalla prova qui sopra
+func prova_sotto_il_cruscotto_niente_cielo() -> void:
+	for id: String in ["b6n", "d4y"]:
+		var v: VistaAereo = _monta(id)
+		var campo: CampoVisivo = CampoVisivo.new(v, false)
+		var p: Vector3 = v.punto(&"occhi")
+		var buchi: int = 0
+		var raggi: int = 0
+		for giu: int in range(-46, -27, 2):
+			for giro: int in range(-9, 10, 3):
+				raggi += 1
+				buchi += int(campo.nel_vuoto(p, Basis(Vector3.UP, deg_to_rad(giro)) * (Basis(Vector3.RIGHT, deg_to_rad(giu)) * Vector3.FORWARD)))
+		nota("%s sotto il cruscotto, raggi che passano %d/%d" % [id, buchi, raggi])
+		verifica(buchi <= roundi(raggi * 0.02), "%s, cabina: sotto il cruscotto si vede fuori (%d raggi su %d)" % [id, buchi, raggi])
+		v.free()
+
+
 ## Sotto il sedile niente cielo: nel Corsair del 22/12, guardando giù accanto ai piedi, si vedeva il cassone dell'ala dal rovescio
 func prova_sotto_il_sedile_niente_cielo() -> void:
 	for id: String in DirAccess.get_directories_at(CARTELLA):
@@ -193,6 +211,63 @@ func prova_sotto_il_sedile_niente_cielo() -> void:
 				buchi += int(campo.trapassa(p, Basis(Vector3.UP, deg_to_rad(giro)) * (Basis(Vector3.RIGHT, deg_to_rad(giu)) * Vector3.FORWARD)))
 		nota("%s sotto il sedile, raggi che passano %d/%d" % [id, buchi, raggi])
 		verifica(buchi <= SOTTO_BUCATI.get(id, roundi(raggi * 0.01)), "%s, cabina: guardando giù si vede fuori attraverso il fondo (%d raggi su %d)" % [id, buchi, raggi])
+		v.free()
+
+
+## Il pavimento non deve sembrare cielo: nel Val del 23/12 il pavimento era pieno e senza fessure, ma ci era dipinto un finestrino con le
+## nuvole, e dalla cabina pareva un buco. Si guarda giù e si legge il colore della vernice colpita: chiaro e azzurrino = cielo
+func prova_pavimento_non_sembra_cielo() -> void:
+	for id: String in DirAccess.get_directories_at(CARTELLA):
+		var tinta: String = CARTELLA + "%s/%s_colore.webp" % [id, id]
+		if not SchedaMezzo.di(StringName(id)).punti.has(&"occhi") or not ResourceLoader.exists(tinta):
+			continue
+		var v: VistaAereo = _monta(id)
+		var img: Image = (load(tinta) as Texture2D).get_image()
+		if img.is_compressed():
+			img.decompress()
+		var pezzi: Array[Dictionary] = []
+		for n: MeshInstance3D in v.find_children("*", "MeshInstance3D", true, false):
+			if not n.is_visible_in_tree():
+				continue
+			for i: int in n.mesh.get_surface_count():
+				var m: Material = n.mesh.surface_get_material(i)
+				if m == null or m.resource_name != "vernice":          # solo l'aereo: chi ci sta seduto coprirebbe il pavimento
+					continue
+				var sola: ArrayMesh = ArrayMesh.new()
+				var dati: Array = n.mesh.surface_get_arrays(i)
+				sola.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, dati)
+				pezzi.append({"rete": sola.generate_triangle_mesh(), "facce": sola.get_faces(), "dati": dati,
+					"posa": (v.global_transform.affine_inverse() * n.global_transform)})
+		var occhi: Vector3 = v.punto(&"occhi")
+		var cielo: int = 0
+		var raggi: int = 0
+		for giu: int in range(-74, -49, 2):
+			for giro: int in range(-18, 19, 3):
+				var dir: Vector3 = Basis(Vector3.UP, deg_to_rad(giro)) * (Basis(Vector3.RIGHT, deg_to_rad(giu)) * Vector3.FORWARD)
+				var vicino_a: float = INF
+				var colore: Color = Color.BLACK
+				for q: Dictionary in pezzi:
+					var dentro: Transform3D = (q["posa"] as Transform3D).affine_inverse()
+					var u: Dictionary = (q["rete"] as TriangleMesh).intersect_segment(dentro * occhi, dentro * (occhi + dir * 3.0))
+					if u.is_empty():
+						continue
+					var k: int = int(u["face_index"]) * 3
+					var f: PackedVector3Array = q["facce"]
+					var qui: Vector3 = u["position"]
+					var d: float = occhi.distance_to(q["posa"] * qui)
+					if d >= vicino_a or Plane(f[k], f[k + 1], f[k + 2]).normal.dot(dentro.basis * dir) >= 0.0:
+						continue
+					vicino_a = d
+					var tre: PackedInt32Array = q["dati"][Mesh.ARRAY_INDEX]
+					var uv: PackedVector2Array = q["dati"][Mesh.ARRAY_TEX_UV]
+					var b: Vector3 = Geometry3D.get_triangle_barycentric_coords(qui, f[k], f[k + 1], f[k + 2])
+					var c: Vector2 = uv[tre[k]] * b.x + uv[tre[k + 1]] * b.y + uv[tre[k + 2]] * b.z
+					colore = img.get_pixel(clampi(int(fposmod(c.x, 1.0) * img.get_width()), 0, img.get_width() - 1), clampi(int(fposmod(c.y, 1.0) * img.get_height()), 0, img.get_height() - 1))
+				if vicino_a < INF:
+					raggi += 1
+					cielo += int(colore.get_luminance() > 0.5 and colore.b >= colore.g * 0.93)        # grigio chiaro o azzurrino: le vernici di cabina sono verdi
+		nota("%s pavimento color cielo %d/%d" % [id, cielo, raggi])
+		verifica(cielo <= raggi * 0.1, "%s, cabina: il pavimento ha il colore del cielo (%d raggi su %d): voce «vernicia» di ritocca.py" % [id, cielo, raggi])
 		v.free()
 
 

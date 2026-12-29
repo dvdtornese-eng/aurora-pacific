@@ -238,7 +238,13 @@ func apri_voce(quale: StringName) -> void:
 		&"intero":
 			PaginaWeb.schermo_intero(not PaginaWeb.a_schermo_intero())
 		&"studio":
-			PaginaWeb.apri_studio()
+			var conto: ServizioConto = Archivio.conto()
+			if not conto is ServizioTornil:
+				PaginaWeb.apri_studio()
+				return
+			var studio: SchermoStudio = SchermoStudio.new((conto as ServizioTornil).chiamate)
+			studio.scelta.connect(func(documento: String) -> void: chiede.emit(&"mia", {"testo": documento}))
+			_apri(studio, &"pilota")
 		&"account":
 			_apri((load(scena_conto) as PackedScene).instantiate() as Control, &"pilota")
 
@@ -364,7 +370,7 @@ func _aereo_cambiato() -> void:
 		SceltaVolo.livrea = _livrea_di(a)
 	casa.aggiorna(nome)
 	var nessuna: Array[Dictionary] = []
-	vista.bloccato = a != null and not RegoleOfficina.posseduto(Archivio.officina(), String(a.id))
+	vista.bloccato = a != null and not SceltaVolo.si_puo_volare(a.id)
 	vista.mostra(nome, a.livree if a != null else nessuna, _livrea_di(a), hangar.elenco.size())
 	_vesti_scritte()
 	if officina != null:
@@ -428,7 +434,7 @@ func _righe_officina(c: VBoxContainer, p: float) -> void:
 	if a == null:
 		return
 	OfficinaRighe.riempi(c, p, String(a.id), a.scheda, func() -> void:
-		vista.bloccato = not RegoleOfficina.posseduto(Archivio.officina(), String(a.id))
+		vista.bloccato = not SceltaVolo.si_puo_volare(a.id)
 		vista.mostra(a.scheda.nome, a.livree, _livrea_di(a), hangar.elenco.size())
 		if officina != null:
 			officina.aggiorna.call_deferred(), _vesti_scritte)
@@ -536,6 +542,10 @@ func _torna_in_sala() -> void:
 ## un volo libero è già scelto così; in campagna manca la missione, e si va alla carta
 func _scegli_volo(modalita: StringName) -> void:
 	SceltaVolo.scegli(modalita)
+	var suo: int = hangar.elenco.find(SceltaVolo.proposta())
+	if suo >= 0 and suo != hangar.voluto:
+		hangar.cambia(suo - hangar.voluto)
+	vista.bloccato = hangar.aereo != null and not SceltaVolo.si_puo_volare(hangar.aereo.id)      # l'aereo prestato lo è solo in quel volo
 	_scrivi_casa()
 	KitMenu.suono(&"conferma")
 	chiudi_sopra()

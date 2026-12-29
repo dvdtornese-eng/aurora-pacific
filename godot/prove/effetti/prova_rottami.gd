@@ -134,7 +134,7 @@ func prova_chi_perde_un_pezzo_non_lascia_niente_per_aria() -> void:
 		e.danni.perdi(v, e.rottami.tipo_di(v), ["piano_sx", "equilibratore_sx"])
 		var restano: PackedStringArray = []
 		for n: Node in v.find_child("Vicino", true, false).find_children("*", "MeshInstance3D", true, false):
-			if (String(n.name).get_slice("_", 0) in ["Corpo", "Alettone", "Flap", "Freno", "Equilibratore", "Timone", "Canne"] or String(n.name).ends_with("_ferro")) and (n as MeshInstance3D).visible:
+			if (String(n.name).get_slice("_", 0) in ["Corpo", "Alettone", "Flap", "Freno", "Equilibratore", "Timone", "Canne", "Vano", "Vano2"] or String(n.name).ends_with("_ferro")) and (n as MeshInstance3D).visible:
 				restano.append(n.name)
 		uguale(restano, PackedStringArray(), "%s: quello che c'era nella maglia tagliata non si disegna due volte" % tipo)
 		e.svuota()
@@ -344,6 +344,10 @@ func prova_la_pelle_ferita_e_la_stessa_vernice() -> void:
 		var testo: String = FileAccess.get_file_as_string(via)
 		verifica(testo.contains("diffuse_burley") and testo.contains("specular_schlick_ggx"), "%s: la stessa luce della vernice" % via)
 		verifica(testo.contains("BROWSER_RIEMPI(s.fn)") and testo.contains("BROWSER_SOLE"), "%s: la stessa luce della vernice anche nel browser" % via)
+	for via: String in ["res://mezzi/materiali/vernice.gdshader", "res://effetti/danni/ferita.gdshader", "res://effetti/rottami/monco.gdshader"]:
+		var testo: String = FileAccess.get_file_as_string(via)      # colpiti, la cabina e le lancette restano
+		for pezzo: String in ["ABITACOLO_VERTICE", "ABITACOLO_FRAMMENTO(UV)", "ABITACOLO_LUCE_BROWSER", "ABITACOLO_LUCE\n"]:
+			verifica(testo.contains(pezzo), "%s: manca %s" % [via, pezzo.strip_edges()])
 
 
 func _uniforme(testo: String, nome: String) -> String:

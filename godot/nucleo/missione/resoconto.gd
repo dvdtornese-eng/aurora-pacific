@@ -4,6 +4,7 @@ extends RefCounted
 ## Conta solo ciò che è suo: un aereo finito da un gregario o dalla contraerea non è una sua vittoria.
 
 var abbattuti: int = 0
+var miei: Dictionary[int, bool] = {}          ## id dei nemici abbattuti da lui: dice se fra loro c'è un asso
 var bombardieri: int = 0        ## quanti di quelli non erano caccia
 var terra: int = 0
 var navi: int = 0
@@ -29,6 +30,7 @@ func ascolta(e: Evento, b: Battaglia) -> void:
 			gregari_persi += int(g.ruolo == &"caccia")
 		elif e.da == io:
 			abbattuti += 1
+			miei[e.chi] = true
 			bombardieri += int(g.ruolo != &"caccia")
 		elif e.da >= 0:
 			vittorie[e.da] = vittorie.get(e.da, 0) + 1

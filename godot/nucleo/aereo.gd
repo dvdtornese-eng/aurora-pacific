@@ -23,6 +23,7 @@ var bancata: float = 0.0             ## rad, + = ala destra giù
 var carrello: float = 0.0            ## 0 = dentro, 1 = fuori e bloccato
 var secondi_carrello: float = 10.0   ## per uscire o rientrare del tutto, dalla scheda del tipo; 0 = ruote fisse, sempre fuori
 var giri: float = 0.6                ## 0..1, per elica e audio
+var passo_coda: float = 0.0          ## m/s da tenere comunque perché chi gioca lo sta inseguendo (Inseguimento); 0 = nessuno
 
 ## riassunti per chi guarda (strumenti, audio, regia): li scrive Danni e chi spara, la simulazione non li legge
 var salute: float = 1.0              ## 0..1
@@ -30,6 +31,7 @@ var munizioni: float = -1.0          ## 0..1; −1 = senza limite, e non c'è ni
 var carico_rimasto: int = 0          ## bombe, razzi o siluri ancora da sganciare
 var appeso: StringName = &""         ## il prossimo a staccarsi (un tipo di Ordigno): è quello che si vede sotto l'aereo
 var portati: Array[StringName] = []  ## tutto il carico della partenza, nell'ordine in cui si stacca: chi disegna sa che cosa sta sotto quale ala
+var vano_s: float = 0.0              ## s: ancora quanto stanno aperti i portelli del vano bombe. Lo legge solo chi disegna
 var ritardate: bool = false          ## le bombe appese hanno la spoletta ritardata: lasciate basse rimbalzano sull'acqua
 var frenate: bool = false            ## le bombe appese hanno il paracadutino: un tocco ne lascia una fila
 var potenza_bombe: float = 1.0       ## quanto valgono le sue bombe e i suoi siluri (Dotazione): 1 = di serie

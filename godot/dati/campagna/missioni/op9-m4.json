@@ -27,15 +27,15 @@
   {"id": "caccia", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 2, "formazione": "sezione", "esperienza": "veterano", "obbedisce": false, "pos": [3051, 500, -2827], "rotta": 20, "velocita": 105, "compito": {"tipo": "mitraglia", "bersagli": ["chikuma"], "rotta": 40, "giro": "destra", "quota_m": 60, "ogni_s": 28}}
  ],
  "navi": [
-  {"id": "nostra", "tipo": "casablanca", "classe": "portaerei", "parte": "usa", "pos": [0, 0, 0], "rotta": 200, "nodi": 17, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "gambier", "tipo": "casablanca", "classe": "portaerei", "parte": "usa", "pos": [1294, 0, 99], "rotta": 200, "nodi": 17, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "terza", "tipo": "casablanca", "classe": "portaerei", "parte": "usa", "pos": [-1008, 0, 431], "rotta": 200, "nodi": 17, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "johnston", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [595, 0, -2657], "rotta": 20, "nodi": 30, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "hoel", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [1752, 0, -1597], "rotta": 35, "nodi": 28, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "nostra", "tipo": "casablanca", "classe": "portaerei", "parte": "usa", "pos": [0, 0, 0], "rotta": 200, "nodi": 17, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "gambier", "tipo": "casablanca", "classe": "portaerei", "parte": "usa", "pos": [1294, 0, 99], "rotta": 200, "nodi": 17, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "terza", "tipo": "casablanca", "classe": "portaerei", "parte": "usa", "pos": [-1008, 0, 431], "rotta": 200, "nodi": 17, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "johnston", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [595, 0, -2657], "rotta": 20, "nodi": 30, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "hoel", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [1752, 0, -1597], "rotta": 35, "nodi": 28, "compito": {"tipo": "naviga", "schiva_m": 900}},
   {"id": "chikuma", "tipo": "chikuma", "classe": "incrociatore", "parte": "giappone", "pos": [3735, 0, -4706], "rotta": 262, "nodi": 26, "compito": {"tipo": "naviga", "schiva_m": 170}},
-  {"id": "haguro", "tipo": "haguro", "classe": "incrociatore", "parte": "giappone", "pos": [4760, 0, -5185], "rotta": 200, "nodi": 28, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "kongo", "tipo": "kongo", "classe": "corazzata", "parte": "giappone", "pos": [745, 0, -6433], "rotta": 200, "nodi": 27, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "yamato", "tipo": "yamato", "classe": "corazzata", "parte": "giappone", "pos": [3634, 0, -9106], "rotta": 200, "nodi": 24, "compito": {"tipo": "naviga", "schiva_m": 0}}
+  {"id": "haguro", "tipo": "haguro", "classe": "incrociatore", "parte": "giappone", "pos": [4760, 0, -5185], "rotta": 200, "nodi": 28, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "kongo", "tipo": "kongo", "classe": "corazzata", "parte": "giappone", "pos": [745, 0, -6433], "rotta": 200, "nodi": 27, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "yamato", "tipo": "yamato", "classe": "corazzata", "parte": "giappone", "pos": [3634, 0, -9106], "rotta": 200, "nodi": 24, "compito": {"tipo": "naviga", "schiva_m": 900}}
  ],
  "bersagli": [],
  "contraerea": [
@@ -44,7 +44,17 @@
   {"id": "cannoni_haguro", "parte": "giappone", "nave": "haguro", "arma": "cannone_navale_127", "portata_m": 4200, "efficacia": 0.07},
   {"id": "fuoco_haguro", "parte": "giappone", "nave": "haguro", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.07},
   {"id": "cannoni_kongo", "parte": "giappone", "nave": "kongo", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.07},
-  {"id": "fuoco_kongo", "parte": "giappone", "nave": "kongo", "arma": "mitragliere_25", "portata_m": 1600, "efficacia": 0.08}
+  {"id": "fuoco_kongo", "parte": "giappone", "nave": "kongo", "arma": "mitragliere_25", "portata_m": 1600, "efficacia": 0.08},
+  {"id": "bordo_cannoni_nostra", "parte": "usa", "nave": "nostra", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05},
+  {"id": "bordo_leggere_nostra", "parte": "usa", "nave": "nostra", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.05, "respiro": 2},
+  {"id": "bordo_cannoni_gambier", "parte": "usa", "nave": "gambier", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05},
+  {"id": "bordo_leggere_gambier", "parte": "usa", "nave": "gambier", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.05, "respiro": 2},
+  {"id": "bordo_cannoni_terza", "parte": "usa", "nave": "terza", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05},
+  {"id": "bordo_leggere_terza", "parte": "usa", "nave": "terza", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.05, "respiro": 2},
+  {"id": "bordo_cannoni_johnston", "parte": "usa", "nave": "johnston", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05},
+  {"id": "bordo_cannoni_hoel", "parte": "usa", "nave": "hoel", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05},
+  {"id": "bordo_cannoni_yamato", "parte": "giappone", "nave": "yamato", "arma": "cannone_navale_127", "portata_m": 4200, "efficacia": 0.06},
+  {"id": "bordo_leggere_yamato", "parte": "giappone", "nave": "yamato", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.07, "respiro": 2}
  ],
  "obiettivi": [
   {"id": "virare", "genere": "principale", "testo": "op9-m4.obiettivo.virare", "segna": [{"cosa": "chikuma", "col_carico": true, "fino": "vuoto"}, {"cosa": "haguro", "dopo": "vuoto", "fino": "finta_1"}, {"cosa": "kongo", "dopo": "finta_1", "fino": "finta_2"}, {"cosa": "haguro", "dopo": "si_stacca"}], "poi": [{"cosa": "nostra", "casa": true}], "riesce": {"tipo": "dopo", "innesco": "se_ne_vanno", "secondi": 5}, "fallisce": {"tipo": "dopo", "innesco": "persa", "secondi": 3}},

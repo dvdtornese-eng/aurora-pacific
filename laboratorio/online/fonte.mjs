@@ -31,6 +31,7 @@ export async function elenco() {
     file: [...mie.map(m => `bozze/${m.id}`), ...ELENCO.file],
     titoli: { ...ELENCO.titoli, ...Object.fromEntries(mie.map(m => [`bozze/${m.id}`, m.titolo])) },
     pubblicate: Object.fromEntries(mie.filter(m => m.pubblicata).map(m => [`bozze/${m.id}`, m.pubblicata])),
+    campagne: mie.map(m => ({ campagna: m.campagna, capitolo: m.capitolo })),
     scrive: !guasto, guasto,
   };
 }
@@ -52,10 +53,10 @@ export async function salva(file, documento, nuovo) {
   giri.set(scritto, r.giro);
   return scritto;
 }
-export async function controlla(doc, base) {
+export async function controlla(doc, base, come) {
   const { controllaGioco } = await import('./gioco.mjs');
   await new Promise(fatto => setTimeout(fatto, 50));      // prima si disegna «sto provando», poi si lavora
-  return controllaGioco(doc, base);
+  return controllaGioco(doc, base, come);
 }
 /** il gioco apre la bozza e non salva niente (godot/avvio/bozza.gd) */
 export const torna = () => location.assign('../gioco/');

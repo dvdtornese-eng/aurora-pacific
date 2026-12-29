@@ -1,6 +1,7 @@
 {
  "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = il canotto. L'Avenger gira sul canotto per segnarlo; le batterie della Yukikaze sparano all'aereo più vicino: finché chi gioca non le passa sopra, sparano a lui («esca»). L'idrovolante «dumbo» è già in acqua a sud e arriva quando la nave guarda in su. La coppia «a» vuole chi gioca; «b», «c», «e» e «d» mitragliano l'idrovolante finché chi gioca non passa loro davanti (480 metri) o non li colpisce: allora lo inseguono («preso_…»), e dopo 17 secondi chi è rimasto torna dall'idrovolante («torna_…»).",
  "id": "op10-s1",
+ "gregario_al_suo_posto": "sei tu l'esca: il Due resta dietro, se no i cannoni se li prende lui",
  "formato": 11,
  "durata_prevista_s": [
   180,
@@ -23,13 +24,14 @@
  ],
  "navi": [
   {"id": "dumbo", "tipo": "pbm", "classe": "idrovolante", "parte": "usa", "pos": [260, 0, 1150], "rotta": 347, "nodi": 4, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "yukikaze", "tipo": "yukikaze", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [900, 0, -2250], "rotta": 300, "nodi": 9, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "hatsushimo", "tipo": "hatsushimo", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-2600, 0, -4600], "rotta": 320, "nodi": 12, "compito": {"tipo": "naviga", "schiva_m": 0}}
+  {"id": "yukikaze", "tipo": "yukikaze", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [900, 0, -2250], "rotta": 300, "nodi": 9, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "hatsushimo", "tipo": "hatsushimo", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-2600, 0, -4600], "rotta": 320, "nodi": 12, "compito": {"tipo": "naviga", "schiva_m": 900}}
  ],
  "bersagli": [],
  "contraerea": [
   {"id": "cannoni", "parte": "giappone", "nave": "yukikaze", "arma": "cannone_navale_127", "portata_m": 3300, "efficacia": 0.1},
-  {"id": "mitragliere", "parte": "giappone", "nave": "yukikaze", "arma": "mitragliere_25", "portata_m": 1700, "efficacia": 0.22}
+  {"id": "mitragliere", "parte": "giappone", "nave": "yukikaze", "arma": "mitragliere_25", "portata_m": 1700, "efficacia": 0.22},
+  {"id": "bordo_leggere_hatsushimo", "parte": "giappone", "nave": "hatsushimo", "arma": "mitragliere_25", "portata_m": 1700, "efficacia": 0.08, "respiro": 2}
  ],
  "obiettivi": [
   {"id": "naufrago", "genere": "principale", "testo": "op10-s1.obiettivo.naufrago", "segna": [{"cosa": "yukikaze", "fino": "esca"}, {"cosa": "dumbo", "dopo": "esca"}], "riesce": {"tipo": "dopo", "innesco": "salvo", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "perso", "secondi": 0}},
@@ -90,7 +92,7 @@
   {"id": "chi_sei", "se": {"tipo": "dopo", "innesco": "salvo", "secondi": 6.5}, "allora": [{"tipo": "radio", "battuta": "op10-s1.radio.chi_sei"}]},
   {"id": "fine", "se": {"tipo": "dopo", "innesco": "chi_sei", "secondi": 4.5}, "allora": [{"tipo": "compito", "gruppo": "due", "compito": {"tipo": "segui", "capo": "giocatore", "scarto": [-60, 40, 10]}}]},
   {"id": "bucato", "se": {"tipo": "evento", "evento": "COLPO_NAVE", "chi": "dumbo", "almeno": 7}, "allora": [{"tipo": "radio", "battuta": "op10-s1.radio.bucato", "urgente": true}]},
-  {"id": "perso", "se": {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "COLPO_NAVE", "chi": "dumbo", "almeno": 120}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "salvo", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op10-s1.radio.perso", "da": "due", "urgente": true}]},
+  {"id": "perso", "se": {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "COLPO_NAVE", "chi": "dumbo", "almeno": 170}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "salvo", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op10-s1.radio.perso", "da": "due", "urgente": true}]},
   {"id": "in_coda", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "zero_a", "secondi": 4}, {"tipo": "inseguito", "chi": "giocatore", "da": ["a"], "entro_m": 520, "secondi": 2}]}, "ripete_ogni_s": 40, "volte": 2, "allora": [{"tipo": "radio", "battuta": "op10-s1.radio.in_coda", "da": "due", "urgente": true}]}
  ],
  "ripiego_modelli": {"yukikaze": "fubuki", "hatsushimo": "fubuki"},

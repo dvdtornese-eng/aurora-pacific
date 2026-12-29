@@ -22,10 +22,10 @@
   {"id": "tre_la", "tipo": "p47", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "normale", "obbedisce": false, "in_attesa": true, "pos": [-11554, 450, 2195], "rotta": 88, "velocita": 105, "compito": {"tipo": "segui", "capo": "giocatore", "scarto": [-150, -110, 30]}}
  ],
  "navi": [
-  {"id": "manila_bay", "tipo": "casablanca", "classe": "portaerei", "parte": "usa", "pos": [15500, 0, 2500], "rotta": 80, "nodi": 15, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "natoma_bay", "tipo": "casablanca", "classe": "portaerei", "parte": "usa", "pos": [14388, 0, 1376], "rotta": 80, "nodi": 15, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "davanti", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [16705, 0, 2998], "rotta": 80, "nodi": 15, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "sinistro", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [15396, 0, 183], "rotta": 80, "nodi": 15, "compito": {"tipo": "naviga", "schiva_m": 0}}
+  {"id": "manila_bay", "tipo": "casablanca", "classe": "portaerei", "parte": "usa", "pos": [15500, 0, 2500], "rotta": 80, "nodi": 15, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "natoma_bay", "tipo": "casablanca", "classe": "portaerei", "parte": "usa", "pos": [14388, 0, 1376], "rotta": 80, "nodi": 15, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "davanti", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [16705, 0, 2998], "rotta": 80, "nodi": 15, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "sinistro", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [15396, 0, 183], "rotta": 80, "nodi": 15, "compito": {"tipo": "naviga", "schiva_m": 900}}
  ],
  "bersagli": [],
  "contraerea": [

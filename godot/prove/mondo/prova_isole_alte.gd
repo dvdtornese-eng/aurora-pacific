@@ -451,7 +451,7 @@ func _dettaglio(area: Image) -> Vector2:
 	return Vector2(orlo, dentro) / (4.0 * (n - 1))
 
 
-## Dove nessuna zona dice altro la foresta è intera: i rumori che muovono gli orli delle radure non ne fanno nascere altre lontano.
+## Dove nessuna zona dice altro è quasi tutta foresta: dal 23/12 ci sono radure piccole (cuocitore, `strato_varieta`), mai una piana vuota.
 func _bosco(id: String, dati: String, m: Dictionary, dove: Rect2) -> void:
 	var maschera := Image.new()
 	maschera.load_webp_from_buffer(FileAccess.get_file_as_bytes(dati + "maschera_largo.webp"))
@@ -464,7 +464,7 @@ func _bosco(id: String, dati: String, m: Dictionary, dove: Rect2) -> void:
 			var y: int = int((dove.position.y - float(m["rettangolo"][1])) / passo) + j
 			pieni += int(maschera.get_pixel(x, y).g > 0.4)
 			conta += 1
-	verifica(pieni > 0.99 * conta, "%s: la foresta lontana dai campi è intera (%.3f)" % [id, float(pieni) / conta])
+	verifica(pieni > 0.93 * conta, "%s: la foresta lontana dai campi è intera, salvo poche radure (%.3f)" % [id, float(pieni) / conta])
 
 
 func _fondale(id: String, dati: String, m: Dictionary, info: Dictionary, attese: Dictionary) -> void:
@@ -509,10 +509,15 @@ func _piante(id: String, isole: Isole, dove: Dictionary) -> void:
 		if nome == "albero":
 			var elenco: Array = veg.piante_della_cella(mezzo)[&"albero"]
 			var a_sud: int = 0
+			var sud_in_tutto: int = 0
 			var parte: int = int(elenco.size() * 0.6)
-			for i: int in parte:
-				a_sud += 1 if (elenco[i][0] as Vector3).z > (mezzo.y + 0.6) * VegetazioneAlta.CELLA else 0
-			verifica(parte < 20 or a_sud > parte * 0.15, "%s: gli alberi disegnati da lontano riempiono tutta la cella (%d su %d in fondo)" % [id, a_sud, parte])
+			for i: int in elenco.size():
+				if (elenco[i][0] as Vector3).z > (mezzo.y + 0.6) * VegetazioneAlta.CELLA:
+					sud_in_tutto += 1
+					a_sud += int(i < parte)
+			# confronto con quanti ce ne sono davvero in fondo: dove c'è una radura sono pochi anche con tutti gli alberi
+			verifica(parte < 20 or a_sud * elenco.size() > sud_in_tutto * parte * 0.5,
+					"%s: gli alberi disegnati da lontano riempiono tutta la cella (%d in fondo, %d in tutto)" % [id, a_sud, sud_in_tutto])
 
 
 ## il difetto: nel browser i palmeti di Guadalcanal erano 1,9 milioni di triangoli, perché ogni palma fino a 450 m era un modello.

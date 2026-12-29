@@ -14,7 +14,7 @@ const CRUSCOTTO: String = "res://mezzi/materiali/cruscotto"
 ## la parte ferma al centro dell'elica, in parti del raggio
 const MOZZO: float = 0.16
 ## pezzi la cui ombra si nota solo da vicino e su uno schermo grande
-const PEZZI_FINI: Array[String] = ["Alettone", "Flap", "Freno", "Equilibratore", "Timone", "Elica", "Carrello", "Portello", "Torretta", "Canne", "Lontano"]
+const PEZZI_FINI: Array[String] = ["Alettone", "Flap", "Freno", "Equilibratore", "Timone", "Elica", "Carrello", "Portello", "Torretta", "Canne", "Vano", "Vano2", "Lontano"]
 
 static var _fatti: Dictionary[String, Material] = {}
 static var _neutra: ImageTexture
@@ -42,6 +42,11 @@ static func metti(radice: Node, scheda: SchedaMezzo, profilo: ProfiloGrafico, li
 				n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+## una sagoma senza il suo modello vicino si vede a ogni distanza
+static func sempre(radice: Node) -> void:
+	_distanze(radice, 0.0, 0.0)
+
+
 ## a quanti metri il modello da lontano prende il posto di quello vicino, su questo dispositivo. Una nave resta grande sullo schermo
 ## anche lontano: per lei l'accorciamento vale la metà
 static func stacco_di(scheda: SchedaMezzo, profilo: ProfiloGrafico) -> float:
@@ -63,6 +68,7 @@ static func _vesti(radice: Node, scheda: SchedaMezzo, livrea: String, telefono: 
 				var gira: float = mozzo_di(scheda) if String(n.name).begins_with("Elica") else 0.0
 				var pelle: ShaderMaterial = _vernice(base_immagini(scheda, nome), livrea, telefono, rilievo_mezzo, gira, al_chiuso) as ShaderMaterial
 				pelle.set_shader_parameter(&"lustro", 1.0 if scheda.categoria == &"aereo" else 0.0)
+				pelle.set_shader_parameter(&"strumenti", 1.0 if nome == "cruscotto" else 0.0)    # le lancette sul disegno
 				n.set_surface_override_material(i, pelle)
 
 
@@ -150,7 +156,7 @@ static func _al_chiuso(s: Shader) -> Shader:
 	var chiave: String = s.resource_path
 	if not _chiusi.has(chiave):
 		var c: Shader = Shader.new()
-		c.code = s.code.replace("CURRENT_RENDERER == RENDERER_COMPATIBILITY", "0").replace("#ifdef NEL_BROWSER", "#if 0")
+		c.code = s.code.replace("CURRENT_RENDERER == RENDERER_COMPATIBILITY", "0").replace("#ifdef NEL_BROWSER", "#if 0").replace("#ifdef AL_CHIUSO", "#if 1")
 		_chiusi[chiave] = c
 	return _chiusi[chiave]
 
@@ -166,7 +172,7 @@ static func _vernice(base: String, livrea: String, telefono: bool, rilievo_mezzo
 		m.shader = _al_chiuso(m.shader)
 	if mozzo > 0.0:
 		m.set_shader_parameter(&"mozzo", mozzo)
-	var tinta: Texture2D = _immagine(base + "_" + livrea + "_colore", telefono) if _ha(base, livrea) else null
+	var tinta: Texture2D = _immagine(base + "_" + livrea + "_colore", telefono, true) if livrea != "" else null
 	if tinta == null:                                                  # una livrea che questo modello non ha: si vede quella di serie
 		tinta = _immagine(base + "_colore", telefono)
 	if tinta == null:
@@ -180,23 +186,25 @@ static func _vernice(base: String, livrea: String, telefono: bool, rilievo_mezzo
 
 
 ## prima quella giusta per il dispositivo, poi l'altra: l'app per iPhone porta con sé solo quelle da telefono (147 MB in meno), e le
-## immagini piccole esistono in una misura sola. Vuota se non c'è
-## nel browser una livrea è un pacchetto a parte: se non è arrivata, o è stata lasciata per far posto, si veste quella di serie
-static func _ha(base: String, livrea: String) -> bool:
-	return livrea != "" and not Pacchetti.deve_arrivare("%s_%s_colore.webp" % [base, livrea])
-
-
-static func _quale(via: String, a_meta: bool) -> String:
-	for piccola: bool in [a_meta, not a_meta]:
-		var f: String = via + ("_telefono.webp" if piccola else ".webp")
-		if ResourceLoader.exists(f):
+## immagini piccole esistono in una misura sola. Nel browser le immagini di un mezzo sono un pacchetto a parte: se le piene non sono
+## arrivate (o sono state lasciate per far posto) si prende il gemello ridotto, che ai telefoni basta per i mezzi degli altri. Vuota se
+## non c'è. `solo_arrivate` è per le livree: il loro pacchetto può mancare del tutto, e allora si veste quella di serie
+static func _quale(via: String, a_meta: bool, solo_arrivate: bool = false) -> String:
+	var misure: Array = ["_telefono.webp", ".webp"] if a_meta else [".webp", "_telefono.webp"]
+	for coda: String in misure + ["_ridotte.webp"]:
+		var f: String = via + coda
+		if not Pacchetti.deve_arrivare(f) and ResourceLoader.exists(f):
 			return f
+	if not solo_arrivate:                  # dove il gioco è intero, e nelle prove: il file c'è anche se la pagina finta non l'ha «portato»
+		for coda: String in misure:
+			if ResourceLoader.exists(via + coda):
+				return via + coda
 	return ""
 
 
 ## null se non c'è: lo shader ha un suo valore neutro
-static func _immagine(via: String, a_meta: bool) -> Texture2D:
-	var f: String = _quale(via, a_meta)
+static func _immagine(via: String, a_meta: bool, solo_arrivate: bool = false) -> Texture2D:
+	var f: String = _quale(via, a_meta, solo_arrivate)
 	return load(f) as Texture2D if f != "" else null
 
 
@@ -207,7 +215,7 @@ static func immagini(scheda: SchedaMezzo, profilo: ProfiloGrafico, livrea: Strin
 	var t: PackedStringArray = []
 	for nome: String in ["vernice", "lontano"] + (scheda.grezza.get("materiali", []) as Array):
 		var base: String = base_immagini(scheda, nome)
-		var tinta: String = _quale(base + "_" + livrea + "_colore", telefono) if _ha(base, livrea) else ""
+		var tinta: String = _quale(base + "_" + livrea + "_colore", telefono, true) if livrea != "" else ""
 		for f: String in [tinta if tinta != "" else _quale(base + "_colore", telefono), _quale(base + "_orm", rilievo_mezzo), _quale(base + "_normali", rilievo_mezzo)]:
 			if f != "" and not f in t:
 				t.append(f)

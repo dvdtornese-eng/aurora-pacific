@@ -24,7 +24,7 @@
  "navi": [
   {"id": "hitachi", "tipo": "trasporto", "classe": "trasporto", "parte": "giappone", "pos": [15000, 0, -900], "rotta": 40, "nodi": 0, "compito": {"tipo": "naviga", "schiva_m": 0}},
   {"id": "kisaragi", "tipo": "trasporto", "classe": "trasporto", "parte": "giappone", "pos": [16100, 0, -1500], "rotta": 55, "nodi": 0, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "scorta", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [15900, 0, 300], "rotta": 70, "nodi": 6, "compito": {"tipo": "naviga", "schiva_m": 0}}
+  {"id": "scorta", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [15900, 0, 300], "rotta": 70, "nodi": 6, "compito": {"tipo": "naviga", "schiva_m": 900}}
  ],
  "bersagli": [],
  "contraerea": [

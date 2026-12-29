@@ -31,6 +31,7 @@ global uniform vec4 nuvole_ombra_rettangolo;                             // x0, 
 // forma della tabella: le stesse costanti stanno in cielo/cuoci/atmosfera.py
 #define ARIA_LUT_DIM vec3(64.0, 64.0, 32.0)
 const float ARIA_DENSITA = 4.5e-5;      // estinzione per metro al livello del mare (cielo.gd usa gli stessi due numeri)
+const float ARIA_DALL_ALTO = 0.62;       // quota della densità vista da 4800 m in su, con il bel tempo
 const float ARIA_LIMPIDA = 0.6;         // quota della densità nei primi chilometri, con il bel tempo
 const float ARIA_SOLE_A0 = -0.890601;   // atan(4 · sin(-18°))
 const float ARIA_SOLE_A1 = 1.325818;    // atan(4)
@@ -169,7 +170,9 @@ vec4 aria_coperta(vec3 punto, vec3 camera, float minimo) {
 	// con il bel tempo i primi chilometri sono più limpidi (i colori di isole e navi non si devono lavare); da 35 km in
 	// poi la densità è piena, così l'orizzonte resta fuso col cielo
 	float limpido = mix(mix(ARIA_LIMPIDA, 1.0, tempesta), 1.0, smoothstep(6000.0, 35000.0, d));
-	float a = max(clamp(1.0 - exp(-d * medio * ARIA_DENSITA * limpido * nebbia_densita), 0.0, 1.0), minimo);
+	// dall'alto si guarda attraverso aria più asciutta: a 5000 m le isole non devono sbiadire nel bianco
+	float alta = mix(mix(1.0, ARIA_DALL_ALTO, smoothstep(1800.0, 4800.0, camera.y)), 1.0, tempesta);
+	float a = max(clamp(1.0 - exp(-d * medio * ARIA_DENSITA * limpido * alta * nebbia_densita), 0.0, 1.0), minimo);
 	// da vicino si guarda un filo sopra l'orizzonte; dove l'aria copre tutto, il cielo che sta proprio lì
 	vec3 verso = normalize(vec3(dir.x, max(dir.y, 0.015 * (1.0 - a)), dir.z));
 	vec3 c = cielo_colore(verso);

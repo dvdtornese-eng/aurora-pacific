@@ -86,6 +86,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import base as B  # noqa: E402
 import cruscotto  # noqa: E402
 import torrette  # noqa: E402
+import vano  # noqa: E402
 import forma  # noqa: E402
 import livrea as L  # noqa: E402
 import prepara_aereo as P  # noqa: E402
@@ -1110,6 +1111,7 @@ def main():
     s = scrivi_scheda(fuori, r, finali, lont, lato)
     cruscotto.applica(fuori, r)
     torrette.applica(fuori / f'{nome}.glb', nome)   # le postazioni di torrette.json girano nel gioco
+    vano.applica(fuori / f'{nome}.glb', nome)       # e il vano bombe di vano.json si apre
     B.di('fatto', s['triangoli'], s['misure'], s['scatola'])
 
 

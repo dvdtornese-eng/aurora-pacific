@@ -169,6 +169,7 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `controlla-buchi.mjs` — Controllo di build: niente buchi negli elenchi.
 - `controlla-claude-md.mjs` — Controllo di build: i CLAUDE.md, gli agenti e REGOLE-AGENTI.md pesano al massimo 4096 byte (18/12); sopra il tetto la build si ferma.
 - `controlla-conflitti.mjs` — Controllo di build e di push: niente segni di conflitto lasciati nei file e niente numeri doppi nel registro d
+- `controlla-licenze.mjs` — Controllo di build: niente file che non si possono ripubblicare (Pixabay, M71) e fonti libere per suoni e musica di volo.
 - `controlla-lingua.mjs` — Controllo delle lingue (16/12, nella build dal 18/12): FERMA la build se una lingua ha frasi senza traduzione o chiavi che mancano, se la lingua non è collegata al gioco, se il font giapponese non ha un carattere dei dizionari ja o se le etichette della mappa non vanno a capo.
 - `controlla-glb-dist.mjs` — Aurora Squadron: Pacific 1942 — controlla i modelli CHE ARRIVANO ONLINE (dist/), dopo vite build: identici al sorgente, senza decoder mancanti, solo lo «spegnitore» come sw.js (18/12).
 - `controlla-origine-modelli.mjs` — Aurora Squadron: Pacific 1942 — fissa DA DOVE viene ogni .glb (Meshy di Davide, terzi, misto, nostro) con impronta sha256 in `origine-modelli.json`: un modello cambiato o costruito a codice al posto di uno di Meshy ferma la build (18/12).
@@ -237,6 +238,7 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 ## suoni (2)
 
 - `suoni-gioco.py` — Prepara la banca dei suoni registrati del GIOCO (15/12, «spari ed effetti fanno pena»: prompt approvato da Dav
+- `musiche-libere.py` — Rifà la musica di volo e quella del trailer dai brani CC BY di Kevin MacLeod del gioco Godot.
 - `suoni-trailer.py` — Prepara i suoni registrati del trailer d'apertura (giro 3, 10/12).
 
 ## aereo (1)

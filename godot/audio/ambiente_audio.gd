@@ -36,8 +36,15 @@ func aggiorna(partita: Partita, ascolto: Vector3, dentro: float) -> void:
 	var quota: float = ascolto.y - partita.mondo.quota_suolo(ascolto.x, ascolto.z)
 	strati[&"mare"].regola(pool, clampf(1.0 - quota / 180.0, 0.0, 1.0))
 	_nave(partita.navi, ascolto)
-	for id: int in brucia.keys() + _fuochi.keys():
-		var m: Mezzo = partita.mezzo(id)
+	var accesi: Array = brucia.keys()
+	for id: int in _fuochi.keys():
+		if not brucia.has(id):          # chi brucia ancora è già in elenco: una volta sola
+			accesi.append(id)
+	var per_id: Dictionary[int, Mezzo] = {}
+	if not accesi.is_empty():
+		per_id = partita.per_id()
+	for id: int in accesi:
+		var m: Mezzo = per_id.get(id)
 		var si: bool = m != null and brucia.has(id) and m != a
 		if si and not _fuochi.has(id):
 			_fuochi[id] = StratoAudio.new(tab.scheda(&"fuoco"), true)

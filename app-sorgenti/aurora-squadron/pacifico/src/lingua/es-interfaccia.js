@@ -261,10 +261,14 @@ export default {
   '); palms: our own. Cockpit views of the P-51D, P-47, F4U Corsair, P-38, TBF Avenger, SBD Dauntless, A6M, the Rustwing Relic and the Japanese Fighter: our own, modelled and rendered in':
     '); palmeras: propias. Cabinas del P-51D, P-47, F4U Corsair, P-38, TBF Avenger, SBD Dauntless, A6M, del Rustwing Relic y del caza japonés: propias, modeladas y renderizadas con',
   '. Real relief of Kauai, Oahu and Ua Pou:': '. Relieve real de Kauai, Oahu y Ua Pou:',
-  '(Tilezen); United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey; Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Music: tracks by senormusica81, Cyberwave Orchestra, ElectroAnimals, PlaylistSons, MuzaProduction, APALONBeats, AtlasAudio, DennisH18, India_Happy, NastelBom, PaulYudin, rinesh_3031, The_Mountain, ViacheslavStarostin and YevhenAstafiev on':
-    '(Tilezen); datos de terreno United States 3DEP (antes NED) y globales GMTED2010 y SRTM cortesía del U.S. Geological Survey; datos de terreno globales ETOPO1 de la U.S. National Oceanic and Atmospheric Administration. Música: pistas de senormusica81, Cyberwave Orchestra, ElectroAnimals, PlaylistSons, MuzaProduction, APALONBeats, AtlasAudio, DennisH18, India_Happy, NastelBom, PaulYudin, rinesh_3031, The_Mountain, ViacheslavStarostin y YevhenAstafiev en',
-  '). In-game sounds (machine guns, engines, fly-bys, explosions, anti-aircraft fire, radio, air-raid siren, jeeps, takeoffs): recordings by DRAGON-STUDIO, ya_dmutro, imagne_impossible, designerschoice, SoundReality, AppleHillStudios, u_wxn5lzrjy3, PicassoCT, beerbelly38, Snipperbes, SoundsExciting, KIZILSUNGUR, Sunfire61, HeyHar, PWLPL and ScottishPerson on':
-    '). Sonidos del juego (ametralladoras, motores, pasadas, explosiones, fuego antiaéreo, radio, sirena antiaérea, jeeps, despegues): grabaciones de DRAGON-STUDIO, ya_dmutro, imagne_impossible, designerschoice, SoundReality, AppleHillStudios, u_wxn5lzrjy3, PicassoCT, beerbelly38, Snipperbes, SoundsExciting, KIZILSUNGUR, Sunfire61, HeyHar, PWLPL y ScottishPerson en',
+  '(Tilezen); United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey; Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Flight and intro trailer music:':
+    '(Tilezen); datos de terreno United States 3DEP (antes NED) y globales GMTED2010 y SRTM cortesía del U.S. Geological Survey; datos de terreno globales ETOPO1 de la U.S. National Oceanic and Atmospheric Administration. Música de vuelo y del tráiler:',
+  ', cut and looped. In-game sounds (machine guns, engines, fly-bys, explosions, anti-aircraft fire, air-raid siren, vehicles, takeoffs): USC Optical Sound Effects Library (':
+    ', recortadas y en bucle. Sonidos del juego (ametralladoras, motores, pasadas, explosiones, fuego antiaéreo, sirena antiaérea, vehículos, despegues): USC Optical Sound Effects Library (',
+  ') and recordings by craigsmith, squashy555 and beerbelly38 on': ') y grabaciones de craigsmith, squashy555 y beerbelly38 en',
+  '. Radio distress call: voice synthesized with': '. Llamada de auxilio por radio: voz sintetizada con',
+  'Exciting Trailer': 'Exciting Trailer',
+  'Internet Archive': 'Internet Archive',
   '). Intro trailer sounds (engines, guns, flak, explosions, sea, wind, siren, radio): recordings by craigsmith, squashy555, beerbelly38 and qubodup on':
     '). Sonidos del tráiler de la intro (motores, armas, flak, explosiones, mar, viento, sirena, radio): grabaciones de craigsmith, squashy555, beerbelly38 y qubodup en',
   ', released under': ', publicadas bajo',

@@ -24,6 +24,9 @@ static func missione(id: StringName, scelte: Dictionary = {}) -> Dictionary:
 		ModoSopravvivenza.scelte_del_giorno(s)
 	if int(s.get("seme", 0)) == 0:
 		s["seme"] = (randi() & 0x7fffffff) + 1
+		if id == &"atollo" and not s.has("mano"):      # una battaglia nuova: altri tipi di aerei rispetto a quella di prima
+			s["mano"] = int(Impostazioni.leggi("gioco/mano_battaglia"))
+			Impostazioni.scrivi("gioco/mano_battaglia", (int(s["mano"]) + 1) % 10000)
 	if not FileAccess.file_exists("res://dati/aerei/%s.json" % s.get("aereo", "")):
 		s["aereo"] = RISERVA
 		s["livrea"] = ""

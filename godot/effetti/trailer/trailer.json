@@ -23,11 +23,11 @@
   },
   {
    "nome": "Il pilota", "da": 2.2, "a": 3.96,
-   "si_vede": "Il pilota gira la testa e guarda verso il sole. Le mani restano ferme.",
+   "si_vede": "Il pilota gira la testa, guarda verso il sole e parla al gregario. Le mani restano ferme.",
    "si_gira": "Primo piano agganciato all'aereo, che si inclina con lui; dietro, il gregario.",
    "suoni": [ { "suono": "cabina", "t": 0, "lungo": 1.76, "forza": 0.7 }, { "suono": "sale", "t": 0.86, "lungo": 0.9, "forza": 0.3 } ],
    "aerei": [
-    { "id": 1, "tipo": "protagonista", "prua": 20, "vel": 118, "piega": [[0.5, 0], [1.9, 10]], "passa": [3700, 1520, -3000], "guarda": "sole", "guarda_da": 0.35 },
+    { "id": 1, "tipo": "protagonista", "prua": 20, "vel": 118, "piega": [[0.5, 0], [1.9, 10]], "passa": [3700, 1520, -3000], "guarda": "sole", "guarda_da": 0.35, "parla": "op1-s1_briefing", "parla_frase": 4, "parla_da": 0.2 },
     { "id": 2, "tipo": "protagonista", "segue": 1, "posto": [-16, 0.5, 12], "ritardo": 0.25 }
    ],
    "camera": { "chi": 1, "telaio": "aereo", "dagli_occhi": true, "da": [[0, [1.92, 0.2, 0.0]], [1.8, [1.72, 0.22, -0.62]]], "guarda": [0, -0.06, -0.1], "campo": 24, "mano": 0.35, "morbida": 0.05, "vicino": 0.05 },

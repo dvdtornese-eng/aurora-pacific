@@ -10,7 +10,7 @@ const NOMI: Dictionary[StringName, Array] = {
 	&"giu": ["", "A", "B"], &"destra": ["", "B", "A"], &"sinistra": ["", "X", "Y"], &"su": ["", "Y", "X"],
 	&"l1": ["L1", "LB", "L"], &"r1": ["R1", "RB", "R"], &"l2": ["L2", "LT", "ZL"], &"r2": ["R2", "RT", "ZR"],
 	&"l3": ["L3", "LS", "LS"], &"r3": ["R3", "RS", "RS"], &"start": ["OPTIONS", "MENU", "+"], &"indietro": ["CREATE", "VIEW", "-"],
-	&"levetta_sx": ["L", "L", "L"], &"levetta_dx": ["R", "R", "R"], &"croce_su": ["", "", ""], &"croce_giu": ["", "", ""], &"croce": ["", "", ""],
+	&"levetta_sx": ["L", "L", "L"], &"levetta_dx": ["R", "R", "R"], &"croce_su": ["", "", ""], &"croce_giu": ["", "", ""], &"croce_dx": ["", "", ""], &"croce": ["", "", ""],
 }
 const LATO: float = 30.0              ## punti
 
@@ -55,13 +55,14 @@ func _draw() -> void:
 	var r: float = LATO * 0.5 * _p - _p
 	var tratto: float = 2.0 * _p
 	var nome: String = NOMI[quale][marca]
-	if quale in [&"croce_su", &"croce_giu", &"croce"]:
+	if quale in [&"croce_su", &"croce_giu", &"croce_dx", &"croce"]:
 		var b: float = r * 0.36
 		draw_colored_polygon(PackedVector2Array([c + Vector2(-b, -r), c + Vector2(b, -r), c + Vector2(b, -b), c + Vector2(r, -b), c + Vector2(r, b),
 			c + Vector2(b, b), c + Vector2(b, r), c + Vector2(-b, r), c + Vector2(-b, b), c + Vector2(-r, b), c + Vector2(-r, -b), c + Vector2(-b, -b)]), Color(TemaUI.CARTA, 0.35))
-		if quale == &"croce_su":
+		if quale == &"croce_su":      # lo sgancio: in su o a sinistra
 			draw_rect(Rect2(c + Vector2(-b, -r), Vector2(b * 2.0, r - b)), TemaUI.AMBRA)
 			draw_rect(Rect2(c + Vector2(-r, -b), Vector2(r - b, b * 2.0)), TemaUI.AMBRA)
+		elif quale == &"croce_dx":
 			draw_rect(Rect2(c + Vector2(b, -b), Vector2(r - b, b * 2.0)), TemaUI.AMBRA)
 		elif quale == &"croce_giu":
 			draw_rect(Rect2(c + Vector2(-b, b), Vector2(b * 2.0, r - b)), TemaUI.AMBRA)

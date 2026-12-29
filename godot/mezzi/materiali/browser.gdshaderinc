@@ -15,6 +15,8 @@
 // Controllo: prove/modelli/prova_vernice.gd. Taratura (confronto con Mobile): strumenti/modelli/tara_browser.sh
 #ifndef BROWSER_INCLUSO
 #define BROWSER_INCLUSO
+// 1 sugli aerei, 0 su navi e mezzi (Vestito): dice chi ha il tetto allo specchio del sole
+uniform float lustro : hint_range(0.0, 2.0) = 1.0;
 #ifdef NEL_BROWSER
 
 // quanto il cielo di Godot (che lo campiona tutto) è più forte dei tre punti letti qui: tarato con strumenti/modelli/tara_browser.sh
@@ -23,10 +25,9 @@ const float BROWSER_BASSO = 0.42;                        // col sole basso i tre
 const vec3 BROWSER_MARE = vec3(0.70, 0.85, 0.75);       // la luce che torna su dal mare: più di cielo.gdshader, che Godot sfuma col cielo
 const float BROWSER_AO_SOLE = 0.15;    // quanto l'occlusione cotta scurisce anche il sole (come AO_LIGHT_AFFECT)
 
-// il lampo del sole sulla lamiera: stretto, sopra il riflesso largo della vernice. 1 sugli aerei, 0 su navi e mezzi (Vestito)
-uniform float lustro : hint_range(0.0, 2.0) = 1.0;
-const float LUSTRO_VERNICE = 0.34;                       // quanto del sole torna nel punto a specchio, su vernice e su metallo nudo
-const float LUSTRO_METALLO = 0.95;
+// lo specchio del sole su un aereo: col sole basso davanti faceva bianche le ali intere. Si piega verso un tetto (luce lineare)
+const float TETTO_SOLE_VERNICE = 0.12;
+const float TETTO_SOLE_METALLO = 0.6;
 
 varying vec3 v_cielo_su;               // il cielo sopra e il mare sotto, per i riflessi
 varying vec3 v_cielo_giu;
@@ -60,10 +61,29 @@ vec3 browser_intorno() {
 	return mix(cielo_colore(normalize(vec3(-sole.z, 0.0, sole.x) + vec3(1e-5, 0.3, 0.0))), cielo_colore(normalize(vec3(sole.x, 0.0, sole.z) + vec3(1e-5, 0.3, 0.0))), 0.33);
 }
 
+// Lo zenit e l'orizzonte medio sono uguali per tutti i vertici del fotogramma: il processore li scrive in due puntini (Cielo, con
+// mezzi/materiali/cielo_medio.gd) e a ogni vertice si risparmiano tre letture del cielo. Senza (immagine di ripiego 4x4: ferite,
+// rottami, scritte, o niente cielo montato) si calcolano qui come prima
+uniform sampler2D cielo_medio : hint_default_black, filter_nearest, repeat_disable;
+
+vec3 browser_zenit() {
+	if (textureSize(cielo_medio, 0).x == 2) {
+		return texelFetch(cielo_medio, ivec2(0, 0), 0).rgb;
+	}
+	return cielo_colore(vec3(0.0, 1.0, 0.0));
+}
+
+vec3 browser_orizzonte() {
+	if (textureSize(cielo_medio, 0).x == 2) {
+		return texelFetch(cielo_medio, ivec2(1, 0), 0).rgb;
+	}
+	return browser_intorno();
+}
+
 // le varying si possono scrivere solo dentro vertex() e fragment(): queste sono macro
 #define BROWSER_VERTICE(normale_mondo) \
-	v_cielo_su = cielo_colore(vec3(0.0, 1.0, 0.0)); \
-	v_cielo_giu = browser_intorno(); \
+	v_cielo_su = browser_zenit(); \
+	v_cielo_giu = browser_orizzonte(); \
 	v_cielo_qui = browser_cielo(normalize(normale_mondo), v_cielo_su, v_cielo_giu); \
 	v_cielo_su = browser_ambiente(mix(v_cielo_su, v_cielo_giu, 0.5), true); \
 	v_cielo_giu = browser_ambiente(v_cielo_giu * BROWSER_MARE, true);
@@ -101,11 +121,9 @@ vec3 browser_luce(vec3 colore_vero, vec3 n, vec3 l, vec3 v, float ruvido, float 
 	float vis = 0.5 / max(mix(2.0 * nl * nv, nl + nv, a), 1e-4);
 	vec3 f0 = mix(vec3(0.04), colore_vero, metallo);
 	vec3 f = f0 + (clamp(50.0 * f0.g, metallo, 1.0) - f0) * pow(1.0 - lh, 5.0);
-	vec3 luce = (colore_vero * (1.0 - metallo) * burley + min(d * vis, 8.0) * f * quanto_specchio) * nl * arriva;
-	// un nocciolo stretto e un alone: la lamiera curva lo fa correre lungo fusoliera e ali quando l'aereo vira
-	float lampo = (pow(nh, 120.0) + 0.06 * pow(nh, 20.0)) * mix(LUSTRO_VERNICE, LUSTRO_METALLO, metallo) * lustro * smoothstep(0.0, 0.2, nl) * riempie.a;
-	lampo *= 1.0 - smoothstep(0.65, 0.95, ruvido);          // gomme, tela e nero opaco non luccicano
-	luce += mix(vec3(1.0), colore_vero, metallo * 0.6) * lampo * arriva;
+	vec3 specchio_sole = min(d * vis, 8.0) * f * quanto_specchio * nl * arriva;
+	specchio_sole /= 1.0 + min(lustro, 1.0) * dot(specchio_sole, vec3(0.21, 0.72, 0.07)) / mix(TETTO_SOLE_VERNICE, TETTO_SOLE_METALLO, metallo);
+	vec3 luce = colore_vero * (1.0 - metallo) * burley * nl * arriva + specchio_sole;
 	return luce_tutta(luce * mix(1.0, riempie.a, BROWSER_AO_SOLE), l, vista, riempie.rgb, aria);
 }
 #endif

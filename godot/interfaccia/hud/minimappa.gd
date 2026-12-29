@@ -1,16 +1,18 @@
 extends "res://interfaccia/hud/pezzo.gd"
 ## La carta tonda, muso in su, col terreno sotto (isole, bassi fondali, monti, piste; Davide, 23/12). Gli stessi segni che in volo: rombo
-## rosso agli avversari (giallo quelli da colpire), quadrato blu agli amici, più grandi le navi; un anello ambra chi non è ancora
+## rosso agli avversari (più grande quello da colpire), quadrato blu agli amici, più grandi le navi; un anello chiaro chi non è ancora
 ## riconosciuto. I contatti più lontani stanno sul bordo.
 ## Attorno, come sul cruscotto, stanno attaccati i tre quadranti: toccandola si ingrandiscono tutti insieme (`HudVolo.ingrandisci`).
 
 enum { NEMICO, AMICO, BERSAGLIO, IGNOTO }  ## di chi è un contatto; il genere (aereo, nave, a terra) sta in z / DI_CHI
 const DI_CHI: int = 4
+const A_COLPIRE: float = 1.45  ## quanto è più grande sulla carta il nemico che la missione dice di colpire
 const PORTATA: float = 4000.0            ## metri dal centro al bordo, carta piccola
 const PORTATA_GRANDE: float = 10000.0    ## ingrandita si vede più lontano: l'isola intera, non solo l'acqua sotto
 const Rilievo := preload("res://interfaccia/hud/rilievo.gdshader")
 
 var contatti: PackedVector3Array = PackedVector3Array()   ## x destra e y avanti in raggi, z = 0 nemico, 1 amico, 2 da colpire (più NAVE o TERRA), 3 non si sa ancora
+var lettere: PackedVector3Array = PackedVector3Array()    ## gli obiettivi A-D: x e y come i contatti, z = lettera (0 = A), +8 nemico, +16 il più vicino al compito
 var nord: float = 0.0                                     ## angolo del nord sulla carta, rad in senso orario dall'alto
 var ago: float = -1.0       ## la bussola: secondi da quando si è rotta; < 0 = sana (lo schermo è `guasto`)
 var portata: float = PORTATA
@@ -65,6 +67,14 @@ func metti_mappa(g: GrigliaQuote, mappa: Dictionary) -> void:
 
 func con_mappa() -> bool:
 	return _con_mappa
+
+
+## le isole attorno alla mappa, sopra il terreno di `metti_mappa` (null = nessuna)
+func metti_contorno(g: GrigliaQuote) -> void:
+	var m: ShaderMaterial = terra.material as ShaderMaterial
+	m.set_shader_parameter(&"quote2", g.texture(true) if g != null else null)
+	m.set_shader_parameter(&"area2", g.rettangolo() if g != null else Vector4.ZERO)
+	m.set_shader_parameter(&"scala2", Vector2(g.quota_min, g.quota_max - g.quota_min) if g != null else Vector2.ZERO)
 
 
 ## dove si è e dove si ha il muso (x, z): il terreno gira e scorre sotto
@@ -129,6 +139,13 @@ func metti(c: PackedVector3Array, n: float) -> void:
 	if c != contatti or n != nord:
 		contatti = c.duplicate()
 		nord = n
+		queue_redraw()
+
+
+## le lettere degli obiettivi, le stesse che si vedono in volo (Davide, 23/12: sulla mappa gli stessi segni)
+func metti_lettere(l: PackedVector3Array) -> void:
+	if guasto < 0.0 and l != lettere:
+		lettere = l.duplicate()
 		queue_redraw()
 
 
@@ -219,6 +236,8 @@ func cataloga() -> void:
 	_ago(r)
 	crepe_figura(r)
 	tela.parola(_nome_del_nord(), 11, TemaUI.titoli(), true)
+	for l: String in ["A", "B", "C", "D"]:
+		tela.parola(l, 10, TemaUI.titoli(), true)
 
 
 func _draw() -> void:
@@ -235,14 +254,19 @@ func _draw() -> void:
 	for capi: PackedVector2Array in piste:
 		_pista(c, r, capi[0], capi[1])
 	var s: float = _misura_segni()
-	var colori: Array[Color] = [TemaUI.nemico(), TemaUI.amico(), TemaUI.bersaglio()]
+	var colori: Array[Color] = [TemaUI.nemico(), TemaUI.amico(), TemaUI.nemico()]   # chi va colpito è rosso anche lui: lo dice la misura
 	for v: Vector3 in contatti:
 		var p: Vector2 = c + Vector2(v.x, -v.y).limit_length(0.92) * r
 		var chi: int = int(v.z) % DI_CHI
 		if chi == IGNOTO:
-			timbro(_ignoto(s), p, AMBRA)
+			timbro(_ignoto(s), p, CREMA)
 		else:
-			timbro(_contatto(chi == AMICO, _grande(int(v.z) / DI_CHI)), p, colori[chi])
+			timbro(_contatto(chi == AMICO, _grande(int(v.z) / DI_CHI) * (A_COLPIRE if chi == BERSAGLIO else 1.0)), p, colori[chi])
+	for v: Vector3 in lettere:
+		var p: Vector2 = c + Vector2(v.x, -v.y).limit_length(0.8) * r     # fuori portata sta sul bordo, dalla parte sua
+		var come: int = int(v.z)
+		barra(Rect2(p - Vector2(6, 6), Vector2(12, 12)), Color(TemaUI.nemico() if come & 8 else TemaUI.amico(), 0.95 if come & 16 else 0.7))
+		parola(char(65 + (come & 7)), p, 10, CREMA)
 	timbro(_punta(s * 1.5), c)
 	if ago >= 0.0:
 		girato(_ago(r), c, nord + 0.7)

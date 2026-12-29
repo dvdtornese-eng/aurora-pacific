@@ -118,6 +118,7 @@ func imposta_esito(p: Partita) -> void:
 		dati["stelle"] = [true, false, false]
 	dati.merge(_resoconto, true)
 	dati["dati_missione"] = missione
+	dati["asso"] = AssiNemici.preso(p)
 	rapporto = Archivio.fine_missione(dati)
 	if id == "sopravvivenza":
 		_conta_le_ondate(p)
@@ -192,6 +193,16 @@ func _dietro(si: bool) -> void:
 	tasto_menu.visible = si and _letto
 	tasto_riprova.visible = si and _letto
 	tasto_avanti.visible = si and _letto and _prossima != &""
+
+
+## sopra c'è il foglio: Options non deve far partire niente di coperto
+func _tasto_di_start() -> Button:
+	return null if foglio.visible else _principale()
+
+
+## col foglio dei dettagli aperto si scorre quello
+func _da_scorrere() -> ScrollContainer:
+	return _foglio_scorri if foglio.visible else _scorri
 
 
 ## Esc o «indietro» del controller chiude prima il foglio
@@ -363,6 +374,8 @@ func _premi() -> PackedStringArray:
 		r.append(Traduzioni.t("Promoted to {}.", [RegoleCarriera.NOMI_GRADO[rapporto["promozione"]]]))
 	for m: String in rapporto.get("medaglie", []):
 		r.append(Traduzioni.t("Medal: {}.", [RegoleCarriera.NOMI_MEDAGLIA[m]]))
+	if str(rapporto.get("asso", "")) != "":
+		r.append(Traduzioni.t("Ace shot down: {}. New emblem in the workshop.", [rapporto["asso"]]))
 	for a: String in rapporto.get("aerei", []):
 		var s: SchedaMezzo = CatalogoHangar.scheda(StringName(a))
 		r.append(Traduzioni.t("{}: now in the workshop", [s.nome if s != null else a.to_upper()]))

@@ -289,13 +289,19 @@ func prova_stati_e_avvisi() -> void:
 	uguale(f.tentativi, 1, "riprova")
 	f.passa(ServizioConto.Stato.CONNESSO)
 	uguale([s._stato.text, s._riprova.visible, s._piede.text], ["La carriera è salvata nel tuo account.", false, "CHIUDI"], "a posto")
-	for cosa: String in ["riserva", "persa", "futura", "non_salvata"]:
+	for cosa: String in ["riserva", "persa", "futura", "non_salvata", "non_uscito"]:
 		f.cosa_avvisa = cosa
 		f.carriera_cambiata.emit()
 		verifica(s._avviso.visible and s._avviso.text.length() > 20, "avviso «%s»: %s" % [cosa, s._avviso.text])
 	Traduzioni.imposta("de")
 	await fotogrammi(2)
 	uguale(s._esci.text, "ABMELDEN", "cambio di lingua a schermata aperta")
+	Traduzioni.imposta("it")
+	f.cosa_avvisa = ""
+	f.dentro = false
+	f.passa(ServizioConto.Stato.ERRORE)
+	await fotogrammi(2)
+	verifica(s._spiega.text.begins_with("Non c’è connessione"), "senza linea non si dice «sessione scaduta»: %s" % s._spiega.text)
 	await _smonta()
 
 

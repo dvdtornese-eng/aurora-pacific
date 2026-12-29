@@ -21,7 +21,7 @@ var _terra: PackedByteArray = []       ## 1 = in quella casella c'è terra davve
 
 
 static func di(mondo: MondoSim, centro: Vector3, raggio: float) -> RotteMare:
-	var chiave: String = "%s %.0f %.0f %.0f" % [mondo.mappa.get("id", ""), centro.x, centro.z, raggio]
+	var chiave: String = "%s %s %.0f %.0f %.0f" % [mondo.mappa.get("id", ""), mondo.mappa.get("contorno", ""), centro.x, centro.z, raggio]
 	if not _fatte.has(chiave):
 		_fatte.clear()                       # una sola in memoria: si gioca una partita per volta
 		var r: RotteMare = RotteMare.new()

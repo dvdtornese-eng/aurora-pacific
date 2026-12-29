@@ -169,6 +169,7 @@ orizzontale 844×390, PC 1280×720. Il telefono vero lo prova solo Davide.
    Ogni nemico ha la barra della vita, navi lente ad affondare, Zero duri ed evasivi, isole di sfondo oltre il muro dell'arena.
 6. Musica: non cambiare i brani se non lo chiede lui. Dal 14/12 ne ha chiesti di nuovi (cartella Pixabay): volo = 16 brani adattivi,
    il menu tiene i 3 brani di MacLeod. L'audio nuovo **non lo ha convinto del tutto** (§8).
+   Dal 23/12 (scelta sua) i file Pixabay non ci sono più: vedi `CREDITS.md`, e `strumenti/controlla-licenze.mjs` li tiene fuori.
 7. Dispositivi: iPhone 16 Pro Max di Davide, ma deve girare fino a **iPhone X / 11**; tablet e PC un po' meglio dei telefoni (tablet
    con lato corto ≥ 600 px partono in «alta», telefoni in «media»); Dogfight unica modalità sul telefono. **Telefono per primo.**
 8. Qualità: vuole un salto «da grande studio» e non perdere qualità per alleggerire; si misura, non si suppone (`REGOLE-GRAFICA.md`, 17 regole).

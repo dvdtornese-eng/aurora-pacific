@@ -32,8 +32,8 @@
   {"id": "teiyo", "tipo": "trasporto", "classe": "trasporto", "parte": "giappone", "pos": [-659, 0, -838], "rotta": 255, "nodi": 7, "compito": {"tipo": "naviga", "schiva_m": 0}, "resiste": 3},
   {"id": "nojima", "tipo": "trasporto", "classe": "trasporto", "parte": "giappone", "pos": [334, 0, -1073], "rotta": 255, "nodi": 7, "compito": {"tipo": "naviga", "schiva_m": 0}, "resiste": 3},
   {"id": "kembu", "tipo": "trasporto", "classe": "trasporto", "parte": "giappone", "pos": [-1272, 0, 82], "rotta": 255, "nodi": 7, "compito": {"tipo": "naviga", "schiva_m": 0}, "resiste": 3, "esplode": true},
-  {"id": "arashio", "tipo": "arashio", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [942, 0, -1702], "rotta": 255, "nodi": 9, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "shirayuki", "tipo": "shirayuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-1500, 0, 900], "rotta": 255, "nodi": 9, "compito": {"tipo": "naviga", "schiva_m": 0}}
+  {"id": "arashio", "tipo": "arashio", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [942, 0, -1702], "rotta": 255, "nodi": 9, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "shirayuki", "tipo": "shirayuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-1500, 0, 900], "rotta": 255, "nodi": 9, "compito": {"tipo": "naviga", "schiva_m": 900}}
  ],
  "bersagli": [],
  "contraerea": [

@@ -21,10 +21,10 @@
   {"id": "caccia_b", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 2, "formazione": "sezione", "esperienza": "veterano", "pos": [9820, 1450, -4920], "rotta": 334, "velocita": 105, "compito": {"tipo": "rotta", "punti": [[8700, 900, -6600], [7200, 320, -8800]], "poi": "avanti"}, "obbedisce": false}
  ],
  "navi": [
-  {"id": "mikuma", "tipo": "mikuma", "classe": "incrociatore", "parte": "giappone", "pos": [8500, 0, -10500], "rotta": 290, "nodi": 10, "resiste": 11, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "mogami", "tipo": "mogami", "classe": "incrociatore", "parte": "giappone", "pos": [6920, 0, -10540], "rotta": 290, "nodi": 10, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "arashio", "tipo": "arashio", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [9140, 0, -10055], "rotta": 290, "nodi": 10, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "asashio", "tipo": "asashio", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [5900, 0, -11300], "rotta": 290, "nodi": 10, "compito": {"tipo": "naviga", "schiva_m": 0}}
+  {"id": "mikuma", "tipo": "mikuma", "classe": "incrociatore", "parte": "giappone", "pos": [8500, 0, -10500], "rotta": 290, "nodi": 10, "resiste": 11, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "mogami", "tipo": "mogami", "classe": "incrociatore", "parte": "giappone", "pos": [6920, 0, -10540], "rotta": 290, "nodi": 10, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "arashio", "tipo": "arashio", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [9140, 0, -10055], "rotta": 290, "nodi": 10, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "asashio", "tipo": "asashio", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [5900, 0, -11300], "rotta": 290, "nodi": 10, "compito": {"tipo": "naviga", "schiva_m": 900}}
  ],
  "bersagli": [],
  "contraerea": [

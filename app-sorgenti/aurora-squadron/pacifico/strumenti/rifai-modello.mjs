@@ -144,8 +144,8 @@ const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity
 for (let i = 0; i < SP.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], SP[i + k]); hi[k] = Math.max(hi[k], SP[i + k]); }
 const D = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]);
 const asseL = conf.avanti[1] === 'x' ? 0 : 2, asseT = 2 - asseL;
-// come prepara() in grafica/flotta.js: i pezzi d'artiglieria (flak, m71) si misurano sul lato orizzontale più lungo
-const L = conf === FLOTTA.flak || conf === FLOTTA.m71 ? Math.max(hi[0] - lo[0], hi[2] - lo[2]) : hi[asseL] - lo[asseL];
+// come prepara() in grafica/flotta.js: i pezzi d'artiglieria (flak) si misurano sul lato orizzontale più lungo
+const L = conf === FLOTTA.flak ? Math.max(hi[0] - lo[0], hi[2] - lo[2]) : hi[asseL] - lo[asseL];
 const metro = L / conf.misura;            // un metro vero in unità del modello
 console.log(`ingombro ${(hi[0] - lo[0]).toFixed(2)} × ${(hi[1] - lo[1]).toFixed(2)} × ${(hi[2] - lo[2]).toFixed(2)}, un metro = ${metro.toPrecision(3)} unità`);
 

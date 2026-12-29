@@ -96,7 +96,7 @@ func _draw() -> void:
 		&"torretta":
 			timbro(_icona("torretta", r), c, chiaro)
 		&"occhio":
-			timbro(_icona("occhio", r), c, chiaro)
+			timbro(_icona("occhio", r), c if testo == "" else c - Vector2(0, r * 0.22), chiaro)
 	if testo == "":
 		return
 	var dove: Vector2 = c
@@ -105,6 +105,8 @@ func _draw() -> void:
 		dove = c + Vector2(0, r * 0.32)
 	elif icona == &"torretta":
 		dove = c + Vector2(0, r * 0.42)
+	elif icona == &"occhio":
+		dove = c + Vector2(0, r * 0.36)
 	var massimo: float = r * 1.72
 	var righe: PackedStringArray = _righe(massimo)
 	var cp: int = corpo

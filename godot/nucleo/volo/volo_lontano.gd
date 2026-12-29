@@ -12,6 +12,7 @@ const MIRA_K: float = 3.0
 const BANCA_LIVELLATA: float = 0.12
 const CADE_IL_MUSO: float = 0.9        ## rad/s: chi ha finito la velocità in salita butta giù il muso [scelta di gioco]
 const SALITA_IA: float = 1.25          ## come l'emergenza del giocatore (VoloArcade.SALITA_EMERGENZA)
+const PASSO_ACC: float = 10.0          ## m/s²: quanto in fretta chi è inseguito si mette al passo di chi lo insegue
 
 ## colonne: virata sostenibile rad/s, massimo multiplo istantaneo, rollio rad/s, vel. di crociera, vel. massima in piano,
 ## vel. minima, vel. limite in picchiata, accelerazione massima m/s², costo dei g, vel. da cui i comandi si induriscono,
@@ -259,13 +260,23 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	if banca_max < 1.5 and not it.ali_livellate:
 		# chi non si inclina oltre un tanto (bombardieri) gira quanto quella bancata permette: tirando di più salirebbe a spirale
 		virata = minf(virata, G * Numeri.sen(banca_max) / Numeri.coseno(banca_max) / maxf(v, 30.0))
-	if fy < 0.0 and m.pilota > 0.0 and _tocca(mondo, mondo.quota_suolo(x, z), piena * ist):
-		# chi pilota non si pianta da solo: richiama con tutto quello che l'aereo ha ancora, dritto davanti a sé
+	if fy < 0.0 and m.pilota > 0.0 and not it.si_posa and _tocca(mondo, mondo.quota_suolo(x, z), piena * ist):
+		# chi pilota non si pianta da solo: richiama con tutto quello che l'aereo ha ancora, dritto davanti a sé. Chi si sta
+		# posando invece scende apposta: su una pista in piano restava sospeso a sei metri e non la toccava mai (23/12)
 		var piano: float = maxf(sqrt(fx * fx + fz * fz), 1e-3)
 		d = Vector3(fx / piano, 0.25, fz / piano).normalized()
 		virata = piena * ist
 		rollio *= 1.35
 		it.bancata = NAN
+	if m.pilota > 0.0 and not it.si_posa:
+		# un vulcano non si scavalca tirando: gli si gira attorno (solo dove ci sono le isole attorno alla mappa)
+		var via: Vector2 = mondo.aggira(x, y, z, fx, fz, v)
+		if via != Vector2.ZERO:
+			d = Vector3(via.x, clampf(d.y, 0.1, 0.35), via.y).normalized()
+			virata = piena * ist
+			rollio *= 1.35
+			banca_max = float(_s[10])
+			it.bancata = NAN
 	var f_prima: Vector3 = Vector3(fx, fy, fz)
 	var phi_prima: float = banc * 1.25
 	gira(d.x, d.y, d.z, virata, dt, rollio, banca_max, float(_s[11]) * m.imbardata, it.bancata, it.segno)
@@ -282,7 +293,15 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	var dec: float = 4.0 if v_voluta < v - 15.0 else 1.2
 	# oltre la velocità a cui si indurisce, un aereo fatto per virare frena molto (lo Zero in picchiata non tiene dietro)
 	var attrito: float = (m.resistenza - 1.0) * 1.5 + maxf(0.0, v - vdura) * 0.07
+	if a.passo_coda > 0.0:
+		# inseguito: motore colpito, lamiere aperte e virate strette non lo fermano in faccia a chi gli sta dietro (23/12)
+		v_voluta = a.passo_coda
+		vmax = maxf(vmax, a.passo_coda)
+		acc = maxf(acc, PASSO_ACC)
+		dec = PASSO_ACC
 	avanza(minf(v_voluta, vmax), dt, float(_s[8]), 1.0, acc, dec, float(_s[5]), limite, attrito)
+	if a.passo_coda > 0.0:
+		v += clampf((a.passo_coda - v) * 2.0, -PASSO_ACC, PASSO_ACC) * dt
 	var regge: float = maxf(acc / G, 0.0)
 	if v <= float(_s[5]) and fy > regge:
 		# finita la velocità non si resta appesi a salire: il muso cade fino alla salita che il motore regge

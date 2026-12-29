@@ -87,6 +87,7 @@ func _monta(nome: StringName) -> void:
 	var n: Node = (load(via) as PackedScene).instantiate()
 	if nome == &"isole":
 		n.call(&"imposta_mappa", mappa)
+		n.call(&"imposta_contorno", AmbienteMissione.contorno(missione))
 	add_child(n)
 	pezzi[nome] = n
 	_chiama(n, &"imposta_profilo", profilo)
@@ -101,15 +102,38 @@ func _chiama(n: Node, metodo: StringName, valore: Variant) -> void:
 
 func _partita_iniziata(p: Partita) -> void:
 	_svuota()
+	Ritmo.metti(Ritmo.per(p.missione))
 	_scorreva = Mondo.scorre
 	Mondo.scorre = false
 	_tempo_che_fa(p)
 	_orologio(p, 0.0)
 	if p.giocatore != null:
 		Mondo.metti_origine(p.giocatore.pos)
+	var isole := pezzi.get(&"isole") as Isole
+	if isole != null:
+		isole.lascia_liberi(ingombri(p))
 	_allinea()
+	if not Pacchetti.dopo.is_empty() and not has_node(^"Rifornimento"):     # chi è partito con la sagoma si completa volando
+		var r: Rifornimento = Rifornimento.new(viste)
+		r.name = "Rifornimento"
+		add_child(r)
 	if p.giocatore != null:
 		regia.inquadra(viste[p.giocatore.id])
+
+
+## dove a terra la missione posa qualcosa (bersagli, contraerea): lì non crescono alberi. Cerchi (x, z, raggio)
+static func ingombri(p: Partita) -> Array[Vector3]:
+	var cerchi: Array[Vector3] = []
+	# senza nominare Battaglia e le sue classi: questo script lo legge già la partenza, e si porterebbe dietro tutta la battaglia
+	var installazioni: Variant = p.get("installazioni")
+	if installazioni == null:
+		return cerchi
+	for x: Variant in (installazioni as Dictionary).values():
+		cerchi.append(Vector3(x.pos.x, x.pos.z, x.raggio * 0.8 + 6.0))
+	for x: Variant in p.get("batterie"):
+		if x.a_bordo == null:
+			cerchi.append(Vector3(x.pos.x, x.pos.z, 14.0))
+	return cerchi
 
 
 ## l'ora del mondo è quella della partita: i mezzi si disegnano fra il penultimo e l'ultimo passo, e così anche il resto
@@ -118,6 +142,7 @@ func _orologio(p: Partita, fra_i_passi: float) -> void:
 
 
 func _svuota() -> void:
+	Ritmo.metti(0)
 	Mondo.scorre = Mondo.scorre or _scorreva
 	regia.soggetto = null
 	for v: VistaMezzo in viste.values():
@@ -134,7 +159,7 @@ func _allinea() -> void:
 		if not viste.has(m.id):
 			var v: VistaMezzo = _vista_per(m)
 			palcoscenico.add_child(v)
-			v.prepara(m, profilo)
+			v.prepara(m, profilo, AssiNemici.scritte(p, m.id))
 			viste[m.id] = v
 			if m is Ordigno:
 				_parte_da_dove_era(m as Ordigno, v as VistaOrdigno)
@@ -253,5 +278,16 @@ func _process(delta: float) -> void:
 		for v: VistaMezzo in viste.values():
 			v.disegna(f, delta)
 		regia.aggiorna(delta)
+		_ingrandisci_i_lontani(p)
+		if Engine.get_process_frames() % Ritmo.ogni(Quadro.OGNI) == 0:
+			Quadro.scegli(viste.values(), p.giocatore, regia.camera)
 	for n: Node in pezzi.values():
 		_chiama(n, &"fotogramma", delta)
+
+
+## gli aerei lontani, a camera ferma al suo posto, si disegnano un po' più grandi (`VistaAereo.da_lontano`)
+func _ingrandisci_i_lontani(p: Partita) -> void:
+	var occhio: Vector3 = regia.camera.global_position
+	for v: VistaMezzo in viste.values():
+		if v is VistaAereo and v.mezzo != p.giocatore:
+			(v as VistaAereo).da_lontano(occhio.distance_to(v.global_position))

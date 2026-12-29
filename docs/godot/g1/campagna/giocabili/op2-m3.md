@@ -63,7 +63,8 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 0:52 |  | capo: «Tocca a noi. Freni aperti, dietro di me!» |
 | 0:56 |  | capo: «Non mirate alla nave. Mirate dove sta andando: davanti alla prua.» |
 | 1:02 | entra zero |  |
-| 1:06 |  | mitragliere: «Gira ancora. Anticipala un po' di più.» |
+| 1:02 |  | capo: «Lo Zero con la fascia rossa è Kagami. Non fartelo in coda.» |
+| 1:08 |  | mitragliere: «Gira ancora. Anticipala un po' di più.» |
 | 1:22 |  | mitragliere: «Siamo abbastanza vicini. Sgancia!» |
 | 1:24 | il giocatore sgancia su shoho |  |
 | 1:26 |  | mitragliere: «Bomba fuori! Su il muso!» |

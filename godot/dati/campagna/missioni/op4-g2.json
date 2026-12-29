@@ -29,14 +29,15 @@
   {"id": "arizona", "tipo": "trasporto", "classe": "trasporto", "parte": "giappone", "pos": [-2129, 0, -807], "rotta": 130, "nodi": 11, "compito": {"tipo": "naviga", "schiva_m": 500}, "resiste": 1},
   {"id": "shinanogawa", "tipo": "trasporto", "classe": "trasporto", "parte": "giappone", "pos": [-699, 0, -1500], "rotta": 130, "nodi": 11, "compito": {"tipo": "naviga", "schiva_m": 500}, "resiste": 1},
   {"id": "brisbane", "tipo": "trasporto", "classe": "trasporto", "parte": "giappone", "pos": [-3309, 0, -2124], "rotta": 130, "nodi": 0, "compito": {"tipo": "naviga", "schiva_m": 0}, "resiste": 4},
-  {"id": "kawakaze", "tipo": "kawakaze", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-3438, 0, -1814], "rotta": 118, "nodi": 0, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "hayashio", "tipo": "hayashio", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [1762, 0, 1478], "rotta": 130, "nodi": 11, "compito": {"tipo": "naviga", "schiva_m": 0}}
+  {"id": "kawakaze", "tipo": "kawakaze", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-3438, 0, -1814], "rotta": 118, "nodi": 0, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "hayashio", "tipo": "hayashio", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [1762, 0, 1478], "rotta": 130, "nodi": 11, "compito": {"tipo": "naviga", "schiva_m": 900}}
  ],
  "bersagli": [],
  "contraerea": [
   {"id": "fuoco_hayashio", "parte": "giappone", "nave": "hayashio", "arma": "cannone_navale_127", "portata_m": 5000, "efficacia": 0.03},
   {"id": "fuoco_hirokawa", "parte": "giappone", "nave": "hirokawa", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.06},
-  {"id": "fuoco_yamaura", "parte": "giappone", "nave": "yamaura", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.05}
+  {"id": "fuoco_yamaura", "parte": "giappone", "nave": "yamaura", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.05},
+  {"id": "bordo_leggere_kawakaze", "parte": "giappone", "nave": "kawakaze", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.05, "respiro": 2}
  ],
  "obiettivi": [
   {"id": "convoglio", "genere": "principale", "testo": "op4-g2.obiettivo.convoglio", "segna": ["picchia", "vivi", "relitto", "dal_sole", "solo"], "riesce": {"tipo": "dopo", "innesco": "avanti", "secondi": 1}, "fallisce": {"tipo": "vivi", "gruppo": ["shinanogawa", "arizona", "nako", "hirokawa", "kinugawa", "yamatsuki", "yamaura"], "al_massimo": 3}},

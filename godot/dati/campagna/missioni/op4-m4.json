@@ -41,8 +41,8 @@
   {"id": "kinugawa", "tipo": "trasporto", "classe": "trasporto", "parte": "giappone", "pos": [-10322, 0, 8674], "rotta": 130, "nodi": 11, "compito": {"tipo": "naviga", "schiva_m": 0}, "resiste": 1},
   {"id": "yamaura", "tipo": "trasporto", "classe": "trasporto", "parte": "giappone", "pos": [-10743, 0, 8320], "rotta": 130, "nodi": 11, "compito": {"tipo": "naviga", "schiva_m": 0}, "resiste": 1},
   {"id": "yamatsuki", "tipo": "trasporto", "classe": "trasporto", "parte": "giappone", "pos": [-11165, 0, 7967], "rotta": 130, "nodi": 11, "compito": {"tipo": "naviga", "schiva_m": 0}, "resiste": 1},
-  {"id": "hayashio", "tipo": "hayashio", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-8727, 0, 10273], "rotta": 130, "nodi": 11, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "naganami", "tipo": "naganami", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-10087, 0, 10960], "rotta": 130, "nodi": 11, "compito": {"tipo": "naviga", "schiva_m": 0}}
+  {"id": "hayashio", "tipo": "hayashio", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-8727, 0, 10273], "rotta": 130, "nodi": 11, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "naganami", "tipo": "naganami", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-10087, 0, 10960], "rotta": 130, "nodi": 11, "compito": {"tipo": "naviga", "schiva_m": 900}}
  ],
  "bersagli": [],
  "contraerea": [

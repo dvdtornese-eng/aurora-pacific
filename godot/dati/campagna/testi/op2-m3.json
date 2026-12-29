@@ -82,6 +82,7 @@
   "op2-m3.fine.abbattuto": { "en": "You were shot down", "it": "Sei stato abbattuto" },
   "op2-m3.storia": {
    "en": "In less than half an hour, bombs and torpedoes from two air groups sank the Shoho. More than six hundred men died with her. Three dive bombers did not come back. That same day the force heading for Port Moresby turned around. The two large Japanese carriers were still to be found: that would happen the next morning.",
-   "it": "In meno di mezz'ora le bombe e i siluri di due gruppi aerei affondarono la Shoho. Con lei morirono più di seicento uomini. Tre bombardieri in picchiata non tornarono. Quello stesso giorno la forza diretta a Port Moresby tornò indietro. Restavano da trovare le due portaerei grandi: sarebbe successo la mattina dopo." }
+   "it": "In meno di mezz'ora le bombe e i siluri di due gruppi aerei affondarono la Shoho. Con lei morirono più di seicento uomini. Tre bombardieri in picchiata non tornarono. Quello stesso giorno la forza diretta a Port Moresby tornò indietro. Restavano da trovare le due portaerei grandi: sarebbe successo la mattina dopo." },
+  "op2-m3.radio.asso": {"voce": "capo", "en": "The Zero with the red band is Kagami. Don't let him get behind you.", "it": "Lo Zero con la fascia rossa è Kagami. Non fartelo in coda."}
  }
 }

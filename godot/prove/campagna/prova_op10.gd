@@ -166,11 +166,15 @@ func prova_op10_g2_le_nuvole_e_l_asashimo() -> void:
 	chi._copione = chi._copione.slice(0, 7) + [{"fai": "vai", "dove": "casa", "quota": 400}]
 	chi.bravura = 0.5
 	var dentro: Dictionary = {}
+	var di_scena: int = 0                 # colpi presi da «f» per mano dell'Asashimo, che ha «efficacia» zero
 	var uscite: Dictionary[StringName, StringName] = {&"a": &"fuori_1", &"b": &"fuori_2", &"c": &"fuori_3"}
 	while not b.finita and b.secondi() < 500.0:
 		b.eventi.clear()
 		b.passo(chi.decidi(b))
 		b.passo_n += 1
+		for e: Evento in b.eventi:
+			if e.tipo == Evento.Tipo.COLPO_AEREO and b.gruppo_di(e.da) == &"asashimo":
+				di_scena += 1
 		for g: StringName in uscite:
 			var suo: Aereo = b.primo_di(g)
 			if suo != null and suo.pos.y > 660.0 and suo.pos.y < 820.0 and not b.storia.scattati.has(uscite[g]) and b.passo_n % 6 == 0:
@@ -181,6 +185,7 @@ func prova_op10_g2_le_nuvole_e_l_asashimo() -> void:
 		var conti: Array = dentro.get(g, [0, 1])
 		# un decimo di secondo l'uno; il resto del tempo è lui che scarta, se chi gioca gli è già addosso
 		verifica(conti[0] >= 25, "op10-g2: «%s» prima di uscire sta dentro una nuvola almeno due secondi e mezzo (%d decimi su %d)" % [g, conti[0], conti[1]])
+	uguale(di_scena, 0, "op10-g2: la contraerea di scena non colpisce nessuno")
 	uguale(b.esito, &"vittoria", "op10-g2: chi tira dritto verso casa ha finito il suo turno")
 	verifica(b.storia.scattati.has(&"oltre") and not b.storia.scattati.has(&"via_f"), "op10-g2: l'Asashimo resta indietro")
 
@@ -266,12 +271,15 @@ func prova_op10_m1_allungare() -> void:
 	for r: int in range(1, 9):
 		verifica(not b.in_piedi(StringName("riva_%d" % r)), "op10-m1: all'ordine nessuna postazione di riva resta in piedi in mezzo ai nostri")
 	var prima: int = b.installazioni[&"marines"].colpi
-	_spara_sulla_sabbia(b, &"sabbia_2")
+	# il pilota di prova può aver già raso lui una sabbia prima dell'ordine (dipende da come va la partita): se ne prende una ancora loro
+	var sabbia: int = 2 if b.in_piedi(&"sabbia_2") else 3
+	verifica(b.in_piedi(StringName("sabbia_%d" % sabbia)), "op10-m1: all'ordine resta una sabbia ancora loro (la %d)" % sabbia)
+	_spara_sulla_sabbia(b, StringName("sabbia_%d" % sabbia))
 	for k: int in 30:
 		b.eventi.clear()
 		b.passo(chi.decidi(b))
 		b.passo_n += 1
-	verifica(b.storia.scattati.has(&"nostri_sabbia_2"), "op10-m1: dopo l'ordine una raffica lì cade sui nostri")
+	verifica(b.storia.scattati.has(StringName("nostri_sabbia_%d" % sabbia)), "op10-m1: dopo l'ordine una raffica lì cade sui nostri")
 	uguale(b.installazioni[&"marines"].colpi, prima + 3, "op10-m1: e lo sbarco ne paga il prezzo")
 	uguale(b.storia.stati.get("allunga", &""), &"fallito", "op10-m1: l'obiettivo di allungare è perso")
 

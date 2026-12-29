@@ -64,14 +64,20 @@ void fragment() {
 				float largo = grana(fondo * 3.5 + modo.z * 17.0 + tempo_mondo * 0.02), fili = grana(fondo * 13.0 + modo.z * 5.0);
 				float scende = grana(vec2(grana(fondo * 9.0) * 40.0, punto.y * 0.006 + tempo_mondo * 0.30));
 				float righe = mix(0.95, 0.45 + 0.75 * largo + 0.35 * fili * (0.4 + scende), smoothstep(0.55, 0.95, length(fondo)));      // si vedono sulla parete, non guardando in giù
-				float quota = 1.0 - smoothstep(forma.w * 0.72, forma.w, y);           // in alto si perde nella nuvola
+				// di quanto lo sguardo passa a lato dell'asse (-1..1): orli sfrangiati e cima a ciuffi, se no la colonna è un rettangolo
+				float fianco = (o.x * d.y - o.y * d.x) / (sqrt(aa) * R);
+				float frangia = grana(vec2(fianco * 2.3 + modo.z * 7.0, y * 0.0018 + modo.z)) * 0.65
+						+ grana(vec2(fianco * 7.0, y * 0.004 - tempo_mondo * 0.05)) * 0.35;
+				float orli = modo.w > 0.5 ? 1.0 : smoothstep(1.0, 0.10, abs(fianco) + (frangia - 0.5) * 0.9);
+				float cima = y / forma.w + (grana(vec2(fianco * 3.5 + modo.z * 3.0, modo.z * 11.0)) - 0.5) * 0.6;
+				float quota = 1.0 - smoothstep(0.40, 1.0, cima);                        // in alto si perde nella nuvola
 				if (occhio.y > forma.w && dir.y < 0.0) {
 					// da sopra, la sua nuvola lo copre
 					vec2 q = o + d * ((forma.w - occhio.y) / dir.y);
 					quota *= smoothstep(modo.y * 0.75, modo.y * 1.05, length(q));
 				}
 				a = 1.0 - exp(-FITTA * modo.x * max(strada, 0.0) * mix(righe, 1.0, dentro * 0.7));
-				a *= quota;
+				a *= quota * orli;
 				vec3 cielo = cielo_colore(normalize(vec3(dir.x, max(dir.y, 0.03), dir.z)));
 				float grigio = dot(cielo, vec3(0.25, 0.60, 0.15));
 				// controluce di una nuvola piena d'acqua: più scuro del cielo dietro e quasi senza colore

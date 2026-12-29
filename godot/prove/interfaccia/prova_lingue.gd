@@ -102,6 +102,20 @@ static func _ha(font: Font, codice: int) -> bool:
 	return false
 
 
+## nel browser i sottotitoli arrivano col pacchetto del volo, dopo che il menu ha già scelto la lingua: appena ci sono si devono leggere
+func prova_i_sottotitoli_arrivano_dopo() -> void:
+	Traduzioni.prepara()
+	var prima: String = Traduzioni.lingua
+	Traduzioni.imposta("it")
+	for l: String in Traduzioni.LINGUE:
+		TranslationServer.remove_translation(load("res://lingue/voci.%s.translation" % l) as Translation)
+	uguale(String(TranslationServer.translate(&"op3-m1_briefing_1")), "op3-m1_briefing_1", "senza pacchetto non c'è la frase")
+	Traduzioni._voci = false
+	Traduzioni.voci()
+	verifica(String(TranslationServer.translate(&"op3-m1_briefing_1")).begins_with("Il radar"), "arrivato, la frase è in italiano")
+	Traduzioni.imposta(prima)
+
+
 ## lingue/voci.csv si genera dalle battute (strumenti/personaggi/voci.py --csv); i nomi di chi parla sono righe
 ## aggiunte in fondo: rigenerandolo vanno rimesse
 func prova_le_voci_sono_complete_in_sette_lingue() -> void:

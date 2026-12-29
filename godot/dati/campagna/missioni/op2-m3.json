@@ -57,11 +57,11 @@
 
  "navi": [
   { "id": "shoho", "tipo": "shoho", "classe": "portaerei", "parte": "giappone", "pos": [0, 0, 0], "rotta": 355, "nodi": 21, "resiste": 10, "compito": { "tipo": "naviga", "schiva_m": 2500 } },
-  { "id": "aoba", "tipo": "aoba", "classe": "incrociatore", "parte": "giappone", "pos": [2900, 0, -1700], "rotta": 355, "nodi": 18, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "kinugasa", "tipo": "kinugasa", "classe": "incrociatore", "parte": "giappone", "pos": [-2700, 0, -1900], "rotta": 355, "nodi": 18, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "furutaka", "tipo": "furutaka", "classe": "incrociatore", "parte": "giappone", "pos": [2700, 0, 2300], "rotta": 355, "nodi": 18, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "kako", "tipo": "kako", "classe": "incrociatore", "parte": "giappone", "pos": [-2900, 0, 2100], "rotta": 355, "nodi": 18, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "sazanami", "tipo": "sazanami", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [900, 0, 1200], "rotta": 355, "nodi": 20, "compito": { "tipo": "naviga", "schiva_m": 0 } }
+  { "id": "aoba", "tipo": "aoba", "classe": "incrociatore", "parte": "giappone", "pos": [2900, 0, -1700], "rotta": 355, "nodi": 18, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "kinugasa", "tipo": "kinugasa", "classe": "incrociatore", "parte": "giappone", "pos": [-2700, 0, -1900], "rotta": 355, "nodi": 18, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "furutaka", "tipo": "furutaka", "classe": "incrociatore", "parte": "giappone", "pos": [2700, 0, 2300], "rotta": 355, "nodi": 18, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "kako", "tipo": "kako", "classe": "incrociatore", "parte": "giappone", "pos": [-2900, 0, 2100], "rotta": 355, "nodi": 18, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "sazanami", "tipo": "sazanami", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [900, 0, 1200], "rotta": 355, "nodi": 20, "compito": { "tipo": "naviga", "schiva_m": 900 } }
  ],
 
  "bersagli": [],
@@ -70,7 +70,14 @@
   { "id": "fuoco_shoho", "parte": "giappone", "nave": "shoho", "arma": "mitragliere_25", "portata_m": 1900, "efficacia": 0.2 },
   { "id": "fuoco_aoba", "parte": "giappone", "nave": "aoba", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.12 },
   { "id": "fuoco_furutaka", "parte": "giappone", "nave": "furutaka", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.12 },
-  { "id": "fuoco_sazanami", "parte": "giappone", "nave": "sazanami", "arma": "mitragliere_25", "portata_m": 1700, "efficacia": 0.25 }
+  { "id": "fuoco_sazanami", "parte": "giappone", "nave": "sazanami", "arma": "mitragliere_25", "portata_m": 1700, "efficacia": 0.25 },
+  {"id": "bordo_cannoni_shoho", "parte": "giappone", "nave": "shoho", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.06},
+  {"id": "bordo_leggere_aoba", "parte": "giappone", "nave": "aoba", "arma": "mitragliere_25", "portata_m": 1700, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_cannoni_kinugasa", "parte": "giappone", "nave": "kinugasa", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.06},
+  {"id": "bordo_leggere_kinugasa", "parte": "giappone", "nave": "kinugasa", "arma": "mitragliere_25", "portata_m": 1700, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_leggere_furutaka", "parte": "giappone", "nave": "furutaka", "arma": "mitragliere_25", "portata_m": 1700, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_cannoni_kako", "parte": "giappone", "nave": "kako", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.06},
+  {"id": "bordo_leggere_kako", "parte": "giappone", "nave": "kako", "arma": "mitragliere_25", "portata_m": 1700, "efficacia": 0.08, "respiro": 2}
  ],
 
  "obiettivi": [
@@ -347,7 +354,8 @@
    { "tipo": "fase", "id": "casa" },
    { "tipo": "radio", "battuta": "op2-m3.radio.ripetete" } ] },
   { "id": "giocatore_giu", "se": { "tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0 }, "allora": [
-   { "tipo": "radio", "battuta": "op2-m3.radio.undici_giu", "da": "capo", "urgente": true } ] }
+   { "tipo": "radio", "battuta": "op2-m3.radio.undici_giu", "da": "capo", "urgente": true } ] },
+  {"id": "asso_in_vista", "se": {"tipo": "tutte", "di": [{"tipo": "tempo", "secondi": 20}, {"tipo": "distanza", "a": "zero", "b": "giocatore", "sotto_m": 3500}]}, "allora": [{"tipo": "radio", "battuta": "op2-m3.radio.asso", "urgente": true}]}
  ],
 
  "storici": [

@@ -72,6 +72,7 @@ static func per(missione: StringName, mano: int = 0) -> PilotaFinto:
 
 
 func decidi(b: Battaglia) -> ComandiVolo:
+	mira_ferma(b)
 	var c: ComandiVolo = comandi
 	c.azzera()
 	var io: Aereo = b.giocatore
