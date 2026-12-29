@@ -93,6 +93,7 @@ func prova_chi_cerca_un_nemico_lo_trova() -> void:
 	var vuoto_max: float = 0.0
 	var urti: int = 0
 	var piano: float = INF
+	var turbo: float = INF
 	while b.secondi() < 90.0 and not b.finita:
 		var io: Aereo = b.giocatore
 		if chi.preda == null or not chi.preda.vivo or b.secondi() - da > 25.0:
@@ -112,8 +113,9 @@ func prova_chi_cerca_un_nemico_lo_trova() -> void:
 		for e: Evento in b.eventi:
 			urti += int(e.tipo == Evento.Tipo.COLLISIONE and (e.chi == io.id or e.da == io.id))
 		var volo: VoloArcade = io.modello as VoloArcade
-		if b.vicino.duellanti.has(b._davanti) and volo.accanto > 0.0:
+		if b._davanti >= 0 and b.aereo_di(b._davanti) != null and b.aereo_di(b._davanti).pare_nemico(io):
 			piano = minf(piano, volo.accanto - volo.crociera())
+			turbo = minf(turbo, volo.tetto_turbo)
 		if b.passo_n % 15 != 0 or b.secondi() < 15.0:
 			continue
 		var primo: float = INF
@@ -126,7 +128,8 @@ func prova_chi_cerca_un_nemico_lo_trova() -> void:
 		vuoto_max = maxf(vuoto_max, vuoto)
 	nota("un nemico entro 400 m per il %d%% del tempo, il vuoto più lungo %.0f s" % [vicini * 100 / guardati, vuoto_max])
 	verifica(vicini * 10 >= guardati * 6, "ha un nemico entro 400 m solo per il %d%% del tempo" % (vicini * 100 / guardati))
-	verifica(piano > -10.5, "dietro a un nemico del duello l'aereo di chi gioca rallenta da solo di %.0f m/s" % -piano)
+	verifica(piano < INF and turbo == INF, "dietro a un nemico il TURBO è limitato (%.0f m/s)" % turbo)
+	verifica(piano > -0.5, "dietro a un nemico l'aereo di chi gioca rallenta da solo di %.0f m/s" % -piano)
 	verifica(urti <= 2, "in 90 s si va addosso a un nemico %d volte" % urti)
 	verifica(vuoto_max <= 15.0, "resta senza nessuno attorno per %.0f s" % vuoto_max)
 

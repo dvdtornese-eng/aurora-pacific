@@ -636,15 +636,16 @@ func _passo_di_chi_e_davanti() -> float:
 	var giusta: float = coda_nemico if meglio.pare_nemico(io) else CODA_AMICO
 	var troppo: float = io.pos.distance_to(meglio.pos) - giusta
 	volo.serrato = clampf((-troppo / giusta - 0.25) * 2.0, 0.0, 1.0)
+	# nel duello la velocità la decide chi gioca: dietro a un nemico non la perde da solo e il TURBO spinge tutto
+	if duello_vivo and meglio.pare_nemico(io):
+		volo.serrato = 0.0
+		return maxf(meglio.tas, volo.crociera()) + clampf(troppo * float(duello["inseguimento"]["coda_fretta"]), 0.0, 24.0)
 	if meglio.pare_nemico(io):
 		volo.tetto_turbo = meglio.vel.dot(muso) + CODA_TURBO + maxf(0.0, troppo) * CODA_SCATTO
 	if meglio.passo_coda > 0.0:
 		# è lui che tiene il nostro passo (Inseguimento): qui si va almeno di crociera e non si frena perché sta virando, se no
 		# ci si rallenta a vicenda un giro dopo l'altro fino a stare tutti e due appesi
-		var fretta: float = CODA_FRETTA
-		if duello_vivo:
-			fretta = duello["inseguimento"]["coda_fretta"]
-		return maxf(meglio.tas, volo.crociera()) + clampf(troppo * fretta, -10.0, 24.0)
+		return maxf(meglio.tas, volo.crociera()) + clampf(troppo * CODA_FRETTA, -10.0, 24.0)
 	return maxf(1.0, meglio.vel.dot(muso) + clampf(troppo * CODA_FRETTA * (1.0 if troppo > 0.0 else 2.0), -14.0, 24.0))
 
 
