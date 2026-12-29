@@ -185,6 +185,8 @@ func _nasce(b: Battaglia, id: StringName, dove: Vector3 = Vector3.INF) -> void:
 	x.squadra = Mezzo.USA if v["parte"] == "usa" else Mezzo.GIAPPONE
 	x.tipo = TipiAgenti.di(v)
 	x.grandezza = b.scala_terra()
+	if x.tipo in TipiAgenti.LEGGERI and x.grandezza > 1.0:
+		x.grandezza = Battaglia.CARRI_GRANDI
 	x.raggio = float(s["raggio"]) * x.grandezza
 	x.bombe_per_cadere = 1
 	x.raffiche_per_cadere = s["raffiche"]

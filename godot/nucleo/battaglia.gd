@@ -509,6 +509,9 @@ const CANNONE_RAGGIO: float = 10.0      ## m: quanto è larga una postazione con
 ## nella Battaglia aperta mezzi e cannoni a terra sono una volta e mezza, da vedere e da colpire: prima si notavano solo quando
 ## sparavano (Davide, 29/12). Gli edifici restano veri. Le missioni aspettano il suo ok
 const TERRA_GRANDI: float = 1.5
+## carri e jeep si disegnano già 1,7 volte il vero (`ModelliLeggeri.GRANDI_A_TERRA`): sopra quello arrivano a 2 in tutto. A 1,7 × 1,5
+## un carro era più lungo di un caccia parcheggiato (foto del 29/12)
+const CARRI_GRANDI: float = 2.0 / 1.7
 
 
 func scala_terra() -> float:
