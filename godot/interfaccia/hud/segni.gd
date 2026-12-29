@@ -68,10 +68,10 @@ const BARRE_POCHE: int = 10            ## su telefono e tablet
 const BARRE_FITTE: float = 14.0        ## punti: più vicine di così ne resta una
 const BARRA_INTERA: float = 0.5        ## la barretta di chi è intero sta indietro, quella di chi è colpito si fa notare
 const BARRA_COLPITA: float = 0.75
-## Battaglia aperta (29/12, le barre della salute non si vedevano): più grandi, piene e su fondo scuro. [larga, alta] in punti, per `taglia`:
-## telefono, tablet, computer (sul Mac 30x3 era un filo che non si leggeva)
-const BARRA_APERTA: Array[Vector2] = [Vector2(30, 3), Vector2(36, 4), Vector2(45, 5)]
-const BARRA_APERTA_NAVE: Array[Vector2] = [Vector2(48, 4), Vector2(58, 5), Vector2(70, 6)]
+## Battaglia aperta: barre della salute sottili e piccole, piene e su fondo scuro. [larga, alta] in punti, per `taglia`: telefono, tablet, computer
+const BARRA_APERTA: Array[Vector2] = [Vector2(20, 1.5), Vector2(22, 1.5), Vector2(26, 2)]
+const BARRA_APERTA_NAVE: Array[Vector2] = [Vector2(28, 1.5), Vector2(32, 1.5), Vector2(38, 2)]
+const BARRA_ORLO: float = 0.5          ## punti di fondo scuro attorno
 const NAVE_VICINA: float = 2000.0      ## m: più lontana, la barra della nave è come quella degli aerei: le flotte stanno strette
 const BARRA_VELO: float = 0.95
 const BARRA_FONDO: float = 0.6
@@ -1204,7 +1204,7 @@ func _barra_vita(s: Segno, r: float, tinta: Color) -> void:
 		var q: Rect2 = _dove_barra(s, r)
 		# lontana o vicina si legge uguale; sotto uno strumento sbiadisce col suo segno
 		var a: float = tinta.a if tinta.a <= SOTTO_HUD else maxf(tinta.a, ALFA_AMICO)
-		barra(q.grow(1.0), Color(0, 0, 0, BARRA_FONDO * a))
+		barra(q.grow(BARRA_ORLO), Color(0, 0, 0, BARRA_FONDO * a))
 		barra(Rect2(q.position, Vector2(maxf(1.5, q.size.x * resta), q.size.y)), Color(tinta, BARRA_VELO * a))
 		return
 	var larga: float = MARCA * 1.6
