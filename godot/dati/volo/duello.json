@@ -26,12 +26,21 @@
     "vira": 1.7,
     "vira_ritorno": 2.8,
     "inverti_m": 300,
-    "fretta": 1.3,
+    "fretta": 1.0,
     "voltando": 1.1,
-    "fretta_dietro": 1.7,
+    "fretta_dietro": 1.0,
     "stacco_s": 0.9,
     "ogni_s": 2.0,
     "stacco_vira": 2.6
+  },
+  "velocita": {
+    "nota": "I nemici entro questa distanza vanno più piano di chi gioca (quote della sua velocità), ingaggiati ancora di più; a ridosso tengono il suo passo",
+    "entro_m": 1500,
+    "normale": 0.9,
+    "ingaggiato": 0.8,
+    "ridosso_m": 125,
+    "a_ridosso": 1.0,
+    "minima_ms": 55
   },
   "sotto_tiro": {
     "nota": "Chi è colpito, o ha chi gioca che gli spara entro pochi gradi e a questa distanza, scarta subito: caccia, bombardieri, chi mitraglia. Fra uno scarto e l'altro resta un momento per colpirlo",

@@ -484,6 +484,24 @@ func scansa(b: Battaglia) -> void:
 		a.intento.virata_max = maxf(a.intento.virata_max, 1.6)
 		a.intento.bancata = NAN
 		a.intento.segno = false
+	if b.duello_vivo:
+		_tetto_velocita(b, io)
+
+
+## i nemici vicini vanno più piano del giocatore, e ingaggiati ancora di più, così si raggiungono sempre. Solo a ridosso
+## tengono il suo passo, per non farsi tamponare. Frena soltanto: non fa mai correre nessuno
+func _tetto_velocita(b: Battaglia, io: Aereo) -> void:
+	var n: Dictionary = b.duello["velocita"]
+	for a: Aereo in b.aerei:
+		if a.pilota == null or not a.vivo or a.a_terra or a.squadra == io.squadra or a.modello is Rullaggio:
+			continue
+		var d: float = a.pos.distance_to(io.pos)
+		if d > float(n["entro_m"]):
+			continue
+		var quota: float = float(n["a_ridosso"] if d < float(n["ridosso_m"]) else n["ingaggiato" if ingaggiati.has(a.id) else "normale"])
+		var tetto: float = maxf(io.tas * quota, float(n["minima_ms"]))
+		if a.passo_coda > tetto or a.passo_coda <= 0.0 and a.tas > tetto:
+			a.passo_coda = tetto
 
 
 ## un caccia abbattuto davanti a chi gioca lascia la sua linea di volo invece di restargli sul muso
