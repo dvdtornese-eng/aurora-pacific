@@ -178,6 +178,18 @@ var serrato: float = 0.0                 ## 0..1: quanto gli si è addosso. Allo
 var tetto_turbo: float = INF             ## m/s: con TURBO, vicino a chi si insegue, non oltre questa
 const ACCANTO_MIN: float = 0.8           ## della crociera: più piano di così si diventa un bersaglio
 const ACCANTO_MAX: float = 0.97          ## di BOOST: premerlo deve ancora servire
+## l'atterraggio di chi gioca: piano e col carrello fuori il muso sta più su della traiettoria (l'incidenza). Sta solo in `a.assetto`, che si
+## vede e tocca terra: la traiettoria e la camera (assetto_volo) non la sentono, e passo_grezzo non la conosce
+const INCIDENZA: float = 0.16          ## rad
+const INCIDENZA_PIENA: float = 48.0    ## m/s: di qui in giù tutta
+const INCIDENZA_NIENTE: float = 70.0   ## m/s: di qui in su niente
+const INCIDENZA_MUSO: float = 0.2      ## rad: salendo, l'incidenza non porta il muso oltre
+const INCIDENZA_METTE: float = 0.2     ## rad/s
+const INCIDENZA_TOGLIE: float = 0.8    ## rad/s: sparando il muso torna sulla traiettoria, dove vanno i colpi
+var incidenza: float = 0.0             ## rad, adesso
+var muso_in_linea: bool = false        ## vale un passo: sta sparando da sé (lo dice Secondo)
+var accelera_max: float = INF          ## m/s²: dopo lo stacco (Secondo). Vale un passo; INF = il volo di sempre
+
 # risultato di _ruota e assi del volo, per non creare oggetti
 var _ox: float = 0.0
 var _oy: float = 0.0
@@ -276,6 +288,7 @@ func _metti(x: float, y: float, z: float, w0: float, x0: float, y0: float, z0: f
 	avviso_confine = false
 	secco = false
 	speso = 0.0
+	incidenza = 0.0
 	_pronto = true
 
 
@@ -309,7 +322,21 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	if _spinta <= 0.02:
 		py -= SENZA_MOTORE * dt    # col motore fermo si plana: la quota se ne va da sola
 	urto = py <= maxf(mondo.quota_suolo(px, pz), 0.0) + ALT_RUOTE
+	_incidi(a, c, dt)
+	muso_in_linea = false
+	accelera_max = INF
 	_copia(a, (dx * vel - ax) / dt, (dy * vel - ay) / dt, (dz * vel - az) / dt)
+
+
+## quanta incidenza ci vuole adesso, e ci va piano
+func _incidi(a: Aereo, c: ComandiVolo, dt: float) -> void:
+	var voluta: float = 0.0
+	# le ruote fisse sono sempre fuori: per loro conta che siano state chieste, se no alzavano il muso anche in combattimento
+	if a.giocatore and manovra == 0 and not (c.fuoco or muso_in_linea) and (a.secondi_carrello > 0.0 or c.carrello):
+		voluta = INCIDENZA * a.carrello * clampf((INCIDENZA_NIENTE - vel) / (INCIDENZA_NIENTE - INCIDENZA_PIENA), 0.0, 1.0)
+		_ruota(qw, qx, qy, qz, 0.0, 0.0, -1.0)
+		voluta = minf(voluta, maxf(0.0, INCIDENZA_MUSO - _oy))
+	incidenza = move_toward(incidenza, voluta, (INCIDENZA_TOGLIE if voluta < incidenza else INCIDENZA_METTE) * dt)
 
 
 ## copia lo stato nell'Aereo (ax, ay, az = accelerazione rispetto all'aria, per il fattore di carico)
@@ -317,6 +344,10 @@ func _copia(a: Aereo, ax: float, ay: float, az: float) -> void:
 	a.pos = Vector3(px, py, pz)
 	a.assetto = Quaternion(qx, qy, qz, qw)
 	a.assetto_volo = Quaternion(vx, vy, vz, vw)
+	if incidenza > 0.0:
+		_ruota(vw, vx, vy, vz, 1.0, 0.0, 0.0)     # attorno all'ala senza l'inclinazione di virata: il muso va solo su
+		var s: float = Numeri.sen(incidenza * 0.5)
+		a.assetto = (Quaternion(_ox * s, _oy * s, _oz * s, Numeri.coseno(incidenza * 0.5)) * a.assetto).normalized()
 	a.vel = Vector3(dx * vel + vento_x, dy * vel, dz * vel + vento_z)
 	# qui il rollio positivo è «ala destra giù», in Aereo omega.z positivo è «ala destra su»
 	a.omega = Vector3(wp, wy, -wr)
@@ -462,6 +493,7 @@ func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> vo
 	var tz: float = _oz
 	var sforzo: float = 0.0 if manovra != 0 else wp * wp + wy * wy
 	var ripido: float = clampf((-dy - 0.5) * 4.0, 0.0, 1.0) if picchiata_freni > 0.0 else 0.0
+	var vel_prima: float = vel
 	if ripido > 0.0:
 		# solo per i picchiatori: oltre i 30° in giù la velocità la fanno il peso e l'aria, non la manetta
 		var limite: float = picchiata_freni if freni_aperti else PICCHIATA_PULITA
@@ -479,6 +511,8 @@ func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> vo
 			vel = clampf(vel, VEL_MIN, _vmax)
 		else:
 			vel -= (vel - _vmax) * 1.5 * dt    # uscendo dalla picchiata il di più si perde in un paio di secondi, senza scatti
+	if accelera_max < INF:
+		vel = minf(vel, vel_prima + accelera_max * dt)
 	# la traiettoria segue il muso con un filo di ritardo
 	var ad: float = minf(1.0, ADERENZA * dt)
 	dx += (tx - dx) * ad

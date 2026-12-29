@@ -203,7 +203,7 @@ func prova_le_quantita_approvate() -> void:
 	var edifici: int = 0
 	for x: Mezzo in b.installazioni.values():
 		edifici += int(not x is Batteria and not x is Veicolo)
-	uguale(edifici, 119, "edifici")
+	uguale(edifici, 165, "edifici")
 	# «gli aeroporti devono essere molto più elaborati»: ogni campo ha le sue file di aerei, i suoi hangar e il suo villaggio
 	var scenario: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/modi/midway.json"))
 	for g: Array in [["base_nord", 40], ["aeroporto", 25], ["stazioni", 18], ["base_ovest", 14], ["base_est", 11]]:
@@ -218,7 +218,7 @@ func prova_le_quantita_approvate() -> void:
 		elif v["cosa"] != "nave":
 			a_terra += int(v["quanti"])
 			in_giro += int(v["quanti"]) if v["compito"] == "pattuglia" else 0
-	uguale(a_terra, 36, "mezzi a terra")
+	uguale(a_terra, 60, "mezzi a terra")
 	verifica(in_giro >= 12, "di cui almeno 12 in giro (%d)" % in_giro)
 	uguale(scialuppe, 12, "mezzi da sbarco insieme")
 	for i: int in 120:
@@ -888,7 +888,7 @@ func prova_chi_entra_si_vede() -> void:
 func prova_la_guerra_sulle_isole() -> void:
 	var b: Battaglia = _apri(5)
 	var tutti: Array[Veicolo] = b.schiera.veicoli.duplicate()
-	verifica(tutti.size() >= 26 and tutti.size() <= 30, "tanti, ma nel tetto dell'iPhone (%d)" % tutti.size())
+	verifica(tutti.size() >= 50 and tutti.size() <= 56, "tanti, ma nel tetto dell'iPhone (%d): con «più mezzi a terra» (29/12) erano 26-30" % tutti.size())
 	var bagnati: PackedStringArray = []
 	var dove: Dictionary[int, Vector3] = {}
 	for x: Veicolo in tutti:
