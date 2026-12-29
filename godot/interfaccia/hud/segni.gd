@@ -67,9 +67,10 @@ const BARRE_POCHE: int = 10            ## su telefono e tablet
 const BARRE_FITTE: float = 14.0        ## punti: più vicine di così ne resta una
 const BARRA_INTERA: float = 0.5        ## la barretta di chi è intero sta indietro, quella di chi è colpito si fa notare
 const BARRA_COLPITA: float = 0.75
-## Battaglia aperta (Davide, 29/12: le barre della salute non si vedevano): più grandi, piene e su fondo scuro. [larga, alta] in punti
-const BARRA_APERTA: Vector2 = Vector2(30, 3)
-const BARRA_APERTA_NAVE: Vector2 = Vector2(48, 4)
+## Battaglia aperta (29/12, le barre della salute non si vedevano): più grandi, piene e su fondo scuro. [larga, alta] in punti, per `taglia`:
+## telefono, tablet, computer (sul Mac 30x3 era un filo che non si leggeva)
+const BARRA_APERTA: Array[Vector2] = [Vector2(30, 3), Vector2(36, 4), Vector2(45, 5)]
+const BARRA_APERTA_NAVE: Array[Vector2] = [Vector2(48, 4), Vector2(58, 5), Vector2(70, 6)]
 const NAVE_VICINA: float = 2000.0      ## m: più lontana, la barra della nave è come quella degli aerei: le flotte stanno strette
 const BARRA_VELO: float = 0.95
 const BARRA_FONDO: float = 0.6
@@ -149,6 +150,7 @@ var difesi: PackedInt32Array = []      ## installazioni da difendere
 var suolo_m: float = 0.0               ## terreno scritto nella missione (vedi `suolo_sotto`)
 var aperta: bool = false               ## Battaglia aperta: barre grandi, bersagli a terra col rombo, quote in piedi
 var pochi: bool = false                ## schermo a tocco: lo spazio è poco e si guarda il cielo
+var taglia: int = 0                    ## 0 telefono, 1 tablet, 2 computer: la decide l'HUD, come i raggi della carta
 var senza_frecce: bool = false         ## bussola e carta guaste: niente frecce verso ciò che non si vede
 var _spari: Dictionary[int, float] = {}  ## id -> secondi che gli restano da «sta sparando»
 var _colpo: float = 0.0                ## secondi che restano ai trattini del colpo a segno
@@ -880,6 +882,12 @@ func _scrivi_accanto(riquadri: Array[Segno], dentro: Rect2, reticolo: Rect2, fer
 	for i: int in quanti:
 		if segni[i].specie in [Specie.RIQUADRO, Specie.OBIETTIVO, Specie.LUOGO]:
 			_messe.append(ingombro(segni[i]))
+	# su tablet e computer le barre sono più grandi: nemmeno su quelle si scrive (sul telefono resta com'era)
+	if aperta and taglia > 0:
+		for i: int in quanti:
+			var b: Segno = segni[i]
+			if b.vita >= 0.0 and not b.coperta and b.alfa > 0.0 and b.specie in [Specie.RIQUADRO, Specie.PUNTO, Specie.AMICO, Specie.OBIETTIVO, Specie.BARRA]:
+				_messe.append(_dove_barra(b, _cima(b.forma, MARCA)).grow(1.0))
 	# gli ostacoli «morbidi», da scansare se si può: il collimatore e i segnetti
 	_molli.clear()
 	_molli.append(reticolo)
@@ -1191,7 +1199,7 @@ func _barra_vita(s: Segno, r: float, tinta: Color) -> void:
 
 
 func _dove_barra(s: Segno, r: float) -> Rect2:
-	var m: Vector2 = BARRA_APERTA_NAVE if s.nave and s.dist < NAVE_VICINA else BARRA_APERTA
+	var m: Vector2 = (BARRA_APERTA_NAVE if s.nave and s.dist < NAVE_VICINA else BARRA_APERTA)[taglia]
 	return Rect2(s.p.x - m.x / 2.0, s.p.y - r - 4.0 - m.y, m.x, m.y)
 
 

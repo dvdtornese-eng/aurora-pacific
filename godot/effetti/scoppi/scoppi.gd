@@ -239,7 +239,9 @@ func cortina(pos: Vector3, scala: float = 1.0, salva: int = SALVA_COLPI) -> void
 			n = _riempi(s, n, qui, grande, Vector3.UP, Vector3.ZERO, -1.0e6, lontano, Mondo.tempo + 0.17 * colpo, 16)
 			if s["disegno"] is int:         # il bagliore: col buio la cortina sono le vampate, che restano di più
 				for i: int in range(primo, n):
-					_dati[i * NUMERI + 10] *= lerpf(1.0, 4.0, sera)
+					_dati[i * NUMERI + 10] *= lerpf(1.0, 12.0, sera)
+					_dati[i * NUMERI + 2] *= lerpf(1.0, 4.2, sera)
+					_dati[i * NUMERI + 6] *= lerpf(1.0, 5.4, sera)
 	_cortina_n = _in_anello(_cortina, CORTINA, _cortina_n, n)
 
 

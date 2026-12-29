@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Laboratorio degli scenari</title>
+<title>Regia · Aurora Pacific</title>
 <link rel="stylesheet" href="stile.css">
 </head>
 <body>
@@ -36,6 +36,19 @@
     <section id="elenco"></section>
   </aside>
 </main>
+<!-- la guida del primo ingresso -->
+<dialog id="guida" aria-labelledby="guida-titolo">
+  <h2 id="guida-titolo">Regia</h2>
+  <ul>
+    <li>In alto scegli la scena: la Battaglia aperta o una missione.</li>
+    <li>Tocca un oggetto per cambiarlo, trascinalo per spostarlo. Trascina il mare per girare la carta, due dita per ingrandire.</li>
+    <li>La barra degli strumenti aggiunge flotte, navi, aerei e basi.</li>
+    <li>«Salva» tiene il tuo lavoro, «Gioca» lo fa volare subito.</li>
+  </ul>
+  <p class="muto" id="guida-tutti" hidden>Sulla Battaglia aperta «Salva» vale per chi la gioca; «Torna all’originale» annulla.</p>
+  <p class="muto" id="guida-qui" hidden>Le tue bozze restano su questo dispositivo.</p>
+  <form method="dialog"><button class="crea">Ho capito</button></form>
+</dialog>
 <script type="module" src="app.mjs"></script>
 </body>
 </html>
