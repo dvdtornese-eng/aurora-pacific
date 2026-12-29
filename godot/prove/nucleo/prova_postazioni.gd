@@ -257,4 +257,4 @@ func prova_chi_ha_un_mitragliere_ha_anche_il_suo_posto() -> void:
 		con_torrette += 1
 		var posti: Array = DatiAerei.di(tipo).get("postazioni", [])
 		verifica(posti.any(func(p: Dictionary) -> bool: return p.has("torretta")), "%s: ha le torrette ma nessun posto da mitragliere" % tipo)
-	verifica(con_torrette >= 13, "gli aerei con torrette (%d)" % con_torrette)
+	verifica(con_torrette >= 14, "gli aerei con torrette (%d)" % con_torrette)
