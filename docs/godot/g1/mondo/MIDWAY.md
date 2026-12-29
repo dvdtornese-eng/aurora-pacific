@@ -56,6 +56,8 @@ poggino in piano e che la riva non avanzi nel mare della flotta. La simulazione 
 Nel copione le misure dei rumori si danno in metri e `Campo` vuole cicli per mattonella: fino al 29/12 erano scambiati e la costa era un setaccio di
 pozzette (sabbia larga 250 m, isole ovali). `LOBI_NORD` dà la forma dell'isola nemica, `ISOLOTTI` gli isolotti bassi. Il mare legge la mappa della barriera solo
 dentro il rettangolo di Midway: fuori, il bordo ripetuto metteva schiuma a macchie su ogni bassofondo.
+Dal 29/12 pomeriggio il cuoco fa anche creste frattali a più ottave ed erosione del filo d'acqua sui rilievi (seme fisso: due cotture
+danno file identici), i faraglioni sono rocce di `piante.glb` (`isole/scogli.gd`, `scoglio.gdshader`) e la riva sale piano.
 
 ## Per le altre aree
 - Niente edifici: hangar, serbatoi, centrale, mensa, comando si posano sui punti di `midway.json` (spianati).
