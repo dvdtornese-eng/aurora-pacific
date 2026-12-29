@@ -318,8 +318,11 @@ func _libero(q: Duellante, liv: int) -> bool:
 ## cambia direzione: di solito una curva dall'altra parte, che si segue; a volte una figura intera
 func _cambia(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 	q.sotto = 0
-	if q.caso.numero() < float(dati["duello"]["figura_p"][_liv(a)]):
-		_comincia(b, io, a, q, _scegli(b, io, a, q, true))
+	var n: Dictionary = dati["duello"]
+	# in coppia, l'incrocio di Thach: chi ha il nemico in coda gira verso il compagno, che intanto gli viene incontro e spara a chi insegue
+	var compagno: Aereo = _compagno(b, a, float(n["thach_m"])) if q.caso.numero() < float(n["thach_p"][_liv(a)]) else null
+	if compagno == null and q.caso.numero() < float(n["figura_p"][_liv(a)]):
+		_comincia(b, io, a, q, _scegli(b, io, a, q, false))
 		return
 	_fase(b, q, Fase.FINESTRA)
 	# se stava curvando, dall'altra parte; se no da una parte qualsiasi, di solito attraverso lo schermo di chi gioca
@@ -327,10 +330,21 @@ func _cambia(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 		q.lato = -q.lato
 	else:
 		q.lato = (-1.0 if (a.pos - io.pos).dot(io.destra()) > 0.0 else 1.0) * (1.0 if q.caso.numero() < 0.65 else -1.0)
+	if compagno != null:
+		q.lato = 1.0 if (compagno.pos - a.pos).dot(a.destra()) > 0.0 else -1.0
+		_fase(b, duellanti[compagno.id], Fase.ATTACCA)
 	var c: Array = dati["duello"]["curva_gradi"]
 	q.curva = lerpf(float(c[0]), float(c[1]), q.caso.numero())
 	q.girato = 0.0
 	q.alto = (q.caso.numero() * 2.0 - 1.0) * float(dati["duello"]["sale_scende"])
+
+
+## chi aspetta il turno, abbastanza vicino da incrociarlo
+func _compagno(b: Battaglia, a: Aereo, entro: float) -> Aereo:
+	for id: int in duellanti:
+		if id != a.id and duellanti[id].fase == Fase.ATTESA and _libero(duellanti[id], _liv(b.aereo_di(id))) and b.aereo_di(id).pos.distance_to(a.pos) < entro:
+			return b.aereo_di(id)
+	return null
 
 
 ## uno strappo rapido, uguale ai due di chi gioca e con la sua ricarica: al massimo `rapide_max` per duello
@@ -615,6 +629,8 @@ func _scarta(b: Battaglia, a: Aereo, x: Scarto) -> void:
 	var bancata: float = deg_to_rad(float(n["bancata"]))
 	_vola(a, float(n["virata"]), float(n["rollio"]), bancata if pesante else 4.0)
 	(a.modello as VoloAcrobatico).suolo_m = float(n["suolo_m"])
+	if not pesante:
+		(a.modello as VoloAcrobatico).legge = b.giocatore.modello as VoloArcade      # anche lui vira come chi gioca, mai di più
 	# il primo tratto è più corto: così ondeggia attorno alla sua rotta e non scappa tutto da una parte
 	var giro: int = int((b.passo_n - x.da) * Battaglia.DT / float(n["tratto_s"]) + 0.3)
 	var lato: float = x.lato if giro % 2 == 0 else -x.lato
