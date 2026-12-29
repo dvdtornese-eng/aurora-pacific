@@ -245,7 +245,7 @@ func prova_il_bosco_non_finisce_col_righello() -> void:
 		verifica(lati > r.size.x * 3, "orlo frastagliato: %d lati su %d colonne (una riga dritta ne ha una e mezza per colonna)" % [lati, r.size.x])
 
 
-## creste e solchi veri (29/12: «ridged fractal terrain ed erosione»): in giro sui fianchi dei coni la quota va su e giù il
+## creste e solchi veri (29/12, creste frattali ed erosione): in giro sui fianchi dei coni la quota va su e giù il
 ## doppio di prima (26 e 15 metri di scarto); le piste, gli edifici e la riva restano com'erano (le prove qui sopra)
 func prova_i_fianchi_sono_incisi() -> void:
 	var m: MondoSim = _mondo()

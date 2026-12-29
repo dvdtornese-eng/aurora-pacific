@@ -1,5 +1,5 @@
 extends AiutoMenu
-## La prima schermata a carte (29/12, terzo giro di Davide sul menu): all'apertura la carta grande è la battaglia aperta e VOLA la fa partire;
+## La prima schermata a carte (29/12, terzo giro sul menu): all'apertura la carta grande è la battaglia aperta e VOLA la fa partire;
 ## scegliendo altro la carta lo mostra; in nessun formato e in nessuna lingua targa, nome, carte e icone si toccano; con «meno movimento» tutto
 ## sta fermo.
 

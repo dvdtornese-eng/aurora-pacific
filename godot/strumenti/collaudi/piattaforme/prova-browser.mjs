@@ -489,7 +489,7 @@ async function tappa(motore, server, quale, nome, dove) {
     if (cosa.startsWith('ritorno-')) { ritorni.push(mb); vecchie.push(prima.length); }
     fs.writeFileSync(path.join(dove, `${nome}-${cosa}.png`), dati);
     if (dati.length < w * h / 40) difetti.push(`${cosa}: la foto è quasi vuota (${dati.length} byte), schermo nero?`);
-    if (cosa === 'volo' || cosa.startsWith('giro-')) { const nero = cieloNero(dati); if (nero > 0.3) difetti.push(`${cosa}: il cielo è nero (${Math.round(nero * 100)}% del terzo in alto)`); }
+    if (cosa === 'volo' || (cosa.startsWith('giro-') && cosa !== 'giro-menu')) { const nero = cieloNero(dati); if (nero > 0.3) difetti.push(`${cosa}: il cielo è nero (${Math.round(nero * 100)}% del terzo in alto)`); }
   };
   /** tocca «Vola» dove si vede, come il pollice, e aspetta la scena dopo */
   const vola = async (da, verso) => {
@@ -506,6 +506,12 @@ async function tappa(motore, server, quale, nome, dove) {
   };
   const esito = { tappa: quale, schermo: nome }, corre = motore === 'aperto' || (motore === 'safari' && nome.startsWith('mac'));
   try {
+    if (quale === 'giro') {   // il menu è uno dei momenti fissi: si fotografa prima di andare in battaglia
+      await pagina.vai(server.via());
+      await scena('menu');
+      await pausa(5000);
+      await foto('giro-menu');
+    }
     await pagina.vai(`${server.via()}${quale === 'giro' ? '?scena=volo&missione=atollo&seme=7&controllo=1' : quale === 'volo' ? `?scena=volo&missione=${op.missione || 'op3-m1'}&seme=7${op.scelte ? '&' + op.scelte.replaceAll(',', '&') : ''}` : op.registra ? '?prepara=tutto' : ''}`);
     console.log(`       ${nome}: ${await pagina.valuta(leggiScheda).catch((e) => e.message)}`);
     esito.pronta_s = await scena(quale === 'giro' ? 'volo' : quale);
