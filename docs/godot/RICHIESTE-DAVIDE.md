@@ -92,6 +92,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 18/12 | Cabine senza buchi né vuoti sotto la cloche | provata 23/12 (foto col profilo web, corretti i pavimenti di D3A e TBD); restano brutte le mani nell'F4F e spoglie le cabine dei bimotori | Modelli | `prova_visuali`, `prova_sotto_il_cruscotto_niente_cielo` |
 | 16/12, 22/12 | Pilota e persone più umani (mani, viso, texture), anche chi spiega le missioni | da provare | Personaggi | `prova_personaggi`; foto |
 | 18/12 | Aerei puliti nel menu; si pilotano anche i bombardieri | provata | Mitragliere | foto hangar di B-25, G3M, G4M, PB4Y; op1-g2 vinta pilotando il G3M (23/12) |
+| 29/12 | Modelli di cui non si trova l'autore: sostituirli con modelli a licenza libera (scheda «Sostituiscili») | da unire: hangar dei bombardieri, posto di comando, cannoni da 76 e 25, sacchi e casse, roccia, aerei parcheggiati; resta solo l'hangar del menu | Licenze | `controlla-struttura`, prove `modelli/` e `isole`, foto in `aurora-pacifico/licenze/` |
 
 ## Effetti
 | Data | Che cosa vuole | Stato | Chi | Si prova |
