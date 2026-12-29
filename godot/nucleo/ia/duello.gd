@@ -179,10 +179,11 @@ func _conduci(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 	if q.fase == Fase.FINESTRA and q.sotto * Battaglia.DT > float(n["sotto_tiro_s"][liv]):
 		q.sotto = 0
 		_comincia(b, io, a, q, _scegli(b, io, a, q, true))
+	var quota: float = float(n["ingaggiato"] if d < float(n["viene_m"]) else b.duello["velocita"]["normale"])
 	match q.fase:
 		Fase.VIENE:
-			# chi è davanti e gli va incontro non ha fretta; chi è rimasto dietro o lontano corre per tornare
-			_verso(it, a, io.pos + io.vel * clampf(d / 260.0, 0.0, 3.0) + muso * 60.0, passo_suo * float(n["ingaggiato"]))
+			# taglia la strada: punta dove chi gioca sarà fra poco
+			_verso(it, a, io.pos + io.vel * clampf(d / 260.0, 0.0, 3.0) + muso * 60.0, passo_suo * quota)
 			if d < float(n["viene_m"]):
 				_dopo(b, a, q, avanti, stessa)
 		Fase.INCROCIA:
@@ -218,8 +219,8 @@ func _conduci(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 				_dopo(b, a, q, avanti, stessa)
 			elif tempo > float(n["attacca_s"][liv]) or d < 70.0:
 				_comincia(b, io, a, q, _scegli(b, io, a, q, false))
-	# la regola di tutto il duello: mai più di `ingaggiato`, qualunque cosa faccia
-	it.vel = minf(it.vel, passo_suo * float(n["ingaggiato"]))
+	# la regola di tutto il duello: mai più di `ingaggiato`, qualunque cosa faccia. Chi sta ancora arrivando va come i nemici vicini
+	it.vel = minf(it.vel, passo_suo * quota)
 	# lontano: chi gioca tiene almeno la crociera, e gli arriva addosso. A ridosso e in coda si regola da sé su di lui, e il duello dura
 	a.passo_coda = it.vel if d > float(n["accosta_m"]) else 0.0
 	_non_urtare(b, io, a, float(n["urto_m"]))

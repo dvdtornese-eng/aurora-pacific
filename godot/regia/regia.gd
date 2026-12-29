@@ -373,7 +373,8 @@ func _occhio_nel_duello(t: Transform3D, delta: float) -> Vector2:
 	if p != null and p.get(&"duello_vivo") == true and p.giocatore != null and p.giocatore.vivo and soggetto.mezzo == p.giocatore \
 			and sguardo == Vector2.ZERO and not Sessione.in_ripresa():
 		var n: Dictionary = (p.get(&"duello") as Dictionary)["occhio"]
-		var lui: Aereo = p.call(&"aereo_di", (p.get(&"vicino") as RefCounted).get(&"primo"))
+		var duello: RefCounted = p.get(&"vicino")
+		var lui: Aereo = p.call(&"aereo_di", duello.get(&"primo")) if duello != null else null
 		if lui != null and lui.vivo and lui.pos.distance_to(p.giocatore.pos) < float(n["entro_m"]):
 			var r: Vector3 = t.basis.inverse() * (lui.pos - t.origin)
 			var gradi: Vector2 = Vector2(rad_to_deg(atan2(r.x, -r.z)), rad_to_deg(atan2(r.y, Vector2(r.x, r.z).length())))

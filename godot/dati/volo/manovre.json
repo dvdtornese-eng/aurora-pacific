@@ -22,7 +22,7 @@
     "attacca_s": [2.2, 3.0, 3.8, 4.6],
     "attaccano_insieme": 1,
     "scarta_ogni_s": [2.6, 2.1, 1.7, 1.4],
-    "urto_m": 45, "dietro_m": 500,
+    "urto_m": 45, "dietro_m": 900,
     "fuoco_cos": 0.988,
     "raffica_s": 0.7,
     "pausa_s": 0.6
