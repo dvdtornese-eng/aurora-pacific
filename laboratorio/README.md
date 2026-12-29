@@ -29,7 +29,11 @@ node laboratorio/prova.mjs [--pagina]             # le prove (--pagina: la pagin
 - **Barra degli strumenti**: nave, aeroporto, edificio, contraerea, caccia, bombardieri, partenza, punto, gomma (negli scenari di
   battaglia anche flotta e mezzi a terra). Per i bombardieri si toccano sulla carta da dove partono e che cosa colpiscono.
 - **La missione** (a destra, senza niente di scelto): titolo, ora, tempo, foschia, vento, bravura e numero dei nemici, quanti ti
-  attaccano insieme, contraerea, mappa.
+  attaccano insieme, benzina, contraerea, mappa.
+- **Gli obiettivi** (`obiettivi.mjs`): il primo c'è sempre, fino a cinque in più. Di ognuno: che cosa (abbattere, affondare,
+  distruggere, difendere, arrivare, resistere, posarsi), chi o dove, quanti, le parole, se serve per vincere. «Tutti i nemici»
+  comprende anche quelli messi dopo.
+- **Sposta tutto** (nella barra): un tocco e tutta la partita ricomincia da lì, con le stesse distanze. Chi vola resta sopra i monti.
 - **La radio** (in fondo a «La missione»): «Aggiungi una frase» (chi parla, al massimo 16 parole, quando: dopo un po' di secondi,
   quando cadono nemici, quando ti avvicini a qualcosa, quando un obiettivo è deciso). Si riscrivono anche le frasi del gioco. Le
   frasi tue o riscritte si leggono soltanto: la voce registrata diceva altro.

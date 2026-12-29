@@ -4,7 +4,7 @@ extends Node3D
 ##   corre(chi, pos, vel)            un siluro è entrato in acqua in `pos` e va dritto a quella velocità: si scrive una volta sola
 ##   finisce(chi)                    si è fermato: la scia resta sull'acqua e svanisce
 ##   finisce_vicino(pos) -> bool     lo stesso, per chi sa solo il punto in cui è finito. Falso se lì non correva niente
-##   periscopio(chi, pos, vel)       a ogni fotogramma, finché taglia l'acqua
+##   periscopio(chi, pos, vel)       a ogni fotogramma, finché taglia l'acqua; più lunga e larga, l'acqua che un aereo raso muove sotto di sé
 ##   svuota(), imposta_profilo(p)
 ## Posizioni in coordinate VERE. Le onde del mare le dà chiazze.gd (`prendi_onde`).
 
@@ -110,7 +110,7 @@ func finisce_vicino(pos: Vector3, entro: float = 45.0) -> bool:
 	return false
 
 
-func periscopio(chi: int, pos: Vector3, vel: Vector3) -> void:
+func periscopio(chi: int, pos: Vector3, vel: Vector3, lungo: float = TAGLIO, larga: Vector2 = LARGO_TAGLIO, bianca: float = 1.0) -> void:
 	var v: float = Vector2(vel.x, vel.z).length()
 	if v < FERMO:
 		return
@@ -119,7 +119,7 @@ func periscopio(chi: int, pos: Vector3, vel: Vector3) -> void:
 	_visti[chi] = Mondo.tempo
 	var d: Vector3 = Vector3(vel.x, 0.0, vel.z) / v
 	# venti metri e basta, sempre dietro al palo: la riga si riscrive a ogni fotogramma
-	_scrivi(_periscopi[chi], Vector3(pos.x, 0.0, pos.z) - d * TAGLIO, d, v, 0.0, LARGO_TAGLIO, TAGLIO / v, 1.0, Mondo.tempo - TAGLIO / v, INF)
+	_scrivi(_periscopi[chi], Vector3(pos.x, 0.0, pos.z) - d * lungo, d, v, 0.0, larga, lungo / v, bianca, Mondo.tempo - lungo / v, INF)
 
 
 func fotogramma() -> void:

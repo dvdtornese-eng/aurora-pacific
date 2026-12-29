@@ -2,13 +2,14 @@ class_name SceneSalvate
 extends RefCounted
 ## «Salva» della Regia (laboratorio/): le sole differenze dallo scenario o dalla missione del gioco, confermate nella repo
 ## pubblica (regia/scene/) e pubblicate in `ChiamateTornil.SCENE`. Il menu le legge; da lì in poi quella scena si gioca così.
-## Se non reggono il controllo delle bozze (Bozza), o sono state ritirate («Torna all'originale»), vale quella del gioco.
+## Se sono state ritirate («Torna all'originale») vale quella del gioco. Un aggiornamento del gioco non le cancella: se una modifica non
+## regge più il controllo delle bozze (Bozza) si perde solo quella, le altre restano.
 
 const FILE: String = "user://scene_salvate.json"      ## l'ultima cosa letta dal sito: vale dal primo istante, anche senza rete
 
 static var cambi: Dictionary = {}             ## { "midway": differenze, "op1-m1": { missione, testi, radio, apertura } }
 static var _letto: bool = false
-static var _pronti: Dictionary = {}           ## scenari e missioni già controllati: il menu li chiede a ogni ridisegno
+static var _pronti: Dictionary = {}           ## scenari e missioni già controllati, coi soli cambi che reggono: il menu li chiede a ogni ridisegno
 
 
 static func _leggi() -> void:
@@ -34,10 +35,8 @@ static func missione(id: String, originale: Dictionary) -> Dictionary:
 ## il filmato scelto per una missione salvata: {} = resta quello del gioco, {"apertura": null} = nessuno, se no le inquadrature
 static func filmato(id: String) -> Dictionary:
 	_leggi()
-	var c: Variant = cambi.get(id)
-	if Bozza.aperta or not c is Dictionary or not (c as Dictionary).has("apertura") or (_pronti.get(id, {}) as Dictionary).is_empty():
-		return {}
-	return {"apertura": c["apertura"]}
+	var p: Dictionary = _pronti.get(id, {})
+	return {} if Bozza.aperta or not p.has("apertura") else {"apertura": p["apertura"]}
 
 
 static func _missione_pronta(id: String, originale: Dictionary) -> Dictionary:
@@ -45,16 +44,48 @@ static func _missione_pronta(id: String, originale: Dictionary) -> Dictionary:
 	if Bozza.aperta or originale.is_empty() or not cambi.get(id) is Dictionary or (cambi[id] as Dictionary).is_empty():
 		return {}
 	if not _pronti.has(id):
-		var c: Dictionary = cambi[id]
-		var documento: Dictionary = {"studio": 1, "base": id, "missione": applica(originale, c.get("missione", {}))}
-		for k: String in ["testi", "radio"]:
-			if c.has(k):
-				documento[k] = c[k]
-		if c.get("apertura") is Dictionary:
-			documento["apertura"] = c["apertura"]
-		var testo: String = JSON.stringify(documento)
-		_pronti[id] = {} if not documento["missione"] is Dictionary or Bozza.leggi(testo).is_empty() else {"missione": documento["missione"], "righe": Bozza.testi(testo)}
+		_pronti[id] = _cio_che_regge(cambi[id], func(c: Dictionary) -> Dictionary: return _prova_missione(id, originale, c))
 	return _pronti[id]
+
+
+## {missione, righe} con quelle differenze, {} se non reggono
+static func _prova_missione(id: String, originale: Dictionary, c: Dictionary) -> Dictionary:
+	var documento: Dictionary = {"studio": 1, "base": id, "missione": applica(originale, c.get("missione", {}))}
+	for k: String in ["testi", "radio"]:
+		if c.has(k):
+			documento[k] = c[k]
+	if c.get("apertura") is Dictionary:
+		documento["apertura"] = c["apertura"]
+	var testo: String = JSON.stringify(documento)
+	var letta: Dictionary = Bozza.leggi(testo) if documento["missione"] is Dictionary else {}
+	if letta.is_empty():
+		return {}
+	var r: Dictionary = {"missione": documento["missione"], "righe": Bozza.testi(testo)}
+	if c.has("apertura"):
+		r["apertura"] = c["apertura"]
+	return r
+
+
+## tutte le differenze se reggono insieme; se no una voce alla volta (di una missione, anche dentro «missione»), tenendo quelle buone
+static func _cio_che_regge(c: Dictionary, prova: Callable) -> Dictionary:
+	var pronto: Dictionary = prova.call(c)
+	if not pronto.is_empty():
+		return pronto
+	var tenute: Dictionary = {}
+	var voci: Array = c.keys()
+	voci.sort_custom(func(a: Variant, b: Variant) -> bool: return a != "missione" and b == "missione")      # prima le parole: la missione le nomina
+	for k: Variant in voci:
+		var dentro: Dictionary = c[k] if k == "missione" and c[k] is Dictionary else {}
+		for d: Variant in dentro if not dentro.is_empty() else [null]:
+			var tentate: Dictionary = tenute.duplicate()
+			tentate[k] = c[k] if d == null else (tenute.get(k, {}) as Dictionary).merged({d: dentro[d]})
+			var r: Dictionary = prova.call(tentate)
+			if r.is_empty():
+				push_warning("scena salvata: non regge più «%s»" % (k if d == null else d))
+			else:
+				tenute = tentate
+				pronto = r
+	return pronto
 
 
 static func sopra(nome: String, originale: Dictionary) -> Dictionary:
@@ -62,7 +93,7 @@ static func sopra(nome: String, originale: Dictionary) -> Dictionary:
 	if not cambi.get(nome) is Dictionary:
 		return originale
 	if not _pronti.has(nome):
-		_pronti[nome] = Bozza.scenario(JSON.stringify({"base": nome, "scenario": applica(originale, cambi[nome])}))
+		_pronti[nome] = _cio_che_regge(cambi[nome], func(c: Dictionary) -> Dictionary: return Bozza.scenario(JSON.stringify({"base": nome, "scenario": applica(originale, c)})))
 	var q: Dictionary = _pronti[nome]
 	return originale if q.is_empty() else q.duplicate(true)
 
