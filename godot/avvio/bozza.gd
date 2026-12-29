@@ -24,7 +24,9 @@ const CAMPI: Dictionary[String, int] = {"navi": TYPE_ARRAY, "bersagli": TYPE_ARR
 	"punti": TYPE_DICTIONARY, "regole": TYPE_DICTIONARY, "ripiego_modelli": TYPE_DICTIONARY}
 ## elenchi di cose con un nome
 const ELENCHI: Array[String] = ["gruppi", "navi", "bersagli", "contraerea", "obiettivi", "inneschi"]
-const SENZA_SCHEDA: Array[String] = ["fumogeno"]      ## bersagli che il gioco disegna senza modello
+## bersagli che il gioco disegna senza un modello loro: il fumogeno e gli aerei fermi sulle piazzole (VistaParcheggio.TIPI)
+const SENZA_SCHEDA: Array[String] = ["fumogeno", "parcheggiati_f4f", "parcheggiati_sbd", "parcheggiati_tbf", "parcheggiati_pby", "parcheggiati_c47",
+	"parcheggiato_f4f", "parcheggiato_sbd", "parcheggiato_tbf", "parcheggiato_c47", "parcheggiato_pby", "parcheggiati_a6m", "parcheggiati_b5n"]
 ## ciò che una missione nuova deve avere per giocarsi (una copia invece deve avere tutto ciò che ha l'originale)
 const DELLA_NUOVA: Array[String] = ["id", "formato", "ambiente", "area", "regole", "giocatore", "gruppi", "obiettivi", "esito", "stelle", "inneschi"]
 const PARTI_SCRITTE: Array[String] = ["titolo", "luogo", "briefing", "obiettivo", "stella", "debriefing", "fine", "storia", "radio"]
@@ -211,7 +213,7 @@ static func leggi(testo: String) -> Dictionary:
 			o["senza_segno"] = "bozza"
 	if not _pulito(m) or not _ha_la_forma(m, originale, d.get("nuova") == true) or not _tipi_noti(m, originale):
 		return {}
-	if d.has("testi") and not _testi_buoni(d["testi"], base):
+	if (d.has("testi") and not _testi_buoni(d["testi"], base)) or not _obiettivi_scritti(m, d.get("testi"), base):
 		return {}
 	if (d.has("radio") and not _radio_buona(d["radio"], base)) or not _frasi_scritte(m, d.get("radio", {})):
 		return {}
@@ -220,6 +222,9 @@ static func leggi(testo: String) -> Dictionary:
 	m["id"] = base                         # testi, voci e filmati sono quelli della missione di partenza
 	if d.get("nuova") == true:             # una partita nuova gioca con le regole di tutti (dati/volo/regole.json)
 		m["motore_comune"] = true
+		for i: Dictionary in m["inneschi"]:     # chi restava senza bombe perdeva: ora tornano (regola ricarica_s), e le bozze di prima non lo sanno
+			if i["id"] == "a_vuoto":
+				i["se"] = {"tipo": "tempo", "secondi": 1e6}
 	return m
 
 
@@ -300,13 +305,25 @@ static func _apertura_buona(v: Variant) -> bool:
 	return durata <= APERTURA_S + 0.001 and Filmato.errori({"id": "bozza", "inquadrature": riprese}).is_empty()
 
 
-## solo chiavi che la missione di partenza ha già (le frasi nuove stanno in «radio»), e solo frasi da leggere
+## la chiave di un obiettivo aggiunto nello studio: «<base>.obiettivo.studio_N»
+static func _obiettivo_nuovo(chiave: String, base: String) -> bool:
+	var prima: String = base + ".obiettivo.studio_"
+	return chiave.begins_with(prima) and chiave.trim_prefix(prima).length() <= 3 and chiave.trim_prefix(prima).is_valid_int()
+
+
+## ogni obiettivo aggiunto ha le sue parole
+static func _obiettivi_scritti(m: Dictionary, testi_suoi: Variant, base: String) -> bool:
+	return (m.get("obiettivi", []) as Array).all(func(o: Dictionary) -> bool:
+		return not _obiettivo_nuovo(str(o.get("testo")), base) or (testi_suoi is Dictionary and (testi_suoi as Dictionary).has(o["testo"])))
+
+
+## solo chiavi che la missione di partenza ha già, o di obiettivi aggiunti (le frasi nuove stanno in «radio»), e solo frasi da leggere
 static func _testi_buoni(scritti: Variant, base: String) -> bool:
 	if not scritti is Dictionary or not FileAccess.file_exists(TESTI % base):
 		return false
 	var originali: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(TESTI % base)) as Dictionary).get("testi", {})
 	for k: Variant in scritti:
-		if not originali.has(k) or not String(k).get_slice(".", 1) in PARTI_SCRITTE:
+		if not (originali.has(k) or _obiettivo_nuovo(String(k), base)) or not String(k).get_slice(".", 1) in PARTI_SCRITTE:
 			return false
 		var di_piu_righe: bool = String(k) == base + ".briefing"
 		if scritti[k] is Array != di_piu_righe:

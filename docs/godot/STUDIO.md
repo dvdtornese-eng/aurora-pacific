@@ -12,7 +12,11 @@ segue: **tutto ciò che definisce una missione sta nei dati**, non nel codice. L
 | Dove sta ogni cosa: navi, aerei, edifici, contraerea, partenza | missione (JSON) | sì, sulla carta |
 | Ora, tempo, foschia, vento, mappa (fra quelle pronte) | missione | sì |
 | Nemici: quanti, quanto bravi, quanti ti attaccano insieme, contraerea | missione | sì |
-| Obiettivi, stelle, che cosa succede e quando (inneschi) | missione | no |
+| Obiettivi: uno o più, chi o dove, quanti, se servono per vincere, le parole | missione + testi | sì, «Gli obiettivi» |
+| Il posto di tutta la partita sulla mappa, con le stesse distanze | missione | sì, «Sposta tutto» nella barra |
+| Come si comporta il gioco (duello, resistenza, camera, compagni) | `godot/dati/volo/regole.json`, uguale per tutte le partite | no, è il predefinito |
+| Ciò che una partita cambia di quel predefinito: quanti ti attaccano insieme, benzina | missione, `regole` | sì |
+| Stelle, che cosa succede e quando (inneschi) | missione | no |
 | Titolo, luogo, briefing, obiettivi, stelle, finale | testi della missione (`testi` nella bozza) | sì, con parole tue in ogni lingua (il finale solo nelle missioni nuove, per ora) |
 | Filmato d'apertura | `apertura` nella bozza | sì: nessuno, quello della missione, o fino a quattro riprese scelte (di chi, come, quanti secondi); l'ultima passa ai comandi |
 | Radio | `testi` (frasi del gioco riscritte), `radio` + inneschi (frasi nuove) | sì: chi parla, parole (16 al massimo), quando (secondi, nemici caduti, vicino a, obiettivo); le frasi tue si leggono senza voce |
@@ -25,7 +29,8 @@ segue: **tutto ciò che definisce una missione sta nei dati**, non nel codice. L
 
 ## Che cosa resta a noi
 
-Mappe nuove, aerei e navi nuovi, voci registrate (una frase nuova si legge a schermo senza voce), tipi nuovi di obiettivo.
+Mappe nuove, aerei e navi nuovi, voci registrate (una frase nuova si legge a schermo senza voce), tipi di obiettivo che il gioco non ha.
+Una Battaglia aperta su un'altra mappa: si cambia quella di Midway; le altre partite si fanno su ogni mappa con «Nuova».
 
 ## Come arriva online una tua missione
 
@@ -42,7 +47,7 @@ Sul sito non c'è Node: il controllo del punto 2 gira nel browser, e il server c
 
 1. **Fatto**: copiare una missione, cambiarla, controllarla (`node laboratorio/lab.mjs apri` sul nostro computer).
 2. **Fatto**: giocare la bozza nel browser (`godot/avvio/bozza.gd`).
-3. **Fatto**: scrivere titolo, luogo, briefing, obiettivi e stelle dalla pagina. Obiettivi nuovi (condizioni diverse) più avanti.
+3. **Fatto**: scrivere titolo, luogo, briefing, obiettivi e stelle dalla pagina. Obiettivi: `laboratorio/obiettivi.mjs`.
 4. **Fatto**: studio su tornil.it con il tuo accesso, «Gioca» e «Pubblica», e il tasto con la matita nel menu del gioco (solo per te).
 5. **Fatto**: missione nuova da zero, capitoli e campagne (finestra «Campagne»), e il tasto «Nuove» nella Campagna del gioco.
 6. **Fatto** (prima versione): partite singole con «Nuova»: mappa, aerei, nemici, quanti, bravura, compagni, ora, tempo. Una
