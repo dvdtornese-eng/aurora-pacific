@@ -6,7 +6,7 @@ extends Node3D
 ## Regole di Davide che valgono qui: l'aereo si vede intero; in virata l'orizzonte resta dritto; in volo la camera è ferma e trema
 ## appena, e solo per scoppi e colpi presi; da dietro a tremare è il mondo, l'aereo non si sposta di un pixel.
 ## Solo nel duello (23/12, sua scelta «prova leggera», da giudicare giocando): l'orizzonte si inclina con la virata fino a 15 gradi
-## e la camera trema appena mentre si spara.
+## e la camera trema appena mentre si spara. Il tremito allo sparo vale anche nella Battaglia aperta.
 
 signal vista_cambiata(v: Vista)
 signal filmato_finito
@@ -459,13 +459,21 @@ func _duello(t: Transform3D, delta: float) -> void:
 	var si: bool = _nel_duello()
 	var vuole: float = Inquadratura.piega(t.basis.x.y) if si else 0.0
 	_piega += (vuole - _piega) * (1.0 - exp(-Inquadratura.PIEGA_SEGUE * delta))
-	var fuoco: bool = si and (soggetto.mezzo as Aereo).comandi.fuoco
+	var fuoco: bool = _spara_il_suo()
 	_raffica = move_toward(_raffica, 1.0 if fuoco else 0.0, delta / 0.1)
 	if absf(_piega) < 1e-4:
 		return
 	var giro: Basis = Basis((-t.basis.z).normalized(), _piega)
 	camera.global_position = t.origin + giro * (camera.global_position - t.origin)
 	camera.global_basis = (giro * camera.global_basis).orthonormalized()
+
+
+## il tremito mentre si spara vale nel duello singolo e, uguale, nella Battaglia aperta (l'orizzonte che si piega resta solo del duello)
+func _spara_il_suo() -> bool:
+	var p: Partita = Sessione.partita
+	if p == null or p.giocatore == null or soggetto.mezzo != p.giocatore or Sessione.in_ripresa():
+		return false
+	return (p.missione == &"dogfight" or p.get(&"duello_vivo") == true) and p.giocatore.vivo and p.giocatore.comandi.fuoco
 
 
 func _nel_duello() -> bool:
