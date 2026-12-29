@@ -509,6 +509,7 @@ func _metti_nave(d: Dictionary) -> void:
 	n.visto_come = StringName(d.get("visto_come", ""))
 	n.insegna = d.get("insegna", "")
 	n.esplode = d.get("esplode", false)
+	n.vira_m = d.get("vira_m", 0.0)
 	n.urta = StringName(d.get("urta", ""))
 	n.compito = d["compito"]
 	Navigazione.posa(n, 0.0, mare_mosso)
@@ -518,6 +519,16 @@ func _metti_nave(d: Dictionary) -> void:
 
 
 const CANNONE_RAGGIO: float = 10.0      ## m: quanto è larga una postazione contraerea [scelta di gioco]
+## nella Battaglia aperta mezzi e cannoni a terra sono una volta e mezza, da vedere e da colpire: prima si notavano solo quando
+## sparavano (Davide, 29/12). Gli edifici restano veri. Le missioni aspettano il suo ok
+const TERRA_GRANDI: float = 1.5
+## carri e jeep si disegnano già 1,7 volte il vero (`ModelliLeggeri.GRANDI_A_TERRA`): sopra quello arrivano a 2 in tutto. A 1,7 × 1,5
+## un carro era più lungo di un caccia parcheggiato (foto del 29/12)
+const CARRI_GRANDI: float = 2.0 / 1.7
+
+
+func scala_terra() -> float:
+	return TERRA_GRANDI if _dati.has("infinita") else 1.0
 
 
 func _metti_batteria(d: Dictionary) -> void:
@@ -532,7 +543,8 @@ func _metti_batteria(d: Dictionary) -> void:
 	batterie.append(x)
 	if not d.has("nave"):
 		# il cannone a terra è un bersaglio come gli altri: una bomba o due passate di mitraglia
-		x.raggio = CANNONE_RAGGIO
+		x.grandezza = scala_terra()
+		x.raggio = CANNONE_RAGGIO * x.grandezza
 		x.bombe_per_cadere = 1
 		x.raffiche_per_cadere = 2
 		x.brucia = &"piccolo"

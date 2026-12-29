@@ -162,14 +162,25 @@ func prova_realistico_e_copia() -> void:
 ## 25/12, Battaglia aperta: chi mitragliava l'aeroporto, chi scortava i bombardieri e chi si era appena staccato dal ponte tirava dritto con chi
 ## gioca in coda (15 su 56). Ci si mette dietro a ognuno che sta eseguendo un ordine, e dopo un secondo deve pensare a sé
 func prova_chi_ha_un_ordine_lo_lascia() -> void:
-	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f4f", "seme": 1})
+	const CHE: Array[String] = ["mitraglia", "scorta", "appena decollato"]
+	var ordini: Dictionary[String, int] = {}
+	var tira_dritto: Array[String] = []             # una lista vera: un PackedStringArray passato a una funzione è una copia
+	for seme: int in [1, 2, 3, 4]:                  # chi parte per primo cambia da una partita all'altra: si va avanti finché non si sono visti tutti e tre
+		if not ordini.has_all(CHE):
+			_insegui_chi_ha_un_ordine(seme, ordini, tira_dritto)
+	nota("inseguiti mentre eseguivano un ordine: %s" % ordini)
+	for che: String in CHE:
+		verifica(ordini.has(che), "ce n'è almeno uno: %s" % che)
+	verifica(tira_dritto.is_empty(), "nessuno tira dritto con chi gioca in coda: %s" % ", ".join(tira_dritto))
+
+
+func _insegui_chi_ha_un_ordine(seme: int, ordini: Dictionary[String, int], tira_dritto: Array[String]) -> void:
+	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f4f", "seme": seme})
 	m["difficolta"] = "medio"
 	m["senza_danni"] = true
-	var b: Battaglia = _apri(m, 1)
+	var b: Battaglia = _apri(m, seme)
 	var c: ComandiVolo = ComandiVolo.new()
 	var provati: Dictionary[int, bool] = {}
-	var ordini: Dictionary[String, int] = {}
-	var tira_dritto: PackedStringArray = []
 	while b.secondi() < 215.0:
 		var a: Aereo = _con_un_ordine(b, provati) if b.secondi() > 20.0 else null
 		if a == null:
@@ -192,11 +203,7 @@ func prova_chi_ha_un_ordine_lo_lascia() -> void:
 		ordini[ordine] = ordini.get(ordine, 0) + 1
 		if figure < 2 * 60 or not a.vivo:
 			tira_dritto.append("%s (%s) al secondo %.0f: figure per %.1f s su 4" % [g.nome, ordine, b.secondi(), figure / 60.0])
-	nota("inseguiti mentre eseguivano un ordine: %s" % ordini)
-	for che: String in ["mitraglia", "scorta", "appena decollato"]:
-		verifica(ordini.has(che), "ce n'è almeno uno: %s" % che)
 	verifica(b.giocatore.vivo, "chi gioca è sempre rimasto in volo, se no non insegue nessuno")
-	verifica(tira_dritto.is_empty(), "nessuno tira dritto con chi gioca in coda: %s" % ", ".join(tira_dritto))
 
 
 func _un_passo(b: Battaglia, c: ComandiVolo) -> void:

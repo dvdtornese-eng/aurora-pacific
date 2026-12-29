@@ -4,6 +4,10 @@ extends SchermataPalco
 ## In piedi, e di lato sul telefono, il cartoncino ha due linguette (testo e obiettivi); dove c'è altezza (tablet e computer
 ## di lato) si vede tutto insieme nella colonna di sinistra.
 
+## punti in più lasciati a sinistra su tablet e computer di lato: i testi nudi non stanno attaccati al bordo, ma dove
+## comincia la scritta dentro i cartoncini delle altre schermate
+const ARIA_GRANDE: float = 24.0
+
 var tasto_vola: Button = KitMenu.pulsante("via")
 var tasto_indietro: Button = KitMenu.pulsante("targa")
 var linguette: Dictionary[StringName, Button] = {}
@@ -140,7 +144,9 @@ func impagina() -> void:
 	var spazio: float = 8.0 * _p
 	_vesti_carta()
 	KitMenu.icona(tasto_indietro, "indietro", _p)
-	tasto_indietro.position = area.position
+	var aria: float = ARIA_GRANDE * _p if not _piedi and _corpo > 1.0 else 0.0
+	var sinistra: Vector2 = area.position + Vector2(aria, 0.0)     # dove comincia la colonna di lato
+	tasto_indietro.position = sinistra
 	tasto_indietro.size = Vector2(lato, lato)
 	var largo_vola: float = minf(area.size.x, 520.0 * _p) if _piedi else clampf(area.size.x * 0.28 / _p, 220.0, 320.0) * _p
 	var alto_vola: float = 68.0 * _p
@@ -151,7 +157,7 @@ func impagina() -> void:
 	_vesti_tasto(tasto_salta, Traduzioni.t("SKIP"), 15.0, Vector2((84.0 if _a_schede else 110.0) * _p, 44.0 * _p))
 	# titolo e luogo
 	var largo: float = minf(area.size.x, 620.0 * _p) if _piedi else minf(area.size.x * 0.50, 560.0 * _p)
-	var x: float = area.get_center().x - largo * 0.5 if _piedi else area.position.x
+	var x: float = area.get_center().x - largo * 0.5 if _piedi else sinistra.x
 	var largo_titolo: float = largo - 2.0 * (lato + spazio) if _piedi else largo - lato - spazio
 	_titolo_adatto(_titolo, TestiMissione.testo(id + ".titolo"), (28.0 if _piedi else 30.0) * _corpo, largo_titolo)
 	KitMenu.adatta(_luogo, TestiMissione.testo(id + ".luogo"), TemaUI.note(), 13.0 * _corpo, largo - 6.0 * _p, _p)
@@ -191,6 +197,6 @@ func impagina() -> void:
 		if not _a_schede:
 			_riempi_ordini(_ordini, 14.0 * _corpo)
 		_posto.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		_posa(_colonna, Rect2(area.position, Vector2(largo, area.size.y)))
+		_posa(_colonna, Rect2(sinistra, Vector2(largo, area.size.y)))
 	_ui.move_child(tasto_indietro, -1)
 	_aggiorna_testi()

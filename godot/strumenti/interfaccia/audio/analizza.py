@@ -1,5 +1,5 @@
 # Misure sui WAV registrati da misura.sh.  uso: python3 -I analizza.py cartella_esiti [ascolto.mp3]
-#                                        oppure python3 -I analizza.py cartella_esiti --solo volume|doppler|radio|ritardo|cadenza|voce|primo_piano|picchiata|telefono
+#                                        oppure python3 -I analizza.py cartella_esiti --solo volume|doppler|radio|ritardo|cadenza|voce|primo_piano|picchiata|telefono|sirena|atollo
 import glob
 import json
 import os
@@ -211,22 +211,27 @@ def famiglia():
 
 
 def sirena():
-    """l'allarme di una base a 3 km: si sente sopra il proprio motore, viene dal suo lato, e finisce"""
+    """l'allarme di una base a 3 km e quello di una nave dei tuoi a 15: si sentono sopra il proprio motore, vengono dal
+    loro lato, finiscono, e da lontano sono più piani (R08)"""
     def due(nome):
         r = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{DIR}/{nome}.wav', '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'],
                            capture_output=True, check=True)
         return np.frombuffer(r.stdout, np.float32).astype(np.float64).reshape(-1, 2)
-    x, m = due('allarme'), due('allarme_muto')
 
-    def in_piu(da, a, canale):
-        tutto, resto = potenza(tratto(x[:, canale], da, a)), potenza(tratto(m[:, canale], da, a))
-        return max(tutto - resto, 1e-12), resto + 1e-12
-    (ps, rs), (pd, rd) = in_piu(2.5, 7.5, 0), in_piu(2.5, 7.5, 1)
-    sopra, lato = 10 * np.log10((ps + pd) / (rs + rd)), 10 * np.log10(pd / ps)
-    dopo = sum(potenza(tratto(x[:, c], 10.0, 11.8)) for c in (0, 1)) / sum(potenza(tratto(m[:, c], 10.0, 11.8)) for c in (0, 1))
-    giudica(sopra >= 0, f'sirena a 3 km: {sopra:+.1f} dB sopra il resto fra 300 e 3400 Hz (almeno 0)')
-    giudica(abs(lato) >= 2, f'sirena a 3 km: {lato:+.1f} dB fra destra e sinistra (almeno 2: si capisce da dove viene)')
-    giudica(abs(10 * np.log10(dopo)) < 1, f'sirena: dopo 8 secondi è finita ({10 * np.log10(dopo):+.1f} dB sul resto)')
+    def quanto(scena):
+        x, m = due(scena), due(scena + '_muto')
+
+        def in_piu(canale):
+            tutto, resto = potenza(tratto(x[:, canale], 2.5, 7.5)), potenza(tratto(m[:, canale], 2.5, 7.5))
+            return max(tutto - resto, 1e-12), resto + 1e-12
+        (ps, rs), (pd, rd) = in_piu(0), in_piu(1)
+        dopo = sum(potenza(tratto(x[:, c], 10.0, 11.8)) for c in (0, 1)) / sum(potenza(tratto(m[:, c], 10.0, 11.8)) for c in (0, 1))
+        return 10 * np.log10((ps + pd) / (rs + rd)), 10 * np.log10(pd / ps), 10 * np.log10(dopo)
+    vicina, lontana = quanto('allarme'), quanto('allarme_lontano')
+    for dove, (sopra, lato, dopo), minimo in (('a 3 km', vicina, 0), ('di una nave dei tuoi a 15 km', lontana, -6)):
+        giudica(sopra >= minimo, f'sirena {dove}: {sopra:+.1f} dB sul resto fra 300 e 3400 Hz (almeno {minimo})')
+        giudica(abs(lato) >= 2, f'sirena {dove}: {lato:+.1f} dB fra destra e sinistra (almeno 2: si capisce da dove viene)')
+        giudica(abs(dopo) < 1, f'sirena {dove}: dopo 8 secondi è finita ({dopo:+.1f} dB sul resto)')
 
 
 def picchiata():
@@ -279,11 +284,44 @@ def telefono():
             ', '.join(f'{n} {-v:.1f}' for v, n in peggio[1:4]))
 
 
+def atollo():
+    """la Battaglia aperta vera, col pilota delle prove (direttiva R09-R11 e richieste di Davide): il motore resta udibile
+    dal telefono, niente distorsione, la musica c'è dall'inizio e segue lo stato, un abbattimento si stacca dal resto"""
+    lufs, picco = ebur('atollo')
+    giudica(picco <= -1.0 and -18 <= lufs <= -10, f'battaglia aperta: picco vero {picco:.1f} dBTP (max -1), {lufs:.1f} LUFS (fra -18 e -10)')
+    motore, resto = leggi(f'{DIR}/atollo_motore.wav', ALTOPARLANTE.rstrip(',')), leggi(f'{DIR}/atollo_senza_motore.wav', ALTOPARLANTE.rstrip(','))
+    scarti = np.array([10 * np.log10((potenza(tratto(motore, s, s + 1), 20, 20000) + 1e-12) / (potenza(tratto(resto, s, s + 1), 20, 20000) + 1e-12))
+                       for s in range(2, min(len(motore), len(resto)) // SR)])
+    sotto = float(np.mean(scarti < -12))
+    giudica(np.median(scarti) >= 0 and sotto <= 0.1, f'motore contro spari, scoppi, musica e radio dal telefono: in mediana {np.median(scarti):+.1f} dB '
+            f'(almeno 0), più di 12 dB sotto nel {100 * sotto:.0f}% dei secondi (max 10)')
+    righe = open(f'{DIR}/atollo.log', encoding='utf-8').read()
+    musica = [(float(t), stato, clip) for t, stato, clip in re.findall(r'^MUSICA ([\d.]+) (\S+) (\S+)$', righe, re.M)]
+    tardi = [f'{stato} a {t:.0f} s' for i, (t, stato, clip) in enumerate(musica)
+             if stato != clip and not any(c == stato and u - t <= 3 for u, _s, c in musica[i + 1:])]
+    stati = [s for _t, s, _c in musica]
+    giudica(bool(musica) and musica[0][0] < 1 and 'ingaggio' in ' '.join(stati) and not tardi,
+            f'musica: dall\'inizio e al passo della battaglia ({len(set(stati))} momenti diversi; in ritardo: {tardi or "nessuno"})')
+    telefono_ = leggi(f'{DIR}/atollo.wav', ALTOPARLANTE.rstrip(','))
+
+    def db(x):
+        return 10 * np.log10(np.mean(x ** 2) + 1e-12)
+    salti, picchi = [], []
+    for t in (float(x) for x in re.findall(r'^SUONO ([\d.]+) abbattuto ', righe, re.M)):
+        prima = np.median([db(tratto(telefono_, t - 1 + i * 0.2, t - 0.8 + i * 0.2)) for i in range(5)])
+        dopo = max(db(tratto(telefono_, t + i * 0.05, t + 0.2 + i * 0.05)) for i in range(6))
+        salti.append(dopo - prima)
+        picchi.append(dopo)
+    giudica(len(salti) >= 3 and np.median(salti) >= 3 and min(picchi) >= -18,
+            f'abbattimenti ({len(salti)}): salgono in mediana di {np.median(salti) if salti else 0:+.1f} dB sul secondo prima (almeno 3), '
+            f'il più debole a {min(picchi) if picchi else -99:.1f} dB (almeno -18)')
+
+
 if len(sys.argv) > 3 and sys.argv[2] == '--solo':
     volume(True) if sys.argv[3] == 'volume' else globals()[sys.argv[3]]()
     sys.exit(1 if rossi else 0)
 
-for prova in (volume, doppler, radio, ritardo, cadenza, voce, primo_piano, picchiata, telefono, famiglia, sirena):
+for prova in (volume, doppler, radio, ritardo, cadenza, voce, primo_piano, picchiata, telefono, famiglia, sirena, atollo):
     prova()
 
 if len(sys.argv) > 2:

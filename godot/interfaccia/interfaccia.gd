@@ -20,6 +20,8 @@ var _bersaglio: bool = false         ## e a `guarda_bersaglio`: si dice solo qua
 var _sguardo: bool = false           ## lo sguardo della regia l'ha spostato il dito
 var _nel_filmato: float = -1.0       ## da quanti secondi c'è un filmato; -1 = nessuno
 var _puntatore_preso: bool = false   ## nel browser: il mouse è nostro finché Esc non lo libera
+var _da_parte_fra: float = FineVolo.OGNI_S    ## quanto manca a rimettere da parte il volo in corso
+var _lasciata: Partita = null                   ## quella da cui si è usciti dalla pausa
 @onready var hud: HudVolo = $Hud
 
 
@@ -63,6 +65,9 @@ func fotogramma(delta: float) -> void:
 	var a: float = 0.0 if hud.filmato else minf(hud.modulate.a + delta / COMPARE, 1.0)
 	hud.modulate = Color(a, a, a, a)
 	_camera(delta)
+	_da_parte_fra -= delta
+	if _da_parte_fra <= 0.0:
+		_metti_da_parte()
 	_puntatore_perso()
 	hud.aggiorna(delta)
 	# il taccuino si mostra una volta per volo, appena i comandi sono di chi gioca (dopo l'eventuale filmato d'apertura)
@@ -305,6 +310,7 @@ func apri_pausa() -> void:
 	chiudi_mappa()
 	_rilascia()
 	get_tree().paused = true
+	_metti_da_parte()               # anche quando la pagina va dietro: poi il telefono può chiuderla
 	pausa = PAUSA.instantiate() as PausaVolo
 	pausa.k = hud.k
 	pausa.area = hud.area
@@ -339,14 +345,33 @@ func _basta() -> void:
 ## esce da questo volo: `volo` lo rifà da capo, `menu` torna alla prima schermata
 func _lascia(per: StringName) -> void:
 	chiudi_pausa()
+	_lasciata = Sessione.partita      # mentre si va al menu la partita è ancora lì: non va rimessa da parte
+	FineVolo.butta()
 	lasciato.emit(per)
+	var su: Principale = _principale()
+	if su != null and per == &"menu":
+		su._chiede(&"menu")     # dalla regia: una prova dello studio va chiusa, se no il menu resta sulla sua carriera vuota
+	elif su != null:
+		su.vai(per)
+	else:
+		Sessione.chiudi()      # scena di volo aperta da sola, in prova
+
+
+func _principale() -> Principale:
 	var su: Node = get_parent()
 	while su != null and not su is Principale:
 		su = su.get_parent()
+	return su as Principale
+
+
+## il volo in corso messo da parte: se il gioco si chiude a metà, al menu dopo conta lo stesso (FineVolo.recupera)
+func _metti_da_parte() -> void:
+	_da_parte_fra = FineVolo.OGNI_S
+	if Sessione.partita == null or Sessione.partita == _lasciata:
+		return
+	var su: Principale = _principale()
 	if su != null:
-		(su as Principale).vai(per)
-	else:
-		Sessione.chiudi()      # scena di volo aperta da sola, in prova
+		FineVolo.sospendi(Sessione.partita, su.missione)
 
 
 ## telefono girato durante la pausa (l'HUD si è già ridisposto)

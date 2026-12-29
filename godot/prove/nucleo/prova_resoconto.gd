@@ -93,3 +93,27 @@ func prova_le_bombe_partite_e_arrivate() -> void:
 	nota("%s, %s" % [b.esito, r])
 	verifica(partite > 0 and arrivate > 0, "il pilota di prova ha sganciato e colpito")
 	uguale([r["sganciate"], r["a_bersaglio"]], [partite, arrivate], "partite e arrivate")
+
+
+## atterraggi, appontaggi e schianti non si contavano mai: la Navy Commendation non si poteva prendere
+func prova_atterraggi_appontaggi_e_schianti() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara({}, 1)
+	var io: int = b.giocatore.id
+	var c: Resoconto = Resoconto.new()
+	var mandi: Callable = func(tipo: Evento.Tipo, chi: int, nome: StringName) -> void:
+		var e: Evento = Evento.new(tipo, Vector3.ZERO)
+		e.chi = chi
+		e.nome = nome
+		c.ascolta(e, b)
+	for e: Array in [[Evento.Tipo.DECOLLO, &""], [Evento.Tipo.TOCCO, &"mancato"], [Evento.Tipo.TOCCO, &"ponte"], [Evento.Tipo.AGGANCIO, &"ponte"],
+			[Evento.Tipo.DECOLLO, &""], [Evento.Tipo.TOCCO, &"pista"], [Evento.Tipo.TOCCO, &"pista"], [Evento.Tipo.DECOLLO, &""],
+			[Evento.Tipo.SCHIANTO_MARE, &""], [Evento.Tipo.ABBATTUTO, &""]]:
+		mandi.call(e[0], io, e[1])
+	mandi.call(Evento.Tipo.TOCCO, io + 1, &"pista")       # di un gregario
+	var d: Dictionary = c.dati(b)
+	uguale([d["appontaggi"], d["atterraggi"], d["schianti"]], [1, 1, 1], "un cavo, una pista (il rimbalzo no), uno schianto")
+	b.giocatore.pos.y = -5.0                              # e nella battaglia vera: chi finisce in mare si è schiantato
+	for i: int in 5:
+		b.passo(ComandiVolo.new())
+	uguale(b.resoconto()["schianti"], 1, "l'aereo finito in mare")

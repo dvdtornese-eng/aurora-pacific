@@ -53,7 +53,7 @@ const SUOI: int = 3                  ## caccia nemici che stanno con chi gioca: 
 const CHIAMA_M: float = 7000.0       ## m: fin qui si va a prendere chi manca
 const MOLLA_M: float = 9000.0        ## m: oltre, non è più dei suoi
 const TORNA_M: float = 650.0         ## m: più lontano di così torna verso di lui
-const GIRO_M: float = 300.0          ## m: il punto a cui mira chi aspetta il turno; girando largo finisce fra 500 e 600
+const GIRO_M: float = 180.0          ## m: il punto a cui mira chi aspetta il turno; girando largo finisce fra 500 e 650 (da 300, fra tante navi, finiva a 717)
 const RITORNO: float = 1.3           ## volte la crociera di chi gioca, tornando
 const RITORNO_LONTANO: float = 1.8   ## e da oltre FUORI_VISTA_M, dove è un puntino
 const FUORI_VISTA_M: float = 1300.0
@@ -107,7 +107,8 @@ func passo(b: Battaglia) -> void:
 			a.passo_coda = clampf(io.tas * 1.1, _crociera(io) * 0.95, _crociera(io) * RITORNO)
 
 
-## chi sono i suoi: restano finché volano; chi manca è il caccia nemico più vicino, che lascia il suo ordine
+## chi sono i suoi: restano finché volano; chi manca è il caccia nemico più vicino, che lascia il suo ordine. Mai chi ha ancora le ruote
+## fuori: appena staccato dal ponte saliva subito verso chi gioca, e a 350 m le ruote non erano ancora dentro (29/12)
 func _scegli_suoi(b: Battaglia, io: Aereo) -> void:
 	if not b.duello_ravvicinato or io == null or b.passo_n % Compiti.GUARDA != 0:
 		return
@@ -116,6 +117,7 @@ func _scegli_suoi(b: Battaglia, io: Aereo) -> void:
 		var suo: bool = suoi.has(a.id)
 		var va: bool = a.pilota != null and a.vivo and not a.a_terra and not a.modello is Rullaggio and a.ruolo == &"caccia" \
 				and a.squadra != io.squadra and not (a.danni as Danni).fuori_combattimento() \
+				and (suo or a.secondi_carrello <= 0.0 or a.carrello < 0.05) \
 				and a.pos.distance_squared_to(io.pos) < (MOLLA_M * MOLLA_M if suo else CHIAMA_M * CHIAMA_M)
 		if suo and not va:
 			suoi.erase(a.id)

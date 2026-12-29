@@ -10,6 +10,7 @@ render_mode cull_disabled, depth_draw_never, shadows_disabled, diffuse_lambert, 
 #include "res://comune/aria.gdshaderinc"
 #include "res://effetti/uscita.gdshaderinc"
 
+const float LONTANO_COPRE = 0.55;       // quanto copre al meno il disco da lontano
 uniform float raggio = 2.0;             // m
 uniform float mozzo = 0.32;             // m
 uniform float pale = 3.0;
@@ -44,10 +45,13 @@ void fragment() {
 	float in_mostra = 1.0 - smoothstep(0.80, 0.95, dot(NORMAL, VIEW) * (FRONT_FACING ? 1.0 : -1.0));
 	float pala = pow(0.5 + 0.5 * cos(a * pale), mix(3.0, 5.0, in_mostra));
 	float strisce = mix(0.72 + 0.56 * pala, 1.05 + 1.9 * pala, in_mostra);
-	float punta = smoothstep(raggio - 0.115, raggio - 0.095, r);
+	float lontano = smoothstep(60.0, 220.0, length(VERTEX));
+	float punta = smoothstep(raggio - mix(0.115, 0.3, lontano), raggio - mix(0.095, 0.26, lontano), r);
 	// di taglio il disco è più denso: lo sguardo lo attraversa per un tratto più lungo
 	float taglio = clamp(0.35 / max(abs(dot(NORMAL, VIEW)), 0.18), 1.0, 1.8);
 	float copertura_qui = clamp(copre * strisce * taglio * dentro * forza, 0.0, 0.9);
+	// da lontano il velo si perde nel cielo e l'aereo sembra senza elica (Davide, 29/12): oltre qualche decina di metri si fa più denso
+	copertura_qui = max(copertura_qui, LONTANO_COPRE * lontano * dentro * forza);
 #ifdef NEL_BROWSER
 	vec3 colore = mix(da_foto(mix(tinta, punte, punta * 0.8)) * v_luce, v_aria.rgb, v_aria.a);
 	float dietro = uscita_dietro(-(INV_VIEW_MATRIX * vec4(VIEW, 0.0)).y);
