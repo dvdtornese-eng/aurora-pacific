@@ -71,6 +71,7 @@ var infinita: Infinita = null                 ## la regia delle battaglie che no
 var resistenza_nuova: bool = false                     ## quanto reggono aerei e navi dal 29/12 (tiro.json «battaglia_aperta»). Queste quattro sono in `regole`: qui per chi le legge a ogni passo
 var duello_ravvicinato: bool = false                   ## i nemici ti vengono addosso e restano (29/12)
 var duello_vivo: bool = false                          ## il duello molto ravvicinato (29/12)
+var vicino: DuelloVicino = DuelloVicino.new()                     ## chi guida i caccia del duello vivo e fa scartare chi è sotto tiro (nucleo/ia/duello.gd)
 var duello: Dictionary                                 ## i suoi numeri e la lente: dati/volo/duello.json
 var limite_bot: bool = false                           ## chi non è chi gioca distrugge al massimo uno su tre (29/12)
 var _giu_dai_bot: Dictionary[StringName, int] = {}        ## per gruppo, quanti ne hanno distrutti gli altri (bot_puo_finire)
@@ -193,13 +194,14 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 		infinita.prepara(_dati["infinita"], seme)
 	resistenza_nuova = regole["resistenza_nuova"]
 	duello = DatiAerei.leggi_json("res://dati/volo/duello.json")
+	vicino.prepara()
 	duello_vivo = regole["duello_vivo"]
 	duello_ravvicinato = duello_vivo or regole["duello_ravvicinato"]
 	limite_bot = regole["limite_bot"]
 	inseguimento.quanti = int(regole.get("duello_suoi", Inseguimento.SUOI))
 	inseguimento.chiama_m = float(regole.get("duello_chiama_m", Inseguimento.CHIAMA_M))
 	if resistenza_nuova:
-		colpi.letalita /= float(regole["resistenza_aerei"])   # gli aerei reggono di più (Davide, 29/12), l'aiuto al tiro no
+		colpi.letalita /= float(regole["resistenza_aerei"])   # gli aerei reggono di più (29/12), l'aiuto al tiro no
 	benzina.prepara(self, _dati)          # dopo ponti, batterie e installazioni: «casa» vuol dire una pista dei nostri
 
 
@@ -669,6 +671,7 @@ func passo(c: ComandiVolo) -> void:
 			Compiti.passo(self, g, DT * DI_RADO)
 		Gesti.muovi(g, secondi())
 	inseguimento.scansa(self)
+	vicino.passo(self)
 	for n: Nave in navi:
 		if tutti_i_passi or n.pos.distance_squared_to(giocatore.pos) < NAVE_LONTANA * NAVE_LONTANA or Ondate.sul_ponte(self, n):
 			Navigazione.passo(self, n, DT)
