@@ -10,7 +10,7 @@
  "apertura_s": 15,
  "ambiente": {"mappa": "mare", "data": "1944-10-24", "fuso": 9, "lat": 15.5, "lon": 123.5, "ora": 8.4, "livello": 0.3, "foschia": 0.1, "vento": [-4, 0, -2]},
  "area": {"centro": [-1000, 0], "raggio_m": 26000, "tetto_m": 6500, "richiamo": "op9-m1.radio.torna"},
- "regole": {"duello_ravvicinato": false, "attaccanti_sul_giocatore_max": 3},
+ "regole": {"attaccanti_sul_giocatore_max": 3},
  "punti": {"cerchio": [-3000, 3200, -1500], "attesa": [-3900, 3700, -2400], "luzon": [-18800, 1800, -4000]},
  "giocatore": {"tipo": "f6f", "parte": "usa", "ruolo": "caccia", "pos": [-3300, 4150, -5600], "rotta": 238, "velocita": 120, "manetta": 0.8},
  "gruppi": [

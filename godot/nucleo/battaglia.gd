@@ -186,7 +186,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	var regole: Dictionary = _dati.get("regole", {})
 	var campagna: bool = str(_dati.get("id", "")).begins_with("op")
 	resistenza_nuova = infinita != null or bool(regole.get("resistenza_nuova", campagna))
-	duello_ravvicinato = infinita != null or bool(regole.get("duello_ravvicinato", campagna))
+	duello_ravvicinato = infinita != null or bool(regole.get("duello_ravvicinato", false))
 	limite_bot = infinita != null or bool(regole.get("limite_bot", campagna))
 	if resistenza_nuova:
 		colpi.letalita /= float(armi.aperta["resistenza_aerei"])   # gli aerei reggono di più (Davide, 29/12), l'aiuto al tiro no

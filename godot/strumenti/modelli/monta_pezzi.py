@@ -139,40 +139,20 @@ def orienta(o, trasparenti, raggi=24):
 
 
 def innesta(o, cartella, e):
-    """un pezzo da un altro originale nostro (la mitragliatrice nella torretta vuota): si apre come il primo e ne resta ciò che sta nella scatola
-    (o, con «pezzi», in una delle scatole, anche per materiale). «volte» posa una copia per voce, scalata e spostata (assi del gioco)"""
+    """un pezzo da un altro originale nostro (la mitragliatrice nella torretta vuota): si apre come il primo e ne resta ciò che sta nella scatola"""
     if not (cartella / e['file']).exists():
         raise SystemExit(f"innesti: manca {cartella / e['file']} ({e.get('nota', '')})")
-    n = apri(cartella / e['file'], e, False); z = Grezzo(n); buone = np.zeros(len(z.quante), bool)
-    nomi = [m.name for m in n.data.materials]; mat = [set() for _ in z.quante]
-    for i, m in set(zip(z.isola.tolist(), z.mat.tolist())):
-        mat[i].add(nomi[m])
-    for q in e.get('pezzi', [e]):
-        s = np.array(q['scatola'], float); f = q.get('facce', [0, 1e9])
-        quali = (z.giu >= s[:, 0]).all(1) & (z.su <= s[:, 1]).all(1) & (z.quante >= f[0]) & (z.quante <= f[-1] if len(f) > 1 else True)
-        if 'materiale' in q and 'pezzi' in e:
-            quali &= np.array([all(re.search(q['materiale'], x) for x in k) for k in mat])
-        if not quali.any():
-            raise SystemExit(f"innesti: in {e['file']} la scatola {q['scatola']} è vuota")
-        buone |= quali
-    presi = np.flatnonzero(buone)
-    if 'pezzi' in e and 'nome' in e:                                              # i pezzi innestati si riconoscono dal materiale: «cabina…»
-        for m in n.data.materials:
-            m.name = e['nome']
+    n = apri(cartella / e['file'], e, False); z = Grezzo(n); s = np.array(e['scatola'], float)
+    presi = np.flatnonzero((z.giu >= s[:, 0]).all(1) & (z.su <= s[:, 1]).all(1) & (z.quante >= e.get('facce', [0])[0]) & (z.quante <= e.get('facce', [0, 1e9])[1]))
+    if not len(presi):
+        raise SystemExit(f"innesti: in {e['file']} la scatola {e['scatola']} è vuota")
     bm = bmesh.new(); bm.from_mesh(n.data); via = ~np.isin(z.isola, presi); bm.faces.ensure_lookup_table()
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if via[f.index]], context='FACES'); bm.to_mesh(n.data); bm.free()
-    B.di(f"innesto da {e['file']}: {len(presi)} isole, {len(n.data.polygons)} facce")
-    copie = []
-    for v in e.get('volte', [e]):
-        c = n.copy(); c.data = n.data.copy(); bpy.context.scene.collection.objects.link(c)
-        m = Matrix.Translation(P.B(v.get('sposta', [0, 0, 0])))
-        if 'gira' in v:
-            a, b = P.B(v['gira']['a']), P.B(v['gira']['b']); m = m @ Matrix.Translation(a) @ Matrix.Rotation(math.radians(v['gira']['gradi']), 4, b - a) @ Matrix.Translation(-a)
-        if 'scala' in v:
-            x, y, k = v['scala']; m = m @ Matrix.Diagonal((x, k, y, 1.0))
-        c.data.transform(m); copie.append(c)
-    bpy.data.objects.remove(n)
-    return B.fondi([o, *copie], 'Originale')
+    m = Matrix.Translation(P.B(e.get('sposta', [0, 0, 0])))
+    if 'gira' in e:
+        a, b = P.B(e['gira']['a']), P.B(e['gira']['b']); m = m @ Matrix.Translation(a) @ Matrix.Rotation(math.radians(e['gira']['gradi']), 4, b - a) @ Matrix.Translation(-a)
+    n.data.transform(m); B.di(f"innesto da {e['file']}: {len(presi)} isole, {len(n.data.polygons)} facce")
+    return B.fondi([o, n], 'Originale')
 
 
 def apri(file, r, primo=True):

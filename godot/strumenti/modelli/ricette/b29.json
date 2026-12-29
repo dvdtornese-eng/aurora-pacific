@@ -1167,12 +1167,9 @@
     ]
    ],
    "colore": "#5E6B4A",
-   "dentro": 0.012,
-   "triangoli": 5000
+   "dentro": 0.05,
+   "triangoli": 2600
   },
-  {"gruppo": "particolari", "nota": "i telai del muso di vetro, da dentro", "scatola": [[0, 1.5], [-1.6, 1.5], [-10.43, -9.5]], "colore": "#4A5140", "dentro": 0.006, "triangoli": 1900},
-  {"gruppo": "anello_muso", "scatola": [[0, 1.5], [-1.6, 1.5], [-10.43, -9.5]], "colore": "#4A5140", "dentro": 0.006, "triangoli": 1200},
-  {"gruppo": "fusoliera", "nota": "attorno ai piloti, senza asse: ciò che la prima passata lascia", "scatola": [[0, 1.5], [-1.6, 1.5], [-10.43, -8.2]], "colore": "#5E6B4A", "dentro": 0.006, "triangoli": 3600},
   {
    "gruppo": "gondole",
    "nota": "la bocca d'uscita sopra l'ala: senza, ci si vedeva attraverso",
@@ -1216,30 +1213,30 @@
   }
  ],
  "triangoli": {
-  "fusoliera": 5700,
-  "torrette": 850,
-  "ali": 3700,
+  "fusoliera": 6100,
+  "torrette": 1000,
+  "ali": 3900,
   "alettoni": 500,
   "flap": 600,
-  "coda": 850,
+  "coda": 1000,
   "equilibratore": 600,
   "deriva": 800,
   "timone": 450,
-  "cofani": 1800,
-  "gondole": 1900,
-  "motori": 1250,
-  "eliche": 900,
+  "cofani": 2500,
+  "gondole": 2600,
+  "motori": 1600,
+  "eliche": 1100,
   "ogive": 200,
-  "eliche_fuori": 900,
+  "eliche_fuori": 1100,
   "ogive_fuori": 200,
   "carrello": 500,
   "ruotino": 350,
   "portelli_muso": 120,
   "paratia": 60,
   "anello_muso": 500,
-  "telai": 1000,
+  "telai": 1200,
   "armi": 300,
-  "particolari": 700,
+  "particolari": 900,
   "cabina": 500,
   "vetro": 1300,
   "lontano": 2900
@@ -1605,7 +1602,6 @@
    ]
   }
  ],
- "cruscotto": {"disegno": "usa", "scatola": [[-0.82, 0.44], [-0.3, 0.62], [-9.43, -9.22]], "centro": -0.3, "alto": 0.6, "largo": 1.1},
  "luce_cabina": {
   "centro": [
    0,
@@ -2258,13 +2254,12 @@
   "dal": "1944-06-01",
   "al": "1945-12-31",
   "licenza": "cc0",
-  "tettuccio": "trasparente",
+  "tettuccio": "opaco",
   "uso": "bombardiere alleato da scortare (op10-m2, il cielo di Tokyo)",
   "lontano_da": 420,
   "elica_raggio": 2.52,
   "elica_pale": 4,
   "punti": {
-  "occhi": [[-0.3, 0.775, -8.62]],
   "coda": [[0.0, 6.9, 17.28]],
   "muso": [[0.0, 2.5, -3.46]],
   "ala": [[13.99, 2.17, 1.42]],
