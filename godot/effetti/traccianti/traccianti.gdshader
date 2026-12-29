@@ -33,6 +33,7 @@ const float PIENA_BORDO = 0.75;  // la contraerea che viene incontro non scende 
 const float SCIA_PIENA = 0.55;   // quanto copre la scia nel suo punto più denso: leggera, il bersaglio si vede attraverso
 // la luce del proiettile e della vampa (colori come si vedono, sRGB): bianco caldo, mai giallo
 const vec3 LUCE_PUNTA = vec3(1.0, 0.96, 0.88);
+const float ALONE_LAMPO = 2.0;      // il quadro del lampo di navi e terra è largo il doppio della fiammata: attorno c'è il suo alone
 const vec3 LUCE_BORDO = vec3(1.0, 0.78, 0.55);      // attorno al lampo di navi e terra: caldo, non giallo
 const vec3 LUCE_CODA = vec3(1.0, 0.88, 0.70);
 
@@ -192,14 +193,14 @@ void vertex() {
 			// dalla cabina le canne sono a due metri: a grandezza piena la fiamma copre il parabrezza
 			float gr = grande * (0.85 + 0.3 * fract(seme * 7.31)) * mix(0.45, 1.0, smoothstep(2.5, 7.0, length(p)));
 			if (classe > 1.1) gr = max(gr, min(length(p) * px1 * max(3.5, 0.009 * min(VIEWPORT_SIZE.x, VIEWPORT_SIZE.y)), max(30.0, length(p) * px1 * 3.0)));     // navi e terra: da lontano il lampo resta grande qualche punto, si vede chi spara
-			float lato_q = gr * 1.1;
+			float lato_q = gr * (classe > 1.1 ? 1.1 * ALONE_LAMPO : 1.1);
 			vec3 m = normalize(-p);
 			vec3 di_lato = dir - m * dot(dir, m);
 			float quanto = length(di_lato);
 			vec3 x = vec3(1.0, 0.0, 0.0);
 			if (quanto > 0.35) {
 				x = di_lato / quanto;      // di fianco: il bagliore si allunga nella direzione della canna
-				p += x * lato_q * 0.4;
+				p += x * gr * 0.44;
 				cosa.y = 1.0;
 			} else {
 				x = normalize(cross(vec3(0.0, 1.0, 0.0), m));
@@ -270,6 +271,11 @@ void fragment() {
 	} else if (classe < 1.5) {
 		// bagliore piccolo, sfumato e schiacciato (da dietro non deve parere una pallina); di fianco allungato lungo la canna
 		vec2 q = vec2(quadro.x * 2.0 - 1.0, quadro.y);
+		float largo = 0.0;
+		if (classe > 1.1) {
+			largo = max(exp(-dot(q, q) * 3.2) - 0.041, 0.0) * 0.30 * cosa.z;      // l'alone di navi e terra: luce sola, non copre
+			q *= ALONE_LAMPO;
+		}
 		q = cosa.y > 0.5 ? vec2(q.x * 0.8, q.y * 1.9) : vec2(q.x, q.y * 1.8);
 		float r2 = dot(q, q);
 		if (classe > 1.1) r2 *= 1.0 + 1.2 * abs(q.x * q.y) / max(r2, 1e-3);      // navi e terra: una fiammata coi bordi mossi, non un dischetto
@@ -277,6 +283,7 @@ void fragment() {
 		vec3 c = da_foto(mix(classe > 1.1 ? LUCE_BORDO : LUCE_CODA, LUCE_PUNTA, exp(-r2 * 9.0)));     // navi e terra: lampo semplice, mai giallo
 		if (cosa.y < 0.5 && classe < 1.1) a *= mix(0.6, 1.0, buio);      // da dietro, di giorno, è appena un soffio: la scena la fa il fumo
 		luce = c * a * clamp(tinta.r * 2.0, classe > 1.1 ? 0.32 : 0.14, 1.0) * (classe > 1.1 ? 1.25 : 1.0) * (1.0 - aria.a * 0.5);
+		luce += da_foto(LUCE_BORDO) * largo * clamp(tinta.r * 1.2, 0.2, 0.7) * (1.0 - aria.a * 0.5);
 		copre = clamp(a * mix(0.75, 0.3, buio), 0.0, 1.0);
 	} else {
 		vec4 p = texture(foglio, uv_foglio);

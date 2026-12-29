@@ -145,6 +145,8 @@ Solo spunto, guardando i fotogrammi pubblici: lampi piccoli da più lati, linee 
   Il bagliore della cortina di giorno è un punto; col buio lo ingrandisce `Scoppi.cortina`.
 - **Schizzi** (`Effetti._cadra`, `_cadono`): sotto i 120 m di quota i colpi già sparati cadono in fila davanti e di lato, mai addosso; sulla terra è sabbia.
 - **Lampi**: lato minimo in punti sul lato CORTO dello schermo (0,9%). Un iPhone vero ha tre volte i punti delle foto a 390: coi 3,5 punti di prima erano la metà.
+- **Alone** (29/12, dalla lista di Davide: «emissive bloom», «a parità di costo di peso»): il bagliore a schermo intero nel browser resta spento. Ogni scoppio e
+  ogni fuoco ha una particella `BAGLIORE` di tinta `ALONE` al posto di una scintilla o di una fiamma; il lampo di navi e terra ce l'ha dentro lo stesso quadro.
 
 ## Traccianti e colpi a segno (22/12, dopo la prova di Davide: «aghi che volano all'infinito», «i colpi li trapassano senza effetto»)
 - Un colpo di mitragliatrice vive 2,2 secondi nel nucleo, ma la sua **luce** 0,8-1,2 (`brucia` in `Traccianti.TIPI`), poi arrossa, sfarfalla, cala più in

@@ -204,3 +204,17 @@ func prova_aspetto_della_contraerea() -> void:
 				verifica(float(strato["r0"][1]) <= 15.0 and float(strato["vita"][1]) <= 0.2, "da lontano, di giorno, un punto che scatta")
 	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
 	verifica(codice.contains("0.009 * min(VIEWPORT_SIZE.x, VIEWPORT_SIZE.y)"), "il lampo cresce coi punti del lato corto dello schermo")
+
+
+## Davide, 29/12: «emissive bloom», ma «a parità di costo di peso». L'alone è una particella dell'effetto, al posto di un'altra: il totale non cresce
+func prova_l_alone_a_parita_di_peso() -> void:
+	var prima: Dictionary[StringName, int] = {&"flak": 14, &"vampata": 22, &"bomba_terra": 41, &"bomba_nave": 64, &"incendio": 45, &"fuoco_mare": 24, &"rogo": 42}
+	for nome: StringName in prima:
+		var quante: int = 0
+		var aloni: int = 0
+		for strato: Dictionary in RicetteScoppi.TUTTE[nome]["strati"]:
+			quante += int(strato.get("n", 1))
+			if strato["disegno"] is int and strato["disegno"] == RicetteScoppi.BAGLIORE:
+				aloni += 1
+		uguale(aloni, 1, "%s ha il suo alone" % nome)
+		verifica(quante <= prima[nome], "%s: particelle %d, non più di %d" % [nome, quante, prima[nome]])
