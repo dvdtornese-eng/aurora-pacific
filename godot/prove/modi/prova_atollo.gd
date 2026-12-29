@@ -442,6 +442,7 @@ func prova_il_gregario_attacca_senza_sparire() -> void:
 	for tipo: String in ["sbd", "f4f"]:
 		var b: Battaglia = _apri(4, {"aereo": tipo})
 		var attacchi: int = 0
+		var accanto: int = 0
 		var massimo: float = 0.0
 		var sordo: int = 0
 		for i: int in 150 * 60:
@@ -458,9 +459,10 @@ func prova_il_gregario_attacca_senza_sparire() -> void:
 			if i < 80 * 60:
 				attacchi += int(Ordini.attacca_per_me(b))
 				massimo = maxf(massimo, lui.pos.distance_to(b.giocatore.pos))
-			elif i == 150 * 60 - 1:
-				var ora: float = lui.pos.distance_to(b.giocatore.pos)
-				verifica(ora < 2000.0, "%s: con «copri» torna accanto (%.0f m)" % [tipo, ora])
+			elif i >= 100 * 60:
+				# non un istante solo: mentre si batte per chi gioca prende la rincorsa e per qualche secondo passa i due chilometri (29/12)
+				accanto += int(lui.pos.distance_to(b.giocatore.pos) < 2000.0)
+		verifica(accanto > 50 * 60 * 8 / 10, "%s: con «copri» torna accanto e ci resta (%.0f s su 50)" % [tipo, accanto / 60.0])
 		verifica(attacchi > 5 * 60, "%s: con «attacca» attacca (%.0f s)" % [tipo, attacchi / 60.0])
 		# richiamato a 3 km si deve ancora girare: se vanno in versi opposti, in sei secondi si allontanano di altri 1400 m
 		verifica(massimo < Ordini.IN_VISTA + 1400.0, "%s: ma non sparisce (al massimo a %.0f m)" % [tipo, massimo])
