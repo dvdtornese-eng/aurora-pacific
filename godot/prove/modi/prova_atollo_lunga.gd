@@ -1,0 +1,61 @@
+extends Prova
+## Venti minuti di Battaglia aperta sulla mappa del 29/12: navi, isole e sbarchi tutti nel mezzo. Davide: «tutte queste cose le devi spostare più nel mezzo,
+## tutto più vicino», «le navi devono stare in acqua». A parte da prova_atollo.gd: è una partita sola, ma lunga
+
+const MINUTI: float = 20.0
+const FONDO: float = -4.0              ## m: sotto una nave ci sta sempre almeno tanta acqua
+const VUOTO_MAX: float = 20.0          ## s: mai di più senza un nemico entro Infinita.ADDOSSO
+const FRA_LORO: float = 600.0          ## m: le due flotte sono vicine, ma non si vengono addosso
+const IN_ARIA_MIN: int = 8             ## aerei in volo: la battaglia non si spegne mai
+
+
+func prova_venti_minuti_sulla_mappa_nuova() -> void:
+	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f6f", "seme": 21})
+	m["difficolta"] = "medio"
+	m["senza_danni"] = true
+	var b: Battaglia = Battaglia.new()
+	b.prepara(m, 21)
+	var chi: PilotaFinto = PilotaFinto.new()
+	var secche: Dictionary[StringName, String] = {}
+	var a_terra: Dictionary[StringName, Dictionary] = {&"sbarcati": {}, &"sbarcati_usa": {}}
+	var da: float = 0.0
+	var vuoto: float = 0.0
+	var fra: float = INF
+	var fuori: float = 0.0
+	var pochi: int = 99
+	var area: Dictionary = m["area"]
+	var centro: Vector3 = Vector3(area["centro"][0], 0.0, area["centro"][1])
+	while b.secondi() < MINUTI * 60.0 and not b.finita:
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+		if b.passo_n % 15 != 0:
+			continue
+		if b.aerei.any(func(a: Aereo) -> bool: return a.vivo and a.squadra != b.giocatore.squadra and a.pos.distance_to(b.giocatore.pos) < Infinita.ADDOSSO):
+			da = b.secondi()
+		vuoto = maxf(vuoto, b.secondi() - da)
+		if b.passo_n % 60 != 0:
+			continue
+		for n: Nave in b.navi:
+			if not n.vivo or n.affonda:
+				continue
+			if b.mondo.fondale(n.pos.x, n.pos.z) > FONDO and not secche.has(n.nome):
+				secche[n.nome] = "%.0f s [%d, %d]" % [b.secondi(), n.pos.x, n.pos.z]
+			fuori = maxf(fuori, Compiti.piano(n.pos, centro))
+			for x: Nave in b.navi:
+				if x.vivo and not x.affonda and n.squadra < x.squadra:
+					fra = minf(fra, Compiti.piano(n.pos, x.pos))
+		for x: Veicolo in b.schiera.veicoli:
+			if a_terra.has(x.squadra_agenti):
+				a_terra[x.squadra_agenti][x.id] = true
+		if b.secondi() > 30.0:
+			pochi = mini(pochi, b.infinita.in_aria(b))
+	nota("vuoto più lungo %.1f s, flotte a %.0f m al minimo, in volo mai meno di %d, sbarcati %d e %d" % [vuoto, fra, pochi, a_terra[&"sbarcati"].size(), a_terra[&"sbarcati_usa"].size()])
+	verifica(not b.finita and b.giocatore.vivo, "dopo %d minuti si gioca ancora" % int(MINUTI))
+	uguale(secche, {} as Dictionary[StringName, String], "ogni nave resta sempre in acqua profonda")
+	verifica(fuori < float(area["raggio_m"]), "e dentro i confini (%.1f km dal centro)" % (fuori / 1000.0))
+	verifica(fra > FRA_LORO, "le due flotte non si vengono addosso (%.0f m)" % fra)
+	verifica(vuoto <= VUOTO_MAX, "mai più di %d s senza un nemico vicino (%.1f)" % [int(VUOTO_MAX), vuoto])
+	verifica(pochi >= IN_ARIA_MIN, "in cielo c'è sempre qualcuno (%d aerei)" % pochi)
+	for chi_sbarca: StringName in a_terra:
+		verifica(a_terra[chi_sbarca].size() >= 3, "%s: gli sbarchi arrivano a terra (%d mezzi)" % [chi_sbarca, a_terra[chi_sbarca].size()])

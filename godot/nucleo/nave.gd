@@ -64,6 +64,9 @@ var urta: StringName = &""        ## la storia vuole che finisca addosso a quest
 var scansa: bool = false           ## sta accostando per non finire addosso a un'altra (Navigazione)
 var resiste: int = 0               ## bombe che la affondano; 0 = non affonda
 var bombe: int = 0                 ## prese finora
+var mezze: float = 0.0             ## il resto sotto la bomba intera: nella Battaglia aperta i colpi di chi gioca contano a frazioni
+var raffiche: float = 0.0          ## parte di nave persa sotto le raffiche di chi gioca: zittiscono anche i pezzi (canne_vive)
+var sotto_tiro: int = -1000        ## l'ultimo passo con un colpo di chi gioca addosso (Battaglia._raffica_su_nave)
 var avanzo: float = 0.0            ## la parte di colpo in più che gli ordigni migliori stanno accumulando (Battaglia._quante)
 var razzi: int = 0                 ## razzi presi finora: pochi alla volta non bastano (Battaglia.RAZZI_PER_BOMBA)
 var fumo_alto: bool = false        ## brucia da un pezzo: la sua colonna nera si vede da venti chilometri (la accende Infinita, la disegna Terra)
@@ -77,6 +80,7 @@ var tira_ogni: float = 20.0        ## s fra una salva e l'altra
 var tira_errore: float = 150.0     ## m: quanto lontano dallo scafo può cadere la rosa
 var tira_quando: float = 0.0       ## quando parte la prossima salva
 var tira_da_prima: bool = false    ## sparava già: le granate partite prima stanno per cadere
+var vira_m: float = 0.0           ## raggio di virata voluto dalla missione, dove il mare è poco; 0 = quello della sua classe
 var tira_danno: float = 0.0        ## quante salve su una vanno a segno alla distanza `tira_bene`; 0 = mai da sole, decide la missione (Flotta)
 var tira_bene: float = 4500.0      ## m
 var a_segno_su: int = -1           ## la nave che sta per prendere un colpo, e quando
@@ -115,7 +119,7 @@ func alta() -> float:
 
 
 func raggio_virata() -> float:
-	return MISURE[classe][4]
+	return vira_m if vira_m > 0.0 else MISURE[classe][4]
 
 
 ## un punto del mondo visto dalla nave: x a dritta, y in su dal galleggiamento, z verso poppa
@@ -171,20 +175,20 @@ static func _scatola(a: Vector3, b: Vector3, minimo: Vector3, massimo: Vector3) 
 func riparata() -> void:
 	if not affonda:
 		bombe = 0
+		mezze = 0.0
+		raffiche = 0.0
 		integrita = 1.0
 		fumo_alto = false
 
 
-## tante bombe a segno. Vero se la fanno affondare adesso
-func colpita(quante: int, passo: int) -> bool:
+## tante bombe a segno, anche a frazioni. Vero se la fanno affondare adesso
+func colpita(quante: float, passo: int) -> bool:
 	if colpita_nel_passo != passo:
 		colpita_nel_passo = passo
 		colpi_nel_passo = 0
 	colpi_nel_passo += 1
-	bombe += quante
-	# una nave che non deve affondare resta ferita quanto si vuole, ma a galla
-	integrita = maxf(0.0, 1.0 - float(bombe) / resiste) if resiste > 0 else maxf(0.2, 1.0 - 0.18 * bombe)
-	if affonda or resiste <= 0 or bombe < resiste:
+	_conta(quante)
+	if affonda or resiste <= 0 or bombe + mezze < resiste - 0.001:
 		return false
 	affonda = true
 	affonda_da = passo
@@ -195,3 +199,28 @@ func colpita(quante: int, passo: int) -> bool:
 	else:
 		affonda_come = &"esplosa" if colpi_nel_passo > 1 or esplode else (&"di_lato" if id % 2 == 0 else &"di_prua")
 	return true
+
+
+## raffiche a segno: tolgono `quota` di nave ma non la portano sotto `fondo`, quindi non la affondano mai
+func mitragliata(quota: float, fondo: float) -> void:
+	if affonda or resiste <= 0:
+		return
+	var meno: float = minf(quota, 1.0 - (bombe + mezze) / resiste - fondo)
+	if meno > 0.0:
+		raffiche += meno
+		_conta(meno * resiste)
+
+
+## i pezzi di bordo che sparano ancora: le raffiche li zittiscono in proporzione
+func canne_vive(canne: int) -> int:
+	return maxi(1, ceili(canne * (1.0 - raffiche)))
+
+
+func _conta(quante: float) -> void:
+	mezze += quante
+	var intere: int = int(mezze + 0.001)
+	bombe += intere
+	mezze -= intere
+	# una nave che non deve affondare resta ferita quanto si vuole, ma a galla
+	var prese: float = bombe + mezze
+	integrita = maxf(0.0, 1.0 - prese / resiste) if resiste > 0 else maxf(0.2, 1.0 - 0.18 * prese)

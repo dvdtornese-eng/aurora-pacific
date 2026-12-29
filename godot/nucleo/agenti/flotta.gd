@@ -29,6 +29,11 @@ const TIRA: Dictionary[StringName, Array] = {
 const NODI: Dictionary[StringName, Array] = {
 	&"corazzata": [15.0, 24.0], &"incrociatore": [16.0, 29.0], &"cacciatorpediniere": [17.0, 32.0], &"portaerei": [15.0, 27.0],
 }
+## compito «schiera»: due flotte una di fronte all'altra in poco mare. Ogni nave gira attorno al suo posto, tutte insieme e con la stessa prua
+const GIRO_DRITTO: float = 1200.0       ## m di ognuno dei due lati lunghi del giro
+const GIRO_CURVA: float = 270.0         ## m di raggio in fondo
+const GIRO_NODI: float = 14.0
+const GUARDA_AVANTI: float = 330.0      ## m lungo il giro: verso dove si mette la prua
 const POSTI: Array = [[0, 0], [650, -520], [350, 600], [-600, -480], [-650, 560], [-1200, 0]]   ## m dalla guida: avanti, a destra
 
 class Plancia:
@@ -36,7 +41,7 @@ class Plancia:
 	var nave: StringName = &""
 	var voce: StringName = &""
 	var posto: int = 0                  ## 0 = la guida della sua squadra
-	var stato: StringName = &"pattuglia"   ## pattuglia, scorta, ingaggia, silura, rientra, ripiega, ripara, scappa, rotta, arriva, sbarca, torna
+	var stato: StringName = &"pattuglia"   ## pattuglia, scorta, schiera, ingaggia, silura, rientra, ripiega, ripara, scappa, rotta, arriva, sbarca, torna
 	var dal: float = 0.0                ## s: da quando è in questo stato
 	var nemica: StringName = &""
 	var pensa_a: float = 0.0
@@ -94,6 +99,8 @@ func passo(b: Battaglia) -> void:
 
 
 static func _di_partenza(v: Dictionary, posto: int) -> StringName:
+	if v["compito"] == "schiera":
+		return &"schiera"
 	if posto > 0:
 		return &"scorta"
 	return {"rotta": &"rotta", "sbarca": &"arriva"}.get(v["compito"], &"pattuglia")
@@ -191,7 +198,7 @@ func _decidi(b: Battaglia, p: Plancia, n: Nave, v: Dictionary, t: float) -> void
 	if (guerra or n.classe == &"portaerei") and v.has("base") and n.resiste > 0 and n.integrita < FERITA:
 		_cambia(p, &"ripiega", t)
 		return
-	if v["compito"] == "sbarca":              # chi porta le truppe non scappa: la spiaggia prima di tutto
+	if v["compito"] in ["sbarca", "schiera"]:  # chi porta le truppe non scappa: la spiaggia prima di tutto. E chi è schierato tiene il suo posto
 		return
 	if not guerra:
 		var m: Nave = _minaccia(b, n)
@@ -233,6 +240,8 @@ func _esegui(b: Battaglia, p: Plancia, n: Nave, v: Dictionary, t: float) -> void
 		&"scorta":
 			_accanto(b, p, n, v)
 			return
+		&"schiera":
+			_al_posto(b, p, n, v, t)
 		&"ripara":
 			n.nodi_ordinati = 3.0
 			_verso(b, p, n, n.pos + Navigazione._prua(n.rotta) * 900.0)
@@ -334,6 +343,37 @@ func _accanto(b: Battaglia, p: Plancia, n: Nave, v: Dictionary) -> void:
 	_verso(b, p, n, posto + f * 900.0)
 
 
+## il posto di una nave schierata si sposta su un giro lungo e stretto, lo stesso per tutte alla stessa ora: la flotta va avanti e indietro senza
+## disfarsi e senza uscire dal suo mare. Chi torna da lontano ci arriva a tutta forza
+func _al_posto(b: Battaglia, p: Plancia, n: Nave, v: Dictionary, t: float) -> void:
+	var qui: Vector3 = posto_schierata(v, p.posto, t * GIRO_NODI * Navigazione.NODO)
+	var f: Vector3 = Navigazione._prua(n.rotta)
+	if Compiti.piano(n.pos, qui) > GIRO_DRITTO:
+		n.nodi_ordinati = NODI.get(n.classe, [0.0, GIRO_NODI])[1]
+		_verso(b, p, n, qui)
+		return
+	n.nodi_ordinati = clampf(GIRO_NODI + (qui - n.pos).dot(f) * 0.03, 5.0, GIRO_NODI + 10.0)
+	_verso(b, p, n, posto_schierata(v, p.posto, t * GIRO_NODI * Navigazione.NODO + GUARDA_AVANTI))
+
+
+## dove sta la nave numero `posto` dopo `strada` metri di giro
+static func posto_schierata(v: Dictionary, posto: int, strada: float) -> Vector3:
+	var curva: float = PI * GIRO_CURVA
+	var s: float = fposmod(strada + GIRO_DRITTO * 0.5, 2.0 * (GIRO_DRITTO + curva))
+	var indietro: bool = s >= GIRO_DRITTO + curva
+	if indietro:
+		s -= GIRO_DRITTO + curva
+	var g: Vector2 = Vector2(s - GIRO_DRITTO * 0.5, GIRO_CURVA)          # avanti, a destra
+	if s > GIRO_DRITTO:
+		var a: float = (s - GIRO_DRITTO) / GIRO_CURVA
+		g = Vector2(GIRO_DRITTO * 0.5 + GIRO_CURVA * Numeri.sen(a), GIRO_CURVA * Numeri.coseno(a))
+	if indietro:
+		g = -g
+	var m: Array = v["posti"][posto]
+	var f: Vector3 = Navigazione._prua(deg_to_rad(v["rotta"]))
+	return _p(v["punto"]) + f * (float(m[0]) + g.x) + f.cross(Vector3.UP) * (float(m[1]) + g.y)
+
+
 ## i mercantili: il giro della missione, oppure avanti e indietro fra la base e la spiaggia dove si sbarca
 func _rotta(b: Battaglia, p: Plancia, n: Nave, v: Dictionary, t: float) -> void:
 	match p.stato:
@@ -385,7 +425,7 @@ func _fuoco(b: Battaglia, p: Plancia, n: Nave, t: float) -> void:
 	var contro: Nave = b.per_nave.get(p.nemica)
 	if contro != null and (not _a_galla(contro) or Compiti.piano(contro.pos, n.pos) > VEDE):
 		contro = null
-	n.tira_danno = TIRA[n.classe][3]
+	n.tira_danno = float(TIRA[n.classe][3]) * float(voci[p.voce].get("mira", 1.0))
 	n.tira_bene = TIRA[n.classe][0]
 	if (contro.id if contro != null else -1) != n.tira_a:
 		Cannoni.ordina(n, contro, TIRA[n.classe][1], TIRA[n.classe][2], t, caso)
