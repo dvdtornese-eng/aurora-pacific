@@ -1,5 +1,6 @@
 {
  "id": "tbf",
+ "rivestito": true,
  "categoria": "aereo",
  "nome": "Grumman TBF-1 Avenger",
  "versione": 2,
