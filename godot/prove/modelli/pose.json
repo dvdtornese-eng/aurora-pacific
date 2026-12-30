@@ -17,5 +17,6 @@
 	{ "nome": "gamba-sinistra", "da": [-5.5, -1.6, 4.0], "guarda": [-1.4, -0.8, 0.6], "fov": 36, "giri": 0.1, "quota": 500, "comandi": [0, 0, 0.6, 1, 1], "con_aereo": false },
 	{ "nome": "coda", "da": [-4.5, -0.8, 11.5], "guarda": [0, 0.2, 6.0], "fov": 38, "comandi": [0, 0, 0.6, 1, 1] },
 	{ "nome": "cabina-lato", "da": [-1.92, 1.33, 1.45], "guarda": [0, 1.03, 1.45], "fov": 60, "nota": "come il filmato: da fuori, accanto al pilota, si vede l'altra fiancata da dentro" },
-	{ "nome": "cabina-lato-destro", "da": [1.72, 1.35, 0.83], "guarda": [0, 1.0, 1.45], "fov": 60 }
+	{ "nome": "cabina-lato-destro", "da": [1.72, 1.35, 0.83], "guarda": [0, 1.0, 1.45], "fov": 60 },
+ { "nome": "campione-dietro", "da": [0, 3.6, 15], "guarda": [0, -0.4, -14], "fov": 52, "ora": 12, "comandi": [0.1, 0.1, 0, 0, 0] }
 ]

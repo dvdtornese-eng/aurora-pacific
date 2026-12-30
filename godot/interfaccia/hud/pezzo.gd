@@ -9,6 +9,9 @@ const SPENTO := TemaUI.SPENTO
 const NOTTE := TemaUI.NOTTE
 const OTTONE := TemaUI.OTTONE
 const SFARFALLIO: float = 0.6   ## secondi: quanto trema uno strumento nel momento in cui si rompe
+## il «vetro scuro» dei pannelli che parlano in volo (obiettivo e radio): inchiostro velato, filo sottile, testo bianco caldo
+const VELO_VETRO: float = 0.68
+const BIANCO_CALDO: Color = TemaUI.CREMA
 
 var k: float = 1.0
 var tela: TelaHud = null    ## l'immagine comune; il suo pittore non ne ha
@@ -119,15 +122,15 @@ func tratto(a: Vector2, b: Vector2, colore: Color, spessore: float = 1.0) -> voi
 
 
 ## la targa di `targa()`, presa a nove pezzi: serve a ogni misura con una figura sola
-func targa_figura(raggio: float, alfa: float) -> TelaHud.Figura:
+func targa_figura(raggio: float, alfa: float, di_vetro: bool = false) -> TelaHud.Figura:
 	var lato: float = raggio * 2.0 + 4.0
-	return figura("targa|%.2f|%.2f" % [raggio, alfa], Rect2(-6, -6, lato + 12.0, lato + 12.0), func(p: Control) -> void:
-		p.call(&"targa", Rect2(0, 0, lato, lato), raggio, alfa))
+	return figura("targa|%.2f|%.2f|%d" % [raggio, alfa, int(di_vetro)], Rect2(-6, -6, lato + 12.0, lato + 12.0), func(p: Control) -> void:
+		p.call(&"vetro" if di_vetro else &"targa", Rect2(0, 0, lato, lato), raggio, alfa))
 
 
-func lastra(r: Rect2, raggio: float = 6.0, alfa: float = 0.55) -> void:
+func lastra(r: Rect2, raggio: float = 6.0, alfa: float = 0.55, di_vetro: bool = false) -> void:
 	raggio = minf(raggio, minf(r.size.x, r.size.y) / 2.0)
-	var f: TelaHud.Figura = targa_figura(raggio, alfa)
+	var f: TelaHud.Figura = targa_figura(raggio, alfa, di_vetro)
 	# pixel: quanto prende ogni angolo (ombra compresa) nell'immagine e sullo schermo
 	var angolo: float = f.ancora.x + roundf(raggio * tela.densita)
 	var u: float = tela.unita
@@ -152,14 +155,14 @@ func parola(testo: String, centro: Vector2, corpo: int, colore: Color, massimo: 
 	timbro(tela.parola(testo, c if c > 0 else int(TemaUI.CORPO_MINIMO), f, ombra), centro, colore)
 
 
-## le lettere dei numeri a un corpo; `pronte` le mette subito nell'immagine
-func cifre(corpo: int, pronte: String = "") -> TelaHud.Cifre:
-	return tela.cifre(corpo, TemaUI.titoli(), pronte)
+## le lettere dei numeri a un corpo; `pronte` le mette subito nell'immagine. Di solito a stencil (i quadranti)
+func cifre(corpo: int, pronte: String = "", font: Font = null) -> TelaHud.Cifre:
+	return tela.cifre(corpo, TemaUI.titoli() if font == null else font, pronte)
 
 
 ## come `scritta`, per i numeri che cambiano
-func numero(testo: String, centro: Vector2, corpo: int, colore: Color, ombra: bool = true) -> void:
-	tela.scrivi(self, testo, cifre(corpo), centro * k, colore, ombra)
+func numero(testo: String, centro: Vector2, corpo: int, colore: Color, ombra: bool = true, font: Font = null) -> void:
+	tela.scrivi(self, testo, cifre(corpo, "", font), centro * k, colore, ombra)
 
 
 ## la misura del pezzo in punti
@@ -241,6 +244,18 @@ static func stile_targa(punto: float, raggio: float, alfa: float, visibile: floa
 	s.set_border_width_all(maxi(1, roundi(punto)))
 	s.shadow_color = Color(0, 0, 0, 0.22 * visibile)
 	s.shadow_size = roundi(4.0 * punto)
+	return s
+
+
+## il pannello di vetro scuro; `visibile` come in `targa()`
+func vetro(r: Rect2, raggio: float = 6.0, alfa: float = VELO_VETRO, visibile: float = 1.0) -> void:
+	draw_style_box(stile_vetro(k, raggio, alfa, visibile), Rect2(r.position * k, r.size * k))
+
+
+static func stile_vetro(punto: float, raggio: float, alfa: float, visibile: float) -> StyleBoxFlat:
+	var s: StyleBoxFlat = stile_targa(punto, raggio, alfa, visibile)
+	s.bg_color = Color(TemaUI.INCHIOSTRO, alfa * visibile)
+	s.border_color = Color(BIANCO_CALDO, 0.16 * visibile)
 	return s
 
 
