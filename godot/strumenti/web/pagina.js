@@ -835,22 +835,11 @@
 			if (scena) { segna(scena[1]); scenaMisurata(scena[1]); alzaIlSipario(); if (superata && scena[1] !== 'volo') rinnova(); }
 		},
 	});
-	/** il gioco è pronto lì sotto: la schermata di attesa se ne va in dissolvenza, col video o senza */
-	let alzando = false;
+	/** il gioco è pronto lì sotto: video e barra se ne vanno in dissolvenza */
 	function alzaIlSipario() {
-		if (alzando || !attesa.isConnected) return;
-		alzando = true;
-		// «SCENA» esce prima che il primo fotogramma sia disegnato, e quello si fa aspettare (shader, immagini): sfumando subito si vedrebbe la
-		// tela nera. Si lasciano passare alcuni quadri: finché il gioco è fermo a prepararlo non ne passa nessuno
-		let quadri = 4;
-		const disegnato = () => {
-			if (--quadri > 0) { aOgniVsync(disegnato); return; }
-			alzando = false;
-			if (attesa.classList.contains('guasto')) return;      // intanto è successo qualcosa che va letto
-			attesa.classList.add('via');
-			setTimeout(() => { if (attesa.classList.contains('via')) { togliVideo(); attesa.remove(); attesa.classList.remove('via'); dillaMusica(); } }, 450);
-		};
-		aOgniVsync(disegnato);
+		if (!coiVideo) return;
+		attesa.classList.add('via');
+		setTimeout(() => { if (attesa.classList.contains('via')) { togliVideo(); attesa.remove(); attesa.classList.remove('via'); dillaMusica(); } }, 450);
 	}
 	// come startGame di Godot, ma il gioco lo si apre qui, in un blocco solo
 	const gioco = config.godot.mainPack;
@@ -860,7 +849,8 @@
 	]).then(() => motore.start({ args: ['--main-pack', gioco, ...(argomenti.length ? ['--', ...argomenti] : [])] })).then(() => {
 		motoreAcceso = true;
 		if (fase === 'scarico') segna('avvio');
-		setTimeout(alzaIlSipario, 120000);       // l'attesa copre la preparazione del menu; se il gioco non dice mai «pronto», si guarda che cosa fa
+		if (coiVideo) setTimeout(alzaIlSipario, 120000);   // il video copre la preparazione del menu; se il gioco non dice mai «pronto», si guarda che cosa fa
+		else attesa.remove();
 		tela.focus();
 		pulisci().catch(() => {});
 		// chiede al browser di non buttare salvataggi e pacchetto quando manca spazio

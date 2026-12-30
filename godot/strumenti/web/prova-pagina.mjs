@@ -101,27 +101,10 @@ prova('il peso di un mezzo si somma: modello, sagoma e immagini insieme', somma.
 parti.forEach((f) => fs.rmSync(f));
 fs.rmSync(SITO + '-pesante', { recursive: true, force: true });
 
-// ---------------------------------------------------------------- la pagina d'attesa è dello stesso prodotto del menu (30/12): oro e
-// caratteri del tema, in locale
-{
-  const file = (n) => fs.readdirSync(SITO).find((f) => n.test(f));
-  const css = fs.readFileSync(path.join(SITO, file(/^pagina-\w+\.css$/)), 'utf8'), html = fs.readFileSync(path.join(SITO, 'index.html'), 'utf8');
-  const TEMA = path.join(QUI, '../../interfaccia/tema');
-  // chi scarica solo strumenti/ (il lavoro «Pagina da sola» su GitHub) il tema non lo ha: l'oro atteso resta scritto qui
-  const tema = fs.existsSync(path.join(TEMA, 'tema_ui.gd')) && fs.readFileSync(path.join(TEMA, 'tema_ui.gd'), 'utf8');
-  const AMBRA = tema ? '#' + /const AMBRA: Color = Color\("([0-9a-f]{6})"\)/.exec(tema)[1] : '#ffb53d';
-  prova('l’oro della pagina è l’AMBRA del tema, uno solo', css.includes(`#barra { width: 100%; height: 100%; background: ${AMBRA};`) && !/#d9a441/i.test(css), AMBRA + (tema ? '' : ' (tema non scaricato)'));
-  const font = [...css.matchAll(/url\("([^"]+)"\)/g)].map((m) => m[1]).filter((u) => u.endsWith('.woff2'));
-  prova('i due caratteri stanno accanto alla pagina, con l’impronta nel nome, chiesti subito', font.length === 2 && font.every((u) => /^barlow(-semi)?-condensed-[0-9a-f]{10}\.woff2$/.test(u) && fs.existsSync(path.join(SITO, u)) && html.includes(`href="${u}" as="font"`)), font.join(' '));
-  prova('nessun carattere né risorsa di rete', !/url\(\s*["']?(https?:)?\/\/|@import/.test(css) && !/<link[^>]+href="(https?:)?\/\//.test(html));
-  const copie = fs.readdirSync(path.join(QUI, 'font')).filter((f) => f.endsWith('.woff2'));
-  if (tema) prova('e sono gli stessi file del tema', copie.every((f) => fs.readFileSync(path.join(QUI, 'font', f)).equals(fs.readFileSync(path.join(TEMA, 'font', f)))), copie.join(' '));
-}
-
 // ---------------------------------------------------------------- il sito finto: le regole di sicurezza di gate.php per le app Godot
 const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; "
   + "font-src 'self' data:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
-const TIPI = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
+const TIPI = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 let chiesti = [], guastaLinea = false, senzaAccesso = false, spariti = false, lenta = false, muta = false, senzaMotore = false, serverGiu = false;
 const rotti = new Set(), ammutoliti = new Set();
 const servitore = http.createServer((rq, rs) => {
@@ -386,21 +369,6 @@ try {
   prova('uscire dal riquadro del Portale porta via la pagina intera', portale.url().endsWith('/dashboard#/app'), portale.url());
   await portale.close();
   await contesto.close();
-
-  // senza video (una scena diretta, un avviso): l'attesa resta finché il gioco non ha disegnato, poi sfuma. Prima si toglieva appena acceso il
-  // motore e restava la tela nera
-  const diretta = await nuovo();
-  await diretta.addInitScript(() => { window.__trattieni = new Promise((f) => { window.__lascia = f; }); });
-  const d = await diretta.newPage();
-  await d.goto(URL_GIOCO + '?scena=menu');
-  await d.waitForFunction(() => window.__argomenti, null, { timeout: 20000 });
-  const lettere = await d.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')).sort().join(', '); });
-  prova('il browser usa i caratteri del menu', lettere === 'Barlow Condensed, Barlow Semi Condensed', lettere);
-  prova('col motore acceso e il menu non ancora pronto l’attesa resta', await d.evaluate(() => !!document.getElementById('attesa') && !document.getElementById('attesa').classList.contains('via')));
-  const sfuma = d.waitForFunction(() => document.getElementById('attesa')?.classList.contains('via'), null, { polling: 'raf', timeout: 5000 }).then(() => true, () => false);
-  await d.evaluate(() => window.__lascia());
-  prova('pronto il menu, sfuma e se ne va', await sfuma && await d.waitForSelector('#attesa', { state: 'detached', timeout: 5000 }).then(() => true, () => false));
-  await diretta.close();
 
   // il video di presentazione: si vede mentre il gioco si scarica e si prepara, quello giusto per come si tiene il telefono, muto
   const cinema = await nuovo({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });

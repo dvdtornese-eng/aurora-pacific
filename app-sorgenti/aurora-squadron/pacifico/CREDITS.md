@@ -354,7 +354,6 @@ Vampate, colpi e fumo ritagliati (`godot/strumenti/effetti/ritaglia-sparo.py`) d
 ## Gioco Godot: caratteri dei menu (29/12)
 
 - Barlow Condensed 800 e 900 corsivi (titoli, carte e tasti dei menu), oltre ai 500 e 600 dritti: The Barlow Project Authors, SIL Open Font License 1.1, da Fontsource (`godot/interfaccia/tema/font/`, licenza in `LICENZA-barlow-condensed.txt`).
-- Pagina d'attesa nel browser (30/12): copie di Barlow Condensed 900 corsivo e Barlow Semi Condensed 600 (sottoinsieme latino) in `godot/strumenti/web/font/`, The Barlow Project Authors, SIL Open Font License 1.1, licenze accanto ai file.
 
 ## Gioco Godot: armi dei mitraglieri (30/12, `godot/mezzi/armi/`)
 

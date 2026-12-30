@@ -17,7 +17,7 @@ const INSIEME = 4;   // collegamenti FTP nello stesso momento
 const SOTTO = ['', 'pezzi/', 'presentazione/'];
 /** i file col nome fatto dall'impronta: stesso nome, stesso contenuto. Solo questi si possono anche togliere */
 const FIRMATI = {
-  '': /^((programmi|motore|pagina)-[0-9a-f]{10}\.(js|css)|barlow(-semi)?-condensed-[0-9a-f]{10}\.woff2)$/,
+  '': /^(programmi|motore|pagina)-[0-9a-f]{10}\.(js|css)$/,
   'pezzi/': /^[a-z0-9_-]+-[0-9a-f]{10}(-br)?(-\d{2,})?\.bin$/,
   'presentazione/': /^(orizzontale|verticale)-[0-9a-f]{10}\.(mp4|webp)$/,
 };
@@ -163,7 +163,7 @@ const conConfig = (html, c) => html.replace(CONFIG, (_, a, __, z) => a + JSON.st
 
 /** tutti i file che una pagina chiede: i pezzi e il video nella configurazione, gli script e lo stile nella pagina */
 export function nomina(html) {
-  const nomi = new Set(html.match(/\b(?:(?:programmi|motore|pagina)-[0-9a-f]{10}\.(?:js|css)|barlow(?:-semi)?-condensed-[0-9a-f]{10}\.woff2)\b/g));
+  const nomi = new Set(html.match(/\b(?:programmi|motore|pagina)-[0-9a-f]{10}\.(?:js|css)\b/g));
   (function cerca(v) {
     if (typeof v === 'string') { if (/^(pezzi|presentazione)\//.test(v)) nomi.add(v); }
     else if (v && typeof v === 'object') Object.values(v).forEach(cerca);
