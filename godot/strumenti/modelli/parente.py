@@ -15,6 +15,7 @@ Nella ricetta i punti sono quelli di Blender sulla BASE (x destra, y avanti, z a
           aggiunge a una binata la canna di mezzo (la scatola ne prende una, dx la porta al centro); scatole attorno al perno, sulla base
   copre:  [scatola]                                 ciò che è dipinto lì (il numero di un'altra nave) prende la tinta dello scafo accanto
   tetto:  triangoli da vicino da non superare (quelli che la nave aveva: il telefono non deve pesare di più)
+  piano:  true chiude i tagli con coperchi piatti e di una tinta sola (vedi coperchi())
 In «copia» e «sposta» c'è anche «inclina»: [x, y], quanto il pezzo pende salendo (alberi a treppiede, fumaioli inclinati).
 """
 import json
@@ -67,6 +68,126 @@ def incidi(bm, scatola):
             bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-5, plane_co=co, plane_no=no)
 
 
+EPS = 2e-3
+
+
+def coperchi(bm, scatola, punti, doghe=None):
+    """come chiudi(), ma un piano della scatola alla volta: coperchi piatti, di una tinta sola. Un buco solo per tutti i piani
+    veniva fuori storto e macchiato, come un telo buttato sopra. `punti`: nell'immagine, la tinta di coperta e quella di murata"""
+    largo = {n: (a - .01, b + .01) for n, (a, b) in scatola.items()}
+    piani = [(i, q, 1 if k == 0 else -1) for i, n in enumerate('xyz') for k, q in enumerate(scatola.get(n, ()))]
+    uv = bm.loops.layers.uv.active
+    centro = [sum(scatola.get(n, (0, 0))) / 2 for n in 'xyz']
+    for i, q, verso in sorted(piani, key=lambda p: (p[0] != 2, p[0])):     # prima le coperte, poi i fianchi
+        sul = lambda v: abs(v.co[i] - q) < EPS and dentro(v.co, largo)
+        orlo = [e for e in bm.edges if (e.is_boundary or e.is_wire) and all(sul(v) for v in e.verts)]
+        if not orlo:
+            continue
+        grado = {}
+        for e in orlo:
+            for v in e.verts:
+                grado[v] = grado.get(v, 0) + 1
+        capi = [v for v, g in grado.items() if g % 2]           # catene aperte: si chiudono lungo lo spigolo della scatola
+        for j, q2, _ in piani:
+            qui = [v for v in capi if j != i and abs(v.co[j] - q2) < EPS]
+            qui.sort(key=lambda v: v.co[3 - i - j])
+            for a, b in zip(qui[::2], qui[1::2]):
+                orlo.append(bm.edges.get((a, b)) or bm.edges.new((a, b)))
+                capi.remove(a)
+                capi.remove(b)
+        asse = [0, 0, 0]
+        asse[i] = verso
+        nuove = [f for f in bmesh.ops.triangle_fill(bm, edges=orlo, use_beauty=True, normal=asse)['geom']
+                 if isinstance(f, bmesh.types.BMFace)]
+        a, b = [k for k in range(3) if k != i]
+        if i == 2 and doghe and nuove:                          # il coperchio va inciso dove passano le strisce della coperta
+            p, spessa = doghe['passo'], doghe['largo']
+            ys = [v.co.y for f in nuove for v in f.verts]
+            geom = set(nuove)
+            for k in range(int(np.floor(min(ys) / p)), int(np.ceil(max(ys) / p)) + 1):
+                for y in (k * p, k * p + spessa):
+                    pezzi = list(geom) + list({e for f in geom for e in f.edges}) + list({v for f in geom for v in f.verts})
+                    tagli = bmesh.ops.bisect_plane(bm, geom=pezzi, dist=1e-5, plane_co=(0, y, 0), plane_no=(0, 1, 0))
+                    geom = {g for g in geom if g.is_valid} | {g for g in tagli['geom'] if isinstance(g, bmesh.types.BMFace)}
+            nuove = list(geom)
+        for f in nuove:
+            f.smooth = False
+            f.normal_update()
+            if f.normal[i] * verso < 0:
+                f.normal_flip()
+            tinta = punti[0 if i == 2 else 1]
+            if i == 2 and doghe and (f.calc_center_median().y / doghe['passo']) % 1.0 < doghe['largo'] / doghe['passo']:
+                tinta = punti[2]
+            for l in f.loops:                                   # un fazzoletto di un paio di punti: la trama resta definita
+                l[uv].uv = tinta + Vector((l.vert.co[a] - centro[a], l.vert.co[b] - centro[b])) * 2e-5
+
+
+COPERTA = {}                                                    # una tinta di coperta per nave: i coperchi vicini sono uguali
+
+
+def tinte(bm, scatola, immagine, doghe=None):
+    """due punti puliti dell'immagine attorno alla scatola: uno di coperta e uno di murata (luce piena, rilievo piatto, tinta comune)"""
+    def leggi(f):
+        img = bpy.data.images.load(f)
+        w, h = img.size
+        px = np.empty(w * h * 4, np.float32)
+        img.pixels.foreach_get(px)
+        bpy.data.images.remove(img)
+        return px.reshape(h, w, 4)[..., :3]
+    colore, orm, nm = (leggi(immagine.replace('_colore', k)) for k in ('_colore', '_orm', '_normali'))
+    uv = bm.loops.layers.uv.active
+    largo = {n: (a - 8, b + 8) for n, (a, b) in scatola.items()}
+    base = scatola.get('z', [0])[0]
+
+    def a(m, u):
+        return m[int((u.y % 1) * (m.shape[0] - 1)), int((u.x % 1) * (m.shape[1] - 1))]
+    fuori = []
+    for coperta in (True, False):
+        campioni = []                                           # (colore con la sua ombra, punto, piatto?, peso)
+        for f in bm.faces:
+            c = f.calc_center_median()
+            if coperta:                                         # la coperta vera: le facce in piano sotto il taglio, lì attorno
+                if f.normal.z < .9 or not 2 < c.z < base + .5 or not dentro(c, {'y': largo.get('y', (-1e9, 1e9))}):
+                    continue
+            elif abs(f.normal.z) > .3 or not base < c.z < base + 4 or not dentro(c, largo):
+                continue
+            centro = sum((l[uv].uv for l in f.loops), Vector((0, 0))) / len(f.loops)
+            peso = f.calc_area() / (len(f.loops) + 1)
+            for u in [centro] + [centro.lerp(l[uv].uv, .6) for l in f.loops]:
+                piatto = abs(a(nm, u)[0] - .5) < .06 and abs(a(nm, u)[1] - .5) < .06
+                campioni.append((a(colore, u) * a(orm, u)[0], u, piatto, peso))
+        piatti = [x for x in campioni if x[2]]
+        if not piatti:
+            raise SystemExit(f'nessuna tinta pulita attorno a {scatola}')
+        meta = sum(x[0] * x[3] for x in campioni) / sum(x[3] for x in campioni)      # la tinta media di ciò che si vede lì
+        fuori.append(min(piatti, key=lambda x: float(np.abs(x[0] - meta).sum()))[1].copy())
+    if doghe:                                                   # il punto di una striscia: cercato sulla coperta dove passa
+        p, spessa = doghe['passo'], doghe['largo']
+        righe = []
+        for f in bm.faces:
+            if f.normal.z < .9 or not 2 < f.calc_center_median().z < base + .5 or len(f.loops) != 3:
+                continue
+            q = [l.vert.co for l in f.loops]
+            t = [l[uv].uv for l in f.loops]
+            basso, alto = min(v.y for v in q), max(v.y for v in q)
+            for k in range(int(np.ceil(basso / p)), int(np.floor(alto / p)) + 1):
+                y = k * p + spessa / 2
+                capi = []                                        # dove la riga attraversa il triangolo
+                for j in range(3):
+                    da, al = q[j], q[(j + 1) % 3]
+                    if (da.y - y) * (al.y - y) < 0:
+                        capi.append(t[j].lerp(t[(j + 1) % 3], (y - da.y) / (al.y - da.y)))
+                if len(capi) == 2:
+                    righe += [capi[0].lerp(capi[1], h) for h in (.2, .4, .6, .8)]
+        righe = [u for u in righe if abs(a(nm, u)[0] - .5) < .06 and abs(a(nm, u)[1] - .5) < .06]
+        if not righe:
+            raise SystemExit(f'nessuna striscia attorno a {scatola}')
+        righe.sort(key=lambda u: float(a(colore, u).sum() * a(orm, u)[0]))
+        fuori.append(righe[int(len(righe) * .85)].copy())        # la riga è sottile: i punti più chiari sono i suoi
+    fuori[0] = COPERTA.setdefault(immagine, fuori[0])
+    return fuori
+
+
 def pezzo(o, scatola):
     """copia delle facce che hanno il centro nella scatola"""
     bm = bmesh.new()
@@ -81,15 +202,20 @@ def pezzo(o, scatola):
     return c
 
 
-def via(o, scatola):
+def via(o, scatola, immagine=None, doghe=None):
     bm = bmesh.new()
     bm.from_mesh(o.data)
     incidi(bm, scatola)
+    bm.normal_update()
     facce = [f for f in bm.faces if dentro(f.calc_center_median(), scatola)]
     if not facce:
         raise SystemExit(f'scatola vuota: {scatola}')
+    punti = tinte(bm, scatola, immagine, doghe) if immagine else None
     bmesh.ops.delete(bm, geom=facce, context='FACES')
-    chiudi(bm, scatola)
+    if punti:
+        coperchi(bm, scatola, punti, doghe)
+    else:
+        chiudi(bm, scatola)
     bm.to_mesh(o.data)
     bm.free()
 
@@ -198,6 +324,7 @@ def rattoppa(scafo, torri, immagine):
 
 
 def parente(i, r):
+    COPERTA.clear()
     da = r['base']
     d_base = f'{MEZZI}/{da}'
     sb = json.load(open(f'{d_base}/scheda.json', encoding='utf-8'))
@@ -223,8 +350,13 @@ def parente(i, r):
 
     # ciò che si copia e si sposta si prende dalla nave intatta, prima di togliere
     nuovi = [posa(scafo, q) for q in r.get('copia', []) + r.get('sposta', [])]
+    coperte = f'{d_base}/{da}_colore.webp' if r.get('piano') else None
+    doghe = None                                                # le strisce di coperta della base, se la sua livrea ne ha
+    ricetta = os.path.join(QUI, 'ricette', f'{da}.json')
+    if coperte and os.path.exists(ricetta):
+        doghe = json.load(open(ricetta, encoding='utf-8')).get('livrea', {}).get('doghe')
     for q in [s['da'] for s in r.get('sposta', [])] + r.get('togli', []):
-        via(scafo, q)
+        via(scafo, q, coperte, doghe)
     if nuovi:
         scafo = B.fondi([scafo] + nuovi, nome_scafo)
 

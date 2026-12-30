@@ -25,6 +25,9 @@ const SCARTI: Array[float] = [0.0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6,
 const TIRA: Dictionary[StringName, Array] = {
 	&"corazzata": [5200.0, 12.0, 240.0, 0.06], &"incrociatore": [4400.0, 9.0, 220.0, 0.04], &"cacciatorpediniere": [3400.0, 7.0, 180.0, 0.02],
 }
+## (30/12) anche le portaerei tirano sulle navi nemiche, coi cannoni lungo i ponti: a che distanza arrivano, s fra un colpo e l'altro, m di
+## errore. È fuoco che si vede: non colpisce, non le fa manovrare e non conta fra le navi da guerra (TIRA)
+const TIRA_PORTAEREI: Array[float] = [16000.0, 1.6, 220.0]
 ## nodi in crociera e in battaglia. Chi non è in tabella tiene i nodi della missione
 const NODI: Dictionary[StringName, Array] = {
 	&"corazzata": [15.0, 24.0], &"incrociatore": [16.0, 29.0], &"cacciatorpediniere": [17.0, 32.0], &"portaerei": [15.0, 27.0],
@@ -159,7 +162,7 @@ func _scegli(b: Battaglia, p: Plancia, n: Nave, t: float) -> void:
 		if x.classe == &"trasporto" or x.classe == &"petroliera":
 			voto += 1200.0
 		for y: Nave in b.navi:
-			if y != n and y.squadra == n.squadra and y.tira_a == x.id:
+			if y != n and y.squadra == n.squadra and y.tira_a == x.id and TIRA.has(y.classe):
 				voto -= 400.0
 		if voto < meglio:
 			meglio = voto
@@ -237,7 +240,7 @@ func _decidi(b: Battaglia, p: Plancia, n: Nave, v: Dictionary, t: float) -> void
 
 ## il ponte che lancia fila dritto solo se davanti resta nella zona: con le ondate di continuo l'Akagi usciva dalla mappa (29/12)
 static func puo_filare(b: Battaglia, n: Nave) -> bool:
-	return b.infinita == null or Compiti.piano(n.pos + Navigazione._prua(n.rotta) * MARGINE, b._centro) < b._raggio - MARGINE
+	return not b.regole["navi_nella_zona"] or Compiti.piano(n.pos + Navigazione._prua(n.rotta) * MARGINE, b._centro) < b._raggio - MARGINE
 
 
 func _esegui(b: Battaglia, p: Plancia, n: Nave, v: Dictionary, t: float) -> void:
@@ -467,6 +470,14 @@ func _verso(_b: Battaglia, p: Plancia, n: Nave, dove: Vector3) -> void:
 # ---- combattere ----
 
 func _fuoco(b: Battaglia, p: Plancia, n: Nave, t: float) -> void:
+	if n.classe == &"portaerei":
+		var piu_vicina: Nave = null
+		for x: Nave in b.navi:
+			if x.squadra != n.squadra and _a_galla(x) and Compiti.piano(x.pos, n.pos) < (Compiti.piano(piu_vicina.pos, n.pos) if piu_vicina != null else TIRA_PORTAEREI[0]):
+				piu_vicina = x
+		if (piu_vicina.id if piu_vicina != null else -1) != n.tira_a:
+			Cannoni.ordina(n, piu_vicina, TIRA_PORTAEREI[1], TIRA_PORTAEREI[2], t, caso)
+		return
 	if not TIRA.has(n.classe):
 		return
 	var contro: Nave = b.per_nave.get(p.nemica)

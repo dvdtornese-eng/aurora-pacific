@@ -20,6 +20,7 @@ var _rinnovi: int = 0
 var pezzi: Dictionary[StringName, Node] = {}
 
 var _scorreva: bool = true           ## se il mondo andava da solo prima della partita
+var _prima: int = 0                  ## us: l'ultimo fotogramma, per sapere se il dispositivo regge (Ritmo.senti)
 var _nero: Sipario = null            ## il sipario dei tagli dentro una missione: nasce quando serve
 
 @onready var palcoscenico: Node3D = $Palcoscenico   ## tutto ciò che ha coordinate della simulazione
@@ -102,7 +103,8 @@ func _chiama(n: Node, metodo: StringName, valore: Variant) -> void:
 
 func _partita_iniziata(p: Partita) -> void:
 	_svuota()
-	Ritmo.metti(Ritmo.per(p.missione))
+	Ritmo.metti(Ritmo.per(p))
+	p.fatica = Ritmo.fatica
 	_scorreva = Mondo.scorre
 	Mondo.scorre = false
 	_tempo_che_fa(p)
@@ -280,7 +282,11 @@ func _evento(e: Evento) -> void:
 
 func _process(delta: float) -> void:
 	var p: Partita = Sessione.partita
+	var ora: int = Time.get_ticks_usec()
+	Ritmo.senti((ora - _prima) / 1000.0)
+	_prima = ora
 	if p != null:
+		p.fatica = Ritmo.fatica
 		if p.giocatore != null:
 			Mondo.segui(p.giocatore.pos)
 		var f: float = clampf(Engine.get_physics_interpolation_fraction(), 0.0, 1.0)

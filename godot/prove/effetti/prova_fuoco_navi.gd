@@ -111,14 +111,14 @@ func prova_una_portaerei_a_1500_metri() -> void:
 	verifica(linee / SECONDI >= LINEE_PRIMA * 1.7 and linee / SECONDI <= 4.6, "linee circa il doppio (%.1f al secondo)" % (linee / SECONDI))
 	verifica(insieme <= 5 and insieme >= 4, "e in cielo mai più di 5 insieme (%d)" % insieme)
 	_minuto(1500.0, false, false)
-	verifica(scoppi / SECONDI >= SCOPPI_PRIMA * 1.8 and scoppi / SECONDI <= 8.0, "scoppi il doppio (%.1f al secondo)" % (scoppi / SECONDI))
+	verifica(scoppi / SECONDI >= SCOPPI_PRIMA * 1.8 and scoppi / SECONDI <= FuocoDiBordo.CONO_SCOPPI * 1.05, "scoppi il doppio (%.1f al secondo)" % (scoppi / SECONDI))
 	verifica(FuocoDiBordo.CANNE == 48 and FuocoDiBordo.POSTI[&"portaerei"] == 16, "le bocche restano quelle: aumenta il ritmo")
 
 
 func prova_da_vicino_non_diventa_un_muro() -> void:
 	_minuto(700.0, false, false)
 	verifica(insieme <= 5, "anche da vicino mai più di 5 linee insieme (%d)" % insieme)
-	verifica(scoppi / SECONDI <= FuocoDiBordo.SCOPPI_MASSIMI * 1.1, "gli scoppi si fermano a sette al secondo (%.1f)" % (scoppi / SECONDI))
+	verifica(scoppi / SECONDI <= FuocoDiBordo.CONO_SCOPPI * 1.05, "gli scoppi si fermano a nove al secondo (%.1f)" % (scoppi / SECONDI))
 	verifica(accese < Traccianti.VAMPE / 2, "l'anello dei lampi ne tiene il doppio (%d)" % accese)
 
 
@@ -203,7 +203,43 @@ func prova_aspetto_della_contraerea() -> void:
 			if strato["disegno"] is int and strato["disegno"] == RicetteScoppi.BAGLIORE:
 				verifica(float(strato["r0"][1]) <= 15.0 and float(strato["vita"][1]) <= 0.2, "da lontano, di giorno, un punto che scatta")
 	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
-	verifica(codice.contains("0.009 * min(VIEWPORT_SIZE.x, VIEWPORT_SIZE.y)"), "il lampo cresce coi punti del lato corto dello schermo")
+	verifica(codice.contains("0.0065 * min(VIEWPORT_SIZE.x, VIEWPORT_SIZE.y)"), "il lampo cresce coi punti del lato corto dello schermo")
+
+
+## (29/12, sera) i lampi erano più grandi della nave, tagliati dallo scafo e sospesi sopra il ponte: misura con un tetto, quadro davanti a ciò che
+## illumina, forma che cambia con l'angolo, e ogni vampa su un'arma del modello
+func prova_lampi_dentro_la_nave() -> void:
+	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
+	var tetto: float = float(codice.get_slice("const float LAMPO_MAX = ", 1).get_slice(";", 0))
+	verifica(tetto >= 3.0 and tetto <= 7.0 and codice.contains(", LAMPO_MAX));"), "da lontano il lampo resta sotto i sette metri")
+	verifica(not codice.contains("ALONE_LAMPO"), "niente alone largo il doppio attorno al lampo")
+	verifica(codice.contains("p = (p + di_lato * gr * 0.45) * stretto;"), "il quadro sta davanti allo scafo, non dentro")
+	var particelle: String = (load("res://effetti/scoppi/particelle.gdshader") as Shader).code
+	verifica(particelle.contains("centro += n * via;"), "e così gli aloni degli scoppi")
+	for nome: StringName in RicetteScoppi.TUTTE:
+		for strato: Dictionary in RicetteScoppi.TUTTE[nome]["strati"]:
+			if strato["disegno"] is int and strato["disegno"] == RicetteScoppi.BAGLIORE:
+				verifica(float(strato["r0"][1]) <= 34.0, "%s: l'alone non è più largo di una portaerei" % nome)
+	var nave := Nave.new()
+	nave.tipo = &"akagi"
+	nave.pos = Vector3(500.0, 0.0, -900.0)
+	nave.assetto = Basis(Vector3.UP, 0.7)
+	var bordo := Batteria.new()
+	bordo.a_bordo = nave
+	var s: SchedaMezzo = SchedaMezzo.di(&"akagi", &"nave")
+	for p: int in 16:
+		var dove: Vector3 = Effetti.alla_bocca(FuocoDiBordo.postazione(nave, p, 16), Vector3.UP, bordo)
+		var qui: Vector3 = nave.assetto.inverse() * (dove - nave.pos)
+		var vicina: float = INF
+		for i: int in s.punti[&"bocche"].size():
+			vicina = minf(vicina, qui.distance_to(s.punto(&"bocche", i)))
+		verifica(vicina < 0.01, "canna %d: su un'arma del modello" % p)
+	var terra := Batteria.new()
+	terra.pos = Vector3(100.0, 3.0, 40.0)
+	verifica(Effetti.alla_bocca(terra.pos + Vector3(7.0, 1.6, 0.0), Vector3.FORWARD, terra).distance_to(terra.pos) < 3.5, "a terra il lampo esce dalla postazione, non dall'erba attorno")
+	var spoglia := Nave.new()
+	spoglia.tipo = &"nessuna"
+	uguale(Effetti.alla_bocca(Vector3.ONE, Vector3.UP, spoglia), Vector3.ONE, "senza armi nella scheda resta dov'era")
 
 
 ## (29/12) a parità di costo. L'alone è una particella dell'effetto, al posto di un'altra: il totale non cresce
@@ -272,3 +308,76 @@ func prova_a_terra_come_sulle_navi() -> void:
 	in_scena.queue_free()
 	fx.queue_free()
 	camera.queue_free()
+
+
+## Le portaerei si vedono sparare con i cannoni, anche sulle navi nemiche: a ogni colpo un lampo e una fumata, dal fianco della nave, senza occupare
+## i posti delle esplosioni e senza passare la misura della nave
+func prova_le_portaerei_sparano_coi_cannoni() -> void:
+	var b := Battaglia.new()
+	b.prepara(Modi.missione(&"atollo", {"aereo": "f4f", "seme": 3}), 3)
+	var fx: Effetti = (load("res://effetti/effetti.tscn") as PackedScene).instantiate() as Effetti
+	radice.add_child(fx)
+	fx.imposta_profilo(load("res://profili/mobile.tres") as ProfiloGrafico)
+	var camera := Camera3D.new()
+	radice.add_child(camera)
+	fx.imposta_camera(camera)
+	fx._batterie = b.batterie
+	Mondo.scorre = false
+	Mondo.tempo = 100.0
+	var viste: Dictionary[int, VistaMezzo] = {}
+	var portaerei: Array[Nave] = []
+	for n: Nave in b.navi:
+		if n.classe == &"portaerei":
+			portaerei.append(n)
+			var v := VistaMezzo.new()
+			radice.add_child(v)
+			v.mezzo = n
+			viste[n.id] = v
+	fx.metti_viste(viste)
+	var salve: Dictionary = {}
+	var schizzi_loro: int = 0
+	var lampi_visti: int = 0
+	var fumate: int = 0
+	var posti: int = 0
+	var lontani: int = 0
+	for i: int in 40 * 60:
+		b.eventi.clear()
+		b.passo(ComandiVolo.new())
+		b.passo_n += 1
+		Mondo.tempo += Partita.DT
+		for e: Evento in b.eventi:
+			if e.tipo == Evento.Tipo.COLPO_MARE and e.forza == 127.0:
+				schizzi_loro += 1
+			if e.tipo != Evento.Tipo.SALVA_NAVE or not viste.has(e.chi):
+				continue
+			var n: Nave = viste[e.chi].mezzo as Nave
+			salve[e.chi] = salve.get(e.chi, 0) + 1
+			Mondo.metti_origine(n.pos)
+			camera.position = Vector3(300.0, 60.0, 0.0)
+			var l: int = fx.traccianti._vampa_n
+			var c: int = fx.scoppi._colpetto_n
+			var p: int = fx.scoppi._numero
+			fx._primo_passo = -1
+			fx.evento(e)
+			lampi_visti += fx.traccianti._vampa_n - l
+			fumate += int(fx.scoppi._colpetto_n != c)
+			posti += fx.scoppi._numero - p
+			var qui: Vector3 = n.assetto.inverse() * (e.pos - n.pos)
+			lontani += int(absf(qui.x) > n.larga() * 0.5 or absf(qui.z) > n.lunga() * 0.5)
+	var in_tutto: int = 0
+	for n: Nave in portaerei:
+		in_tutto += int(salve.get(n.id, 0))
+		verifica(int(salve.get(n.id, 0)) >= 15 or n.affonda or not n.vivo, "%s spara con i cannoni almeno ogni due secondi e mezzo (%d in 40 s)" % [n.nome, salve.get(n.id, 0)])
+		verifica(n.tira_danno == 0.0, "e non affonda nessuno da sola")
+	verifica(portaerei.size() >= 7, "ci sono tutte le portaerei (%d)" % portaerei.size())
+	uguale(lampi_visti, in_tutto, "a ogni colpo un lampo")
+	uguale(fumate, in_tutto, "e una fumata")
+	uguale(posti, 0, "senza occupare i posti delle esplosioni")
+	uguale(lontani, 0, "tutti dalla nave")
+	verifica(schizzi_loro > in_tutto / 3, "le granate cadono in acqua attorno alle navi nemiche (%d)" % schizzi_loro)
+	var f: Dictionary = RicetteScoppi.COLPETTI[&"fumata"]["strati"][0]
+	verifica(float(f["r1"][1]) * Effetti.FUMATA_CRESCE <= 12.0, "la fumata resta più piccola della nave")
+	fx.queue_free()
+	camera.queue_free()
+	for v: VistaMezzo in viste.values():
+		v.queue_free()

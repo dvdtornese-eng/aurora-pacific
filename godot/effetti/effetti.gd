@@ -36,6 +36,7 @@ const LINEA_S: float = 1.1
 const VOLO_ALTRI_S: float = 2.2            ## durata del volo di un colpo che non viene verso chi gioca (dove arriva qui non si sa)
 const PASSA_S: float = 0.12                ## la linea continua un attimo oltre chi gioca: gli passa accanto, non si ferma a mezz'aria
 const CORTINA_DA_M: float = 700.0        ## oltre questi metri da chi guarda uno scoppio contraereo è un punto della cortina
+const FUMATA_CRESCE: float = 1.7         ## da lontano la fumata di un cannone delle portaerei si disegna più grande, se no non si vede
 const SCOPPIO_INTERO_M: float = 260.0    ## più vicino di così lo scoppio è un effetto intero, con schegge e luce
 const SCOPPIO_NELLA_CORTINA: float = 0.3 ## le particelle della cortina sono grandi per vedersi a 5 km: qui tornano grandi come nell'effetto intero
 ## (29/12) la contraerea come nella scena del ponte di «Devotion». Chi vola basso si vede cadere i colpi attorno: file di schizzi
@@ -79,6 +80,7 @@ var _strappi: Dictionary[int, float] = {}             ## chi è colpito -> quand
 var _batterie: Array[Batteria] = []                   ## le contraeree della partita: è la loro lista, non si tocca
 var _botte: Dictionary[Vector2i, float] = {}        ## per (aereo, mazzo di canne): quando può partire la prossima raffica disegnata
 var _in_cielo: Dictionary[int, PackedFloat64Array] = {}   ## per tiratore (nave o postazione a terra): quando sparisce ogni sua linea
+var _alza: Dictionary[int, float] = {}                   ## per aereo raso: quando alza il prossimo sbuffo
 var _ultima: Dictionary[int, float] = {}                 ## e quando è comparsa l'ultima
 var _primo_passo: int = -1                         ## il primo passo di simulazione di questo fotogramma
 
@@ -194,6 +196,7 @@ func stacco(p: Partita) -> void:
 	_botte.clear()
 	_in_cielo.clear()
 	_ultima.clear()
+	_alza.clear()
 	_strappi.clear()
 	terra.sfondo(p.ambiente.get("fumi", []))
 	rovesci.svuota()
@@ -224,6 +227,7 @@ func svuota() -> void:
 	_botte.clear()
 	_in_cielo.clear()
 	_ultima.clear()
+	_alza.clear()
 	_strappi.clear()
 	_da_spegnere.clear()
 
@@ -268,6 +272,7 @@ func fotogramma(_delta: float) -> void:
 	aerei.fotogramma()
 	navi.fotogramma()
 	terra.fotogramma()
+	_raso()
 	_in_acqua()
 	_razzi()
 	luci.fotogramma()
@@ -452,9 +457,21 @@ func evento(e: Evento) -> void:
 		Evento.Tipo.SILURO_A_SEGNO: _siluro(e)
 		Evento.Tipo.NAVE_AFFONDA: navi.affonda(_vista(e.chi), e.nome)
 		Evento.Tipo.TOCCO: _ruote_a_terra(e)
-		Evento.Tipo.SALVA_NAVE: lancia(&"salva", e.pos, e.verso, clampf(e.forza, 0.5, 2.0), e.vel)
+		Evento.Tipo.SALVA_NAVE:
+			var nave: Nave = _vista(e.chi).mezzo as Nave if _vista(e.chi) != null else null
+			if nave != null and nave.classe == &"portaerei":
+				_cannonata(alla_bocca(e.pos, e.verso, nave), e.verso, e.vel, 0.0)
+			else:
+				lancia(&"salva", e.pos, e.verso, clampf(e.forza, 0.5, 2.0), e.vel)
 
 
+const RASO_M: Vector2 = Vector2(4.0, 24.0)       ## m sotto le ruote: fino alla prima la polvere e l'acqua si alzano al massimo, oltre la seconda niente
+const RASO_VEL: Vector2 = Vector2(8.0, 75.0)     ## m/s: sotto la prima niente, dalla seconda al massimo
+const RASO_LATO_M: float = 3.0                   ## m dal centro dell'aereo: davanti a chi guarda da dietro resta libero
+const RASO_ALTRI: int = 3                        ## aerei vicini, oltre a quello di chi gioca, che ne alzano insieme
+const RASO_VISTO_M: float = 900.0
+const CANNA_TERRA_M: float = 1.5       ## m, quanto sporge la canna di una mitragliera di terra
+const CANNA_GROSSA_M: float = 2.6      ## e quella di un cannone
 const CARREGGIATA: float = 1.6     ## m: mezza distanza fra le due ruote principali
 
 
@@ -513,6 +530,40 @@ func _razzi() -> void:
 		if o != null and o.spinta > 0.0:
 			nastri.punto(chi * 8 + 5, &"razzo", o.pos - o.avanti())
 			_fumano[chi] = true
+
+
+## Quanto un aereo muove ciò che ha sotto, 0..1: più è basso e veloce più ne alza. `quota` in m dal suolo o dal mare alle ruote
+static func smuove(quota: float, veloce: float) -> float:
+	return (1.0 - smoothstep(RASO_M.x, RASO_M.y, quota)) * clampf((veloce - RASO_VEL.x) / (RASO_VEL.y - RASO_VEL.x), 0.0, 1.0)
+
+
+## Chi corre su una pista o vola raso alza polvere ai lati; sull'acqua alza una nebbiolina e lascia una striscia mossa. Sul ponte di una nave niente
+func _raso() -> void:
+	var altri: int = 0
+	for chi: int in viste:
+		var v: VistaAereo = viste[chi] as VistaAereo
+		var suo: bool = chi == aerei.giocatore
+		if v == null or v.mezzo == null or not v.mezzo.vivo or not suo and (altri >= RASO_ALTRI or scoppi.distanza(v.mezzo.pos) > RASO_VISTO_M):
+			continue
+		var qui: Vector3 = Mondo.in_simulazione(v.global_position)
+		var suolo: float = _suolo(qui)
+		var via := Vector3(v.mezzo.vel.x, 0.0, v.mezzo.vel.z)
+		var forza: float = smuove(qui.y - suolo - Rullaggio.ruote(v.mezzo.tipo), via.length())
+		if forza < 0.06 or _navi_in_scena().any(func(n: Nave) -> bool: return n.sulla_pianta(n.dentro(qui), 8.0)):
+			continue
+		altri += int(not suo)
+		var mare: bool = suolo <= 0.05
+		if mare:
+			if scie.quante() == 0:
+				chiazze.prendi_onde(scie.materiale)
+			scie.periscopio(chi, qui + via.normalized() * 14.0, via, lerpf(35.0, 95.0, forza), Vector2(5.0, 15.0) * lerpf(0.6, 1.0, forza), lerpf(0.25, 0.62, forza))
+		var prossimo: float = _alza.get(chi, 0.0)
+		if Mondo.tempo < prossimo and Mondo.tempo > prossimo - 1.0:       # nel replay il tempo torna indietro
+			continue
+		_alza[chi] = Mondo.tempo + lerpf(0.12, 0.04, forza) * (1.0 if suo else 2.5)
+		for lato: float in [-RASO_LATO_M, RASO_LATO_M]:
+			var fianco: Vector3 = via.normalized().cross(Vector3.UP) * lato
+			scoppi.colpetto(&"nebbia_mare" if mare else &"polverone", Vector3(qui.x, suolo + 0.4, qui.z) + fianco, lerpf(0.55, 1.15, forza), fianco + Vector3.UP * 1.2, via, suolo)
 
 
 # le scie dei siluri finiscono quando il siluro non c'è più; i periscopi tagliano l'acqua finché la nave è viva e sotto
@@ -713,7 +764,11 @@ func _sparo(e: Evento) -> void:
 		_raffica(e, v, a, tipo, canne, k, nato, lampo)
 		return
 	if di_bordo:
-		traccianti.vampa_fissa(e.pos, e.verso, tipo, lampo)
+		var nave: Nave = (pezzo as Batteria).a_bordo if pezzo is Batteria else pezzo as Nave
+		if tipo == &"contraerea_40" and nave != null and nave.classe == &"portaerei":
+			_cannonata(alla_bocca(e.pos, e.verso, pezzo), e.verso, nave.vel, lampo)
+			return
+		traccianti.vampa_fissa(alla_bocca(e.pos, e.verso, pezzo), e.verso, tipo, lampo)
 		if not solo_lampo:
 			_linea(e, pezzo, a, tipo, nato, lui.mezzo.pos if su_di_lui else Vector3.INF, k)
 		if su_di_lui:
@@ -722,6 +777,33 @@ func _sparo(e: Evento) -> void:
 	if v != null:
 		traccianti.vampa(v, locale, tipo, lampo)
 	traccianti.spara(_sul_mezzo(e, &"bocche"), e.vel + e.verso.normalized() * a.velocita, a.vita, tipo, e.chi, k, nato)
+
+
+## Un cannone di una portaerei: lo stesso lampo degli altri pezzi grossi, più la fumata che esce dalla canna (30/12). Sta nel disegno dei colpi
+## piccoli: con sette portaerei che sparano di continuo, un effetto intero a colpo toglierebbe il posto alle esplosioni
+func _cannonata(bocca: Vector3, verso: Vector3, va: Vector3, fra: float) -> void:
+	traccianti.vampa_fissa(bocca, verso, &"contraerea_40", fra)
+	scoppi.colpetto(&"fumata", bocca, 1.0, verso, va, -1.0e6, FUMATA_CRESCE)
+
+
+## Il lampo esce da un'arma che si vede. La simulazione spara da punti spartiti lungo la nave o in cerchio attorno alla postazione: qui vanno sulla
+## bocca più vicina del modello, o sulla canna della postazione. Senza, le vampe stanno sospese sopra il ponte o sull'erba
+static func alla_bocca(dove: Vector3, verso: Vector3, pezzo: Mezzo) -> Vector3:
+	var x: Batteria = pezzo as Batteria
+	if x != null and x.a_bordo == null:
+		return x.pos + Vector3(0.0, 1.6, 0.0) + verso.normalized() * (CANNA_TERRA_M if Batteria.MITRAGLIERE.has(x.arma) else CANNA_GROSSA_M)
+	var n: Nave = x.a_bordo if x != null else pezzo as Nave
+	var s: SchedaMezzo = SchedaMezzo.di(n.tipo, &"nave") if n != null else null
+	var bocche: int = s.punti.get(&"bocche", []).size() if s != null else 0
+	if bocche == 0:
+		return dove
+	var qui: Vector3 = n.assetto.inverse() * (dove - n.pos)
+	var scelta: Vector3 = s.punto(&"bocche", 0)
+	for i: int in range(1, bocche):
+		var q: Vector3 = s.punto(&"bocche", i)
+		if q.distance_squared_to(qui) < scelta.distance_squared_to(qui):
+			scelta = q
+	return n.pos + n.assetto * scelta
 
 
 func _pezzo(id: int) -> Mezzo:

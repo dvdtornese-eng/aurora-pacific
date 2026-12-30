@@ -5,8 +5,9 @@ extends Node3D
 ##   guarda_bersaglio(sì)  torna_al_volo()   la vista sul bersaglio e quella sul punto dove cade la bomba
 ## Regole di Davide che valgono qui: l'aereo si vede intero; in virata l'orizzonte resta dritto; in volo la camera è ferma e trema
 ## appena, e solo per scoppi e colpi presi; da dietro a tremare è il mondo, l'aereo non si sposta di un pixel.
-## Solo nel duello (23/12, sua scelta «prova leggera», da giudicare giocando): l'orizzonte si inclina con la virata fino a 15 gradi
-## e la camera trema appena mentre si spara. Il tremito allo sparo vale anche nella Battaglia aperta.
+## Uno stesso modello in ogni partita: l'orizzonte si inclina con la virata fino a 15 gradi, la camera trema appena
+## mentre si spara e il campo si stringe su un nemico lì davanti, con gli stessi numeri ovunque. Se vale lo dicono le regole della
+## partita (`regole.sensazioni`), mai il nome della modalità.
 
 signal vista_cambiata(v: Vista)
 signal filmato_finito
@@ -29,6 +30,11 @@ const GRANDANGOLO_MIN: float = 76.0
 const GRANDANGOLO_MAX: float = 86.0
 const IN_PIEDI_IN_PIU: float = 6.0
 const CAMPO_MISURA: float = 60.0
+## La vista vicina, dove il duello nuovo è acceso (`vicina`): il campo di base è stretto, chi gioca lo può solo allargare («volo/vista»,
+## gradi a schermo largo) fino al massimo, nel duello si stringe ancora. x = schermo largo, y = telefono in piedi
+const VISTA_MIN: Vector2 = Vector2(56.0, 72.0)
+const VISTA_MAX: Vector2 = Vector2(86.0, 92.0)
+const VISTA_DUELLO: Vector2 = Vector2(44.0, 60.0)
 ## di quanto le camere attaccate all'aereo guardano in basso, rad
 const GIU: Dictionary[Vista, float] = { Vista.CABINA: 0.09, Vista.DORSO: 0.07, Vista.ALA: 0.03, Vista.MUSO: 0.05, Vista.CODA: 0.07 }
 const PUNTO: Dictionary[Vista, StringName] = { Vista.CABINA: &"occhi", Vista.DORSO: &"dorso", Vista.ALA: &"ala", Vista.MUSO: &"muso", Vista.CODA: &"coda" }
@@ -72,6 +78,8 @@ var _era_presso: bool = false
 
 var _indietro: bool = false
 var _mira_posto: Vector3 = Vector3.ZERO      ## lo sguardo alla torretta o al traguardo, liscio
+var _posto_vestito: int = 0                   ## il posto attorno a cui l'aereo è vestito da dentro (0 = nessuno)
+var _centro_posto: Vector3                    ## l'occhio di quel posto quando ci si è seduti, assi dell'aereo
 var _su: Vector3 = Vector3.UP                ## il «sopra» del volo, liscio
 var _voluta: Vector3                         ## dove dovrebbe stare la camera da dietro
 var _pos: Vector3
@@ -81,7 +89,6 @@ var _terra: float = 0.0                       ## 0..1, quanto si è nell'inquadr
 var _piega: float = 0.0                       ## rad, inclinazione della camera nel duello
 var _raffica: float = 0.0                     ## 0..1, quanto si sta sparando: per il tremolio del duello
 var _stretto: float = 0.0                     ## 0..1, quanto il campo è quello del duello
-var _occhio: Vector2 = Vector2.ZERO    ## rad: quanto la camera si sporge verso il caccia con cui si duella
 var _tiene: float = 0.0                       ## s per cui lo resta ancora
 var _allontana: PackedFloat32Array           ## _k a ogni velocità, per lo schermo e il soggetto di _k_per
 var _k_per: Vector3 = Vector3.ZERO
@@ -146,9 +153,9 @@ static func ha_cabina(v: VistaMezzo) -> bool:
 
 
 ## dagli occhi del pilota la sua testa non si vede: se no nuca e colletto passano davanti alla camera
-func _soggettiva(si: bool) -> void:
+func _soggettiva(si: bool, attorno: Vector3 = Vector3.INF) -> void:
 	if is_instance_valid(soggetto) and soggetto is VistaAereo:
-		(soggetto as VistaAereo).abitacolo(si)
+		(soggetto as VistaAereo).abitacolo(si, attorno)
 		var p: PilotaInCabina = (soggetto as VistaAereo).pilota()
 		if p != null:
 			p.in_soggettiva = si
@@ -253,6 +260,7 @@ func aggiorna(delta: float) -> void:
 	_tempo += delta
 	if filmato != null:
 		_soggettiva(false)
+		_raffica = 0.0
 		if filmato.aggiorna(delta, camera):
 			_trema(delta, Vector3.INF)
 			return
@@ -272,12 +280,19 @@ func _camera_scelta(delta: float) -> Vector3:
 	_su = _sopra_del_volo(t, delta)
 	var posti: Object = _al_posto()
 	if posti != null:
+		_piega = 0.0
+		_raffica = 0.0
 		_alla_postazione(t, posti, delta)
 		return Vector3.INF
 	_mira_posto = Vector3.ZERO
+	_posto_vestito = 0
 	var v: Vista = Vista.INDIETRO if _indietro else vista
 	_soggettiva(v == Vista.CABINA)
-	camera.fov = campo_di(v, get_viewport().get_visible_rect().size, Impostazioni.leggi("volo/grandangolo"))
+	var schermo: Vector2 = get_viewport().get_visible_rect().size
+	if v == Vista.INSEGUI and vicina(Sessione.partita):
+		camera.fov = campo_vicino(schermo, Impostazioni.leggi("volo/vista"))
+	else:
+		camera.fov = campo_di(v, schermo, Impostazioni.leggi("volo/grandangolo"))
 	camera.near = VICINO_ATTACCATA if PUNTO.has(v) else VICINO
 	if v == Vista.INSEGUI:
 		camera.fov = _campo_nel_duello(camera.fov, delta)
@@ -333,13 +348,12 @@ func _sopra_le_viste(delta: float, centro: Vector3) -> Vector3:
 	return centro
 
 
-## Col grandangolo un nemico
-## alla stessa distanza si vede un terzo più piccolo che là (campo 56). Nella Battaglia aperta, finché un aereo nemico è lì davanti,
-## il campo si stringe a quello; il proprio aereo resta grande uguale, perché la camera arretra (`Inquadratura.arretra`).
-## I numeri stanno in dati/volo/duello.json, parte «lente».
+## Finché un aereo nemico è lì davanti, il campo si stringe e il nemico si vede più grande; il proprio aereo resta grande uguale,
+## perché la camera arretra. Quando entra ed esce sta in dati/volo/duello.json, parte «lente»; quanto stringe, nella vista vicina,
+## in `VISTA_DUELLO`.
 func _campo_nel_duello(campo: float, delta: float) -> float:
 	var p: Partita = Sessione.partita
-	if p == null or p.get(&"duello_vivo") != true or p.giocatore == null:
+	if not sensazioni(p) or p.giocatore == null or not p.get(&"duello") is Dictionary:
 		_stretto = 0.0
 		_tiene = 0.0
 		return campo
@@ -350,8 +364,9 @@ func _campo_nel_duello(campo: float, delta: float) -> float:
 	else:
 		_tiene = maxf(0.0, _tiene - delta)
 	_stretto = move_toward(_stretto, 1.0 if _tiene > 0.0 else 0.0, delta * (1.6 if _tiene > 0.0 else 0.8))
-	var in_piedi: bool = get_viewport().get_visible_rect().size.aspect() < 1.0
-	return lerpf(campo, minf(campo, float(n["campo_in_piedi" if in_piedi else "campo"])), smoothstep(0.0, 1.0, _stretto))
+	var i: int = 1 if get_viewport().get_visible_rect().size.aspect() < 1.0 else 0
+	var fino: float = VISTA_DUELLO[i] if vicina(p) else float(n["campo_in_piedi" if i == 1 else "campo"])
+	return lerpf(campo, minf(campo, fino), smoothstep(0.0, 1.0, _stretto))
 
 
 ## c'è un aereo nemico in volo lì davanti? `dentro`: il duello è già cominciato, si lascia andare più tardi
@@ -363,26 +378,6 @@ static func nemico_davanti(io: Aereo, aerei: Array[Aereo], dentro: bool, n: Dict
 		if a.vivo and not a.a_terra and a.squadra != io.squadra and r.length() < fino and r.dot(io.avanti()) > stretto * r.length():
 			return true
 	return false
-
-
-## mentre si duella la camera si sporge di pochi gradi verso il caccia che si ha davanti, così resta nel quadro quando scarta di lato
-## o sale. Se è vicino al mirino, o alle spalle, o se il dito sta già guardando altrove, resta dritta. I numeri: duello.json, «occhio»
-func _occhio_nel_duello(t: Transform3D, delta: float) -> Vector2:
-	var p: Battaglia = Sessione.partita as Battaglia
-	var voluto: Vector2 = Vector2.ZERO
-	if p != null and p.duello_vivo and p.giocatore != null and p.giocatore.vivo and soggetto.mezzo == p.giocatore \
-			and sguardo == Vector2.ZERO and not Sessione.in_ripresa():
-		var n: Dictionary = p.duello["occhio"]
-		var lui: Aereo = p.aereo_di(p.vicino.primo)
-		if lui != null and lui.vivo and lui.pos.distance_to(p.giocatore.pos) < float(n["entro_m"]):
-			var r: Vector3 = t.basis.inverse() * (lui.pos - t.origin)
-			var gradi: Vector2 = Vector2(rad_to_deg(atan2(r.x, -r.z)), rad_to_deg(atan2(r.y, Vector2(r.x, r.z).length())))
-			var quanto: float = 1.0 - smoothstep(float(n["fino_a"]), float(n["fino_a"]) + 40.0, absf(gradi.x))
-			for i: int in 2:
-				var oltre: float = maxf(0.0, absf(gradi[i]) - float(n["fermo"]))
-				voluto[i] = deg_to_rad(minf(oltre * float(n["segue"]), float(n["al_massimo"][i])) * signf(gradi[i]) * quanto)
-	_occhio = Vector2.ZERO if _occhio.length_squared() < 1e-8 and voluto == Vector2.ZERO else _occhio.lerp(voluto, 1.0 - exp(-2.6 * delta))
-	return _occhio
 
 
 ## dalla camera di adesso (k = 0) a quella voluta (k = 1), girando attorno all'aereo dalla parte più corta
@@ -416,6 +411,18 @@ static func campo_di(v: Vista, schermo: Vector2, scelto: float = FOV[Vista.INSEG
 	return clampf(scelto, GRANDANGOLO_MIN, GRANDANGOLO_MAX) + (IN_PIEDI_IN_PIU if schermo.x < schermo.y else 0.0)
 
 
+## la vista vicina vale dove il duello nuovo è acceso (regole.json, «duello_vivo»); altrove la camera resta quella di `campo_di`
+static func vicina(p: Partita) -> bool:
+	var r: Variant = p.get(&"regole") if p != null else null
+	return r is Dictionary and bool((r as Dictionary).get("duello_vivo", false))
+
+
+## il campo della vista vicina: `scelto` è quello di chi gioca a schermo largo; in piedi va in proporzione fra i suoi due estremi
+static func campo_vicino(schermo: Vector2, scelto: float) -> float:
+	var i: int = 1 if schermo.x < schermo.y else 0
+	return lerpf(VISTA_MIN[i], VISTA_MAX[i], clampf(inverse_lerp(VISTA_MIN.x, VISTA_MAX.x, scelto), 0.0, 1.0))
+
+
 ## da dietro, con un attimo di ritardo
 func _da_dietro(t: Transform3D, delta: float) -> void:
 	var avanti: Vector3 = -t.basis.z
@@ -443,12 +450,16 @@ func _da_dietro(t: Transform3D, delta: float) -> void:
 		_pos = Inquadratura.insegui(_pos, _voluta, voluta, Inquadratura.SEGUE, delta)
 	_voluta = voluta
 	_pos.y = maxf(_pos.y, _suolo(_pos) + SOPRA_SUOLO)
-	# più largo il campo, un po' più vicina la camera: stessa molla e stesso angolo, il proprio aereo resta grande quasi come prima
-	var vicina: float = Inquadratura.arretra(CAMPO_MISURA, camera.fov)
-	var posto: Vector3 = t.origin + (_pos - t.origin) * vicina
+	# più largo il campo, un po' più vicina la camera: stessa molla e stesso angolo, il proprio aereo resta grande quasi come prima.
+	# Nella vista vicina arretra di quanto il campo è stretto e non sale di più: aereo e colpi restano al loro posto sullo schermo
+	var scala: Vector2 = Vector2.ONE * Inquadratura.arretra(CAMPO_MISURA, camera.fov)      # x: volte la distanza, y: volte l'altezza
+	if vicina(Sessione.partita):
+		scala = Inquadratura.stretta(CAMPO_MISURA, campo_di(Vista.INSEGUI, schermo), camera.fov)
+	var scarto: Vector3 = _pos - t.origin
+	var posto: Vector3 = t.origin + scarto * scala.x + _su * (scarto.dot(_su) * (scala.y - scala.x))
 	posto.y = maxf(posto.y, _suolo(posto) + SOPRA_SUOLO)
-	lontana *= vicina
-	su *= vicina
+	lontana *= scala.x
+	su *= scala.y
 	var giu: float = Inquadratura.giu(lontana, su, tan(deg_to_rad(camera.fov) * 0.5))
 	var mira: Vector3 = t.origin + avanti * Inquadratura.MIRA - _su * (tan(giu) * (lontana + Inquadratura.MIRA) - su)
 	if basso > 0.0:
@@ -456,14 +467,14 @@ func _da_dietro(t: Transform3D, delta: float) -> void:
 		posto = t.origin + di_lato * (posto - t.origin)
 		mira = t.origin + di_lato * (mira - t.origin)
 		posto.y = maxf(posto.y, _suolo(posto) + SOPRA_SUOLO)
-	var occhio: Vector2 = sguardo + _occhio_nel_duello(t, delta)
-	if occhio != Vector2.ZERO:      # il dito libero (o V e le frecce): la camera gira attorno all'aereo, poi torna dietro da sé
-		var giro: Basis = Basis(_su, -occhio.x) * Basis(avanti.cross(_su).normalized(), occhio.y)
+	# da sé la camera non si gira mai: solo il dito libero (o V e le frecce), che la porta attorno all'aereo, poi torna dietro
+	if sguardo != Vector2.ZERO:
+		var giro: Basis = Basis(_su, -sguardo.x) * Basis(avanti.cross(_su).normalized(), sguardo.y)
 		posto = t.origin + giro * (posto - t.origin)
 		mira = t.origin + giro * (mira - t.origin)
 		posto.y = maxf(posto.y, _suolo(posto) + SOPRA_SUOLO)
 	_metti(posto, mira, _su)
-	_duello(t, delta)
+	_piega_e_trema(t, delta)
 
 
 ## il proprio aereo è sulle ruote, o ci sta arrivando o le ha appena lasciate (`alto`: m sul suolo o sul mare). Chi spara guarda la mira
@@ -475,14 +486,13 @@ static func al_suolo(a: Aereo, alto: float) -> bool:
 	return a.comandi.carrello and a.carrello > 0.5 and a.vel.length() < TERRA_PIANO and alto < TERRA_BASSO
 
 
-## nel duello la camera gira di poco attorno alla linea di volo, che passa per l'aereo: l'aereo e il mirino restano al loro posto
-## sullo schermo, a inclinarsi è il mondo
-func _duello(t: Transform3D, delta: float) -> void:
-	var si: bool = _nel_duello()
-	var vuole: float = Inquadratura.piega(t.basis.x.y) if si else 0.0
+## in virata la camera gira di poco attorno alla linea di volo, che passa per l'aereo: l'aereo e il mirino restano al loro posto
+## sullo schermo, a inclinarsi è il mondo. Mentre si spara trema appena
+func _piega_e_trema(t: Transform3D, delta: float) -> void:
+	var io: Aereo = _il_suo_in_volo()
+	var vuole: float = Inquadratura.piega(t.basis.x.y) if io != null else 0.0
 	_piega += (vuole - _piega) * (1.0 - exp(-Inquadratura.PIEGA_SEGUE * delta))
-	var fuoco: bool = _spara_il_suo()
-	_raffica = move_toward(_raffica, 1.0 if fuoco else 0.0, delta / 0.1)
+	_raffica = move_toward(_raffica, 1.0 if io != null and io.comandi.fuoco else 0.0, delta / 0.1)
 	if absf(_piega) < 1e-4:
 		return
 	var giro: Basis = Basis((-t.basis.z).normalized(), _piega)
@@ -490,19 +500,18 @@ func _duello(t: Transform3D, delta: float) -> void:
 	camera.global_basis = (giro * camera.global_basis).orthonormalized()
 
 
-## il tremito mentre si spara vale nel duello singolo e, uguale, nella Battaglia aperta (l'orizzonte che si piega resta solo del duello)
-func _spara_il_suo() -> bool:
-	var p: Partita = Sessione.partita
-	if p == null or p.giocatore == null or soggetto.mezzo != p.giocatore or Sessione.in_ripresa():
-		return false
-	return (p.missione == &"dogfight" or p.get(&"duello_vivo") == true) and p.giocatore.vivo and p.giocatore.comandi.fuoco
+## le regole della partita dicono se ciò che si sente in volo è acceso: lo stesso per tutte, senza guardare che partita è
+static func sensazioni(p: Partita) -> bool:
+	var r: Variant = p.get(&"regole") if p != null else null
+	return r is Dictionary and bool((r as Dictionary).get("sensazioni", false))
 
 
-func _nel_duello() -> bool:
+## l'aereo di chi gioca, vivo, inquadrato e non in un replay, in una partita con le sensazioni accese; se no null
+func _il_suo_in_volo() -> Aereo:
 	var p: Partita = Sessione.partita
-	if p == null or p.missione != &"dogfight" or p.giocatore == null or soggetto.mezzo != p.giocatore or Sessione.in_ripresa():
-		return false
-	return p.giocatore.vivo
+	if not sensazioni(p) or p.giocatore == null or soggetto.mezzo != p.giocatore or Sessione.in_ripresa() or not p.giocatore.vivo:
+		return null
+	return p.giocatore
 
 
 ## quanto stringere: si va verso il campo stretto finché si spara a un nemico in coda, e un secondo oltre
@@ -529,10 +538,9 @@ func _al_posto() -> Object:
 
 ## dalla torretta si guarda dove puntano le canne; dal traguardo, dove cadrebbe la bomba, con la prua in cima allo schermo
 func _alla_postazione(t: Transform3D, posti: Object, delta: float) -> void:
-	_soggettiva(true)
+	var posto: Object = posti.call(&"posto")
 	_pronta = false
 	var io: Aereo = soggetto.mezzo as Aereo
-	var posto: Object = posti.call(&"posto")
 	var torretta: int = posto.get(&"torretta")
 	var occhio: Vector3 = t * (posto.get(&"occhi") as Vector3)
 	var in_piedi: bool = get_viewport().get_visible_rect().size.aspect() < 1.0
@@ -556,6 +564,11 @@ func _alla_postazione(t: Transform3D, posti: Object, delta: float) -> void:
 		if dietro.is_finite():
 			occhio = dietro
 	_metti(occhio, occhio + _mira_posto * 100.0, su)
+	# la cabina si veste attorno a chi spara: l'occhio di quando ci si è seduti, poi resta lì (rifarlo a ogni mira costerebbe)
+	if _posto_vestito != int(posti.get(&"attivo")):
+		_posto_vestito = int(posti.get(&"attivo"))
+		_centro_posto = t.affine_inverse() * occhio
+	_soggettiva(true, _centro_posto)
 
 
 func _suolo_vero(p: Vector3) -> float:
@@ -567,7 +580,17 @@ func _suolo_vero(p: Vector3) -> float:
 ## sull'aereo: cabina, dorso, ala, muso, coda
 func _attaccata(t: Transform3D, v: Vista) -> void:
 	var b: Basis = t.basis * Basis(Vector3.UP, -sguardo.x) * Basis(Vector3.RIGHT, sguardo.y - GIU[v])
-	camera.global_transform = Transform3D(b, t * soggetto.punto(PUNTO[v]))
+	camera.global_transform = Transform3D(b, t * (occhio_cabina(soggetto) if v == Vista.CABINA else soggetto.punto(PUNTO[v])))
+
+
+## dove si mette l'occhio in cabina: gli occhi del pilota, alzati o scostati di pochi centimetri dove cruscotto o collimatore
+## coprono il centro, cioè dove vanno i colpi (cabine.json, misurato da prove/modelli/prova_bocche.gd)
+static func occhio_cabina(v: VistaMezzo) -> Vector3:
+	var s: Array = _cabine.get(String(v.scheda.id), [0.0, 0.0]) if v.scheda != null else [0.0, 0.0]
+	return v.punto(&"occhi") + Vector3(float(s[0]), float(s[1]), 0.0)
+
+
+static var _cabine: Dictionary = DatiAerei.leggi_json("res://regia/cabine.json")
 
 
 ## ferma nel mondo: aspetta l'aereo, lo segue con lo sguardo, poi si sposta più avanti
