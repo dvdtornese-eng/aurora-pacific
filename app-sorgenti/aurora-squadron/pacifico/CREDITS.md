@@ -321,6 +321,7 @@ Le modifiche a ogni originale sono scritte nel suo `RISORSE.json`; le fa `godot/
 | Martin PBM Mariner, ammarato (`godot/mezzi/navi/pbm`) | «Martin PBM-5A Mariner» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/4df69758cb1d42aead3c8309229e2b0e | CC0 1.0 |
 | LVT-4 «Water Buffalo» (`godot/mezzi/navi/lvt`) | «LVT-4 Water Buffalo» di Swonky55 (https://sketchfab.com/Swonky55), https://sketchfab.com/3d-models/lvt-4-water-buffalo-e1fcd16d71d54923b6761f9495e7353b — modificato | CC BY 4.0 |
 | Cacciatorpediniere classe Fletcher, Sims e Porter (`godot/mezzi/navi/fletcher`, `sims`, `porter`) | modello di JZHU (Sketchfab), https://sketchfab.com/3d-models/5cddc3309139413e8c08462c8741b884 — modificato: torri separate, triangoli ridotti, vernice nuova; Sims e Porter ricavati con tagli e torri diverse | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
+| Cacciatorpediniere giapponesi classe Mutsuki, Fubuki e Akizuki (`godot/mezzi/navi/mutsuki`, `fubuki`, `akizuki`) | «IJN Destroyer Kikuzuki» di kikuzukikai (Sketchfab), https://sketchfab.com/3d-models/8fbabfa8525f44b185980d26bd3c9475 — modificato: cannoni resi mobili, dettagli minuti tolti, triangoli ridotti, vernice nuova; Fubuki e Akizuki ricavati con misure e torri diverse | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
 
 ## Carri e jeep sulle isole nel gioco in Godot (22/12, `godot/effetti/sfondo/modelli/`)
 
