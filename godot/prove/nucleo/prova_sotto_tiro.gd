@@ -35,7 +35,7 @@ func _caccia(b: Battaglia, ruolo: StringName, visti: Dictionary[int, bool]) -> D
 		chi.preda = a          # il pilota finto ogni tre secondi ne sceglie un altro della stessa formazione
 		var c: ComandiVolo = chi.decidi(b)
 		# va come lui: la distanza si recupera col TURBO quando lo si ha davanti, e tagliando le curve a velocità normale
-		c.emergenza = ruolo != &"silurante" and a.pos.distance_to(io.pos) > 200.0 and (a.pos - io.pos).normalized().dot(io.avanti()) > 0.94
+		c.emergenza = not basso and a.pos.distance_to(io.pos) > 200.0 and (a.pos - io.pos).normalized().dot(io.avanti()) > 0.94
 		b.eventi.clear()
 		b.passo(c)
 		b.passo_n += 1

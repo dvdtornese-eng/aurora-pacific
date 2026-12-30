@@ -260,7 +260,9 @@ func _conduci(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 		Fase.ATTACCA:
 			_verso(it, a, _punto_mirato(b, a, io, q, liv), vel)
 			it.fuoco = _raffica(b, a, q, io, d)
-			if d < float(n["rompe_da_m"]) or d > float(n["coda_max_m"]) and avanti < 0.0 or tempo > float(n["attacca_s"][liv]):
+			if d > float(n["tiro_m"]):
+				q.da = b.passo_n             # sta ancora arrivando: il suo attacco comincia da quando è a tiro
+			if d < float(n["attacca_fino_m"]) or d > float(n["coda_max_m"]) and avanti < 0.0 and q.posto == 0 or tempo > float(n["attacca_s"][liv]):
 				q.turno_a = b.passo_n
 				if q.posto > 0:
 					_fase(b, q, Fase.ATTESA)
@@ -298,8 +300,8 @@ func _conduci(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 	if a.tas > vel:
 		it.vel = maxf(vel - (a.tas - vel) * 2.0, 40.0)
 	a.passo_coda = it.vel
-	if not (a.modello as VoloAcrobatico).libera:
-		_non_urtare(b, io, a, float(n["urto_m"]))
+	# anche in mezzo a uno strappo rapido, se no gli finisce addosso: lì però basta schivarlo di poco
+	_non_urtare(b, io, a, float(n["urto_m"]) * (0.6 if (a.modello as VoloAcrobatico).libera else 1.0))
 
 
 ## finita una fase, la prossima la dice la geometria. Fuori dalla vista di chi gioca: gli va in coda (più spesso a difficoltà alta) o torna davanti
@@ -445,7 +447,7 @@ func _punto_mirato(b: Battaglia, a: Aereo, io: Aereo, q: Duellante, liv: int) ->
 	if tasso.length_squared() < 2.0:
 		q.tasso += (tasso - q.tasso) * 0.15
 	var manca: Vector3 = voluta - a.avanti()
-	if manca.length_squared() < 0.04:
+	if manca.length_squared() < 0.01:
 		q.corretto = (q.corretto + manca * (CORREGGE * Battaglia.DT)).limit_length(0.15)
 	else:
 		q.corretto = q.corretto * 0.97
@@ -454,7 +456,7 @@ func _punto_mirato(b: Battaglia, a: Aereo, io: Aereo, q: Duellante, liv: int) ->
 
 func _raffica(b: Battaglia, a: Aereo, q: Duellante, io: Aereo, d: float) -> bool:
 	var n: Dictionary = dati["duello"]
-	if (a.pilota as PilotaIA).munizioni <= 0.0 or d > 560.0 or a.avanti().dot((a.pilota as PilotaIA).mira(a, io, false)) < float(n["fuoco_cos"]):
+	if (a.pilota as PilotaIA).munizioni <= 0.0 or d > 420.0 or a.avanti().dot((a.pilota as PilotaIA).mira(a, io, false)) < float(n["fuoco_cos"]):
 		return false
 	var giro: float = float(n["raffica_s"]) + float(n["pausa_s"])
 	return fmod((b.passo_n - q.da) * Battaglia.DT, giro) < float(n["raffica_s"])

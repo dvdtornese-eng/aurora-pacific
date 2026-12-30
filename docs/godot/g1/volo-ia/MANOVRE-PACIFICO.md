@@ -20,7 +20,7 @@ Che cosa facevano davvero i piloti e che cosa fa il gioco (`nucleo/ia/duello.gd`
 | Chi insegue è più veloce o più lento | Yo-yo alto per non superare, yo-yo basso per accorciare | `yo_yo_alto`, `yo_yo_basso` |
 | Pilota esperto con lo Zero | Hineri-komi: una gran volta storta, che finisce in coda | `hineri_komi`, solo dal livello veterano |
 | In due | Thach Weave: chi è inseguito gira verso il compagno, che spara a chi insegue | `_compagno` e `thach_p`, di più a difficoltà alta |
-| Raffiche | Da 1 a 3 secondi, entro 270 m (McGuire) | `raffica` 1,6 s di fuoco e 0,5 di pausa |
+| Raffiche | Da 1 a 3 secondi, entro 270 m (McGuire) | `raffica_s` 1,6 e `pausa_s` 0,5; si avvicina fino a `attacca_fino_m` (95 m), poi rompe |
 
 Lo Zero faceva un rollio completo in 5,4 s a 200 nodi e gli alettoni diventavano duri oltre quella velocità (Zero catturato). Nel gioco rolla più in fretta (4-5,7 rad/s), come l'aereo di chi gioca: è una scelta di gioco, non un dato storico.
 
