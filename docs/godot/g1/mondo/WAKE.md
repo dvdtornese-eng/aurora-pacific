@@ -13,7 +13,7 @@ Stesso contratto e stessi pezzi di Midway (`MIDWAY.md`); zero sulla pista, 19,28
 
 Dentro: V aperta a nord-ovest con Wilkes e Peale staccate, canale nuovo di Wilkes a metà, laguna di 1-5 m, barriera e subito
 il fondo, quota massima 6 m, una pista di corallo di 1.505 x 60 m, base Pan American su Peale, strade, piazzole, batterie,
-macchia bassa, alberelli (cespugli grandi), sassi sulle spiagge dell'oceano, niente palme.
+macchia bassa, alberelli (cespugli grandi), niente palme.
 
 La pista ha `"tipo": "corallo"`: la dipinge la maschera delle strade, non lo shader dell'asfalto (serve che `isole.gd` la salti).
 
