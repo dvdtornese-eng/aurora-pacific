@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { cartella, pubblica, indietro, nomina, config } from './carica.mjs';
+import { cartella, pubblica, indietro, nomina, config, insisti } from './carica.mjs';
 
 const base = fs.mkdtempSync(path.join(os.tmpdir(), 'prova-carica-'));
 const SERVER = path.join(base, 'server');
@@ -76,6 +76,23 @@ await quieto(async () => {
   const due = online();
   await pubblica(sito, pagina(5), { impronta: 'a' });
   assert.deepEqual(tutto(due), []);
+
+  // la pulizia che non riesce non fa fallire una pubblicazione già avvenuta
+  await pubblica({ ...sito, togli: async () => { throw new Error('Timeout (control socket)'); } }, pagina(6), { impronta: 'a' });
+  assert.equal(config(online()).versione, 'v6');
+  assert.deepEqual(tutto(online()), []);
+
+  // il server che per un po' non risponde: si aspetta ogni volta di più; con la password sbagliata non si insiste
+  const attese = [], pausa = async (s) => attese.push(s);
+  let volte = 0;
+  assert.equal(await insisti(async () => { if (++volte < 4) throw new Error('Timeout (control socket)'); return 'fatto'; }, { pausa }), 'fatto');
+  assert.deepEqual(attese, [5, 15, 30]);
+  volte = 0;
+  await assert.rejects(insisti(async () => { volte++; throw Object.assign(new Error('530 Login incorrect'), { code: 530 }); }, { pausa }), /530/);
+  assert.equal(volte, 1);
+  volte = 0;
+  await assert.rejects(insisti(async () => { volte++; throw new Error('Timeout (control socket)'); }, { pausa }), /Timeout/);
+  assert.equal(volte, 5);
 });
 
 fs.rmSync(base, { recursive: true, force: true });
