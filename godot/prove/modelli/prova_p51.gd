@@ -81,3 +81,24 @@ func prova_sportello_senza_strisce() -> void:
 				guardati += 1
 				strisce += 1 if (q["luce"] as float) < 0.3 or (q["luce"] as float) > 0.82 else 0
 		verifica(guardati > 20 and strisce == 0, "%s: %d facce su %d dello sportello ancora a strisce" % [nodo, strisce, guardati])
+
+
+## il bordo dell'abitacolo finiva a denti di sega: nel modello cotto ci sono i vertici del bordo raddrizzato
+func prova_bordo_dell_abitacolo_senza_scalini() -> void:
+	var tutti: Array[Dictionary] = _punti_del_corpo()
+	for dove: Vector3 in [Vector3(0.353, 0.121, 1.812), Vector3(0.373, 0.125, 1.813), Vector3(0.193, 0.49, -0.35), Vector3(0.183, 0.473, -0.35)]:
+		for lato: float in [1.0, -1.0]:
+			var cercato: Vector3 = Vector3(dove.x * lato, dove.y, dove.z)
+			verifica(tutti.any(func(v: Dictionary) -> bool: return (v["dove"] as Vector3).distance_to(cercato) < 0.01),
+				"p51: manca il bordo raddrizzato in %s" % cercato)
+
+
+func _punti_del_corpo() -> Array[Dictionary]:
+	var m: Node = (load(CARTELLA + "p51.glb") as PackedScene).instantiate()
+	var n: MeshInstance3D = m.find_child("Corpo", true, false) as MeshInstance3D
+	var tutti: Array[Dictionary] = []
+	for s: int in n.mesh.get_surface_count():
+		for p: Vector3 in (n.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+			tutti.append({"dove": n.transform * p})
+	m.free()
+	return tutti

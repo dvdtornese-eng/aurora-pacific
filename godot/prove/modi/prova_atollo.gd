@@ -161,6 +161,78 @@ func prova_chi_scansa_non_va_sulle_secche() -> void:
 	verifica(absf(angle_difference(Navigazione._rotta(b, n), deg_to_rad(-90.0))) < 0.1, "vira dalla parte dell'acqua profonda (%.0f gradi)" % rad_to_deg(Navigazione._rotta(b, n)))
 
 
+## 30/12: la Kuroshio, girandosi per offrire la prua a un siluro, passava sopra la secca che aveva di fianco. Attorno ai banchi dell'atollo,
+## con un aereo carico che le gira intorno, un cacciatorpediniere scansa per un minuto e mezzo e sotto ha sempre acqua fonda
+func prova_chi_vira_per_scansare_non_tocca() -> void:
+	var b: Battaglia = _apri(1)
+	for i: int in 30:
+		_passo(b, ComandiVolo.new())
+	var n: Nave = b.per_nave[&"kuroshio"]
+	var acque: RotteMare = b.schiera.flotta.acque
+	for altra: Nave in b.navi:
+		altra.vivo = altra == n
+	var a: Aereo = b.aerei.filter(func(x: Aereo) -> bool: return x.squadra != n.squadra)[0]
+	for altro: Aereo in b.aerei:
+		altro.carico_rimasto = int(altro == a)
+	var caso: Caso = Caso.new(5)
+	var secche: PackedStringArray = []
+	var partenze: int = 0
+	while partenze < 60:
+		n.pos = Vector3(caso.tra(-5500.0, -2500.0), 0.0, caso.tra(-3600.0, -1000.0))
+		n.rotta = caso.tra(-PI, PI)
+		n.timone = 0.0
+		n.nodi = 20.0
+		n.nodi_ordinati = 20.0
+		var da: Vector3 = n.pos
+		var giro: float = caso.tra(-PI, PI)
+		if not acque.acqua(da) or range(8).any(func(k: int) -> bool: return b.mondo.fondale(da.x, da.z) > Navigazione.SECCA or not Navigazione._profondo(b, n, k * TAU / 8.0)):
+			continue
+		partenze += 1
+		for k: int in 90 * 15:
+			if k % 8 == 0:
+				giro += caso.tra(-0.25, 0.3)
+				a.pos = n.pos + Navigazione._prua(giro) * 600.0
+				for s: float in Flotta.SCARTI:
+					if acque.libera(n.pos, n.pos + Navigazione._prua(n.rotta + s) * Flotta.MARGINE):
+						n.rotta_ordinata = Navigazione._giro(n.rotta + s)
+						break
+			Navigazione.passo(b, n, 1.0 / 15.0, 4)
+			b.passo_n += 4
+			if b.mondo.fondale(n.pos.x, n.pos.z) > -4.0:
+				secche.append("da [%d, %d] a [%d, %d] dopo %d s" % [da.x, da.z, n.pos.x, n.pos.z, k / 15])
+				break
+	verifica(secche.is_empty(), "scansando non tocca mai (%s)" % [secche])
+
+
+## 30/12: con la guida ferma a sbarcare la scorta restava a 4 nodi con la prua dall'altra parte: non girava e scivolava sulla secca.
+## Da più punti lì attorno raggiunge il suo posto, si ferma e ha sempre acqua fonda
+func prova_la_scorta_di_chi_sbarca_non_va_alla_deriva() -> void:
+	var b: Battaglia = _apri(1)
+	for i: int in 30:
+		_passo(b, ComandiVolo.new())
+	var f: Flotta = b.schiera.flotta
+	var n: Nave = b.per_nave[&"kuroshio"]
+	var capo: Nave = b.per_nave[&"nankai"]
+	for altro: Aereo in b.aerei:
+		altro.carico_rimasto = 0
+	capo.pos = Vector3(-5229.0, 0.0, 1690.0)
+	capo.rotta = deg_to_rad(110.0)
+	capo.nodi_ordinati = 0.0
+	for caso: Array in [[-4744, 888, -20], [-5000, 1000, 0], [-5632, 747, 200], [-4900, 1300, 100]]:
+		n.pos = Vector3(caso[0], 0.0, caso[1])
+		n.rotta = deg_to_rad(caso[2])
+		n.timone = 0.0
+		n.nodi = 4.0
+		var fondo: float = -INF
+		for k: int in 300 * 15:
+			if k % 8 == 0:
+				f._accanto(b, f._di[n.nome], n, f.voci[f._di[n.nome].voce])
+			Navigazione.passo(b, n, 1.0 / 15.0, 4)
+			b.passo_n += 4
+			fondo = maxf(fondo, b.mondo.fondale(n.pos.x, n.pos.z))
+		verifica(fondo < -4.0 and n.nodi < 1.0, "da %s: fondo più basso %.0f m, dopo cinque minuti a %.1f nodi" % [caso, fondo, n.nodi])
+
+
 func prova_chi_lancia_non_esce_dalla_zona() -> void:
 	var b: Battaglia = _apri(1)
 	var n: Nave = b.per_nave[&"akagi"]
