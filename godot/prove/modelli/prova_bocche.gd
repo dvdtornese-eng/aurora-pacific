@@ -94,7 +94,7 @@ func prova_i_colpi_partono_dalle_canne() -> void:
 
 
 ## dal posto si vede il mirino, sgombro per un metro e mezzo, e si vedono le canne da cui partono i colpi, in più direzioni di mira,
-## anche con l'arma vera in mano (quasi dappertutto ci sta)
+## anche con l'arma vera in mano (dappertutto, tranne ai cannoni e a due canne corte del Ki-21)
 func prova_dal_posto_mirino_e_canne_si_vedono() -> void:
 	var armati: Array[int] = [0]
 	_ogni_posto(func(id: String, a: Aereo, v: VistaAereo, t: Armi.Torretta, _torretta: Node3D, _canne: MeshInstance3D, aiuto: Prova) -> void:
@@ -127,7 +127,7 @@ func prova_dal_posto_mirino_e_canne_si_vedono() -> void:
 				viste = viste or (avanti > 0.1 and absf(q.dot(destra)) < avanti * 1.1 and absf(q.dot(su)) < avanti * 0.53)
 			verifica(viste, "%s «%s» mirando %s: le canne non si vedono" % [id, t.nome, d])
 		t.verso = Vector3.ZERO)
-	verifica(armati[0] >= 30, "solo %d postazioni con l'arma in mano" % armati[0])
+	verifica(armati[0] >= 40, "solo %d postazioni con l'arma in mano" % armati[0])
 
 
 ## dove vanno i colpi delle armi fisse visti dalla cabina: il punto dove si incrociano e, per ogni bocca, il colpo a cento metri

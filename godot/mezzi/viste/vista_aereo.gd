@@ -351,9 +351,18 @@ func arma_in_mano(nome: String, occhio: Vector3 = Vector3.ZERO) -> void:
 		var e: Vector3 = canne.global_transform.affine_inverse() * occhio
 		for punta: Array in punte:
 			var p: Vector3 = Sagome._v(punta)
-			var dietro: float = minf(e.z - 0.1, canne.mesh.get_aabb().end.z + 0.25)
-			var misura: float = minf(1.0, (dietro - p.z - 0.22) / float(arma[1]))      # davanti resta della canna
-			misura = minf(misura, (absf(e.y - p.y) - 0.07) / float(arma[2] if e.y > p.y else arma[3]))
+			var fondo: float = canne.mesh.get_aabb().end.z + 0.25
+			var alta: float = float(arma[2] if e.y > p.y else arma[3])
+			var sotto: float = (absf(e.y - p.y) - 0.07) / alta      # sta sotto la linea di mira, anche puntando in alto
+			if sotto < 0.4:                                   # occhio basso sulle canne: meno margine pur di avere l'arma
+				sotto = (absf(e.y - p.y) - 0.05) / alta
+			if absf(e.x - p.x) > 0.1:                         # o di lato, e il mirino resta libero
+				sotto = maxf(sotto, 0.6)
+			var dietro: float = minf(e.z - 0.1, fondo)
+			var misura: float = minf(sotto, minf(1.0, (dietro - p.z - 0.22) / float(arma[1])))      # davanti resta della canna
+			if misura < 0.4:                                  # canne corte: l'arma parte dalla bocca, se no resta tutta dietro l'occhio
+				misura = minf(sotto, minf(1.0, (fondo - p.z - 0.06) / float(arma[1])))
+				dietro = p.z + 0.06 + float(arma[1]) * misura
 			if misura < 0.4:
 				continue
 			var g: Node3D = (load(arma[0]) as PackedScene).instantiate() as Node3D
