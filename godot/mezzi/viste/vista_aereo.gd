@@ -326,6 +326,50 @@ func _punta_torrette(a: Aereo, delta: float) -> void:
 ## le armi vere dietro le canne del posto di chi gioca (mezzi/armi): [file, lunghezza, quanto sporge sopra, quanto sotto l'asse]
 const ARMI_VERE: Dictionary[String, Array] = {"USA": ["res://mezzi/armi/m2.glb", 0.86, 0.13, 0.07], "Giappone": ["res://mezzi/armi/type92.glb", 0.39, 0.09, 0.154]}
 var _armi_mano: Array[Node3D] = []
+
+## il collimatore davanti a chi pilota: il centro del vetro sta sulla linea dei colpi, a MIRINO_M dall'occhio
+const MIRINI: Dictionary[String, String] = {"USA": "res://mezzi/armi/mirino_usa.glb", "Giappone": "res://mezzi/armi/mirino_jp.glb"}
+const COL_MIRINO: Array[StringName] = [&"a6m", &"d4y", &"j2m", &"j7w", &"f4f", &"f4u", &"f6f", &"p38", &"p40", &"p47", &"p51", &"sbd", &"tbf"]
+const MIRINO_M: float = 0.55
+const COL_COFANO: Array[StringName] = [&"sbd"]        # le altre armi sul muso si vedono dal modello, o sono nascoste davvero
+const COFANO_SU: float = 0.1             ## m sopra la linea di volata: più in basso restano dentro il cofano
+var _davanti: Array[Node3D] = []        ## quello che si monta davanti a chi pilota
+
+
+## sedendosi si montano, alzandosi si tolgono: da fuori l'aereo resta quello di tutti
+func _mirino_vero(si: bool) -> void:
+	if not si:
+		for n: Node3D in _davanti:
+			if is_instance_valid(n):
+				remove_child(n)
+				n.free()
+		_davanti.clear()
+		return
+	if not _davanti.is_empty():
+		return
+	if scheda.id in COL_MIRINO:
+		var file: String = MIRINI.get(DatiAerei.di(scheda.id).get("nazione", "USA"), "")
+		if not ResourceLoader.exists(file):
+			file = MIRINI["Giappone"]          # un collimatore c'è per tutti, finché non c'è quello della sua nazione
+		if ResourceLoader.exists(file):
+			var s: Array = DatiAerei.leggi_json("res://regia/cabine.json").get(String(scheda.id), [0.0, 0.0])
+			_monta(file, punto(&"occhi") + Vector3(float(s[0]), float(s[1]), -MIRINO_M))
+	if scheda.id in COL_COFANO:       # la mitragliatrice che il modello non ha, sopra il cofano
+		for g: Dictionary in DatiAerei.parte(scheda.id, "armamento").get("gruppi", []):
+			for b: Array in g.get("bocche", []):
+				var cassetta: Node3D = _monta(ARMI_VERE["USA"][0], Sagome._v(b) + Vector3(0.0, COFANO_SU, 0.0)).find_child("Cassetta", true, false) as Node3D
+				if cassetta != null:
+					cassetta.visible = false
+
+
+func _monta(file: String, dove: Vector3) -> Node3D:
+	var n: Node3D = (load(file) as PackedScene).instantiate() as Node3D
+	add_child(n)
+	n.position = dove
+	_davanti.append(n)
+	return n
+
+
 ## le bocche misurate (nucleo/volo/bocche.json), lette da qui: nominare la classe delle postazioni si porterebbe dietro la battaglia
 static var _bocche_viste: Dictionary = {}
 
@@ -422,6 +466,7 @@ func pilota() -> PilotaInCabina:
 func abitacolo(si: bool, attorno: Vector3 = Vector3.INF) -> void:
 	if not si:
 		arma_in_mano("")
+		_mirino_vero(false)
 		if _abitacolo != null:
 			_abitacolo.spegni()
 		return
@@ -430,6 +475,7 @@ func abitacolo(si: bool, attorno: Vector3 = Vector3.INF) -> void:
 	if _abitacolo == null:
 		_abitacolo = Abitacolo.new(self)
 	_abitacolo.accendi(attorno if attorno.is_finite() else punto(&"occhi"))
+	_mirino_vero(not attorno.is_finite())
 
 
 func passo_fatto() -> void:
