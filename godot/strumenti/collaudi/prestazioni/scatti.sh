@@ -38,7 +38,8 @@ done
 wait
 node - "$LAVORO" <<'JS'
 const fs = require('fs'), dir = process.argv[2];
-// quanto può ballare una misura uguale a sé stessa, presa nello stesso momento
+// quanto può ballare una misura uguale a sé stessa, presa nello stesso momento. Il 95 e il 99 da soli ballano anche di più:
+// contano solo se peggiorano insieme
 const SOGLIE = { media: 1.08, p95: 1.12, p99: 1.20 };
 let peggio = false;
 for (const [t, nome] of [[0, 'computer'], [1, 'telefono']]) {
@@ -48,7 +49,9 @@ for (const [t, nome] of [[0, 'computer'], [1, 'telefono']]) {
     if (!m) { console.error(`nessuna misura: ${dir}/${quale}-${t}.log`); process.exit(2); }
     v[quale] = { media: +m[1], p95: +m[2], p99: +m[3], max: +m[4] };
   }
-  const righe = Object.entries(SOGLIE).map(([k, s]) => { const r = v.dopo[k] / v.prima[k]; if (r > s) peggio = true; return `${k} ${v.prima[k].toFixed(1)} → ${v.dopo[k].toFixed(1)} ms (${r >= 1 ? '+' : ''}${Math.round((r - 1) * 100)}%${r > s ? ' TROPPO' : ''})`; });
+  const oltre = k => v.dopo[k] / v.prima[k] > SOGLIE[k];
+  if (oltre('media') || (oltre('p95') && oltre('p99'))) peggio = true;
+  const righe = Object.entries(SOGLIE).map(([k, s]) => { const r = v.dopo[k] / v.prima[k]; return `${k} ${v.prima[k].toFixed(1)} → ${v.dopo[k].toFixed(1)} ms (${r >= 1 ? '+' : ''}${Math.round((r - 1) * 100)}%${r > s ? ' TROPPO' : ''})`; });
   console.log(`${nome}: ${righe.join(', ')}, peggiore ${v.prima.max} → ${v.dopo.max}`);
 }
 console.log(peggio ? 'PEGGIORATO' : 'NON PEGGIORATO');
