@@ -161,7 +161,7 @@ func _guarda(scena: ScenaVolo, b: Battaglia, quando: String) -> void:
 		for scatto: int in int(_opzioni.get("scatti", "1")):
 			for i: int in int(_opzioni.get("attesa", "12")):
 				if _opzioni.has("sotto-tiro"):            # chi gioca sta poco sotto la camera: il fuoco viene verso chi guarda
-					b.giocatore.metti(ferma.dove + ferma.da * 0.98 + Vector3.DOWN * 12.0, -Vector3(ferma.da.x, 0.0, ferma.da.z), 110.0)
+					b.giocatore.metti(ferma.dove + ferma.da * 0.98 + Vector3.DOWN * 12.0, -Vector3(ferma.da.x, ferma.da.y if _opzioni.has("picchiata") else 0.0, ferma.da.z), 110.0)      # --picchiata: scende verso ciò che si guarda
 					if b.giocatore.modello is VoloArcade:
 						(b.giocatore.modello as VoloArcade).inizia(b.giocatore)
 				RenderingServer.render_loop_enabled = i >= int(_opzioni.get("attesa", "12")) - 4       # si disegna solo ciò che si fotografa

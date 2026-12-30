@@ -573,7 +573,17 @@ func _suolo_vero(p: Vector3) -> float:
 ## sull'aereo: cabina, dorso, ala, muso, coda
 func _attaccata(t: Transform3D, v: Vista) -> void:
 	var b: Basis = t.basis * Basis(Vector3.UP, -sguardo.x) * Basis(Vector3.RIGHT, sguardo.y - GIU[v])
-	camera.global_transform = Transform3D(b, t * soggetto.punto(PUNTO[v]))
+	camera.global_transform = Transform3D(b, t * (occhio_cabina(soggetto) if v == Vista.CABINA else soggetto.punto(PUNTO[v])))
+
+
+## dove si mette l'occhio in cabina: gli occhi del pilota, alzati o scostati di pochi centimetri dove cruscotto o collimatore
+## coprono il centro, cioè dove vanno i colpi (cabine.json, misurato da prove/modelli/prova_bocche.gd)
+static func occhio_cabina(v: VistaMezzo) -> Vector3:
+	var s: Array = _cabine.get(String(v.scheda.id), [0.0, 0.0]) if v.scheda != null else [0.0, 0.0]
+	return v.punto(&"occhi") + Vector3(float(s[0]), float(s[1]), 0.0)
+
+
+static var _cabine: Dictionary = DatiAerei.leggi_json("res://regia/cabine.json")
 
 
 ## ferma nel mondo: aspetta l'aereo, lo segue con lo sguardo, poi si sposta più avanti

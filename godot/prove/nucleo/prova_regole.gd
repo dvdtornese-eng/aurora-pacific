@@ -42,8 +42,8 @@ func prova_la_battaglia_aperta_e_le_partite_nuove_non_aspettano() -> void:
 
 func prova_chi_aspetta_tiene_i_numeri_di_prima() -> void:
 	var c: Dictionary = Regole.di(Campagna.missione(&"op3-m2"))
-	uguale([c["duello_vivo"], c["duello_ravvicinato"], c["resistenza_nuova"], c["limite_bot"], c["limite_bot_ovunque"], c["quota_scoppi_m"], c["siluri_difettosi"]],
-		[false, true, true, true, false, 0.0, true], "campagna")
+	uguale([c["duello_vivo"], c["duello_ravvicinato"], c["resistenza_nuova"], c["limite_bot"], c["limite_bot_ovunque"], c["quota_scoppi_m"], c["tetto_scoppi_m"], c["siluri_difettosi"]],
+		[false, true, true, true, false, 0.0, 0.0, true], "campagna")
 	uguale(Regole.di(Campagna.missione(&"op7-m2"))["duello_ravvicinato"], false, "le regolazioni scritte nella missione, finché aspetta")
 	var d: Dictionary = Regole.di(Modi.missione(&"dogfight", {"aereo": "f6f", "seme": 3}))
 	uguale([d["sensazioni"], d["duello_vivo"], d["resistenza_nuova"], d["benzina"]], [true, false, false, false], "duelli singoli")
