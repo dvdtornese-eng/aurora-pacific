@@ -179,6 +179,14 @@ static func _ci_sta(campo: CampoVisivo, vetri: CampoVisivo, e: Vector3) -> bool:
 	return campo.libero(e) >= 0.12 and vetri.distanza(e, Vector3.UP, 3.0) >= 0.07
 
 
+## il collimatore montato sedendosi (anche il modello dell'aereo ha un nodo «Vetro»: si riconosce dal corpo, «Mirino»)
+static func _collimatore(v: VistaAereo) -> Node3D:
+	for n: Node3D in v._davanti:
+		if n.find_child("Mirino", true, false) != null:
+			return n
+	return null
+
+
 func _ogni_cabina(fai: Callable) -> void:
 	var aiuto: Prova = Torrette.new()
 	aiuto.radice = radice
@@ -190,7 +198,7 @@ func _ogni_cabina(fai: Callable) -> void:
 		aiuto.call("_ferma", v)
 		v.abitacolo(true)                             # coi pezzi che si montano sedendosi
 		if StringName(id) in VistaAereo.COL_MIRINO and ResourceLoader.exists(VistaAereo.MIRINI["Giappone"]):
-			verifica(v.find_child("Vetro", true, false) != null, "%s, cabina: manca il collimatore" % id)
+			verifica(_collimatore(v) != null, "%s, cabina: manca il collimatore" % id)
 		if StringName(id) in VistaAereo.COL_COFANO:
 			verifica(v._davanti.size() > 0, "%s, cabina: mancano le mitragliatrici sul cofano" % id)
 		fai.call(id, v, CampoVisivo.new(v, false))
@@ -232,3 +240,21 @@ func prova_dalla_cabina_si_vede_dove_vanno_i_colpi() -> void:
 		verifica(coperte == 0, "%s, cabina: i colpi non si vedono (%d punti coperti)" % [id, coperte])
 		verifica(campo.libero(e) >= 0.12, "%s, cabina: qualcosa addosso agli occhi" % id))
 	verifica(contate[0] > 20, "solo %d cabine misurate" % contate[0])
+
+
+## il vetro del collimatore resta sgombro: fra l'occhio e la lastra non c'è niente del modello (un mirino di prima, un tubo)
+func prova_davanti_al_collimatore_non_c_e_niente() -> void:
+	_ogni_cabina(func(id: String, v: VistaAereo, _campo: CampoVisivo) -> void:
+		if not StringName(id) in VistaAereo.COL_MIRINO:
+			return
+		var e: Vector3 = Regia.occhio_cabina(v)
+		var vetro: Vector3 = _collimatore(v).position
+		v.abitacolo(false)                            # il collimatore se ne va: resta il modello
+		v.abitacolo(true, v.punto(&"occhi"))
+		var campo: CampoVisivo = CampoVisivo.new(v, false)
+		var coperti: int = 0                          # il mezzo del vetro: in basso e ai lati ci stanno i montanti del parabrezza
+		for y: int in 4:
+			for x: int in 3:
+				var m: Vector3 = vetro + Vector3((x - 1) * 0.006, (y - 1) * 0.013, 0.0)
+				coperti += int(campo.distanza(e, (m - e).normalized(), 1.3) < INF)
+		verifica(coperti == 0, "%s, cabina: qualcosa del modello davanti al vetro del collimatore (%d punti su 12)" % [id, coperti]))

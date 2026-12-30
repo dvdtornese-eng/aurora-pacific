@@ -357,3 +357,4 @@ Vampate, colpi e fumo ritagliati (`godot/strumenti/effetti/ritaglia-sparo.py`) d
 
 - Browning M2 .50: «M2 Browning (Low-Poly)» di **GoldbergR**, CC BY 4.0, https://sketchfab.com/3d-models/m2-browning-low-poly-b3ccf9641d474e7fa928cce6dcfc30ae (file preso dalla copia di get3dmodels.com). Modificato: senza canna lunga, alleggerito, scalato, materiali nuovi.
 - Type 92 (tipo Lewis) da aereo: «Type 92 (Lewis) aircraft machine gun» di **everlasting17th** (everlastinggrey), CC BY 4.0, https://sketchfab.com/3d-models/16fa605f24334ff3803a73a5e984d6d8 (file preso dalla raccolta Objaverse). Modificato: senza canna, alleggerito, texture a 512 px, scalato.
+- Collimatori delle cabine da caccia (`mirino_usa.glb`, `mirino_jp.glb`): modellati per il gioco con `godot/strumenti/modelli/mirino.py`. Nostri.
