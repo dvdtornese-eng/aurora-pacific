@@ -89,12 +89,6 @@ void vertex() {
 	float alta = length(MODEL_MATRIX[1].xyz);
 	float davanti_foglio = step(3.5, INSTANCE_CUSTOM.w);
 	float densa = INSTANCE_CUSTOM.w - 4.0 * davanti_foglio;
-	// al largo (quando nessuna è vicina) la fila all'orizzonte cresce: più alta e più larga, se no è una riga di puntini
-	if (sgombro.y > 0.0) {
-		float fila = smoothstep(sgombro.y, sgombro.y * 1.7, length(centro.xz - CAMERA_POSITION_WORLD.xz));
-		raggio *= 1.0 + 0.25 * fila;
-		alta *= 1.0 + 0.55 * fila;
-	}
 	float torre = step(1.5, densa);
 	densa -= 2.0 * torre;
 	// quanto si vede, secondo la distanza: sfuma quando si sta per entrarci, al suo orizzonte e quando è un puntino
@@ -337,8 +331,8 @@ void fragment() {
 	float sciolto = smoothstep(7000.0, 26000.0, lontano.x) * (1.0 - smoothstep(1200.0, 2500.0, CAMERA_POSITION_WORLD.y));
 	// da vicino la base è a brandelli, non un taglio di riga
 	float brandelli = ((n.a - 0.5) * 220.0 + (n.g - 0.5) * 180.0) * vicina;
-	float a_quota = CAMERA_POSITION_WORLD.y + (quota - CAMERA_POSITION_WORLD.y) * fin_qui / max(lontano.x, 1.0) + (g - 0.5) * (70.0 + 110.0 * vicina + 140.0 * sciolto) + brandelli;
-	alfa *= mix(1.0, smoothstep(QUOTA_BASE - 45.0 - 70.0 * vicina, QUOTA_BASE + 35.0 + 130.0 * vicina + 160.0 * sciolto, a_quota), diretta.a);
+	float a_quota = CAMERA_POSITION_WORLD.y + (quota - CAMERA_POSITION_WORLD.y) * fin_qui / max(lontano.x, 1.0) + (g - 0.5) * (70.0 + 110.0 * vicina + 360.0 * sciolto) + brandelli;
+	alfa *= mix(1.0, smoothstep(QUOTA_BASE - 45.0 - 70.0 * vicina, QUOTA_BASE + 35.0 + 130.0 * vicina + 420.0 * sciolto, a_quota), diretta.a);
 	if (CAMERA_POSITION_WORLD.y < 1150.0) {
 		// ciò che sta sopra il piano del coperto, da sotto, non si vede
 		alfa *= 1.0 - strato * smoothstep(1000.0, 1250.0, quota);
@@ -378,8 +372,7 @@ void fragment() {
 	col += vec3(0.0, 0.35, -0.75) * confetto;
 	// e in basso, lontano, prende il colore dell'aria: niente stacco netto sopra l'orizzonte
 	float in_foschia = smoothstep(9000.0, 32000.0, lontano.x) * (1.0 - smoothstep(0.05, 0.7, posto.z));
-	// (le cime al sole stanno sopra la foschia: prendono meno aria della base e restano chiare contro il cielo)
-	col = mix(col, aria.rgb, max(max(aria.a * mix(1.0, 0.62, smoothstep(0.15, 0.75, posto.z) * (1.0 - strato)), strato * 0.35), 0.45 * in_foschia));
+	col = mix(col, aria.rgb, max(max(aria.a, strato * 0.35), 0.6 * in_foschia));
 	// i due fogli insieme coprono esattamente quanto il cartello solo: davanti la metà, dietro il resto
 	float davanti = alfa * 0.5 * misure.w;
 	alfa = misure.z > 0.5 ? davanti : (alfa - davanti) / max(1.0 - davanti, 0.004);

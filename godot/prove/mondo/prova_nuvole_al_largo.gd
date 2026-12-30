@@ -136,20 +136,3 @@ func prova_le_goccioline_sulla_visuale_in_cabina_e_fuori() -> void:
 	pioggia.aggiorna(0.016, 5.0, 2.0, Mondo.vento, Color.WHITE)
 	verifica(not vista.visible, "sopra la pioggia il vetro è asciutto")
 	_ripristina()
-
-
-## scena campione (30/12): le nuvole al largo fanno ombra sul mare (nel verde, letto solo dal mare oltre il raggio sgombro),
-## e a terra e vicino restano senza chiazze (nel rosso: prova qui sopra)
-func prova_le_nuvole_al_largo_ombreggiano_solo_il_mare_lontano() -> void:
-	Mondo.imposta(11.0, 0.0)
-	Mondo.tempo = 410.0
-	var n: Array = _monta(Vector3(0.0, 800.0, 0.0), Vector3.FORWARD)
-	var ombra: Image = (n[0] as Nuvole).call(&"_disegna_ombra")
-	var scuri: int = 0
-	for y: int in ombra.get_height():
-		for x: int in ombra.get_width():
-			scuri += 1 if ombra.get_pixel(x, y).g < 0.9 else 0
-	verifica(scuri > ombra.get_width(), "nel verde ci sono le ombre delle nuvole al largo (%d punti)" % scuri)
-	var mare: String = FileAccess.get_file_as_string("res://oceano/mare.gdshader")
-	verifica(mare.contains("const vec2 AL_LARGO = vec2(%.1f, %.1f);" % [Meteo.SGOMBRO_DA, Meteo.SGOMBRO_A]), "il mare le usa solo dove le nuvole si vedono")
-	_ripristina()

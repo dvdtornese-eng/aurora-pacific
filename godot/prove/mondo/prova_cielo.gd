@@ -495,20 +495,3 @@ func prova_la_notte_nel_browser_si_legge() -> void:
 	verifica(telefono >= computer * 1.8 and telefono <= computer * 2.3, "di notte più luce, ma resta notte (%.2f contro %.2f)" % [telefono, computer])
 	uguale(Cielo.esposizione(0.0, 0.0, 0.0, true), Cielo.esposizione(0.0, 0.0, 0.0, false), "di giorno non cambia niente")
 	uguale(Cielo.esposizione(1.0, 0.0, 0.0, true), Cielo.esposizione(1.0, 0.0, 0.0, false), "e al tramonto neppure")
-
-
-## scena campione (30/12): a mezzogiorno l'orizzonte era un latte più chiaro delle nuvole, e il cielo nel browser a fasce
-func prova_l_orizzonte_non_è_latte_e_il_cielo_non_fa_fasce() -> void:
-	var testo: String = FileAccess.get_file_as_string(INCLUSO)
-	for coppia: Array in [["ARIA_ORIZZONTE", Cielo.ORIZZONTE_TINTA], ["ARIA_VICINA", Cielo.ARIA_VICINA]]:
-		var v: Vector3 = coppia[1]
-		verifica(testo.contains("const vec3 %s = vec3(%.2f, %.2f, %.2f);" % [coppia[0], v.x, v.y, v.z]), "%s uguale in aria.gdshaderinc e cielo.gd" % coppia[0])
-		verifica(v.x < v.y and v.y < v.z, "%s sposta verso l'azzurro, non verso il bianco" % coppia[0])
-	var cielo: Cielo = _cielo("mobile")
-	Mondo.imposta(12.0, 0.0)
-	var raso: Vector3 = cielo.colore_verso(Vector2(0.0, 1.0), 0.0, 0.0)
-	verifica(raso.z > raso.x * 1.5 and raso.x < 0.45, "a mezzogiorno l'orizzonte è azzurro %s" % raso)
-	var shader: String = FileAccess.get_file_as_string("res://cielo/cielo.gdshader")
-	var fermo: String = shader.get_slice("un tremolio fermo", 1).get_slice("#endif", 0)
-	verifica(fermo.contains("FRAGCOORD") and not fermo.contains("tempo") and not fermo.contains("TIME"), "il cielo nel browser ha il tremolio contro le fasce, fermo")
-	_ripristina()

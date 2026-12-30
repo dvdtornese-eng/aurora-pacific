@@ -199,9 +199,5 @@
   {"nome": "erosione-monti-300", "contorno": "midway_isole", "da": [4133, 505, 9591], "guarda": [4300, 300, 9800], "fov": 55, "ora": 15.5, "azimut": 284, "livello": 0.2, "nota": "creste e solchi: monti da 300 m"},
   {"nome": "erosione-nord-1500", "contorno": "midway_isole", "da": [-10274, 650, -10324], "guarda": [-11250, 110, -11300], "fov": 55, "ora": 15.5, "azimut": 284, "livello": 0.2, "nota": "creste e solchi: nord da 1500 m"},
   {"nome": "erosione-nord-300", "contorno": "midway_isole", "da": [-11055, 218, -11105], "guarda": [-11250, 110, -11300], "fov": 55, "ora": 15.5, "azimut": 284, "livello": 0.2, "nota": "creste e solchi: nord da 300 m"},
-  {"nome": "vulcano-pendio", "contorno": "midway_isole", "da": [-14050, 520, -1050], "guarda": [-14450, 380, -1500], "fov": 60, "ora": 12.0, "livello": 0.2, "nota": "il fianco del vulcano da vicino: nessun sasso a mezz'aria"},
-  {"nome": "campione-partenza",  "contorno": "midway_isole", "da": [-4700, 900, -6000], "guarda": [-10100, 450, -10750], "fov": 60, "ora": 12, "livello": 0.12, "foschia": 0.12, "nota": "scena campione: isola nemica a 7 km, mezzogiorno"},
-  {"nome": "campione-midway",  "contorno": "midway_isole", "da": [-7500, 700, 2500], "guarda": [0, 0, 0], "fov": 55, "ora": 12, "livello": 0.12, "foschia": 0.12, "nota": "scena campione: l'atollo a 7 km"},
-  {"nome": "campione-vicina",  "contorno": "midway_isole", "da": [-9000, 350, -9800], "guarda": [-10100, 50, -10750], "fov": 55, "ora": 12, "livello": 0.12, "foschia": 0.12, "nota": "scena campione: isola a 1,4 km"},
-  {"nome": "campione-cielo",  "contorno": "midway_isole", "da": [-14000, 500, 12000], "guarda": [-14900, 800, 11100], "fov": 70, "ora": 12, "livello": 0.12, "foschia": 0.12, "nota": "scena campione: cielo e orizzonte al largo"}
+  {"nome": "vulcano-pendio", "contorno": "midway_isole", "da": [-14050, 520, -1050], "guarda": [-14450, 380, -1500], "fov": 60, "ora": 12.0, "livello": 0.2, "nota": "il fianco del vulcano da vicino: nessun sasso a mezz'aria"}
 ]

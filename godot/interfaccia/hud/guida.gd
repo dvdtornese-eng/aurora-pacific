@@ -1,9 +1,8 @@
 extends "res://interfaccia/hud/pezzo.gd"
 ## «Che cosa fare adesso», sempre in vista e di lato, sotto l'obiettivo (Davide, 22/12: «dai dei checkpoints in cui guidi l'utente verso
 ## quello che deve essere l'obiettivo, gli fai capire bene cosa deve fare... deve essere tutto facilitato e guidato»). Una riga sola: che cosa
-## si fa e a che distanza (o quanti ne restano). Quando arriva un obiettivo nuovo compare sotto, per qualche secondo, con la
-## casella vuota; quando è fatto lo dice in ambra, con un suono, e la casella si spunta. È tutto un pannello di vetro scuro in Barlow:
-## la carta e la macchina da scrivere stanno nel taccuino a gioco fermo, mai in volo. Quelli già letti sul taccuino alla
+## si fa e a che distanza (o quanti ne restano). Quando arriva un obiettivo nuovo compare sotto, per qualche secondo, come un appunto del
+## taccuino con la casella vuota; quando è fatto lo dice in verde, con un suono, e l'appunto si spunta. Quelli già letti sul taccuino alla
 ## partenza non si ripetono. Il centro dello schermo resta vuoto. Il passo lo decide `PassoVolo`.
 
 const Segni := preload("res://interfaccia/hud/segni.gd")
@@ -11,8 +10,7 @@ const Segni := preload("res://interfaccia/hud/segni.gd")
 const ALTA: float = 30.0             ## punti: la riga da sola
 const SOTTO: float = 17.0            ## in più quando la parola è lunga e la distanza va sotto
 const CORPO: int = 15
-const CORPO_FRASE: int = 13
-const CORPO_FRASE_MINIMO: int = 12
+const CORPO_FRASE: int = 12
 const RIGHE_FRASE: int = 4
 const MARGINE: float = 9.0
 const MOSTRA_S: float = 7.0          ## s: quanto resta la frase dopo che l'obiettivo cambia
@@ -140,12 +138,12 @@ func _paragrafo(largo_p: float) -> TextParagraph:
 	var testo: String = _frase()
 	if testo == "":
 		return null
-	for c: int in range(CORPO_FRASE, CORPO_FRASE_MINIMO - 1, -1):
+	for c: int in range(CORPO_FRASE, int(TemaUI.CORPO_MINIMO) - 1, -1):
 		var p: TextParagraph = TextParagraph.new()
 		p.width = largo_p * k
 		p.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
-		p.add_string(testo, TemaUI.piccolo(), roundi(c * k))
-		if p.get_line_count() <= RIGHE_FRASE or c == CORPO_FRASE_MINIMO:
+		p.add_string(testo, TemaUI.testo(), roundi(c * k))
+		if p.get_line_count() <= RIGHE_FRASE or c == int(TemaUI.CORPO_MINIMO):
 			return p
 	return null
 
@@ -192,10 +190,10 @@ func _draw() -> void:
 	var d: Vector2 = dim()
 	var tinta: Color = AMBRA
 	if esito_s > 0.0:
-		tinta = AMBRA if riuscito else SPENTO
+		tinta = TemaUI.VERDE if riuscito else TemaUI.ROSSO
 	elif passo.get("amico", false):
 		tinta = TemaUI.amico()
-	vetro(Rect2(Vector2.ZERO, d))
+	targa(Rect2(Vector2.ZERO, d), 6.0, 0.55)
 	rett(Rect2(0.0, 4.0, 3.0, d.y - 8.0), tinta)
 	if _lampo_s > 0.0:
 		rett(Rect2(3.0, 1.0, d.x - 4.0, ALTA - 2.0), Color(tinta, 0.35 * _lampo_s / LAMPO_S))
@@ -222,19 +220,19 @@ func _draw() -> void:
 		_appunto(p, ALTA - 1.0 + (SOTTO if capo else 0.0))
 
 
-## l'obiettivo per intero sotto un filo: la casella (vuota, o segnata quando è deciso) e la frase
+## un foglietto del taccuino: la casella (vuota, o segnata quando l'obiettivo è deciso) e l'appunto
 func _appunto(p: TextParagraph, y: float) -> void:
-	linea(Vector2(MARGINE, y + 0.5), Vector2(dim().x - MARGINE, y + 0.5), Color(BIANCO_CALDO, 0.16))
-	var c: Vector2 = Vector2(MARGINE, y + 6.0)
+	rett(Rect2(5.0, y, dim().x - 9.0, p.get_size().y / k + 7.0), Taccuino.CARTA_PAGINA)
+	var c: Vector2 = Vector2(MARGINE, y + 4.0)
 	for lati: Array in [[0, 0, 11, 0], [11, 0, 11, 11], [11, 11, 0, 11], [0, 11, 0, 0]]:
-		linea(c + Vector2(lati[0], lati[1]), c + Vector2(lati[2], lati[3]), BIANCO_CALDO, 1.3)
+		linea(c + Vector2(lati[0], lati[1]), c + Vector2(lati[2], lati[3]), Taccuino.INCHIOSTRO, 1.3)
 	if esito_s > 0.0:
 		if riuscito:
-			spezzata(PackedVector2Array([c + Vector2(1.5, 5.5), c + Vector2(4.5, 9.5), c + Vector2(13.5, -2.0)]), AMBRA, 2.4)
+			spezzata(PackedVector2Array([c + Vector2(1.5, 5.5), c + Vector2(4.5, 9.5), c + Vector2(13.5, -2.0)]), Taccuino.MATITA_ROSSA, 2.4)
 		else:
-			linea(c, c + Vector2(11, 11), SPENTO, 2.2)
-			linea(c + Vector2(11, 0), c + Vector2(0, 11), SPENTO, 2.2)
-	p.draw(get_canvas_item(), Vector2(MARGINE + CASELLA, y + 4.0) * k, BIANCO_CALDO)
+			linea(c, c + Vector2(11, 11), Taccuino.MATITA_ROSSA, 2.2)
+			linea(c + Vector2(11, 0), c + Vector2(0, 11), Taccuino.MATITA_ROSSA, 2.2)
+	p.draw(get_canvas_item(), Vector2(MARGINE + CASELLA, y + 3.0) * k, Taccuino.INCHIOSTRO)
 
 
 ## una riga che comincia a `dove` (a metà altezza), rimpicciolita se serve

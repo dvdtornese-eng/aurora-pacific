@@ -5,7 +5,6 @@ extends "res://interfaccia/hud/pezzo.gd"
 const CORPO_DISTANZA: int = 15
 const CORPO_PUNTI: int = 16
 const NUOVI_S: float = 1.6     ## per quanto i punti appena fatti prendono il posto del moltiplicatore
-const CORPO_NOME: int = 12     ## le parole sotto i numeri
 
 var chiave: String = ""        ## «BOMBERS», «KAGA»…; vuota = resta solo il tempo
 var valore: String = ""        ## quanti, o a che distanza
@@ -63,7 +62,7 @@ func altezza() -> float:
 func testi_stretti() -> PackedStringArray:
 	var male: PackedStringArray = PackedStringArray()
 	for k_: String in [chiave, "TIME", "AMMO"]:
-		if corpo_per(Traduzioni.t(k_), TemaUI.voci(), CORPO_NOME, _massimo()) < 0:
+		if corpo_per(Traduzioni.t(k_), TemaUI.titoli(), 11, _massimo()) < 0:
 			male.append("«%s» non sta nella cella" % Traduzioni.t(k_))
 	return male
 
@@ -73,7 +72,7 @@ func _massimo() -> float:
 	return dim().x / (1.0 if solo_uno else 2.0) - 16.0
 
 
-## un rombo per obiettivo: vuoto se aperto, pieno con la spunta se riuscito, grigio con la croce se fallito. Niente giallo né verde
+## un rombo per obiettivo: vuoto se aperto, pieno con la spunta se riuscito, rosso con la croce se fallito. Niente giallo né verde
 func _rombo(stato: int) -> TelaHud.Figura:
 	return figura("rombo|%d" % stato, Rect2(-8, -8, 16, 16), func(p: Control) -> void: _disegna_rombo(p, stato))
 
@@ -89,16 +88,16 @@ static func _disegna_rombo(p: Control, stato: int) -> void:
 			p.call(&"poli", rombo, CREMA, Color(0, 0, 0, 0.6))
 			p.call(&"spezzata", PackedVector2Array([Vector2(-3, 0), Vector2(-0.8, 2.4), Vector2(3, -2.4)]), NOTTE, 1.6)
 		_:
-			p.call(&"poli", rombo, SPENTO, Color(0, 0, 0, 0.6))
+			p.call(&"poli", rombo, TemaUI.ROSSO, Color(0, 0, 0, 0.6))
 			p.call(&"linea", Vector2(-2.4, -2.4), Vector2(2.4, 2.4), NOTTE, 1.6)
 			p.call(&"linea", Vector2(2.4, -2.4), Vector2(-2.4, 2.4), NOTTE, 1.6)
 
 
 func cataloga() -> void:
-	targa_figura(6.0, VELO_VETRO, true)
-	cifre(18, "0123456789:", TemaUI.voci())
-	cifre(CORPO_DISTANZA, "0123456789 .KM", TemaUI.voci())
-	cifre(CORPO_PUNTI, "0123456789 ×+", TemaUI.voci())
+	targa_figura(6.0, 0.5)
+	cifre(18, "0123456789:")
+	cifre(CORPO_DISTANZA, "0123456789 .KM")
+	cifre(CORPO_PUNTI, "0123456789 ×+")
 	for c: String in ["ENEMY", "ZEROS", "BOMBERS", "TRANSPORTS", "TARGET", "BASE", "KAGA", "HIRYU", "TIME"]:
 		parola_pronta(c, _massimo() + 2.0)
 	for c: String in ["AMMO", "FUEL", "SERVICE"]:
@@ -109,13 +108,13 @@ func cataloga() -> void:
 
 func parola_pronta(che: String, massimo: float) -> void:
 	var t: String = Traduzioni.t(che)
-	var c: int = corpo_per(t, TemaUI.voci(), CORPO_NOME, massimo)
-	tela.parola(t, c if c > 0 else int(TemaUI.CORPO_MINIMO), TemaUI.voci(), true)
+	var c: int = corpo_per(t, TemaUI.titoli(), 11, massimo)
+	tela.parola(t, c if c > 0 else int(TemaUI.CORPO_MINIMO), TemaUI.titoli(), true)
 
 
 func _draw() -> void:
 	var d: Vector2 = dim()
-	lastra(Rect2(Vector2.ZERO, d), 6.0, VELO_VETRO, true)
+	lastra(Rect2(Vector2.ZERO, d), 6.0, 0.5)
 	var solo_tempo: bool = chiave.is_empty()
 	var cella: float = d.x if solo_tempo or solo_uno else d.x / 2.0
 	if not solo_tempo:
@@ -125,15 +124,15 @@ func _draw() -> void:
 	var y: float = 41.0
 	if punti >= 0:
 		var scritti: String = TemaUI.migliaia(punti)
-		numero(scritti, Vector2(10.0 + largo(scritti, CORPO_PUNTI, TemaUI.voci()) / 2.0, y + 7.0), CORPO_PUNTI, CREMA, true, TemaUI.voci())
+		numero(scritti, Vector2(10.0 + largo(scritti, CORPO_PUNTI, TemaUI.titoli()) / 2.0, y + 7.0), CORPO_PUNTI, CREMA)
 		var accanto: String = "+%d" % nuovi if nuovi > 0 else ("×%d" % molt if molt > 1 else "")
 		if accanto != "":
-			numero(accanto, Vector2(d.x - 8.0 - largo(accanto, CORPO_PUNTI, TemaUI.voci()) / 2.0, y + 7.0), CORPO_PUNTI, AMBRA, true, TemaUI.voci())
+			numero(accanto, Vector2(d.x - 8.0 - largo(accanto, CORPO_PUNTI, TemaUI.titoli()) / 2.0, y + 7.0), CORPO_PUNTI, TemaUI.VERDE if nuovi > 0 else AMBRA)
 		y += 22.0
 	if munizioni >= 0.0:
 		var nome: String = Traduzioni.t("AMMO")
-		var l: float = largo(nome, CORPO_NOME, TemaUI.voci())
-		parola(nome, Vector2(8.0 + l / 2.0, y + 5.0), CORPO_NOME, SPENTO, 10000.0, TemaUI.voci())
+		var l: float = largo(nome, 11, TemaUI.titoli())
+		parola(nome, Vector2(8.0 + l / 2.0, y + 5.0), 11, SPENTO)
 		var barretta: Rect2 = Rect2(14.0 + l, y + 2.0, d.x - l - 22.0, 6.0)
 		barra(barretta, Color(0, 0, 0, 0.45))
 		if munizioni > 0.0:
@@ -141,12 +140,12 @@ func _draw() -> void:
 		y += 17.0
 	if benzina >= 0.0:
 		var che: String = Traduzioni.t("SERVICE" if sosta else "FUEL")
-		var w: float = largo(che, CORPO_NOME, TemaUI.voci())
-		parola(che, Vector2(8.0 + w / 2.0, y + 5.0), CORPO_NOME, SPENTO, 10000.0, TemaUI.voci())
+		var w: float = largo(che, 11, TemaUI.titoli())
+		parola(che, Vector2(8.0 + w / 2.0, y + 5.0), 11, SPENTO)
 		var serbatoio: Rect2 = Rect2(14.0 + w, y + 2.0, d.x - w - 22.0, 6.0)
 		barra(serbatoio, Color(0, 0, 0, 0.45))
 		if benzina > 0.0:
-			barra(Rect2(serbatoio.position, Vector2(serbatoio.size.x * benzina, 6.0)), CREMA if sosta else (TemaUI.ROSSO if benzina <= 0.1 else (AMBRA if benzina <= Benzina.RISERVA else CREMA)))
+			barra(Rect2(serbatoio.position, Vector2(serbatoio.size.x * benzina, 6.0)), TemaUI.VERDE if sosta else (TemaUI.ROSSO if benzina <= 0.1 else (AMBRA if benzina <= Benzina.RISERVA else CREMA)))
 		y += 17.0
 	# gli obiettivi
 	for i: int in obiettivi.size():
@@ -156,5 +155,5 @@ func _draw() -> void:
 func _cella(x: float, larga: float, nome: String, testo: String, corpo: int, colore: Color) -> void:
 	barra(Rect2(x + 6, 7, 2, 26), colore)
 	var cx: float = x + 8.0 + (larga - 8.0) / 2.0
-	numero(testo, Vector2(cx, 14), corpo, CREMA, true, TemaUI.voci())
-	parola(nome, Vector2(cx, 30), CORPO_NOME, SPENTO, larga - 14.0, TemaUI.voci())
+	numero(testo, Vector2(cx, 14), corpo, CREMA)
+	parola(nome, Vector2(cx, 30), 11, SPENTO, larga - 14.0)

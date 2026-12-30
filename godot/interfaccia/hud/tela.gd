@@ -34,7 +34,7 @@ var densita: float = 1.0      ## pixel veri per punto
 var unita: float = 1.0        ## pixel veri per unità del canvas
 var cotture: int = 0          ## quante volte si è disegnata (le prove controllano che in volo non succeda)
 var _figure: Dictionary[String, Figura] = {}
-var _cifre: Dictionary[int, Cifre] = {}     ## per corpo (negativo = non lo stencil dei titoli ma il Barlow dei pannelli); la lingua la rifà
+var _cifre: Dictionary[int, Cifre] = {}     ## per corpo: il carattere è sempre quello dei titoli, e la lingua la rifà
 # le figure chieste a ogni fotogramma si ritrovano per numeri, senza comporre il nome
 var _linee: Dictionary[Vector2i, Figura] = {}
 var _tondi: Dictionary[Vector2, Figura] = {}
@@ -230,15 +230,14 @@ func parola(testo: String, corpo: int, font: Font, ombra: bool) -> Figura:
 
 
 func cifre(corpo: int, font: Font, pronte: String = "") -> Cifre:
-	var chiave: int = corpo if font == TemaUI.titoli() else -corpo
-	var c: Cifre = _cifre.get(chiave)
+	var c: Cifre = _cifre.get(corpo)
 	if c == null:
 		c = Cifre.new()
 		c.corpo = corpo
 		c.font = font
 		var px: int = roundi(corpo * densita)
 		c.mezzo = (font.get_ascent(px) - font.get_descent(px)) / 2.0 / unita
-		_cifre[chiave] = c
+		_cifre[corpo] = c
 	for i: int in pronte.length():
 		_lettera(c, pronte.unicode_at(i))
 	return c

@@ -351,7 +351,7 @@ func _colonna() -> void:
 		y += guida.altezza() + 6.0
 	# stretta, le serve qualche riga in più per la stessa frase
 	var alta_radio: float = Radio.ALTA * (1.5 if _largo_radio < _largo_colonna else 1.0)
-	_posto(radio, Rect2(sx, y, _largo_radio + Radio.BORDO * 2.0, alta_radio), _colonna_specchiata)
+	_posto(radio, Rect2(sx, y, _largo_radio, alta_radio), _colonna_specchiata)
 	var dim: Vector2 = size / k
 	if minf(dim.x, dim.y) < 500.0 and dim.y > dim.x:
 		_posto(spia, Rect2(sx, y + alta_radio + 6.0, minf(160.0, _largo_radio), 26), _colonna_specchiata)

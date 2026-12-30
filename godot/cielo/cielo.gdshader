@@ -113,12 +113,5 @@ void sky() {
 			}
 		}
 	}
-	float trema = 0.0;
-#ifdef NEL_BROWSER
-	// a 8 bit la sfumatura del cielo fa fasce: un tremolio fermo di un livello, diverso da punto a punto e uguale a ogni fotogramma
-	if (!AT_CUBEMAP_PASS) {
-		trema = (fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715)))) - 0.5) * (1.6 / 255.0);
-	}
-#endif
-	COLOR = al_motore(c) + vec3(trema);
+	COLOR = al_motore(c);
 }

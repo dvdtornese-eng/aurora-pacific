@@ -5,7 +5,7 @@ Codice: `godot/interfaccia/` (tema in `tema/tema_ui.gd`, font in `tema/font/`, H
 ## Un linguaggio solo: «strumento d'epoca, vetro scuro»
 Oggi convivono tre linguaggi (carte color carta con macchina da scrivere, quadranti d'ottone, tasti scuri) più il corsivo pieno del menu (vedi `AUDIT-BASE.md`). La direzione:
 - **Menu, hangar, briefing, debriefing**: il linguaggio del menu attuale (carte, titoli Barlow Condensed corsivo pieno, tasto oro): è quello più «da prodotto».
-- **In volo**: vetro scuro velato (`INCHIOSTRO` al 60-75%), linee sottili, testo bianco caldo; ottone solo nei quadranti; la carta chiara non sta sopra la scena (dal 30/12 obiettivo e radio in volo sono vetro scuro; carta e Courier restano nel taccuino a gioco fermo e nella pausa).
+- **In volo**: vetro scuro velato (`INCHIOSTRO` al 60-75%), linee sottili, testo bianco caldo; ottone solo nei quadranti; la carta chiara non sta sopra la scena (oggi le carte degli obiettivi in Courier su carta: da portare al vetro scuro nella scena campione).
 
 ## Caratteri (in locale, mai da rete)
 | Uso | Carattere | Note |

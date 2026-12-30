@@ -36,9 +36,6 @@ const GRIGIO_ALTO := Vector3(0.085, 0.115, 0.145)
 const GRIGIO_ALTO_TEMPESTA := Vector3(0.026, 0.038, 0.052)
 const GRIGIO_BASSO := Vector3(0.300, 0.340, 0.368)
 const GRIGIO_BASSO_TEMPESTA := Vector3(0.180, 0.215, 0.240)
-## l'orizzonte col sole alto e l'aria vicina: ARIA_ORIZZONTE e ARIA_VICINA di aria.gdshaderinc
-const ORIZZONTE_TINTA := Vector3(0.62, 0.76, 0.89)
-const ARIA_VICINA := Vector3(0.74, 0.87, 1.05)
 const LUNA_TINTA := Vector3(0.034, 0.044, 0.068)
 const NOTTE_FONDO := Vector3(0.0022, 0.0042, 0.0100)
 
@@ -442,8 +439,6 @@ func colore_verso(piano: Vector2, h: float, tempesta: float) -> Vector3:
 	if buio > 0.0:
 		var luna: Vector3 = _dati.colore_cielo(LUNA_DIR.y, piano.dot(Vector2(LUNA_DIR.x, LUNA_DIR.z).normalized()), h)
 		c += (luna * LUNA_TINTA + NOTTE_FONDO) * buio
-	var raso: float = 1.0 - smoothstep(0.0, 0.36, h)
-	c *= Vector3.ONE.lerp(ORIZZONTE_TINTA, raso * raso * smoothstep(0.25, 0.60, sole.y))
 	var copertura: float = Mondo.copertura_qui()
 	var velo: float = smoothstep(0.45, 0.9, copertura)
 	if velo > 0.0:
@@ -476,7 +471,7 @@ func colore_aria(piano: Vector2) -> Vector3:
 	var basso: float = (1.0 - smoothstep(0.35, 0.60, sole.y)) * smoothstep(-0.05, 0.05, sole.y) * (1.0 - velo)
 	if basso > 0.0:
 		c = c.lerp(_dati.colore_cielo(sole.y, 0.0, H).lerp(c, 0.35 * maxf(piano.dot(sole_piano), 0.0)), basso * (1.0 - A * A))
-	return c * ARIA_VICINA.lerp(Vector3.ONE, A)
+	return c * Vector3(0.80, 0.90, 1.04).lerp(Vector3.ONE, A)
 
 
 ## [zenit, orizzonte medio] come li vede la vernice nel browser (browser_zenit e browser_intorno in browser.gdshaderinc): due colori
