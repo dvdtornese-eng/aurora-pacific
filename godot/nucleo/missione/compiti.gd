@@ -166,7 +166,7 @@ static func _un_motore_solo(a: Aereo) -> bool:
 ## può, ed è chi lo accompagna che rallenta
 static func _passo_col_giocatore(b: Battaglia, g: GruppoMissione, c: Aereo) -> float:
 	var io: Aereo = b.giocatore
-	if _un_motore_solo(c) or g.compito.get("passo_suo", false):      # chi è solo di passaggio non aspetta nessuno
+	if _un_motore_solo(c):
 		return g.velocita
 	if g.squadra != io.squadra or not io.vivo:
 		return g.velocita

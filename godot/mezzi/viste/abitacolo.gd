@@ -15,8 +15,6 @@ const GRANDE: float = 1.7
 ## gli shader che sanno vestire la cabina: la vernice e le due pelli ferite
 const DIPINTI: Array[String] = ["res://mezzi/materiali/vernice.gdshader", "res://effetti/danni/ferita.gdshader", "res://effetti/rottami/monco.gdshader"]
 const OGNI: float = 0.25                                ## s fra un controllo e l'altro di ciò che si è cambiato
-## la vernice di dentro di montanti e telai: verde degli interni americani, verde-azzurro dei giapponesi
-const INTERNO: Dictionary[String, Color] = {"USA": Color(0.34, 0.40, 0.24), "Giappone": Color(0.27, 0.40, 0.34)}
 
 var accesa: bool = false
 
@@ -36,11 +34,10 @@ func _init(vista: VistaMezzo) -> void:
 	_vista = vista
 
 
-## `occhi` nello spazio dell'aereo: quelli del pilota o del posto dove ci si siede
+## `occhi` nello spazio dell'aereo
 func accendi(occhi: Vector3) -> void:
-	if accesa and occhi.is_equal_approx(_occhi):
+	if accesa:
 		return
-	spegni()
 	accesa = true
 	_occhi = occhi
 	_largo = GRANDE if LARGHE.has(String(_vista.scheda.id)) else 1.0
@@ -57,27 +54,24 @@ func _scorri() -> void:
 		if m.mesh == null:
 			continue
 		var da_qui: Transform3D = _dall_aereo(m)
-		var arma: bool = String(m.name).begins_with("Canne")
-		if not arma and not (da_qui * m.get_aabb()).intersects(cabina):
+		if not (da_qui * m.get_aabb()).intersects(cabina):
 			continue
-		var scatola: AABB = m.mesh.get_aabb()
-		var canna: Vector4 = Vector4(scatola.position.z, scatola.size.z, 0.0, 1.0) if arma else Vector4.ZERO
 		var occhi_qui: Vector3 = da_qui.affine_inverse() * _occhi
 		if m.material_override != null:
-			_vesti(m, -1, m.material_override as ShaderMaterial, occhi_qui, canna)
+			_vesti(m, -1, m.material_override as ShaderMaterial, occhi_qui)
 			continue
 		for i: int in m.get_surface_override_material_count():
-			_vesti(m, i, m.get_surface_override_material(i) as ShaderMaterial, occhi_qui, canna)
+			_vesti(m, i, m.get_surface_override_material(i) as ShaderMaterial, occhi_qui)
 
 
 ## la superficie `i` della maglia (-1: il materiale che le copre tutte) prende la copia con la cabina accesa
-func _vesti(m: MeshInstance3D, i: int, prima: ShaderMaterial, occhi_qui: Vector3, canna: Vector4) -> void:
+func _vesti(m: MeshInstance3D, i: int, prima: ShaderMaterial, occhi_qui: Vector3) -> void:
 	if prima == null or prima.shader == null or _nostre.has(prima):
 		return
 	var vetro: bool = prima.shader.resource_path == Vestito.VETRO.resource_path
 	if not vetro and not DIPINTI.has(prima.shader.resource_path):
 		return
-	var chiave: String = "%d|%s|%s" % [prima.get_instance_id(), occhi_qui.snappedf(0.001), canna.snappedf(0.001)]
+	var chiave: String = "%d|%s" % [prima.get_instance_id(), occhi_qui.snappedf(0.001)]
 	if not _copie.has(chiave):
 		var c: ShaderMaterial = prima.duplicate() as ShaderMaterial
 		if vetro:
@@ -85,9 +79,6 @@ func _vesti(m: MeshInstance3D, i: int, prima: ShaderMaterial, occhi_qui: Vector3
 		else:
 			c.set_shader_parameter(&"abitacolo", Vector4(occhi_qui.x, occhi_qui.y, occhi_qui.z, _largo))
 			c.set_shader_parameter(&"abitacolo_disegno", load(DISEGNO) as Texture2D)
-			c.set_shader_parameter(&"canna", canna)
-			var nazione: String = DatiAerei.di(_vista.scheda.id).get("nazione", "USA") if FileAccess.file_exists("res://dati/aerei/%s.json" % _vista.scheda.id) else "USA"
-			c.set_shader_parameter(&"ab_interno", INTERNO.get(nazione, INTERNO["USA"]))
 		_copie[chiave] = c
 		_nostre[c] = true
 	_metti(m, i, _copie[chiave])
@@ -116,7 +107,6 @@ func spegni() -> void:
 	for c: ShaderMaterial in _copie.values():
 		c.set_shader_parameter(&"abitacolo", Vector4.ZERO)
 		c.set_shader_parameter(&"dentro", 0.0)
-		c.set_shader_parameter(&"canna", Vector4.ZERO)
 	_messi.clear()
 	_copie.clear()
 	_nostre.clear()

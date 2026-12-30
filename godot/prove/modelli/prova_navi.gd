@@ -258,37 +258,3 @@ func prova_le_navi_da_vicino_non_tornano_scure_e_lisce() -> void:
 		verifica(media >= float(VERNICE_MINIMA[id]), "%s: vernice troppo scura (%.0f)" % [id, media])
 		var ricetta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://strumenti/modelli/ricette/%s.json" % id))
 		verifica((ricetta["livrea"] as Dictionary).has("oblo") and ricetta.has("finestre"), "%s: la ricetta ha perso oblò o vetri di plancia" % id)
-
-
-## Le navi ricavate tagliando un'altra: dove si è tolto qualcosa resta una coperta piana, non un telo buttato sopra
-## (poppa dell'Atlanta) né le barbette delle torri che non ci sono più (poppa del Tone).
-func prova_i_tagli_delle_navi_ricavate_sono_chiusi_in_piano() -> void:
-	var avanzi: int = 0
-	for p: Vector3 in _punti_scafo("tone"):
-		if absf(p.x) < 3.5 and p.z > 40.0 and p.z < 50.0 and p.y > 6.2 and p.y < 8.5:
-			avanzi += 1
-	verifica(avanzi == 0, "tone: restano le barbette sul ponte di poppa (%d punti)" % avanzi)
-	var storti: float = 0.0
-	var v: PackedVector3Array = _punti_scafo("atlanta")
-	for i: int in range(0, v.size(), 3):
-		var c: Vector3 = (v[i] + v[i + 1] + v[i + 2]) / 3.0
-		var n: Vector3 = (v[i + 1] - v[i]).cross(v[i + 2] - v[i])
-		var area: float = n.length() / 2.0
-		if c.z > 12.0 and c.z < 40.0 and c.y > 8.5 and area > 3.0 and absf(n.normalized().y) > 0.2 and absf(n.normalized().y) < 0.97:
-			storti += area
-	verifica(storti < 10.0, "atlanta: facce grandi e storte sopra la tuga di poppa (%.0f m²)" % storti)
-
-
-## i triangoli dello scafo, tre punti alla volta, nelle misure della nave
-func _punti_scafo(id: String) -> PackedVector3Array:
-	var n: Node3D = (load(NAVI + id + "/" + id + ".tscn") as PackedScene).instantiate() as Node3D
-	radice.add_child(n)
-	var fuori: PackedVector3Array = PackedVector3Array()
-	for m: MeshInstance3D in _maglie(n):
-		if m.name != "Scafo":
-			continue
-		var t: Transform3D = n.global_transform.affine_inverse() * m.global_transform
-		for p: Vector3 in m.mesh.get_faces():
-			fuori.append(t * p)
-	n.free()
-	return fuori

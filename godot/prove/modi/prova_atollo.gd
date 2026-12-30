@@ -88,10 +88,7 @@ func prova_va_avanti_da_sola() -> void:
 	verifica(aperti.size() >= 3, "le cose da fare cambiano (%s)" % [aperti.keys()])
 	verifica(in_aria <= b.infinita.tetto() + Infinita.POSTI_CACCIA, "mai più di %d aerei insieme (%d)" % [b.infinita.tetto() + Infinita.POSTI_CACCIA, in_aria])
 	verifica(noti.size() > in_aria + 5, "ne sono arrivati di nuovi (%d)" % noti.size())
-	var grandi: int = 0                          # le formazioni di passaggio si contano a parte, non prendono il posto a nessuno
-	for x: Dictionary in b.infinita.dati["traversate"]["giro"]:
-		grandi += b.gruppi[StringName(x["id"])].membri.size()
-	verifica(b._per_id.size() <= RICORDATI_MAX + grandi and b._gruppo_di.size() <= RICORDATI_MAX + grandi + b.navi.size() + b.batterie.size() + (b._dati["bersagli"] as Array).size() + b.schiera.veicoli.size() + 10, "chi è stato sostituito esce dagli elenchi (%d, %d)" % [b._per_id.size(), b._gruppo_di.size()])
+	verifica(b._per_id.size() <= RICORDATI_MAX and b._gruppo_di.size() <= RICORDATI_MAX + b.navi.size() + b.batterie.size() + (b._dati["bersagli"] as Array).size() + b.schiera.veicoli.size() + 10, "chi è stato sostituito esce dagli elenchi (%d, %d)" % [b._per_id.size(), b._gruppo_di.size()])
 	uguale(comparsi, PackedStringArray(), "nessun aereo compare davanti agli occhi")
 	uguale(arenate, PackedStringArray(), "nessuna nave finisce sulla terra")
 	# 29/12: le flotte stanno una di fronte all'altra, e ci restano: ognuna gira attorno al suo posto
@@ -259,9 +256,9 @@ func prova_ogni_gruppo_ha_il_suo_compito() -> void:
 	v.id = &"kate_siluri"
 	v.parte = "giappone"
 	v.bersagli = ["yorktown"]
-	v.ingresso = "casa_giappone_sud"
-	g.pos = b.luogo(&"casa_giappone_sud") - g.avanti() * 2000.0
-	verifica(b.infinita.ondate._dal_largo(b, b.infinita, v, 0.0) and v.ingresso == "casa_giappone", "chi guarda un ingresso non ferma l'ondata: entra dall'altro (%s)" % v.ingresso)
+	v.ingresso = "casa_giappone"
+	g.pos = b.luogo(&"casa_giappone") - g.avanti() * 2000.0
+	verifica(b.infinita.ondate._dal_largo(b, b.infinita, v, 0.0) and v.ingresso == "casa_giappone_nord", "chi guarda un ingresso non ferma l'ondata: entra dall'altro (%s)" % v.ingresso)
 	uguale(regia["ondate"]["usa"]["ogni_s"], regia["ondate"]["giappone"]["ogni_s"], "stesso ritmo da una parte e dall'altra")
 
 

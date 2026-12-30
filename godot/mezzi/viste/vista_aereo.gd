@@ -367,7 +367,7 @@ func pilota() -> PilotaInCabina:
 
 
 ## si guarda dal posto di guida: la cabina prende i suoi particolari e gli strumenti si muovono. Lo chiama la regia a ogni fotogramma
-func abitacolo(si: bool, attorno: Vector3 = Vector3.INF) -> void:
+func abitacolo(si: bool) -> void:
 	if not si:
 		if _abitacolo != null:
 			_abitacolo.spegni()
@@ -376,7 +376,7 @@ func abitacolo(si: bool, attorno: Vector3 = Vector3.INF) -> void:
 		return
 	if _abitacolo == null:
 		_abitacolo = Abitacolo.new(self)
-	_abitacolo.accendi(attorno if attorno.is_finite() else punto(&"occhi"))
+	_abitacolo.accendi(punto(&"occhi"))
 
 
 func passo_fatto() -> void:
