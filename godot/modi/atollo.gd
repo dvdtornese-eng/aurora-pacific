@@ -172,12 +172,27 @@ static func _regia(q: Dictionary, noi: String, loro: String, episodi: Array) -> 
 	case.merge(q["piste"])
 	return {
 		"tetto_aerei": q["tetto_aerei"], "fetta_nemica": q.get("fetta_nemica", 0.0), "quota_massima_m": q["quota_caccia_m"], "piste": q["fronti"], "facoltativi": true,
-		"case": case, "ondate": q["ondate"], "ronde": q["ronde"],
+		"case": case, "ondate": q["ondate"], "ronde": q["ronde"], "traversate": _traversate(q, noi, loro),
 		"strati": [{"gruppo": "gregario", "quanti": [1, 0, 1], "da": q["cacciatori"][noi]["da"], "m": 2600, "su": 30, "largo": 40, "pausa_s": [0, 0]}],
 		"cacciatori": {"gruppi": ["cacciatori", "altri_cacciatori", "terzi_cacciatori"], "quanti": q["cacciatori"][loro]["quanti"], "da": q["cacciatori"][loro]["da"], "m": 2300, "su": 30, "largo": 100,
 			"subito": {"m": 1700, "su": 40, "largo": 18}, "radio": ["atollo.radio.cacciatori_1", "atollo.radio.cacciatori_2"]},
 		"terra": {"torna_s": 110}, "valgono": {"assi": 300}, "nave_persa": ["atollo.radio.nave_persa"], "episodi": episodi, "riarmato": ["atollo.radio.riarmato"],
 	}
+
+
+## le grandi formazioni di bombardieri di passaggio, una per parte a turno: la prima è dei nemici di chi gioca. L'aereo è quello di un'ondata
+## che c'è già (`come`): un tipo in più resterebbe in memoria anche sul telefono
+static func _traversate(q: Dictionary, noi: String, loro: String) -> Dictionary:
+	if not q.has("traversate"):
+		return {}
+	var r: Dictionary = (q["traversate"] as Dictionary).duplicate()
+	var giro: Array = []
+	for parte: String in [loro, noi]:
+		var x: Dictionary = r[parte]
+		var come: Array = (q["ondate"][parte]["giro"] as Array).filter(func(o: Dictionary) -> bool: return o["id"] == x["come"])
+		giro.append(x.merged({"parte": parte, "tipo": come[0]["tipo"] if not come.is_empty() else q["rose"]["pesanti_" + parte][0]}))      # dalla Regia un'ondata si può togliere
+		r.erase(parte)
+	return r.merged({"giro": giro})
 
 
 ## le navi, i loro cannoni e chi le comanda (voci «nave» degli agenti): lo scenario dà le acque, il resto lo fanno loro. La prima di ogni flotta guida
@@ -225,6 +240,10 @@ static func _gruppi(s: Dictionary, q: Dictionary, noi: String, loro: String) -> 
 				r.append(_gruppo("scorta_" + o["id"], o["scorta"]["tipo"], parte, {"tipo": "scorta", "gruppo": o["id"], "scarto": [-200, 90, 180], "ingaggia_m": 2400}, q, o["quota_m"] < q["quota_caccia_m"] * 1.5))
 			if o.has("insidia"):                 # chi viene a cercarlo, quando si chiede a chi gioca di scortarlo
 				r.append(_gruppo("insidia_" + o["id"], o["insidia"]["tipo"], ScritturaModi.contro(parte), {"tipo": "attacca", "gruppi": [o["id"], "giocatore", "gregario"], "stile": "duello"}, q, true))
+	for x: Dictionary in _traversate(q, noi, loro).get("giro", []):
+		var g: Dictionary = _gruppo(x["id"], x["tipo"], x["parte"], {}, q, false)
+		g.merge({"ruolo": "bombardiere", "formazione": x["formazione"], "velocita": x["velocita"]}, true)
+		r.append(g)
 	for v: Dictionary in q["ronde"]:
 		r.append(_gruppo(v["id"], v["tipo"], v["parte"], {"tipo": "pattuglia", "centro": v["dove"], "raggio_m": v["raggio_m"], "ingaggia_m": 4500}, q, true))
 	for nome: String in ["cacciatori", "altri_cacciatori", "terzi_cacciatori", "assi"]:

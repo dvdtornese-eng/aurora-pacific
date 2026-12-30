@@ -188,7 +188,7 @@ func _finito(b: Battaglia, nome: String) -> bool:
 func in_aria(b: Battaglia) -> int:
 	var n: int = 0
 	for a: Aereo in b.aerei:
-		n += int(a.vivo and not a.modello is Rullaggio)
+		n += int(a.vivo and not a.modello is Rullaggio and not ondate.di_passaggio(b, a))
 	return n
 
 

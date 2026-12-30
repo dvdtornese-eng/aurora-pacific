@@ -3,7 +3,16 @@ extends RefCounted
 ## Sull'iPhone 30 fotogrammi al secondo fissi invece di un numero che va e viene (28/12, regola «fotogrammi» di dati/volo/regole.json). Lo tiene
 ## la pagina (`ritmo` in pagina.js); qui si sa qual è, per chi conta i fotogrammi. La simulazione resta a sessanta passi al secondo
 
+const GUARDA_MS: float = 4000.0      ## quanto dura ogni giudizio
+const INTOPPO_MS: float = 250.0      ## un caricamento o una pausa, non fatica
+const FATICA: float = 1.2            ## oltre il tempo dovuto di tanto, per due giudizi di fila, il dispositivo non ce la fa
+
 static var fps: int = 0      ## il ritmo fisso in vigore, 0 = libero
+## il dispositivo non regge il ritmo: le grandi formazioni di bombardieri arrivano con meno aerei. Resta vero finché il gioco è aperto
+static var fatica: bool = false
+static var _tempo: float = 0.0
+static var _quanti: int = 0
+static var _lenti: int = 0
 
 
 ## quello voluto per una partita. Senza nomi di classe della battaglia: questo si legge all'apertura del gioco (prova_attesa)
@@ -21,3 +30,17 @@ static func metti(voluti: int) -> void:
 ## ogni quanti fotogrammi, per chi a sessanta al secondo lavora uno ogni `a_sessanta`
 static func ogni(a_sessanta: int) -> int:
 	return a_sessanta if fps == 0 else maxi(1, a_sessanta * fps / 60)
+
+
+## un fotogramma è durato `ms`
+static func senti(ms: float) -> void:
+	if fatica or ms <= 0.0 or ms > INTOPPO_MS:
+		return
+	_tempo += ms
+	_quanti += 1
+	if _tempo < GUARDA_MS:
+		return
+	_lenti = _lenti + 1 if _tempo / _quanti > FATICA * 1000.0 / (fps if fps > 0 else 30) else 0
+	fatica = _lenti >= 2
+	_tempo = 0.0
+	_quanti = 0
