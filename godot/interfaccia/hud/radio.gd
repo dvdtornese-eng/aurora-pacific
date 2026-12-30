@@ -1,6 +1,7 @@
 extends "res://interfaccia/hud/pezzo.gd"
 ## La radio scritta: i sottotitoli della battuta che si sta dicendo (col nome di chi parla), solo se il giocatore li
-## tiene accesi. Sta di lato, sotto l'obiettivo: poche parole piccole senza fondo, che accompagnano la voce e spariscono da sole.
+## tiene accesi. Sta di lato, sotto l'obiettivo: poche parole piccole su un velo di vetro scuro grande quanto loro, che accompagnano
+## la voce e spariscono da sole.
 ## Al centro dello schermo non si scrive mai niente (Davide, 22/12: «non mettere niente in faccia al giocatore»).
 
 const DURATA: float = 7.0       ## s di una frase data con di()
@@ -9,6 +10,9 @@ const SFUMA: float = 1.0
 const RIGHE: int = 3
 const CORPO: int = 13
 const ALTA: float = 56.0        ## punti: il posto di tre righe, anche in giapponese
+const BORDO: float = 5.0        ## punti dal vetro alle parole, ai lati: il posto è largo tanto in più
+const SBORDO: float = 3.0       ## e sopra e sotto il vetro esce di tanto dal posto, negli stacchi fra i pezzi
+const CORPO_PIU_PICCOLO: int = 12
 
 var messaggi: Array[Array] = []   ## [frase, secondi rimasti, chi parla ("" = una frase data con di())]
 var riquadro: Rect2 = Rect2()     ## dove si è disegnata, in punti
@@ -90,7 +94,7 @@ func _pagina(testo: String, nome: String, avanti: float) -> String:
 	if chiave != _chiave_pagine:
 		_chiave_pagine = chiave
 		_corpo = CORPO
-		while _corpo > int(TemaUI.CORPO_MINIMO) and not _ci_sta(_riga(nome, testo)):
+		while _corpo > CORPO_PIU_PICCOLO and not _ci_sta(_riga(nome, testo)):
 			_corpo -= 1
 		_pagine = _dividi(testo, nome)
 	var lettere: int = 0
@@ -109,8 +113,8 @@ func _dividi(testo: String, nome: String) -> PackedStringArray:
 	var pagine: PackedStringArray = PackedStringArray()
 	var pezzi: PackedStringArray = PackedStringArray()
 	for pezzo: String in testo.split(stacco, false):
-		# in francese «!» e «?» hanno lo spazio davanti: non vanno mai a capo da soli
-		if pezzo in ["!", "?", ":", ";", "»"] and not pezzi.is_empty():
+		# in francese «!» e «?» hanno lo spazio davanti: non vanno mai a capo da soli; in giapponese nemmeno il punto a fine frase
+		if pezzo in ["!", "?", ":", ";", "»", "。", "、", "！", "？", "」", "…"] and not pezzi.is_empty():
 			pezzi[-1] += stacco + pezzo
 		else:
 			pezzi.append(pezzo)
@@ -136,7 +140,7 @@ static func _riga(nome: String, frase: String) -> String:
 
 func _paragrafo(riga: String, corpo: int) -> TextParagraph:
 	var p: TextParagraph = TextParagraph.new()
-	p.width = dim().x * k
+	p.width = (dim().x - BORDO * 2.0) * k
 	p.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
 	p.add_string(riga, TemaUI.piccolo(), roundi(corpo * k))
 	return p
@@ -153,7 +157,7 @@ func righe() -> Array[Array]:
 		var corpo: int = _corpo if nome != "" else CORPO
 		var p: TextParagraph = _paragrafo(riga, corpo)
 		if nome == "" and p.get_line_count() > RIGHE:
-			corpo = int(TemaUI.CORPO_MINIMO)
+			corpo = CORPO_PIU_PICCOLO
 			p = _paragrafo(riga, corpo)
 		var h: float = p.get_size().y / k
 		if not t.is_empty() and (alto + h > dim().y or quante + p.get_line_count() > RIGHE):
@@ -180,7 +184,7 @@ func _misura() -> Array[Array]:
 		var p: TextParagraph = r[0]
 		alto += p.get_size().y / k
 		lunga = maxf(lunga, minf(p.get_non_wrapped_size().x, p.width) / k)
-	riquadro = Rect2(0, 0, minf(dim().x, lunga), minf(alto, dim().y))
+	riquadro = Rect2(0, 0, minf(dim().x, lunga + BORDO * 2.0), minf(alto, dim().y))
 	return tutte
 
 
@@ -188,11 +192,12 @@ func _draw() -> void:
 	if messaggi.is_empty():
 		return
 	var tutte: Array[Array] = _misura()
+	vetro(riquadro.grow_individual(0.0, SBORDO, 0.0, SBORDO), 6.0, VELO_VETRO, _alfa)
 	var y: float = 0.0
 	for i: int in tutte.size():
 		var a: float = _alfa if i == tutte.size() - 1 else 0.6 * _alfa
 		var p: TextParagraph = tutte[i][0]
-		var pos: Vector2 = Vector2(0.0, y) * k
+		var pos: Vector2 = Vector2(BORDO, y) * k
 		p.draw_outline(get_canvas_item(), pos, roundi(2.5 * k), Color(0.03, 0.06, 0.1, 0.6 * a))
 		p.draw(get_canvas_item(), pos, Color(CREMA, a))
 		var nome: String = tutte[i][1]

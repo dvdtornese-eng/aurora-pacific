@@ -139,3 +139,12 @@ func prova_il_cielo_uguale_per_tutti_non_si_rifa_a_ogni_vertice() -> void:
 	cielo.free()
 	verifica(Vestito.VERNICE.get_default_texture_parameter(&"cielo_medio") == null, "senza cielo lo shader deve tornare a calcolare da sé")
 	Mondo.imposta(11.0, 0.0)
+
+
+## scena campione (30/12): da dietro l'aereo si perdeva nel mare. Il cielo si specchia largo sul taglio della vernice: non
+## dipende dal sole (niente lampo stretto) ed è la metà sulle navi
+func prova_il_bordo_prende_il_cielo_e_non_il_sole() -> void:
+	var testo: String = FileAccess.get_file_as_string(INCLUSO)
+	var velo: String = testo.get_slice("vec3 velo =", 1).get_slice("return", 0)
+	verifica(velo.contains("cielo_su") and velo.contains("BORDO_CIELO") and velo.contains("lustro"), "il bordo prende il cielo")
+	verifica(not velo.contains("sole") and not velo.contains("arriva"), "e non dipende dal sole")
