@@ -91,5 +91,4 @@ func profilo_grafico() -> ProfiloGrafico:
 	var nome: String = "web" if OS.has_feature("web") else leggi("grafica/profilo")
 	if nome == "auto":
 		nome = "mobile" if Schermo.e_telefono() else "high"
-	var p := load("res://profili/%s.tres" % nome) as ProfiloGrafico
-	return p.per_telefono() if Pacchetti.sul_telefono else p
+	return load("res://profili/%s.tres" % nome) as ProfiloGrafico

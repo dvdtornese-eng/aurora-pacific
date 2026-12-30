@@ -78,14 +78,6 @@ func leggero() -> bool:
 	return renderer != &"forward_plus"
 
 
-## sul telefono si disegnano meno pixel 3D e meno particelle. iPad e computer restano interi
-func per_telefono() -> ProfiloGrafico:
-	var p := duplicate() as ProfiloGrafico
-	p.scala_3d = minf(scala_3d, 0.67)
-	p.particelle_densita = minf(particelle_densita, 0.55)
-	return p
-
-
 ## il profilo di cui valgono le tabelle scritte per nome (passi, distanze): il browser usa quelle del telefono
 func come() -> StringName:
 	return &"mobile" if nome == &"web" else nome

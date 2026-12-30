@@ -104,7 +104,7 @@ func _chiama(n: Node, metodo: StringName, valore: Variant) -> void:
 func _partita_iniziata(p: Partita) -> void:
 	_svuota()
 	Ritmo.metti(Ritmo.per(p))
-	p.fatica = Ritmo.formazioni_ridotte()
+	p.fatica = Ritmo.fatica
 	_scorreva = Mondo.scorre
 	Mondo.scorre = false
 	_tempo_che_fa(p)
@@ -287,7 +287,7 @@ func _process(delta: float) -> void:
 	Ritmo.senti((ora - _prima) / 1000.0)
 	_prima = ora
 	if p != null:
-		p.fatica = Ritmo.formazioni_ridotte()
+		p.fatica = Ritmo.fatica
 		if p.giocatore != null:
 			Mondo.segui(p.giocatore.pos)
 		var f: float = clampf(Engine.get_physics_interpolation_fraction(), 0.0, 1.0)
