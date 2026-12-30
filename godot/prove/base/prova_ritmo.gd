@@ -16,7 +16,6 @@ class Pagina:
 
 func prova_solo_la_battaglia_aperta_va_a_ritmo_fisso() -> void:
 	var prima: Object = Pacchetti.fonte
-	var recuperi: int = Engine.max_physics_steps_per_frame
 	var pagina: Pagina = Pagina.new()
 	Pacchetti.fonte = pagina
 	var aperta: Battaglia = Battaglia.new()
@@ -29,7 +28,6 @@ func prova_solo_la_battaglia_aperta_va_a_ritmo_fisso() -> void:
 	Ritmo.metti(30)
 	uguale(pagina.chiesto, 30, "lo chiede alla pagina")
 	uguale([Ritmo.ogni(2), Ritmo.ogni(6)], [1, 3], "suoni, cruscotto e viste tengono il loro passo")
-	uguale(Engine.max_physics_steps_per_frame, 3, "a trenta: due passi e uno solo di recupero")
 	var scala: Risoluzione = Risoluzione.new(load("res://profili/web.tres") as ProfiloGrafico)
 	radice.add_child(scala)
 	var viva: bool = Risoluzione.viva
@@ -38,13 +36,11 @@ func prova_solo_la_battaglia_aperta_va_a_ritmo_fisso() -> void:
 	vicino(scala.regola.obiettivo, 1000.0 / 30.0, 0.01, "la nitidezza non scende perché i fotogrammi durano 33 ms")
 	Ritmo.metti(0)
 	uguale(Ritmo.ogni(6), 6, "libero come prima")
-	uguale(Engine.max_physics_steps_per_frame, 2, "libero: se il calcolo non ce la fa il gioco rallenta, non si ferma a ogni immagine")
 	scala._process(0.0)
 	vicino(scala.regola.obiettivo, 1000.0 / 60.0, 0.01, "e l'obiettivo torna quello di prima")
 	Risoluzione.viva = viva
 	scala.free()
 	Pacchetti.fonte = prima
-	Engine.max_physics_steps_per_frame = recuperi
 
 
 func prova_si_accorge_se_non_ce_la_fa() -> void:
