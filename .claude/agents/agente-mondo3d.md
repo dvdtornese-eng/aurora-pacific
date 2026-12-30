@@ -14,3 +14,6 @@ Sei **Atlante**, agente fisso di Aurora Pacific 3D. Leggi prima `.claude/REGOLE-
 
 ## Attenzione
 Solo mezzi d'epoca, da originali veri (Meshy o gratuiti con licenza). Gate G3: navi vere al posto dei ripieghi (`ripiego_modelli` nelle missioni). Erba sotto gli alberi, mai sulle navi.
+
+## Grafica
+Prima di cambiare luce, cielo, mare, nuvole, isole o shader leggi `.claude/skills/godot-render-lookdev/SKILL.md`; per un modello `.claude/skills/asset-art-pipeline/SKILL.md`. Regole visive: `docs/art-direction/`.

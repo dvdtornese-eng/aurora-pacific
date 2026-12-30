@@ -15,7 +15,7 @@ Banco di prova (25/12): la Battaglia aperta di Midway, su computer, tablet e iPh
 - **Chi:** Davide per 15 minuti; misure a «Preparare build e collaudi automatici».
 
 ## G3 grafica dell'Atto 1: implementato in parte, non verificato
-- **Si chiude quando:** le 32 missioni delle operazioni 1-4 hanno mezzi, luoghi e ora giusti, senza ripieghi visibili sotto i 2 km, con le inquadrature dell'[Art Bible](ART-BIBLE.md) guardate, almeno 30 fps su iPhone e il menu approvato da Davide.
+- **Si chiude quando:** le 32 missioni delle operazioni 1-4 hanno mezzi, luoghi e ora giusti, senza ripieghi visibili sotto i 2 km, con le inquadrature dell'[lista visiva](../art-direction/VISUAL-QUALITY-CHECKLIST.md) guardate, almeno 30 fps su iPhone e il menu approvato da Davide.
 - **C'è:** dal 23/12 ogni nave ha il suo modello (`prova_navi`); dal 28/12 nella Battaglia aperta l'iPhone va a 30 fotogrammi al secondo fissi (`prova_ritmo`), non ancora misurato su un iPhone vero.
 - **Manca:** la prova dei 30 fotogrammi su iPhone vero e le misure di Davide; sulle navi il «445» dei caccia Fletcher e Porter, Aoba e Takao (registro, 17/12). Il [foglio delle inquadrature](build-collaudi/INQUADRATURE-G3.md) è fatto e il menu è approvato.
 - **Chi:** misure: Davide su iPhone vero.
