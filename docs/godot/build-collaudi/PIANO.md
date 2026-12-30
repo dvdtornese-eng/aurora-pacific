@@ -20,6 +20,7 @@ Nessuno dei due pubblica qualcosa o usa chiavi. Il gioco online resta di `pubbli
 `godot-web-pubblica.yml` parte a ogni push di `godot/` su main: esporta, controlla che menu e Battaglia aperta si aprano (dai pacchetti e in un browser)
 e carica con `godot/strumenti/web/carica.mjs`. La prova completa gira intanto in `godot-prove.yml`. I file della versione di prima restano sul sito (le
 ultime 3): per rimetterla, lanciare a mano il workflow con «torna_indietro» (un minuto). Lanciato da un altro ramo non carica: dice che cosa farebbe.
+Il collegamento FTP è di `basic-ftp`, versione fissata in `godot/strumenti/web/package.json` (in locale: `npm ci --prefix godot/strumenti/web`).
 
 ## Il gioco nel browser
 
