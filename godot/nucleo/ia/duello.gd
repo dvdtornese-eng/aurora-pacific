@@ -37,7 +37,6 @@ class Duellante extends RefCounted:
 	var scarto_a: int = -100000         ## passo dell'ultimo scarto per un colpo
 	var colpito_a: float = -100.0
 	var posto: int = 0
-	var di_traverso: bool = false          ## appena arrivato davanti: deve ancora girarsi dalla parte di chi gioca
 	var sotto: int = 0                  ## passi di fila col mirino di chi gioca addosso
 	var corretto: Vector3 = Vector3.ZERO ## mirando: quanto punta più in là perché il muso arrivi dove vuole
 	var voluta: Vector3 = Vector3.ZERO
@@ -210,7 +209,7 @@ func _conduci(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 		q.sotto += 2 if io.comandi.fuoco else 1
 	else:
 		q.sotto = 0
-	if (q.fase == Fase.FINESTRA or q.fase == Fase.ALLARGA) and q.sotto * Battaglia.DT > float(n["accorge_s"][liv]) and tempo > float(n["tratto_min_s"]):
+	if q.fase == Fase.FINESTRA and q.sotto * Battaglia.DT > float(n["accorge_s"][liv]) and tempo > float(n["tratto_min_s"]):
 		_cambia(b, io, a, q)
 	# chi gioca gli arriva addosso da dietro: uno strappo, se ne ha ancora, se no rompe di lato
 	if d < float(n["rompe_da_m"]) and avanti > 0.0 and stessa > 0.0 and q.fase != Fase.ALLARGA and q.fase != Fase.MANOVRA:
@@ -228,7 +227,7 @@ func _conduci(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 			_verso(it, a, io.pos + io.vel * minf(d / 200.0, 2.0) + fianco, vel)
 			it.fuoco = _raffica(b, a, q, io, d)
 			# quanto gli serve per girarsi, mentre chi gioca arriva: finita la curva gli è davanti, alla distanza giusta
-			var gira_da: float = float(n["gira_m"]) + io.vel.length() * PI / (a.modello as VoloAcrobatico).virata_ora()
+			var gira_da: float = float(n["davanti_m"]) + io.vel.length() * PI / (a.modello as VoloAcrobatico).virata_ora()
 			if stessa > 0.2:
 				_dopo(b, io, a, q, avanti, stessa)
 			elif d < (gira_da if q.posto == 0 else float(n["rompe_m"])) or avanti < 25.0 or tempo > 12.0:
@@ -244,11 +243,7 @@ func _conduci(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 				q.curva = 0.0
 				q.tratto_da = b.passo_n
 			var su: float = -clampf((a.pos.y - _quota_giusta(io, q)) / 200.0, -0.4, 0.4)
-			q.di_traverso = q.di_traverso and stessa < float(n["allinea_cos"])
-			if q.di_traverso:
-				# finisce di girarsi: finché gli attraversa la strada chi gioca gli arriva addosso
-				_verso(it, a, a.pos + Vector3(muso.x, 0.0, muso.z).normalized() + Vector3.UP * su, vel)
-			elif q.curva > 0.0:
+			if q.curva > 0.0:
 				_verso(it, a, a.pos + _ruota(piano, -q.lato * 1.3) + Vector3.UP * (q.alto + su), vel)
 			else:
 				_verso(it, a, a.pos + piano + Vector3.UP * su, vel)
@@ -301,14 +296,9 @@ func _conduci(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 				_fase(b, q, Fase.VIENE)
 			elif (b.passo_n - q.turno_a) * Battaglia.DT > float(n["turno_ogni_s"][liv]) and _libero(q, liv):
 				_fase(b, q, Fase.ATTACCA)
-	# a velocità uguale chi insegue si avvicina tagliando le curve: sotto `largo_m` il nemico le apre un poco verso il largo, e la distanza torna
-	if (q.fase == Fase.FINESTRA or q.fase == Fase.ALLARGA) and avanti > 0.0 and stessa > 0.0 and d < float(n["largo_m"]):
-		it.dir = (it.dir + r / d * float(n["apre"]) * minf((float(n["largo_m"]) - d) / 40.0, 1.0)).normalized()
 	# in discesa si prende velocità: allora toglie motore, se no a chi gioca scappa via
 	if a.tas > vel:
 		it.vel = maxf(vel - (a.tas - vel) * 2.0, 40.0)
-	elif d < float(n["largo_m"]) and avanti > 0.0 and stessa > 0.0:
-		it.vel = vel + (vel - a.tas) * float(n["riprende"])      # dopo una curva torna subito alla crociera, mai oltre
 	a.passo_coda = it.vel
 	# anche in mezzo a uno strappo rapido, se no gli finisce addosso: lì però basta schivarlo di poco
 	_non_urtare(b, io, a, float(n["urto_m"]) * (0.6 if (a.modello as VoloAcrobatico).libera else 1.0))
@@ -321,7 +311,6 @@ func _dopo(b: Battaglia, io: Aereo, a: Aereo, q: Duellante, avanti: float, stess
 		_fase(b, q, Fase.ATTESA)
 	elif avanti > 0.0:
 		_fase(b, q, Fase.FINESTRA if stessa > -0.2 else Fase.INCROCIA)
-		q.di_traverso = (a.pos - io.pos).length() < float(dati["duello"]["davanti_m"])      # da più lontano invece deve lasciarsi riprendere
 	elif _libero(q, _liv(a)) and q.caso.numero() < float(dati["duello"]["in_coda_p"][_liv(a)]):
 		_fase(b, q, Fase.ATTACCA)
 	else:

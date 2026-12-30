@@ -69,9 +69,9 @@ const BARRE_FITTE: float = 14.0        ## punti: più vicine di così ne resta u
 const BARRA_INTERA: float = 0.5        ## la barretta di chi è intero sta indietro, quella di chi è colpito si fa notare
 const BARRA_COLPITA: float = 0.75
 ## Battaglia aperta: barre della salute sottili e piccole, piene e su fondo scuro. [larga, alta] in punti, per `taglia`: telefono, tablet, computer
-const BARRA_APERTA: Array[Vector2] = [Vector2(20, 1), Vector2(22, 1), Vector2(26, 1)]
-const BARRA_APERTA_NAVE: Array[Vector2] = [Vector2(28, 1), Vector2(32, 1), Vector2(38, 1)]
-const BARRA_ORLO: float = 0.0          ## punti di fondo scuro attorno: nessuno, è lui che la faceva sembrare spessa
+const BARRA_APERTA: Array[Vector2] = [Vector2(20, 1.5), Vector2(22, 1.5), Vector2(26, 2)]
+const BARRA_APERTA_NAVE: Array[Vector2] = [Vector2(28, 1.5), Vector2(32, 1.5), Vector2(38, 2)]
+const BARRA_ORLO: float = 0.5          ## punti di fondo scuro attorno
 const NAVE_VICINA: float = 2000.0      ## m: più lontana, la barra della nave è come quella degli aerei: le flotte stanno strette
 const BARRA_VELO: float = 0.95
 const BARRA_FONDO: float = 0.6
