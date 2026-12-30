@@ -14,9 +14,6 @@ const PEZZI: Dictionary[StringName, Array] = {
 	&"incrociatore": [&"203", 3, 1.4, 1.35],
 	&"cacciatorpediniere": [&"127", 2, 0.8, 0.7],
 }
-## (30/12) i cannoni lungo i ponti delle portaerei: a turno, uno per volta, e non affondano nessuno. Le granate piccole alzano uno schizzo, non una colonna
-const PORTAEREI: Array = [&"127", 1, 0.8, 0.0]
-const PEZZI_PORTAEREI: int = 8         ## da quanti posti lungo la nave sparano a turno
 const ALTRI: Array = [&"127", 1, 0.6, 0.6]
 
 
@@ -31,12 +28,9 @@ static func ordina(n: Nave, contro: Nave, ogni_s: float, errore_m: float, t: flo
 static func passo(b: Battaglia, n: Nave) -> void:
 	var t: float = b.secondi()
 	while not n.granate_quando.is_empty() and n.granate_quando[0] <= t:
-		if n.classe == &"portaerei":
-			b.evento(Evento.Tipo.COLPO_MARE, n.granate_dove[0], -1, n.id).forza = 127.0
-		else:
-			var e: Evento = b.evento(Evento.Tipo.SCOPPIO_BOMBA, n.granate_dove[0], -1, n.id)
-			e.nome = &"mare"
-			e.forza = _pezzi(n)[3]
+		var e: Evento = b.evento(Evento.Tipo.SCOPPIO_BOMBA, n.granate_dove[0], -1, n.id)
+		e.nome = &"mare"
+		e.forza = _pezzi(n)[3]
 		n.granate_quando.remove_at(0)
 		n.granate_dove.remove_at(0)
 	if n.a_segno_su >= 0 and t >= n.a_segno_a:
@@ -72,7 +66,7 @@ static func _piano(v: Vector3) -> Vector3:
 
 
 static func _pezzi(n: Nave) -> Array:
-	return PORTAEREI if n.classe == &"portaerei" else PEZZI.get(n.classe, ALTRI)
+	return PEZZI.get(n.classe, ALTRI)
 
 
 static func _salva(b: Battaglia, n: Nave, a: Nave, t: float) -> void:
@@ -84,11 +78,7 @@ static func _salva(b: Battaglia, n: Nave, a: Nave, t: float) -> void:
 	via /= lontano
 	var volo: float = lontano / VEL_GRANATA
 	var a_prua: bool = n.dentro(a.pos).z < 0.0
-	var bocca: Vector3 = n.pos + n.assetto * Vector3(0.0, n.ponte() + 5.0, n.lunga() * (-0.27 if a_prua else 0.27)) + via * 12.0
-	if n.classe == &"portaerei":        # dalla fiancata che guarda il bersaglio, un cannone dopo l'altro
-		var posto: float = (float(roundi(t / n.tira_ogni) % PEZZI_PORTAEREI) + 0.5) / float(PEZZI_PORTAEREI)
-		bocca = n.pos + n.assetto * Vector3(n.larga() * (0.45 if n.dentro(a.pos).x > 0.0 else -0.45), n.ponte() - 2.0, lerpf(-0.42, 0.42, posto) * n.lunga())
-	var e: Evento = b.evento(Evento.Tipo.SALVA_NAVE, bocca, n.id)
+	var e: Evento = b.evento(Evento.Tipo.SALVA_NAVE, n.pos + n.assetto * Vector3(0.0, n.ponte() + 5.0, n.lunga() * (-0.27 if a_prua else 0.27)) + via * 12.0, n.id)
 	e.nome = p[0]
 	e.verso = (via + Vector3.UP * 0.18).normalized()
 	e.vel = n.vel

@@ -6,7 +6,7 @@
  "ambiente": {"data": "1942-12-24", "ora": 17.2, "addobbi": {"colori": ["#ff2a1c", "#1fe04a", "#ffb02e", "#3a7bff"], "filo": 7}},
  "cieli": [{"ora": 17.1}, {"ora": 17.4}, {"ora": 19.5}],
  "ondate": {"usa": {"+giro": [
-  {"id": "posta", "compito": "atterra", "contro": "aeroporto", "bersagli": ["aeroporto"], "dal_largo": "casa_usa", "tipo": "tbf", "velocita": 86, "quanti": [1, 0, 1], "quota_m": 520, "pista": "nordovest", "punti": [[3565, 190, -2060]], "posto": [540, 30], "peso": 6, "scorta": {"tipo": "f4f", "quanti": [1, 0.2, 2]}, "insidia": {"tipo": "a6m", "da": ["akagi", "kaga", "hiryu", "soryu"], "quanti": [2, 0.2, 3]}, "gia_per_strada": 0.3}
+  {"id": "posta", "compito": "atterra", "contro": "aeroporto", "bersagli": ["aeroporto"], "da": ["enterprise", "hornet"], "tipo": "tbf", "velocita": 86, "quanti": [1, 0, 1], "quota_m": 520, "pista": "nordovest", "punti": [[3565, 190, -2060]], "posto": [540, 30], "peso": 6, "scorta": {"tipo": "f4f", "quanti": [1, 0.2, 2]}, "insidia": {"tipo": "a6m", "da": ["akagi", "kaga", "hiryu", "soryu"], "quanti": [2, 0.2, 3]}, "gia_per_strada": 0.3}
  ]}},
  "testi": {
   "menu": {"en": "Christmas Eve: every light is on.", "it": "Vigilia di Natale: luci tutte accese.", "es": "Nochebuena: todas las luces encendidas.", "fr": "Veille de Noël : tout est illuminé.", "de": "Heiligabend: Alle Lichter brennen.", "ja": "クリスマスイブ、すべての灯がともる。", "pt": "Véspera de Natal: todas as luzes acesas."},

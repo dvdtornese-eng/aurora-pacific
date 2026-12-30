@@ -19,7 +19,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, skip_
 #include "res://comune/aria.gdshaderinc"
 #include "res://effetti/uscita.gdshaderinc"
 
-const int STRATI = 16;
+const int STRATI = 15;
 const float SI_VEDE_FINO_A = 60.0;       // metri, come in scoppi.gd: da qui in là il centro di un colpo cresce con la distanza, se no su un telefono è mezzo pixel
 const float ACQUA_GRIGIA = 0.75, ACQUA_SOLE = 0.85, ACQUA_CIELO = 1.5, ACQUA_VETRO = 0.36;   // l'acqua sollevata: quanto il sole perde la sua tinta, quanto pesano sole, cielo e la luce che la attraversa da dietro
 const float LAMPO_S = 0.05;     // quanto dura il lampo di chi salta la parte a punte del filmato

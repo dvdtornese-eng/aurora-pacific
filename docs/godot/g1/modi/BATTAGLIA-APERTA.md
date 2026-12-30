@@ -1,6 +1,6 @@
 # Battaglia aperta (`atollo`)
 
-Midway, 4 giugno 1942, sempre lo stesso schieramento: le navi in gruppi separati, le americane vicino a Midway e le giapponesi vicino alla loro isola; chi gioca parte in mezzo, ognuno col suo compito. Chi gioca
+Midway, 4 giugno 1942, sempre lo stesso schieramento: due flotte una di fronte all'altra, l'isola nemica dietro la loro, l'atollo davanti, ognuno col suo compito. Chi gioca
 va dove vuole e smette dalla pausa («Finisci la battaglia»), coi punti salvi. Richieste di Davide del 22 e 23/12 (R01-R07 di `docs/godot/DIRETTIVA-2312.md`).
 Nel codice restano i nomi di prima: modo `atollo`, chiave `infinita` della missione.
 
@@ -35,10 +35,9 @@ dopo qualche secondo, uno lontano e ignorato lascia il posto a uno più vicino, 
 **Un'altra occasione**: un file accanto a `midway.json` con `"da": "midway"` e le sole chiavi che cambiano, più una riga in `occasioni`. Nessun codice.
 Le tabelle si fondono, il resto si sostituisce; un elenco con `+` davanti al nome (`"+giro"`) si aggiunge in fondo a quello di partenza.
 
-## La mappa (30/12: gruppi separati, partenza al centro)
-Regole 80. L'area è un cerchio di 14 km attorno a [-4300, -5200] e la quota massima è 4572 m (15.000 piedi); oltre il bordo l'aereo viene riportato dentro.
-Si parte da [-4700, -6000], a circa 7 km da Midway e dall'isola nemica, col muso verso il nemico. La storia non vincola le posizioni: [scelta di gioco].
-Ogni gruppo è una zona a sé: almeno 3 km fra uno e l'altro lungo tutto il giro. Fanno eccezione i convogli, che stanno davanti alle spiagge dove sbarcano.
+## La mappa (29/12, richiesta di Davide: «tutto più nel mezzo, tutto più vicino»)
+Regole 60. L'area è un cerchio di 10,5 km attorno a [-5000, -5500] e la quota massima è 4572 m (15.000 piedi); oltre il bordo l'aereo viene riportato dentro.
+La storia non vincola le posizioni: [scelta di gioco].
 
 | Che cosa | Dove (x, z) |
 |---|---|
@@ -46,11 +45,9 @@ Ogni gruppo è una zona a sé: almeno 3 km fra uno e l'altro lungo tutto il giro
 | Isola nemica `base_nord`, a 13 km da Midway: due piste, 45 edifici, 10 cannoni | -10100, -10750 |
 | Avamposto giapponese `base_ovest`, con pista | -8200, -3500 |
 | Avamposto americano `base_est` | 1500, -11500 |
-| Portaerei di Nagumo: quattro in quadrato, sette di scorta in cerchio | -5000, -11000 |
-| Corazzate e incrociatori giapponesi: due al centro, incrociatori ai fianchi, cacciatorpediniere in testa e in coda | -11400, -14700 |
-| Task Force 16: due portaerei al centro, otto di scorta in cerchio | -1250, 4380 |
-| Task Force 17: una portaerei al centro, cinque di scorta in cerchio | 3850, 3900 |
-| Sbarco giapponese a Midway: Tanaka, due ondate | -4300, 2350 e -5200, 1700 |
+| Portaerei di Nagumo | -7910, -8950 |
+| Task Force 17 e 16 | -6810, -6560 e -5540, -8100 |
+| Sbarco giapponese a Midway: Tanaka e Kurita | -7000, 600 e -7400, 1700 |
 | Sbarco americano a `base_ovest`: Turner | -6500, -5000 |
 
 Compito `schiera`: ogni nave gira attorno al suo posto (`posto`, metri avanti e a destra di `rotta`), tutte insieme, su un anello lungo 1200 m e stretto 540: la flotta si

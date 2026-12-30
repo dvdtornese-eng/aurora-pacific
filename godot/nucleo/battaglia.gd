@@ -38,7 +38,6 @@ var batterie: Array[Batteria] = []
 var sorpresa: bool = false                              ## «sorpresa_contraerea»: il nemico non sa ancora che arriviamo, si sveglia con la missione
 var tacete: bool = false                                ## la missione ha dato il cessato allarme a tutti
 var quota_scoppi: float = 0.0            ## m sopra terra o mare sotto cui la contraerea non scoppia (regola «quota_scoppi_m»); 0 = ovunque
-var tetto_scoppi: float = 0.0            ## m sopra cui la contraerea non arriva, e con lui il fuoco a cono sopra le navi (regola «tetto_scoppi_m»); 0 = come prima
 var fuoco_bordo: FuocoDiBordo = FuocoDiBordo.new()     ## il fuoco fitto di navi e terra che si vede attorno a chi gioca
 var schiera: Schiera = Schiera.new()   ## gli agenti autonomi (nucleo/agenti/)
 var mare_mosso: float = 1.0                   ## 1 = calmo: quanto ballano le navi
@@ -190,7 +189,6 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	fuoco_bordo.spento = not _dati.get("fuoco_di_bordo", true)
 	sorpresa = _dati.get("sorpresa_contraerea", false)
 	quota_scoppi = regole["quota_scoppi_m"]
-	tetto_scoppi = regole["tetto_scoppi_m"]
 	schiera.prepara(self, _dati["agenti"] if _dati.has("agenti") else Contorno.agenti(self, _dati))
 	if _dati.has("infinita"):
 		infinita = Infinita.new()
