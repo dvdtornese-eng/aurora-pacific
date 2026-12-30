@@ -308,6 +308,14 @@ func disponi() -> void:
 		var d: float = PULSANTI[&"posto"][1]
 		_posto(del_posto, Rect2(dx - 192.0 - d, giu - base - 134.0 - d - 4.0, d, d), mancino)
 	_posto(pulsanti[&"pausa"], Rect2(dx - 44.0 if pausa_sopra else dx - lato - 52.0, alto_a, 44, 44), mancino)
+	# se con la carta grande un tasto resta lo stesso sotto i quadranti, va in colonna sotto la pausa: lì non c'è niente
+	if not pausa_sopra:
+		var alto_t: float = alto_a + 52.0
+		for nome: StringName in [&"posto", &"bersaglio"]:
+			if _sotto_gli_strumenti(pulsanti[nome]):
+				var d: float = PULSANTI[nome][1]
+				_posto(pulsanti[nome], Rect2(dx - lato - 30.0 - d / 2.0, alto_t, d, d), mancino)
+				alto_t += d + 8.0
 
 	# nell'altro angolo in alto l'obiettivo, e i danni quando ce ne sono
 	contatori.solo_uno = a_tocco
@@ -339,6 +347,14 @@ func disponi() -> void:
 	_colonna()
 	_sporco = true
 	_disegna_tela()
+
+
+## tasti e quadranti sono tondi: coperto vuol dire che i due cerchi si toccano
+func _sotto_gli_strumenti(c: Control) -> bool:
+	var suo: Rect2 = c.get_meta(&"posto")
+	return [kmh, motore, quota, carta].any(func(s: Control) -> bool:
+			var r: Rect2 = s.get_meta(&"posto")
+			return r.get_center().distance_to(suo.get_center()) < (r.size.x + suo.size.x) / 2.0)
 
 
 ## il tasto con l'occhio c'è quando c'è qualcuno da guardare
