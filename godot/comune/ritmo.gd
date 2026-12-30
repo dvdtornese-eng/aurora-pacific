@@ -15,6 +15,11 @@ static var _quanti: int = 0
 static var _lenti: int = 0
 
 
+## vero sempre sul telefono, altrove solo se il dispositivo non regge: le grandi formazioni arrivano ridotte
+static func formazioni_ridotte() -> bool:
+	return fatica or Pacchetti.sul_telefono
+
+
 ## quello voluto per una partita. Senza nomi di classe della battaglia: questo si legge all'apertura del gioco (prova_attesa)
 static func per(p: Partita) -> int:
 	var regole: Variant = p.get(&"regole")

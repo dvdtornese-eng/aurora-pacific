@@ -55,3 +55,20 @@ func prova_si_accorge_se_non_ce_la_fa() -> void:
 	verifica(Ritmo.fatica, "a ventidue no")
 	Ritmo.fps = fps
 	Ritmo.fatica = false
+
+
+func prova_sul_telefono_le_formazioni_sono_ridotte() -> void:
+	var telefono: bool = Pacchetti.sul_telefono
+	var fatica: bool = Ritmo.fatica
+	Ritmo.fatica = false
+	Pacchetti.sul_telefono = false
+	verifica(not Ritmo.formazioni_ridotte(), "computer e iPad che reggono: formazioni intere")
+	Pacchetti.sul_telefono = true
+	verifica(Ritmo.formazioni_ridotte(), "sul telefono sempre ridotte")
+	var leggero: ProfiloGrafico = Impostazioni.profilo_grafico()
+	Pacchetti.sul_telefono = false
+	var intero: ProfiloGrafico = Impostazioni.profilo_grafico()
+	verifica(leggero.scala_3d <= 0.67 and leggero.particelle_densita <= 0.55, "sul telefono meno pixel e meno particelle")
+	verifica(leggero.nome == intero.nome and intero.particelle_densita > leggero.particelle_densita, "altrove il profilo resta intero")
+	Pacchetti.sul_telefono = telefono
+	Ritmo.fatica = fatica
