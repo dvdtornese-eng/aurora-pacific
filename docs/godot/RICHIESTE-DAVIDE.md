@@ -129,7 +129,6 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 22/12 | Voci meno metalliche e artificiali | da provare (voci nuove) | Personaggi | suo ascolto |
 | 23/12 | Notte: fra tre prove registrate dai suoi video di riferimento sceglie lo sparo con più schiocco | provata | Suoni | online il 23/12 alle 23:53; scelta sua, `prova_gli_spari_sono_colpi_di_ferro`, `misura.sh` |
 | 23/12 | Notte: suoni di guerra e cannoni come nei suoi video: cannoni di navi e contraerea migliori, vicini e lontani | da provare (online il 23/12 alle 23:53) | Suoni | `prova_i_cannoni_lontani_hanno_il_loro_suono`, `misura.sh`; manca il suo ascolto |
-| 30/12 | Il carrello si deve sentire quando si apre e quando si chiude | da provare: meccanica per tutta la corsa e colpo al blocco, anche col secondo pilota; ascolto da iPhone da fare | Suoni | `prova_audio_carrello` |
 
 ## Schermo e menu
 | Data | Che cosa vuole | Stato | Chi | Si prova |
