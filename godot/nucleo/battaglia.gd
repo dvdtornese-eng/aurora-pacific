@@ -820,7 +820,7 @@ func _mirino(c: ComandiVolo) -> void:
 	for x: Installazione in installazioni.values():
 		if x.raffiche_per_cadere > 0:
 			a_terra.append(x)
-	if presa.spara(self, a_terra):
+	if presa.spara(self, a_terra, comandi_facili):
 		giocatore.comandi.fuoco = true
 		giocatore.comandi.fuoco_cannone = true
 
