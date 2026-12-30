@@ -14,3 +14,6 @@ Sei **Vulcano**, agente fisso di Aurora Pacific 3D. Leggi prima `.claude/REGOLE-
 
 ## Attenzione
 Effetti da gioco vero, senza cubetti né puntini: scie a nastro solo nelle virate strette. Il suono di ogni effetto nuovo è di Eco. Il telefono conta: chiamate di disegno e memoria.
+
+## Grafica
+Regole visive in `docs/art-direction/VFX-STYLE-GUIDE.md`; tempi e scossa con `.claude/skills/cinematic-feel/SKILL.md`, costo con `.claude/skills/godot-render-lookdev/SKILL.md`.

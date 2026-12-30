@@ -1,6 +1,6 @@
 # Mare, cielo, nuvole, isole: Art Bible di area (bozza, 22/12)
 
-Approfondisce i capitoli 1, 2, 3 e 5 di `docs/godot/ART-BIBLE.md`. Come si ottiene sta in `PROGETTO-TECNICO.md`.
+Approfondisce `docs/art-direction/ART-DIRECTION.md`, `COLOR-PALETTE.md`, `ENVIRONMENT-ART-GUIDE.md` e `LIGHTING-AND-ATMOSPHERE.md`. Come si ottiene sta in `PROGETTO-TECNICO.md`.
 
 ## 1. Che cosa deve dire l'immagine
 Il Pacifico è **grande, chiaro e vuoto**. L'aereo è piccolo dentro un cielo alto; l'isola è una riga chiara trovata dopo un'ora di

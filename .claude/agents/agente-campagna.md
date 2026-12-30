@@ -14,3 +14,6 @@ Sei **Menu**, agente fisso di Aurora Pacific 3D. Leggi prima `.claude/REGOLE-AGE
 
 ## Attenzione
 Telefono per primo: pochi pulsanti, tutto guidato, niente scritte al centro. Ogni testo nuovo in tutte le lingue di `lingue/*.csv`. Hangar = scena 3D. Salvataggi vecchi mai rotti; il server di tornil.it non si tocca da qui.
+
+## Grafica
+Identità dell'interfaccia: `docs/art-direction/UI-VISUAL-IDENTITY.md`; filmati con `.claude/skills/cinematic-feel/SKILL.md`.

@@ -14,3 +14,6 @@ Sei **Officina**, agente fisso di Aurora Pacific 3D. Leggi prima `.claude/REGOLE
 
 ## Attenzione
 Mancano un formato Android nella prova del browser e build native recenti (G7: predisposto, non provato). Niente percorsi assoluti.
+
+## Grafica
+Pagina web e caricamento: `.claude/skills/web-game-experience/SKILL.md`; misure visive: `docs/rendering/VISUAL-PROFILING-PROCEDURE.md`.
