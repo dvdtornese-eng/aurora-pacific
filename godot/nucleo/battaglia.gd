@@ -72,6 +72,7 @@ var infinita: Infinita = null                 ## la regia delle battaglie che no
 var resistenza_nuova: bool = false                     ## quanto reggono aerei e navi dal 29/12 (tiro.json «battaglia_aperta»). Queste quattro sono in `regole`: qui per chi le legge a ogni passo
 var duello_ravvicinato: bool = false                   ## i nemici ti vengono addosso e restano (29/12)
 var duello_vivo: bool = false                          ## il duello molto ravvicinato (29/12)
+var comandi_facili: bool = false                       ## a dito: l'atterraggio si chiede col freno, il tasto FIRE sul telefono non serve
 var vicino: DuelloVicino = DuelloVicino.new()                     ## chi guida i caccia del duello vivo e fa scartare chi è sotto tiro (nucleo/ia/duello.gd)
 var duello: Dictionary                                 ## i suoi numeri e la lente: dati/volo/duello.json
 var limite_bot: bool = false                           ## chi non è chi gioca distrugge al massimo uno su tre (29/12)
@@ -199,6 +200,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	duello = DatiAerei.leggi_json("res://dati/volo/duello.json")
 	vicino.prepara()
 	duello_vivo = regole["duello_vivo"]
+	comandi_facili = regole["comandi_facili"]
 	duello_ravvicinato = duello_vivo or regole["duello_ravvicinato"]
 	limite_bot = regole["limite_bot"]
 	inseguimento.quanti = int(regole.get("duello_suoi", Inseguimento.SUOI))
@@ -818,7 +820,7 @@ func _mirino(c: ComandiVolo) -> void:
 	for x: Installazione in installazioni.values():
 		if x.raffiche_per_cadere > 0:
 			a_terra.append(x)
-	if presa.spara(self, a_terra):
+	if presa.spara(self, a_terra, comandi_facili):
 		giocatore.comandi.fuoco = true
 		giocatore.comandi.fuoco_cannone = true
 
