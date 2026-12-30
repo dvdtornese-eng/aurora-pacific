@@ -130,9 +130,7 @@ def stendi(v, uv, t, buoni, lato):
 def corda(v, t, n, dove, asse, passo=.35):
     """bordo davanti e bordo dietro di una superficie, lungo «asse» (0 ali, 1 deriva)"""
     tt = t[dove]
-    q = v[tt]                                   # punti anche lungo i lati: su un'ala di pochi triangoli lunghi i soli vertici mentono
-    u = np.linspace(0, 1, 24, endpoint=False)[:, None, None, None]
-    q = (q * (1 - u) + np.roll(q, -1, 1) * u).reshape(-1, 3)
+    q = v[tt].reshape(-1, 3)
     k = (np.abs(q[:, asse]) / passo).astype(int) if asse == 0 else ((q[:, 1] + 10) / passo).astype(int)
     N = k.max() + 2
     da, a = np.full(N, np.nan), np.full(N, np.nan)

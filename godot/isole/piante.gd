@@ -1,23 +1,23 @@
 class_name PianteIsole
 extends Node3D
 ## La vegetazione di Midway, presa da `modelli/piante.glb`: casuarine (l'albero, stretto e scuro), scaevola (il cespuglio),
-## ciuffi d'erba secca e poche palme. Un MultiMesh per specie, cella e livello di dettaglio; i
+## ciuffi d'erba secca, poche palme e blocchi di corallo morto. Un MultiMesh per specie, cella e livello di dettaglio; i
 ## posti sono cotti da `cuoci/cuoci_midway.py`, le distanze le decide il profilo. Coordinate vere.
 
-enum { CASUARINA, CESPUGLIO, ERBA, PALMA, ROCCIA }      ## ROCCIA: i sassi cotti nei file, che non si posano (vedi `leggi`)
+enum { CASUARINA, CESPUGLIO, ERBA, PALMA, ROCCIA }
 ## altezza massima ammessa dell'erba, in metri (la controlla la prova)
 const ERBA_MASSIMA := 0.9
 ## quante celle di fila stanno in un nodo solo, per le specie che si spengono pianta per pianta (lo fa lo shader con
-## `sfuma`): l'erba è poca per cella e riempiva la scena di nodi quasi vuoti
-const CELLE_UNITE: Dictionary[int, int] = {ERBA: 2}
+## `sfuma`): l'erba e i sassi sono pochi per cella e riempivano la scena di nodi quasi vuoti
+const CELLE_UNITE: Dictionary[int, int] = {ERBA: 2, ROCCIA: 4}
 ## i cespugli si vedono fino a questa parte del raggio delle piante; oltre li disegna il terreno
 const FINE_CESPUGLI := 0.16
 ## allargamento e altezza del modello per specie, sopra la scala cotta
-const FORMA: Array[Vector2] = [Vector2(0.58, 1.12), Vector2(1.45, 0.95), Vector2(1.0, 1.0), Vector2(1.0, 1.0)]
+const FORMA: Array[Vector2] = [Vector2(0.58, 1.12), Vector2(1.45, 0.95), Vector2(1.0, 1.0), Vector2(1.0, 1.0), Vector2(1.0, 0.35)]
 ## colore delle foglie (sRGB), quanto conta rispetto alla foto, centro della chioma per le normali, vento
 const ASPETTO: Array[Array] = [
 	[Color("#56623f"), 0.9, 6.0, 1.0], [Color("#6a7a4c"), 0.85, 0.6, 0.35], [Color("#a8976a"), 0.92, 0.3, 0.8],
-	[Color("#55682f"), 0.6, 8.0, 1.0]]
+	[Color("#55682f"), 0.6, 8.0, 1.0], [Color("#9b927f"), 0.55, 1.0, 0.0]]
 
 ## le piante che da lontano sono una fotografia su due triangoli (cuoci/foto_albero.gd)
 const LONTANE: Array[Array] = [["albero-lontano", "res://isole/texture/casuarina_lontana.png"], ["palma-lontana", "res://isole/texture/palma_lontana.png"]]
@@ -62,8 +62,6 @@ func leggi(via: String, cella: float) -> void:
 		var quante: int = dati.decode_s32(o + 12)
 		var posti: PackedFloat32Array = dati.slice(o + 16, o + 16 + quante * 20).to_float32_array()
 		o += 16 + quante * 20
-		if specie == ROCCIA:      # sassi: dove la riva scende restavano a mezz'aria, e all'isola non danno niente
-			continue
 		var righe := PackedFloat32Array()
 		righe.resize(quante * 16)
 		var mezzo_x: float = (cx + 0.5) * _cella
@@ -104,7 +102,7 @@ func ogni_pianta(chiamata: Callable) -> void:
 
 ## quanto è alta la forma di una specie, in metri, alla scala 1
 func altezza_modello(specie: int) -> float:
-	var nome: String = ["albero", "cesp", "ciuffo", "palma"][specie]
+	var nome: String = ["albero", "cesp", "ciuffo", "palma", "roccia-media"][specie]
 	var a: AABB = _maglie[nome].get_aabb()
 	return a.position.y + a.size.y
 
@@ -114,6 +112,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 		f.queue_free()
 	var r: float = p.piante_raggio
 	var telefono: bool = p.leggero()
+	var sassi: float = 0.35 if telefono else 0.7
 	# per specie: [maglia, da, a, sfuma (0 = no), parte delle piante, ombre]
 	var livelli: Array[Array] = [
 		[["albero", 0.0, r * 0.07, 0.0, 1.0, true], ["albero-media", r * 0.07, r * 0.22, 0.0, 1.0, not telefono],
@@ -122,6 +121,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 		[["ciuffo", 0.0, p.erba_raggio, p.erba_raggio, 1.0, false]],
 		[["palma", 0.0, r * 0.08, 0.0, 1.0, true], ["palma-media", r * 0.08, r * 0.2, 0.0, 1.0, false],
 				["palma-lontana", r * 0.2, r * 1.6, 0.0, 1.0, false]],
+		[["roccia-media", 0.0, r * sassi, r * sassi, 1.0, false]],
 	]
 	# il cespuglio da vicino si accende entro 31 m dal centro di una cella larga 128: in volo non lo vede nessuno, e a Wake erano
 	# 764 nodi e 4 MB di posti in più. Sul telefono e nel browser c'è solo quello medio, da zero
@@ -136,7 +136,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 			if l[0] in ["albero-lontano", "palma-lontana"]:
 				_tutte_insieme(specie, l[0], materiale, l[1], fino)
 				continue
-			var densita: float = (1.0 if specie == CASUARINA else p.piante_densita) * float(l[4])
+			var densita: float = (1.0 if specie == ROCCIA or specie == CASUARINA else p.piante_densita) * float(l[4])
 			var unite: int = CELLE_UNITE.get(specie, 1)
 			if unite > 1:
 				for g: Dictionary in _unisci(specie, unite, densita):
@@ -238,6 +238,7 @@ func _materiale(specie: int, maglia: String, sfuma: float) -> ShaderMaterial:
 	m.set_shader_parameter(&"quanto_tinta", a[1])
 	m.set_shader_parameter(&"centro", a[2])
 	m.set_shader_parameter(&"vento_forza", 0.0 if lontano else a[3])
+	m.set_shader_parameter(&"piena", specie == ROCCIA)
 	m.set_shader_parameter(&"cartoncino", lontano)
 	m.set_shader_parameter(&"casuarina", specie == CASUARINA)
 	m.set_shader_parameter(&"ciuffo", specie == ERBA)

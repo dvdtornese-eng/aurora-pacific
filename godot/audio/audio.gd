@@ -20,7 +20,6 @@ var velocita_suono: float = SUONO:      ## cambiata solo dalle prove
 var tab: TabellaSuoni
 var voci: PoolVoci
 var motori: MotoriAudio
-var carrello: CarrelloAudio
 var ambiente: AmbienteAudio
 var raffiche: RafficheAudio
 var musica: MusicaAudio
@@ -62,7 +61,6 @@ func _ready() -> void:
 	voci = PoolVoci.new()
 	add_child(voci)
 	motori = MotoriAudio.new(tab, voci)
-	carrello = CarrelloAudio.new(tab, voci)
 	ambiente = AmbienteAudio.new(tab, voci)
 	raffiche = RafficheAudio.new(tab, voci)
 	musica = MusicaAudio.new(tab, self)
@@ -305,7 +303,6 @@ func fotogramma(delta: float) -> void:
 	voci.aggiorna(delta)
 	if io != null:
 		motori.proprio(io, in_cabina, delta)
-		carrello.aggiorna(io, delta)
 	motori.altri(p.aerei, io, qui, _vel_ascolto, 6 if tetto <= 32 else 12)
 	ambiente.aggiorna(p, qui, motori.dentro)
 	raffiche.aggiorna(_ora, qui, p)
@@ -449,7 +446,6 @@ func azzera() -> void:
 	coda.clear()
 	raffiche.ferma()
 	motori.ferma()
-	carrello.ferma()
 	ambiente.ferma()
 	coda_radio.ferma()
 	sistema.azzera()

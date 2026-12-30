@@ -16,7 +16,6 @@ Voce «ritocchi_pelle» della ricetta (metri, sistema del gioco; valgono anche p
                        corrispondono tanti corti: da lontano Godot semplifica i due lati ognuno a modo suo e si apre una fessura
             "fondo"    chiude di nero un muso cavo che si vede dalla presa d'aria: tubo fra le due «sezioni» z della fusoliera, tappo dietro
             "schiarisci" toglie le chiazze nere dell'ombra cotta: nella mappa orm l'ombra non scende sotto «minimo» (0,85)
-            "cima"     lima lo scalino in punta a una deriva: nella «scatola» nessun vertice dei «nodi» resta più su di «alto» metri
             "tappo"    mette un pezzo di pelle liscia dietro un buco tagliato male sotto l'ala («dentro» metri all'interno, colore preso lì intorno)
   affusola  {"z": […], "k": […]} facoltativo: stringe la scatola in x lungo z (k = 1 larga intera), come nei pezzi
   sfuma     metri di passaggio al bordo della scatola (0,03)
@@ -164,19 +163,6 @@ def liscia(via, nodi, angolo=35.0):
     g.scrivi(via); return fatti
 
 
-def cima(via, voce):
-    """abbassa ad «alto» i vertici dei nodi che sporgono in cima; torna quanti"""
-    from cruscotto import Glb
-    g = Glb(via); s = np.array(voce['scatola'], float); fatti = 0
-    for n in g.j['nodes']:
-        if 'mesh' not in n or n['name'].split('_')[0] not in voce['nodi']: continue
-        d = np.array(n.get('translation', [0, 0, 0]))
-        for p in g.j['meshes'][n['mesh']]['primitives']:
-            P = g.dati[p['attributes']['POSITION']] + d; su = ((P >= s[:, 0]) & (P <= s[:, 1])).all(1) & (P[:, 1] > voce['alto'])
-            if su.any(): P[su, 1] = voce['alto']; p['attributes']['POSITION'] = g.nuovo((P - d).astype(np.float32), 'VEC3'); fatti += su.sum()
-    g.scrivi(via); return fatti
-
-
 def bordi(t):
     e = np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), 1); u, quante = np.unique(e, axis=0, return_counts=True)
     return u[quante == 1]
@@ -319,7 +305,6 @@ if __name__ == '__main__':
         glb = cartella / f'{nome}.glb'
         if v['fai'] == 'liscia': print(f"{nome}.glb: liscia {liscia(glb, v['nodi'], v.get('angolo', 35))} facce")
         if v['fai'] == 'cuci': print(f"{nome}.glb: cucite {cuci(glb, v['nodi'], v.get('presa', .0025))} facce")
-        for w in voci({'ritocchi_pelle': [v]}, 'cima'): print(f"{nome}.glb: cima, {cima(glb, w)} vertici")
         for w in voci({'ritocchi_pelle': [v]}, 'tappo'): print(f"{nome}.glb: tappo, {tappo(glb, w, Image.open(cartella / f'{nome}_colore.webp').convert('RGB'))} facce")
         if v['fai'] == 'fondo': print(f"{nome}.glb: fondo, {fondo(glb, v, v['nero'])} facce")
     conta(cartella / f'{nome}.glb', cartella / 'scheda.json')

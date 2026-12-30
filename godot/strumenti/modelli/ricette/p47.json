@@ -1745,6 +1745,5 @@
    "misure": "Apertura 12,43 m, lunghezza 11,00 m (P-47D)",
    "livrea": "P-47D «Miss Mary Lou», 19° squadrone, Saipan 1944: verde oliva 41 e grigio 43, cofano e piani di coda in alluminio, alette del cofano, estremità, ogiva e strisce di coda blu (http://www.modelingmadness.com/review/allies/us/kolp47.htm). Larghezza e posto delle strisce [DA VERIFICARE]"
   }
- },
- "rivesti": {"centine": 0.62, "corde": [0.14, 0.34, 0.58, 0.76], "tela": [], "togli_scaglie": false, "tono": 0.8, "giunto": 0.55, "sole": 0.25, "sporco": 0.35, "consumo": 0.0, "mezza": 0.72, "alta": 1.15, "coda_z": 4.6, "asse": [[-3.1, -0.1], [0, 0.0], [2.9, 0.15], [4.9, 0.12], [7.3, 0.2]], "ordinate": 0.72, "correnti": 10, "non_vernice": ["#2F5C9C", "#17191B", "#D9A520"], "metallo_nudo": 0.8, "fumo": [{"da": [0.6, -0.62, -1.1], "lungo": 1.8, "largo": 0.14, "spesso": 0.2, "forza": 0.45}, {"da": [0.0, -0.8, 4.55], "lungo": 1.6, "largo": 0.2, "spesso": 0.3, "forza": 0.6}]}
+ }
 }

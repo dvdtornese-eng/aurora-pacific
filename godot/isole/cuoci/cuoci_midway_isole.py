@@ -1,17 +1,18 @@
 """Cuoce le isole inventate attorno a Midway, solo per la Battaglia aperta (Davide, 25/12: «metti delle isolette, dei vulcani»,
 e basi avversarie su alcune). Si posano sopra l'atollo vero senza toccarlo (`ambiente.contorno` nello scenario): vulcano che fuma
-a ovest, cono spento a est, isola di monti a sud, isolette e tre isole con la spianata per una base. Non esistono: sono una
+a ovest, cono spento a est, isola di monti a sud, faraglioni e tre isolette con la spianata per una base. Non esistono: sono una
 scelta di gioco. Non si scaricano quote: le forme sono tutte qui, con un seme fisso. La parte comune è in alta.py.
 Uso:  /opt/venv-mondo/bin/python isole/cuoci/cuoci_midway_isole.py"""
 import copy
 import io
 import json
+import struct
 
 import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-from alta import MAPPE, Alta, Griglia, Zona, colore, ovale, pista, rettangolo, scrivi, sopra, verso
+from alta import GIOCO, MAPPE, NIENTE, Alta, Griglia, Zona, colore, ovale, pista, rettangolo, scrivi, sopra, verso
 from rumore import Campo, fondale_byte, liscio
 
 # centro, raggio x, raggio z, quanto è frastagliata la costa (parte del raggio)
@@ -29,8 +30,7 @@ LOBI_NORD = [(-10100.0, -10780.0, 1500.0, 1000.0), (-9500.0, -10250.0, 1000.0, 8
 # isolotti bassi con le palme davanti ai capi (x, z, raggio)
 ISOLOTTI = [(-11800.0, -12420.0, 170.0), (-11480.0, -12620.0, 95.0), (-8560.0, -11930.0, 190.0), (-8330.0, -12180.0, 90.0),
             (-12130.0, -10650.0, 150.0), (-10560.0, -9260.0, 120.0), (-10050.0, -4380.0, 130.0), (-9650.0, -4600.0, 80.0),
-            (900.0, -12050.0, 120.0), (2280.0, -11180.0, 140.0), (2420.0, -11420.0, 75.0),
-            (-12350.0, -500.0, 160.0), (-12060.0, -180.0, 85.0), (-12450.0, -11350.0, 110.0), (-12250.0, -9500.0, 80.0)]
+            (900.0, -12050.0, 120.0), (2280.0, -11180.0, 140.0), (2420.0, -11420.0, 75.0)]
 AVAMPOSTO_EST = ((1500.0, -11500.0), 560.0, 420.0, 0.11)    # l'avamposto americano
 SFONDO_SUD = ((2200.0, 7000.0), 860.0, 590.0, 0.11)         # oltre il confine: si vedono e basta
 SFONDO_EST = ((9500.0, 500.0), 560.0, 420.0, 0.13)
@@ -41,15 +41,71 @@ ISOLETTE = [(-5000.0, -18300.0, 700.0, 520.0, 230.0), (1500.0, -16900.0, 520.0, 
             (8000.0, -5500.0, 560.0, 640.0, 200.0), (6900.0, 1600.0, 620.0, 900.0, 280.0), (1500.0, 5600.0, 480.0, 420.0, 150.0),
             (-5000.0, 7600.0, 900.0, 620.0, 330.0), (-11500.0, 5700.0, 760.0, 480.0, 210.0), (-16400.0, 1200.0, 620.0, 720.0, 260.0),
             (-18200.0, -7200.0, 850.0, 600.0, 310.0), (-16200.0, -12600.0, 540.0, 760.0, 240.0), (-11600.0, -17200.0, 700.0, 520.0, 270.0),
-            (12000.0, 9800.0, 900.0, 620.0, 330.0), (13500.0, -7500.0, 420.0, 340.0, 140.0),
-            # le più piccole: stessa terra, stessa riva e stesso verde delle altre (erano torri di blocchi di pietra)
-            (7600.0, -1400.0, 300.0, 230.0, 95.0), (2000.0, 10950.0, 280.0, 230.0, 85.0), (-3900.0, -18000.0, 260.0, 210.0, 75.0),
-            (7300.0, -11500.0, 230.0, 200.0, 65.0), (-17600.0, -6300.0, 240.0, 200.0, 70.0)]
+            (12000.0, 9800.0, 900.0, 620.0, 330.0), (13500.0, -7500.0, 420.0, 340.0, 140.0)]
+# faraglioni (x, z, raggio, altezza) e scogli al largo delle isole grandi
+FARAGLIONI = [(7600.0, -1400.0, 150.0, 210.0), (7880.0, -1150.0, 95.0, 130.0), (7360.0, -1080.0, 75.0, 85.0), (7960.0, -1600.0, 110.0, 110.0),
+              (7180.0, -1660.0, 60.0, 55.0), (-12350.0, -500.0, 160.0, 160.0), (-12060.0, -180.0, 80.0, 70.0), (-12450.0, -11350.0, 110.0, 90.0),
+              (-12250.0, -9500.0, 70.0, 60.0), (2000.0, 10950.0, 170.0, 150.0),
+              (6900.0, 8500.0, 110.0, 95.0), (10150.0, -900.0, 120.0, 70.0),
+              (-3900.0, -18000.0, 150.0, 130.0), (7300.0, -11500.0, 130.0, 110.0), (6500.0, 2600.0, 170.0, 160.0), (-4200.0, 8100.0, 140.0, 120.0),
+              (-12200.0, 5900.0, 160.0, 150.0), (-17600.0, -6300.0, 140.0, 130.0), (-15700.0, 1800.0, 120.0, 90.0)]
 # metri di quota al massimo a `d` metri dalla riva: spiaggia che entra in acqua per 50 m, poi il pendio. Senza, i bitorzoli
 # del terreno arrivavano sulla battigia e da vicino erano un muretto tagliato dritto (29/12)
 def tetto_riva(d):
     d = np.maximum(d, 0.0)
     return 0.4 + 0.055 * np.minimum(d, 50.0) + 0.22 * np.maximum(d - 50.0, 0.0) + 2.0 * np.maximum(d - 150.0, 0.0)
+
+
+def _maglia_roccia(nome):
+    """I triangoli (in metri del modello) di un blocco di pietra di isole/modelli/piante.glb."""
+    grezzo = (GIOCO / "isole" / "modelli" / "piante.glb").read_bytes()
+    lungo = struct.unpack("<I", grezzo[12:16])[0]
+    j, dati = json.loads(grezzo[20:20 + lungo]), grezzo[28 + lungo:]
+
+    def leggi(i):
+        a = j["accessors"][i]
+        v = j["bufferViews"][a["bufferView"]]
+        tipo = np.dtype({5126: "<f4", 5123: "<u2", 5125: "<u4"}[a["componentType"]])
+        k = {"SCALAR": 1, "VEC3": 3}[a["type"]]
+        da, passo = v.get("byteOffset", 0) + a.get("byteOffset", 0), v.get("byteStride", 0) or tipo.itemsize * k
+        return np.stack([np.frombuffer(dati, tipo, k, da + passo * r) for r in range(a["count"])])
+
+    p = next(m for m in j["meshes"] if m["name"] == nome)["primitives"][0]
+    return leggi(p["attributes"]["POSITION"])[leggi(p["indices"]).reshape(-1, 3)].astype(np.float64)
+
+
+def faraglioni_di_roccia(seme):
+    """Ogni faraglione è un gruppo di blocchi di pietra veri, ognuno col suo giro: una torre, una seconda cima, speroni più
+    bassi e scogli in acqua. Righe [x, y, z, giro, largo, alto, fondo, tipo] (misure in volte il modello; tipo 1 = scoglio)."""
+    caso = np.random.default_rng(seme + 71)
+    righe = []
+    for fx, fz, fr, fa in FARAGLIONI:
+        def blocco(dove, verso_, largo, alto, fondo, sotto, tipo=0):
+            modello = (6.71, 3.28, 4.23) if tipo == 0 else (5.82, 2.38, 3.64)
+            righe.append([round(fx + dove * np.cos(verso_), 1), -sotto, round(fz + dove * np.sin(verso_), 1), round(float(caso.uniform(0, 6.283)), 3),
+                          round(largo / modello[0], 2), round((alto + sotto) / modello[1], 2), round(fondo / modello[2], 2), tipo])
+        primo = caso.uniform(0, 6.283)
+        # la torre del modello sta da una parte e da sola è una lama: due blocchi incrociati, spostati perché la loro cima
+        # stia sul centro, fanno una torre piena
+        giro = caso.uniform(0, 6.283)
+        for dopo, alto in ((0.0, 1.0), (1.75, 0.86)):
+            blocco(0.0, 0.0, 1.35 * fr, fa * alto, 0.95 * fr, 4.0)
+            k = righe[-1]
+            k[3] = round((giro + dopo) % 6.283, 3)
+            k[0] = round(k[0] - 1.1 * k[4] * np.cos(k[3]), 1)
+            k[2] = round(k[2] + 1.1 * k[4] * np.sin(k[3]), 1)
+        for n in range(4):                                          # guglie sopra: la cima delle pietre da sole è piatta
+            blocco(fr * caso.uniform(0.08, 0.34), primo + n * 1.6, fr * caso.uniform(0.22, 0.42), fa * caso.uniform(0.82, 1.1),
+                   fr * caso.uniform(0.2, 0.38), 4.0)
+        blocco(0.45 * fr, primo, 0.85 * fr, fa * caso.uniform(0.55, 0.75), 0.6 * fr, 4.0)
+        for n in range(3):
+            blocco(fr * caso.uniform(0.55, 0.85), primo + 1.6 + n * 1.45 + caso.uniform(-0.4, 0.4), fr * caso.uniform(0.6, 1.0),
+                   fa * caso.uniform(0.14, 0.34), fr * caso.uniform(0.4, 0.75), 4.0)
+        for n in range(11):
+            largo = float(np.clip(fr * caso.uniform(0.07, 0.2), 6.0, 30.0))
+            alto = largo * caso.uniform(0.25, 0.6)
+            blocco(fr * caso.uniform(1.05, 1.7), n * 0.571 + caso.uniform(-0.25, 0.25), largo, alto, largo * caso.uniform(0.6, 1.0), alto * 0.5, 1)
+    return righe
 
 
 # ---------------------------------------------------------------- creste ed erosione (tutto in cottura, semi fissi)
@@ -125,7 +181,7 @@ class Contorno(Alta):
     SENZA_RIPETERE = True
     SOLE_AZIMUT = 284.0                          # le 17:05 del 4 giugno: il sole è a ovest
     FONDALE_N, NORMALI_N, MASCHERA_N = 1024, 1536, 1024
-    RIPIDO = 2.4                                 # i fianchi cadono in mare
+    RIPIDO = 2.4                                 # faraglioni e fianchi cadono in mare
     SPIAGGIA = 30.0
     MONTE = 0.92
     TONO_FORESTA = (1.4, 1.65, 1.0)
@@ -177,7 +233,7 @@ class Contorno(Alta):
         "via_est_2": (5.0, [(1440.0, -11545.0), (1330.0, -11570.0), (1200.0, -11640.0)]),
     }
     PUNTI = {
-        "vulcano": CRATERE_VULCANO, "cono": CRATERE_CONO, "monti": MONTI[0],
+        "vulcano": CRATERE_VULCANO, "cono": CRATERE_CONO, "monti": MONTI[0], "faraglioni": (7600.0, -1400.0),
         "base_nord": (-10100.0, -10750.0), "base_ovest": (-8200.0, -3500.0), "base_est": (1500.0, -11500.0),
     }
     # le spiagge degli sbarchi: (isola, verso dove), la riva si trova camminando dal centro; il largo sta a 650 m
@@ -291,6 +347,8 @@ class Contorno(Alta):
         mappa = json.loads(via.read_text())
         x, z = CRATERE_VULCANO
         mappa["fumi"] = [[x, round(float(self.q(np.array([x]), np.array([z]))[0]), 1), z]]
+        # i blocchi di pietra dei faraglioni (isole/scogli.gd)
+        mappa["scogli"] = self.scogli
         via.write_text(json.dumps(mappa, indent=1, ensure_ascii=False) + "\n")
 
     # ---------------------------------------------------------------- le forme
@@ -308,6 +366,7 @@ class Contorno(Alta):
                    (("largo", 1, 4300, 6), ("riva", 2, 420, 16), ("sasso", 3, 160, 24))}
         self.zone = {k: [Zona(p) for p in v] for k, v in self.ZONE.items()}
         self.lagune = []
+        self.scogli = faraglioni_di_roccia(self.SEME)
         # le forme si danno in metri; Campo invece vuole quante onde stanno nella sua mattonella. Scambiarli (fino al 29/12)
         # faceva onde da 35 m al posto di baie da 300: coste ovali e bucherellate, sabbia larga 250 m, gole che erano grana
         campo = lambda seme, lato, beta, corte, lunghe: Campo(self.SEME + seme, lato, n=1024, beta=beta, minimo=lato / lunghe, massimo=lato / corte)
@@ -320,6 +379,9 @@ class Contorno(Alta):
             (cx, cz), rx, rz, _ = isola
             vicino = (np.abs(x - cx) < 1.7 * rx) & (np.abs(z - cz) < 1.7 * rz)
             terra[vicino] |= self._raggio(x[vicino], z[vicino], isola, caso) < 1.0
+        for fx, fz, fr, _ in FARAGLIONI:
+            vicino = (np.abs(x - fx) < 2.0 * fr) & (np.abs(z - fz) < 2.0 * fr)
+            terra[vicino] |= np.hypot(x[vicino] - fx, z[vicino] - fz) < fr * (1.0 + 0.22 * np.clip(caso["denti"](x[vicino] * 3.0, z[vicino] * 3.0), -1.5, 1.5))
         for fx, fz, fr in ISOLOTTI:
             vicino = (np.abs(x - fx) < 2.0 * fr) & (np.abs(z - fz) < 2.0 * fr)
             terra[vicino] |= np.hypot(x[vicino] - fx, 1.25 * (z[vicino] - fz)) < fr * (1.0 + 0.3 * np.clip(caso["denti"](x[vicino] * 2.0, z[vicino] * 2.0), -1.5, 1.5))
@@ -369,6 +431,10 @@ class Contorno(Alta):
                                      (1650.0, 7020.0, 230.0, 300.0, 112.0), (2130.0, 6880.0, 150.0, 190.0, 74.0), (9130.0, 380.0, 150.0, 200.0, 68.0)):
             u = np.hypot((x - cx) / rx, (z - cz) / rz)
             h = np.maximum(h, alta * np.exp(-u ** 2.2) * (1.0 + 0.14 * np.clip(caso["sassi"](x, z), -1.5, 1.5)))
+        # sotto i blocchi dei faraglioni resta uno zoccolo basso di roccia: la forma la fanno le pietre (_nocciolo)
+        for fx, fz, fr, _ in FARAGLIONI:
+            u = np.hypot(x - fx, z - fz) / fr
+            h = np.maximum(h, 5.0 * liscio(1.1, 0.7, u) * (1.0 + 0.4 * np.clip(caso["sassi"](x * 2.0, z * 2.0), -1.5, 1.5)))
         return self._incidi(x, z, h.astype(np.float32))
 
     # ---------------------------------------------------------------- creste ed erosione
@@ -376,7 +442,7 @@ class Contorno(Alta):
         """Quanto si può incidere (0..1): solo i rilievi, lontano dalla riva (la costa non cambia) e da tutto ciò che deve
         restare in piano."""
         d = self.costa(x, z)
-        w = liscio(12.0, 45.0, h) * liscio(60.0, 220.0, d)
+        w = liscio(12.0, 45.0, h) * liscio(60.0, 220.0, d) * ~self._presso_faraglioni(x, z, 1.7)
         piani = [(c, r, lungo, largo, sfuma) for c, r, lungo, largo, _, sfuma in self.SPIANATE]
         piani += [(p["centro"], None, p["lunghezza"] / 2, p["larghezza"] / 2, 80.0) for p in self.PISTE]
         for centro, rotta, lungo, largo, sfuma in piani:
@@ -390,7 +456,7 @@ class Contorno(Alta):
 
     def _incidi(self, x, z, h):
         d = self.costa(x, z)
-        h = np.minimum(h, tetto_riva(d)).astype(np.float32)
+        h = np.where(self._presso_faraglioni(x, z, 1.4), h, np.minimum(h, tetto_riva(d))).astype(np.float32)
         w = self._dove_incidere(x, z, h)
         # la grana fitta di prima (bitorzoli di 100-200 m) copriva creste e solchi: dove si incide resta per un terzo
         h = h + (ndimage.gaussian_filter(h, 1.6) - h) * 0.65 * w
@@ -421,8 +487,57 @@ class Contorno(Alta):
         self.deposito = Griglia(deposito, self.X0, self.Z0, self.PASSO)
         return h.astype(np.float32)
 
+    def _presso_faraglioni(self, x, z, quanto):
+        """Vero dove si è entro `quanto` raggi dal centro di un faraglione."""
+        presso = np.zeros(np.shape(x), bool)
+        for fx, fz, fr, _ in FARAGLIONI:
+            presso |= np.hypot(x - fx, z - fz) < quanto * fr
+        return presso
+
     def _quote(self, x, z, h):
-        return super()._quote(x, z, np.minimum(h, tetto_riva(self.costa(x, z)))).astype(np.float32)
+        d = self.costa(x, z)
+        h = np.where(self._presso_faraglioni(x, z, 1.4), h, np.minimum(h, tetto_riva(d)))
+        uscita = super()._quote(x, z, h)
+        nocciolo = self._nocciolo(x, z)
+        return np.where(nocciolo > 0.5, np.maximum(uscita, nocciolo), uscita).astype(np.float32)    # il fondo del mare non si tocca
+
+    def _nocciolo(self, x, z):
+        """La quota che si urta sotto i blocchi di pietra: la loro cima, ristretta di 12 m per non spuntare fuori. Così ciò
+        che ferma un aereo è ciò che si vede (a meno di una decina di metri nella griglia a 40 m)."""
+        uscita = np.zeros(x.shape, np.float32)
+        maglia = _maglia_roccia("roccia")
+        passo = 4.0
+        for fx, fz, fr, _ in FARAGLIONI:
+            vicino = (np.abs(x - fx) < 2.0 * fr) & (np.abs(z - fz) < 2.0 * fr)
+            if not vicino.any():
+                continue
+            lato = int(4.4 * fr / passo) + 1
+            x0, z0 = fx - 2.2 * fr, fz - 2.2 * fr
+            alto = np.zeros((lato, lato))
+            for bx, by, bz, giro, sx, sy, sz, tipo in self.scogli:
+                if tipo != 0 or np.hypot(bx - fx, bz - fz) > 1.3 * fr:
+                    continue
+                v = maglia * (sx, sy, sz)
+                c, s = np.cos(giro), np.sin(giro)
+                v = np.stack([c * v[..., 0] + s * v[..., 2] + bx, v[..., 1] + by, -s * v[..., 0] + c * v[..., 2] + bz], -1)
+                for t in v:
+                    (ax, ay, az), (cx, cy, cz), (ex, ey, ez) = t
+                    area = (cz - ez) * (ax - ex) + (ex - cx) * (az - ez)
+                    if abs(area) < 1e-6:
+                        continue
+                    i0, i1 = int((min(ax, cx, ex) - x0) / passo), int((max(ax, cx, ex) - x0) / passo) + 2
+                    j0, j1 = int((min(az, cz, ez) - z0) / passo), int((max(az, cz, ez) - z0) / passo) + 2
+                    px, pz = np.meshgrid(x0 + passo * np.arange(max(i0, 0), min(i1, lato)), z0 + passo * np.arange(max(j0, 0), min(j1, lato)))
+                    a = ((cz - ez) * (px - ex) + (ex - cx) * (pz - ez)) / area
+                    b = ((ez - az) * (px - ex) + (ax - ex) * (pz - ez)) / area
+                    y = np.where((a >= 0) & (b >= 0) & (a + b <= 1), a * ay + b * cy + (1 - a - b) * ey, 0.0)
+                    pezzo = alto[max(j0, 0):min(j1, lato), max(i0, 0):min(i1, lato)]
+                    np.maximum(pezzo, y, out=pezzo)
+            r = np.arange(-3, 4)
+            alto = ndimage.minimum_filter(alto, footprint=(r[:, None] ** 2 + r[None, :] ** 2) <= 9)
+            uscita[vicino] = np.maximum(uscita[vicino], 0.92 * ndimage.map_coordinates(
+                alto, [(z[vicino] - z0) / passo, (x[vicino] - x0) / passo], order=1, mode="constant"))
+        return uscita
 
     # ---------------------------------------------------------------- per terra
     def prepara_suolo(self):
@@ -443,6 +558,15 @@ class Contorno(Alta):
         # senza spiaggia
         self.SPIAGGIA = max(Contorno.SPIAGGIA, 2.4 * float(s.x[0, 1] - s.x[0, 0]))
         super().strato_rive(s)
+        # attorno ai faraglioni niente sabbia né verde: roccia fino all'acqua, sotto i blocchi
+        roccia = np.zeros(s.x.shape, np.float32)
+        for fx, fz, fr, _ in FARAGLIONI:
+            roccia = np.maximum(roccia, liscio(1.6 * fr, 1.2 * fr, np.hypot(s.x - fx, s.z - fz)))
+        if not roccia.any():
+            return
+        s.c = sopra(s.c, sopra(self.tinta(s, "roccia", "roccia2", liscio(-0.6, 0.8, s.fine)), colore(*self.t["sabbia2"]), 0.12), roccia)
+        for nome in ("chiome", "palmeto", "erbalta", "bosco"):
+            setattr(s, nome, getattr(s, nome) * (1.0 - roccia))
 
     def strato_parete(self, s):
         """Qui le pareti non hanno le righe lungo la pendenza di Oahu (da vicino erano pennellate): la forma la danno creste e
@@ -480,7 +604,9 @@ class Contorno(Alta):
         # dove il bosco dirada, il punto in cui finiscono gli alberi è un rumore liscio: su cento metri pareva tirato col
         # righello. Macchie e rientranze di 20-120 m
         orlo = np.clip(Campo(self.SEME + 53, 500.0, n=512, beta=1.0, minimo=4.0, massimo=30)(x, z), -2.0, 2.0)
-        return super().piante(x, z, np.where(chiome > 0.3, chiome + 0.14 * orlo, chiome).astype(np.float32), *resto)
+        q = super().piante(x, z, np.where(chiome > 0.3, chiome + 0.14 * orlo, chiome).astype(np.float32), *resto)
+        q[self._presso_faraglioni(x, z, 1.7)] = NIENTE           # niente alberi a mezz'aria sopra le pietre
+        return q
 
     def _vulcano(self, x, z, caso, isola, cima, bocca, fonda, costole):
         """Un cono con il cratere aperto, costole e canaloni che scendono a raggiera."""

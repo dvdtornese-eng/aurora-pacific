@@ -1347,6 +1347,5 @@
    "livrea": "Verde scuro n. 21 steso ai reparti e metallo sotto: N. Millman, armahobbynews.pl 9/5/2025 e aviationofjapan.com 24/10/2012. Fulmine diagonale dell'11° Sentai: pacificwrecks.com/unit/jaaf/11.html (1ª squadriglia bianca) e j-aircraft.com (3ª bianca): il colore per squadriglia è [DA VERIFICARE]. La forma esatta del fulmine è disegnata a memoria delle descrizioni [DA VERIFICARE]"
   }
  },
- "cruscotto": {"disegno": "giappone", "scatola": [[-0.34, 0.34], [0.2, 0.66], [0.04, 0.21]], "alto": 0.605, "largo": 0.7},
- "rivesti": {"centine": 0.62, "corde": [0.14, 0.34, 0.58, 0.76], "tela": ["Alettone", "Equilibratore", "Timone"], "togli_scaglie": true, "tono": 0.55, "giunto": 0.55, "sole": 0.6, "sporco": 0.6, "consumo": 0.5, "mezza": 0.6, "alta": 0.85, "coda_z": 4.0, "asse": [[-2.5, -0.05], [0, 0.05], [3, 0.0], [6.4, 0.1]], "ordinate": 0.62, "correnti": 10, "non_vernice": ["#C08A2C", "#4A3024"], "fumo": [{"da": [0.62, -0.02, -0.85], "lungo": 2.4, "largo": 0.18, "spesso": 0.18, "forza": 0.6}], "passi": [{"x": [0.6, 1.1], "z": [-0.3, 1.3], "quanto": 0.12}]}
+ "cruscotto": {"disegno": "giappone", "scatola": [[-0.34, 0.34], [0.2, 0.66], [0.04, 0.21]], "alto": 0.605, "largo": 0.7}
 }

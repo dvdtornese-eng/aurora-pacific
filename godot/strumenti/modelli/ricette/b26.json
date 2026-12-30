@@ -1956,6 +1956,5 @@
   ],
   "raggio": 1.9,
   "minimo": 0.6
- },
- "rivesti": {"centine": 0.95, "corde": [0.14, 0.34, 0.58, 0.76], "tela": ["Alettone", "Equilibratore", "Timone"], "togli_scaglie": true, "tono": 0.55, "giunto": 0.55, "sole": 0.6, "sporco": 0.6, "consumo": 0.45, "mezza": 1.22, "alta": 1.45, "coda_z": 6.6, "asse": [[-7.7, 0.0], [-5, -0.1], [-1.2, -0.15], [2.8, -0.2], [4.8, -0.15], [10, 0.1]], "ordinate": 1.0, "correnti": 12, "gondole": [{"x": 3.34, "y": 0.1, "raggio": 1.05, "z": [-3.6, 2.6]}], "non_vernice": ["#1C1D1E", "#C9A02E"], "fumo": [{"da": [4.0, 0.1, -1.7], "lungo": 2.8, "largo": 0.22, "spesso": 0.5, "forza": 0.55}], "passi": [{"x": [1.05, 2.1], "z": [-1.5, 1.2], "quanto": 0.1}]}
+ }
 }

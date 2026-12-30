@@ -258,7 +258,6 @@ gli originali, uno per riga, sono in `docs/godot/g1/interfaccia/licenze-audio.cs
 | Risorsa | Origine | Licenza |
 |---|---|---|
 | Motori, armi, contraerea, colpi a segno, scoppi, metallo, navi, sirena, vento e mare (47 registrazioni) | USC Optical Sound Effects Library, su Internet Archive — tagliate, filtrate, chiuse ad anello, mescolate | CC0 1.0 |
-| Carrello di chi gioca, meccanica e blocco (`carrello_moto`, `carrello_blocco`, 30/12) | USC Optical Sound Effects Library, su Internet Archive (digitalizzazione di Craig Smith): periscopio di sottomarino, motorini, motore da cantiere, sportelli di ascensore, serratura — tagliati, filtrati, abbassati di tono, mescolati | CC0 1.0 |
 | «Heroic Age», «The Escalation», «Five Armies», «For the Fallen» | Kevin MacLeod (https://incompetech.com) — tagliati, volume, anelli | CC BY 4.0, credito nel gioco |
 | «Americana», «Thaxted» | Kevin MacLeod, i file già elencati sopra — tagliati | CC BY 4.0, credito nel gioco |
 | Restano: clic dei menu, squelch e fruscio della radio; la musica hawaiana della radio di Honolulu | Sintetizzati da `prepara_suoni.py` (melodia composta per questo gioco) | Nostri |

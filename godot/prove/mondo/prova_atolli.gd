@@ -218,7 +218,7 @@ func prova_piante_solo_dove_possono_stare() -> void:
 		var mappa: Dictionary = isole.mappa
 		var info: Dictionary = _json("res://isole/dati/%s/isole.json" % id)
 		var alte: PackedFloat32Array = []
-		for specie: int in 4:
+		for specie: int in 5:
 			alte.append(piante.altezza_modello(specie))
 		var male: Dictionary[String, int] = {"mare": 0, "pista": 0, "strada": 0, "erba": 0, "casuarina": 0, "cespuglio": 0, "palma": 0}
 		# palme: Wake secca; a Roi nessuna, a Namur tante, sull'isolotto tre
@@ -236,6 +236,8 @@ func prova_piante_solo_dove_possono_stare() -> void:
 				palme[0] += 1 if Rect2(-700, -700, 1340, 1400).has_point(Vector2(p.x, p.z)) else 0
 				palme[1] += 1 if Rect2(700, -450, 950, 900).has_point(Vector2(p.x, p.z)) else 0
 				palme[2] += 1 if Rect2(-3000, 2200, 800, 800).has_point(Vector2(p.x, p.z)) else 0
+			if specie == PianteIsole.ROCCIA:
+				return
 			if p.y < 0.35 or isole.quota(p.x, p.z) < 0.55 or alto > 13.5:
 				male["mare" if alto <= 13.5 else "palma"] += 1
 			if _maschera_b(id, info, Vector2(p.x, p.z)) > 140:
@@ -251,12 +253,12 @@ func prova_piante_solo_dove_possono_stare() -> void:
 			uguale(male[chiave], 0, "%s, piante fuori posto o fuori misura: %s" % [id, chiave])
 		if id == "wake":
 			uguale(quante[PianteIsole.PALMA], 0, "Wake è secca: niente palme")
-			verifica(quante[PianteIsole.CESPUGLIO] > 30000, "Wake: macchia fitta (%d)" % quante[1])
+			verifica(quante[PianteIsole.CESPUGLIO] > 30000 and quante[PianteIsole.ROCCIA] > 1000, "Wake: macchia fitta e spiagge di sassi (%d, %d)" % [quante[1], quante[4]])
 		else:
 			uguale(palme[0], 0, "Roi è spoglia: niente palme")
 			uguale(palme[2], 3, "sull'isolotto «sabbia e tre palme»")
 			verifica(palme[1] > 500, "Namur coperta di palme (%d)" % palme[1])
-		nota("%s: scaevola %d, ciuffi %d, palme %d" % [id, quante[1], quante[2], quante[3]])
+		nota("%s: scaevola %d, ciuffi %d, palme %d, sassi %d" % [id, quante[1], quante[2], quante[3], quante[4]])
 		isole.free()
 
 

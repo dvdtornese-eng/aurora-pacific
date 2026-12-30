@@ -104,9 +104,6 @@
   "sala_macchine": { "file": ["sala_macchine"], "bus": "Ambiente", "db": -10, "unit": 50, "max": 700, "priorita": 30, "anello": true },
   "onda_prua": { "file": ["onda_prua"], "bus": "Ambiente", "db": -8, "unit": 50, "max": 700, "priorita": 31, "anello": true },
 
-  "carrello_moto": { "file": ["carrello_moto"], "bus": "Motori", "db": -2.5, "priorita": 91, "anello": true, "_come_si_legge": "il carrello di chi gioca (audio/carrello_audio.gd): gira finché le ruote si muovono; sul bus dei motori, così sta sempre sopra il suo" },
-  "carrello_blocco": { "file": ["carrello_blocco"], "bus": "Motori", "db": -2.5, "priorita": 91, "insieme": 1, "pausa": 0.3 },
-
   "squelch_apri": { "file": ["squelch_apri"], "bus": "Voci", "db": -5, "priorita": 100, "insieme": 1 },
   "squelch_chiudi": { "file": ["squelch_chiudi"], "bus": "Voci", "db": -5, "priorita": 100, "insieme": 1 },
   "fruscio": { "file": ["fruscio"], "bus": "Voci", "db": -5, "priorita": 100, "anello": true },

@@ -163,7 +163,7 @@
   {"nome": "isole-ovest", "contorno": "midway_isole", "da": [-6500, 330, -2700], "guarda": [-8400, 0, -3650], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "l'isola della base a ovest, con la pista"},
   {"nome": "isole-sud", "contorno": "midway_isole", "da": [300, 600, 4300], "guarda": [3600, 150, 8600], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "base a sud e isola dei monti"},
   {"nome": "isole-est", "contorno": "midway_isole", "da": [7600, 420, 1900], "guarda": [10600, 100, -900], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "base a est, cono spento"},
-  {"nome": "isolette-est", "contorno": "midway_isole", "da": [8500, 170, -250], "guarda": [7500, 50, -1450], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "le isolette a est"},
+  {"nome": "isole-faraglioni", "contorno": "midway_isole", "da": [8500, 170, -250], "guarda": [7500, 50, -1450], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "i faraglioni"},
   {"nome": "isole-da-midway", "contorno": "midway_isole", "da": [-1500, 1300, -3000], "guarda": [-9000, 100, 1500], "fov": 60, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "le isole viste dall'atollo"},
   {"nome": "isole-confine-ovest", "contorno": "midway_isole", "da": [-12500, 600, 0], "guarda": [-18500, 0, 3000], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "isolette sul confine a ovest"},
   {"nome": "isole-confine-sud", "contorno": "midway_isole", "da": [0, 700, 7500], "guarda": [-4000, 0, 15500], "fov": 62, "ora": 17.05, "azimut": 284, "livello": 0.12, "foschia": 0.12, "nota": "isolette sul confine a sud"},
@@ -183,12 +183,12 @@
   {"nome": "riva-isoletta-300", "da": [-10300, 300, 7100], "guarda": [-11500, 0, 5700], "contorno": "midway_isole", "fov": 55, "ora": 17.05, "azimut": 284, "livello": 0.2, "nota": "riva di una isoletta di sfondo"},
   {"nome": "riva-isolotto-alto", "contorno": "midway_isole", "da": [-12000, 600, -1100], "guarda": [-12100, 0, -1550], "fov": 55, "ora": 17.05, "azimut": 284, "livello": 0.2, "nota": "l'isolotto davanti al vulcano, dall'alto"},
   {"nome": "riva-isolotto-pelo", "contorno": "midway_isole", "da": [-12420, 8, -1300], "guarda": [-12150, 0, -1500], "fov": 55, "ora": 17.05, "azimut": 284, "livello": 0.2, "nota": "l'isolotto davanti al vulcano, a pelo d'acqua"},
-  {"nome": "isoletta-est-vicino", "contorno": "midway_isole", "da": [7900, 60, -750], "guarda": [7600, 70, -1400], "fov": 55, "ora": 17.05, "azimut": 284, "livello": 0.2, "nota": "l'isoletta a est da vicino"},
+  {"nome": "faraglioni-vicino", "contorno": "midway_isole", "da": [7900, 60, -750], "guarda": [7600, 70, -1400], "fov": 55, "ora": 17.05, "azimut": 284, "livello": 0.2, "nota": "i faraglioni da vicino"},
   {"nome": "riva-passo-3000", "contorno": "midway_isole", "da": [-5950, 990, -1200], "guarda": [-7600, 0, -3450], "fov": 55, "ora": 17.05, "azimut": 284, "livello": 0.2, "nota": "la stessa riva da 3000 m: senza salti"},
   {"nome": "riva-passo-1200", "contorno": "midway_isole", "da": [-6940, 396, -2550], "guarda": [-7600, 0, -3450], "fov": 55, "ora": 17.05, "azimut": 284, "livello": 0.2, "nota": "la stessa riva da 1200 m: senza salti"},
   {"nome": "riva-passo-800", "contorno": "midway_isole", "da": [-7160, 264, -2850], "guarda": [-7600, 0, -3450], "fov": 55, "ora": 17.05, "azimut": 284, "livello": 0.2, "nota": "la stessa riva da 800 m: senza salti"},
   {"nome": "riva-passo-300", "contorno": "midway_isole", "da": [-7435, 99, -3225], "guarda": [-7600, 0, -3450], "fov": 55, "ora": 17.05, "azimut": 284, "livello": 0.2, "nota": "la stessa riva da 300 m: senza salti"},
-  {"nome": "isoletta-est-al-sole", "contorno": "midway_isole", "da": [6950, 140, -1020], "guarda": [7600, 60, -1400], "fov": 55, "ora": 15.0, "azimut": 284, "livello": 0.2, "nota": "l'isoletta a est col sole alle spalle"},
+  {"nome": "faraglioni-al-sole", "contorno": "midway_isole", "da": [6950, 140, -1020], "guarda": [7600, 60, -1400], "fov": 55, "ora": 15.0, "azimut": 284, "livello": 0.2, "nota": "i faraglioni col sole alle spalle: forma della roccia"},
   {"nome": "riva-vulcano-passo-3000", "contorno": "midway_isole", "da": [-9850, 990, 150], "guarda": [-12150, 0, -1520], "fov": 55, "ora": 17.05, "azimut": 284, "livello": 0.2, "nota": "l'isolotto del vulcano da 3000 m: la costa non salta"},
   {"nome": "riva-vulcano-passo-1200", "contorno": "midway_isole", "da": [-11200, 396, -840], "guarda": [-12150, 0, -1520], "fov": 55, "ora": 17.05, "azimut": 284, "livello": 0.2, "nota": "l'isolotto del vulcano da 1200 m: la costa non salta"},
   {"nome": "riva-vulcano-passo-800", "contorno": "midway_isole", "da": [-11500, 264, -1060], "guarda": [-12150, 0, -1520], "fov": 55, "ora": 17.05, "azimut": 284, "livello": 0.2, "nota": "l'isolotto del vulcano da 800 m: la costa non salta"},
@@ -198,6 +198,5 @@
   {"nome": "erosione-monti-1500", "contorno": "midway_isole", "da": [3463, 840, 8754], "guarda": [4300, 300, 9800], "fov": 55, "ora": 15.5, "azimut": 284, "livello": 0.2, "nota": "creste e solchi: monti da 1500 m"},
   {"nome": "erosione-monti-300", "contorno": "midway_isole", "da": [4133, 505, 9591], "guarda": [4300, 300, 9800], "fov": 55, "ora": 15.5, "azimut": 284, "livello": 0.2, "nota": "creste e solchi: monti da 300 m"},
   {"nome": "erosione-nord-1500", "contorno": "midway_isole", "da": [-10274, 650, -10324], "guarda": [-11250, 110, -11300], "fov": 55, "ora": 15.5, "azimut": 284, "livello": 0.2, "nota": "creste e solchi: nord da 1500 m"},
-  {"nome": "erosione-nord-300", "contorno": "midway_isole", "da": [-11055, 218, -11105], "guarda": [-11250, 110, -11300], "fov": 55, "ora": 15.5, "azimut": 284, "livello": 0.2, "nota": "creste e solchi: nord da 300 m"},
-  {"nome": "vulcano-pendio", "contorno": "midway_isole", "da": [-14050, 520, -1050], "guarda": [-14450, 380, -1500], "fov": 60, "ora": 12.0, "livello": 0.2, "nota": "il fianco del vulcano da vicino: nessun sasso a mezz'aria"}
+  {"nome": "erosione-nord-300", "contorno": "midway_isole", "da": [-11055, 218, -11105], "guarda": [-11250, 110, -11300], "fov": 55, "ora": 15.5, "azimut": 284, "livello": 0.2, "nota": "creste e solchi: nord da 300 m"}
 ]

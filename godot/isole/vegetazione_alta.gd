@@ -37,6 +37,8 @@ const ALTRI_TONI := Color(1.0, 1.0, 0.95)
 ## sul telefono e nel browser una cella con più piante di così (la giungla di Munda, i cocchi di Tarawa) ha solo il modello medio, e
 ## solo da vicino: in un bosco così fitto la pianta intera non si distingue, e da sola valeva mezzo milione di triangoli
 const CELLA_FITTA := 100
+## i sassi (blocchi di `piante.glb`) si vedono fin qui, in parte del raggio degli alberi
+const SASSI_VICINO := 0.6
 ## due rumori a seme fisso, uguali su ogni dispositivo: quanto è fitto (0..2 volte il normale) e quanto sono alte le piante, a chiazze
 ## di qualche decina di metri. Senza, ogni bosco e ogni palmeto erano un tappeto con gli alberi tutti della stessa altezza
 const SEME_FITTEZZA := 1942
@@ -121,7 +123,7 @@ func prepara(quota: Callable) -> void:
 			[&"cesp-media", Color("#4b5a2e"), 0.9, 0.7, 0.3], [&"palma", Color("#5a6e30"), 0.6, 8.0, 1.0],
 			[&"palma-media", Color("#5a6e30"), 0.6, 8.0, 1.0], [&"palma-lontana", Color("#5a6e30"), 0.6, 8.0, 0.0],
 			[&"albero-lontano", Color("#46552a"), 0.9, 6.0, 0.0], [&"canna", Color.WHITE, 0.0, 0.3, 0.7],
-			[&"kunai", Color.WHITE, 0.0, 0.3, 1.0]]:
+			[&"kunai", Color.WHITE, 0.0, 0.3, 1.0], [&"roccia-media", Color("#9b927f"), 0.55, 1.0, 0.0]]:
 		var s := ShaderMaterial.new()
 		s.shader = load("res://isole/pianta.gdshader")
 		s.set_shader_parameter(&"foto", foto[v[0]])
@@ -543,7 +545,7 @@ func altezza_qui(x: float, z: float) -> float:
 
 ## posti e misure di tutte le piante di una cella: nome della maglia -> [posizione, giro, larghezza, altezza, tono]
 func piante_della_cella(c: Vector2i) -> Dictionary[StringName, Array]:
-	var uscita: Dictionary[StringName, Array] = {&"canna": [], &"kunai": [], &"albero": [], &"cesp-media": [], &"palma": []}
+	var uscita: Dictionary[StringName, Array] = {&"canna": [], &"kunai": [], &"albero": [], &"cesp-media": [], &"palma": [], &"roccia-media": []}
 	var mezzo := Vector2(c.x + 0.5, c.y + 0.5) * CELLA
 	var area: Dictionary = _area_di(mezzo)
 	if area.is_empty():
@@ -601,6 +603,10 @@ func piante_della_cella(c: Vector2i) -> Dictionary[StringName, Array]:
 						var h: float = altezza_qui(x, z)
 						for k: int in 4:
 							_metti(uscita[&"kunai"], caso, x, z, passo, 2.4, 3.6, 0.9 * h, 1.6 * h)
+				Cosa.ROCCE:
+					for k: int in 2:
+						if caso.randf() < 0.45:
+							_metti(uscita[&"roccia-media"], caso, x, z, passo, 0.35, 1.5, 0.25, 1.3)
 	# lontano di alberi se ne disegna una parte sola: mescolati, se no manca sempre il fondo della cella e si vedono strisce
 	var alberi: Array = uscita[&"albero"]
 	for i: int in range(alberi.size() - 1, 0, -1):
@@ -654,6 +660,7 @@ func _fai(c: Vector2i) -> Node3D:
 		_fotografie(foto, quale, c, suolo, specie[3], piante[specie[0]], media)
 		quale += 1
 	_gruppo(nodo, &"cesp-media", piante[&"cesp-media"], 0.0, float(_scelta[1]) * 0.7 + margine, false)
+	_gruppo(nodo, &"roccia-media", piante[&"roccia-media"], 0.0, float(_scelta[1]) * SASSI_VICINO + margine, false)
 	add_child(nodo)
 	if not ((foto[0] as PackedFloat32Array).is_empty() and (foto[1] as PackedFloat32Array).is_empty()):
 		_foto_celle[c] = foto
@@ -662,7 +669,7 @@ func _fai(c: Vector2i) -> Node3D:
 
 
 func _tono(nome: StringName) -> Color:
-	return TONI.get(nome, ALTRI_TONI if nome in [&"palma", &"palma-media", &"palma-lontana"] else ALTRI_TONI * tono_foresta)
+	return TONI.get(nome, ALTRI_TONI if nome in [&"palma", &"palma-media", &"palma-lontana", &"roccia-media"] else ALTRI_TONI * tono_foresta)
 
 
 static func _blocco(c: Vector2i) -> Vector2i:

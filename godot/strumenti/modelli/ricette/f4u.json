@@ -2856,6 +2856,5 @@
   {"scatola": [[5.7, 6.1], [-0.42, -0.04], [0.4, 1.4]], "verso": [-1, 0, 0], "nodi": ["Corpo"], "fai": "vernicia", "colore": "#0C0F13", "ruvido": 1.0},
   {"scatola": [[-6.1, -3.3], [-0.42, -0.04], [0.4, 0.85]], "verso": [0, 0, 1], "nodi": ["Corpo"], "fai": "vernicia", "colore": "#0C0F13", "ruvido": 1.0},
   {"scatola": [[-6.1, -5.7], [-0.42, -0.04], [0.4, 1.4]], "verso": [1, 0, 0], "nodi": ["Corpo"], "fai": "vernicia", "colore": "#0C0F13", "ruvido": 1.0}
- ],
- "rivesti": {"centine": 0.62, "corde": [0.14, 0.34, 0.58, 0.76], "tela": ["Alettone", "Equilibratore", "Timone"], "togli_scaglie": true, "tono": 0.55, "giunto": 0.55, "sole": 0.6, "sporco": 0.6, "consumo": 0.4, "mezza": 0.72, "alta": 1.05, "coda_z": 4.3, "asse": [[-2.8, 0.02], [-0.7, 0.1], [1.3, 0.4], [3.3, 0.38], [6.9, 0.4]], "ordinate": 0.68, "correnti": 10, "fumo": [{"da": [0.55, -0.42, -1.25], "lungo": 2.6, "largo": 0.2, "spesso": 0.22, "forza": 0.6}], "passi": [{"x": [0.7, 1.4], "z": [-0.4, 1.4], "quanto": 0.12}]}
+ ]
 }

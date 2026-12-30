@@ -250,6 +250,5 @@
    "occhi": [[0, 1.2, -0.17]], "mitragliere": [[0, 1.05, 2.55]]
   },
   "da_rifare": ["Il mitragliere e il radiotelegrafista non ci sono ancora.", "I portelli della stiva restano chiusi: il siluro si stacca da «carichi» 0, sotto la pancia."]
- },
- "rivesti": {"centine": 0.75, "corde": [0.14, 0.34, 0.58, 0.76], "tela": ["Alettone", "Equilibratore", "Timone"], "togli_scaglie": true, "tono": 0.55, "giunto": 0.55, "sole": 0.6, "sporco": 0.6, "consumo": 0.4, "mezza": 0.8, "alta": 1.4, "coda_z": 5.2, "asse": [[-4, 0.0], [0, 0.15], [4, 0.2], [8.4, 0.4]], "ordinate": 0.8, "correnti": 12, "non_vernice": ["#D9A92F", "#2C2F32"], "fumo": [{"da": [0.85, -0.4, -2.05], "lungo": 3.0, "largo": 0.22, "spesso": 0.22, "forza": 0.6}], "passi": [{"x": [0.8, 1.5], "z": [-0.8, 1.4], "quanto": 0.1}]}
+ }
 }
