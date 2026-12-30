@@ -55,10 +55,9 @@ const SCOSSA_ATTACCO: float = 8.0
 const COLPO_SCHERMO: float = 0.004           ## frazione dell'altezza dello schermo a colpo pieno (390 punti di iPhone: 1,6)
 const COLPO_OGNI: float = 1.2                 ## s: Davide, 25/12, «ancora troppa vibrazione»: una scossetta ogni tanto, mai un tremito continuo
 const COLPO_DURA: float = 0.3                ## secondi
-## decollo e atterraggio: la camera scende e si mette un poco di lato, a sinistra (l'isola delle portaerei è a destra), così si vedono le
-## ruote che toccano, il fumo, la coda e i flap. In volo, e appena si spara, torna quella di sempre
+## decollo e atterraggio: la camera scende, restando dritta dietro, così si vedono le ruote che toccano, il fumo e la coda. In volo, e
+## appena si spara, torna quella di sempre
 const TERRA_SU: float = 0.55                  ## quanta parte dell'altezza di sempre
-const TERRA_LATO: float = 0.24                ## rad attorno all'aereo (14 gradi)
 const TERRA_ENTRA: float = 1.1                ## 1/s
 const TERRA_BASSO: float = 35.0               ## m sul suolo o sul mare: sotto, col carrello fuori, si sta atterrando
 const TERRA_PIANO: float = 72.0               ## m/s
@@ -285,6 +284,8 @@ func _camera_scelta(delta: float) -> Vector3:
 		_alla_postazione(t, posti, delta)
 		return Vector3.INF
 	_mira_posto = Vector3.ZERO
+	if _posto_vestito != 0 and is_instance_valid(soggetto) and soggetto is VistaAereo:
+		(soggetto as VistaAereo).arma_in_mano("")
 	_posto_vestito = 0
 	var v: Vista = Vista.INDIETRO if _indietro else vista
 	_soggettiva(v == Vista.CABINA)
@@ -462,11 +463,6 @@ func _da_dietro(t: Transform3D, delta: float) -> void:
 	su *= scala.y
 	var giu: float = Inquadratura.giu(lontana, su, tan(deg_to_rad(camera.fov) * 0.5))
 	var mira: Vector3 = t.origin + avanti * Inquadratura.MIRA - _su * (tan(giu) * (lontana + Inquadratura.MIRA) - su)
-	if basso > 0.0:
-		var di_lato: Basis = Basis(_su, -TERRA_LATO * basso)
-		posto = t.origin + di_lato * (posto - t.origin)
-		mira = t.origin + di_lato * (mira - t.origin)
-		posto.y = maxf(posto.y, _suolo(posto) + SOPRA_SUOLO)
 	# da sé la camera non si gira mai: solo il dito libero (o V e le frecce), che la porta attorno all'aereo, poi torna dietro
 	if sguardo != Vector2.ZERO:
 		var giro: Basis = Basis(_su, -sguardo.x) * Basis(avanti.cross(_su).normalized(), sguardo.y)
@@ -568,6 +564,9 @@ func _alla_postazione(t: Transform3D, posti: Object, delta: float) -> void:
 	if _posto_vestito != int(posti.get(&"attivo")):
 		_posto_vestito = int(posti.get(&"attivo"))
 		_centro_posto = t.affine_inverse() * occhio
+		if soggetto is VistaAereo and io.danni != null:
+			var nome: String = String((io.danni.get(&"armamento").get(&"torrette") as Array)[torretta].get(&"nome")) if torretta >= 0 else ""
+			(soggetto as VistaAereo).arma_in_mano(nome, occhio)
 	_soggettiva(true, _centro_posto)
 
 

@@ -2107,5 +2107,7 @@
   "fonti": {
    "misure": "Apertura 15,85 m, lunghezza 11,53 m (P-38J)"
   }
- }
+ },
+ "ritocchi_pelle": [{"fai": "cima", "nodi": ["Timone"], "scatola": [[2.3, 2.56], [0.9, 1.1], [6.8, 7.4]], "alto": 0.957, "specchio": true}],
+ "rivesti": {"centine": 0.62, "corde": [0.14, 0.34, 0.58, 0.76], "tela": [], "togli_scaglie": true, "tono": 0.55, "giunto": 0.55, "sole": 0.6, "sporco": 0.6, "consumo": 0.45, "mezza": 0.62, "alta": 0.95, "coda_z": 5.4, "asse": [[-3.8, -0.25], [0, -0.25], [4.5, -0.2], [5.4, 9.0], [7.7, 9.0]], "ordinate": 0.7, "correnti": 10, "gondole": [{"x": 2.43, "y": 0.0, "raggio": 0.62, "z": [-2.3, 7.0]}], "ordinate_gondole": 0.7, "fumo": [{"da": [2.43, 0.32, 1.45], "lungo": 3.2, "largo": 0.17, "spesso": 0.3, "forza": 0.6}], "passi": [{"x": [0.6, 1.4], "z": [-0.5, 1.0], "quanto": 0.12}]}
 }

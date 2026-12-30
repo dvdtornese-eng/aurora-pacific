@@ -1,5 +1,6 @@
 {
  "id": "b25",
+ "rivestito": true,
  "categoria": "aereo",
  "nome": "North American B-25C Mitchell",
  "versione": 2,
@@ -210,11 +211,11 @@
   null,
   [
    0.3,
-   0.45
+   0.75
   ],
   [
-   0.16,
-   0.2,
+   0.18,
+   0.0,
    0.0,
    0.35
   ]

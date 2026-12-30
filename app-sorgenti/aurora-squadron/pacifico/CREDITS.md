@@ -258,6 +258,7 @@ gli originali, uno per riga, sono in `docs/godot/g1/interfaccia/licenze-audio.cs
 | Risorsa | Origine | Licenza |
 |---|---|---|
 | Motori, armi, contraerea, colpi a segno, scoppi, metallo, navi, sirena, vento e mare (47 registrazioni) | USC Optical Sound Effects Library, su Internet Archive — tagliate, filtrate, chiuse ad anello, mescolate | CC0 1.0 |
+| Carrello di chi gioca, meccanica e blocco (`carrello_moto`, `carrello_blocco`, 30/12) | USC Optical Sound Effects Library, su Internet Archive (digitalizzazione di Craig Smith): periscopio di sottomarino, motorini, motore da cantiere, sportelli di ascensore, serratura — tagliati, filtrati, abbassati di tono, mescolati | CC0 1.0 |
 | «Heroic Age», «The Escalation», «Five Armies», «For the Fallen» | Kevin MacLeod (https://incompetech.com) — tagliati, volume, anelli | CC BY 4.0, credito nel gioco |
 | «Americana», «Thaxted» | Kevin MacLeod, i file già elencati sopra — tagliati | CC BY 4.0, credito nel gioco |
 | Restano: clic dei menu, squelch e fruscio della radio; la musica hawaiana della radio di Honolulu | Sintetizzati da `prepara_suoni.py` (melodia composta per questo gioco) | Nostri |
@@ -353,3 +354,8 @@ Vampate, colpi e fumo ritagliati (`godot/strumenti/effetti/ritaglia-sparo.py`) d
 ## Gioco Godot: caratteri dei menu (29/12)
 
 - Barlow Condensed 800 e 900 corsivi (titoli, carte e tasti dei menu), oltre ai 500 e 600 dritti: The Barlow Project Authors, SIL Open Font License 1.1, da Fontsource (`godot/interfaccia/tema/font/`, licenza in `LICENZA-barlow-condensed.txt`).
+
+## Gioco Godot: armi dei mitraglieri (30/12, `godot/mezzi/armi/`)
+
+- Browning M2 .50: «M2 Browning (Low-Poly)» di **GoldbergR**, CC BY 4.0, https://sketchfab.com/3d-models/m2-browning-low-poly-b3ccf9641d474e7fa928cce6dcfc30ae (file preso dalla copia di get3dmodels.com). Modificato: senza canna lunga, alleggerito, scalato, materiali nuovi.
+- Type 92 (tipo Lewis) da aereo: «Type 92 (Lewis) aircraft machine gun» di **everlasting17th** (everlastinggrey), CC BY 4.0, https://sketchfab.com/3d-models/16fa605f24334ff3803a73a5e984d6d8 (file preso dalla raccolta Objaverse). Modificato: senza canna, alleggerito, texture a 512 px, scalato.

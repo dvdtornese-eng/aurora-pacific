@@ -1,5 +1,6 @@
 {
  "id": "b6n",
+ "rivestito": true,
  "categoria": "aereo",
  "nome": "Nakajima B6N2 «Jill»",
  "versione": 1,
@@ -168,7 +169,8 @@
  "torrette_occhi": [
   [
    0.08,
-   -0.1
+   -0.1,
+   -0.08
   ]
  ]
 }

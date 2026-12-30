@@ -2,6 +2,7 @@ extends Node3D
 ## Che cosa vede chi gioca da ogni torretta, aereo per aereo, senza la partita: un colpo d'occhio dopo aver cambiato un modello.
 ##   SCENA=res://prove/modelli/foto_postazioni.tscn strumenti/mondo/scatta.sh --res 422x195 --profilo=web --tipo=pb4y,b25 --foto=CARTELLA
 ##   --versi=x,y,z;x,y,z   invece della direzione di sempre, una foto per ognuna (foto numerate)
+##   --vesti   l'aereo vestito da dentro attorno all'occhio e l'arma in mano, come nel gioco quando ci si siede
 
 ## dove si guarda di solito da quel posto (assi dell'aereo): x destra, y alto, -z avanti
 const GUARDA: Dictionary[String, Vector3] = {"dorsale": Vector3(0.3, 0.22, 0.93), "dorsale_2": Vector3(0.3, 0.3, 0.9), "muso": Vector3(0.12, 0.05, -1.0),
@@ -68,6 +69,9 @@ func _ready() -> void:
 				if not occhio.is_finite():
 					occhio = v.global_transform * Sagome._v(x["occhi"])
 				camera.look_at_from_position(occhio, occhio + dove * 100.0, Vector3.UP)
+				if _opzioni.has("vesti"):
+					v.abitacolo(true, v.global_transform.affine_inverse() * occhio)
+					v.arma_in_mano(String(x["torretta"]), occhio)
 				for i: int in 3:
 					await get_tree().process_frame
 				await RenderingServer.frame_post_draw

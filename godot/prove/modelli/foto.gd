@@ -9,7 +9,7 @@ extends Node3D
 ##   --posto=coda [--dal=5]: dai tanti secondi chi gioca si mette a quella postazione (col dito: lo sparo è automatico)
 ##   --corre=20: quanti secondi si vedono scorrere prima di ogni foto (se no 2). Il fumo di navi e fabbriche ci mette un po' a salire
 ##   --scala=0.67 cambia la risoluzione del 3D a volo cominciato, come fa Risoluzione quando la scheda grafica non ce la fa
-##   --guarda=hangar,comando[,flak,jeep…] [--da=200 --su=60 --giro=225]  invece della camera di gioco: i bersagli a terra e le navi di quella
+##   --guarda=hangar,comando[,flak,jeep…] [--da=200 --su=60 --giro=225]  invece della camera di gioco: i bersagli a terra, le navi e gli aerei di quella
 ##   missione, uno per foto, da quella distanza, altezza e direzione (gradi bussola, da dove si guarda)
 ##   --sotto-tiro: con --guarda, chi gioca sta fermo lì da dove si guarda e la nave gli spara; --scatti=6: sei foto di fila
 ## Altre opzioni: --livrea=… --solo=cielo (senza mare) --attesa=N fotogrammi.
@@ -151,7 +151,10 @@ func _guarda(scena: ScenaVolo, b: Battaglia, quando: String) -> void:
 	for id: String in _opzioni["guarda"].split(","):
 		var in_marcia: Array[Mezzo] = b.altri.filter(func(m: Mezzo) -> bool: return m.vivo and m.tipo == StringName(id) and m.vel.length() > 2.0)
 		var pezzi: Array[Batteria] = b.batterie.filter(func(x: Batteria) -> bool: return x.vivo and x.a_bordo == null and x.arma == StringName(id) and x.squadra != b.giocatore.squadra)
-		if not pezzi.is_empty():                           # il nome di un'arma di terra: la prima postazione nemica che ce l'ha
+		var in_volo: Array[Aereo] = b.aerei.filter(func(x: Aereo) -> bool: return x.vivo and x != b.giocatore and x.tipo in id.split("+"))
+		if not in_volo.is_empty():                         # il nome di un aereo (b17+b29: uno di questi): il primo in volo, e la camera gli sta accanto
+			ferma.dove = in_volo[0].pos
+		elif not pezzi.is_empty():                           # il nome di un'arma di terra: la prima postazione nemica che ce l'ha
 			ferma.dove = pezzi[0].pos
 		elif not in_marcia.is_empty():                     # il nome di un tipo di mezzo a terra: il primo che si muove
 			ferma.dove = in_marcia[0].pos
@@ -160,6 +163,8 @@ func _guarda(scena: ScenaVolo, b: Battaglia, quando: String) -> void:
 		scena.regia.proietta(ferma)
 		for scatto: int in int(_opzioni.get("scatti", "1")):
 			for i: int in int(_opzioni.get("attesa", "12")):
+				if not in_volo.is_empty():
+					ferma.dove = in_volo[0].pos
 				if _opzioni.has("sotto-tiro"):            # chi gioca sta poco sotto la camera: il fuoco viene verso chi guarda
 					b.giocatore.metti(ferma.dove + ferma.da * 0.98 + Vector3.DOWN * 12.0, -Vector3(ferma.da.x, ferma.da.y if _opzioni.has("picchiata") else 0.0, ferma.da.z), 110.0)      # --picchiata: scende verso ciò che si guarda
 					if b.giocatore.modello is VoloArcade:

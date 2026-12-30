@@ -93,8 +93,32 @@ func prova_i_colpi_partono_dalle_canne() -> void:
 	verifica(contate[0] > 30, "solo %d postazioni misurate" % contate[0])
 
 
-## dal posto si vede il mirino, sgombro per un metro e mezzo, e si vedono le canne da cui partono i colpi, in più direzioni di mira
+## le canne disegnate vanno nella direzione dei colpi (il -Z del loro perno): lo dicono gli spigoli lunghi che partono dalla bocca
+func prova_le_canne_vanno_come_i_colpi() -> void:
+	_ogni_posto(func(id: String, _a: Aereo, _v: VistaAereo, t: Armi.Torretta, _torretta: Node3D, canne: MeshInstance3D, _h: Prova) -> void:
+		var tri: PackedVector3Array = canne.mesh.get_faces()
+		for p: Vector3 in _punte(canne):
+			var somma: Vector3 = Vector3.ZERO
+			var facce: Dictionary = {}                 # quelle che toccano la bocca: un cartoncino ne ha due, un tubo almeno tre lati
+			for i: int in tri.size():
+				if tri[i].z - p.z < 0.02 and Vector2(tri[i].x - p.x, tri[i].y - p.y).length() < 0.05:
+					facce[floori(i / 3.0)] = true
+				if absf(tri[i].z - p.z) > 0.05 or Vector2(tri[i].x - p.x, tri[i].y - p.y).length() > 0.07:
+					continue
+				for j: int in [1, 2]:
+					var lato: Vector3 = tri[i] - tri[i - i % 3 + (i % 3 + j) % 3]
+					if lato.length() > 0.12 and -lato.z / lato.length() > 0.7:
+						somma += lato
+			verifica(facce.size() >= 3, "%s «%s»: la canna è un cartoncino (%d facce alla bocca)" % [id, t.nome, facce.size()])
+			if somma != Vector3.ZERO:
+				var scarto: float = rad_to_deg(acos(clampf(-somma.normalized().z, -1.0, 1.0)))
+				verifica(scarto < 6.0, "%s «%s»: la canna va a %.0f gradi dai colpi" % [id, t.nome, scarto]))
+
+
+## dal posto si vede il mirino, sgombro per un metro e mezzo, e si vedono le canne da cui partono i colpi, in più direzioni di mira,
+## anche con l'arma vera in mano (dappertutto, tranne ai cannoni e a due canne corte del Ki-21)
 func prova_dal_posto_mirino_e_canne_si_vedono() -> void:
+	var armati: Array[int] = [0]
 	_ogni_posto(func(id: String, a: Aereo, v: VistaAereo, t: Armi.Torretta, _torretta: Node3D, _canne: MeshInstance3D, aiuto: Prova) -> void:
 		var lato: Vector3 = t.asse.cross(Vector3.UP if absf(t.asse.y) < 0.9 else Vector3.RIGHT).normalized()
 		var mire: Array[Vector3] = [t.asse, t.asse + lato * 0.5, t.asse - lato * 0.5, t.asse + Vector3.UP * 0.5, t.asse - Vector3.UP * 0.25]
@@ -108,6 +132,9 @@ func prova_dal_posto_mirino_e_canne_si_vedono() -> void:
 			aiuto.call("_ferma", v)
 			var dentro: Transform3D = v.global_transform.affine_inverse()
 			var occhio: Vector3 = dentro * v.occhio_alle_canne(t.nome, t.verso)
+			if voluto == mire[0]:                   # l'arma si monta sedendosi, e poi gira con le canne
+				v.arma_in_mano(t.nome, v.global_transform * occhio)
+				armati[0] += int(not (v.get(&"_armi_mano") as Array).is_empty())
 			var campo: CampoVisivo = CampoVisivo.new(v, false)
 			var destra: Vector3 = d.cross(Vector3.UP).normalized()
 			var su: Vector3 = destra.cross(d).normalized()
@@ -122,6 +149,7 @@ func prova_dal_posto_mirino_e_canne_si_vedono() -> void:
 				viste = viste or (avanti > 0.1 and absf(q.dot(destra)) < avanti * 1.1 and absf(q.dot(su)) < avanti * 0.53)
 			verifica(viste, "%s «%s» mirando %s: le canne non si vedono" % [id, t.nome, d])
 		t.verso = Vector3.ZERO)
+	verifica(armati[0] >= 40, "solo %d postazioni con l'arma in mano" % armati[0])
 
 
 ## dove vanno i colpi delle armi fisse visti dalla cabina: il punto dove si incrociano e, per ogni bocca, il colpo a cento metri

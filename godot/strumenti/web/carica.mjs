@@ -64,12 +64,12 @@ function cartella(radice) {
 
 // Il server è lontano e aprire un collegamento costa qualche secondo: se ne tengono aperti al più INSIEME e ci passa tutto. Con curl no: in FTP
 // cifrato ne apre uno nuovo per ogni file (29/12: 100-150 secondi di passo per pochi MB)
-function ftp({ FTP_SERVER, UTENTE, CHIAVE, CARTELLA_SITO }) {
+function ftp({ FTP_SERVER, UTENTE, CHIAVE, CARTELLA_SITO, ALTRA_MACCHINA }, { pausa } = {}) {
   if (!FTP_SERVER || !UTENTE || !CHIAVE || !CARTELLA_SITO) throw new Error('mancano i dati FTP');
   const [host, porta] = FTP_SERVER.split(':');
   const radice = CARTELLA_SITO.replace(/^\/+/, '');
   const aperti = [];   // un posto per collegamento
-  let giro = 0;
+  let giro = 0, collegato = false;
   async function apri() {
     const { Client } = await import('basic-ftp');
     const c = new Client(30000);
@@ -77,11 +77,15 @@ function ftp({ FTP_SERVER, UTENTE, CHIAVE, CARTELLA_SITO }) {
       await c.access({ host, port: Number(porta) || 21, user: UTENTE, password: CHIAVE, secure: true, secureOptions: { rejectUnauthorized: false } });
       await c.cd(radice);   // la cartella del gioco deve esserci: da qui le vie sono tutte relative
     } catch (e) { c.close(); e.message = 'il collegamento non si apre: ' + e.message; throw e; }
+    collegato = true;
     return c;
   }
   const chiudi = (i) => { aperti[i]?.close(); aperti[i] = null; };
   /** fa una cosa sul collegamento i; se va male lo riapre e riprova */
-  const su = (i, fai, volte) => insisti(async () => { aperti[i] ||= await apri(); return fai(aperti[i]); }, { volte, nome: `collegamento ${i + 1}`, dopo: () => chiudi(i) });
+  // Se il server non ha mai risposto, niente è stato toccato: l'errore porta «muto» (uscita 3). Ad alcune macchine di GitHub non risponde proprio:
+  // se ce n'è un'altra da provare (ALTRA_MACCHINA=si) si insiste poco
+  const su = (i, fai, volte = !collegato && ALTRA_MACCHINA === 'si' ? 2 : undefined) => insisti(async () => { aperti[i] ||= await apri(); return fai(aperti[i]); },
+    { volte, pausa, nome: `collegamento ${i + 1}`, dopo: () => chiudi(i) }).catch((e) => { e.muto = !collegato && e.code !== 530 && e.code !== 550; throw e; });
   const scarica = async (c, f) => {
     const pezzi = [];
     await c.downloadTo(new Writable({ write(pezzo, _, fatto) { pezzi.push(pezzo); fatto(); } }), f);
@@ -312,7 +316,7 @@ if (process.argv[1] && path.basename(process.argv[1]) === 'carica.mjs') {
     }
   } catch (e) {
     console.error('CARICA: FAIL · ' + pulito(e.message));
-    process.exit(1);
+    process.exit(e.muto ? 3 : 1);
   }
   sito.chiudi();
 }
