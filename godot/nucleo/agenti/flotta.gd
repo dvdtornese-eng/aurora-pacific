@@ -355,14 +355,7 @@ func _accanto(b: Battaglia, p: Plancia, n: Nave, v: Dictionary) -> void:
 	if not acque.acqua(posto):
 		posto = capo.pos - f * (400.0 + 350.0 * p.posto)
 	p.tappa = _di[capo.nome].tappa
-	if capo.nodi_ordinati <= 0.0:
-		# la guida è ferma a sbarcare: si va al posto (non oltre: davanti c'è la riva) a velocità che lascia virare e lì ci si ferma.
-		# A 4 nodi, con la prua dall'altra parte, la Kuroshio scivolava per tre minuti fin sulla secca (30/12)
-		n.nodi_ordinati = GIRO_NODI if Compiti.piano(posto, n.pos) > ARRIVATA else 0.0
-		_verso(b, p, n, posto)
-		return
-	var svelta: float = capo.nodi_ordinati + 9.0
-	n.nodi_ordinati = clampf(capo.nodi_ordinati + (posto - n.pos).dot(f) * 0.02, 4.0 if _dritta(n) else minf(GIRO_NODI, svelta), svelta)
+	n.nodi_ordinati = clampf(capo.nodi_ordinati + (posto - n.pos).dot(f) * 0.02, 4.0, capo.nodi_ordinati + 9.0)
 	_verso(b, p, n, posto + f * 900.0)
 
 

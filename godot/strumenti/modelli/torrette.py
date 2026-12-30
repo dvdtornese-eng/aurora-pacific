@@ -26,7 +26,6 @@ torrette.json, per aereo, una voce per postazione (misure in metri nel sistema d
   copia        {"scatole", "perno", "riposo", "da": altro aereo, "scala", "uv": [u,v] punto scuro della texture di arrivo}
   tubi         come copia: la canna vera da mettere dove il modello ha solo un triangolo (vedi tubi())
   raddrizza    true se nel modello la canna è storta rispetto a «riposo» (vedi raddrizza())
-A parte, «_mirini»: per aereo, le scatole del mirino disegnato nel modello, da togliere (il gioco monta il collimatore).
 """
 import json
 import math
@@ -364,39 +363,9 @@ def triangoli(g):
     return sum(len(g.valori[p['indices']]) // 3 for x in g.j['nodes'] if 'mesh' in x for p in g.j['meshes'][x['mesh']]['primitives'])
 
 
-def togli_mirini(glb, scatole, scrivi_scheda=True):
-    """via dal Corpo e dal Vetro i mirini disegnati nel modello: al loro posto il gioco monta il collimatore"""
-    g = Glb(glb)
-    tolti = 0
-    for nome in ('Corpo', 'Vetro'):
-        if not g.nodo(nome):
-            continue
-        prim = g.primitive(nome)
-        scelti, n = prendi(prim, isole(prim), scatole, set())
-        if not n:
-            continue
-        via = [{tuple(p['idx'][t:t + 3]) for t in range(0, len(p['idx']), 3)} for p in scelti]
-        g.nodo(nome)['mesh'] = g.mesh(nome, [dict(p, idx=[x for t in range(0, len(p['idx']), 3) if tuple(p['idx'][t:t + 3]) not in via[k]
-                                                         for x in p['idx'][t:t + 3]]) for k, p in enumerate(prim)])
-        tolti += n
-    if not tolti:
-        return
-    g.scrivi(glb)
-    scheda = Path(glb).with_name('scheda.json')
-    if scrivi_scheda and scheda.exists():
-        testo = scheda.read_text()
-        d = json.loads(testo)
-        d['triangoli']['vicino'] = triangoli(Glb(glb))
-        scheda.write_text(json.dumps(d, ensure_ascii=False, indent=1) + ('\n' if testo.endswith('\n') else ''))
-    print(f'{Path(glb).stem}: tolti {tolti} pezzi del mirino di prima')
-
-
 def applica(glb, tipo, elenco=False, scrivi_scheda=True):
     """lavora sul .glb dato; torna i nomi delle postazioni in ordine di nodo"""
     tutte = json.loads((QUI / 'torrette.json').read_text())
-    scatole = tutte.get('_mirini', {}).get(tipo)
-    if scatole and not elenco:
-        togli_mirini(glb, scatole, scrivi_scheda)
     voci = tutte.get(tipo)
     if not voci:
         return []
@@ -481,7 +450,7 @@ def _scheda(glb, g, voci):
 def main():
     arg = [a for a in sys.argv[1:] if not a.startswith('-')]
     tutte = json.loads((QUI / 'torrette.json').read_text())
-    for tipo in arg or sorted({k for k in tutte if not k.startswith('_')} | set(tutte.get('_mirini', {}))):
+    for tipo in arg or [k for k in tutte if not k.startswith('_')]:
         applica(AEREI / tipo / f'{tipo}.glb', tipo, '--elenco' in sys.argv)
 
 

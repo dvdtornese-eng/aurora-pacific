@@ -221,40 +221,23 @@ static func _rotta(b: Battaglia, n: Nave) -> float:
 	var prua: float = Numeri.arcotan2(da.x - n.pos.x, -(da.z - n.pos.z))
 	var poppa: float = _giro(prua + Numeri.PIG)
 	var prima: float = prua if absf(_giro(prua - n.rotta)) < absf(_giro(poppa - n.rotta)) else poppa
-	# non si scansa un siluro per finire sulle secche: se da nessuna delle due parti c'è acqua, la rotta libera più vicina a quella ordinata
-	for r: float in [prima, _giro(prima + Numeri.PIG), n.rotta_ordinata] + LIBERA.map(func(s: float) -> float: return _giro(n.rotta_ordinata + s)):
-		if _profondo(b, n, r):
+	for r: float in [prima, _giro(prima + Numeri.PIG)]:      # non si scansa un siluro per finire sulle secche
+		if _profondo(b, n.pos, r):
 			return r
 	return n.rotta_ordinata
 
 
 const SECCA: float = -6.0                ## m di quota del fondo: da qui in su una nave grande tocca
-const GUARDA_SECCA: float = 750.0        ## m d'acqua fonda che si vogliono davanti, finita la virata
-const LIBERA: Array[float] = [0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.4, -2.4]   ## rad
-const PASSO_SECCA: float = 40.0          ## m fra un punto guardato e l'altro
-const PASSI_SECCA: int = 60
+const VERSO_SECCA: Array[float] = [250.0, 500.0, 750.0]   ## m davanti alla prua, dove si guarda il fondo
 
 
-## acqua fonda lungo tutta la strada per mettere la prua a `rotta`: prima l'arco della virata, poi dritto. Guardando solo dritto davanti,
-## chi si girava con una secca di fianco ci passava sopra
-static func _profondo(b: Battaglia, n: Nave, rotta: float) -> bool:
+static func _profondo(b: Battaglia, da: Vector3, rotta: float) -> bool:
 	if not b.mondo.ha_fondale():
 		return true
-	var p: Vector3 = n.pos
-	var prua: float = n.rotta
-	var timone: float = n.timone
-	var passo_s: float = PASSO_SECCA / maxf(n.nodi * NODO, 2.0)
-	var dritto: float = 0.0
-	for k: int in PASSI_SECCA:
-		var manca: float = _giro(rotta - prua)
-		timone = move_toward(timone, clampf(manca / 0.3, -1.0, 1.0), passo_s / TIMONE_S)       # come in `passo`: il timone ci mette un po'
-		prua += timone * PASSO_SECCA / n.raggio_virata()
-		p += _prua(prua) * PASSO_SECCA
+	for m: float in VERSO_SECCA:
+		var p: Vector3 = da + _prua(rotta) * m
 		if b.mondo.fondale(p.x, p.z) > SECCA:
 			return false
-		dritto = dritto + PASSO_SECCA if absf(manca) < 0.2 else 0.0
-		if dritto >= GUARDA_SECCA:
-			break
 	return true
 
 

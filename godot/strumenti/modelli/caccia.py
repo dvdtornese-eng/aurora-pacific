@@ -1,14 +1,12 @@
 """Navi senza ponte di volo (cacciatorpediniere): la chiama prepara_nave.py quando la ricetta non ha «ponte».
 
-La forma è dell'originale di Meshy, o ridisegnata da uno script di rifatti/ (ricetta «rifatto»). Le torri si staccano con un taglio booleano (risolutore MANIFOLD: l'originale è
+La forma è tutta dell'originale di Meshy. Le torri si staccano con un taglio booleano (risolutore MANIFOLD: l'originale è
 chiuso), col perno al centro della barbetta: sotto resta il piano di taglio, chiuso, che si vede solo quando la torre gira.
 Una torre con «copia» («da», «perno» x y z, «scala») è presa da un'altra e posata sul suo «perno» alla quota z[0]: le vecchie si tolgono
 con «sposta» senza «a».
 Un solo materiale, «vernice».
 """
-import importlib
 import json
-import math
 import os
 
 import bmesh
@@ -219,16 +217,6 @@ def a_pezzi(r, file):
 def forma(r, a, lav):
     B.vuota()
     come = r.get('taglio', 'MANIFOLD')
-    if 'rifatto' in r:                                           # nave ridisegnata: lo script in rifatti/ dà scafo e torri già netti
-        scafo, torri = importlib.import_module('rifatti.' + r['rifatto']).costruisci(a.originale)
-        em = B.materiale_emette('originale')
-        for k, o in enumerate([scafo, *torri]):
-            o.data.materials.clear()
-            o.data.materials.append(em)
-            o.data.polygons.foreach_set('material_index', np.zeros(len(o.data.polygons), np.int32))
-            o.name = 'Scafo_alto' if k == 0 else f'Torre_{k}_alto'
-        bpy.context.view_layer.update()
-        return riduci_e_salva(r, a, lav, scafo, torri)
     if 'a_pezzi' in r:
         scafo, alti = a_pezzi(r, a.originale)
         return riduci_e_salva(r, a, lav, scafo, alti)
@@ -306,8 +294,6 @@ def riduci_e_salva(r, a, lav, scafo, alti):
         n.data.foreach_set('value', np.full(len(x.data.polygons), k, np.int32))
         basso.append(x)
     nave = B.fondi(basso, 'Nave')
-    if 'spigolo_vivo' in r:                                      # lamiere: oltre questi gradi lo spigolo resta netto
-        nave.data.set_sharp_from_angle(angle=math.radians(r['spigolo_vivo']))
     nave.data.materials.clear()
     nave.data.materials.append(B.materiale('Nave'))
     B.srotola(nave, a.lato)

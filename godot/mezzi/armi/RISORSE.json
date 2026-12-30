@@ -15,12 +15,6 @@
    "licenza": "cc-by-4.0",
    "prova_licenza": "CC Attribution 4.0 sulla pagina del modello su Sketchfab e nei dati di Objaverse (letti il 30/12)",
    "modifiche": "Modificato: tolte canna, presa di gas e mirino davanti, triangoli ridotti (da 18.045 a 3.050), texture ridotte da 1024 a 512 px e messe accanto al .glb, portato alla misura vera (0,98 m fuori tutto), canna verso -Z, zero davanti al castello"
-  },
-  {
-   "file": "mirino*",
-   "origine": "Collimatori modellati per il gioco da strumenti/modelli/mirino.py, nessun modello di altri",
-   "autore": "progetto Aurora Pacific",
-   "licenza": "propria"
   }
  ]
 }

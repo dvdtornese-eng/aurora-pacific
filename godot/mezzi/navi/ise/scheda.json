@@ -6,19 +6,19 @@
  "veste": "haruna",
  "misure": [
   33.8,
-  59.19,
+  61.41,
   219.6
  ],
  "scatola": [
   [
-   -16.9,
-   -9.72,
-   -109.711
+   -16.886,
+   -9.719,
+   -109.827
   ],
   [
-   16.9,
-   49.466,
-   109.889
+   16.914,
+   51.694,
+   109.773
   ]
  ],
  "scena": "res://mezzi/navi/ise/ise.tscn",
@@ -26,8 +26,8 @@
  "al": "1945-08-15",
  "licenza": "cc0",
  "triangoli": {
-  "vicino": 48359,
-  "lontano": 5798
+  "vicino": 63718,
+  "lontano": 5800
  },
  "texture_px": 4096,
  "uso": "Ise e la gemella Hyuga, dopo i lavori del 1943.",
@@ -41,8 +41,8 @@
    "nome": "Torre_1",
    "centro": [
     0.0,
-    7.648,
-    -48.902
+    8.006,
+    -48.928
    ],
    "guarda": "prua"
   },
@@ -50,8 +50,8 @@
    "nome": "Torre_2",
    "centro": [
     0.0,
-    11.125,
-    -31.846
+    11.644,
+    -31.863
    ],
    "guarda": "prua"
   },
@@ -59,8 +59,8 @@
    "nome": "Torre_3",
    "centro": [
     0.0,
-    10.032,
-    37.466
+    10.501,
+    37.485
    ],
    "guarda": "poppa"
   },
@@ -68,8 +68,8 @@
    "nome": "Torre_4",
    "centro": [
     0.0,
-    5.96,
-    51.269
+    6.238,
+    51.296
    ],
    "guarda": "poppa"
   }
@@ -78,56 +78,51 @@
   "occhi": [
    [
     0.0,
-    37.745,
-    -7.887
+    39.508,
+    -7.892
    ]
   ],
   "fumaiolo": [
    [
     0.0,
-    27.613,
-    7.493
-   ],
-   [
-    0.0,
-    26.024,
-    19.324
+    27.032,
+    9.865
    ]
   ],
   "albero": [
    [
     0.0,
-    48.671,
-    29.972
+    45.746,
+    28.607
    ]
   ],
   "bocche": [
    [
-    -12.008,
-    9.933,
-    1.972
+    -13.115,
+    10.397,
+    1.973
    ],
    [
-    12.008,
-    9.933,
-    1.972
+    13.115,
+    10.397,
+    1.973
    ],
    [
-    -12.008,
-    9.933,
-    17.747
+    -13.115,
+    10.397,
+    17.756
    ],
    [
-    12.008,
-    9.933,
-    17.747
+    13.115,
+    10.397,
+    17.756
    ]
   ]
  },
  "da_rifare": [],
  "fonti": {
+  "servizio": "date di servizio (dal, al): della classe, scritte a memoria [DA VERIFICARE]",
   "misure": "https://en.wikipedia.org/wiki/Ise-class_battleship [misure DA VERIFICARE]",
-  "forma": "ricavata dal modello «haruna» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)",
-  "servizio": "date di servizio (dal, al): della classe, scritte a memoria [DA VERIFICARE]"
+  "forma": "ricavata dal modello «haruna» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"
  }
 }

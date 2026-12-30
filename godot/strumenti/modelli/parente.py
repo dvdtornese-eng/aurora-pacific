@@ -117,7 +117,6 @@ def coperchi(bm, scatola, punti, doghe=None):
                 capi.remove(b)
         asse = [0, 0, 0]
         asse[i] = verso
-        orlo = list(dict.fromkeys(orlo))                        # chiudendo le catene un lato può tornare due volte
         nuove = [f for f in bmesh.ops.triangle_fill(bm, edges=orlo, use_beauty=True, normal=asse)['geom']
                  if isinstance(f, bmesh.types.BMFace)]
         a, b = [k for k in range(3) if k != i]

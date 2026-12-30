@@ -31,10 +31,6 @@ const MODELLI_BY: Array = [
 	["BedoyaCamilo", [["Willys MB Jeep Low Poly", SF + "1320959ea88c445fbe3add44e02411d3"]]],
 	["Celezt", [["North American T-28 Trojan", SF + "north-american-t-28-trojan-edde4f8b63164e4fa1138fde42619234"]]],
 	["jkillgore", [["Shinden fighter airplane", SF + "shinden-fighter-airplane-0265d202c69f4c5d85c79f7d8a7a38cf"]]],
-	["GoldbergR", [["M2 Browning (Low-Poly)", SF + "m2-browning-low-poly-b3ccf9641d474e7fa928cce6dcfc30ae"]]],
-	["JZHU", [["Fletcher", SF + "5cddc3309139413e8c08462c8741b884"]]],
-	["kikuzukikai", [["IJN Destroyer Kikuzuki", SF + "8fbabfa8525f44b185980d26bd3c9475"]]],
-	["everlasting17th", [["Type 92 (Lewis) aircraft machine gun", SF + "16fa605f24334ff3803a73a5e984d6d8"]]],
 ]
 const MAC: String = "https://incompetech.com/music/royalty-free/index.html?isrc="
 const MUSICHE: Array = [["At Launch", MAC + "USUAN1100539"], ["Americana", MAC + "USUAN1200092"],

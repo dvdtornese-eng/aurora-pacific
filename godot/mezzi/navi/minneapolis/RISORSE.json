@@ -5,7 +5,7 @@
    "origine": "Incrociatore classe New Orleans fatto con Meshy sull'account di Davide il 22/12/2026 da una fotografia della USS Astoria (NH 97682, US Navy, pubblico dominio); anteprima 01a29c99-d437-741c-89f2-6938d18012fe, rifinitura 01a29c9c-0bd2-7523-be70-0043df10bd97; originale di 2,11 milioni di triangoli, fuori dal repository",
    "autore": "Davide Tornese, con Meshy",
    "licenza": "meshy",
-   "modifiche": "Blender (strumenti/modelli/rifatti/minneapolis.py): dell'originale restano le linee dello scafo, misurate sezione per sezione; sovrastruttura, fumaioli, alberi, torri, cannoni, mitragliere, catapulte, gru, lance e idrovolanti sono modellati netti sulle misure della classe. Livrea ridipinta (prepara_nave.py e caccia.py)."
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py e caccia.py): misure vere, tolti dai fianchi gli spruzzi diventati aste e i cordoni dell'onda di prua, tre torri staccate con un taglio e rese mobili, livrea ridipinta, riduzione. Sotto ogni torre il taglio resta chiuso da un piano."
   },
   {
    "file": "*.webp",

@@ -4,20 +4,20 @@
  "nome": "Incrociatore classe New Orleans",
  "versione": 1,
  "misure": [
-  18.82,
-  46.36,
-  178.4
+  20.2,
+  46.61,
+  179.24
  ],
  "scatola": [
   [
-   -9.41,
-   -5.86,
-   -89.6
+   -10.166,
+   -5.836,
+   -89.642
   ],
   [
-   9.41,
-   40.504,
-   88.796
+   10.039,
+   40.77,
+   89.596
   ]
  ],
  "scena": "res://mezzi/navi/minneapolis/minneapolis.tscn",
@@ -25,7 +25,7 @@
  "al": "1945-08-15",
  "licenza": "meshy",
  "triangoli": {
-  "vicino": 37081,
+  "vicino": 49300,
   "lontano": 5799
  },
  "texture_px": 4096,
@@ -69,26 +69,26 @@
    [
     0.0,
     25.0,
-    -29.0
+    -28.0
    ]
   ],
   "fumaiolo": [
    [
     0.0,
-    25.5,
-    -10.5
+    25.0,
+    -10.0
    ],
    [
     0.0,
-    24.7,
-    6.0
+    24.0,
+    7.0
    ]
   ],
   "albero": [
    [
     0.0,
     40.0,
-    -17.0
+    -15.0
    ]
   ],
   "bocche": [
@@ -115,14 +115,15 @@
   ]
  },
  "da_rifare": [
-  "L'opera viva è solo abbozzata.",
-  "Le canne girano con la torre ma non si alzano.",
+  "L'opera viva è solo accennata: l'originale finisce alla linea d'acqua.",
+  "I cannoni da 127 e le mitragliere sono fusi con lo scafo: non si muovono.",
+  "Gli idrovolanti sulle catapulte non ci sono.",
   "Il nome e il numero sulla prua non ci sono."
  ],
  "fonti": {
   "misure": "docs/godot/modelli/misure-vere.json, nave-new-orleans: https://en.wikipedia.org/wiki/New_Orleans-class_cruiser (588 ft 2 in, larga 61 ft 9 in, pescaggio 19 ft 5 in)",
   "livrea": "https://shipcamouflage.com/measure_12.htm (Measure 12 del 1942: Sea Blue fino al ponte principale, Ocean Gray sulle sovrastrutture, Haze Gray in alto, Deck Blue sui ponti) [DA VERIFICARE le tinte esatte e la nave per nave]",
-  "torri": "tre torri trinate da 203 mm, due a prua e una a poppa, coi perni di prima",
+  "torri": "posizione presa dal modello di Meshy, tre torri trinate da 203 mm: due a prua e una a poppa",
   "quota_ponte": "7,8 m al ponte principale, presa dalle proporzioni del modello [DA VERIFICARE]"
  }
 }
