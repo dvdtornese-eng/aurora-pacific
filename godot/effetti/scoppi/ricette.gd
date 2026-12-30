@@ -329,6 +329,10 @@ const COLPETTI: Dictionary[StringName, Dictionary] = {
 	&"polverone": {"strati": [
 		{"disegno": "b", "primo": 0.5, "n": 1, "vita": [1.5, 2.4], "r0": [0.9, 1.4], "cresce": 0.7, "r1": [4.2, 6.2], "vel": [3.0, 6.0], "cono": 25.0, "eredita": 0.62, "attrito": 1.1, "spinta": 0.25, "vento": 0.8, "compare": 0.02, "sparisce": 0.2, "tinta": Color("#ab9c7c"), "tinta2": Color("#978a6f"), "opacita": 0.26, "contatto": 0.6, "lontano": 5.0, "angolo": [-3.1, 3.1], "giro": [-0.3, 0.3]},
 	]},
+	# la fumata di un cannone delle portaerei: esce dritta dalla canna, si allarga e il vento la porta via. Resta più piccola della nave
+	&"fumata": {"strati": [
+		{"disegno": "b", "primo": 0.3, "n": 3, "ritardo": [0.02, 0.10], "vita": [2.2, 3.8], "r0": [1.0, 1.7], "cresce": 0.6, "r1": [4.5, 7.0], "vel": [10.0, 30.0], "cono": 11.0, "eredita": 0.4, "attrito": 2.2, "spinta": 0.35, "vento": 1.0, "compare": 0.03, "sparisce": 0.2, "tinta": Color("#8d7f70"), "tinta2": Color("#a89c8e"), "opacita": 0.62, "contatto": 1.0, "angolo": [-3.1, 3.1], "giro": [-0.1, 0.1]},
+	]},
 	&"nebbia_mare": {"strati": [
 		{"disegno": "b", "acqua": true, "primo": 0.72, "n": 1, "vita": [0.9, 1.6], "r0": [1.3, 1.9], "r1": [4.4, 6.4], "vel": [3.0, 6.5], "cono": 25.0, "eredita": 0.68, "attrito": 1.1, "spinta": -0.8, "vento": 1.0, "compare": 0.02, "sparisce": 0.2, "tinta": Color("#f2f6f8"), "opacita": 0.12, "contatto": 0.6, "lontano": 5.0, "angolo": [-3.1, 3.1], "giro": [-0.3, 0.3]},
 	]},
