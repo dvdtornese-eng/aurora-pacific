@@ -24,6 +24,7 @@ torrette.json, per aereo, una voce per postazione (misure in metri nel sistema d
                sporgenza = avanti mirando molto in alto o in basso; chino = giù mirando dalla parte opposta al riposo; salita = su mirando
                quasi a picco. Gli ultimi quattro si possono omettere. Si prova con prove/modelli/foto_postazioni.gd
   copia        {"scatole", "perno", "riposo", "da": altro aereo, "scala", "uv": [u,v] punto scuro della texture di arrivo}
+  raddrizza    true se nel modello la canna è storta rispetto a «riposo» (vedi raddrizza())
 """
 import json
 import math
@@ -282,6 +283,57 @@ def copiate(voce, tipo, prima):
     return out
 
 
+def _ruota(v, da, a):
+    """v girato di quanto porta il verso «da» sul verso «a» (tutti e due lunghi 1)"""
+    k = vettore(da, a)
+    s = math.sqrt(scalare(k, k))
+    if s < 1e-9:
+        return v
+    k, c = per(k, 1.0 / s), scalare(da, a)
+    return piu(piu(per(v, c), per(vettore(k, v), s)), per(k, scalare(k, v) * (1 - c)))
+
+
+def raddrizza(prim, come=True):
+    """canne storte nel modello rispetto al loro «riposo»: girano attorno alla bocca, che resta dov'è, fino al -Z del perno (la linea dei colpi).
+    come = {"castello": verso, "giunto": punto} quando la canna è anche piegata rispetto al castello: prima si allinea a quello."""
+    punti = [v for p in prim for v in p['pos']]
+    davanti = min(v[2] for v in punti)
+    bocca = [v for v in punti if v[2] < davanti + 0.01]
+    bocca = tuple(sum(c) / len(bocca) for c in zip(*bocca))
+    verso = (0.0, 0.0, 0.0)             # gli spigoli lunghi che partono dalla bocca corrono lungo la canna
+    for p in prim:
+        for t in range(0, len(p['idx']), 3):
+            for i in range(3):
+                a = p['pos'][p['idx'][t + i]]
+                if a[2] > davanti + 0.06:
+                    continue
+                for j in (1, 2):
+                    lato = meno(a, p['pos'][p['idx'][t + (i + j) % 3]])
+                    lungo = math.sqrt(scalare(lato, lato))
+                    if lungo > 0.12 and -lato[2] / lungo > 0.7:
+                        verso = piu(verso, lato)
+    verso = unita(verso)
+    avanti = (0.0, 0.0, -1.0)
+    out = []
+    for p in prim:
+        pos, nor = list(p['pos']), list(p['nor'])
+        if come is not True:
+            castello, giunto = unita(come['castello']), tuple(come['giunto'])
+            for i, v in enumerate(pos):
+                if v[2] < giunto[2] - 0.002:
+                    pos[i] = piu(giunto, _ruota(meno(v, giunto), verso, castello))
+                    nor[i] = _ruota(nor[i], verso, castello)
+        out.append(dict(p, pos=pos, nor=nor))
+    if come is not True:
+        punti = [v for p in out for v in p['pos']]
+        davanti = min(v[2] for v in punti)
+        bocca = [v for v in punti if v[2] < davanti + 0.01]
+        bocca = tuple(sum(c) / len(bocca) for c in zip(*bocca))
+        verso = unita(come['castello'])
+    return [dict(p, pos=[piu(bocca, _ruota(meno(v, bocca), verso, avanti)) for v in p['pos']],
+                 nor=[_ruota(v, verso, avanti) for v in p['nor']]) for p in out]
+
+
 def triangoli(g):
     return sum(len(g.valori[p['indices']]) // 3 for x in g.j['nodes'] if 'mesh' in x for p in g.j['meshes'][x['mesh']]['primitives'])
 
@@ -347,6 +399,8 @@ def applica(glb, tipo, elenco=False, scrivi_scheda=True):
             if any(p['idx'] for p in prim):
                 figli.append(nuovo({'name': f'Torretta_{n}_{nome}', 'mesh': g.mesh(f'Torretta_{n}_{nome}', porta(prim, perno, DRITTA))}))
         prim = mesh_copie[n] if n in mesh_copie else porta(f['canne'], f['perno_canne'], f['base'])
+        if f['voce'].get('raddrizza'):
+            prim = raddrizza(prim, f['voce']['raddrizza'])
         figli.append(nuovo({'name': f'Canne_{n}', 'mesh': g.mesh(f'Canne_{n}', prim), 'translation': list(meno(f['perno_canne'], perno)),
                             'rotation': quaternione(f['base'])}))
         scena.append(nuovo({'name': f'Torretta_{n}', 'translation': list(perno), 'children': figli}))

@@ -93,6 +93,24 @@ func prova_i_colpi_partono_dalle_canne() -> void:
 	verifica(contate[0] > 30, "solo %d postazioni misurate" % contate[0])
 
 
+## le canne disegnate vanno nella direzione dei colpi (il -Z del loro perno): lo dicono gli spigoli lunghi che partono dalla bocca
+func prova_le_canne_vanno_come_i_colpi() -> void:
+	_ogni_posto(func(id: String, _a: Aereo, _v: VistaAereo, t: Armi.Torretta, _torretta: Node3D, canne: MeshInstance3D, _h: Prova) -> void:
+		var tri: PackedVector3Array = canne.mesh.get_faces()
+		for p: Vector3 in _punte(canne):
+			var somma: Vector3 = Vector3.ZERO
+			for i: int in tri.size():
+				if absf(tri[i].z - p.z) > 0.05 or Vector2(tri[i].x - p.x, tri[i].y - p.y).length() > 0.07:
+					continue
+				for j: int in [1, 2]:
+					var lato: Vector3 = tri[i] - tri[i - i % 3 + (i % 3 + j) % 3]
+					if lato.length() > 0.12 and -lato.z / lato.length() > 0.7:
+						somma += lato
+			if somma != Vector3.ZERO:
+				var scarto: float = rad_to_deg(acos(clampf(-somma.normalized().z, -1.0, 1.0)))
+				verifica(scarto < 6.0, "%s «%s»: la canna va a %.0f gradi dai colpi" % [id, t.nome, scarto]))
+
+
 ## dal posto si vede il mirino, sgombro per un metro e mezzo, e si vedono le canne da cui partono i colpi, in più direzioni di mira,
 ## anche con l'arma vera in mano (dappertutto, tranne ai cannoni e a due canne corte del Ki-21)
 func prova_dal_posto_mirino_e_canne_si_vedono() -> void:
