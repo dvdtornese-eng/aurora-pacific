@@ -315,8 +315,9 @@ def lancia(P, x, y, z, lung=8.4, larg=2.3):
         P.box(x, y + s * lung, z, z + .4, larg * .8, .3, .04)
 
 
-def seagull(P, x, y, z):
-    """idrovolante SOC sul carrello della catapulta, muso a prua; z = sotto il galleggiante"""
+def seagull(P, x, y, z, piegate=False):
+    """idrovolante SOC sul carrello della catapulta, muso a prua; z = sotto il galleggiante. «piegate»: ali chiuse lungo la
+    fusoliera (i SOC le ripiegavano), così non sporgono dal fianco della nave"""
     zf = z + 2.35                                                # asse della fusoliera
     P.cil((x, y + 2.7, zf), (x, y + 3.45, zf), .66, .66, 14)
     P.cil((x, y + 3.45, zf), (x, y + 3.75, zf), .22, .08, 8)
@@ -325,16 +326,25 @@ def seagull(P, x, y, z):
     P.cil((x, y + .6, zf), (x, y + 2.7, zf), .56, .66, 10)
     P.cil((x, y - 4.1, zf + .25), (x, y + .6, zf), .13, .56, 10)
     P.box(x, y + .35, zf + .45, zf + .9, .7, 1.5, .18)          # abitacolo chiuso
-    for quota, apertura, avanti in ((zf + 1.25, 5.5, 1.25), (zf - .5, 4.9, .85)):
-        P.prisma([(x + apertura - .5, y + avanti + .75), (x - apertura + .5, y + avanti + .75), (x - apertura, y + avanti + .2),
-                  (x - apertura, y + avanti - .55), (x - apertura + .5, y + avanti - .85), (x + apertura - .5, y + avanti - .85),
-                  (x + apertura, y + avanti - .55), (x + apertura, y + avanti + .2)], quota, quota + .14, .03)
-    for s in (-1, 1):
-        P.asta((x + s * 3.7, y + .9, zf - .4), (x + s * 3.9, y + 1.3, zf + 1.3), .06, 4)
-        P.asta((x + s * .45, y + 1.2, zf + .4), (x + s * .75, y + 1.4, zf + 1.3), .06, 4)
-        P.cil((x + s * 4.1, y - .1, z + .85), (x + s * 4.1, y + 1.0, z + .85), .12, .28, 8)
-        P.cil((x + s * 4.1, y + 1.0, z + .85), (x + s * 4.1, y + 1.9, z + .85), .28, .05, 8)
-        P.asta((x + s * 4.1, y + .8, z + 1.0), (x + s * 4.0, y + .9, zf - .42), .06, 4)
+    if piegate:
+        for s in (-1, 1):
+            for quota, avanti in ((zf + 1.25, 1.25), (zf - .5, .85)):
+                P.prisma([(x + s * .75, y + avanti + .2), (x + s * 1.75, y + avanti - .4), (x + s * 1.75, y + avanti - 4.4),
+                          (x + s * .75, y + avanti - 4.9)][::s], quota, quota + .14, .03)
+            P.asta((x + s * 1.3, y - 2.0, zf - .4), (x + s * 1.35, y - 1.8, zf + 1.3), .06, 4)
+            P.asta((x + s * .45, y + 1.2, zf + .4), (x + s * .9, y + .6, zf + 1.3), .06, 4)
+            P.cil((x + s * 1.3, y - 3.2, zf - .9), (x + s * 1.3, y - 1.6, zf - .9), .14, .24, 8)
+    else:
+        for quota, apertura, avanti in ((zf + 1.25, 5.5, 1.25), (zf - .5, 4.9, .85)):
+            P.prisma([(x + apertura - .5, y + avanti + .75), (x - apertura + .5, y + avanti + .75), (x - apertura, y + avanti + .2),
+                      (x - apertura, y + avanti - .55), (x - apertura + .5, y + avanti - .85), (x + apertura - .5, y + avanti - .85),
+                      (x + apertura, y + avanti - .55), (x + apertura, y + avanti + .2)], quota, quota + .14, .03)
+        for s in (-1, 1):
+            P.asta((x + s * 3.7, y + .9, zf - .4), (x + s * 3.9, y + 1.3, zf + 1.3), .06, 4)
+            P.asta((x + s * .45, y + 1.2, zf + .4), (x + s * .75, y + 1.4, zf + 1.3), .06, 4)
+            P.cil((x + s * 4.1, y - .1, z + .85), (x + s * 4.1, y + 1.0, z + .85), .12, .28, 8)
+            P.cil((x + s * 4.1, y + 1.0, z + .85), (x + s * 4.1, y + 1.9, z + .85), .28, .05, 8)
+            P.asta((x + s * 4.1, y + .8, z + 1.0), (x + s * 4.0, y + .9, zf - .42), .06, 4)
     P.cil((x, y - 2.6, z + .42), (x, y + .8, z + .42), .12, .45, 10)     # galleggiante centrale
     P.cil((x, y + .8, z + .42), (x, y + 3.0, z + .42), .45, .42, 10)
     P.cil((x, y + 3.0, z + .42), (x, y + 4.0, z + .42), .42, .06, 10)

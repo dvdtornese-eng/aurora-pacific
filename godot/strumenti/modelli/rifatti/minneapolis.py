@@ -148,7 +148,7 @@ def gru_e_catapulte(P):
                     P.asta((x + dx, y, 12.4), (x + dx, y + 1.48, 13.2), .055)
             P.box(x, y, 13.18, 13.32, 1.3, .16, 0)
         P.box(x, -27.4, 13.4, 13.75, 1.6, 2.6, .06)              # carrello
-        seagull(P, x, -27.6, 13.75)
+        seagull(P, x, -27.6, 13.75, piegate=True)
 
 
 def aviorimessa_e_poppa(P):
@@ -182,7 +182,7 @@ def aviorimessa_e_poppa(P):
 
 
 def albero_di_prua(P):
-    albero(P, 0, 17.4, 24.0, 40.2, 34.0, 7.0, -1.8, (2.6, 14.6, 31.5))
+    albero(P, 0, 17.4, 12.4, 40.2, 34.0, 7.0, -1.0, (2.6, 14.6, 31.5))     # il treppiede parte dalla tuga, non dall'aria
     piattaforma(P, ovale(0, 16.9, 1.7, 1.7, 10), 30.2, .9)
     for z in (35.6, 36.3, 37.0, 37.7):                          # antenna radar a rete, verso prua
         P.asta((-2.1, 16.9, z), (2.1, 16.9, z), .05, 4)
