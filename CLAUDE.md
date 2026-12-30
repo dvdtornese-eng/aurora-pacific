@@ -14,6 +14,7 @@ Repository pubblico (Actions gratis): **mai password, chiavi, token o dati perso
 Sta in `godot/`, documenti in `docs/godot/`. Regole degli agenti: `.claude/REGOLE-AGENTI.md`. Cartelle, proprietari, interfacce: `godot/CONTRATTI.md`. Prove: `godot/strumenti/prova.sh`.
 
 - **Richieste**: `docs/godot/RICHIESTE-DAVIDE.md`. Ogni richiesta nuova ci entra quando arriva, prima di lavorarci; si rilegge dopo ogni compattazione.
+- Grafica: `docs/art-direction/ART-DIRECTION.md`, poi `docs/rendering`, `docs/web-experience`, `docs/quality`.
 - Licenze: ogni risorsa nuova nel `RISORSE.json` della cartella e in `app-sorgenti/aurora-squadron/pacifico/CREDITS.md`.
 - Interfaccia in italiano semplice; font e librerie in locale (niente CDN); ciò che non è verificato si segna `[DA VERIFICARE]`.
 
