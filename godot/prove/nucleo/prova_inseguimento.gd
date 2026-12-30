@@ -195,8 +195,10 @@ func _insegui_chi_ha_un_ordine(seme: int, ordini: Dictionary[String, int], tira_
 		var g: GruppoMissione = b.gruppi[b.gruppo_di(a.id)]
 		var ordine: String = _ordine(g)
 		var figure: int = 0
+		var da_altri: bool = false          # abbattuto da un terzo mentre lo si inseguiva: non dice niente su come scappa, se ne prova un altro
 		for i: int in 4 * 60:
 			if not a.vivo:
+				da_altri = b.eventi.any(func(e: Evento) -> bool: return e.tipo == Evento.Tipo.ABBATTUTO and e.chi == a.id and e.da >= 0 and e.da != a.id)
 				break
 			# alla sua quota, non sulla sua scia: dietro a chi sale dal ponte, 350 m più giù, c'è la nave
 			var dove: Vector3 = Vector3(a.vel.x, 0.0, a.vel.z).normalized()
@@ -205,6 +207,8 @@ func _insegui_chi_ha_un_ordine(seme: int, ordini: Dictionary[String, int], tira_
 			_un_passo(b, c)
 			if (a.pilota as PilotaIA).manovra == Manovre.Tipo.DANZA:
 				figure += 1
+		if da_altri:
+			continue
 		ordini[ordine] = ordini.get(ordine, 0) + 1
 		if figure < 2 * 60 or not a.vivo:
 			tira_dritto.append("%s (%s) al secondo %.0f: figure per %.1f s su 4" % [g.nome, ordine, b.secondi(), figure / 60.0])
