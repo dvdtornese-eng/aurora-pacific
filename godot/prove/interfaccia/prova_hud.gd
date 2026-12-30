@@ -202,27 +202,6 @@ func prova_nessun_pulsante_sull_aereo() -> void:
 	Impostazioni.scrivi("comandi/disposizione_tocco", "destra")
 
 
-## sul telefono nella Battaglia aperta si spara da sé: FIRE sparisce e BOOST prende il suo angolo, senza accavallarsi e senza coprire l'aereo
-func prova_senza_fire_boost_prende_l_angolo() -> void:
-	HudVolo.aperta_prova = 1
-	for lato: String in ["destra", "sinistra"]:
-		Impostazioni.scrivi("comandi/disposizione_tocco", lato)
-		for formato: String in ["iphone-di-lato", "iphone-in-piedi"]:
-			var b: Banco = Banco.new(radice, formato, Piena.new())
-			_accendi(b)
-			var angolo: Vector2 = _rettangolo(b, b.hud.pulsanti[&"fuoco"]).end
-			b.hud._senza_fuoco = true
-			b.hud.disponi()
-			b.hud.pulsanti[&"fuoco"].visible = false
-			var turbo: Rect2 = _rettangolo(b, b.hud.pulsanti[&"turbo"])
-			vicino(turbo.end.y, angolo.y, 0.5, "%s %s: BOOST scende dove stava FIRE" % [formato, lato])
-			uguale(_difetti(b, formato), PackedStringArray(), "%s %s" % [formato, lato])
-			uguale(_pulsanti_sull_aereo(b, &"f6f"), PackedStringArray(), "%s %s sull'aereo" % [formato, lato])
-			b.smonta()
-	HudVolo.aperta_prova = -1
-	Impostazioni.scrivi("comandi/disposizione_tocco", "destra")
-
-
 ## guasti voluti: il controllo della disposizione deve accorgersene
 func prova_il_controllo_vede_i_guasti() -> void:
 	var b: Banco = Banco.new(radice, "iphone-di-lato", Piena.new())

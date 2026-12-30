@@ -154,13 +154,6 @@ func taglia(a: Vector3, b: Vector3) -> float:
 	return t if t2 < 0.0 or (t >= 0.0 and t < t2) else t2
 
 
-## se chi mira lungo a → b ha la nave davanti, prua e poppa comprese: una scatola sola fino in cima, senza le scorciatoie di `taglia`
-func nel_mirino(a: Vector3, b: Vector3) -> bool:
-	var l: float = lunga() * 0.5
-	var s: float = larga() * 0.5
-	return _scatola(dentro(a), dentro(b), Vector3(-s, -IMMERSIONE, -l), Vector3(s, alta(), l)) >= 0.0
-
-
 static func _scatola(a: Vector3, b: Vector3, minimo: Vector3, massimo: Vector3) -> float:
 	var entra: float = 0.0
 	var esce: float = 1.0
