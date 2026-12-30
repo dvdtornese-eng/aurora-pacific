@@ -1,5 +1,6 @@
 {
  "id": "f4u",
+ "rivestito": true,
  "categoria": "aereo",
  "nome": "Vought F4U-1A Corsair",
  "versione": 4,
