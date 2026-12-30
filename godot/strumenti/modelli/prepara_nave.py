@@ -21,6 +21,7 @@ from scipy.spatial import ConvexHull
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import base as B  # noqa: E402
+import dettagli_nave as D  # noqa: E402
 import lontano as L  # noqa: E402
 from consegna import consegna  # noqa: E402
 from prepara_edificio import tappa  # noqa: E402
@@ -348,7 +349,7 @@ def forma(r, a, lav):
     json.dump(dati, open(f'{lav}/dati.json', 'w'))
 
     img = B.immagine_colore(mat)
-    em = B.materiale_emette('originale', img=img)
+    em = B.materiale_emette('originale', img=img, normali=B.immagine_normali(mat) if 'dettagli' in r else None)
     for nome, x in pezzi.items():
         x.crea(f'{nome.capitalize()}_alto', em)
     f = .35 if a.prova else 1
@@ -356,6 +357,8 @@ def forma(r, a, lav):
     for nome, x in pezzi.items():
         o = B.Maglia(x.v, x.t).crea(nome.capitalize())
         B.di(nome, B.riduci(o, int(r['triangoli'][nome] * f)), 'triangoli')
+        if 'dettagli' in r:
+            D.leviga(o, **r['dettagli'].get('leviga', {}).get(nome, {}))
         basso.append(o)
     basso += [p.crea(f'Pozzo_{i + 1}', liscia=False) for i, p in enumerate(pozzi)]
     nave = B.fondi(basso, 'Nave')
@@ -363,6 +366,8 @@ def forma(r, a, lav):
     nave.data.materials.append(B.materiale('Nave'))
     for p in nave.data.polygons:
         p.material_index = 0
+    if 'spigoli' in r:                                           # gradi: oltre questi lo spigolo resta netto, non arrotondato dalla luce
+        nave.data.set_sharp_from_angle(angle=np.radians(r['spigoli']))
     B.srotola(nave, a.lato)
     piano.crea('Ponte', B.materiale('Ponte'), liscia=False)
     for i, p in enumerate(piatti):
@@ -382,11 +387,15 @@ def cuoci(r, a, lav):
     ob = bpy.data.objects
     nave = ob['Nave']
     alti = [o for o in ob if o.name.endswith('_alto')]
-    np.save(f'{lav}/colore.npy', B.cuoci(nave, 'EMIT', a.lato, alti, .12, .5)[..., :3].astype(np.float16))
-    np.save(f'{lav}/normali.npy', B.cuoci(nave, 'NORMAL', a.lato, alti, .12, .5)[..., :3].astype(np.float16))
+    gabbia = r.get('dettagli', {}).get('gabbia', .12)             # chi è levigato sta più lontano dall'originale
+    raggio = .5 if gabbia == .12 else gabbia + .4
+    np.save(f'{lav}/colore.npy', B.cuoci(nave, 'EMIT', a.lato, alti, gabbia, raggio)[..., :3].astype(np.float16))
+    np.save(f'{lav}/normali.npy', B.cuoci(nave, 'NORMAL', a.lato, alti, gabbia, raggio)[..., :3].astype(np.float16))
     p = B.cuoci(nave, 'POSITION', a.lato)
     np.save(f'{lav}/posto.npy', p[..., :3].astype(np.float32))
     np.save(f'{lav}/pieno.npy', p[..., 3] > .5)
+    if 'dettagli' in r:
+        np.save(f'{lav}/mondo.npy', B.cuoci(nave, 'NORMAL', a.lato, spazio='OBJECT')[..., :3].astype(np.float16))
     # l'occlusione la fa la nave intera, ponte compreso
     alti_ao = [o for o in ob if o.name in ('Ponte',) or o.name.startswith('Ascensore')]
     for o in ob:
@@ -430,7 +439,8 @@ def dipingi_scafo(r, a, lav):
     # il dettaglio dipinto da Meshy resta (giunti, sporco, spigoli); la tinta la decide la livrea
     lum = c @ np.array([.2126, .7152, .0722], np.float32)
     medio = B.sfoca(lum, 40) + 1e-3
-    dett = np.clip(lum / medio, .55, 1.6) ** L.get('dettaglio', .75)
+    chiaro = r.get('dettagli', {}).get('chiaro_max', 1.6)         # sopra, le lumeggiature dell'originale sembrano neve
+    dett = np.clip(lum / medio, .55, chiaro) ** L.get('dettaglio', .75)
     col = np.empty_like(c)
     grana = B.rumore(p, [9, 14, 5], 3) * .6 + B.rumore(p, [2.2, 3.0, 1.5], 4) * .4
     zona = [(-1e9, L['sotto_acqua'])] + [(f['da'], f['colore']) for f in L['fasce']]
@@ -442,7 +452,8 @@ def dipingi_scafo(r, a, lav):
     lam = np.floor(y / 7.3 + (corso % 2) * .5)
     tono = (np.sin(corso * 127.1 + lam * 311.7) * 43758.5453) % 1.0
     scafo = z < r['lamiere_sotto'] if 'lamiere_sotto' in r else z < r['ponte']['quota_circa'] - 3
-    dett *= np.where(scafo, 1 + (tono - .5) * .10, 1)
+    D_ = r.get('dettagli', {})
+    dett *= np.where(scafo, 1 + (tono - .5) * D_.get('lamiere', .10), 1)
     dett *= .90 + grana * .20
     # sale: chiaro vicino all'acqua; ruggine: colature strette sotto i bordi, dove l'acqua ristagna
     sale = np.clip(1 - abs(z - 1.6) / 2.6, 0, 1) * B.rumore(p, [3, 5, 1.2], 7) ** 2
@@ -456,12 +467,22 @@ def dipingi_scafo(r, a, lav):
         else:
             k = dentro_scatole(p.reshape(-1, 3), [q]).reshape(z.shape)
         col[k] = B.srgb(q['colore'])
-    col *= (dett * (.72 + .28 * ao))[..., None]
+    pieno = np.load(f'{lav}/pieno.npy')
+    if D_:                                                       # oblò, porte, finestre, comenti: solo per chi ha «dettagli»
+        nm = np.load(f'{lav}/mondo.npy').astype(np.float32) * 2 - 1
+        col, ruv_d, rilievo = D.scafo(r, p, nm, pieno, col, r['ponte']['quota_circa'])
+        dett = 1 + (dett - 1) * D_.get('macchie', 1.0)
+    col *= (dett * ((.52 + .48 * ao ** 1.3) if D_ else (.72 + .28 * ao)))[..., None]
     B.salva(col, f'{lav}/tex/colore.webp')
-    ruv = np.clip(.62 + (grana - .5) * .16 + rug * .2 - np.clip(1 - abs(z - .3) / .9, 0, 1) * .22, .3, .95)
+    ruv = np.clip(D_.get('ruvido', .62) + (grana - .5) * .16 + rug * .2 - np.clip(1 - abs(z - .3) / .9, 0, 1) * .22, .3, .95)
+    if D_:
+        ruv = np.clip(ruv + ruv_d, .2, .95)
     B.salva(np.stack([ao, ruv, np.zeros_like(ruv)], -1), f'{lav}/tex/orm.webp', True, 88)
     nn = np.load(f'{lav}/normali.npy').astype(np.float32)
-    nn[~np.load(f'{lav}/pieno.npy')] = (.5, .5, 1)
+    nn[~pieno] = (.5, .5, 1)
+    if D_:
+        muri = np.abs(nm[..., 2]) < .5                            # anche l'isola: le sue gobbe non sono rilievo vero
+        nn = D.normali(nn, rilievo, p, pieno, muri, D_.get('spiana', 0))
     B.salva(nn, f'{lav}/tex/normali.webp', True, 92)
 
 
@@ -532,12 +553,15 @@ def dipingi_ponte(r, a, lav):
     olio = np.clip((grana * B.rumore(p, [7, 16, 1], 27) - .42) * 4, 0, 1)
     dett = dett * (1 - .2 * olio)
     ruv = np.clip(ruv - olio * .3 - np.broadcast_to(k, ruv.shape) * .2, .35, .95)
+    extra = np.zeros(ruv.shape, np.float32)
+    if 'dettagli' in r:
+        col, ruv, met, extra = D.ponte(r, col, ruv, met, extra, p, xx, yy, pm, m)
     col = col * dett[..., None]
     B.salva(col, f'{lav}/tex/ponte_colore.webp', qualita=94)
     B.salva(np.stack([np.ones_like(ruv), ruv, met], -1), f'{lav}/tex/ponte_orm.webp', True, 88)
     # rilievo delle tavole, dalla quota di ognuna
     h = (tono * .5 + np.minimum(abs((verso / .152) % 1 - .5), .42)).astype(np.float32) * .004 + np.broadcast_to(k, (alto, largo)) * .003
-    gy, gx = np.gradient(h, lung / alto, lat / largo)
+    gy, gx = np.gradient(h + extra / 3, lung / alto, lat / largo)
     nn = np.stack([-gx * 6, gy * 6, np.ones_like(gx)], -1)
     nn /= np.linalg.norm(nn, axis=-1, keepdims=True)
     B.salva(nn * .5 + .5, f'{lav}/tex/ponte_normali.webp', True, 92)
@@ -729,6 +753,9 @@ def main():
             import caccia
             fa.update(forma=caccia.forma, dipingi=caccia.dipingi, esporta=caccia.esporta)
         fa[p](r, a, lav)
+    if 'rivesti' in r and a.fino == 'esporta' and not a.prova:   # la seconda pelle va rifatta dopo ogni esportazione
+        import rivesti_nave
+        rivesti_nave.rivesti(r['id'])
 
 
 if __name__ == '__main__':

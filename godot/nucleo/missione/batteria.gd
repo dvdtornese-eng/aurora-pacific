@@ -7,6 +7,7 @@ const VEL_GRANATA: float = 620.0    ## m/s, media lungo la traiettoria [DA VERIF
 const RAGGIO_SCOPPIO: float = 26.0  ## m: entro qui le schegge fanno danno [scelta di gioco]
 const VOLA_PER: float = 1.8         ## quante volte il tempo che ci metterebbe senza l'aria: così il proiettile arriva alla portata dichiarata
 const SOPRA_M: float = 160.0         ## m sopra il bersaglio: dove tira chi fa solo scena («efficacia» zero)
+const CONO_MINIMO: float = 0.05      ## sotto questa parte del fuoco pieno i pezzi grossi lasciano stare chi gioca
 const SALVA: float = 1.7            ## s fra una salva e la successiva della batteria [scelta di gioco]
 
 ## Davide, 24/12: «le navi nemiche o i nemici da terra si devono attivare per tempo a distanze predefinite e devono essere coerenti». Le distanze
@@ -96,12 +97,21 @@ static func sopra_il_suolo(mondo: MondoSim, p: Vector3) -> float:
 	return p.y - maxf(mondo.quota_suolo(p.x, p.z), 0.0)
 
 
-## il punto dove scoppia una granata, mai più in basso di `quota_scoppi`
+## il punto dove scoppia una granata, mai più in basso di `quota_scoppi` né più in alto di `tetto_scoppi`
 static func in_quota(b: Battaglia, p: Vector3) -> Vector3:
-	return p + Vector3.UP * maxf(b.quota_scoppi - sopra_il_suolo(b.mondo, p), 0.0) if b.quota_scoppi > 0.0 else p
+	if b.quota_scoppi <= 0.0:
+		return p
+	var q: float = sopra_il_suolo(b.mondo, p)
+	return p + Vector3.UP * (clampf(q, b.quota_scoppi, b.tetto_scoppi if b.tetto_scoppi > 0.0 else INF) - q)
 
 
-## `b`: per i pezzi grossi, che lasciano stare chi vola sotto `quota_scoppi`
+## chi vola a questa quota può trovarsi degli scoppi attorno?
+static func ci_arriva(b: Battaglia, p: Vector3) -> bool:
+	var q: float = sopra_il_suolo(b.mondo, p)
+	return q >= b.quota_scoppi and (b.tetto_scoppi <= 0.0 or q <= b.tetto_scoppi)
+
+
+## `b`: per i pezzi grossi, che lasciano stare chi vola troppo basso o troppo alto, e chi gioca se è fuori dal loro cono (FuocoDiBordo.cono)
 func _bersaglio(aerei: Array[Aereo], b: Battaglia = null) -> Aereo:
 	var meglio: Aereo = null
 	var vicino: float = portata * portata
@@ -111,7 +121,7 @@ func _bersaglio(aerei: Array[Aereo], b: Battaglia = null) -> Aereo:
 		var d: Vector3 = a.pos - pos
 		var q: float = d.length_squared()
 		if q < vicino and d.y > (0.05 if a_bordo == null else -0.03) * sqrt(q):      # dalle navi si tira anche a chi vola a pelo d'acqua
-			if b != null and sopra_il_suolo(b.mondo, a.pos) < b.quota_scoppi:
+			if b != null and (not ci_arriva(b, a.pos) or (a == b.giocatore and b.tetto_scoppi > 0.0 and FuocoDiBordo.cono(pos, a.pos) < CONO_MINIMO)):
 				continue
 			vicino = q
 			meglio = a
@@ -125,6 +135,9 @@ func _cannone(a: Aereo, b: Battaglia, t: float) -> void:
 		var mano: Caso = _mira_umana(b)
 		va *= 1.0 + sbaglia(mano).x * SBAGLIO_GRANATA      # il volo è lungo: lo stesso errore porterebbe lo scoppio a centinaia di metri
 		_attesa *= mano.tra(0.8, 1.45)
+		if b.tetto_scoppi > 0.0:      # più rado lontano dal pezzo; e lo scoppio è uno di quelli che il cono prevede, non uno in più
+			_attesa /= FuocoDiBordo.cono(pos, a.pos)
+			b.fuoco_bordo.carica -= 1.0
 	var volo: float = (a.pos - pos).length() / VEL_GRANATA
 	volo = (a.pos + va * volo - pos).length() / VEL_GRANATA
 	var punto: Vector3 = a.pos + va * volo

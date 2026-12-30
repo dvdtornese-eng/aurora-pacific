@@ -138,6 +138,15 @@ Misurato il 22/12 in Chrome: al massimo 24 chiamate di disegno per tutta la scen
 - Guardarlo: `SCENA=res://prove/modelli/foto.tscn strumenti/mondo/scatta.sh … --gioco --missione=atollo --guarda=akagi --da=1450 --su=360 --sotto-tiro --scatti=4`
   (chi gioca sta fermo sotto tiro davanti alla camera). Contato in `prove/effetti/prova_fuoco_navi.gd`: un minuto a 1500 m da una portaerei.
 
+### Contraerea a cono e cannoni delle portaerei (30/12)
+- Regola `tetto_scoppi_m` di `dati/volo/regole.json` (2438 m = 8.000 piedi; 0 = tutto come prima, vale per chi è in `in_attesa`). `FuocoDiBordo.cono` dice
+  quanto è fitto il fuoco di una nave o di un cannone di terra in un punto: pieno dentro il cono (250 m per lato a 1.000 piedi, 750 a 3.000), metà a 1 km, zero a
+  2,5 km. `fitti` somma i coni, al più 9 scoppi al secondo, più radi negli ultimi 1.500 piedi. Il caso sceglie chi spara, mai quanto.
+- Gli scoppi dei pezzi della missione diretti a chi gioca stanno nello stesso conto (`carica`). Prova: `prove/nucleo/prova_contraerea_a_cono.gd`.
+- **Portaerei**: un colpo ogni 1,6 s sulla nave nemica più vicina entro 16 km (`Flotta.TIRA_PORTAEREI`), senza danni. Ogni colpo, anche verso gli aerei, è il
+  lampo dei pezzi grossi più `fumata` nei colpetti (`Effetti._cannonata`): non occupa i posti delle esplosioni.
+- Guardarlo dall'alto: come sopra, con `--picchiata --da=450 --su=600`.
+
 ### La contraerea come nella scena del ponte di «Devotion» (riferimento del 29/12)
 Solo spunto, guardando i fotogrammi pubblici: lampi piccoli da più lati, linee sottili che incrociano, schizzi bianchi attorno a chi passa basso, fumo grigio.
 - **Da più lati**: `FuocoDiBordo._scegli` dà prima 4 bocche a ogni nave a tiro, poi le restanti alle più vicine. Le bocche restano 48.

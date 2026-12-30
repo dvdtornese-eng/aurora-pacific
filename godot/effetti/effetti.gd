@@ -36,6 +36,7 @@ const LINEA_S: float = 1.1
 const VOLO_ALTRI_S: float = 2.2            ## durata del volo di un colpo che non viene verso chi gioca (dove arriva qui non si sa)
 const PASSA_S: float = 0.12                ## la linea continua un attimo oltre chi gioca: gli passa accanto, non si ferma a mezz'aria
 const CORTINA_DA_M: float = 700.0        ## oltre questi metri da chi guarda uno scoppio contraereo è un punto della cortina
+const FUMATA_CRESCE: float = 1.7         ## da lontano la fumata di un cannone delle portaerei si disegna più grande, se no non si vede
 const SCOPPIO_INTERO_M: float = 260.0    ## più vicino di così lo scoppio è un effetto intero, con schegge e luce
 const SCOPPIO_NELLA_CORTINA: float = 0.3 ## le particelle della cortina sono grandi per vedersi a 5 km: qui tornano grandi come nell'effetto intero
 ## (29/12) la contraerea come nella scena del ponte di «Devotion». Chi vola basso si vede cadere i colpi attorno: file di schizzi
@@ -456,7 +457,12 @@ func evento(e: Evento) -> void:
 		Evento.Tipo.SILURO_A_SEGNO: _siluro(e)
 		Evento.Tipo.NAVE_AFFONDA: navi.affonda(_vista(e.chi), e.nome)
 		Evento.Tipo.TOCCO: _ruote_a_terra(e)
-		Evento.Tipo.SALVA_NAVE: lancia(&"salva", e.pos, e.verso, clampf(e.forza, 0.5, 2.0), e.vel)
+		Evento.Tipo.SALVA_NAVE:
+			var nave: Nave = _vista(e.chi).mezzo as Nave if _vista(e.chi) != null else null
+			if nave != null and nave.classe == &"portaerei":
+				_cannonata(alla_bocca(e.pos, e.verso, nave), e.verso, e.vel, 0.0)
+			else:
+				lancia(&"salva", e.pos, e.verso, clampf(e.forza, 0.5, 2.0), e.vel)
 
 
 const RASO_M: Vector2 = Vector2(4.0, 24.0)       ## m sotto le ruote: fino alla prima la polvere e l'acqua si alzano al massimo, oltre la seconda niente
@@ -758,6 +764,10 @@ func _sparo(e: Evento) -> void:
 		_raffica(e, v, a, tipo, canne, k, nato, lampo)
 		return
 	if di_bordo:
+		var nave: Nave = (pezzo as Batteria).a_bordo if pezzo is Batteria else pezzo as Nave
+		if tipo == &"contraerea_40" and nave != null and nave.classe == &"portaerei":
+			_cannonata(alla_bocca(e.pos, e.verso, pezzo), e.verso, nave.vel, lampo)
+			return
 		traccianti.vampa_fissa(alla_bocca(e.pos, e.verso, pezzo), e.verso, tipo, lampo)
 		if not solo_lampo:
 			_linea(e, pezzo, a, tipo, nato, lui.mezzo.pos if su_di_lui else Vector3.INF, k)
@@ -767,6 +777,13 @@ func _sparo(e: Evento) -> void:
 	if v != null:
 		traccianti.vampa(v, locale, tipo, lampo)
 	traccianti.spara(_sul_mezzo(e, &"bocche"), e.vel + e.verso.normalized() * a.velocita, a.vita, tipo, e.chi, k, nato)
+
+
+## Un cannone di una portaerei: lo stesso lampo degli altri pezzi grossi, più la fumata che esce dalla canna (30/12). Sta nel disegno dei colpi
+## piccoli: con sette portaerei che sparano di continuo, un effetto intero a colpo toglierebbe il posto alle esplosioni
+func _cannonata(bocca: Vector3, verso: Vector3, va: Vector3, fra: float) -> void:
+	traccianti.vampa_fissa(bocca, verso, &"contraerea_40", fra)
+	scoppi.colpetto(&"fumata", bocca, 1.0, verso, va, -1.0e6, FUMATA_CRESCE)
 
 
 ## Il lampo esce da un'arma che si vede. La simulazione spara da punti spartiti lungo la nave o in cerchio attorno alla postazione: qui vanno sulla
