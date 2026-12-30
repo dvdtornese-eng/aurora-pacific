@@ -40,6 +40,26 @@ def dentro(p, q):
     return all(q[n][0] <= p[i] <= q[n][1] for i, n in enumerate('xyz') if n in q)
 
 
+def normali(mesh):
+    """le normali della base, tenute in un attributo che tagli e saldature non toccano (o None)"""
+    a = mesh.attributes.get('n0')
+    if a is None:
+        return None
+    n = np.empty(len(a.data) * 3, np.float32)
+    a.data.foreach_get('vector', n)
+    return n.reshape(-1, 3)
+
+
+def volta_normali(mesh, matrice):
+    """le normali tenute seguono la forma quando si stira o si specchia"""
+    n = normali(mesh)
+    if n is None:
+        return
+    n = n @ np.array(matrice.to_3x3().inverted().transposed(), np.float32).T
+    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-6)
+    mesh.attributes['n0'].data.foreach_set('vector', n.astype(np.float32).ravel())
+
+
 def chiudi(bm, scatola):
     """richiude il buco lasciato da un taglio: la faccia nuova prende il colore dell'orlo"""
     largo = {n: (a - 1.5, b + 1.5) for n, (a, b) in scatola.items()}
@@ -234,8 +254,9 @@ def posa(o, q):
     s = q.get('scala', (1, 1, 1))
     pende = Matrix.Identity(4)
     pende[0][2], pende[1][2] = q.get('inclina', (0, 0))          # salendo si va di lato o in avanti
-    p.data.transform(Matrix.Translation(piede + Vector(q.get('sposta', (0, 0, 0))))
-                     @ pende @ Matrix.Diagonal((*s, 1)) @ Matrix.Translation(-piede))
+    m = Matrix.Translation(piede + Vector(q.get('sposta', (0, 0, 0)))) @ pende @ Matrix.Diagonal((*s, 1)) @ Matrix.Translation(-piede)
+    p.data.transform(m)
+    volta_normali(p.data, m)
     if s[0] * s[1] * s[2] < 0:                                   # specchiato: le facce tornano a guardare in fuori
         p.data.flip_normals()
     return p
@@ -341,6 +362,10 @@ def parente(i, r):
         bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
     B.solo(scafo)
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    if r.get('normali'):                                        # base a pezzi: saldando si rifarebbero, e la mappa cotta non torna più
+        n = np.empty(len(scafo.data.loops) * 3, np.float32)
+        scafo.data.corner_normals.foreach_get('vector', n)
+        scafo.data.attributes.new('n0', 'FLOAT_VECTOR', 'CORNER').data.foreach_set('vector', n)
     B.applica(scafo, 'WELD', merge_threshold=1e-5)
     bpy.context.view_layer.update()
     rattoppa(scafo, [o for n, o in sorted(oggetti.items()) if n.startswith('Torre_')], f'{d_base}/{da}_colore.webp')
@@ -409,6 +434,7 @@ def parente(i, r):
     for o, _ in torri:
         o.location = misura(o.location)
         o.data.transform(Matrix.Scale((kx + ky) / 2, 4))
+    volta_normali(scafo.data, Matrix.Diagonal((kx, ky, kz, 1)))
     for o in piani:
         o.location = misura(o.location)
         o.data.transform(Matrix.Diagonal((kx, ky, kz, 1)))
@@ -419,6 +445,9 @@ def parente(i, r):
     troppi = sum(B.triangoli(o) for o in pezzi) - r.get('tetto', 10 ** 9)
     if troppi > 0:                                               # i pezzi ripetuti si ripagano semplificando appena lo scafo
         B.applica(scafo, 'DECIMATE', ratio=1 - (troppi + 40) / B.triangoli(scafo), use_collapse_triangulate=True)
+    if (n := normali(scafo.data)) is not None:                  # le facce nuove (zero) prendono la normale loro
+        scafo.data.attributes.remove(scafo.data.attributes['n0'])
+        scafo.data.normals_split_custom_set(n.tolist())
     fuori = f'{MEZZI}/{i}'
     os.makedirs(fuori, exist_ok=True)
     B.esporta(pezzi, f'{fuori}/{i}.glb')
