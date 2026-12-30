@@ -802,6 +802,9 @@ func prova_ritocchi_applicati() -> void:
 			if voce["fai"] == "liscia":
 				_liscia(id, voce)
 				continue
+			if voce["fai"] == "cima":
+				_limata(id, voce)
+				continue
 			if voce["fai"] == "fondo":
 				var c: Vector3 = Vector3(voce["centro"][0], voce["centro"][1], voce["sezioni"][1])
 				_chiuso(id, AABB(c, Vector3.ZERO).grow(0.002))
@@ -862,6 +865,18 @@ func _liscia(id: String, voce: Dictionary) -> void:
 					break
 		verifica(storta < tutta * 0.03, "%s: su %s la luce non segue la forma nel %.0f%% della pelle" % [id, n.name, 100.0 * storta / tutta])
 	m.free()
+
+
+## la punta della deriva non ha scalini: nessun vertice dei nodi resta sopra la quota della ricetta
+func _limata(id: String, voce: Dictionary) -> void:
+	var m: Node = (load(SchedaMezzo.di(StringName(id)).scena) as PackedScene).instantiate()
+	var sopra: int = 0
+	for n: Node in m.get_node("Vicino").find_children("*", "MeshInstance3D", true, false):
+		if String(n.name).get_slice("_", 0) in voce["nodi"]:
+			for p: Vector3 in (n as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+				sopra += 1 if p.y + (n as Node3D).position.y > float(voce["alto"]) + 0.002 else 0
+	m.free()
+	verifica(sopra == 0, "%s: scalino in punta alla deriva, %d vertici" % [id, sopra])
 
 
 ## le toppe della fusoliera ci sono: senza il fondo si vede il cielo dalla presa d'aria (P-51), senza il tappo un buco davanti alla gamba (F6F)
