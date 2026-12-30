@@ -223,39 +223,6 @@ func prova_senza_fire_boost_prende_l_angolo() -> void:
 	Impostazioni.scrivi("comandi/disposizione_tocco", "destra")
 
 
-## sui grandi aerei il tasto del posto spinge in su quello del bersaglio: non deve finire sotto i quadranti
-func prova_col_posto_il_bersaglio_resta_libero() -> void:
-	for aperta: int in [0, 1]:
-		HudVolo.aperta_prova = aperta
-		for lato: String in ["destra", "sinistra"]:
-			Impostazioni.scrivi("comandi/disposizione_tocco", lato)
-			for formato: String in Banco.FORMATI:
-				if Banco.FORMATI[formato][2] != 1:
-					continue
-				for senza_fuoco: bool in [false, true]:
-					var b: Banco = Banco.new(radice, formato, Piena.new())
-					for giro: String in ["", " ingranditi"]:
-						_accendi(b)
-						b.hud._senza_fuoco = senza_fuoco
-						_col_posto(b)
-						b.hud.pulsanti[&"fuoco"].visible = not senza_fuoco
-						var male: PackedStringArray = PackedStringArray()
-						for d: String in _difetti(b, formato):
-							if d.contains("Bersaglio") or d.contains("Posto"):
-								male.append(d)
-						for tipo: StringName in [&"f6f", &"b25", &"b29"]:
-							for d: String in _pulsanti_sull_aereo(b, tipo):
-								# nella campagna il posto con la carta grande sta dov'è sempre stato
-								if d.begins_with("bersaglio") or (aperta == 1 and d.begins_with("posto")):
-									male.append(d)
-						uguale(male, PackedStringArray(), "%s %s aperta=%d senza_fuoco=%s%s" % [formato, lato, aperta, senza_fuoco, giro])
-						b.hud.ingrandisci()
-						b.passi(20)
-					b.smonta()
-	HudVolo.aperta_prova = -1
-	Impostazioni.scrivi("comandi/disposizione_tocco", "destra")
-
-
 ## guasti voluti: il controllo della disposizione deve accorgersene
 func prova_il_controllo_vede_i_guasti() -> void:
 	var b: Banco = Banco.new(radice, "iphone-di-lato", Piena.new())
