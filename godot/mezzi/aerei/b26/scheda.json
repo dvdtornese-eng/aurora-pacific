@@ -1,5 +1,6 @@
 {
  "id": "b26",
+ "rivestito": true,
  "categoria": "aereo",
  "nome": "Martin B-26 Marauder",
  "versione": 1,
@@ -165,7 +166,7 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 37413,
+  "vicino": 39781,
   "lontano": 2800
  },
  "texture_px": 4096,

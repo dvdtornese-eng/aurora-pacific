@@ -57,7 +57,8 @@ Nel copione le misure dei rumori si danno in metri e `Campo` vuole cicli per mat
 pozzette (sabbia larga 250 m, isole ovali). `LOBI_NORD` dà la forma dell'isola nemica, `ISOLOTTI` gli isolotti bassi. Il mare legge la mappa della barriera solo
 dentro il rettangolo di Midway: fuori, il bordo ripetuto metteva schiuma a macchie su ogni bassofondo.
 Dal 29/12 pomeriggio il cuoco fa anche creste frattali a più ottave ed erosione del filo d'acqua sui rilievi (seme fisso: due cotture
-danno file identici), i faraglioni sono rocce di `piante.glb` (`isole/scogli.gd`, `scoglio.gdshader`) e la riva sale piano.
+danno file identici) e la riva sale piano. Dal 30/12 niente blocchi di pietra posati: le torri di roccia in mare sono isolette e isolotti
+fatti come gli altri (`ISOLETTE`, `ISOLOTTI`), e sui pendii non ci sono più sassi (restavano a mezz'aria).
 
 ## Per le altre aree
 - Niente edifici: hangar, serbatoi, centrale, mensa, comando si posano sui punti di `midway.json` (spianati).

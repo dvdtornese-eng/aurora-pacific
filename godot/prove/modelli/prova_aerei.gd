@@ -802,6 +802,9 @@ func prova_ritocchi_applicati() -> void:
 			if voce["fai"] == "liscia":
 				_liscia(id, voce)
 				continue
+			if voce["fai"] in ["contorno", "tondo"]:
+				_rotonda(id, voce)
+				continue
 			if voce["fai"] == "fondo":
 				var c: Vector3 = Vector3(voce["centro"][0], voce["centro"][1], voce["sezioni"][1])
 				_chiuso(id, AABB(c, Vector3.ZERO).grow(0.002))
@@ -861,6 +864,39 @@ func _liscia(id: String, voce: Dictionary) -> void:
 					storta += fuori.length()
 					break
 		verifica(storta < tutta * 0.03, "%s: su %s la luce non segue la forma nel %.0f%% della pelle" % [id, n.name, 100.0 * storta / tutta])
+	m.free()
+
+
+## i bordi arrotondati non sono tornati a segmenti: la deriva non ha spigoli oltre i 24 gradi, la punta dell'ogiva ha un vertice quasi in ogni spicchio di dieci
+func _rotonda(id: String, voce: Dictionary) -> void:
+	var m: Node = (load(SchedaMezzo.di(StringName(id)).scena) as PackedScene).instantiate()
+	var s: Array = voce["scatola"]
+	for lato: float in ([1.0, -1.0] if voce.get("specchio", false) else [1.0]) as Array[float]:
+		var profilo: PackedVector2Array = PackedVector2Array()
+		var spicchi: Dictionary = {}
+		for n: Node in m.get_node("Vicino").find_children("*", "MeshInstance3D", true, false):
+			if String(n.name).get_slice("_", 0) not in voce["nodi"]:
+				continue
+			for p: Vector3 in (n as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+				var q: Vector3 = p + ((n as Node3D).position if voce["fai"] == "contorno" else Vector3.ZERO)
+				q.x *= lato
+				if q.x < s[0][0] or q.x > s[0][1] or q.y < s[1][0] or q.y > s[1][1] or q.z < s[2][0] or q.z > s[2][1]:
+					continue
+				profilo.append(Vector2(q.z, q.y))
+				if q.z < -0.2:
+					spicchi[int(rad_to_deg(fposmod(Vector2(q.x, q.y).angle(), TAU)) / 10.0)] = true
+		if voce["fai"] == "tondo":
+			verifica(spicchi.size() >= 35, "%s: ogiva a segmenti, %d spicchi su 36" % [id, spicchi.size()])
+			continue
+		var giro: PackedVector2Array = PackedVector2Array()
+		for q: Vector2 in Geometry2D.convex_hull(profilo):
+			if giro.is_empty() or q.distance_to(giro[-1]) > 0.04:
+				giro.append(q)
+		var spigolo: float = 0.0
+		for k: int in range(1, giro.size() - 1):
+			if giro[k].x > float(s[2][0]) + 0.3:      # davanti c'è l'innesto nel trave di coda
+				spigolo = maxf(spigolo, rad_to_deg(absf((giro[k] - giro[k - 1]).angle_to(giro[k + 1] - giro[k]))))
+		verifica(giro.size() > 20 and spigolo < 24.0, "%s: deriva a segmenti, spigolo di %.0f gradi" % [id, spigolo])
 	m.free()
 
 

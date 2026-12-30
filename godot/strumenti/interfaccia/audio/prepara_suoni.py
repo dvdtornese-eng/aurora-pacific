@@ -676,14 +676,15 @@ def secco(x, coda_ms=0.0, spinta=2.6):
     return sfuma(y, 0.0003, 0.03)
 
 
+def cala(x, ms):
+    return x * np.exp(-np.arange(len(x)) / SR / (ms / 1000))
+
+
 def a_segno():
     """i segni per chi spara: un proiettile che entra nella carlinga e un aereo abbattuto. Solo registrazioni: colpi di
     .50 sul metallo e carrozzerie che si sfasciano, senza nessuna riga che suoni come una nota. (La prima versione era
     fatta di tre seni a 1,2, 2,7 e 4,4 kHz: Davide, 22/12: «tin tin, come se stessi sgranocchiando dei Lego»)"""
     colpi, sfascio = 'impatti/colpi_lamiera__blltimpt-50-cal', 'impatti/schianto_terra__'
-
-    def cala(x, ms):
-        return x * np.exp(-np.arange(len(x)) / SR / (ms / 1000))
 
     def dall_attacco(voce, circa, durata):
         """il colpo tagliato sul suo attacco, che sta subito dopo il secondo `circa`"""
@@ -713,6 +714,26 @@ def a_segno():
         botto = cala(filtro(orig('impatti/esplosione_vicina__explreal', 0.0, 1.0), alti=60, bassi=700, ordine=2, picchi=[(260, 4, 1.4)]), 170)
         insieme = pieno(sfuma(senza_note(strati_insieme((crollo, -3), (botto, -3), (buco(*buchi[1]), -4))), 0.0005, 0.3), 1.8)
         colpo(f'abbattuto{i + 1}', secco(insieme, 250, 1.5), -2.5 - i, 0.0005, 0.2)     # il secondo crollo è più pieno: 1 dB sotto, alla pari
+
+
+# ---------------------------------------------------------------- il carrello di chi gioca
+
+def carrello():
+    """il carrello dell'aereo di chi gioca (audio/carrello_audio.gd). L'anello è la meccanica che gira: la pompa idraulica di
+    un periscopio, il fischio di un motorino abbassato di tono e i denti degli ingranaggi che battono. Il blocco è un colpo
+    secco: due sportelli di ferro che si chiudono e lo scatto di una serratura. Tutto sopra i 300 Hz, come dal telefono"""
+    olio = filtro(orig('aereo/carrello_flap', 7.2, 10.6), alti=400, bassi=5000, ordine=2)
+    motorino = filtro(alza(orig('aereo/carrello_motorino', 21.6, 24.6), 0.65), alti=450, bassi=4200, ordine=3)
+    denti = filtro(orig('aereo/carrello_ingranaggi', 3.0, 6.4), alti=350, bassi=2800, ordine=2)
+    n = len(olio)
+    y = rms(olio, -18) + rms(motorino[:n], -18) * 1.1 + rms(denti[:n], -18) * 0.6
+    y = battito(anello(y, 0.4), 13, 0.35)
+    scrivi('carrello_moto', rms(y, -17), nota='modifiche: tagliato, filtrato, motorino abbassato di tono, mescolato e chiuso ad anello', gira=True)
+
+    sportelli = orig('aereo/carrello_blocco', 13.38, 13.66)
+    scatto_ = orig('aereo/carrello_scatto', 2.44, 2.56)
+    y = strati_insieme((cala(filtro(sportelli, alti=250, bassi=3200, ordine=2), 70), 0), (cala(filtro(scatto_, alti=900, bassi=5500, ordine=2), 30), -5))
+    colpo('carrello_blocco', secco(senza_note(y), 90, 2.0), -2.5, 0.0005, 0.04, nota='modifiche: tagliato, filtrato, mescolato, coda corta')
 
 
 # ---------------------------------------------------------------- la radio di Honolulu: chitarra hawaiana sintetizzata
@@ -875,7 +896,7 @@ def menu():
     colpo('ui_passa', y, -12, 0.002, 0.04)
 
 
-PASSI = (motori, armi, gomme, urti, scoppi, aerei_e_navi, ambiente, sintetici, a_segno, musica, menu)
+PASSI = (motori, armi, gomme, urti, scoppi, aerei_e_navi, ambiente, sintetici, a_segno, carrello, musica, menu)
 
 
 def main():

@@ -16,3 +16,5 @@ Sei **Guardia**, agente fisso di Aurora Pacific 3D. Leggi prima `.claude/REGOLE-
 4. Pubblica col Semaforo e verifica che «Pubblica il gioco Godot nel browser» sia verde. Gli script dell'integratore sono in `/mnt/project-files/aurora-pacifico/integratore/`.
 
 Mai saltare o allentare un controllo. `CLAUDE.md`, agenti e regole restano sotto 4096 byte.
+
+Un cambiamento visivo grande passa prima da `direttore-arte` (foto prima/dopo).

@@ -159,15 +159,20 @@
   "fumaiolo": [
    [
     0,
-    -10,
-    26
+    -7.6,
+    27.8
+   ],
+   [
+    0,
+    -19.6,
+    26.2
    ]
   ],
   "albero": [
    [
     0,
-    -29,
-    44
+    -30.4,
+    49
    ]
   ],
   "bocche": [
@@ -210,7 +215,7 @@
    "origine": "«Grey Dreadnought at Sea», dalla Community di Meshy (https://www.meshy.ai/posts/019e906a-0ee3-7616-a4bc-b00a4dbe812b, CC0 per le condizioni di Meshy; stesso titolo e stesso numero di triangoli), scaricato da Davide il 4/6/2026; originale di 315 mila triangoli, 43 MB, fuori dal repository",
    "autore": "Ghostface (Community di Meshy)",
    "licenza": "cc0",
-   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py e caccia.py): misure vere della Haruna, quattro torri staccate con un taglio e rese mobili, riduzione. Sotto ogni torre il taglio resta chiuso da un piano."
+   "modifiche": "Blender (strumenti/modelli/rifatti/haruna.py e pezzi.py): dell'originale restano le linee dello scafo, misurate sezione per sezione; pagoda, fumaioli, alberi, torri, cannoni, mitragliere, lance, gru e idrovolanti sono modellati netti sulle misure della classe. Livrea ridipinta (prepara_nave.py e caccia.py)."
   },
   {
    "file": "*.webp",
@@ -220,10 +225,8 @@
   }
  ],
  "da_rifare": [
-  "L'originale ha un fumaiolo solo: la classe Kongo dopo il rifacimento ne aveva due.",
-  "Le torri di poppa sono sovrapposte: sulla Haruna la terza stava staccata, più avanti, a livello più basso.",
-  "L'opera viva è solo accennata: l'originale finisce alla linea d'acqua.",
-  "Cannoni da 152 e antiaerei fusi con lo scafo: non si muovono.",
+  "L'opera viva è solo abbozzata.",
+  "Le canne girano con la torre ma non si alzano.",
   "Le insegne e il nome non ci sono."
  ],
  "fonti": {
@@ -231,7 +234,6 @@
   "livrea": "grigio d'arsenale e coperta di teak; tinte [DA VERIFICARE]",
   "torri": "posizione presa dal modello di Meshy"
  },
- "taglio": "EXACT",
  "finestre": [
   {
    "x": [
@@ -250,5 +252,8 @@
    "alte": 0.55,
    "passo": 0.85
   }
- ]
+ ],
+ "rifatto": "haruna",
+ "briciole": 0.2,
+ "spigolo_vivo": 35
 }
