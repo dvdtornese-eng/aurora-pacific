@@ -121,6 +121,7 @@ func _partita_iniziata(p: Partita) -> void:
 		add_child(r)
 	if p.giocatore != null:
 		regia.inquadra(viste[p.giocatore.id])
+		Nitido.metti(viste[p.giocatore.id], Nitido.quanto(missione, profilo))   # l'aereo visto da dietro: per ora solo nella Battaglia aperta
 
 
 ## dove a terra la missione posa qualcosa (bersagli, contraerea): lì non crescono alberi. Cerchi (x, z, raggio)

@@ -15,6 +15,9 @@ uniform sampler2D colore : source_color, filter_linear_mipmap_anisotropic, repea
 uniform sampler2D orm : hint_default_white, filter_linear_mipmap_anisotropic, repeat_disable;   // R occlusione, G ruvidità, B metallo
 uniform sampler2D normali : hint_normal, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float rilievo : hint_range(0.0, 2.0) = 1.0;
+// il 3D disegnato a meno pixel dello schermo sceglie mappe più piccole e le righe dei pannelli si impastano: questo ne prende di più
+// grandi. 0 = come sempre; lo mette Nitido sul mezzo di chi gioca (0,5 compensa la scala 0,75: log2(1/0,75) = 0,42)
+uniform float nitido : hint_range(0.0, 1.0) = 0.0;
 uniform float ruvidita_minima : hint_range(0.0, 1.0) = 0.44;   // vernice opaca di guerra: mai uno specchio
 uniform vec3 velatura = vec3(1.0);          // ciò che sta a terra: più chiaro per vederlo, nero quando è bruciato
 
@@ -37,8 +40,8 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 m = texture(orm, UV).rgb;
-	ALBEDO = texture(colore, UV).rgb;
+	vec3 m = texture(orm, UV, -nitido).rgb;
+	ALBEDO = texture(colore, UV, -nitido).rgb;
 	ALBEDO *= velatura;
 	AO = m.r;
 	AO_LIGHT_AFFECT = 0.15;
@@ -50,7 +53,7 @@ void fragment() {
 	ALBEDO *= 1.0 - smoothstep(0.08, 0.4, dot(ALBEDO, vec3(0.299, 0.587, 0.114))) * (0.3 + 0.22 * alto);
 	ROUGHNESS = max(ROUGHNESS, smoothstep(0.6, 0.95, v_su));    // niente lampi di luce sulle ali; i fianchi restano lucidi
 #endif
-	NORMAL_MAP = texture(normali, UV).rgb;
+	NORMAL_MAP = texture(normali, UV, -nitido).rgb;
 	NORMAL_MAP_DEPTH = rilievo;
 	ABITACOLO_FRAMMENTO(UV)
 #ifdef NEL_BROWSER
