@@ -3,9 +3,9 @@ extends Prova
 ## ondate partono da ponti e piste, chi torna lo fa dove nessuno guarda, lo scenario cambia con la data. Per tararla a mano: prove/modi/lunga.tscn.
 
 const MINUTI: float = 3.5
-const VICINE: Vector2 = Vector2(700.0, 3500.0)   ## m fra le due navi nemiche più vicine, alla partenza: «tutto più vicino» (Davide, 29/12), ma non addosso
+const VICINE: Vector2 = Vector2(1800.0, 5000.0)  ## m fra le due navi nemiche più vicine, alla partenza: gruppi separati, le più vicine sono i convogli da sbarco
 const BORDO: float = 200.0             ## m: quanto mare in più attorno alla nave più esterna
-const ARRIVA_A: float = 4500.0         ## m: da dove si parte la prima portaerei nemica è entro qui
+const ARRIVA_A: float = 12000.0        ## m: si parte dal centro, a circa 7 km da ognuna delle due isole; la prima portaerei nemica è entro qui
 const OGNI_S: float = 35.0             ## s fra un'ondata e l'altra della stessa parte
 const ATTESA_S: float = 90.0           ## s al più che un'ondata aspetta un posto in cielo
 const TIPI_MIN: int = 14               ## tipi di aerei in una battaglia, oltre a quello di chi gioca
@@ -88,7 +88,10 @@ func prova_va_avanti_da_sola() -> void:
 	verifica(aperti.size() >= 3, "le cose da fare cambiano (%s)" % [aperti.keys()])
 	verifica(in_aria <= b.infinita.tetto() + Infinita.POSTI_CACCIA, "mai più di %d aerei insieme (%d)" % [b.infinita.tetto() + Infinita.POSTI_CACCIA, in_aria])
 	verifica(noti.size() > in_aria + 5, "ne sono arrivati di nuovi (%d)" % noti.size())
-	verifica(b._per_id.size() <= RICORDATI_MAX and b._gruppo_di.size() <= RICORDATI_MAX + b.navi.size() + b.batterie.size() + (b._dati["bersagli"] as Array).size() + b.schiera.veicoli.size() + 10, "chi è stato sostituito esce dagli elenchi (%d, %d)" % [b._per_id.size(), b._gruppo_di.size()])
+	var grandi: int = 0                          # le formazioni di passaggio si contano a parte, non prendono il posto a nessuno
+	for x: Dictionary in b.infinita.dati["traversate"]["giro"]:
+		grandi += b.gruppi[StringName(x["id"])].membri.size()
+	verifica(b._per_id.size() <= RICORDATI_MAX + grandi and b._gruppo_di.size() <= RICORDATI_MAX + grandi + b.navi.size() + b.batterie.size() + (b._dati["bersagli"] as Array).size() + b.schiera.veicoli.size() + 10, "chi è stato sostituito esce dagli elenchi (%d, %d)" % [b._per_id.size(), b._gruppo_di.size()])
 	uguale(comparsi, PackedStringArray(), "nessun aereo compare davanti agli occhi")
 	uguale(arenate, PackedStringArray(), "nessuna nave finisce sulla terra")
 	# 29/12: le flotte stanno una di fronte all'altra, e ci restano: ognuna gira attorno al suo posto
@@ -256,9 +259,9 @@ func prova_ogni_gruppo_ha_il_suo_compito() -> void:
 	v.id = &"kate_siluri"
 	v.parte = "giappone"
 	v.bersagli = ["yorktown"]
-	v.ingresso = "casa_giappone"
-	g.pos = b.luogo(&"casa_giappone") - g.avanti() * 2000.0
-	verifica(b.infinita.ondate._dal_largo(b, b.infinita, v, 0.0) and v.ingresso == "casa_giappone_nord", "chi guarda un ingresso non ferma l'ondata: entra dall'altro (%s)" % v.ingresso)
+	v.ingresso = "casa_giappone_sud"
+	g.pos = b.luogo(&"casa_giappone_sud") - g.avanti() * 2000.0
+	verifica(b.infinita.ondate._dal_largo(b, b.infinita, v, 0.0) and v.ingresso == "casa_giappone", "chi guarda un ingresso non ferma l'ondata: entra dall'altro (%s)" % v.ingresso)
 	uguale(regia["ondate"]["usa"]["ogni_s"], regia["ondate"]["giappone"]["ogni_s"], "stesso ritmo da una parte e dall'altra")
 
 
@@ -795,7 +798,7 @@ func _modelli(nome: String) -> Array[String]:
 	return r
 
 
-## la posta di Natale è un aereo vero col suo compito: parte da una portaerei (o è già per strada), si posa sulla pista e rulla al suo posto.
+## la posta di Natale è un aereo vero col suo compito: arriva dal largo (all'inizio è già per strada), si posa sulla pista e rulla al suo posto.
 ## Se lo buttano giù la consegna è fallita, per chi lo scortava, e riuscita per chi lo doveva fermare
 func prova_la_posta_arriva_sulla_pista() -> void:
 	for giu: bool in [false, true]:

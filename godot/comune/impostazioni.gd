@@ -11,6 +11,7 @@ const PARTENZA: Dictionary[String, Variant] = {
 	"volo/profilo": "arcade",           ## arcade, realistica, personalizzata
 	"volo/aiuti": {},                   ## solo per «personalizzata»: chiavi in dati/volo/
 	"volo/grandangolo": 80.0,           ## campo della camera da dietro, gradi (col telefono in piedi 6 di più): solo dal lato largo (Davide, 24/12)
+	"volo/vista": 56.0,                 ## camera da dietro nella vista vicina, gradi a schermo largo: di base stretta, si allarga (Regia.VISTA_*)
 	"gioco/lingua": "auto",             ## auto, en, it, es, fr, de, ja, pt
 	"gioco/difficolta": "medio",        ## facile, medio, difficile
 	"gioco/danni_nemici": false,        ## se i nemici possono rompere l'aereo di chi gioca
