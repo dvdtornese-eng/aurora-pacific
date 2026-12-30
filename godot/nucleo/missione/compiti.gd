@@ -305,8 +305,10 @@ static func _segui(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 	# un nemico in coda a chi si segue: prima quello, se si è caccia. Chi segue un nemico invece gli sta dietro e basta: è lui che ce l'ha in coda
 	if rif.squadra == g.squadra and Gregario.combatte(g) and b.passo_n % GUARDA == g.sq.capo.id % GUARDA:
 		var minaccia: int = -1
+		# il gregario che la caccia ha portato lontano prima torna: da là sceglie i nemici che ha vicino lui, e se ne va sempre di più
+		var lontano: bool = Ordini.resta_in_vista(b, g) and Mischia.troppo_lontano(rif, sq.capo)
 		for o: Aereo in b.aerei:
-			if o.vivo and o.squadra != g.squadra and Squadriglia.in_coda(o, rif, 900.0):
+			if not lontano and o.vivo and o.squadra != g.squadra and Squadriglia.in_coda(o, rif, 900.0):
 				minaccia = o.id
 				break
 		if minaccia < 0 and rif.giocatore:
@@ -456,7 +458,8 @@ static func _attacca(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 	if fermo:
 		return
 	var prede: Array[Aereo] = _prede_di(b, g)
-	if prede.is_empty():
+	# anche se la preda è rimasta vicina: è lui che non si vede più
+	if prede.is_empty() or g.ordinato == Ordini.Ordine.ATTACCA and Ordini.resta_in_vista(b, g) and not Ordini.a_portata(b, g.sq.capo):
 		_attacco_finito(b, g)
 		return
 	_prede(b, g, prede)
