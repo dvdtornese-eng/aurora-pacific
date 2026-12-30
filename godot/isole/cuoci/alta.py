@@ -30,7 +30,7 @@ CELLE = 16                                       # celle per lato di una piastre
 ORIZZONTE_MASSIMO = 0.6                          # radianti: l'angolo più alto scritto nella mappa delle normali
 # che cosa cresce in un punto (gli stessi numeri di vegetazione_alta.gd)
 NIENTE, CANNA, FORESTA, BOSCAGLIA, PALME, PAESE, PALMETO, KUNAI = range(8)
-ROCCE = 9                                        # blocchi di pietra: pendii nudi e qualche tratto di riva
+ROCCE = 9                                        # pendii nudi e qualche tratto di riva: il gioco non ci mette niente (sassi posati sul ripido restavano a mezz'aria)
 
 
 # ---------------------------------------------------------------- geometria
