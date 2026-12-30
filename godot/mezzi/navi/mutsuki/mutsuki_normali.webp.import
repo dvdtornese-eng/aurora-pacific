@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://j5j3knok3cq"
-path.s3tc="res://.godot/imported/fubuki_colore_telefono.webp-813d3f8d0967e02ced6a1d692d82c936.s3tc.ctex"
-path.etc2="res://.godot/imported/fubuki_colore_telefono.webp-813d3f8d0967e02ced6a1d692d82c936.etc2.ctex"
+uid="uid://c47rch8snlh3m"
+path.s3tc="res://.godot/imported/mutsuki_normali.webp-f8d07b1c5edcbee091e2487674cbcfa0.s3tc.ctex"
+path.etc2="res://.godot/imported/mutsuki_normali.webp-f8d07b1c5edcbee091e2487674cbcfa0.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://mezzi/navi/fubuki/fubuki_colore_telefono.webp"
-dest_files=["res://.godot/imported/fubuki_colore_telefono.webp-813d3f8d0967e02ced6a1d692d82c936.s3tc.ctex", "res://.godot/imported/fubuki_colore_telefono.webp-813d3f8d0967e02ced6a1d692d82c936.etc2.ctex"]
+source_file="res://mezzi/navi/mutsuki/mutsuki_normali.webp"
+dest_files=["res://.godot/imported/mutsuki_normali.webp-f8d07b1c5edcbee091e2487674cbcfa0.s3tc.ctex", "res://.godot/imported/mutsuki_normali.webp-f8d07b1c5edcbee091e2487674cbcfa0.etc2.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
