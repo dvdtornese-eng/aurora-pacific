@@ -16,6 +16,13 @@ const AIUTO: float = 0.35              ## quanto conta la barra mentre l'aereo s
 const AIUTO_DA: float = 1200.0         ## m dal bordo: da qui la barra conta sempre meno,
 const AIUTO_FINO: float = 400.0        ## e da qui niente: se no si arriva storti e si riattacca
 
+## regola «comandi_facili»: il freno tenuto vicino a un ponte o a una pista amica è la richiesta di atterrare (a dito non c'è il carrello)
+const CHIEDE_S: float = 0.6            ## s di freno tenuto: un tocco breve resta un freno
+const CHIAMA_DA: float = 2800.0        ## m dal centro della pista
+const CHIAMA_ALTO: float = 500.0       ## m sopra il piano
+const CHIAMA_VERSO: float = 0.5        ## coseno fra la rotta e la pista: 60 gradi
+const CHIAMA_SOPRA: float = 400.0      ## m: così vicino non serve guardarla
+
 ## dove comincia a pensare alla pista
 const GIRO_DA: float = 3500.0          ## m: la missione lo aspetta lì, e lui lascia la barra
 const NEMICI_A: float = 2500.0         ## m: con un nemico più vicino di così si combatte
@@ -101,6 +108,9 @@ const PENSA: float = 0.2               ## s
 var fase: Fase = Fase.VOLO
 var pista: Ponte = null                ## dove sta andando, o dove sta
 var verso: float = 1.0                 ## −1 = la pista si prende dall'altro capo
+var chiesto: bool = false              ## l'atterraggio l'ha chiesto chi gioca col freno: i nemici lontani non lo annullano
+var _freno_s: float = 0.0              ## s di freno tenuto
+var _freno_speso: bool = false         ## si è ripreso l'aereo col freno ancora giù: vale di nuovo dopo averlo lasciato
 var passo: float = 0.0                 ## m/s che vuole tenere avvicinandosi, 0 = lascia fare al motore (Battaglia lo dà a VoloArcade.accanto)
 var _posando: bool = false             ## chi gioca sta venendo giù a mano su una pista
 var _corsia: float = 0.0               ## x che tiene nella corsa
@@ -123,6 +133,8 @@ func guida(b: Battaglia, io: Aereo, c: ComandiVolo, m: ComandiVolo) -> void:
 	if b.passo_n % 15 == 0 or _aspetta.is_empty():
 		_aspetta = b.storia.aspetta(b)
 	passo = 0.0
+	_freno_s = _freno_s + Partita.DT if b.comandi_facili and c.freno else 0.0
+	_freno_speso = _freno_speso and c.freno
 	m.flap = 0.0
 	m.freno = c.freno and fase == Fase.VOLO
 	m.carrello = false
@@ -172,6 +184,7 @@ func _passa(f: Fase, t: float) -> void:
 	_forte = 0.0
 	_decolla = -1.0
 	_indietro = false
+	chiesto = chiesto and f != Fase.VOLO and f != Fase.A_TERRA
 
 
 ## appontato e rimesso in cima al ponte (Portaerei.in_cima): sul ponte si ricomincia da capo, con la sua attesa
@@ -185,8 +198,10 @@ func _barra(c: ComandiVolo, t: float) -> void:
 	if fase != Fase.GIRO and fase != Fase.FINALE:
 		return
 	_forte = _forte + Partita.DT if maxf(absf(c.rollio), absf(c.beccheggio)) > DECISA else maxf(0.0, _forte - Partita.DT)
-	if (_forte > TOGLIE or c.emergenza) and not _voluta(pista):
+	# chi ha chiesto di atterrare e tiene ancora il freno può girare forte senza perdere l'aiuto
+	if (_forte > TOGLIE and not (chiesto and c.freno) or c.emergenza) and not _voluta(pista):
 		_niente_fino = t + LASCIA_PER
+		_freno_speso = c.freno
 		_passa(Fase.VOLO, t)
 
 
@@ -203,6 +218,8 @@ static func _ferma(c: ComandiVolo) -> bool:
 
 func _cerca(b: Battaglia, io: Aereo, c: ComandiVolo, t: float, arcade: bool) -> void:
 	pista = null
+	if arcade and _freno_s >= CHIEDE_S and not _freno_speso and b.passo_n % 6 == 0 and _chiamata(b, io, c, t):
+		return
 	var vuole: StringName = _aspetta["a_terra"]
 	# chi torna a casa col TURBO tenuto non deve passarci sopra: se la missione vuole che scenda, il TURBO non conta più
 	if t < _niente_fino or c.fuoco or (c.emergenza and vuole == &"") or b.passo_n % 6 != 0 and arcade:
@@ -242,6 +259,39 @@ func _prende(p: Ponte, v: float, f: Fase, t: float, arcade: bool) -> void:
 	verso = v
 	if arcade:
 		_passa(f, t)
+
+
+## il freno tenuto basso, davanti a casa e senza nessuno nel mirino: lo porta giù il secondo pilota, con le ruote fuori
+func _chiamata(b: Battaglia, io: Aereo, c: ComandiVolo, t: float) -> bool:
+	if c.fuoco or c.emergenza or t < _mira_fino or _in_caccia(b, io):
+		return false
+	var piano: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
+	var meglio: Ponte = null
+	var senso: float = 1.0
+	var vicino: float = CHIAMA_DA
+	for p: Ponte in b.ponti:
+		if not amica(b, p) or (p.nave != null and (not p.nave.vivo or not p.aperto() or io.tipo in Rullaggio.SENZA_GANCIO)):
+			continue
+		var la: Vector3 = p.punto(0.0, 0.0) - io.pos
+		var lontano: float = Vector2(la.x, la.z).length()
+		if lontano >= vicino or -la.y > CHIAMA_ALTO or (lontano > CHIAMA_SOPRA and piano.dot(Vector3(la.x, 0.0, la.z) / lontano) < CHIAMA_VERSO):
+			continue
+		var v: float = 1.0
+		if p.nave == null:
+			if Rullaggio.corsa_di_stacco(io.tipo) > p.poppa - p.prua - 40.0:      # di là non si ripartirebbe
+				continue
+			v = _capo(p, io)
+			if not _da_qui(b, p, v):
+				v = -v if _da_qui(b, p, -v) else 0.0
+		if v != 0.0:
+			meglio = p
+			senso = v
+			vicino = lontano
+	if meglio == null:
+		return false
+	chiesto = true
+	_prende(meglio, senso, Fase.GIRO, t, true)
+	return true
 
 
 ## il capo della pista da cui si fa meno strada
@@ -440,7 +490,7 @@ static func _ingombro(b: Battaglia, p: Ponte, asse: Vector3, lato: Vector3) -> f
 
 func _vale(b: Battaglia, io: Aereo, t: float) -> bool:
 	if pista != null and (pista.nave == null or (pista.nave.vivo and pista.aperto())) and Compiti.piano(io.pos, pista.punto(0.0, 0.0)) < GIRO_DA + 1500.0 \
-			and not (fase == Fase.GIRO and _nemici_vicini(b, io)):
+			and not (fase == Fase.GIRO and not chiesto and _nemici_vicini(b, io)):
 		return true
 	_passa(Fase.VOLO, t)
 	return false
@@ -662,6 +712,9 @@ func _sale(b: Battaglia, io: Aereo, c: ComandiVolo, m: ComandiVolo, t: float) ->
 		var su: float = clampf(3.0 * (SALE - io.vel.y / maxf(io.tas, 1.0)), -0.6, 0.6)
 		m.beccheggio = su if _ferma(c) else maxf(m.beccheggio, su)      # così bassi, una barra ancora in avanti finirebbe in mare
 	if alto > SALITA_FINO or t - _da > SALITA_MAX or c.beccheggio < -DECISA:
+		if chiesto and pista != null and c.beccheggio >= -DECISA:      # non è venuta: si rifà il giro da solo
+			_passa(Fase.GIRO, t)
+			return
 		if pista != null and _aspetta["a_terra"] != pista.nome:
 			_niente_fino = t + LASCIA_PER * 2.0            # è appena partito: la sua nave non lo riprende subito
 		_passa(Fase.VOLO, t)
