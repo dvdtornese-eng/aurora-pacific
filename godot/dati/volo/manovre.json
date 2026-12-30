@@ -4,13 +4,13 @@
     "nota": "Chi combatte vola con le leggi dell'aereo di chi gioca: stessa crociera, stessa virata alla stessa velocità, stesse perdite in curva. parte: quanta di quella virata sa usare, mai più di 1. rollio: rad/s, mai più della botte di chi gioca (5,7)",
     "parte": [0.92, 0.95, 0.98, 1.0],
     "nota_perde": "quanto rallenta in curva: 1 = come chi gioca. Meno, così tiene la velocità di crociera e chi lo segue da vicino non gli finisce addosso",
-    "perde_in_curva": 0.4,
+    "perde_in_curva": 0.2,
     "rollio": [4.0, 4.6, 5.2, 5.7]
   },
   "duello": {
-    "nota": "entra, esce, dietro: quando comincia e quando lascia perdere; viene_m: da qui è nel duello; davanti_m: a che distanza si fa ritrovare davanti a chi gioca; attesa_m: lo stesso per chi aspetta il turno",
+    "nota": "entra, esce, dietro: quando comincia e quando lascia perdere; viene_m: da qui è nel duello; davanti_m: a che distanza si fa ritrovare davanti a chi gioca; attesa_m: lo stesso per chi aspetta il turno; gira_m: quanto prima di incrociarlo si rovescia; allinea_cos: arrivato davanti, finisce di girarsi prima di serpeggiare",
     "entra_m": 1600, "esce_m": 2600, "viene_m": 650, "dietro_m": 600,
-    "davanti_m": 280, "attesa_m": 480, "incrocia_largo_m": 95, "rompe_m": 230,
+    "gira_m": 280, "davanti_m": 280, "attesa_m": 480, "incrocia_largo_m": 95, "rompe_m": 230,
     "nota_mirino": "chi gioca lo ha entro mirino_cos e mirino_m: se ne accorge dopo accorge_s (metà se gli sta sparando) e cambia direzione; figura_p: quante volte con una figura intera invece di una curva; oltre ripreso_cos vola quasi dritto e si lascia riprendere",
     "mirino_cos": 0.992, "mirino_m": 480, "ripreso_cos": 0.8,
     "accorge_s": [1.3, 0.95, 0.7, 0.5],
@@ -30,8 +30,8 @@
     "errore_mira": [0.034, 0.018, 0.010, 0.005],
     "fuoco_cos": 0.995, "raffica_s": 1.6, "pausa_s": 0.5,
     "scarta_ogni_s": [2.6, 2.1, 1.7, 1.4],
-    "nota_addosso": "rompe_da_m: chi gioca gli arriva così vicino e lui rompe; allarga_s: per quanto cerca di ripassargli davanti; urto_m: più vicino di così si sposta",
-    "rompe_da_m": 130, "allarga_s": 6.0, "urto_m": 45,
+    "nota_addosso": "largo_m: più vicino di così apre un poco le curve (apre) e torna subito alla crociera (riprende), mai oltre; rompe_da_m: chi gioca gli arriva così vicino e lui rompe; allarga_s: per quanto cerca di ripassargli davanti; urto_m: più vicino di così si sposta",
+    "largo_m": 130, "apre": 0.4, "riprende": 4.0, "allinea_cos": 0.85, "rompe_da_m": 150, "allarga_s": 6.0, "urto_m": 45,
     "nota_quota": "il duello scende di scende_m rispetto a dov'era chi gioca quando è cominciato, fino a quota_min_m dal suolo; ci porta chi gioca standogli più in basso al massimo di sotto_m",
     "scende_m": 250, "quota_min_m": 420, "sotto_m": 60
   },
