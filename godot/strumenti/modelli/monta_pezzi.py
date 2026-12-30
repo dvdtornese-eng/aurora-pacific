@@ -16,7 +16,7 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
   pezzi       elenco, vince la prima voce che contiene per intero l'isola: {"gruppo", "nodo", "scatola": [[x0,x1],[y0,y1],[z0,z1]], "materiale":
               parte del nome, "facce": [min, max], "lati"}. nodo = come si chiama nel .glb (se manca «Corpo»; «via» = si butta; «Vetro»).
               nodo «Segni» con "sopra": [gruppi] = insegne appoggiate sulla pelle: non diventano geometria, si cuociono nella texture di quei gruppi
-              "colore", "ruvido": il pezzo cambia tinta (i finestrini del P-40); con "vernice" la livrea ci dipinge sopra. "scala": [x, y, z]: una cabina che bucava la fusoliera.
+              "colore", "ruvido", "metallo": il pezzo cambia tinta (i finestrini del P-40); con "vernice" la livrea ci dipinge sopra. "scala": [x, y, z]: una cabina che bucava la fusoliera.
               "sfoltisci": triangoli da tenere prima di tutto il resto (il motore dell'F6F ne ha 331.000 e la catena ci mette minuti a ogni passo)
               "affusola": {"z": [z0, z1], "k": [k0, k1]}: larghezza che si stringe lungo la fusoliera (il ripiano dietro il sedile del P-51)
               "sposta": [x, y, z] in metri: le ruote del PBY, su nei loro vani
@@ -66,6 +66,7 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
   tinte       materiale dell'originale → {"colore", "ruvido", "metallo"}: per correggere un colore dell'originale che non è vernice;
               {"per": colore} invece lo moltiplica e tiene il disegno (la cabina bianca dell'F6F torna verde)
   misure_vere, scheda, risorse, texture, ruvido, normali_esatte   come in prepara_aereo.py
+  normali_piane  soglia (su 255) sotto cui la mappa delle normali si spiana: con normali_esatte il file pesa molto meno
 """
 import argparse
 import json
@@ -476,12 +477,12 @@ def perni(pezzi, r):
 
 # ------------------------------------------------------------------ riduzione, fodere
 
-def tinta_unita(maglia, colore, ruvido, vernice=False):
+def tinta_unita(maglia, colore, ruvido, vernice=False, metallo=0.0):
     """un colore solo su tutta la maglia, al posto dei materiali dell'originale; vernice: la livrea ci può dipingere sopra"""
-    nome = f'tinta {colore} {ruvido} {vernice}'; mat = bpy.data.materials.get(nome)
+    nome = f'tinta {colore} {ruvido} {vernice}' + (f' {metallo}' if metallo else ''); mat = bpy.data.materials.get(nome)
     if not mat:
         mat = bpy.data.materials['vano'].copy(); mat.name = nome; nt = mat.node_tree
-        nt.nodes['fermo'].outputs[0].default_value = (*B.srgb(colore), 1); nt.nodes['orm'].inputs[1].default_value = ruvido; nt.nodes['orm'].inputs[0].default_value = float(vernice); P.MATERIALI.append(mat)
+        nt.nodes['fermo'].outputs[0].default_value = (*B.srgb(colore), 1); nt.nodes['orm'].inputs[1].default_value = ruvido; nt.nodes['orm'].inputs[0].default_value = float(vernice); nt.nodes['orm'].inputs[2].default_value = metallo if metallo else nt.nodes['orm'].inputs[2].default_value; P.MATERIALI.append(mat)
     maglia.materials.clear(); maglia.materials.append(mat)
     for f in maglia.polygons:
         f.material_index = 0
@@ -879,6 +880,8 @@ def scrivi(col, orm, nor, cartella, nome, r, lato):
     esatte = r.get('normali_esatte', False)
     if esatte:
         nor = nor.copy(); nor[..., 2] = 1.0
+    if r.get('normali_piane'):          # il rumore della cottura sulle parti lisce: piatto pesa un megabyte in meno e non si vede
+        nor = nor.copy(); piano = np.abs(nor[..., :2] - .5).max(-1) <= r['normali_piane'] / 255; nor[piano, :2] = 128 / 255
     P.salva(nor[::-1], cartella / f'{nome}_normali', lato >= 2048, esatte)
 
 
@@ -983,7 +986,7 @@ def main():
         for n, g in [(n, g) for n, g in pezzi.items() if q.get('gruppo') in g and any(k in q for k in ('chiudi', 'specchio', 'affusola', 'colore', 'gira', 'raddrizza', 'ribalta', 'rotondo', 'rovescia', 'sfoltisci', 'scala', 'specchio', 'sposta'))]:
             m = g[q['gruppo']].data
             if 'colore' in q:
-                tinta_unita(m, q['colore'], q.get('ruvido', .7), q.get('vernice', False))
+                tinta_unita(m, q['colore'], q.get('ruvido', .7), q.get('vernice', False), q.get('metallo', 0.0))
             if 'scala' in q:                                     # attorno al centro della sua scatola
                 c = punti_gioco([g[q['gruppo']]]); c = P.B(Vector((c.min(0) + c.max(0)).tolist()) / 2); k = q['scala']
                 m.transform(Matrix.Translation(c) @ Matrix.Diagonal((k[0], k[2], k[1], 1)) @ Matrix.Translation(-c))
