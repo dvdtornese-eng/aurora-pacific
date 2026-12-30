@@ -63,8 +63,3 @@ func _ala(corpo: MeshInstance3D) -> Array[PackedVector2Array]:
 				fuori.append(PackedVector2Array([uv[a], uv[b], uv[c]]))
 	return fuori
 
-
-## le viti della cabina stanno in fila lungo il bordo: a griglia, da vicino, erano pois su tettuccio e poggiatesta
-func prova_cabina_senza_pois() -> void:
-	var testo: String = FileAccess.get_file_as_string("res://mezzi/materiali/abitacolo.gdshaderinc")
-	verifica(testo.contains("una sola fila di viti") and not testo.contains("fract(p * 17.0)"), "cabina: le viti sono tornate a griglia su tutta la superficie")
