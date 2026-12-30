@@ -21,7 +21,7 @@ const SOLO_CAMPAGNA: Array[String] = ["personaggi/voci/battute.json", "audio/suo
 ## i sottotitoli della radio e dei briefing: un pacchetto per lingua, e scende solo quella di chi gioca (li aggiunge Traduzioni.voci
 ## appena il pacchetto c'è)
 const SOTTOTITOLI: String = "lingue/voci."
-const SOLO_IN_VOLO: Array[String] = ["oceano/", "nuvole/", "cielo/", "effetti/", "isole/", "personaggi/", "mezzi/ordigni/", "audio/suoni/", "mezzi/materiali/abitacolo_"]
+const SOLO_IN_VOLO: Array[String] = ["oceano/", "nuvole/", "cielo/", "effetti/", "isole/", "personaggi/", "mezzi/ordigni/", "audio/suoni/", "mezzi/materiali/abitacolo_", "mezzi/armi/"]
 ## di quelle cartelle viaggia ciò che pesa; script, scene, shader e tabelle restano in partenza, perché il gioco li cita dappertutto
 const PESANTI: Array[String] = ["png", "webp", "jpg", "bin", "glb", "res", "ogg", "wav"]
 ## i suoni del menu

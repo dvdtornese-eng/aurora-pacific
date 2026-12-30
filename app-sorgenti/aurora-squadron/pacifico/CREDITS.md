@@ -321,6 +321,7 @@ Le modifiche a ogni originale sono scritte nel suo `RISORSE.json`; le fa `godot/
 | Martin PBM Mariner, ammarato (`godot/mezzi/navi/pbm`) | «Martin PBM-5A Mariner» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/4df69758cb1d42aead3c8309229e2b0e | CC0 1.0 |
 | LVT-4 «Water Buffalo» (`godot/mezzi/navi/lvt`) | «LVT-4 Water Buffalo» di Swonky55 (https://sketchfab.com/Swonky55), https://sketchfab.com/3d-models/lvt-4-water-buffalo-e1fcd16d71d54923b6761f9495e7353b — modificato | CC BY 4.0 |
 | Cacciatorpediniere classe Fletcher, Sims e Porter (`godot/mezzi/navi/fletcher`, `sims`, `porter`) | modello di JZHU (Sketchfab), https://sketchfab.com/3d-models/5cddc3309139413e8c08462c8741b884 — modificato: torri separate, triangoli ridotti, vernice nuova; Sims e Porter ricavati con tagli e torri diverse | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
+| Cacciatorpediniere giapponesi classe Mutsuki, Fubuki e Akizuki (`godot/mezzi/navi/mutsuki`, `fubuki`, `akizuki`) | «IJN Destroyer Kikuzuki» di kikuzukikai (Sketchfab), https://sketchfab.com/3d-models/8fbabfa8525f44b185980d26bd3c9475 — modificato: cannoni resi mobili, dettagli minuti tolti, triangoli ridotti, vernice nuova; Fubuki e Akizuki ricavati con misure e torri diverse | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
 
 ## Carri e jeep sulle isole nel gioco in Godot (22/12, `godot/effetti/sfondo/modelli/`)
 
@@ -352,3 +353,8 @@ Vampate, colpi e fumo ritagliati (`godot/strumenti/effetti/ritaglia-sparo.py`) d
 ## Gioco Godot: caratteri dei menu (29/12)
 
 - Barlow Condensed 800 e 900 corsivi (titoli, carte e tasti dei menu), oltre ai 500 e 600 dritti: The Barlow Project Authors, SIL Open Font License 1.1, da Fontsource (`godot/interfaccia/tema/font/`, licenza in `LICENZA-barlow-condensed.txt`).
+
+## Gioco Godot: armi dei mitraglieri (30/12, `godot/mezzi/armi/`)
+
+- Browning M2 .50: «M2 Browning (Low-Poly)» di **GoldbergR**, CC BY 4.0, https://sketchfab.com/3d-models/m2-browning-low-poly-b3ccf9641d474e7fa928cce6dcfc30ae (file preso dalla copia di get3dmodels.com). Modificato: senza canna lunga, alleggerito, scalato, materiali nuovi.
+- Type 92 (tipo Lewis) da aereo: «Type 92 (Lewis) aircraft machine gun» di **everlasting17th** (everlastinggrey), CC BY 4.0, https://sketchfab.com/3d-models/16fa605f24334ff3803a73a5e984d6d8 (file preso dalla raccolta Objaverse). Modificato: senza canna, alleggerito, texture a 512 px, scalato.
