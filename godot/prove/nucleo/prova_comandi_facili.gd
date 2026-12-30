@@ -144,3 +144,45 @@ func prova_si_spara_da_se_anche_su_cannoni_e_veicoli() -> void:
 		verifica(io.comandi.fuoco, "il muso su %s basta a far partire i colpi" % x.nome)
 		for m: Mezzo in spenti:
 			m.vivo = true
+
+
+## il mirino su prua, poppa o su un aereo fermo: col tasto FIRE nascosto i colpi devono partire lo stesso
+func prova_si_spara_da_se_su_prua_poppa_e_aerei_fermi() -> void:
+	var b: Battaglia = _aperta()
+	var io: Aereo = b.giocatore
+	var nave: Nave = null
+	var fermo: Aereo = null
+	for n: Nave in b.navi:
+		if n.squadra != io.squadra:
+			nave = n
+			break
+	for a: Aereo in b.aerei:
+		if a.squadra != io.squadra:
+			fermo = a
+			break
+	verifica(nave != null and fermo != null, "c'è una nave e un aereo nemico")
+	if nave == null or fermo == null:
+		return
+	_sgombra(b)
+	for m: Mezzo in b.installazioni.values() + b.navi.filter(func(n: Nave) -> bool: return n != nave):
+		m.vivo = false
+	for capo: float in [-0.46, 0.46]:                 # prua e poppa
+		var punto: Vector3 = nave.pos + nave.assetto * Vector3(0.0, 2.0, nave.lunga() * capo)
+		_mira(b, punto, true, "%s a %s" % [nave.tipo, "prua" if capo < 0.0 else "poppa"])
+	nave.vivo = false
+	fermo.vivo = true
+	fermo.a_terra = true
+	fermo.pos = Vector3(nave.pos.x, 20.0, nave.pos.z)
+	_mira(b, fermo.pos, true, "aereo nemico fermo")
+	_mira(b, fermo.pos, false, "aereo nemico fermo, senza la regola")
+
+
+func _mira(b: Battaglia, punto: Vector3, regola: bool, cosa: String) -> void:
+	var io: Aereo = b.giocatore
+	var da: Vector3 = punto + Vector3(350.0, 200.0, 350.0)
+	io.metti(da, (punto - da).normalized(), 90.0)
+	b.comandi_facili = regola
+	b.presa._spara_fino = -1
+	io.comandi.azzera()
+	b._mirino(_dito(false))
+	uguale(io.comandi.fuoco, regola, cosa)
