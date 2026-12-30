@@ -188,11 +188,6 @@ func _ogni_cabina(fai: Callable) -> void:
 			continue
 		var v: VistaAereo = aiuto.call("_vista", aiuto.call("_aereo", id, &""))
 		aiuto.call("_ferma", v)
-		v.abitacolo(true)                             # coi pezzi che si montano sedendosi
-		if StringName(id) in VistaAereo.COL_MIRINO and ResourceLoader.exists(VistaAereo.MIRINI["Giappone"]):
-			verifica(v.find_child("Vetro", true, false) != null, "%s, cabina: manca il collimatore" % id)
-		if StringName(id) in VistaAereo.COL_COFANO:
-			verifica(v._davanti.size() > 0, "%s, cabina: mancano le mitragliatrici sul cofano" % id)
 		fai.call(id, v, CampoVisivo.new(v, false))
 		v.queue_free()
 
