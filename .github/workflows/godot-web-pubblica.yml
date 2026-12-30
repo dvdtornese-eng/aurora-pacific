@@ -77,12 +77,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          echo 'giro=finto' >> "$GITHUB_OUTPUT"
-          mkdir -p uscita-web && echo '<script type="application/json" id="configurazione">{"versione":"prova","file":[]}</script>' > uscita-web/index.html
+          bash godot/strumenti/collaudi/gia-provato.sh pagina || echo 'giro=' >> "$GITHUB_OUTPUT"   # se non si riesce a sapere, si rifà tutto
           # con quali shader vanno raccolti i programmi della scheda grafica: se non cambiano, si tengono quelli di prima
           echo "IMPRONTA_SHADER=$(git ls-tree -r HEAD godot | grep -E '\.gdshader(inc)?$|godot/project\.godot$|godot/strumenti/web/(motore/|programmi\.js)' | sha256sum | cut -c1-12)" >> "$GITHUB_ENV"
       - name: Prende la pagina già provata
-        if: false
+        if: steps.cerca.outputs.giro != ''
         uses: actions/download-artifact@v6
         with:
           name: pagina-${{ steps.cerca.outputs.impronta }}
@@ -147,7 +146,7 @@ jobs:
       - name: Carica su Aruba via FTP
         id: carica
         env:
-          FTP_SERVER: ${{ github.job == 'pubblica' && '127.0.0.1' || secrets.FTP_SERVER }}
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
           UTENTE: ${{ secrets.FTP_USERNAME }}
           CHIAVE: ${{ secrets.FTP_PASSWORD }}
         run: |
