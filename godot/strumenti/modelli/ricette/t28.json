@@ -960,6 +960,5 @@
    "prova_licenza": "Pagina del modello su Sketchfab: CC BY 4.0, scaricato il 29/12/2026",
    "modifiche": "Modificato: texture ricotte sul modello del gioco."
   }
- ],
- "rivesti": {"tinta": [0.95, 0.95, 0.95], "tolleranza": 0.32, "mezza": 0.8, "alta": 1.25, "coda_z": 4.2, "asse": [[-3.3, -0.05], [0, 0.2], [2, 0.3], [4, 0], [7.1, 0.3]], "tela": ["Alettone", "Equilibratore", "Timone"], "ordinate": 0.85, "correnti": 10, "centine": 0.75, "corde": [0.14, 0.4, 0.66, 0.8], "tono": 0.42, "giunto": 0.62, "sole": 0.3, "sporco": 0.35, "consumo": 0.25}
+ ]
 }

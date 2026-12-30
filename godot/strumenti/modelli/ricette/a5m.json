@@ -1199,6 +1199,5 @@
    "livrea": "Cofano nero, coda rossa tolta nella primavera del 1942, sigla S-123 del gruppo Chitose nel febbraio 1942: j-aircraft.com/faq/A5M.htm. Tinta del grigio [DA VERIFICARE]"
   }
  },
- "cruscotto": {"disegno": "giappone", "scatola": [[-0.28, 0.28], [0.22, 0.53], [0.08, 0.24]], "alto": 0.505, "largo": 0.54},
- "rivesti": {"tinta": [1.06, 1.06, 1.05], "mezza": 0.66, "alta": 0.85, "coda_z": 3.6, "asse": [[-1.95, 0], [0, 0], [3, -0.1], [5.65, 0.1]], "tela": ["Alettone", "Equilibratore", "Timone"], "fumo": [{"da": [0.36, -0.6, -0.6], "lungo": 1.8, "largo": 0.13, "forza": 0.45}], "ordinate": 0.85, "correnti": 10, "centine": 0.75, "corde": [0.14, 0.4, 0.66, 0.8], "tono": 0.42, "giunto": 0.62, "sole": 0.5, "sporco": 0.55, "consumo": 0.4}
+ "cruscotto": {"disegno": "giappone", "scatola": [[-0.28, 0.28], [0.22, 0.53], [0.08, 0.24]], "alto": 0.505, "largo": 0.54}
 }
