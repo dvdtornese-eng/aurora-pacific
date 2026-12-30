@@ -6,19 +6,19 @@
  "veste": "mogami",
  "misure": [
   19.4,
-  38.89,
+  36.02,
   201.6
  ],
  "scatola": [
   [
-   -9.7,
-   -5.9,
-   -100.75
+   -9.694,
+   -5.894,
+   -100.82
   ],
   [
-   9.7,
-   32.994,
-   100.85
+   9.706,
+   30.129,
+   100.78
   ]
  ],
  "scena": "res://mezzi/navi/tone/tone.tscn",
@@ -26,7 +26,7 @@
  "al": "1945-08-15",
  "licenza": "cc0",
  "triangoli": {
-  "vicino": 37513,
+  "vicino": 52950,
   "lontano": 5800
  },
  "texture_px": 4096,
@@ -41,8 +41,8 @@
    "nome": "Torre_1",
    "centro": [
     0.0,
-    7.131,
-    -70.281
+    6.737,
+    -66.34
    ],
    "guarda": "prua"
   },
@@ -50,8 +50,8 @@
    "nome": "Torre_2",
    "centro": [
     0.0,
-    8.509,
-    -58.233
+    8.563,
+    -49.755
    ],
    "guarda": "prua"
   },
@@ -59,68 +59,69 @@
    "nome": "Torre_3",
    "centro": [
     0.0,
-    8.509,
-    -46.687
+    6.6,
+    -35.18
    ],
-   "guarda": "poppa"
+   "guarda": "prua"
   },
   {
    "nome": "Torre_4",
    "centro": [
     0.0,
-    6.559,
-    -35.643
+    8.983,
+    -22.113
    ],
-   "guarda": "poppa"
+   "guarda": "prua"
   }
  ],
  "punti": {
   "occhi": [
    [
     0.0,
-    19.404,
-    -7.028
+    19.528,
+    -7.036
    ]
   ],
   "fumaiolo": [
    [
     0.0,
-    19.404,
-    9.036
+    16.599,
+    9.046
    ]
   ],
   "albero": [
    [
     0.0,
-    29.106,
-    26.104
+    29.292,
+    26.134
    ]
   ],
   "bocche": [
    [
-    -7.117,
-    7.762,
-    2.008
+    -7.202,
+    7.811,
+    2.01
    ],
    [
-    7.117,
-    7.762,
-    2.008
+    7.202,
+    7.811,
+    2.01
    ],
    [
-    -7.117,
-    7.762,
-    16.064
+    -7.202,
+    7.811,
+    16.082
    ],
    [
-    7.117,
-    7.762,
-    16.064
+    7.202,
+    7.811,
+    16.082
    ]
   ]
  },
  "da_rifare": [
-  "Plancia e fumaiolo sono quelli del Mogami. [DA VERIFICARE]"
+  "Sovrastrutture del Mogami.",
+  "Gli idrovolanti a poppa non ci sono."
  ],
  "fonti": {
   "misure": "https://en.wikipedia.org/wiki/Japanese_cruiser_Tone_(1937)",

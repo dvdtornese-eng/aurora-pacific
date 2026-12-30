@@ -6,19 +6,19 @@
  "veste": "mogami",
  "misure": [
   15.2,
-  27.6,
+  27.49,
   174.5
  ],
  "scatola": [
   [
-   -7.6,
-   -5.9,
-   -87.207
+   -7.599,
+   -5.894,
+   -87.268
   ],
   [
-   7.6,
-   21.703,
-   87.293
+   7.604,
+   21.6,
+   87.232
   ]
  ],
  "scena": "res://mezzi/navi/agano/agano.tscn",
@@ -26,7 +26,7 @@
  "al": "1945-08-15",
  "licenza": "cc0",
  "triangoli": {
-  "vicino": 34198,
+  "vicino": 50740,
   "lontano": 5800
  },
  "texture_px": 4096,
@@ -41,8 +41,8 @@
    "nome": "Torre_1",
    "centro": [
     0.0,
-    4.438,
-    -38.847
+    4.732,
+    -38.891
    ],
    "guarda": "prua"
   },
@@ -51,7 +51,7 @@
    "centro": [
     0.0,
     6.139,
-    -25.289
+    -25.318
    ],
    "guarda": "prua"
   },
@@ -60,7 +60,7 @@
    "centro": [
     0.0,
     5.691,
-    37.543
+    37.586
    ],
    "guarda": "poppa"
   }
@@ -70,52 +70,52 @@
    [
     0.0,
     14.0,
-    -6.083
+    -6.09
    ]
   ],
   "fumaiolo": [
    [
     0.0,
-    15.75,
-    9.56
+    16.1,
+    13.921
    ]
   ],
   "albero": [
    [
     0.0,
     21.0,
-    22.595
+    22.621
    ]
   ],
   "bocche": [
    [
-    -5.576,
+    -5.643,
     5.6,
-    1.738
+    1.74
    ],
    [
-    5.576,
+    5.643,
     5.6,
-    1.738
+    1.74
    ],
    [
-    -5.576,
+    -5.643,
     5.6,
-    13.905
+    13.921
    ],
    [
-    5.576,
+    5.643,
     5.6,
-    13.905
+    13.921
    ]
   ]
  },
  "da_rifare": [
-  "Plancia ricavata da quella del Mogami. [DA VERIFICARE]"
+  "Plancia ricavata da quella del Mogami, catapulta assente. [DA VERIFICARE]"
  ],
  "fonti": {
+  "servizio": "date di servizio (dal, al): della classe, scritte a memoria [DA VERIFICARE]",
   "misure": "https://en.wikipedia.org/wiki/Agano-class_cruiser [misure DA VERIFICARE]",
-  "forma": "ricavata dal modello «mogami» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)",
-  "servizio": "date di servizio (dal, al): della classe, scritte a memoria [DA VERIFICARE]"
+  "forma": "ricavata dal modello «mogami» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"
  }
 }

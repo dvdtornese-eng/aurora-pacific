@@ -6,19 +6,19 @@
  "veste": "mogami",
  "misure": [
   16.6,
-  35.78,
+  33.17,
   192.0
  ],
  "scatola": [
   [
-   -8.3,
-   -5.9,
-   -95.952
+   -8.295,
+   -5.894,
+   -96.019
   ],
   [
-   8.3,
-   29.883,
-   96.048
+   8.305,
+   27.281,
+   95.981
   ]
  ],
  "scena": "res://mezzi/navi/oyodo/oyodo.tscn",
@@ -26,7 +26,7 @@
  "al": "1945-08-15",
  "licenza": "cc0",
  "triangoli": {
-  "vicino": 34281,
+  "vicino": 51083,
   "lontano": 5800
  },
  "texture_px": 4096,
@@ -41,8 +41,8 @@
    "nome": "Torre_1",
    "centro": [
     0.0,
-    5.571,
-    -42.742
+    5.976,
+    -42.791
    ],
    "guarda": "prua"
   },
@@ -50,8 +50,8 @@
    "nome": "Torre_2",
    "centro": [
     0.0,
-    7.706,
-    -27.826
+    7.753,
+    -27.857
    ],
    "guarda": "prua"
   }
@@ -60,44 +60,44 @@
   "occhi": [
    [
     0.0,
-    17.575,
-    -6.693
+    17.682,
+    -6.701
    ]
   ],
   "fumaiolo": [
    [
     0.0,
-    17.575,
-    8.606
+    15.029,
+    8.616
    ]
   ],
   "albero": [
    [
     0.0,
-    26.362,
-    24.861
+    26.523,
+    24.89
    ]
   ],
   "bocche": [
    [
-    -6.09,
-    7.03,
-    1.912
+    -6.163,
+    7.073,
+    1.915
    ],
    [
-    6.09,
-    7.03,
-    1.912
+    6.163,
+    7.073,
+    1.915
    ],
    [
-    -6.09,
-    7.03,
-    15.299
+    -6.163,
+    7.073,
+    15.317
    ],
    [
-    6.09,
-    7.03,
-    15.299
+    6.163,
+    7.073,
+    15.317
    ]
   ]
  },
@@ -105,8 +105,8 @@
   "Forma di hangar e catapulta [DA VERIFICARE]"
  ],
  "fonti": {
+  "servizio": "date di servizio (dal, al): della classe, scritte a memoria [DA VERIFICARE]",
   "misure": "https://en.wikipedia.org/wiki/Japanese_cruiser_%C5%8Cyodo [misure DA VERIFICARE]",
-  "forma": "ricavata dal modello «mogami» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)",
-  "servizio": "date di servizio (dal, al): della classe, scritte a memoria [DA VERIFICARE]"
+  "forma": "ricavata dal modello «mogami» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"
  }
 }

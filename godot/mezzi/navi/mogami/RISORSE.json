@@ -5,7 +5,7 @@
    "origine": "«Grey Dreadnought at Sea», dalla Community di Meshy (https://www.meshy.ai/posts/019e906a-0ee3-7616-a4bc-b00a4dbe812b, CC0 per le condizioni di Meshy; stesso titolo e stesso numero di triangoli), scaricato da Davide il 4/6/2026; originale di 315 mila triangoli, 43 MB, fuori dal repository",
    "autore": "Ghostface (Community di Meshy)",
    "licenza": "cc0",
-   "modifiche": "Blender (strumenti/modelli/rifatti/mogami.py): dell'originale restano le linee dello scafo, strette sulla larghezza della classe; plancia, fumaiolo, alberi, torri, cannoni, mitragliere, lanciasiluri, catapulte, lance e idrovolanti sono modellati netti sulle misure della classe. Livrea ridipinta (prepara_nave.py e caccia.py)."
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py e caccia.py): misure della Mogami, sovrastrutture abbassate, cinque torri mobili ricavate dalle quattro dell'originale e rimpicciolite, riduzione. Sotto ogni torre il taglio resta chiuso da un piano."
   },
   {
    "file": "*.webp",
