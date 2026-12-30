@@ -50,6 +50,8 @@ const vec3 VERDE_CRESTA = vec3(0.0, 0.130, 0.105);
 const vec3 BIANCO_SCHIUMA = vec3(0.80, 0.84, 0.86);
 // sul basso fondale l'ombra di una nuvola toglie al più questa parte del sole (e quindi meno di tanto del colore)
 const float OMBRA_SUL_BASSO = 0.38;
+const vec2 AL_LARGO = vec2(15300.0, 20700.0);    // come SGOMBRO_DA e SGOMBRO_A di nuvole/meteo.gd
+const float OMBRA_AL_LARGO = 0.45;
 // il dettaglio di passaggio radente: si spegne quando un pixel copre da VICINO_DA a VICINO_A metri
 const float VICINO_DA = 0.12;
 const float VICINO_A = 0.55;
@@ -574,6 +576,13 @@ void fragment() {
 	vec3 luce_schiuma = sole_bianco * (0.34 + 0.45 * max(dot(n, sole_dir), 0.0)) * (0.35 + 0.65 * giorno) + luce_diffusa * 0.95;
 	col = mix(col, BIANCO_SCHIUMA * luce_schiuma * (0.80 + 0.36 * grana) * (1.0 + 0.45 * tempesta), bianca);
 
+	// le ombre delle nuvole al largo (nuvole.gd le segna nel verde): solo dove quelle nuvole si vedono, oltre il raggio
+	// sgombro di meteo.gd (15,3-20,7 km). A filo d'acqua il mare è quasi tutto riflesso: si scurisce il colore intero
+	if (dist > AL_LARGO.x) {
+		vec2 a_terra = punto.xz + origine.xz - sole_dir.xz / max(sole_dir.y, 0.15) * punto.y;
+		float passa = texture(nuvole_ombra, (a_terra - nuvole_ombra_rettangolo.xy) / nuvole_ombra_rettangolo.zw).g;
+		col *= 1.0 - OMBRA_AL_LARGO * (1.0 - passa) * smoothstep(AL_LARGO.x, AL_LARGO.y, dist) * (1.0 - smoothstep(0.55, 0.9, copertura));
+	}
 	ALBEDO = al_motore(col);
 	// in fondo il mare sfuma del tutto nel colore del cielo: l'orizzonte non ha righe
 	FOG = leggero ? v_aria : aria_coperta(punto, camera, mare_coperto(dist));
