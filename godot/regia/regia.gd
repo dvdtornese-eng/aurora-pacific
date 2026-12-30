@@ -78,6 +78,8 @@ var _era_presso: bool = false
 
 var _indietro: bool = false
 var _mira_posto: Vector3 = Vector3.ZERO      ## lo sguardo alla torretta o al traguardo, liscio
+var _posto_vestito: int = 0                   ## il posto attorno a cui l'aereo è vestito da dentro (0 = nessuno)
+var _centro_posto: Vector3                    ## l'occhio di quel posto quando ci si è seduti, assi dell'aereo
 var _su: Vector3 = Vector3.UP                ## il «sopra» del volo, liscio
 var _voluta: Vector3                         ## dove dovrebbe stare la camera da dietro
 var _pos: Vector3
@@ -151,9 +153,9 @@ static func ha_cabina(v: VistaMezzo) -> bool:
 
 
 ## dagli occhi del pilota la sua testa non si vede: se no nuca e colletto passano davanti alla camera
-func _soggettiva(si: bool) -> void:
+func _soggettiva(si: bool, attorno: Vector3 = Vector3.INF) -> void:
 	if is_instance_valid(soggetto) and soggetto is VistaAereo:
-		(soggetto as VistaAereo).abitacolo(si)
+		(soggetto as VistaAereo).abitacolo(si, attorno)
 		var p: PilotaInCabina = (soggetto as VistaAereo).pilota()
 		if p != null:
 			p.in_soggettiva = si
@@ -283,6 +285,7 @@ func _camera_scelta(delta: float) -> Vector3:
 		_alla_postazione(t, posti, delta)
 		return Vector3.INF
 	_mira_posto = Vector3.ZERO
+	_posto_vestito = 0
 	var v: Vista = Vista.INDIETRO if _indietro else vista
 	_soggettiva(v == Vista.CABINA)
 	var schermo: Vector2 = get_viewport().get_visible_rect().size
@@ -535,10 +538,9 @@ func _al_posto() -> Object:
 
 ## dalla torretta si guarda dove puntano le canne; dal traguardo, dove cadrebbe la bomba, con la prua in cima allo schermo
 func _alla_postazione(t: Transform3D, posti: Object, delta: float) -> void:
-	_soggettiva(true)
+	var posto: Object = posti.call(&"posto")
 	_pronta = false
 	var io: Aereo = soggetto.mezzo as Aereo
-	var posto: Object = posti.call(&"posto")
 	var torretta: int = posto.get(&"torretta")
 	var occhio: Vector3 = t * (posto.get(&"occhi") as Vector3)
 	var in_piedi: bool = get_viewport().get_visible_rect().size.aspect() < 1.0
@@ -562,6 +564,11 @@ func _alla_postazione(t: Transform3D, posti: Object, delta: float) -> void:
 		if dietro.is_finite():
 			occhio = dietro
 	_metti(occhio, occhio + _mira_posto * 100.0, su)
+	# la cabina si veste attorno a chi spara: l'occhio di quando ci si è seduti, poi resta lì (rifarlo a ogni mira costerebbe)
+	if _posto_vestito != int(posti.get(&"attivo")):
+		_posto_vestito = int(posti.get(&"attivo"))
+		_centro_posto = t.affine_inverse() * occhio
+	_soggettiva(true, _centro_posto)
 
 
 func _suolo_vero(p: Vector3) -> float:
