@@ -1,20 +1,6 @@
 {
   "risorse": [
     {
-      "file": "font/barlow-condensed-latin-900-italic.woff2",
-      "origine": "copia di godot/interfaccia/tema/font/ (https://fonts.google.com/specimen/Barlow+Condensed, pacchetto @fontsource/barlow-condensed)",
-      "autore": "The Barlow Project Authors",
-      "licenza": "OFL-1.1",
-      "avviso": "Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)"
-    },
-    {
-      "file": "font/barlow-semi-condensed-latin-600-normal.woff2",
-      "origine": "copia di godot/interfaccia/tema/font/ (https://fonts.google.com/specimen/Barlow+Semi+Condensed, pacchetto @fontsource/barlow-semi-condensed)",
-      "autore": "The Barlow Project Authors",
-      "licenza": "OFL-1.1",
-      "avviso": "Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)"
-    },
-    {
       "file": "icona.png",
       "origine": "godot/icona.png rimpicciolita a 512 px per la pagina web e la schermata Home",
       "licenza": "propria"

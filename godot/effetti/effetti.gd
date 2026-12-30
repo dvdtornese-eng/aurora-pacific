@@ -12,9 +12,6 @@ const COLPO_GROSSO: float = 0.45          ## energia del colpo (1 = un 20 mm His
 const PIU_GRANDE: Vector2 = Vector2(4.5, 2.0)      ## quanto può crescere da lontano un centro del giocatore, e quello di un altro
 const STRAPPO: float = 0.7                ## secondi: su uno stesso aereo pezzetti, fumo e granate non si vedono più spesso di così
 const RIMBALZI: float = 0.1              ## quanti colpi a segno schizzano via dalla lamiera, ancora accesi
-const SCIA_PEZZI_S: float = 1.8            ## secondi di fumo dietro i pezzi grossi di un aereo saltato in aria
-const SCIA_PEZZI: Vector2i = Vector2i(3, 2)         ## quanti pezzi la lasciano: al computer e sul telefono
-const SCIA_PEZZI_VISTA_M: float = 1500.0
 const FUOCO_SUL_MARE: float = 28.0        ## secondi di carburante acceso dopo un tuffo
 const FUOCO_A_TERRA: float = 90.0
 const SPRUZZI: Array[StringName] = [&"bomba_mare", &"siluro", &"tuffo"]      ## a volarci attraverso, bagnano il parabrezza
@@ -77,8 +74,6 @@ var _interi: Dictionary[int, int] = {}             ## per chi ha perso qualcosa:
 var _schizzi: Array[Vector4] = []                  ## colpi di navi e terra che cadono attorno a chi gioca: (ora del mondo, avanti, di lato, grandezza)
 var _ultimo_schizzo: float = -1.0e12
 var _arrivi: Array[Array] = []                     ## pezzi in volo: [ora del mondo, dove, raggio, è terra]
-var _scie_pezzi: Array[Array] = []                 ## pezzi che fumano: [scoppio, pezzo, ora di nascita, chiave del nastro]
-var _scie_pezzi_n: int = 0
 var _siluri: Dictionary[int, bool] = {}            ## quelli che corrono e di cui si è vista la sagoma in scena
 var _fumano: Dictionary[int, bool] = {}       ## i razzi col motore acceso
 var _strappi: Dictionary[int, float] = {}             ## chi è colpito -> quando gli si è visto l'ultimo strappo
@@ -212,7 +207,6 @@ func svuota() -> void:
 	scoppi.svuota()
 	traccianti.svuota()
 	nastri.svuota()
-	_scie_pezzi.clear()
 	aerei.svuota()
 	navi.svuota()
 	terra.svuota()
@@ -292,7 +286,6 @@ func fotogramma(_delta: float) -> void:
 			danni.conosci(_tipo(chi))
 	danni.fotogramma()
 	_cadono()
-	_fumano_i_pezzi()
 	for a: Array in _arrivi.duplicate():
 		if Mondo.tempo >= a[0]:
 			_arrivi.erase(a)
@@ -444,9 +437,7 @@ func evento(e: Evento) -> void:
 			# un aereo che esplode esce subito dalla simulazione: la sua vista può non esserci già più
 			if e.nome == &"aereo" or _aereo(e.chi):
 				lancia(&"aereo", _sul_mezzo(e), Vector3.UP, clampf(e.forza, 0.5, 2.5), e.vel)
-				var scoppio: int = _in_pezzi(e, e.vel)
-				if scoppi.distanza(e.pos) < SCIA_PEZZI_VISTA_M:
-					_scie_ai_pezzi(scoppio, _tipo(e.chi))
+				_in_pezzi(e, e.vel)
 			elif not terra.salta(e):
 				lancia(&"bomba_nave", e.pos, Vector3.UP, clampf(e.forza, 0.5, 2.5), e.vel)
 		Evento.Tipo.COLLISIONE:
@@ -868,53 +859,14 @@ func _abbattuto(e: Evento) -> void:
 	scoppi.colpetto(&"granata", dove, 1.6 * grande, Vector3.UP, e.vel, -1.0e6, PIU_GRANDE.x if e.da == aerei.giocatore else PIU_GRANDE.y, _pelle(e.chi))
 
 
-func _in_pezzi(e: Evento, vel: Vector3, quali: PackedStringArray = [], spinta: float = 1.0) -> int:
+func _in_pezzi(e: Evento, vel: Vector3, quali: PackedStringArray = [], spinta: float = 1.0) -> void:
 	var t: Rottami.Tipo = _tipo(e.chi)
 	if t == null:
-		return -1
+		return
 	var pezzi: int = t.maschera(quali) if not quali.is_empty() else t.tutti()
 	if _interi.has(e.chi):
 		pezzi &= _interi[e.chi] | t.maschera(["elica"])
-	var id: int = rottami.esplodi(t, _posa(e), vel, hash([e.chi, e.passo]), pezzi, spinta)
-	_seguono(id, e.pos)
-	return id
-
-
-# i pezzi più grossi di chi salta in aria si portano dietro il loro fumo, un nastro continuo (nello stesso disegno di tutte le scie)
-func _scie_ai_pezzi(id: int, t: Rottami.Tipo) -> void:
-	if id < 0 or t == null:
-		return
-	var grossi: Array = range(t.raggi.size()).filter(func(i: int) -> bool: return t.tutti() >> i & 1)
-	grossi.sort_custom(func(a: int, b: int) -> bool: return t.raggi[a] > t.raggi[b])
-	# fra i più grossi, quelli che andranno più lontani fra loro: tre scie attaccate sarebbero una riga sola
-	grossi.resize(mini(grossi.size(), 8))
-	var poi: Dictionary = {}
-	for i: int in grossi:
-		poi[i] = rottami.dove(id, i, Mondo.tempo + 1.0)
-	var scelti: Array = []
-	while not grossi.is_empty() and scelti.size() < (SCIA_PEZZI.y if rottami.telefono else SCIA_PEZZI.x):
-		var meglio: int = grossi[0]
-		var quanto: float = -1.0
-		for i: int in grossi if not scelti.is_empty() else []:
-			var vicino: float = scelti.reduce(func(m: float, j: int) -> float: return minf(m, (poi[i] as Vector3).distance_to(poi[j])), INF)
-			if vicino > quanto:
-				quanto = vicino
-				meglio = i
-		grossi.erase(meglio)
-		scelti.append(meglio)
-		_scie_pezzi_n += 1
-		_scie_pezzi.append([id, meglio, Mondo.tempo, -1000 - _scie_pezzi_n])
-
-
-func _fumano_i_pezzi() -> void:
-	for s: Array in _scie_pezzi.duplicate():
-		var eta: float = Mondo.tempo - float(s[2])
-		var pos: Vector3 = rottami.dove(s[0], s[1], Mondo.tempo)
-		if eta < 0.0 or eta > SCIA_PEZZI_S or not pos.is_finite() or pos.y < 0.0:
-			nastri.stacca(s[3], &"detrito")
-			_scie_pezzi.erase(s)
-		else:
-			nastri.punto(s[3], &"detrito", pos, 0.75 - 0.55 * eta / SCIA_PEZZI_S, 1.0)
+	_seguono(rottami.esplodi(t, _posa(e), vel, hash([e.chi, e.passo]), pezzi, spinta), e.pos)
 
 
 # dove i pezzi più grossi toccheranno l'acqua o la terra, ognuno alza il suo spruzzo
