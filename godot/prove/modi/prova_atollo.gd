@@ -573,6 +573,31 @@ func prova_il_gregario_attacca_senza_sparire() -> void:
 		uguale(sordo, 0, "%s: e sente sempre gli ordini" % tipo)
 
 
+## con un nemico in coda a chi gioca il gregario accanto ci va subito; se è finito lontano prima torna. Fino al 30/12 da lontano partiva lo stesso,
+## sceglieva i bombardieri che aveva vicino lui e li seguiva fino a 19 km
+func prova_il_gregario_lontano_prima_torna() -> void:
+	for lontano: bool in [false, true]:
+		var b: Battaglia = _apri(4, {"aereo": "f4f"})
+		_passo(b, ComandiVolo.new())
+		var g: GruppoMissione = b.gruppi[&"gregario"]
+		var io: Aereo = b.giocatore
+		var cattivo: Aereo = null
+		for o: Aereo in b.aerei:
+			if o.vivo and not o.a_terra and o.squadra != io.squadra and o.ruolo == &"caccia" and not o.modello is Rullaggio:
+				cattivo = o
+				break
+		verifica(cattivo != null, "c'è un caccia nemico in volo")
+		if cattivo == null:
+			return
+		var andato: bool = false
+		for i: int in Compiti.GUARDA + 1:
+			cattivo.metti(io.pos - io.avanti() * 500.0, io.avanti(), io.tas)
+			g.primo().metti(io.pos - io.avanti() * (4000.0 if lontano else 300.0) + Vector3.UP * 60.0, io.avanti(), io.tas)
+			_passo(b, ComandiVolo.new())
+			andato = andato or g.sq.libero[0] == 1
+		verifica(andato != lontano, "a 4 km torna invece di partire" if lontano else "accanto va su chi hai in coda")
+
+
 ## un obiettivo facoltativo compiuto dagli altri mentre chi gioca era altrove non è suo: niente punti, stelle né «Fatto!»
 func prova_l_obiettivo_degli_altri_non_e_mio() -> void:
 	for vicino: bool in [true, false]:
