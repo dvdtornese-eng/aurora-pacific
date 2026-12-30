@@ -11,6 +11,8 @@
 uniform sampler2D abitacolo_disegno : source_color, hint_default_transparent, filter_linear_mipmap, repeat_disable;
 uniform float strumenti = 0.0;
 uniform vec4 abitacolo = vec4(0.0);
+uniform vec3 ab_interno : source_color = vec3(0.34, 0.40, 0.26);   // la vernice di dentro: cambia con la nazione
+uniform vec4 canna = vec4(0.0);   // le armi delle postazioni: x = z della bocca nella maglia, y = lunghezza, w = accesa
 uniform vec4 volo_a = vec4(150.0, 0.0, 0.0, 0.0);   // nodi, quota (m), prua (rad, 0 = nord, + = destra), salita (m/s)
 uniform vec4 volo_b = vec4(0.6, 0.6, 0.0, 0.0);     // giri 0..1, manetta 0..1, rollio (rad, + = ala destra giù), beccheggio
 uniform vec4 volo_c = vec4(1.0, 0.0, 0.0, 0.0);     // benzina 0..1, virata (rad/s, + = destra)
@@ -50,6 +52,24 @@ float ab_grana(vec3 x) {
 // l'immagine è in strisce: si legge con le derivate del punto, se no sul cambio di striscia il mipmap fa una riga
 vec4 ab_disegno(vec2 uv, vec2 dx, vec2 dy) {
 	return textureGrad(abitacolo_disegno, uv, dx, dy);
+}
+
+// La canna vista dal mitragliere: ferro brunito, il filo di luce sopra, il manicotto forato e le ghiere
+float ab_ferro(vec3 normale, inout vec3 col, inout float ruvido, inout float metallo) {
+	vec3 p = v_ab + abitacolo.xyz;
+	vec3 n = normalize(normale);
+	float d = p.z - canna.x;                                      // metri dalla bocca
+	float grana = ab_grana(p * 90.0);
+	col = vec3(0.055, 0.062, 0.072) * (0.75 + 0.5 * grana);
+	col += vec3(0.20, 0.22, 0.25) * pow(clamp(n.y, 0.0, 1.0), 6.0) + vec3(0.05) * pow(clamp(abs(n.x), 0.0, 1.0), 4.0);
+	metallo = 0.55;
+	ruvido = 0.30 + 0.2 * grana;
+	float manicotto = step(canna.y * 0.30, d) * step(d, canna.y * 0.82);
+	vec2 g = vec2(fract(atan(n.y, n.x) * 1.2732 + mod(floor(d * 24.0), 2.0) * 0.5), fract(d * 24.0)) - 0.5;
+	col *= 1.0 - 0.85 * manicotto * smoothstep(0.34, 0.24, length(g));
+	float ghiera = max(smoothstep(0.032, 0.026, d), max(smoothstep(0.014, 0.010, abs(d - canna.y * 0.30)), smoothstep(0.014, 0.010, abs(d - canna.y * 0.82))));
+	col = mix(col, vec3(0.22, 0.23, 0.24), ghiera);
+	return 0.35;
 }
 
 // Ridipinge la cabina. Restituisce quanta luce propria dare (le cabine vere sono in ombra, ma a schermo devono leggersi)
@@ -93,18 +113,28 @@ float ab_cabina(vec3 normale, inout vec3 col, inout float ruvido, inout float me
 		return 0.22;
 	}
 	float alto = smoothstep(-0.45, -0.22, q.y);                   // montanti, tettuccio e bordo: si sfuma, niente righe
+	float montante = 0.0;
 	if (abs(q.x) < 0.75 * largo && dot(n, -q) > 0.0) {
 		// visti da dentro sono più scuri; sopra il bordo hanno le loro viti
 		vec3 g = abs(fract(p * 17.0) - 0.5);
 		float vite = smoothstep(0.17, 0.11, length(g.xy)) + smoothstep(0.17, 0.11, length(g.yz));
 		col = col * mix(1.0, 0.72, alto) + clamp(vite, 0.0, 1.0) * 0.07 * smoothstep(-0.2, -0.12, q.y);
 	}
+	// montanti e telai attorno alla testa, di fronte e di costa: la vernice di dentro con le sue viti (non il muso, che guarda in su
+	// sotto gli occhi, né la pelle di fuori, che guarda in là)
+	if (length(q) < 1.3 * largo && (q.y > -0.05 || (q.y > -0.3 && abs(n.y) < 0.55)) && dot(n, -normalize(q)) > -0.3) {
+		montante = 1.0;
+		vec3 passo = abs(fract(p * 24.0) - 0.5);
+		float testa = smoothstep(0.11, 0.07, length(passo.xz)) + smoothstep(0.11, 0.07, length(passo.xy));
+		col = mix(col, ab_interno * (0.55 + 0.5 * grosso) + scrosta * 0.12, 0.8) + clamp(testa, 0.0, 1.0) * 0.08;
+		ruvido = 0.45 + 0.3 * grosso;
+	}
 	// mensole, sedile e pavimento guardano in su; le fiancate guardano l'asse del pilota (le facce di fuori guardano in là)
 	bool piano = n.y > 0.72 && q.y < -0.3 && abs(q.x) < 0.5 * largo && q.z > -1.05 * largo;
 	float dentro = dot(n, normalize(vec3(-q.x, -0.55 - q.y, -0.25 - q.z) + vec3(0.0, 1e-4, 0.0)));
 	float vano = step(abs(q.x), 0.75 * largo) * step(q.z, 0.66) * (piano ? 1.0 : smoothstep(-0.15, 0.05, dentro) * sotto);
 	if (vano <= 0.0) {
-		return 0.03;
+		return mix(0.03, 0.28, montante);
 	}
 	float u = abs((q.z + 1.15) / 1.8);                             // davanti al disegno si ripete a specchio
 	vec4 d = vec4(0.0);
@@ -239,7 +269,9 @@ void ab_veste(vec2 uv, vec3 normale, inout vec3 col, inout float ruvido, inout f
 	if (strumenti > 0.5) {
 		ab_strumenti(uv, col, luce);
 	}
-	if (abitacolo.w > 0.5) {
+	if (canna.w > 0.5) {
+		luce = max(luce, ab_ferro(normale, col, ruvido, metallo));
+	} else if (abitacolo.w > 0.5) {
 		luce = max(luce, ab_cabina(normale, col, ruvido, metallo, occlusione));
 		if (strumenti > 0.5) {
 			col *= 1.25;

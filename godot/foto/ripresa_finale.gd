@@ -42,6 +42,13 @@ var _mia: bool = false               ## la partita in corso è la ripresa stessa
 func _ready() -> void:
 	Sessione.partita_iniziata.connect(_partita_iniziata)
 	Sessione.evento.connect(_evento)
+	Impostazioni.cambiata.connect(_impostazione)
+
+
+## coi danni cambiati a metà volo i ritratti di prima rifarebbero un'altra partita
+func _impostazione(_gruppo: StringName, chiave: StringName) -> void:
+	if chiave == &"danni_nemici" and Sessione.partita != null and not Sessione.partita.finita:
+		dimentica()
 
 
 func _partita_iniziata(_p: Partita) -> void:

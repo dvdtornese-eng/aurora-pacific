@@ -5,7 +5,7 @@ extends RefCounted
 ## Regole: passo fisso, stesso seme e stessi comandi = stessa partita su ogni dispositivo (replay e classifiche).
 
 ## Cresce a ogni modifica che cambia l'esito di una partita: i replay fatti con un altro numero non si riproducono.
-const VERSIONE_REGOLE: int = 71
+const VERSIONE_REGOLE: int = 82   ## 82: nel duello i nemici volano alla crociera di chi gioca e virano come lui, con le manovre del Pacifico; chi aspetta il turno sta più largo e il duello scende verso il mare. 81: grandi formazioni di bombardieri che attraversano la Battaglia aperta. 80: contraerea a cono sopra navi e cannoni, fra 150 e 2438 m; le portaerei tirano sulle navi nemiche; nelle postazioni i colpi partono dalle canne del modello; Battaglia aperta, navi in gruppi separati e partenza al centro della zona. 79: vicino alle nuvole lo scarto non sale più; dopo un appontaggio si riparte da poppa; le regole delle partite in un elenco solo; il duello si tiene un poco più largo (110 m invece di 82) e i nemici non gli finiscono addosso; la velocità la decide solo chi gioca, TURBO compreso; chi aspetta il turno gli resta attorno. 78: piloti che manovrano da vicino (botti, forbici, gran volte) e nessun aereo indifferente sotto tiro. 77: i nemici vicini vanno al 70% del giocatore, ingaggiati al 55%
 ## I formati di missione che il motore sa giocare (FORMATO-MISSIONI.md). Una missione con un altro formato resta fuori dal menu.
 const FORMATI: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 19, 20, 22]
 const DT: float = 1.0 / 60.0
@@ -15,6 +15,7 @@ var missione: StringName = &""     ## chiave in dati/campagna/, vuoto = volo lib
 var passo_n: int = 0
 var finita: bool = false
 var esito: StringName = &""        ## vittoria, sconfitta, abbandono
+var fatica: bool = false          ## il dispositivo non regge il ritmo (lo dice chi disegna): chi può manda meno aerei
 var smessa: bool = false           ## chi gioca ha detto basta (Infinita.smetti): il rapporto arriva subito
 var mondo: MondoSim = MondoSim.new()
 var ambiente: Dictionary = {}      ## ora, tempo e vento di adesso, come nei dati della missione: chi disegna il mondo legge da qui
@@ -43,6 +44,11 @@ func istantanea() -> Partita:
 ## i comandi di chi non può toccarli (filmati, salti di tempo): l'aereo va dritto da solo
 func tieni_dritto(c: ComandiVolo) -> void:
 	c.azzera()
+
+
+## chi gioca accende o spegne i danni dei nemici a partita in corso (Impostazioni «gioco/danni_nemici»)
+func metti_danni(_attivi: bool) -> void:
+	pass
 
 
 ## quanti gruppi amici sentono un ordine del giocatore adesso: 0 = il tasto degli ordini non serve

@@ -1,5 +1,6 @@
 {
  "id": "d4y",
+ "rivestito": true,
  "categoria": "aereo",
  "nome": "Yokosuka D4Y1 «Judy»",
  "versione": 1,
@@ -156,8 +157,8 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 37921,
-  "lontano": 2699
+  "vicino": 39628,
+  "lontano": 2698
  },
  "texture_px": 4096,
  "elica_verso": 1,
@@ -165,6 +166,13 @@
   "REAR GUN"
  ],
  "torrette_occhi": [
-  null
+  [
+   0.35,
+   0,
+   0,
+   0,
+   0,
+   0.2
+  ]
  ]
 }

@@ -2,10 +2,12 @@ extends Prova
 ## La Battaglia aperta non lascia mai chi gioca senza niente da fare, e resta bassa. A parte da prova_atollo.gd: sono due partite intere
 
 
-func _apri(seme: int, scelte: Dictionary = {}) -> Battaglia:
+func _apri(seme: int, scelte: Dictionary = {}, coi_grandi: bool = true) -> Battaglia:
 	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f6f", "seme": seme, "computer": false}.merged(scelte, true))
 	m["difficolta"] = "medio"
 	m["senza_danni"] = true
+	if not coi_grandi:
+		m["infinita"]["traversate"] = {}
 	var b: Battaglia = Battaglia.new()
 	b.prepara(m, seme)
 	return b
@@ -18,10 +20,12 @@ func _passo(b: Battaglia, c: ComandiVolo) -> void:
 
 
 ## Richiesta del 22/12: niente momenti vuoti. Chi gioca seguendo i segni non resta mai più di sei secondi senza un nemico entro due chilometri e mezzo,
-## e la battaglia sta quasi sempre sotto le nuvole (base a 650 m): in alto ci si va solo per i bombardieri in picchiata
+## e la battaglia sta quasi sempre sotto le nuvole (base a 650 m): in alto ci si va solo per i bombardieri in picchiata.
+## 30/12: le grandi formazioni passano a 1250 m e chi le insegue sale con loro (da 21% a 41% del tempo, stesso seme): la quota si misura nella partita
+## senza di loro, i vuoti e chi compare in vista in tutte e due
 func prova_mai_un_momento_vuoto() -> void:
 	for seme: int in [5, 6]:
-		var b: Battaglia = _apri(seme, {"aereo": ["f6f", "f4u", "a6m"][(seme - 1) % 3]})
+		var b: Battaglia = _apri(seme, {"aereo": ["f6f", "f4u", "a6m"][(seme - 1) % 3]}, seme != 5)
 		var chi: PilotaFinto = PilotaFinto.new()
 		var da: float = 0.0
 		var peggio: float = 0.0
@@ -48,7 +52,7 @@ func prova_mai_un_momento_vuoto() -> void:
 		uguale(scoperte, PackedStringArray(), "seme %d: nessuno compare o sparisce dentro lo schermo" % seme)
 		nota("seme %d: vuoto più lungo %.1f s, sopra le nuvole %d%%, al più a %.1f km dal centro" % [seme, peggio, alti * 100 / sguardi, lontano / 1000.0])
 		verifica(peggio <= 6.0, "seme %d: %.1f secondi senza nemici" % [seme, peggio])
-		verifica(alti * 100 <= sguardi * 35, "seme %d: si combatte sotto le nuvole (sopra per %d%% del tempo)" % [seme, alti * 100 / sguardi])
+		verifica(seme != 5 or alti * 100 <= sguardi * 35, "seme %d: si combatte sotto le nuvole (sopra per %d%% del tempo)" % [seme, alti * 100 / sguardi])
 
 
 ## 28/12: chi volava dritto lontano dalle portaerei, o scortava i suoi, stava anche novanta secondi senza combattere: chi lo cercava partiva a due chilometri

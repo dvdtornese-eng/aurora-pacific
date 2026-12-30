@@ -66,6 +66,24 @@ func prova_colpito_la_cabina_resta() -> void:
 	v.free()
 
 
+## dal posto di tiro le canne sono di ferro e attorno al mitragliere la cabina si veste; cambiando posto si rifà, uscendo torna tutto
+func prova_dal_posto_le_canne_sono_di_ferro() -> void:
+	var v: VistaAereo = _monta("tbf")
+	var prima: Array[Material] = _materiali(v)
+	for posto: Vector3 in [Vector3(0.0, 1.75, 2.6), Vector3(0.0, -0.35, 4.6)]:
+		v.abitacolo(true, posto)
+		var canne: int = 0
+		for n: MeshInstance3D in v.find_children("Canne_*", "MeshInstance3D", true, false):
+			for i: int in n.get_surface_override_material_count():
+				var m: ShaderMaterial = n.get_surface_override_material(i) as ShaderMaterial
+				var x: Variant = m.get_shader_parameter(&"canna") if m != null else null
+				canne += int(x is Vector4 and (x as Vector4).w > 0.5 and (x as Vector4).y > 0.05)
+		verifica(canne >= 2, "tbf al posto %s: le canne non sono di ferro (%d)" % [posto, canne])
+	v.abitacolo(false)
+	verifica(_materiali(v) == prima, "tbf: lasciato il posto i materiali non tornano quelli di prima")
+	v.free()
+
+
 ## il disegno serve solo in volo: non pesa su chi apre il gioco
 func prova_disegno_nel_pacchetto_del_volo() -> void:
 	verifica(ResourceLoader.exists(Abitacolo.DISEGNO), "manca il disegno della cabina")

@@ -4,6 +4,8 @@ extends Prova
 const NAVI: String = "res://mezzi/navi/"
 const TETTO_VICINO: int = 150000
 const TETTO_LONTANO: int = 6000
+## luminanza media minima (0-255) della vernice delle navi che danno la veste anche alle sorelle
+const VERNICE_MINIMA: Dictionary = {"fletcher": 80.0, "minneapolis": 78.0, "mutsuki": 73.0, "mogami": 71.0, "haruna": 76.0}
 
 
 func _navi() -> Array[SchedaMezzo]:
@@ -237,3 +239,65 @@ func _giri(v: VistaNave, elica: Node3D) -> float:
 	var prima: Basis = elica.basis
 	v.disegna(1.0, 0.004)
 	return prima.x.angle_to(elica.basis.x) / 0.004
+
+
+## Da vicino non devono tornare una massa scura e liscia: vernice leggibile, oblò e vetri di plancia nella ricetta
+func prova_le_navi_da_vicino_non_tornano_scure_e_lisce() -> void:
+	for id: String in VERNICE_MINIMA:
+		var img: Image = Image.load_from_file(ProjectSettings.globalize_path(NAVI + id + "/" + id + "_colore.webp"))
+		img.resize(256, 256, Image.INTERPOLATE_NEAREST)
+		var somma: float = 0.0
+		var n: int = 0
+		for y: int in 256:
+			for x: int in 256:
+				var l: float = img.get_pixel(x, y).get_luminance() * 255.0
+				if l > 2.0:
+					somma += l
+					n += 1
+		var media: float = somma / maxi(n, 1)
+		verifica(media >= float(VERNICE_MINIMA[id]), "%s: vernice troppo scura (%.0f)" % [id, media])
+		var ricetta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://strumenti/modelli/ricette/%s.json" % id))
+		verifica((ricetta["livrea"] as Dictionary).has("oblo") and ricetta.has("finestre"), "%s: la ricetta ha perso oblò o vetri di plancia" % id)
+
+
+## Le navi ricavate tagliando un'altra: dove si è tolto qualcosa resta una coperta piana, non un telo buttato sopra
+## (poppa dell'Atlanta) né le barbette delle torri che non ci sono più (poppa del Tone).
+func prova_i_tagli_delle_navi_ricavate_sono_chiusi_in_piano() -> void:
+	var avanzi: int = 0
+	for p: Vector3 in _punti_scafo("tone"):
+		if absf(p.x) < 3.5 and p.z > 40.0 and p.z < 50.0 and p.y > 6.2 and p.y < 8.5:
+			avanzi += 1
+	verifica(avanzi == 0, "tone: restano le barbette sul ponte di poppa (%d punti)" % avanzi)
+	var storti: float = 0.0
+	var v: PackedVector3Array = _punti_scafo("atlanta")
+	for i: int in range(0, v.size(), 3):
+		var c: Vector3 = (v[i] + v[i + 1] + v[i + 2]) / 3.0
+		var n: Vector3 = (v[i + 1] - v[i]).cross(v[i + 2] - v[i])
+		var area: float = n.length() / 2.0
+		if c.z > 12.0 and c.z < 40.0 and c.y > 8.5 and area > 3.0 and absf(n.normalized().y) > 0.2 and absf(n.normalized().y) < 0.97:
+			storti += area
+	verifica(storti < 10.0, "atlanta: facce grandi e storte sopra la tuga di poppa (%.0f m²)" % storti)
+
+
+## tolto il fumaiolo di poppa, del Sims non devono restare in aria le piattaforme dei proiettori
+func prova_il_sims_senza_fumaiolo_di_poppa_non_lascia_pezzi_in_aria() -> void:
+	var rimasti: int = 0
+	for p: Vector3 in _punti_scafo("sims"):
+		if absf(p.x) < 4.5 and p.z > 2.0 and p.z < 7.0 and p.y > 8.0:
+			rimasti += 1
+	verifica(rimasti == 0, "sims: restano pezzi sospesi dov'era il fumaiolo di poppa (%d punti)" % rimasti)
+
+
+## i triangoli dello scafo, tre punti alla volta, nelle misure della nave
+func _punti_scafo(id: String) -> PackedVector3Array:
+	var n: Node3D = (load(NAVI + id + "/" + id + ".tscn") as PackedScene).instantiate() as Node3D
+	radice.add_child(n)
+	var fuori: PackedVector3Array = PackedVector3Array()
+	for m: MeshInstance3D in _maglie(n):
+		if m.name != "Scafo":
+			continue
+		var t: Transform3D = n.global_transform.affine_inverse() * m.global_transform
+		for p: Vector3 in m.mesh.get_faces():
+			fuori.append(t * p)
+	n.free()
+	return fuori

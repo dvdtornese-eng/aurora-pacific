@@ -6,6 +6,9 @@ const NAZIONE: Dictionary = {
 	"aerei_parcheggiati": "giappone",        # fila di Zero
 	"bimotore_parcheggiato": "giappone",     # G4M
 	"caccia_parcheggiati": "usa",            # fila di P-36
+	"parcheggiati_f4f": "usa", "parcheggiati_sbd": "usa", "parcheggiati_tbf": "usa", "parcheggiati_pby": "usa", "parcheggiati_c47": "usa",
+	"parcheggiato_f4f": "usa", "parcheggiato_sbd": "usa", "parcheggiato_tbf": "usa", "parcheggiato_c47": "usa",
+	"parcheggiato_pby": "usa", "parcheggiati_a6m": "giappone", "parcheggiati_b5n": "giappone",
 }
 
 
@@ -19,6 +22,12 @@ func _file_di_aerei(dato: Variant, trovate: Array) -> void:
 	elif dato is Array:
 		for v: Variant in dato:
 			_file_di_aerei(v, trovate)
+
+
+## la Regia li mette e il gioco li riapre: chi li disegna e chi legge le scene salvate conoscono gli stessi
+func prova_le_file_sulle_piazzole_si_possono_salvare() -> void:
+	for tipo: StringName in VistaParcheggio.TIPI:
+		verifica(String(tipo) in Bozza.SENZA_SCHEDA, "%s: una scena salvata che ne ha uno non si aprirebbe" % tipo)
 
 
 func prova_gli_aerei_a_terra_hanno_le_insegne_di_chi_tiene_il_campo() -> void:

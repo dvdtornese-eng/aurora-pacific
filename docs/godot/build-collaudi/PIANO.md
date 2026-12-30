@@ -15,6 +15,14 @@ Qui c'è come lo si fa senza spendere e che cosa resta da provare a mano. Dettag
 
 Nessuno dei due pubblica qualcosa o usa chiavi. Il gioco online resta di `pubblica.yml`.
 
+## Pubblicare il gioco in Godot e tornare indietro
+
+`godot-web-pubblica.yml` parte a ogni push di `godot/` su main: esporta, controlla che menu e Battaglia aperta si aprano (dai pacchetti e in un browser)
+e carica con `godot/strumenti/web/carica.mjs`. La prova completa gira intanto in `godot-prove.yml`. I file della versione di prima restano sul sito (le
+ultime 3): per rimetterla, lanciare a mano il workflow con «torna_indietro» (un minuto). Lanciato da un altro ramo non carica: dice che cosa farebbe.
+Il collegamento FTP è di `basic-ftp`, versione fissata in `godot/strumenti/web/package.json` (in locale: `npm ci --prefix godot/strumenti/web`).
+Ad alcune macchine di GitHub il server non risponde: il caricamento esce con 3 senza toccare niente e il workflow rifà il lavoro da un'altra (fino a tre).
+
 ## Il gioco nel browser
 
 `prova-browser.mjs` fa ciò che fa chi gioca: apre la pagina, aspetta il menu, tocca «Vola» dove lo vede (lo riconosce dal colore), aspetta lo scarico e il briefing,

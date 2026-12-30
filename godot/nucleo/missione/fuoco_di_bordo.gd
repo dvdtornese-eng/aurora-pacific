@@ -5,8 +5,8 @@ extends RefCounted
 ## Oltre ai pezzi della missione (Batteria: sono loro che decidono la partita), ogni nave e ogni postazione di terra che ha aperto il
 ## fuoco spara con molte canne insieme, sfalsate, più fitto quanto più chi gioca è vicino. Sono colpi che si vedono e si sentono:
 ## partono dalle armi vere, qualcuno lo prende (scintille, lamiera, scossa), e i pezzi grossi di navi, terra e aeroporti scoppiano
-## davanti a lui, dentro la visuale («deve essere tutto scenico»): ci vola in mezzo. Non fanno danno e non toccano nient'altro. Così la
-## missione resta com'era e il telefono non simula centinaia di proiettili. Il caso è suo.
+## davanti a lui, dentro la visuale (è scena): ci vola in mezzo. Coi danni dei nemici accesi fanno male solo a chi ci resta
+## a lungo (Battaglia.da_terra) e non toccano nient'altro. Così il telefono non simula centinaia di proiettili. Il caso è suo.
 
 const LEGGERE_M: float = Batteria.LEGGERE_M      ## m: da qui aprono mitragliere e cannoncini
 const PESANTI_M: float = Batteria.PESANTI_M      ## m: da qui i pezzi grossi delle navi
@@ -28,8 +28,22 @@ const SCOPPI_MASSIMI: float = 7.0           ## al secondo, con quante navi e can
 ## Davide, 25/12: «la contraerea mi seguiva anche quando ero molto lontano dalle navi». Gli scoppi messi davanti a lui ci sono solo se almeno una
 ## nave o un cannone è entro questa distanza; più in là restano le salve vere dei pezzi (portata loro: 4200 m le navi, 4500 i cannoni di terra)
 const SCOPPI_FINO_M: float = 2500.0
+## (30/12) Con `tetto_scoppi_m` nelle regole la contraerea non è a caso: sopra ogni nave e ogni cannone c'è un cono che si apre verso l'alto e li
+## segue. Dentro il fuoco è pieno, a CONO_META_M è metà, a SCOPPI_FINO_M finisce. Nello stesso punto si trova sempre la stessa intensità
+const CONO_LARGO: float = 0.82              ## metà larghezza per ogni metro di quota: 250 m a 1.000 piedi, 750 m a 3.000
+const CONO_LARGO_M: Vector2 = Vector2(100.0, 800.0)     ## m, mai meno e mai più di così
+const CONO_META_M: float = 1000.0
+const CONO_SCOPPI: float = 9.0              ## al secondo nel cono, e mai di più con quante navi si vuole
+const CONO_ALTRE: Vector2 = Vector2(0.12, 0.5)     ## quanto aggiungono i coni delle altre, e quanta parte di ciò che manca al pieno riempiono al più: in
+## mezzo a una flotta è fitto, ma sopra ogni nave lo è di più
+const CONO_PESI: Dictionary[StringName, float] = {&"portaerei": 1.0, &"corazzata": 1.0, &"incrociatore": 0.9, &"cacciatorpediniere": 0.7}
+const CONO_TERRA: float = 0.8               ## un cannone a terra
+const RADI_SOTTO_M: float = 457.0           ## m sotto il tetto (da 6.500 a 8.000 piedi): lì gli scoppi si diradano
+const RADI: float = 0.25                    ## e al tetto ne resta questa parte
+const CONO_VOLO_S: float = 1.5              ## s fra la vampa e lo scoppio, al più: tardando, il fuoco resterebbe indietro rispetto al cono
 const DAVANTI_M: Vector2 = Vector2(55.0, 550.0)   ## quanto avanti a lui nascono: mai attaccati al muso
 const APPRESSO: float = 0.125          ## quota di scoppi vicini (entro 110 m): lo schermo trema, non più di quando gli scoppi erano la metà
+const APPRESSO_CONO: float = 0.095     ## lo stesso quando sono 9 al secondo: vicini ne restano quanti prima
 const LIBERO_GRADI: float = 6.0        ## il mirino, i bersagli e i segni restano scoperti
 const VERTICALE_GRADI: float = 15.0    ## in piedi il telefono vede quasi solo questo di lato
 const LARGO_GRADI: float = 30.0        ## per traverso si vede anche più in là
@@ -53,6 +67,7 @@ var attesa: Dictionary[int, PackedFloat32Array] = {}            ## chi (nave o b
 var restano: Dictionary[int, PackedInt32Array] = {}             ## chi → per canna, colpi ancora nella raffica
 var lunghe: Dictionary[int, PackedInt32Array] = {}              ## chi → per canna, quanti colpi ha la raffica in corso
 var sbagli: Dictionary[int, PackedVector3Array] = {}            ## chi → per canna, l'errore di mira della raffica in corso (Batteria.sbaglia)
+var carica: float = 0.0                                          ## scoppi dovuti dal cono e non ancora partiti: a 1 ne parte uno
 var manca_scoppio: float = 0.3                                  ## s al prossimo colpo dei pezzi grossi
 ## in viaggio: quando scoppiano (pezzi grossi); quando arriva, chi l'ha sparato e in che direzione (colpi a segno)
 var _quando: PackedFloat64Array = PackedFloat64Array()
@@ -96,9 +111,10 @@ func _arrivi(b: Battaglia, io: Aereo, t: float) -> void:
 	var i: int = 0
 	while i < _quando.size():
 		if t >= _quando[i]:
-			if io.vivo and Batteria.sopra_il_suolo(b.mondo, io.pos) >= b.quota_scoppi:
+			if io.vivo and Batteria.ci_arriva(b, io.pos):
 				b.evento(Evento.Tipo.SCOPPIO_FLAK, davanti(b, io)).forza = Batteria.RAGGIO_SCOPPIO
 				scoppiati += 1
+				b.da_terra(true)
 			_quando.remove_at(i)
 		else:
 			i += 1
@@ -113,6 +129,7 @@ func _arrivi(b: Battaglia, io: Aereo, t: float) -> void:
 				e.vel = io.vel
 				e.forza = 0.15
 				presi += 1
+				b.da_terra(false)
 			_colpo_quando.remove_at(i)
 			_colpo_da.remove_at(i)
 			_colpo_verso.remove_at(i)
@@ -258,6 +275,7 @@ func _colpo(b: Battaglia, bocca: Vector3, da: int, squadra: int, io: Aereo, lont
 	var v: Vector3 = dritto if preso else Batteria.storta(mira_tesa(bocca, io.pos, io.vel * (1.0 + errore.x), w.velocita), errore)
 	v = Armi.disperdi(v, 0.01 if preso else 0.032, caso)
 	sparati += 1
+	b.esposizione.tira(t)
 	var e: Evento = b.evento(Evento.Tipo.SPARO, bocca, da)
 	e.nome = w.chiave
 	e.verso = v
@@ -268,8 +286,70 @@ func _colpo(b: Battaglia, bocca: Vector3, da: int, squadra: int, io: Aereo, lont
 		_colpo_verso.append(dritto)
 
 
+## quanto è fitto il fuoco di chi sta in `da` per chi vola in `dove`: 1 dentro il suo cono, poi cala con la distanza sul piano fino a 0
+static func cono(da: Vector3, dove: Vector3) -> float:
+	var piano: float = Vector2(dove.x - da.x, dove.z - da.z).length()
+	var mezzo: float = clampf((dove.y - da.y) * CONO_LARGO, CONO_LARGO_M.x, CONO_LARGO_M.y)
+	if piano <= CONO_META_M:
+		return 1.0 - 0.5 * clampf((piano - mezzo) / (CONO_META_M - mezzo), 0.0, 1.0)
+	return 0.5 * clampf((SCOPPI_FINO_M - piano) / (SCOPPI_FINO_M - CONO_META_M), 0.0, 1.0)
+
+
+## scoppi al secondo attorno a chi vola in `dove`: conta il cono più forte, gli altri aggiungono, fino a CONO_SCOPPI. `forze`: uno per pezzo
+static func fitti(b: Battaglia, dove: Vector3, forze: PackedFloat32Array) -> float:
+	if not Batteria.ci_arriva(b, dove):
+		return 0.0
+	var tutte: float = 0.0
+	var piena: float = 0.0
+	for f: float in forze:
+		tutte += f
+		piena = maxf(piena, f)
+	var sotto_il_tetto: float = b.tetto_scoppi - Batteria.sopra_il_suolo(b.mondo, dove)
+	return CONO_SCOPPI * (piena + minf((tutte - piena) * CONO_ALTRE.x, (1.0 - piena) * CONO_ALTRE.y)) * lerpf(RADI, 1.0, clampf(sotto_il_tetto / RADI_SOTTO_M, 0.0, 1.0))
+
+
+## la contraerea a cono: chi spara lo decide il caso, quanto si spara no
+func _a_cono(dt: float, b: Battaglia, io: Aereo, t: float) -> void:
+	var bocche: PackedVector3Array = PackedVector3Array()
+	var chi: PackedInt32Array = PackedInt32Array()
+	var forze: PackedFloat32Array = PackedFloat32Array()
+	var tutte: float = 0.0
+	for k: int in spara:
+		var n: Nave = b.navi[k] if k < b.navi.size() else null
+		if n != null and n.classe in GROSSI and not n.affonda and batteria.has(n.id):
+			bocche.append(n.pos)
+			chi.append(-1 - k)
+			forze.append(cono(n.pos, io.pos) * CONO_PESI[n.classe])
+	for k: int in pesanti:
+		if k < b.batterie.size() and apre(b, b.batterie[k]):
+			bocche.append(b.batterie[k].pos + Vector3(0.0, 2.0, 0.0))
+			chi.append(b.batterie[k].id)
+			forze.append(cono(b.batterie[k].pos, io.pos) * CONO_TERRA)
+	for f: float in forze:
+		tutte += f
+	carica = clampf(carica + fitti(b, io.pos, forze) * dt, -3.0, 1.5)
+	if carica < 1.0 or tutte <= 0.0:
+		return
+	carica -= 1.0
+	var punta: float = caso.numero() * tutte
+	var i: int = 0
+	while i < forze.size() - 1 and punta >= forze[i]:
+		punta -= forze[i]
+		i += 1
+	var da: int = chi[i]
+	var bocca: Vector3 = bocche[i]
+	if da < 0:
+		var n: Nave = b.navi[-1 - da]
+		bocca = postazione(n, int(caso.tra(0.0, 3.99)), 4)
+		da = batteria[n.id]
+	_granata(b, bocca, da, io, t, CONO_VOLO_S)
+
+
 ## i pezzi grossi (navi, terra, aeroporti) che lo tengono sotto tiro: la vampa parte da uno di loro, lo scoppio arriva dopo il volo
 func _grossi(dt: float, b: Battaglia, io: Aereo, t: float) -> void:
+	if b.tetto_scoppi > 0.0:
+		_a_cono(dt, b, io, t)
+		return
 	manca_scoppio -= dt
 	if manca_scoppio > 0.0 or Batteria.sopra_il_suolo(b.mondo, io.pos) < b.quota_scoppi:
 		return
@@ -298,10 +378,16 @@ func _grossi(dt: float, b: Battaglia, io: Aereo, t: float) -> void:
 		al_secondo += lerpf(SCOPPI_PEZZO_VICINO, SCOPPI_PEZZO_LONTANO, quanto)
 	manca_scoppio = caso.tra(0.7, 1.3) / minf(al_secondo, SCOPPI_MASSIMI)
 	var i: int = vicine[mini(int(caso.numero() * float(vicine.size())), vicine.size() - 1)]
-	_quando.append(t + clampf(bocche[i].distance_to(io.pos) / Batteria.VEL_GRANATA, 0.2, 6.0))
-	var e: Evento = b.evento(Evento.Tipo.SPARO, bocche[i], chi[i])
+	_granata(b, bocche[i], chi[i], io, t, 6.0)
+
+
+## la vampa di un pezzo grosso, e lo scoppio quando la granata arriva
+func _granata(b: Battaglia, bocca: Vector3, da: int, io: Aereo, t: float, volo_max: float) -> void:
+	b.esposizione.tira(t)
+	_quando.append(t + clampf(bocca.distance_to(io.pos) / Batteria.VEL_GRANATA, 0.2, volo_max))
+	var e: Evento = b.evento(Evento.Tipo.SPARO, bocca, da)
 	e.nome = &"cannone_navale_127"
-	e.verso = (io.pos - bocche[i]).normalized()
+	e.verso = (io.pos - bocca).normalized()
 	e.forza = 0.0
 
 
@@ -311,7 +397,7 @@ func davanti(b: Battaglia, io: Aereo) -> Vector3:
 	var destra: Vector3 = f.cross(Vector3.UP)
 	destra = destra.normalized() if destra.length_squared() > 0.001 else io.destra()   # dritti in su o in giù
 	var su: Vector3 = destra.cross(f)
-	var presso: bool = caso.numero() < APPRESSO
+	var presso: bool = caso.numero() < (APPRESSO_CONO if b.tetto_scoppi > 0.0 else APPRESSO)
 	var lontano: float = caso.tra(DAVANTI_M.x, 110.0) if presso else lerpf(110.0, DAVANTI_M.y, caso.numero() * caso.numero())
 	# angoli sullo schermo: quanto è di lato e quanto è in alto, mai dentro il cerchio libero del mirino
 	var lato: float = caso.tra(LIBERO_GRADI, VERTICALE_GRADI) if caso.numero() < 0.65 else caso.tra(VERTICALE_GRADI, LARGO_GRADI)

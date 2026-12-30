@@ -260,11 +260,12 @@ func _volo(c: VBoxContainer, p: float) -> void:
 		modelli.append([Traduzioni.t("Custom"), "personalizzata"])
 	c.add_child(_scelte(Traduzioni.t("FLIGHT MODEL"), "volo/profilo", modelli, p))
 	c.add_child(_scelte(Traduzioni.t("DIFFICULTY"), "gioco/difficolta", [[Traduzioni.t("Easy"), "facile"], [Traduzioni.t("Medium"), "medio"], [Traduzioni.t("Hard"), "difficile"]], p))
+	c.add_child(_si_no(Traduzioni.t("Enemy damage"), "gioco/danni_nemici", p))
 
 	c.add_child(_si_no(Traduzioni.t("Kill cam"), "gioco/riprese", p))
-	var largo: VBoxContainer = RigheMenu.cursore(Traduzioni.t("Wide angle (view from behind)"), Impostazioni.leggi("volo/grandangolo"),
-			Regia.GRANDANGOLO_MIN, Regia.GRANDANGOLO_MAX, 1.0, func(x: float) -> void: Impostazioni.scrivi("volo/grandangolo", x), p, true)
-	largo.set_meta(&"voce", "volo/grandangolo")
+	var largo: VBoxContainer = RigheMenu.cursore(Traduzioni.t("Wide angle (view from behind)"), Impostazioni.leggi("volo/vista"),
+			Regia.VISTA_MIN.x, Regia.VISTA_MAX.x, 1.0, func(x: float) -> void: Impostazioni.scrivi("volo/vista", x), p, true)
+	largo.set_meta(&"voce", "volo/vista")
 	c.add_child(largo)
 
 

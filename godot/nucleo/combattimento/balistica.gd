@@ -28,6 +28,8 @@ var fuoco_amico: bool = false
 var letalita: float = 1.0
 var fattori: Dictionary[int, float] = {}                 ## per chi spara: quanto fanno male i suoi colpi; chi non c'è vale 1
 var chi_gioca: int = -1                                  ## id del giocatore quando ha la presa: solo per i suoi colpi vale `duri`
+var da_terra: Dictionary[int, bool] = {}                 ## chi tira da una nave o da terra: su chi gioca i suoi colpi fanno solo il segno
+var segni_da_terra: int = 0                              ## quanti ne ha presi chi gioca in questo passo (Battaglia._da_terra)
 var duri: Dictionary[int, float] = {}                    ## per chi è colpito da lui: quanto gli fanno; chi non c'è vale 1
 var duri_caccia: Dictionary[int, float] = {}             ## lo stesso per i caccia nemici: a parte, così di muso valgono le regole di prima
 ## Davide, 24/12: «conta ciò che si vede»: un colpo di chi gioca che passa «appena accanto» a un aereo, entro tanti metri dalla sua sagoma, è a
@@ -139,6 +141,7 @@ func passo(dt: float, aerei: Array[Aereo], mondo: MondoSim, eventi: Eventi, caso
 	nave_da.clear()
 	nave_dove.clear()
 	nave_verso.clear()
+	segni_da_terra = 0
 	if quanti == 0:
 		return
 	_griglia(dt, aerei)
@@ -222,7 +225,9 @@ func passo(dt: float, aerei: Array[Aereo], mondo: MondoSim, eventi: Eventi, caso
 			var dn: Danni = colpito.danni as Danni
 			var w: Armi.Arma = armi.elenco[arma[i]]
 			var relativa: float = (v - colpito.vel).length()
-			dn.colpo(colpito, quale, entra, verso, w, relativa, letalita * fattori.get(padrone[i], 1.0) * (_quanto_regge(colpito, verso) * duri_caccia.get(colpito.id, 1.0) if padrone[i] == chi_gioca else 1.0), padrone[i], eventi, caso)
+			var segno: bool = colpito.giocatore and da_terra.has(padrone[i])
+			segni_da_terra += int(segno)
+			dn.colpo(colpito, quale, entra, verso, w, relativa, letalita * fattori.get(padrone[i], 1.0) * (_quanto_regge(colpito, verso) * duri_caccia.get(colpito.id, 1.0) if padrone[i] == chi_gioca else 1.0), padrone[i], eventi, caso, segno)
 			urti += 1
 			togli = true
 		else:

@@ -1,4 +1,92 @@
 {
+ "fubuki": {
+  "base": "mutsuki",
+  "nome": "Cacciatorpediniere classe Fubuki",
+  "dal": "1928-08-10",
+  "lunghezza": 118.5,
+  "larghezza": 10.4,
+  "fonte": "https://en.wikipedia.org/wiki/Fubuki-class_destroyer [misure DA VERIFICARE]",
+  "uso": "Scorta delle portaerei giapponesi a Midway e nel Pacifico 1941-43.",
+  "cambia": "scafo portato a 118 m, tre torri binate al posto dei quattro cannoni singoli.",
+  "normali": true,
+  "grana": 0.2,
+  "torri": [
+   [
+    1,
+    "base",
+    "prua",
+    1.4,
+    {
+     "doppie": {
+      "da": {
+       "x": [
+        -1.2,
+        1.2
+       ],
+       "y": [
+        -6.0,
+        6.0
+       ]
+      },
+      "dx": 0.36
+     }
+    }
+   ],
+   [
+    4,
+    [
+     0,
+     -27.2,
+     5.41
+    ],
+    "poppa",
+    1.4,
+    {
+     "doppie": {
+      "da": {
+       "x": [
+        -1.2,
+        1.2
+       ],
+       "y": [
+        -6.0,
+        6.0
+       ]
+      },
+      "dx": 0.36
+     }
+    }
+   ],
+   [
+    4,
+    "base",
+    "poppa",
+    1.4,
+    {
+     "doppie": {
+      "da": {
+       "x": [
+        -1.2,
+        1.2
+       ],
+       "y": [
+        -6.0,
+        6.0
+       ]
+      },
+      "dx": 0.36
+     }
+    }
+   ]
+  ],
+  "da_rifare": [
+   "Scafo, fumaioli e plancia sono quelli dei Mutsuki."
+  ],
+  "gonfia": [
+   6.6,
+   0.18
+  ]
+ },
  "sims": {
   "base": "fletcher",
   "nome": "Cacciatorpediniere USA classe Sims",
@@ -6,7 +94,11 @@
   "larghezza": 11.0,
   "fonte": "https://en.wikipedia.org/wiki/Sims-class_destroyer [misure DA VERIFICARE]",
   "uso": "I cacciatorpediniere americani a un fumaiolo del 1941-42: Sims, Benham, Bagley, Gridley.",
-  "cambia": "numero tolto, tolto il fumaiolo di poppa, scafo portato a 106 m.",
+  "cambia": "numero tolto, tolto il fumaiolo di poppa e la torre di mezzo, scafo portato a 106 m.",
+  "da_rifare": [
+   "Alberatura e sovrastrutture sono quelle del Fletcher."
+  ],
+  "tetto": 41954,
   "togli": [
    {
     "x": [
@@ -14,84 +106,54 @@
      2.6
     ],
     "y": [
-     -9.8,
-     -1.2
+     -8.6,
+     -1.6
     ],
     "z": [
-     6.9,
-     16
+     7.0,
+     16.0
     ]
    },
    {
     "x": [
-     -6,
-     6
+     -4.5,
+     4.5
     ],
     "y": [
-     -1.1,
-     6.0
+     -8.6,
+     -1.6
     ],
     "z": [
-     9.6,
-     13.2
-    ]
-   },
-   {
-    "x": [
-     -3,
-     3
-    ],
-    "y": [
-     -15.0,
-     -6.0
-    ],
-    "z": [
-     11.0,
-     14.5
+     8.2,
+     16.0
     ]
    }
   ],
   "torri": [
    [
     1,
-    [
-     0,
-     38.8,
-     5.0
-    ],
+    "base",
     "prua",
     1,
     null
    ],
    [
     2,
-    [
-     0,
-     29.0,
-     8.9
-    ],
+    "base",
     "prua",
     1,
     null
    ],
    [
     3,
-    [
-     0,
-     -31.8,
-     2.9
-    ],
+    "base",
     "poppa",
     1,
     null
    ],
    [
     4,
-    [
-     0,
-     -40.2,
-     2.9
-    ],
+    "base",
     "poppa",
     1,
     null
@@ -101,31 +163,13 @@
    "fumaiolo": [
     [
      0,
-     11,
-     14
+     8.6,
+     15.5
     ]
    ]
   },
-  "da_rifare": [
-   "Alberatura e sovrastrutture sono quelle del Fletcher."
-  ],
-  "tetto": 41954,
-  "copre": [
-   {
-    "x": [
-     -7,
-     7
-    ],
-    "y": [
-     46.4,
-     53.0
-    ],
-    "z": [
-     1.0,
-     3.6
-    ]
-   }
-  ]
+  "normali": true,
+  "grana": 0.2
  },
  "porter": {
   "base": "fletcher",
@@ -134,27 +178,27 @@
   "larghezza": 11.3,
   "fonte": "https://en.wikipedia.org/wiki/Porter-class_destroyer [misure DA VERIFICARE]",
   "uso": "I conduttori americani con le torrette binate: Porter, Clark, Phelps, Balch.",
-  "cambia": "numero tolto, quattro torri binate più grandi (a poppa una sopraelevata su una tuga), plancia più grande, treppiede solo sull’albero di prua (quello di poppa fu tolto nel 1941).",
+  "cambia": "numero tolto, quattro torri binate più grandi al posto delle cinque singole.",
+  "da_rifare": [
+   "Fumaioli, plancia e alberi sono quelli del Fletcher."
+  ],
+  "tetto": 45248,
   "torri": [
    [
     1,
-    [
-     0,
-     38.8,
-     5.0
-    ],
+    "base",
     "prua",
     1.18,
     {
-     "terza": {
+     "doppie": {
       "da": {
        "x": [
         -0.5,
         0.5
        ],
        "y": [
-        2.3,
-        6
+        1.7,
+        6.0
        ]
       },
       "dx": 0.55
@@ -163,23 +207,19 @@
    ],
    [
     2,
-    [
-     0,
-     29.0,
-     8.9
-    ],
+    "base",
     "prua",
     1.18,
     {
-     "terza": {
+     "doppie": {
       "da": {
        "x": [
         -0.5,
         0.5
        ],
        "y": [
-        2.3,
-        6
+        1.7,
+        6.0
        ]
       },
       "dx": 0.55
@@ -188,23 +228,19 @@
    ],
    [
     3,
-    [
-     0,
-     -29.0,
-     5.55
-    ],
+    "base",
     "poppa",
     1.18,
     {
-     "terza": {
+     "doppie": {
       "da": {
        "x": [
         -0.5,
         0.5
        ],
        "y": [
-        -6,
-        -2.3
+        -6.0,
+        -1.7
        ]
       },
       "dx": 0.55
@@ -213,23 +249,19 @@
    ],
    [
     4,
-    [
-     0,
-     -40.2,
-     2.9
-    ],
+    "base",
     "poppa",
     1.18,
     {
-     "terza": {
+     "doppie": {
       "da": {
        "x": [
         -0.5,
         0.5
        ],
        "y": [
-        -6,
-        -2.3
+        -6.0,
+        -1.7
        ]
       },
       "dx": 0.55
@@ -237,144 +269,8 @@
     }
    ]
   ],
-  "da_rifare": [
-   "Fumaioli e sovrastrutture sono quelli del Fletcher, plancia e tuga di poppa rimesse a occhio. [DA VERIFICARE]"
-  ],
-  "tetto": 45248,
-  "copre": [
-   {
-    "x": [
-     -7,
-     7
-    ],
-    "y": [
-     46.4,
-     53.0
-    ],
-    "z": [
-     1.0,
-     3.6
-    ]
-   }
-  ],
-  "copia": [
-   {
-    "da": {
-     "x": [
-      -0.6,
-      0.6
-     ],
-     "y": [
-      17.4,
-      20.6
-     ],
-     "z": [
-      17,
-      23
-     ]
-    },
-    "sposta": [
-     -3.6,
-     -6.0,
-     -10.0
-    ],
-    "scala": [
-     1,
-     1,
-     2.67
-    ],
-    "inclina": [
-     0.23,
-     0.36
-    ]
-   },
-   {
-    "da": {
-     "x": [
-      -0.6,
-      0.6
-     ],
-     "y": [
-      17.4,
-      20.6
-     ],
-     "z": [
-      17,
-      23
-     ]
-    },
-    "sposta": [
-     3.6,
-     -6.0,
-     -10.0
-    ],
-    "scala": [
-     1,
-     1,
-     2.67
-    ],
-    "inclina": [
-     -0.23,
-     0.36
-    ]
-   },
-   {
-    "da": {
-     "x": [
-      -4.8,
-      4.8
-     ],
-     "y": [
-      -25.8,
-      -19.5
-     ],
-     "z": [
-      2.7,
-      5.6
-     ]
-    },
-    "sposta": [
-     0,
-     -5.9,
-     -0.65
-    ],
-    "chiuso": true,
-    "scala": [
-     1,
-     1,
-     1.23
-    ]
-   }
-  ],
-  "sposta": [
-   {
-    "da": {
-     "x": [
-      -4.5,
-      4.5
-     ],
-     "y": [
-      20.9,
-      26.0
-     ],
-     "z": [
-      6.6,
-      18.6
-     ]
-    },
-    "sposta": [
-     0,
-     -0.9,
-     0
-    ],
-    "scala": [
-     1.3,
-     1.2,
-     1.25
-    ],
-    "chiuso": true
-   }
-  ]
+  "normali": true,
+  "grana": 0.2
  },
  "northampton": {
   "base": "minneapolis",
@@ -1057,16 +953,30 @@
   "togli": [
    {
     "x": [
-     -4.6,
-     4.6
+     -5.2,
+     5.2
     ],
     "y": [
-     -48.0,
-     -38.0
+     -52.6,
+     -36.8
     ],
     "z": [
-     6.3,
-     8.1
+     5.2,
+     8.25
+    ]
+   },
+   {
+    "x": [
+     -5.2,
+     5.2
+    ],
+    "y": [
+     -68.5,
+     -52.6
+    ],
+    "z": [
+     4.95,
+     6.6
     ]
    }
   ],
@@ -1119,7 +1029,8 @@
   "da_rifare": [
    "Sovrastrutture del Mogami.",
    "Gli idrovolanti a poppa non ci sono."
-  ]
+  ],
+  "piano": true
  },
  "takao": {
   "base": "mogami",
@@ -1348,108 +1259,6 @@
     ]
    ]
   }
- },
- "mutsuki": {
-  "base": "fubuki",
-  "nome": "Cacciatorpediniere classe Mutsuki",
-  "lunghezza": 102.7,
-  "larghezza": 9.2,
-  "fonte": "https://en.wikipedia.org/wiki/Mutsuki-class_destroyer [misure DA VERIFICARE]",
-  "uso": "I vecchi cacciatorpediniere giapponesi a cannoni singoli: Mutsuki e Kamikaze.",
-  "cambia": "più piccolo, quattro cannoni singoli scoperti.",
-  "torri": [
-   [
-    1,
-    [
-     0,
-     38.0,
-     6.6
-    ],
-    "prua",
-    0.72,
-    {
-     "via": {
-      "x": [
-       0.15,
-       1.2
-      ],
-      "y": [
-       1.7,
-       7
-      ]
-     }
-    }
-   ],
-   [
-    2,
-    [
-     0,
-     -13.0,
-     5.4
-    ],
-    "poppa",
-    0.72,
-    {
-     "via": {
-      "x": [
-       -1.2,
-       -0.15
-      ],
-      "y": [
-       -7,
-       -1.7
-      ]
-     }
-    }
-   ],
-   [
-    2,
-    [
-     0,
-     -25.2,
-     5.4
-    ],
-    "poppa",
-    0.72,
-    {
-     "via": {
-      "x": [
-       -1.2,
-       -0.15
-      ],
-      "y": [
-       -7,
-       -1.7
-      ]
-     }
-    }
-   ],
-   [
-    3,
-    [
-     0,
-     -37.8,
-     4.0
-    ],
-    "poppa",
-    0.72,
-    {
-     "via": {
-      "x": [
-       -1.2,
-       -0.15
-      ],
-      "y": [
-       -7,
-       -1.7
-      ]
-     }
-    }
-   ]
-  ],
-  "da_rifare": [
-   "Il castello di prua col pozzo dei Mutsuki non c'è."
-  ]
  },
  "yubari": {
   "grana": 0.22,
@@ -1851,7 +1660,7 @@
      -12.5
     ],
     "z": [
-     12,
+     10.4,
      45
     ]
    },
@@ -1911,7 +1720,8 @@
      22
     ]
    }
-  ]
+  ],
+  "piano": true
  },
  "sdakota": {
   "base": "ncarolina",
@@ -2518,7 +2328,7 @@
   }
  },
  "akizuki": {
-  "base": "fubuki",
+  "base": "mutsuki",
   "nome": "Cacciatorpediniere Akizuki",
   "lunghezza": 134.2,
   "larghezza": 11.6,
@@ -2528,16 +2338,16 @@
   "togli": [
    {
     "x": [
-     -3.5,
-     3.5
+     -2.0,
+     2.0
     ],
     "y": [
-     -8,
-     3
+     -4.0,
+     5.2
     ],
     "z": [
-     7.0,
-     22
+     5.9,
+     14.0
     ]
    }
   ],
@@ -2545,27 +2355,27 @@
    {
     "da": {
      "x": [
-      -3,
-      3
+      -1.3,
+      1.3
      ],
      "y": [
-      -29,
-      -21.5
+      -32.2,
+      -29.4
      ],
      "z": [
-      3.7,
-      5.45
+      4.75,
+      6.65
      ]
     },
     "sposta": [
      0,
-     61,
-     2.6
+     66.2,
+     0.72
     ],
     "scala": [
-     1,
-     1,
-     1.7
+     1.7,
+     1.4,
+     1.0
     ],
     "chiuso": true
    }
@@ -2575,38 +2385,107 @@
     1,
     [
      0,
-     45,
-     6.9
+     42.0,
+     5.75
     ],
     "prua",
-    1,
-    null
+    1.2,
+    {
+     "doppie": {
+      "da": {
+       "x": [
+        -1.2,
+        1.2
+       ],
+       "y": [
+        -6.0,
+        6.0
+       ]
+      },
+      "dx": 0.36
+     }
+    }
    ],
    [
     1,
     [
      0,
-     36,
-     9.3
+     35.4,
+     7.3
     ],
     "prua",
-    1,
-    null
+    1.2,
+    {
+     "doppie": {
+      "da": {
+       "x": [
+        -1.2,
+        1.2
+       ],
+       "y": [
+        -6.0,
+        6.0
+       ]
+      },
+      "dx": 0.36
+     }
+    }
    ],
    [
-    2,
-    "base",
+    4,
+    [
+     0,
+     -27.2,
+     5.41
+    ],
     "poppa",
-    1,
-    null
+    1.2,
+    {
+     "doppie": {
+      "da": {
+       "x": [
+        -1.2,
+        1.2
+       ],
+       "y": [
+        -6.0,
+        6.0
+       ]
+      },
+      "dx": 0.36
+     }
+    }
    ],
    [
-    3,
+    4,
     "base",
     "poppa",
-    1,
-    null
+    1.2,
+    {
+     "doppie": {
+      "da": {
+       "x": [
+        -1.2,
+        1.2
+       ],
+       "y": [
+        -6.0,
+        6.0
+       ]
+      },
+      "dx": 0.36
+     }
+    }
    ]
+  ],
+  "normali": true,
+  "grana": 0.2,
+  "da_rifare": [
+   "Scafo e plancia sono quelli dei Mutsuki."
+  ],
+  "gonfia": [
+   6.6,
+   0.18
   ]
  }
 }

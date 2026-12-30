@@ -124,7 +124,7 @@
  ],
  "triangoli": {
   "vicino": 39031,
-  "lontano": 2404
+  "lontano": 2299
  },
  "texture_px": 4096,
  "elica_verso": 1,
@@ -164,6 +164,9 @@
   "REAR GUN"
  ],
  "torrette_occhi": [
-  null
+  [
+   0.2,
+   0.35
+  ]
  ]
 }

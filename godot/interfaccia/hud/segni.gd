@@ -19,7 +19,8 @@ extends "res://interfaccia/hud/pezzo.gd"
 
 const Strumento := preload("res://interfaccia/hud/strumento.gd")
 
-const PORTATA_MIRA: float = 1500.0     ## fin qui il nemico principale ha l'anticipo
+const PORTATA_MIRA: float = 1500.0     ## fin qui il nemico principale ha l'anticipo, e la freccia lo tiene quando esce dallo schermo
+const PREDA_M: float = 600.0             ## più vicino di così sul muso è l'avversario con cui si sta combattendo
 const CONO: float = 0.7                ## rad dal muso entro cui si sceglie il principale
 const RAGGIO_MIRA: float = 6.0 + 2.6   ## m: entro questo scarto i colpi prendono un caccia
 const ALFA_AMICO: float = 0.85          ## quanto resta pieno, almeno, il quadrato di un amico
@@ -67,10 +68,10 @@ const BARRE_POCHE: int = 10            ## su telefono e tablet
 const BARRE_FITTE: float = 14.0        ## punti: più vicine di così ne resta una
 const BARRA_INTERA: float = 0.5        ## la barretta di chi è intero sta indietro, quella di chi è colpito si fa notare
 const BARRA_COLPITA: float = 0.75
-## Battaglia aperta (29/12, le barre della salute non si vedevano): più grandi, piene e su fondo scuro. [larga, alta] in punti, per `taglia`:
-## telefono, tablet, computer (sul Mac 30x3 era un filo che non si leggeva)
-const BARRA_APERTA: Array[Vector2] = [Vector2(30, 3), Vector2(36, 4), Vector2(45, 5)]
-const BARRA_APERTA_NAVE: Array[Vector2] = [Vector2(48, 4), Vector2(58, 5), Vector2(70, 6)]
+## Battaglia aperta: barre della salute sottili e piccole, piene e su fondo scuro. [larga, alta] in punti, per `taglia`: telefono, tablet, computer
+const BARRA_APERTA: Array[Vector2] = [Vector2(20, 1.5), Vector2(22, 1.5), Vector2(26, 2)]
+const BARRA_APERTA_NAVE: Array[Vector2] = [Vector2(28, 1.5), Vector2(32, 1.5), Vector2(38, 2)]
+const BARRA_ORLO: float = 0.5          ## punti di fondo scuro attorno
 const NAVE_VICINA: float = 2000.0      ## m: più lontana, la barra della nave è come quella degli aerei: le flotte stanno strette
 const BARRA_VELO: float = 0.95
 const BARRA_FONDO: float = 0.6
@@ -135,6 +136,7 @@ var pollice: Rect2 = Rect2()           ## il cerchio della leva mentre un dito l
 var striscia: Rect2 = Rect2()          ## la frase della radio adesso a schermo: le frecce non ci vanno sotto
 var bersaglio: int = -1                ## id del nemico principale
 var preso: int = -1                    ## id di chi sta nella presa del mirino (`Presa`), -1 = nessuno
+var preda: int = -1                    ## l'ultimo nemico avuto da vicino sul muso: uscito dallo schermo, la prima freccia resta su di lui
 var scelto: int = -1
 var asso: int = -1                 ## id dell'asso nemico di questa missione: la sua targhetta ha il nome
 var asso_nome: String = ""                   ## id di chi gioca ha scelto coi due tocchi sull'occhio: riquadro e prima freccia sono suoi
@@ -309,6 +311,7 @@ func azzera() -> void:
 	quanti = 0
 	_colpo = 0.0
 	bersaglio = -1
+	preda = -1
 	obiettivi.clear()
 	luoghi.clear()
 	difesi.clear()
@@ -506,12 +509,17 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	_sfoltisci(riquadri)
 	var alle_spalle: Dictionary[int, bool] = _in_coda(partita, io, scena, occhio, dentro)
 
-	# le frecce: i nemici fuori vista più vicini; chi è stato scelto passa davanti a tutti
+	# le frecce: i nemici fuori vista più vicini; davanti a tutti chi si stava combattendo, e davanti ancora chi è stato scelto.
+	# Senza, in mezzo a tanti la freccia salta al più vicino e l'avversario si perde
+	if principale != null and principale.pos.distance_squared_to(io.pos) < PREDA_M * PREDA_M:
+		preda = principale.id
+	var regole: Variant = partita.get(&"regole")
 	fuori.sort_custom(_piu_vicino)
-	for i: int in fuori.size():
-		if fuori[i][1] == scelto:
-			fuori.push_front(fuori.pop_at(i))
-			break
+	if regole is Dictionary and bool((regole as Dictionary).get("sensazioni", false)):
+		# il duellante della battaglia, quando c'è, vale più dell'ultimo passato sul muso
+		var duellante: int = (partita as Battaglia).vicino.primo if partita is Battaglia else -1
+		_in_testa(fuori, duellante if duellante >= 0 else preda, PORTATA_MIRA)
+	_in_testa(fuori, scelto, INF)
 	var angoli: PackedFloat32Array = PackedFloat32Array()
 	for f: Array in fuori:
 		if angoli.size() >= (1 if pochi else QUANTE_FRECCE):
@@ -547,6 +555,14 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	_dimentica()
 	_vuoto = quanti == 0
 	queue_redraw()
+
+
+## porta in testa a `fuori` ([distanza, id, …]) il mezzo `id`, se c'è e non è oltre `entro` metri
+static func _in_testa(fuori: Array, id: int, entro: float) -> void:
+	for i: int in fuori.size():
+		if fuori[i][1] == id and fuori[i][0] <= entro:
+			fuori.push_front(fuori.pop_at(i))
+			return
 
 
 ## ciò che sta a terra senza una sagoma sua (cannoni, mezzi, edifici, mezzi da sbarco) ha la sola barretta: quanto gli resta si vede
@@ -1188,7 +1204,7 @@ func _barra_vita(s: Segno, r: float, tinta: Color) -> void:
 		var q: Rect2 = _dove_barra(s, r)
 		# lontana o vicina si legge uguale; sotto uno strumento sbiadisce col suo segno
 		var a: float = tinta.a if tinta.a <= SOTTO_HUD else maxf(tinta.a, ALFA_AMICO)
-		barra(q.grow(1.0), Color(0, 0, 0, BARRA_FONDO * a))
+		barra(q.grow(BARRA_ORLO), Color(0, 0, 0, BARRA_FONDO * a))
 		barra(Rect2(q.position, Vector2(maxf(1.5, q.size.x * resta), q.size.y)), Color(tinta, BARRA_VELO * a))
 		return
 	var larga: float = MARCA * 1.6

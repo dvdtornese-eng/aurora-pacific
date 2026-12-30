@@ -320,6 +320,8 @@ Le modifiche a ogni originale sono scritte nel suo `RISORSE.json`; le fa `godot/
 | `godot/personaggi` | lucasmedeirosanjo, https://www.meshy.ai/posts/019c0aa9-b388-71e6-ae13-ca7f2a34760c — modificato | CC0 |
 | Martin PBM Mariner, ammarato (`godot/mezzi/navi/pbm`) | «Martin PBM-5A Mariner» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/4df69758cb1d42aead3c8309229e2b0e | CC0 1.0 |
 | LVT-4 «Water Buffalo» (`godot/mezzi/navi/lvt`) | «LVT-4 Water Buffalo» di Swonky55 (https://sketchfab.com/Swonky55), https://sketchfab.com/3d-models/lvt-4-water-buffalo-e1fcd16d71d54923b6761f9495e7353b — modificato | CC BY 4.0 |
+| Cacciatorpediniere classe Fletcher, Sims e Porter (`godot/mezzi/navi/fletcher`, `sims`, `porter`) | modello di JZHU (Sketchfab), https://sketchfab.com/3d-models/5cddc3309139413e8c08462c8741b884 — modificato: torri separate, triangoli ridotti, vernice nuova; Sims e Porter ricavati con tagli e torri diverse | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
+| Cacciatorpediniere giapponesi classe Mutsuki, Fubuki e Akizuki (`godot/mezzi/navi/mutsuki`, `fubuki`, `akizuki`) | «IJN Destroyer Kikuzuki» di kikuzukikai (Sketchfab), https://sketchfab.com/3d-models/8fbabfa8525f44b185980d26bd3c9475 — modificato: cannoni resi mobili, dettagli minuti tolti, triangoli ridotti, vernice nuova; Fubuki e Akizuki ricavati con misure e torri diverse | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
 
 ## Carri e jeep sulle isole nel gioco in Godot (22/12, `godot/effetti/sfondo/modelli/`)
 
@@ -331,6 +333,8 @@ Scaricati da Sketchfab con l'accesso di Davide. Tutti modificati con `godot/stru
 | Carro giapponese Type 95 Ha-Go (`ha_go`) | «Type 95 Ha-Go» di JesperLandin (https://sketchfab.com/JesperLandin), https://sketchfab.com/3d-models/9ebd80d2ea12441dae8e41ad695d939d — modificato | CC BY 4.0 |
 | Carro americano M4A3 Sherman (`sherman`) | «Low Poly M4A3(75)W Sherman Tank» di Dezryelle (https://sketchfab.com/Dezryelle), https://sketchfab.com/3d-models/0d5533e114bf4849bc8c9213e4ee9cf9 — modificato (tinto verde oliva) | CC BY 4.0 |
 | Jeep Willys MB (`jeep`) | «Willys MB Jeep Low Poly» di BedoyaCamilo (https://sketchfab.com/BedoyaCamilo), https://sketchfab.com/3d-models/1320959ea88c445fbe3add44e02411d3 — modificato | CC BY 4.0 |
+
+Gli aerei fermi sul campo della Battaglia aperta (`godot/effetti/agenti/modelli/fermo_*.res`, 29/12) sono copie con meno triangoli, fatte con `godot/strumenti/mondo/cuoci_fermi.gd`, dei modelli già in elenco: F4F, SBD, TBF, PBY, C-47, A6M, D3A, B5N (stessi autori e licenze).
 
 ## Gioco Godot: voci (22/12)
 
@@ -349,3 +353,8 @@ Vampate, colpi e fumo ritagliati (`godot/strumenti/effetti/ritaglia-sparo.py`) d
 ## Gioco Godot: caratteri dei menu (29/12)
 
 - Barlow Condensed 800 e 900 corsivi (titoli, carte e tasti dei menu), oltre ai 500 e 600 dritti: The Barlow Project Authors, SIL Open Font License 1.1, da Fontsource (`godot/interfaccia/tema/font/`, licenza in `LICENZA-barlow-condensed.txt`).
+
+## Gioco Godot: armi dei mitraglieri (30/12, `godot/mezzi/armi/`)
+
+- Browning M2 .50: «M2 Browning (Low-Poly)» di **GoldbergR**, CC BY 4.0, https://sketchfab.com/3d-models/m2-browning-low-poly-b3ccf9641d474e7fa928cce6dcfc30ae (file preso dalla copia di get3dmodels.com). Modificato: senza canna lunga, alleggerito, scalato, materiali nuovi.
+- Type 92 (tipo Lewis) da aereo: «Type 92 (Lewis) aircraft machine gun» di **everlasting17th** (everlastinggrey), CC BY 4.0, https://sketchfab.com/3d-models/16fa605f24334ff3803a73a5e984d6d8 (file preso dalla raccolta Objaverse). Modificato: senza canna, alleggerito, texture a 512 px, scalato.

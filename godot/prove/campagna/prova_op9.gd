@@ -273,8 +273,10 @@ func prova_op9_m2_chi_non_si_decide() -> void:
 ## op9-m3, il gesto: finché l'Akizuki spara non si passa. Con le mitragliatrici la si fa tacere, e da lì alla Zuiho non spara più nessuno
 func prova_op9_m3_la_porta() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op9-m3", 0.5, 1)
-	for id: StringName in [&"prima_lui", &"varco", &"bomba_via", &"fuori_uso", &"salta", &"dal_sole", &"colpita", &"vanno_via"]:
+	for id: StringName in [&"prima_lui", &"varco", &"bomba_via", &"fuori_uso", &"salta", &"dal_sole", &"vanno_via"]:
 		verifica(b.storia.scattati.has(id), "op9-m3: si passa da «%s»" % id)
+	# il siluro arriva entro 88 s dallo sgancio: chi finisce prima non lo vede
+	verifica(b.storia.scattati.has(&"colpita") or b.secondi() - float(b.storia.scattati[&"siluri"]) < 90.0, "op9-m3: gli Avenger colpiscono")
 	verifica(not b.storia.scattati.has(&"il_terzo"), "op9-m3: se la scorta tace gli Avenger passano tutti e tre")
 	verifica(b.storia.dati["obiettivi"][0]["segna"].any(func(v: Variant) -> bool: return v is Dictionary and v.get("dopo", "") == "tutto_qui"), "op9-m3: finiti gli Zero resta un segno da seguire (22/12: 17 s senza)")
 	var tace: Battaglia = _op9_m3_fino_a(&"varco", [])

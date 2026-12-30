@@ -1,5 +1,6 @@
 {
  "id": "b6n",
+ "rivestito": true,
  "categoria": "aereo",
  "nome": "Nakajima B6N2 «Jill»",
  "versione": 1,
@@ -166,6 +167,10 @@
   "REAR GUN"
  ],
  "torrette_occhi": [
-  null
+  [
+   0.08,
+   -0.1,
+   -0.08
+  ]
  ]
 }
