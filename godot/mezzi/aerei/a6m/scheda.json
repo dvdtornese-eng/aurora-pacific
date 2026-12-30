@@ -5,7 +5,7 @@
  "versione": 2,
  "misure": [
   12.01,
-  2.43,
+  2.41,
   9.12
  ],
  "scatola": [
@@ -16,7 +16,7 @@
   ],
   [
    6.004,
-   1.826,
+   1.807,
    6.518
   ]
  ],
@@ -161,8 +161,8 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 50221,
-  "lontano": 2698
+  "vicino": 54136,
+  "lontano": 2699
  },
  "texture_px": 4096,
  "elica_verso": 1,
