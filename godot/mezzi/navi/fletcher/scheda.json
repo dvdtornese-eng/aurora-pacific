@@ -4,29 +4,29 @@
  "nome": "USS Fletcher (DD-445)",
  "versione": 1,
  "misure": [
-  12.13,
-  35.23,
-  114.84
+  12.17,
+  30.68,
+  114.8
  ],
  "scatola": [
   [
-   -6.065,
-   -4.113,
-   -57.429
+   -6.084,
+   -4.1,
+   -57.4
   ],
   [
-   6.062,
-   31.115,
-   57.413
+   6.084,
+   26.583,
+   57.4
   ]
  ],
  "scena": "res://mezzi/navi/fletcher/fletcher.tscn",
  "dal": "1942-06-30",
  "al": "1945-08-15",
- "licenza": "meshy",
+ "licenza": "cc-by-4.0",
  "triangoli": {
-  "vicino": 43200,
-  "lontano": 5800
+  "vicino": 41010,
+  "lontano": 5799
  },
  "texture_px": 2048,
  "uso": "Cacciatorpediniere americano, scorta nel Pacifico dal 1942.",
@@ -40,8 +40,8 @@
    "nome": "Torre_1",
    "centro": [
     0.0,
-    4.95,
-    -38.8
+    6.28,
+    -37.4
    ],
    "guarda": "prua"
   },
@@ -49,8 +49,8 @@
    "nome": "Torre_2",
    "centro": [
     0.0,
-    8.9,
-    -29.0
+    8.23,
+    -29.6
    ],
    "guarda": "prua"
   },
@@ -58,8 +58,8 @@
    "nome": "Torre_3",
    "centro": [
     0.0,
-    2.9,
-    31.8
+    6.51,
+    31.2
    ],
    "guarda": "poppa"
   },
@@ -67,8 +67,17 @@
    "nome": "Torre_4",
    "centro": [
     0.0,
-    2.9,
-    40.2
+    4.0,
+    38.8
+   ],
+   "guarda": "poppa"
+  },
+  {
+   "nome": "Torre_5",
+   "centro": [
+    0.0,
+    6.51,
+    20.1
    ],
    "guarda": "poppa"
   }
@@ -78,26 +87,26 @@
    [
     0.0,
     14.0,
-    -21.0
+    -22.0
    ]
   ],
   "fumaiolo": [
    [
     0.0,
-    14.0,
-    -11.0
+    15.5,
+    -8.6
    ],
    [
     0.0,
-    12.0,
-    4.0
+    14.5,
+    5.1
    ]
   ],
   "albero": [
    [
     0.0,
-    26.0,
-    -17.0
+    27.3,
+    -13.9
    ]
   ],
   "bocche": [
@@ -124,13 +133,12 @@
   ]
  },
  "da_rifare": [
-  "La torre numero 3 (sulla tuga di poppa) è fusa con lo scafo: intorno ha alberi e sartie di Meshy.",
-  "Lanciasiluri, mitragliere, direttore e radar non sono parti mobili.",
-  "Le sartie di Meshy sono grosse e in parte staccate."
+  "Lanciasiluri, mitragliere, direttore e radar non sono parti mobili."
  ],
  "fonti": {
   "misure": "https://www.history.navy.mil/research/histories/ship-histories/danfs/f/fletcher.html (376'3\", larga 39'8\", pescaggio 13'), entrata in servizio il 30/6/1942",
   "livrea": "https://shipcamouflage.com/measure_12.htm (Measure 12 del 1942: Sea Blue fino al ponte principale, Ocean Gray sulle sovrastrutture, Haze Gray in alto, Deck Blue sui ponti) [DA VERIFICARE le tinte esatte e la nave per nave]",
-  "torri": "posizione presa dal modello di Meshy"
+  "torri": "le cinque torri sono pezzi a sé del modello",
+  "modello": "https://sketchfab.com/3d-models/5cddc3309139413e8c08462c8741b884 (JZHU, CC BY 4.0), presa dalla raccolta Objaverse"
  }
 }
