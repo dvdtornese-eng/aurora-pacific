@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d3cmmsio2dbck"
-path.s3tc="res://.godot/imported/mutsuki_colore_telefono.webp-f574d74be666db6d42364f64fb08858d.s3tc.ctex"
-path.etc2="res://.godot/imported/mutsuki_colore_telefono.webp-f574d74be666db6d42364f64fb08858d.etc2.ctex"
+uid="uid://cnmdyll4tc3rx"
+path.s3tc="res://.godot/imported/fubuki_orm_telefono.webp-cc5bee9dfa1ad6e571f32be60b6b1f8b.s3tc.ctex"
+path.etc2="res://.godot/imported/fubuki_orm_telefono.webp-cc5bee9dfa1ad6e571f32be60b6b1f8b.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://mezzi/navi/mutsuki/mutsuki_colore_telefono.webp"
-dest_files=["res://.godot/imported/mutsuki_colore_telefono.webp-f574d74be666db6d42364f64fb08858d.s3tc.ctex", "res://.godot/imported/mutsuki_colore_telefono.webp-f574d74be666db6d42364f64fb08858d.etc2.ctex"]
+source_file="res://mezzi/navi/fubuki/fubuki_orm_telefono.webp"
+dest_files=["res://.godot/imported/fubuki_orm_telefono.webp-cc5bee9dfa1ad6e571f32be60b6b1f8b.s3tc.ctex", "res://.godot/imported/fubuki_orm_telefono.webp-cc5bee9dfa1ad6e571f32be60b6b1f8b.etc2.ctex"]
 
 [params]
 
@@ -41,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=0

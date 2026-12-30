@@ -1487,6 +1487,5 @@
    "livrea": "Verde scuro sopra, grigio sotto, bordi d'entrata gialli: schema della marina dal 1943. Tinte esatte [DA VERIFICARE]"
   }
  },
- "cruscotto": {"disegno": "giappone", "scatola": [[-0.27, 0.27], [0.5, 0.83], [-0.06, 0.12]], "alto": 0.795, "largo": 0.5},
- "rivesti": {"centine": 0.62, "corde": [0.14, 0.34, 0.58, 0.76], "tela": ["Alettone", "Equilibratore", "Timone"], "togli_scaglie": true, "tono": 0.55, "giunto": 0.55, "sole": 0.6, "sporco": 0.6, "consumo": 0.5, "mezza": 0.55, "alta": 1.0, "coda_z": 4.4, "asse": [[-3.3, 0.05], [0, 0.1], [3, 0.1], [5.2, 0.2], [7, 0.3]], "ordinate": 0.62, "correnti": 10, "non_vernice": ["#C08A2C", "#4A3024"], "fumo": [{"da": [0.5, 0.0, -1.1], "lungo": 2.6, "largo": 0.16, "spesso": 0.2, "forza": 0.6}], "passi": [{"x": [0.55, 1.1], "z": [-0.6, 1.2], "quanto": 0.1}]}
+ "cruscotto": {"disegno": "giappone", "scatola": [[-0.27, 0.27], [0.5, 0.83], [-0.06, 0.12]], "alto": 0.795, "largo": 0.5}
 }

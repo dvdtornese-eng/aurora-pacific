@@ -285,8 +285,6 @@ func _camera_scelta(delta: float) -> Vector3:
 		_alla_postazione(t, posti, delta)
 		return Vector3.INF
 	_mira_posto = Vector3.ZERO
-	if _posto_vestito != 0 and is_instance_valid(soggetto) and soggetto is VistaAereo:
-		(soggetto as VistaAereo).arma_in_mano("")
 	_posto_vestito = 0
 	var v: Vista = Vista.INDIETRO if _indietro else vista
 	_soggettiva(v == Vista.CABINA)
@@ -570,9 +568,6 @@ func _alla_postazione(t: Transform3D, posti: Object, delta: float) -> void:
 	if _posto_vestito != int(posti.get(&"attivo")):
 		_posto_vestito = int(posti.get(&"attivo"))
 		_centro_posto = t.affine_inverse() * occhio
-		if soggetto is VistaAereo and io.danni != null:
-			var nome: String = String((io.danni.get(&"armamento").get(&"torrette") as Array)[torretta].get(&"nome")) if torretta >= 0 else ""
-			(soggetto as VistaAereo).arma_in_mano(nome, occhio)
 	_soggettiva(true, _centro_posto)
 
 

@@ -1,92 +1,4 @@
 {
- "fubuki": {
-  "base": "mutsuki",
-  "nome": "Cacciatorpediniere classe Fubuki",
-  "dal": "1928-08-10",
-  "lunghezza": 118.5,
-  "larghezza": 10.4,
-  "fonte": "https://en.wikipedia.org/wiki/Fubuki-class_destroyer [misure DA VERIFICARE]",
-  "uso": "Scorta delle portaerei giapponesi a Midway e nel Pacifico 1941-43.",
-  "cambia": "scafo portato a 118 m, tre torri binate al posto dei quattro cannoni singoli.",
-  "normali": true,
-  "grana": 0.2,
-  "torri": [
-   [
-    1,
-    "base",
-    "prua",
-    1.4,
-    {
-     "doppie": {
-      "da": {
-       "x": [
-        -1.2,
-        1.2
-       ],
-       "y": [
-        -6.0,
-        6.0
-       ]
-      },
-      "dx": 0.36
-     }
-    }
-   ],
-   [
-    4,
-    [
-     0,
-     -27.2,
-     5.41
-    ],
-    "poppa",
-    1.4,
-    {
-     "doppie": {
-      "da": {
-       "x": [
-        -1.2,
-        1.2
-       ],
-       "y": [
-        -6.0,
-        6.0
-       ]
-      },
-      "dx": 0.36
-     }
-    }
-   ],
-   [
-    4,
-    "base",
-    "poppa",
-    1.4,
-    {
-     "doppie": {
-      "da": {
-       "x": [
-        -1.2,
-        1.2
-       ],
-       "y": [
-        -6.0,
-        6.0
-       ]
-      },
-      "dx": 0.36
-     }
-    }
-   ]
-  ],
-  "da_rifare": [
-   "Scafo, fumaioli e plancia sono quelli dei Mutsuki."
-  ],
-  "gonfia": [
-   6.6,
-   0.18
-  ]
- },
  "sims": {
   "base": "fletcher",
   "nome": "Cacciatorpediniere USA classe Sims",
@@ -1260,6 +1172,108 @@
    ]
   }
  },
+ "mutsuki": {
+  "base": "fubuki",
+  "nome": "Cacciatorpediniere classe Mutsuki",
+  "lunghezza": 102.7,
+  "larghezza": 9.2,
+  "fonte": "https://en.wikipedia.org/wiki/Mutsuki-class_destroyer [misure DA VERIFICARE]",
+  "uso": "I vecchi cacciatorpediniere giapponesi a cannoni singoli: Mutsuki e Kamikaze.",
+  "cambia": "più piccolo, quattro cannoni singoli scoperti.",
+  "torri": [
+   [
+    1,
+    [
+     0,
+     38.0,
+     6.6
+    ],
+    "prua",
+    0.72,
+    {
+     "via": {
+      "x": [
+       0.15,
+       1.2
+      ],
+      "y": [
+       1.7,
+       7
+      ]
+     }
+    }
+   ],
+   [
+    2,
+    [
+     0,
+     -13.0,
+     5.4
+    ],
+    "poppa",
+    0.72,
+    {
+     "via": {
+      "x": [
+       -1.2,
+       -0.15
+      ],
+      "y": [
+       -7,
+       -1.7
+      ]
+     }
+    }
+   ],
+   [
+    2,
+    [
+     0,
+     -25.2,
+     5.4
+    ],
+    "poppa",
+    0.72,
+    {
+     "via": {
+      "x": [
+       -1.2,
+       -0.15
+      ],
+      "y": [
+       -7,
+       -1.7
+      ]
+     }
+    }
+   ],
+   [
+    3,
+    [
+     0,
+     -37.8,
+     4.0
+    ],
+    "poppa",
+    0.72,
+    {
+     "via": {
+      "x": [
+       -1.2,
+       -0.15
+      ],
+      "y": [
+       -7,
+       -1.7
+      ]
+     }
+    }
+   ]
+  ],
+  "da_rifare": [
+   "Il castello di prua col pozzo dei Mutsuki non c'è."
+  ]
+ },
  "yubari": {
   "grana": 0.22,
   "base": "nagara",
@@ -2328,7 +2342,7 @@
   }
  },
  "akizuki": {
-  "base": "mutsuki",
+  "base": "fubuki",
   "nome": "Cacciatorpediniere Akizuki",
   "lunghezza": 134.2,
   "larghezza": 11.6,
@@ -2338,16 +2352,16 @@
   "togli": [
    {
     "x": [
-     -2.0,
-     2.0
+     -3.5,
+     3.5
     ],
     "y": [
-     -4.0,
-     5.2
+     -8,
+     3
     ],
     "z": [
-     5.9,
-     14.0
+     7.0,
+     22
     ]
    }
   ],
@@ -2355,27 +2369,27 @@
    {
     "da": {
      "x": [
-      -1.3,
-      1.3
+      -3,
+      3
      ],
      "y": [
-      -32.2,
-      -29.4
+      -29,
+      -21.5
      ],
      "z": [
-      4.75,
-      6.65
+      3.7,
+      5.45
      ]
     },
     "sposta": [
      0,
-     66.2,
-     0.72
+     61,
+     2.6
     ],
     "scala": [
-     1.7,
-     1.4,
-     1.0
+     1,
+     1,
+     1.7
     ],
     "chiuso": true
    }
@@ -2385,107 +2399,38 @@
     1,
     [
      0,
-     42.0,
-     5.75
+     45,
+     6.9
     ],
     "prua",
-    1.2,
-    {
-     "doppie": {
-      "da": {
-       "x": [
-        -1.2,
-        1.2
-       ],
-       "y": [
-        -6.0,
-        6.0
-       ]
-      },
-      "dx": 0.36
-     }
-    }
+    1,
+    null
    ],
    [
     1,
     [
      0,
-     35.4,
-     7.3
+     36,
+     9.3
     ],
     "prua",
-    1.2,
-    {
-     "doppie": {
-      "da": {
-       "x": [
-        -1.2,
-        1.2
-       ],
-       "y": [
-        -6.0,
-        6.0
-       ]
-      },
-      "dx": 0.36
-     }
-    }
+    1,
+    null
    ],
    [
-    4,
-    [
-     0,
-     -27.2,
-     5.41
-    ],
-    "poppa",
-    1.2,
-    {
-     "doppie": {
-      "da": {
-       "x": [
-        -1.2,
-        1.2
-       ],
-       "y": [
-        -6.0,
-        6.0
-       ]
-      },
-      "dx": 0.36
-     }
-    }
-   ],
-   [
-    4,
+    2,
     "base",
     "poppa",
-    1.2,
-    {
-     "doppie": {
-      "da": {
-       "x": [
-        -1.2,
-        1.2
-       ],
-       "y": [
-        -6.0,
-        6.0
-       ]
-      },
-      "dx": 0.36
-     }
-    }
+    1,
+    null
+   ],
+   [
+    3,
+    "base",
+    "poppa",
+    1,
+    null
    ]
-  ],
-  "normali": true,
-  "grana": 0.2,
-  "da_rifare": [
-   "Scafo e plancia sono quelli dei Mutsuki."
-  ],
-  "gonfia": [
-   6.6,
-   0.18
   ]
  }
 }

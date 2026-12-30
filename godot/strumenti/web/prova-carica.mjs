@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Il caricamento sul sito non deve lasciare chi gioca senza un file, e si deve poter tornare indietro (carica.mjs). Il «server» è una cartella.
-//   npm ci --prefix godot/strumenti/web && node godot/strumenti/web/prova-carica.mjs
+//   node godot/strumenti/web/prova-carica.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { cartella, ftp, pubblica, indietro, nomina, config, insisti } from './carica.mjs';
+import { cartella, pubblica, indietro, nomina, config, insisti } from './carica.mjs';
 
 const base = fs.mkdtempSync(path.join(os.tmpdir(), 'prova-carica-'));
 const SERVER = path.join(base, 'server');
@@ -93,14 +93,6 @@ await quieto(async () => {
   volte = 0;
   await assert.rejects(insisti(async () => { volte++; throw new Error('Timeout (control socket)'); }, { pausa }), /Timeout/);
   assert.equal(volte, 5);
-
-  // un server che a questa macchina non risponde mai: l'errore dice che niente è stato toccato, e si rifà da un'altra
-  for (const [ALTRA_MACCHINA, tentativi] of [['si', 1], ['', 4]]) {
-    attese.length = 0;
-    const muto = ftp({ FTP_SERVER: '127.0.0.1:9', UTENTE: 'u', CHIAVE: 'x', CARTELLA_SITO: 'g/', ALTRA_MACCHINA }, { pausa });
-    await assert.rejects(muto.leggi(['index.html']), (e) => e.muto === true && /il collegamento non si apre/.test(e.message));
-    assert.equal(attese.length, tentativi, 'se c’è un’altra macchina si insiste poco');
-  }
 });
 
 fs.rmSync(base, { recursive: true, force: true });

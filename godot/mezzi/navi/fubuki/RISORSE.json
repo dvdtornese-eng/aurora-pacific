@@ -2,17 +2,16 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "Ricavato da «mutsuki»: «IJN Destroyer Kikuzuki», modello di kikuzukikai (https://sketchfab.com/3d-models/8fbabfa8525f44b185980d26bd3c9475), presa dalla raccolta aperta Objaverse",
-   "autore": "kikuzukikai",
-   "licenza": "cc-by-4.0",
-   "modifiche": "Forma ricavata dalla nave «mutsuki» con strumenti/modelli/parente.py: scafo portato a 118 m, tre torri binate al posto dei quattro cannoni singoli."
+   "origine": "Cacciatorpediniere giapponese classe Fubuki fatto con Meshy sull'account e sul Mac di Davide il 10/12/2026 (anteprima 01a261b5-7b40-7517-94cc-c2908e4bbe22, texture 01a261b8-2825-726a-925e-78aaa5c25c89); originale «fubuki-1942-meshy.glb» nella cartella MODELLI NAVI 1942, 813 mila triangoli",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py e caccia.py): misure vere, tre torri staccate con un taglio e rese mobili, quella centrale di poppa girata verso poppa, tolta la bandiera con scritte inventate, riduzione. Sotto ogni torre il taglio resta chiuso da un piano."
   },
   {
    "file": "*.webp",
-   "origine": "Ricavato da «mutsuki»: Rilievo, sporco e tinte dati dallo script sul modello di kikuzukikai",
-   "autore": "kikuzukikai",
-   "licenza": "cc-by-4.0",
-   "modifiche": "Colore da lontano preso dalle immagini di «mutsuki»."
+   "origine": "Rilievo e sporco dell'originale di Meshy, tinte del 1942 date dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
   }
  ]
 }

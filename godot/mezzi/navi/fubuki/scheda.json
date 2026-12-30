@@ -3,30 +3,29 @@
  "categoria": "nave",
  "nome": "Cacciatorpediniere classe Fubuki",
  "versione": 1,
- "veste": "mutsuki",
  "misure": [
-  10.4,
-  25.42,
-  118.5
+  10.52,
+  28.31,
+  118.4
  ],
  "scatola": [
   [
-   -5.2,
-   -3.16,
-   -59.25
+   -5.252,
+   -3.207,
+   -59.992
   ],
   [
-   5.2,
-   22.263,
-   59.25
+   5.266,
+   25.103,
+   58.407
   ]
  ],
  "scena": "res://mezzi/navi/fubuki/fubuki.tscn",
  "dal": "1928-08-10",
  "al": "1945-08-15",
- "licenza": "cc-by-4.0",
+ "licenza": "meshy",
  "triangoli": {
-  "vicino": 45976,
+  "vicino": 41900,
   "lontano": 5800
  },
  "texture_px": 2048,
@@ -35,14 +34,14 @@
   "vernice"
  ],
  "lontano_da": 900,
- "pescaggio": 3.16,
+ "pescaggio": 3.2,
  "torri": [
   {
    "nome": "Torre_1",
    "centro": [
     0.0,
-    6.846,
-    -39.75
+    6.55,
+    -38.0
    ],
    "guarda": "prua"
   },
@@ -50,8 +49,8 @@
    "nome": "Torre_2",
    "centro": [
     0.0,
-    6.224,
-    31.385
+    5.45,
+    25.2
    ],
    "guarda": "poppa"
   },
@@ -59,8 +58,8 @@
    "nome": "Torre_3",
    "centro": [
     0.0,
-    6.224,
-    39.462
+    3.95,
+    37.8
    ],
    "guarda": "poppa"
   }
@@ -69,57 +68,61 @@
   "occhi": [
    [
     0.0,
-    13.806,
-    -26.538
+    13.0,
+    -27.0
    ]
   ],
   "fumaiolo": [
    [
     0.0,
-    12.656,
-    -16.154
+    13.0,
+    -12.0
    ],
    [
     0.0,
-    12.081,
-    -0.0
+    12.0,
+    4.0
    ]
   ],
   "albero": [
    [
     0.0,
-    21.86,
-    -21.231
+    22.0,
+    -19.0
    ]
   ],
   "bocche": [
    [
-    -4.589,
-    4.602,
-    -23.077
+    -4.0,
+    4.0,
+    -20.0
    ],
    [
-    4.589,
-    4.602,
-    -23.077
+    4.0,
+    4.0,
+    -20.0
    ],
    [
-    -4.589,
-    4.602,
-    13.846
+    -4.0,
+    4.0,
+    12.0
    ],
    [
-    4.589,
-    4.602,
-    13.846
+    4.0,
+    4.0,
+    12.0
    ]
   ]
  },
  "da_rifare": [
-  "Scafo, fumaioli e plancia sono quelli dei Mutsuki."
+  "La torre numero 2 di Meshy ha tre canne: quelle vere erano tutte doppie.",
+  "Lanciasiluri, mitragliere e alberi sono fusi con lo scafo: non si muovono.",
+  "La bandiera di guerra a poppa non c'è.",
+  "I nomi e i numeri dei singoli cacciatorpediniere (caratteri sullo scafo) non ci sono."
  ],
  "fonti": {
-  "misure": "https://en.wikipedia.org/wiki/Fubuki-class_destroyer [misure DA VERIFICARE]",
-  "forma": "ricavata dal modello «mutsuki» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"
+  "misure": "https://en.wikipedia.org/wiki/Fubuki-class_destroyer (118,41 m, larga 10,4, pescaggio 3,2, tre torri doppie da 127 mm)",
+  "livrea": "https://j-aircraft.com/faq/aircraft_carrier_pt3.htm (ogni arsenale aveva il suo grigio); tinte esatte e colore del linoleum della coperta [DA VERIFICARE]",
+  "torri": "posizione presa dal modello di Meshy"
  }
 }

@@ -778,18 +778,6 @@ func prova_normali_dalla_parte_giusta() -> void:
 		verifica(storta <= tutta * tetto, "%s: %.2f%% della pelle ha la luce dalla parte sbagliata, il massimo è %.1f%%" % [id, 100.0 * storta / tutta, 100.0 * tetto])
 
 
-## Chi ha la voce «rivesti» nella ricetta deve avere anche le sue lamiere: una cottura nuova rimette la pelle liscia, di plastica, e il segno
-## nella scheda sparisce con lei. Se è rossa: python strumenti/modelli/rivesti_aereo.py <id>
-func prova_lamiere_dopo_ogni_cottura() -> void:
-	var quanti: int = 0
-	for id: String in _tutti():
-		var via: String = "res://strumenti/modelli/ricette/%s.json" % id
-		if FileAccess.file_exists(via) and (JSON.parse_string(FileAccess.get_file_as_string(via)) as Dictionary).has("rivesti"):
-			quanti += 1
-			verifica(SchedaMezzo.di(StringName(id)).grezza.get("rivestito", false) == true, "%s: è stato ricotto ma le lamiere non sono state ridipinte" % id)
-	verifica(quanti >= 6, "nessun aereo da rivestire: le ricette si leggono ancora?")
-
-
 ## Le zone ritoccate (voce «ritocchi_pelle» delle ricette) restano a posto anche dopo una cottura nuova: né ammaccature né macchie.
 ## Se è rossa: python strumenti/modelli/ritocca.py mezzi/aerei/<id> strumenti/modelli/ricette/<id>.json
 func prova_ritocchi_applicati() -> void:

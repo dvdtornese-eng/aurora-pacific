@@ -44,19 +44,13 @@ def da_fuori(q, corpo, altri, raggi=48):
     return si
 
 
-def forma(copie, quanti, grana, togli, nome='Lontano', gonfia=None):
+def forma(copie, quanti, grana, togli, nome='Lontano'):
     from prepara_nave import grandi_pezzi
     piani = [c for c in copie if c.data.materials[0].name.startswith('ponte')]      # il ponte di volo è già leggero e resta piatto
     quanti -= sum(B.triangoli(c) for c in piani)
     corpo = B.fondi([c for c in copie if c not in piani], 'Corpo')
     B.solo(corpo)
     B.applica(corpo, 'WELD', merge_threshold=.01)
-    if gonfia:                                                   # alberi più sottili della grana: solo qui si ingrossano, o spariscono
-        quota, di = gonfia
-        normali = [v.normal.copy() for v in corpo.data.vertices]
-        for v, n in zip(corpo.data.vertices, normali):
-            if v.co.z > quota:
-                v.co += n * di
     if piani:                                                    # sotto il ponte lo scafo è aperto: gli serve uno spessore
         B.applica(corpo, 'SOLIDIFY', thickness=.7, offset=-1)
     B.applica(corpo, 'REMESH', mode='VOXEL', voxel_size=grana)

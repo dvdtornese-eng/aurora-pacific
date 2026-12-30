@@ -10,7 +10,7 @@
   },
   {
    "file": "*.webp",
-   "origine": "Livree, stelle e numeri disegnati dallo script (strumenti/modelli/livrea.py); chiodi, giunti, invecchiatura, motore, elica e ruote dalle texture dell'originale di Sketchfab; occlusione calcolata in Blender",
+   "origine": "Livree, pannelli, stelle e numeri disegnati dallo script (strumenti/modelli/livrea.py); motore, elica e ruote dalle texture dell'originale di Sketchfab; occlusione calcolata in Blender",
    "autore": "Kohl 3D (Sketchfab: rojatsu)",
    "licenza": "cc-by-4.0",
    "modifiche": "Modificato: tinte, insegne e pannelli ridipinti",

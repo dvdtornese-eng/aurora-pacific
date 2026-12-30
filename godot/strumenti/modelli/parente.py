@@ -463,7 +463,7 @@ def parente(i, r):
         B.solo(c)
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
         copie.append(c)
-    lont = L.forma(copie, r.get('lontano', 5800), r.get('grana', .3), r.get('togli_sotto', sb.get('lontano_togli_sotto', 8)), gonfia=r.get('gonfia'))
+    lont = L.forma(copie, r.get('lontano', 5800), r.get('grana', .3), r.get('togli_sotto', sb.get('lontano_togli_sotto', 8)))
     lato = bpy.data.images.load(f'{d_base}/{da}_lontano_colore.webp').size[0]
     nomi = {m: '' if m == 'vernice' else m + '_' for m in sb.get('materiali', ['vernice'])}
     col = L.tinta(lont, pezzi, {m: f'{d_base}/{da}_{v}colore.webp' for m, v in nomi.items()}, {m: f'{d_base}/{da}_{v}orm.webp' for m, v in nomi.items()}, lato)

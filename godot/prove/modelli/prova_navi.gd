@@ -5,7 +5,7 @@ const NAVI: String = "res://mezzi/navi/"
 const TETTO_VICINO: int = 150000
 const TETTO_LONTANO: int = 6000
 ## luminanza media minima (0-255) della vernice delle navi che danno la veste anche alle sorelle
-const VERNICE_MINIMA: Dictionary = {"fletcher": 80.0, "minneapolis": 78.0, "mutsuki": 73.0, "mogami": 71.0, "haruna": 76.0}
+const VERNICE_MINIMA: Dictionary = {"fletcher": 80.0, "minneapolis": 78.0, "fubuki": 73.0, "mogami": 71.0, "haruna": 76.0}
 
 
 func _navi() -> Array[SchedaMezzo]:

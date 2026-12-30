@@ -294,6 +294,5 @@
   },
   "da_rifare": ["Pilota, osservatore e mitragliere non ci sono ancora."],
   "fonti": {"misure": "https://en.wikipedia.org/wiki/Nakajima_B5N (B5N2: 15,518 x 10,30 m)", "livrea": "Verde scuro sopra e grigio sotto; due fasce blu e codice BII = Hiryu. BII-320 a Midway [DA VERIFICARE]"}
- },
- "rivesti": {"centine": 0.62, "corde": [0.14, 0.34, 0.58, 0.76], "tela": ["Alettone", "Equilibratore", "Timone"], "togli_scaglie": true, "tono": 0.55, "giunto": 0.55, "sole": 0.6, "sporco": 0.6, "consumo": 0.22, "mezza": 0.62, "alta": 1.05, "coda_z": 4.8, "asse": [[-3, -0.17], [0, 0.1], [2, 0.1], [5, 0.05], [7.4, 0.1]], "ordinate": 0.7, "correnti": 10, "non_vernice": ["#A8231F", "#8E9190"], "fumo": [{"da": [0.45, -0.6, -1.4], "lungo": 2.4, "largo": 0.2, "spesso": 0.2, "forza": 0.6}], "passi": [{"x": [0.62, 1.2], "z": [-0.6, 1.4], "quanto": 0.1}]}
+ }
 }

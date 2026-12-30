@@ -271,7 +271,7 @@
     150,
     330
    ],
-   "colore": "#596050",
+   "colore": "#33362C",
    "ruvido": 0.55
   },
   {
@@ -295,7 +295,7 @@
     80,
     80
    ],
-   "colore": "#596050",
+   "colore": "#33362C",
    "ruvido": 0.55
   },
   {
@@ -320,8 +320,8 @@
     190,
     1100
    ],
-   "colore": "#F59C08",
-   "ruvido": 0.38
+   "colore": "#D9A520",
+   "ruvido": 0.4
   },
   {
    "gruppo": "elica",
@@ -359,34 +359,7 @@
     ]
    ],
    "lati": "",
-   "materiale": "PaletteMaterial001",
-   "colore": "#5C4A3E",
-   "ruvido": 0.5,
-   "metallo": 0.6
-  },
-  {
-   "gruppo": "portello_gamba",
-   "nodo": "Carrello",
-   "scatola": [
-    [
-     1.98,
-     2.02
-    ],
-    [
-     -1.52,
-     -0.44
-    ],
-    [
-     -1.03,
-     -0.38
-    ]
-   ],
-   "lati": "dx",
-   "materiale": "PaletteMaterial001",
-   "colore": "#AFB3B7",
-   "ruvido": 0.42,
-   "metallo": 0.6,
-   "nota": "lo sportello della gamba aveva ancora le strisce europee"
+   "materiale": "PaletteMaterial001"
   },
   {
    "gruppo": "carrello",
@@ -835,11 +808,10 @@
   "presa": 400,
   "particolari": 400,
   "antenna": 100,
-  "carrello": 2566,
+  "carrello": 2700,
   "ruotino": 900,
   "vetro": 1500,
-  "lontano": 2800,
-  "portello_gamba": 134
+  "lontano": 2800
  },
  "lontano": [
   "fusoliera",
@@ -893,27 +865,7 @@
   }
  ],
  "fodera": [
-  {
-   "gruppo": "cabina",
-   "nota": "il rovescio del cruscotto: senza, sotto il pannello si vedeva il cielo",
-   "scatola": [
-    [
-     0,
-     0.45
-    ],
-    [
-     -0.35,
-     0.3
-    ],
-    [
-     -0.3,
-     0.1
-    ]
-   ],
-   "colore": "#1C211A",
-   "ruvido": 0.85,
-   "dentro": 0.004
-  },
+  {"gruppo": "cabina", "nota": "il rovescio del cruscotto: senza, sotto il pannello si vedeva il cielo", "scatola": [[0, 0.45], [-0.35, 0.3], [-0.3, 0.1]], "colore": "#1C211A", "ruvido": 0.85, "dentro": 0.004},
   {
    "gruppo": "fusoliera",
    "scatola": [
@@ -959,99 +911,30 @@
   }
  ],
  "texture": 4096,
- "ruvido": 0.34,
+ "ruvido": 0.4,
  "normali_esatte": true,
  "livrea": {
   "nome": "78° Fighter Squadron «Bushmasters», Iwo Jima, aprile 1945",
   "classi": {
-   "metallo": "#b2b5b8",
+   "metallo": "#b4b8bc",
    "oliva": "#4d432f",
    "nero": "#141516",
    "rosso": "#b0221c",
    "bianco": "#e8e8e0"
   },
   "forza": 0,
-  "macchie": 0.05,
+  "macchie": 0.1,
   "nudo": {
-   "metallo": 0.66,
-   "ruvido": 0.34
+   "metallo": 0.86,
+   "ruvido": 0.4
   },
   "zone": [
    {
-    "colore": "#b7b9bb"
+    "colore": "#b4b8bc"
    },
    {
-    "colore": "#a0a6ac",
-    "metallo": 0.56,
-    "x": [
-     0.62,
-     5.8
-    ],
-    "y": [
-     -0.75,
-     -0.02
-    ],
-    "z": [
-     -1.3,
-     1.85
-    ],
-    "sfuma": 0.004
-   },
-   {
-    "colore": "#7d858d",
-    "metallo": 0.4,
-    "y": [
-     -0.8,
-     -0.02
-    ],
-    "pianta": [
-     [
-      3.08,
-      0.79
-     ],
-     [
-      5.41,
-      0.525
-     ],
-     [
-      5.41,
-      0.87
-     ],
-     [
-      3.08,
-      1.245
-     ]
-    ]
-   },
-   {
-    "colore": "#8d949a",
-    "metallo": 0.45,
-    "y": [
-     -0.8,
-     -0.02
-    ],
-    "pianta": [
-     [
-      0.55,
-      1.005
-     ],
-     [
-      3.06,
-      0.775
-     ],
-     [
-      3.06,
-      1.28
-     ],
-     [
-      0.55,
-      1.71
-     ]
-    ]
-   },
-   {
-    "colore": "#a8acb0",
-    "metallo": 0.45,
+    "colore": "#a7abaf",
+    "metallo": 0.3,
     "x": [
      0,
      0.35
@@ -1067,8 +950,8 @@
     "sfuma": 0.004
    },
    {
-    "colore": "#a8acb0",
-    "metallo": 0.45,
+    "colore": "#a7abaf",
+    "metallo": 0.3,
     "x": [
      0.1,
      2.1
@@ -1083,7 +966,7 @@
     ]
    },
    {
-    "colore": "#4b4a31",
+    "colore": "#4a4b37",
     "metallo": 0,
     "x": [
      0,
@@ -1128,7 +1011,7 @@
     ]
    },
    {
-    "colore": "#F59C08",
+    "colore": "#D9A520",
     "metallo": 0,
     "x": [
      5.0,
@@ -1148,7 +1031,7 @@
     ]
    },
    {
-    "colore": "#F59C08",
+    "colore": "#D9A520",
     "metallo": 0,
     "x": [
      1.7,
@@ -1176,7 +1059,7 @@
     ]
    },
    {
-    "colore": "#F59C08",
+    "colore": "#D9A520",
     "metallo": 0,
     "x": [
      0,
@@ -1189,66 +1072,6 @@
     "z": [
      4.7,
      6.45
-    ]
-   },
-   {
-    "colore": "#23262a",
-    "metallo": 0,
-    "x": [
-     2.005,
-     2.075
-    ],
-    "y": [
-     -0.8,
-     -0.3
-    ],
-    "z": [
-     -0.22,
-     0.0
-    ],
-    "su": [
-     -1.2,
-     -0.4
-    ]
-   },
-   {
-    "colore": "#23262a",
-    "metallo": 0,
-    "x": [
-     2.215,
-     2.285
-    ],
-    "y": [
-     -0.8,
-     -0.3
-    ],
-    "z": [
-     -0.22,
-     0.0
-    ],
-    "su": [
-     -1.2,
-     -0.4
-    ]
-   },
-   {
-    "colore": "#23262a",
-    "metallo": 0,
-    "x": [
-     2.445,
-     2.515
-    ],
-    "y": [
-     -0.8,
-     -0.3
-    ],
-    "z": [
-     -0.22,
-     0.0
-    ],
-    "su": [
-     -1.2,
-     -0.4
     ]
    }
   ],
@@ -1304,10 +1127,10 @@
    {
     "asse": "corda",
     "linee": [
-     0.14,
-     0.44
+     0.1,
+     0.3,
+     0.56
     ],
-    "toni": 0,
     "dove": {
      "x": [
       0.62,
@@ -1326,13 +1149,14 @@
    {
     "asse": "x",
     "linee": [
-     0.72,
-     1.65,
-     3.08,
-     4.25,
-     5.22
+     1.05,
+     1.9,
+     2.62,
+     3.2,
+     3.9,
+     4.6,
+     5.2
     ],
-    "toni": 0,
     "dove": {
      "x": [
       0.62,
@@ -1343,75 +1167,8 @@
       -0.05
      ],
      "z": [
-      -0.95,
+      -0.9,
       1.0
-     ]
-    }
-   },
-   {
-    "asse": "corda",
-    "linee": [
-     0.765
-    ],
-    "toni": 0,
-    "largo": 0.018,
-    "dove": {
-     "x": [
-      3.08,
-      5.42
-     ],
-     "y": [
-      -0.9,
-      -0.05
-     ],
-     "z": [
-      0.3,
-      1.1
-     ]
-    }
-   },
-   {
-    "asse": "corda",
-    "linee": [
-     0.745
-    ],
-    "toni": 0,
-    "largo": 0.015,
-    "dove": {
-     "x": [
-      0.6,
-      3.07
-     ],
-     "y": [
-      -0.9,
-      -0.05
-     ],
-     "z": [
-      0.5,
-      1.4
-     ]
-    }
-   },
-   {
-    "asse": "x",
-    "linee": [
-     3.08,
-     5.4
-    ],
-    "toni": 0,
-    "largo": 0.015,
-    "dove": {
-     "x": [
-      3.0,
-      5.5
-     ],
-     "y": [
-      -0.9,
-      -0.05
-     ],
-     "z": [
-      0.5,
-      1.3
      ]
     }
    },
@@ -1431,8 +1188,7 @@
       -0.95,
       0.45
      ]
-    },
-    "toni": 0
+    }
    },
    {
     "asse": "z",
@@ -1452,8 +1208,7 @@
       -0.7,
       0.6
      ]
-    },
-    "toni": 0
+    }
    },
    {
     "asse": "y",
@@ -1471,8 +1226,7 @@
       -2.81,
       -0.34
      ]
-    },
-    "toni": 0
+    }
    },
    {
     "asse": "y",
@@ -1488,8 +1242,7 @@
       -0.34,
       5.2
      ]
-    },
-    "toni": 0
+    }
    },
    {
     "asse": "corda",
@@ -1510,8 +1263,7 @@
       5.05
      ]
     },
-    "bordi": 1,
-    "toni": 0
+    "bordi": 1
    },
    {
     "asse": "x",
@@ -1534,8 +1286,7 @@
       5.05
      ]
     },
-    "bordi": 1,
-    "toni": 0
+    "bordi": 1
    },
    {
     "asse": "y",
@@ -1556,27 +1307,6 @@
      "z": [
       4.3,
       5.5
-     ]
-    },
-    "toni": 0
-   },
-   {
-    "asse": "z",
-    "linee": [
-     -1.9,
-     -0.75,
-     1.1,
-     1.75
-    ],
-    "toni": 0,
-    "dove": {
-     "x": [
-      0,
-      0.5
-     ],
-     "y": [
-      -0.55,
-      0.45
      ]
     }
    }
@@ -1632,32 +1362,6 @@
     ],
     "misura": 0.78,
     "grassetto": 0.02
-   },
-   {
-    "forma": "testo",
-    "testo": "U.S. ARMY  P-51D-20-NA",
-    "colore": "#17191b",
-    "lato": "sx",
-    "centro": [
-     0.0,
-     0.15
-    ],
-    "misura": 0.85,
-    "grassetto": 0.01,
-    "faccia": 0.2
-   },
-   {
-    "forma": "testo",
-    "testo": "AIR FORCE SERIAL No. 44-63888",
-    "colore": "#17191b",
-    "lato": "sx",
-    "centro": [
-     0.0,
-     0.045
-    ],
-    "misura": 0.85,
-    "grassetto": 0.01,
-    "faccia": 0.2
    }
   ],
   "sopra": [
@@ -1678,233 +1382,7 @@
    "taglio": "#b4b8bc",
    "sotto": "#b4b8bc",
    "vano": "#6b7048"
-  },
-  "spazzola": 0.07,
-  "riflesso": 0.11,
-  "lamiere": [
-   {
-    "z": [
-     -2.45,
-     -1.9,
-     -1.32,
-     -0.75,
-     -0.34,
-     0.35,
-     1.1,
-     1.75,
-     2.42,
-     3.02,
-     3.6,
-     4.12,
-     4.62,
-     5.2
-    ],
-    "y": [
-     -0.47,
-     -0.13,
-     0.19
-    ],
-    "quanto": 0.14,
-    "dove": {
-     "x": [
-      0,
-      0.55
-     ],
-     "y": [
-      -1.2,
-      0.75
-     ],
-     "z": [
-      -2.81,
-      5.5
-     ]
-    }
-   },
-   {
-    "x": [
-     1.65,
-     3.08,
-     4.25
-    ],
-    "corda": [
-     0.44,
-     0.765
-    ],
-    "quanto": 0.075,
-    "dove": {
-     "x": [
-      0.62,
-      5.0
-     ],
-     "y": [
-      -0.75,
-      -0.05
-     ],
-     "z": [
-      -1.2,
-      1.6
-     ]
-    }
-   },
-   {
-    "x": [
-     0.95
-    ],
-    "z": [
-     5.05
-    ],
-    "quanto": 0.09,
-    "dove": {
-     "x": [
-      0.15,
-      1.6
-     ],
-     "y": [
-      0.2,
-      0.45
-     ],
-     "z": [
-      4.3,
-      5.7
-     ]
-    }
-   },
-   {
-    "y": [
-     0.98,
-     1.3
-    ],
-    "z": [
-     5.0
-    ],
-    "quanto": 0.1,
-    "dove": {
-     "x": [
-      0,
-      0.1
-     ],
-     "y": [
-      0.55,
-      1.25
-     ],
-     "z": [
-      3.0,
-      5.5
-     ]
-    }
-   }
-  ],
-  "portelli": [
-   {
-    "piano": "sopra",
-    "centro": [
-     2.17,
-     -0.13
-    ],
-    "lati": [
-     0.78,
-     0.62
-    ]
-   },
-   {
-    "piano": "sopra",
-    "centro": [
-     2.86,
-     -0.12
-    ],
-    "lati": [
-     0.52,
-     0.56
-    ]
-   },
-   {
-    "piano": "sopra",
-    "centro": [
-     1.18,
-     0.36
-    ],
-    "raggio": 0.075,
-    "largo": 0.009,
-    "passo": 0.04
-   },
-   {
-    "piano": "sopra",
-    "centro": [
-     0.98,
-     -0.42
-    ],
-    "lati": [
-     0.26,
-     0.2
-    ]
-   },
-   {
-    "piano": "sotto",
-    "centro": [
-     1.18,
-     -0.3
-    ],
-    "lati": [
-     1.42,
-     0.56
-    ],
-    "largo": 0.006
-   },
-   {
-    "piano": "sotto",
-    "centro": [
-     2.75,
-     -0.12
-    ],
-    "lati": [
-     1.1,
-     0.5
-    ]
-   },
-   {
-    "piano": "fianchi",
-    "centro": [
-     -2.05,
-     -0.2
-    ],
-    "lati": [
-     1.2,
-     0.42
-    ],
-    "passo": 0.09
-   },
-   {
-    "piano": "fianchi",
-    "centro": [
-     2.78,
-     -0.05
-    ],
-    "lati": [
-     0.56,
-     0.4
-    ],
-    "solo": "sx"
-   },
-   {
-    "piano": "fianchi",
-    "centro": [
-     1.88,
-     0.0
-    ],
-    "raggio": 0.07,
-    "solo": "sx",
-    "passo": 0.04
-   },
-   {
-    "piano": "fianchi",
-    "centro": [
-     4.4,
-     0.0
-    ],
-    "raggio": 0.1,
-    "passo": 0.05
-   }
-  ]
+  }
  },
  "scheda": {
   "versione": 2,
@@ -1914,37 +1392,13 @@
   "uso": "giocatore e gregari: caccia di scorta da Iwo Jima, op10-m2 (7 aprile 1945)",
   "lontano_da": 400,
   "elica_raggio": 1.7,
-  "mozzo": 0.35,
+  "mozzo": 0.4,
   "elica_pale": 4,
   "punti": {
-   "coda": [
-    [
-     0.0,
-     2.31,
-     5.97
-    ]
-   ],
-   "muso": [
-    [
-     0.0,
-     1.02,
-     -1.26
-    ]
-   ],
-   "ala": [
-    [
-     3.1,
-     0.51,
-     1.28
-    ]
-   ],
-   "dorso": [
-    [
-     0.28,
-     1.21,
-     2.26
-    ]
-   ],
+  "coda": [[0.0, 2.31, 5.97]],
+  "muso": [[0.0, 1.02, -1.26]],
+  "ala": [[3.1, 0.51, 1.28]],
+  "dorso": [[0.28, 1.21, 2.26]],
    "bocche": [
     [
      -2.03,
@@ -2087,28 +1541,14 @@
   "fumo": [
    {
     "da": [
-     0.43,
-     0.05,
-     -1.6
+     0.42,
+     0.04,
+     -1.5
     ],
-    "lungo": 2.9,
-    "largo": 0.42,
-    "scende": -0.16,
-    "forza": 0.85
-   },
-   {
-    "da": [
-     2.25,
-     -0.55,
-     -0.45
-    ],
-    "lungo": 1.1,
-    "largo": 0.3,
-    "forza": 0.28,
-    "su": [
-     -1.2,
-     -0.3
-    ]
+    "lungo": 2.6,
+    "largo": 0.15,
+    "scende": -0.12,
+    "forza": 0.55
    }
   ],
   "consumo": [],
@@ -2225,6 +1665,5 @@
    ],
    "nota": "dalla presa sotto l'ogiva si vedeva il cielo attraverso il muso"
   }
- ],
- "normali_piane": 2
+ ]
 }

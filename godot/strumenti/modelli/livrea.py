@@ -27,10 +27,6 @@ nuove. Serve anche solo per i numeri: Meshy riflette spesso un fianco sull'altro
   "metallo": 0                                               quanto resta del metallo nudo dell'originale fuori dai posti di «tieni» (0 = tutto verniciato)
   "nudo":    {"metallo": .9, "ruvido": .36}                  aereo in metallo nudo: la prima zona è metallo dappertutto, il resto (zone, insegne) è vernice sopra.
                                                              Una zona con "metallo": 0..1 resta in parte metallo; «tieni» tiene anche il metallo dell'originale
-  "lamiere": [{"z": […], "y": […], "quanto": 0.1, "dove"}, {"x": […], "corda": […], "quanto", "dove"}]   un tono per ogni casella fra le stazioni
-  "portelli": [{"piano": "sopra|sotto|fianchi", "centro", "lati": [u, v] o "raggio", "solo": "dx|sx", "largo"}]   sportelli e tappi con le viti
-  "spazzola": 0.06                                           rigatura fine lungo il volo
-  "riflesso": 0.1                                            con «nudo»: chiaro in su, fascia scura all'orizzonte, cotti nel colore
   "forza":   0.8                                             quanto dettaglio dell'originale tenere (0..1.5)
 dove = {"x": [a, b], "y": [a, b], "z": [a, b], "su": [a, b], "sfuma": m, "onda": m}   su = componente verticale della normale; "dentro": true = solo ciò che guarda la mezzeria; "dentro": 1.1 = solo ciò che guarda l'asse a quella quota (il telaio di un tettuccio visto dal pilota); "pianta": [[|x|, z], …] = dentro questo contorno visto dall'alto
 forma = hinomaru | stella | stella_barre | testo | fascia | poligono (vani dipinti: «punti» in metri attorno al centro)
@@ -247,7 +243,7 @@ def giunti(p, n, px, elenco, bordi=None, quale=None, nomi=()):
         if 'pezzo' in g:
             w = w * np.isin(quale, [nomi.index(x) for x in g['pezzo']])
         qui = np.nonzero(w > 0)                                   # si lavora solo sui punti della zona
-        w, q = w[qui] * g.get('forza', 1.0), p[qui]               # «forza»: giunti più tenui, o la pelle pare carta a quadretti
+        w, q = w[qui], p[qui]
         ax, asse = np.abs(q[:, 0]), g['asse']
         if asse in ('corda', 'fori'):
             da, a = np.interp(ax, bordi['x'], bordi['davanti']), np.interp(ax, bordi['x'], bordi['dietro'])
@@ -268,63 +264,12 @@ def giunti(p, n, px, elenco, bordi=None, quale=None, nomi=()):
         for u in g['linee']:
             d = v - (u * (a - da) if asse == 'corda' else u)
             cella += d > 0
-            r = np.maximum(r, linea(d, g.get('largo', .0025), px) * w)
+            r = np.maximum(r, linea(d, .0025, px) * w)
             for s in (-.016, .016):                               # chiodi ai due lati del giunto, uno ogni 4 centimetri
                 c = np.maximum(c, linea(d - s, .003, px) * a_passo * w)
         riga[qui], chiodi[qui] = np.maximum(riga[qui], r), np.maximum(chiodi[qui], c)
-        tono[qui] *= 1 + (((np.sin(cella * 12.9898 + i * 78.233) * 43758.5453) % 1) - .5) * g.get('toni', .07) * w
+        tono[qui] *= 1 + (((np.sin(cella * 12.9898 + i * 78.233) * 43758.5453) % 1) - .5) * .07 * w
     return riga, chiodi, fori, tono
-
-
-def lamiere(p, n, elenco):
-    """tono di ogni lamiera di un aereo in metallo: le stazioni (z e y, oppure x e parti di corda) fanno le caselle, ognuna un po'
-    più chiara o più scura delle vicine. Destra e sinistra, sopra e sotto hanno ognuna le sue"""
-    tono = np.ones(p.shape[:2], np.float32)
-    for i, g in enumerate(elenco):
-        w = _dove({**g.get('dove', {}), 'sfuma': .003}, p, n)
-        qui = np.nonzero(w > 0)
-        q = p[qui]
-        ax = np.abs(q[:, 0])
-        cella = (q[:, 0] > 0) * 1000.0
-        if 'corda' in g:
-            b = g['bordi_ala']
-            da, a = np.interp(ax, b['x'], b['davanti']), np.interp(ax, b['x'], b['dietro'])
-            cella += np.searchsorted(g['corda'], (q[:, 2] - da) / (a - da)) * 31.0 + (n[qui][:, 1] > 0) * 500.0
-        for k, asse in enumerate('xyz'):
-            if asse in g:
-                cella += np.searchsorted(g[asse], ax if asse == 'x' else q[:, k]) * (1.0, 53.0, 7.0)[k]
-        caso = (np.sin(cella * 12.9898 + i * 78.233) * 43758.5453) % 1
-        tono[qui] *= (1 + (caso - .5) * 2 * g['quanto'] * w[qui]).astype(np.float32)
-    return tono
-
-
-def portelli(p, n, px, elenco):
-    """sportelli e tappi: il filo scuro tutto attorno e una fila di viti appena dentro. «piano»: sopra o sotto (centro [x, z]),
-    fianchi (centro [z, y]); il lato destro è quello con x positiva, «solo» tiene un lato soltanto"""
-    riga, viti = np.zeros(p.shape[:2], np.float32), np.zeros(p.shape[:2], np.float32)
-    for e in elenco:
-        if e['piano'] == 'fianchi':
-            u, v, guarda = p[..., 2], p[..., 1], np.abs(n[..., 0]) > .3
-            lato = p[..., 0]
-        else:
-            u, v, guarda = np.abs(p[..., 0]), p[..., 2], n[..., 1] * (1 if e['piano'] == 'sopra' else -1) > .3
-            lato = p[..., 0]
-        if 'solo' in e:
-            guarda &= lato * (1 if e['solo'] == 'dx' else -1) > 0
-        du, dv = u - e['centro'][0], v - e['centro'][1]
-        mu, mv = (e['raggio'], e['raggio']) if 'raggio' in e else (e['lati'][0] / 2, e['lati'][1] / 2)
-        qui = np.nonzero(guarda & (np.abs(du) < mu + .06) & (np.abs(dv) < mv + .06))       # solo i punti lì attorno
-        du, dv = du[qui], dv[qui]
-        if 'raggio' in e:
-            d = np.hypot(du, dv) - e['raggio']
-            lungo = np.arctan2(dv, du) * e['raggio']
-        else:
-            qu, qv = np.abs(du) - mu, np.abs(dv) - mv
-            d = np.hypot(np.maximum(qu, 0), np.maximum(qv, 0)) + np.minimum(np.maximum(qu, qv), 0)
-            lungo = np.where(qu > qv, dv, du)
-        riga[qui] = np.maximum(riga[qui], linea(d, e.get('largo', .004), px))
-        viti[qui] = np.maximum(viti[qui], linea(d + .022, .006, px) * (np.abs((lungo / e.get('passo', .075)) % 1 - .5) < .09))
-    return riga, viti
 
 
 def _incidi(materiale, alto, px, w):
@@ -399,9 +344,7 @@ def dipingi(materiale, dati, oggetto=None, lato=None, lavoro='/tmp/modelli'):
     p = np.stack([p[..., 0], p[..., 2], -p[..., 1]], -1)
     n = _normali(o, lato)
     nomi, quale = _classi(c, dati['classi'])
-    pelle = [nomi.index(k) for k in dati.get('pelle', [])]      # vernici che nel dettaglio contano come una: se no le teste dei chiodi, più chiare, sono una vernice a parte e spariscono
-    det = dettaglio(c, np.where(np.isin(quale, pelle), pelle[0], quale) if pelle else quale, len(nomi), pieno) ** dati.get('forza', .8)
-    det = np.minimum(det, dati.get('tetto', 9))                 # quanto al più un punto è più chiaro della sua vernice: teste dei chiodi e chiazze non diventano brina
+    det = dettaglio(c, quale, len(nomi), pieno) ** dati.get('forza', .8)
     if 'cancella' in dati:
         via = dati['cancella'] if isinstance(dati['cancella'], dict) else {'classi': dati['cancella']}
         segni = np.isin(quale, [nomi.index(k) for k in via['classi']]) & pieno
@@ -438,16 +381,6 @@ def dipingi(materiale, dati, oggetto=None, lato=None, lavoro='/tmp/modelli'):
             buchi = np.maximum(buchi, fori)
         _incidi(materiale, alto, px, np.ones_like(alto))
     usura = np.clip((det - 1.12) * 3, 0, 1)
-    if 'lamiere' in dati:                                         # dopo l'usura: una lamiera chiara non è vernice consumata
-        b = dati.get('corda')
-        det = det * lamiere(p, n, [{**g, 'bordi_ala': b[0] if isinstance(b, list) else b} for g in dati['lamiere']])
-    if 'portelli' in dati:
-        px = 1 / _px_metro(p, pieno)
-        riga, viti = portelli(p, n, px, dati['portelli'])
-        det = det * (1 - .45 * riga) * (1 - .3 * viti)
-        _incidi(materiale, viti * .0006 - riga * .0012, px, np.ones_like(riga))
-    if 'spazzola' in dati:                                        # la lamiera tirata nel verso del volo
-        det = det * (1 + (B.rumore(p, [.035, .035, .8], 21) - .5) * dati['spazzola'])
     intatta = not dati.get('zone')
     nuovo = c.copy() if intatta else np.broadcast_to(B.srgb(dati['zone'][0]['colore']), c.shape).copy()
     scoperto = np.ones(p.shape[:2], np.float32) if 'nudo' in dati else None
@@ -473,11 +406,6 @@ def dipingi(materiale, dati, oggetto=None, lato=None, lavoro='/tmp/modelli'):
         nuovo += (c * t.get('luce', 1.0) - nuovo) * w[..., None]
         if scoperto is not None:
             tenuto = np.maximum(tenuto, w)
-    if 'riflesso' in dati and scoperto is not None:
-        # il cielo dello shader è liscio: sul metallo nudo si cuoce la fascia scura dell'orizzonte e il chiaro di ciò che guarda in su
-        ny = n[..., 1]
-        k = .35 * np.clip((ny - .15) / .75, 0, 1) - np.exp(-((ny + .12) / .2) ** 2) - .25 * np.clip((-ny - .4) / .5, 0, 1) + .3 * np.exp(-((ny - .22) / .12) ** 2)
-        nuovo *= (1 + dati['riflesso'] * k * scoperto)[..., None]
     if 'metallo' in dati:                                         # le chiazze di metallo dell'originale, verniciate, sembravano lacca bagnata
         _smetalla(materiale, np.max([np.zeros(p.shape[:2], np.float32), *[_dove(t, p, n) for t in dati.get('tieni', [])]], 0), dati['metallo'])
     if scoperto is not None:

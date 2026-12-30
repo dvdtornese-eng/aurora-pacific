@@ -59,11 +59,7 @@ jobs:
     if: ${{ !inputs.torna_indietro }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    outputs:
-      muto: ${{ steps.carica.outputs.muto }}
-    env:
-      ALTRA_MACCHINA: si
-    steps: &passi
+    steps:
       - uses: actions/checkout@v5   # solo ciò che serve a decidere e a caricare: tutto il progetto pesa mezzo minuto
         with:
           sparse-checkout: godot/strumenti
@@ -149,17 +145,8 @@ jobs:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           UTENTE: ${{ secrets.FTP_USERNAME }}
           CHIAVE: ${{ secrets.FTP_PASSWORD }}
-        run: |
-          esito=0; node godot/strumenti/web/carica.mjs uscita-web ${{ github.ref != 'refs/heads/main' && '--prova' || '' }} || esito=$?
-          # 3 = il server non ha mai risposto a questa macchina, e niente è stato toccato: si rifà da un'altra, senza contare un giro rosso
-          if [ $esito -eq 3 ] && [ "$ALTRA_MACCHINA" = si ]; then
-            echo 'muto=si' >> "$GITHUB_OUTPUT"
-            echo '::warning::il server non risponde da questa macchina: si rifà da un’altra'
-          else
-            exit $esito
-          fi
+        run: node godot/strumenti/web/carica.mjs uscita-web ${{ github.ref != 'refs/heads/main' && '--prova' || '' }}
       - name: Il cancello di tornil.it risponde (senza accesso rimanda all'ingresso)
-        if: steps.carica.outputs.muto != 'si'
         run: |
           curl -sS -o /dev/null -w 'gioco nuovo: %{http_code} %{redirect_url}\n' --max-time 30 https://www.tornil.it/apps/aurora-pacific-3d/gioco/
           curl -sSf -o /dev/null -w 'icona per la schermata Home, senza accesso: %{http_code} %{content_type}\n' --max-time 30 https://www.tornil.it/icona-aurora-pacific-3d.png
@@ -190,25 +177,3 @@ jobs:
         with:
           path: godot-prove/brotli
           key: ${{ steps.brotli.outputs.cache-primary-key }}
-
-  # Ad alcune macchine di GitHub il server di Aruba non risponde affatto (anche col caricamento di prima): insistere da lì non serve, se ne prende
-  # un'altra. Tre in tutto; l'ultima, se non ci riesce, fa fallire il giro
-  seconda:
-    name: Di nuovo, da un'altra macchina
-    needs: pubblica
-    if: needs.pubblica.outputs.muto == 'si'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    outputs:
-      muto: ${{ steps.carica.outputs.muto }}
-    env:
-      ALTRA_MACCHINA: si
-    steps: *passi
-
-  terza:
-    name: Di nuovo, ultima macchina
-    needs: seconda
-    if: needs.seconda.outputs.muto == 'si'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    steps: *passi

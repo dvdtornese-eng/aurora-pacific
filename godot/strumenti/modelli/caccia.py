@@ -149,16 +149,9 @@ def a_pezzi(r, file):
     bpy.ops.import_scene.gltf(filepath=str(file))
     nuovi = [o for o in bpy.data.objects if o not in prima]
     tinte, maglie = [], []
-    via = tuple(r.get('via_pezzi', []))                          # dettagli minuti che da lontano sono briciole
     for o in nuovi:
-        if o.type != 'MESH' or (via and o.name.startswith(via)):
+        if o.type != 'MESH':
             continue
-        if 'sfoltisci' in r and len(o.data.polygons) > 300:      # pezzo per pezzo: ridotta tutta insieme la nave si accartoccia
-            B.solo(o)
-            if o.data.users > 1:
-                o.data = o.data.copy()
-            B.applica(o, 'WELD', merge_threshold=1e-3)
-            B.applica(o, 'DECIMATE', ratio=max(r['sfoltisci'], 300 / len(o.data.polygons)), use_collapse_triangulate=True)
         nomi = [m.name if m else '' for m in o.data.materials] or ['']
         dove = []
         for m in list(o.data.materials) or [None]:
@@ -178,7 +171,7 @@ def a_pezzi(r, file):
         o.data.calc_loop_triangles()
         q = B.leggi(o)
         di = np.array([dove[min(t.material_index, len(dove) - 1)] for t in o.data.loop_triangles])
-        maglie.append((q, di, any(n.startswith(tuple(r['a_pezzi'])) for n in [o.name, *nomi])))
+        maglie.append((q, di, any(n.startswith(tuple(r['a_pezzi'])) for n in nomi)))
     for o in nuovi:
         bpy.data.objects.remove(o)
     n = len(tinte)
@@ -481,7 +474,7 @@ def esporta(r, a, lav):
         B.solo(c)
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
         copie.append(c)
-    lont = L.forma(copie, r['triangoli']['lontano'], r.get('lontano_grana', .3), r['lontano_togli_sotto'], gonfia=r.get('lontano_gonfia'))
+    lont = L.forma(copie, r['triangoli']['lontano'], r.get('lontano_grana', .3), r['lontano_togli_sotto'])
     c = L.tinta(lont, pezzi, {'vernice': T + 'colore.webp'}, {'vernice': T + 'orm.webp'}, r['texture']['lontano'])
     B.salva(c, T + 'lontano_colore.webp')
     lont.data.validate(clean_customdata=False)

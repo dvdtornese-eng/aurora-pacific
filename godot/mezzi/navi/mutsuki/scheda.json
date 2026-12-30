@@ -2,30 +2,31 @@
  "id": "mutsuki",
  "categoria": "nave",
  "nome": "Cacciatorpediniere classe Mutsuki",
- "versione": 2,
+ "versione": 1,
+ "veste": "fubuki",
  "misure": [
-  9.07,
-  22.51,
+  9.2,
+  25.07,
   102.7
  ],
  "scatola": [
   [
-   -4.533,
-   -3.16,
-   -51.35
+   -4.594,
+   -3.207,
+   -52.037
   ],
   [
-   4.533,
-   19.35,
-   51.35
+   4.606,
+   21.866,
+   50.663
   ]
  ],
  "scena": "res://mezzi/navi/mutsuki/mutsuki.tscn",
  "dal": "1941-12-07",
  "al": "1945-08-15",
- "licenza": "cc-by-4.0",
+ "licenza": "meshy",
  "triangoli": {
-  "vicino": 43980,
+  "vicino": 43213,
   "lontano": 5800
  },
  "texture_px": 2048,
@@ -34,14 +35,14 @@
   "vernice"
  ],
  "lontano_da": 900,
- "pescaggio": 3.16,
+ "pescaggio": 3.2,
  "torri": [
   {
    "nome": "Torre_1",
    "centro": [
     0.0,
-    5.95,
-    -34.45
+    5.749,
+    -32.962
    ],
    "guarda": "prua"
   },
@@ -49,26 +50,26 @@
    "nome": "Torre_2",
    "centro": [
     0.0,
-    5.65,
-    -7.65
+    4.704,
+    11.276
    ],
-   "guarda": "prua"
+   "guarda": "poppa"
   },
   {
    "nome": "Torre_3",
    "centro": [
     0.0,
-    5.41,
-    27.2
+    4.704,
+    21.859
    ],
-   "guarda": "prua"
+   "guarda": "poppa"
   },
   {
    "nome": "Torre_4",
    "centro": [
     0.0,
-    5.41,
-    34.2
+    3.484,
+    32.788
    ],
    "guarda": "poppa"
   }
@@ -77,57 +78,57 @@
   "occhi": [
    [
     0.0,
-    12.0,
-    -23.0
+    11.324,
+    -23.42
    ]
   ],
   "fumaiolo": [
    [
     0.0,
-    11.0,
-    -14.0
+    11.324,
+    -10.409
    ],
    [
     0.0,
-    10.5,
-    -0.0
+    10.453,
+    3.47
    ]
   ],
   "albero": [
    [
     0.0,
-    19.0,
-    -18.4
+    19.163,
+    -16.481
    ]
   ],
   "bocche": [
    [
-    -4.0,
-    4.0,
-    -20.0
+    -3.499,
+    3.484,
+    -17.348
    ],
    [
-    4.0,
-    4.0,
-    -20.0
+    3.499,
+    3.484,
+    -17.348
    ],
    [
-    -4.0,
-    4.0,
-    12.0
+    -3.499,
+    3.484,
+    10.409
    ],
    [
-    4.0,
-    4.0,
-    12.0
+    3.499,
+    3.484,
+    10.409
    ]
   ]
  },
  "da_rifare": [
-  "Ringhiere, mitragliere e lanciasiluri non sono parti mobili; le ringhiere non ci sono."
+  "Il castello di prua col pozzo dei Mutsuki non c'è."
  ],
  "fonti": {
   "misure": "https://en.wikipedia.org/wiki/Mutsuki-class_destroyer [misure DA VERIFICARE]",
-  "forma": "«IJN Destroyer Kikuzuki», modello di kikuzukikai (https://sketchfab.com/3d-models/8fbabfa8525f44b185980d26bd3c9475), presa dalla raccolta aperta Objaverse, trattata con strumenti/modelli/prepara_nave.py"
+  "forma": "ricavata dal modello «fubuki» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"
  }
 }

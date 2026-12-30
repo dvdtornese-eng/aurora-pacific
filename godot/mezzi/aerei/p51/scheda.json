@@ -27,37 +27,13 @@
  "uso": "giocatore e gregari: caccia di scorta da Iwo Jima, op10-m2 (7 aprile 1945)",
  "lontano_da": 400,
  "elica_raggio": 1.7,
- "mozzo": 0.35,
+ "mozzo": 0.4,
  "elica_pale": 4,
  "punti": {
-  "coda": [
-   [
-    0.0,
-    2.31,
-    5.97
-   ]
-  ],
-  "muso": [
-   [
-    0.0,
-    1.02,
-    -1.26
-   ]
-  ],
-  "ala": [
-   [
-    3.1,
-    0.51,
-    1.28
-   ]
-  ],
-  "dorso": [
-   [
-    0.28,
-    1.21,
-    2.26
-   ]
-  ],
+  "coda": [[0.0, 2.31, 5.97]],
+  "muso": [[0.0, 1.02, -1.26]],
+  "ala": [[3.1, 0.51, 1.28]],
+  "dorso": [[0.28, 1.21, 2.26]],
   "bocche": [
    [
     -2.03,
@@ -157,7 +133,7 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 59976,
+  "vicino": 59974,
   "lontano": 2420
  },
  "texture_px": 4096,
