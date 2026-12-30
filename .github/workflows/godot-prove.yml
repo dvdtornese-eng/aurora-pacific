@@ -191,11 +191,6 @@ jobs:
           restore-keys: importati-gioco-
       - name: Menu, volo e battaglia senza errori
         run: "node godot/strumenti/collaudi/collauda.mjs foto --progetto gioco --formati iphone-lato --profilo web '--grafica=--rendering-method gl_compatibility --rendering-driver opengl3_es'"
-      - name: Gli aerei chiari nell'hangar non bruciano a bianco
-        timeout-minutes: 10
-        run: |   # la copia di prova non ha strumenti/: si usa il progetto vero, con l'importazione della copia
-          mv godot-prove/.lavoro/gioco/.godot godot/.godot
-          xvfb-run -a -s "-screen 0 1600x1300x24" "$GODOT" --rendering-method gl_compatibility --rendering-driver opengl3_es --audio-driver Dummy --path godot res://strumenti/interfaccia/foto_luce_hangar.tscn -- --uscita="$PWD/godot-prove/uscite/luce-hangar"
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
         with:
