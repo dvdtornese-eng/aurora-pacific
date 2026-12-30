@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cav2r4uweuifw"
-path.s3tc="res://.godot/imported/fubuki_orm.webp-ec93c6b4807d390457d16e436439e072.s3tc.ctex"
-path.etc2="res://.godot/imported/fubuki_orm.webp-ec93c6b4807d390457d16e436439e072.etc2.ctex"
+uid="uid://2tuf3a5ioe2j"
+path.s3tc="res://.godot/imported/mutsuki_orm.webp-0bbd1b72c22aa0e7f681704b63a5e19b.s3tc.ctex"
+path.etc2="res://.godot/imported/mutsuki_orm.webp-0bbd1b72c22aa0e7f681704b63a5e19b.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://mezzi/navi/fubuki/fubuki_orm.webp"
-dest_files=["res://.godot/imported/fubuki_orm.webp-ec93c6b4807d390457d16e436439e072.s3tc.ctex", "res://.godot/imported/fubuki_orm.webp-ec93c6b4807d390457d16e436439e072.etc2.ctex"]
+source_file="res://mezzi/navi/mutsuki/mutsuki_orm.webp"
+dest_files=["res://.godot/imported/mutsuki_orm.webp-0bbd1b72c22aa0e7f681704b63a5e19b.s3tc.ctex", "res://.godot/imported/mutsuki_orm.webp-0bbd1b72c22aa0e7f681704b63a5e19b.etc2.ctex"]
 
 [params]
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Il caricamento sul sito non deve lasciare chi gioca senza un file, e si deve poter tornare indietro (carica.mjs). Il «server» è una cartella.
-//   node godot/strumenti/web/prova-carica.mjs
+//   npm ci --prefix godot/strumenti/web && node godot/strumenti/web/prova-carica.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { cartella, pubblica, indietro, nomina, config } from './carica.mjs';
+import { cartella, ftp, pubblica, indietro, nomina, config, insisti } from './carica.mjs';
 
 const base = fs.mkdtempSync(path.join(os.tmpdir(), 'prova-carica-'));
 const SERVER = path.join(base, 'server');
@@ -76,6 +76,31 @@ await quieto(async () => {
   const due = online();
   await pubblica(sito, pagina(5), { impronta: 'a' });
   assert.deepEqual(tutto(due), []);
+
+  // la pulizia che non riesce non fa fallire una pubblicazione già avvenuta
+  await pubblica({ ...sito, togli: async () => { throw new Error('Timeout (control socket)'); } }, pagina(6), { impronta: 'a' });
+  assert.equal(config(online()).versione, 'v6');
+  assert.deepEqual(tutto(online()), []);
+
+  // il server che per un po' non risponde: si aspetta ogni volta di più; con la password sbagliata non si insiste
+  const attese = [], pausa = async (s) => attese.push(s);
+  let volte = 0;
+  assert.equal(await insisti(async () => { if (++volte < 4) throw new Error('Timeout (control socket)'); return 'fatto'; }, { pausa }), 'fatto');
+  assert.deepEqual(attese, [5, 15, 30]);
+  volte = 0;
+  await assert.rejects(insisti(async () => { volte++; throw Object.assign(new Error('530 Login incorrect'), { code: 530 }); }, { pausa }), /530/);
+  assert.equal(volte, 1);
+  volte = 0;
+  await assert.rejects(insisti(async () => { volte++; throw new Error('Timeout (control socket)'); }, { pausa }), /Timeout/);
+  assert.equal(volte, 5);
+
+  // un server che a questa macchina non risponde mai: l'errore dice che niente è stato toccato, e si rifà da un'altra
+  for (const [ALTRA_MACCHINA, tentativi] of [['si', 1], ['', 4]]) {
+    attese.length = 0;
+    const muto = ftp({ FTP_SERVER: '127.0.0.1:9', UTENTE: 'u', CHIAVE: 'x', CARTELLA_SITO: 'g/', ALTRA_MACCHINA }, { pausa });
+    await assert.rejects(muto.leggi(['index.html']), (e) => e.muto === true && /il collegamento non si apre/.test(e.message));
+    assert.equal(attese.length, tentativi, 'se c’è un’altra macchina si insiste poco');
+  }
 });
 
 fs.rmSync(base, { recursive: true, force: true });

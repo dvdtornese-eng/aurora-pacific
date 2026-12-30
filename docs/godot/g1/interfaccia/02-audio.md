@@ -212,6 +212,7 @@ ascoltato**: tutto è controllato con misure (spettri, livelli, attacchi) e prov
 | Passaggio radente | parte prima del punto più vicino e segue l'aereo (entro 70 m, oltre 70 m/s) |
 | Navi | macchine e onda di prua sulla più vicina (entro 700 m), allarme, sirena antiaerea quando bombardano a terra |
 | Musica | segue le ondate, vedi sotto. Menu «Heroic Age» con la classe `MusicaMenu`, che tiene `Principale`: una sola per menu, hangar, briefing (8 dB sotto) e rapporto, tace col cinegiornale, sfuma andando in volo (23/12: non la creava nessuno). Nella pagina web il video iniziale parte muto e si accende col primo tocco, clic o tasto in un punto qualunque; se finito il video il browser tiene ancora spento l'audio compare «Tocca per la musica». Controlli: `prove/interfaccia/prova_audio_schermate.gd` e `strumenti/web/prova-pagina.mjs`, tutti e due misurano il suono. Cambi alla battuta |
+| Carrello | di chi gioca, anche quando lo muove il secondo pilota: la meccanica gira finché `Aereo.carrello` si muove e a fine corsa c'è il colpo del blocco (`carrello_audio.gd`, registrazioni CC0). Sul bus dei motori: da 2 a 5 dB sopra il motore a tutta manetta sopra i 450 Hz, in tutto non più forte di lui. Nascita, ponte, salto e ruote fisse: muto (`prova_audio_carrello.gd`). Ascolto da iPhone [DA VERIFICARE] |
 | Razzi | partenza vera (CC0, un bazooka): `SGANCIO` col nome `razzo`; la propria più forte (`su_di_me_per_nome`). Una coppia è una partenza sola |
 | Radio di Honolulu (op1-s1) | chitarra hawaiana sintetizzata, melodia originale, timbro a onde medie; livelli per fase in `suoni.json` → `radio_am`; «silenzio» la spegne di colpo |
 
@@ -273,7 +274,7 @@ Peso di `godot/audio/suoni`: 5,2 MB (tetto 6). Misure: `strumenti/interfaccia/au
 
 Mancano: **il respiro affannato** (non c'è una registrazione, né un respiro vero con cui confrontare una sintesi: non è
 stato messo nulla), **l'avviamento** (nessuna missione parte da fermo e l'evento `DECOLLO` non viene mai emesso; gli
-originali ci sono: G04-23 e G04-26), gomme e carrello (mancano gli eventi). Da ascoltare su un iPhone vero.
+originali ci sono: G04-23 e G04-26), le gomme (mancano gli eventi). Da ascoltare su un iPhone vero.
 
 ### Ascolto lungo e ascolto dal browser (23/12)
 - `prove/interfaccia/prova_audio_lunga.gd`: 150 s di battaglia vera. Nessun suono riparte a raffica, il proprio motore non tace,

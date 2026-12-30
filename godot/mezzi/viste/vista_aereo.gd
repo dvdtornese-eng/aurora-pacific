@@ -323,6 +323,102 @@ func _punta_torrette(a: Aereo, delta: float) -> void:
 			m.punta(voluto, 1.0 - exp(-fretta * delta))
 
 
+## le armi vere dietro le canne del posto di chi gioca (mezzi/armi): [file, lunghezza, quanto sporge sopra, quanto sotto l'asse]
+const ARMI_VERE: Dictionary[String, Array] = {"USA": ["res://mezzi/armi/m2.glb", 0.86, 0.13, 0.07], "Giappone": ["res://mezzi/armi/type92.glb", 0.39, 0.09, 0.154]}
+var _armi_mano: Array[Node3D] = []
+
+## il collimatore davanti a chi pilota: il centro del vetro sta sulla linea dei colpi, a MIRINO_M dall'occhio
+const MIRINI: Dictionary[String, String] = {"USA": "res://mezzi/armi/mirino_usa.glb", "Giappone": "res://mezzi/armi/mirino_jp.glb"}
+const COL_MIRINO: Array[StringName] = [&"a6m", &"d4y", &"j2m", &"j7w", &"f4f", &"f4u", &"f6f", &"p38", &"p40", &"p47", &"p51", &"sbd", &"tbf"]
+const MIRINO_M: float = 0.55
+const COL_COFANO: Array[StringName] = [&"sbd"]        # le altre armi sul muso si vedono dal modello, o sono nascoste davvero
+const COFANO_SU: float = 0.1             ## m sopra la linea di volata: più in basso restano dentro il cofano
+var _davanti: Array[Node3D] = []        ## quello che si monta davanti a chi pilota
+
+
+## sedendosi si montano, alzandosi si tolgono: da fuori l'aereo resta quello di tutti
+func _mirino_vero(si: bool) -> void:
+	if not si:
+		for n: Node3D in _davanti:
+			if is_instance_valid(n):
+				remove_child(n)
+				n.free()
+		_davanti.clear()
+		return
+	if not _davanti.is_empty():
+		return
+	if scheda.id in COL_MIRINO:
+		var file: String = MIRINI.get(DatiAerei.di(scheda.id).get("nazione", "USA"), "")
+		if not ResourceLoader.exists(file):
+			file = MIRINI["Giappone"]          # un collimatore c'è per tutti, finché non c'è quello della sua nazione
+		if ResourceLoader.exists(file):
+			var s: Array = DatiAerei.leggi_json("res://regia/cabine.json").get(String(scheda.id), [0.0, 0.0])
+			_monta(file, punto(&"occhi") + Vector3(float(s[0]), float(s[1]), -MIRINO_M))
+	if scheda.id in COL_COFANO:       # la mitragliatrice che il modello non ha, sopra il cofano
+		for g: Dictionary in DatiAerei.parte(scheda.id, "armamento").get("gruppi", []):
+			for b: Array in g.get("bocche", []):
+				var cassetta: Node3D = _monta(ARMI_VERE["USA"][0], Sagome._v(b) + Vector3(0.0, COFANO_SU, 0.0)).find_child("Cassetta", true, false) as Node3D
+				if cassetta != null:
+					cassetta.visible = false
+
+
+func _monta(file: String, dove: Vector3) -> Node3D:
+	var n: Node3D = (load(file) as PackedScene).instantiate() as Node3D
+	add_child(n)
+	n.position = dove
+	_davanti.append(n)
+	return n
+
+
+## le bocche misurate (nucleo/volo/bocche.json), lette da qui: nominare la classe delle postazioni si porterebbe dietro la battaglia
+static var _bocche_viste: Dictionary = {}
+
+
+## Mette culatta, impugnature e caricatore in coda alle canne di quel posto, solo per chi gioca e finché ci sta; "" le toglie.
+## `occhio` (mondo) è quello di quando ci si siede: l'arma sta un palmo davanti e sotto la linea di mira, rimpicciolita se serve
+func arma_in_mano(nome: String, occhio: Vector3 = Vector3.ZERO) -> void:
+	for n: Node3D in _armi_mano:
+		if is_instance_valid(n):
+			n.get_parent().remove_child(n)
+			n.free()
+	_armi_mano.clear()
+	if nome == "" or nome.contains("CANNON"):               # i cannoni da 20 hanno un'altra forma: restano le loro canne
+		return
+	if _bocche_viste.is_empty():
+		_bocche_viste = DatiAerei.leggi_json("res://nucleo/volo/bocche.json")
+	var punte: Array = (_bocche_viste.get(String(scheda.id), {}) as Dictionary).get(nome, {}).get("punte", [])
+	var arma: Array = ARMI_VERE.get(DatiAerei.di(scheda.id).get("nazione", "USA"), ARMI_VERE["USA"])
+	for m: Mobile in _mobili:
+		var canne: MeshInstance3D = m.canne as MeshInstance3D
+		if m.nome != nome or canne == null or not ResourceLoader.exists(arma[0]):
+			continue
+		var e: Vector3 = canne.global_transform.affine_inverse() * occhio
+		for punta: Array in punte:
+			var p: Vector3 = Sagome._v(punta)
+			var fondo: float = canne.mesh.get_aabb().end.z + 0.25
+			var alta: float = float(arma[2] if e.y > p.y else arma[3])
+			var sotto: float = (absf(e.y - p.y) - 0.07) / alta      # sta sotto la linea di mira, anche puntando in alto
+			if sotto < 0.4:                                   # occhio basso sulle canne: meno margine pur di avere l'arma
+				sotto = (absf(e.y - p.y) - 0.05) / alta
+			if absf(e.x - p.x) > 0.1:                         # o di lato, e il mirino resta libero
+				sotto = maxf(sotto, 0.6)
+			var dietro: float = minf(e.z - 0.1, fondo)
+			var misura: float = minf(sotto, minf(1.0, (dietro - p.z - 0.22) / float(arma[1])))      # davanti resta della canna
+			if misura < 0.4:                                  # canne corte: l'arma parte dalla bocca, se no resta tutta dietro l'occhio
+				misura = minf(sotto, minf(1.0, (fondo - p.z - 0.06) / float(arma[1])))
+				dietro = p.z + 0.06 + float(arma[1]) * misura
+			if misura < 0.4:
+				continue
+			var g: Node3D = (load(arma[0]) as PackedScene).instantiate() as Node3D
+			canne.add_child(g)
+			g.scale = Vector3.ONE * misura
+			g.position = Vector3(p.x, p.y, dietro - float(arma[1]) * misura)
+			var cassetta: Node3D = g.find_child("Cassetta", true, false) as Node3D
+			if cassetta != null and punte.size() > 1:        # nelle torrette binate le cassette si compenetrano
+				cassetta.visible = false
+			_armi_mano.append(g)
+
+
 ## chi gioca sta a quella torretta e guarda verso «dove» (mondo): i suoi occhi, dietro e sopra le canne. Senza modello che gira, INF
 func occhio_alle_canne(nome: String, dove: Vector3) -> Vector3:
 	for m: Mobile in _mobili:
@@ -333,7 +429,7 @@ func occhio_alle_canne(nome: String, dove: Vector3) -> Vector3:
 				return _occhio_appeso(m, dove)
 			# l'occhio si mette negli assi dell'aereo, come le canne: in quelli del mondo, con l'aereo inclinato, finiva nella lamiera
 			var su: Vector3 = global_basis.y.normalized()
-			var b: Basis = Basis.looking_at(dove, su if absf(dove.dot(su)) < 0.99 else -global_basis.z.normalized())
+			var b: Basis = Basis.looking_at(dove, su if absf(dove.dot(su)) < 0.9995 else -global_basis.z.normalized())
 			# puntando in alto «dietro le canne» sarebbe dentro la fusoliera e lo schermo resterebbe nero: l'occhio non scende (29/12)
 			var dietro: Vector3 = b.z - su * minf(0.0, b.z.dot(su)) * 0.8
 			var sporto: float = m.fuori * clampf((absf(dove.dot(su)) - 0.1) / 0.4, 0.0, 1.0)      # se no vede solo il tetto del finestrino
@@ -367,8 +463,10 @@ func pilota() -> PilotaInCabina:
 
 
 ## si guarda dal posto di guida: la cabina prende i suoi particolari e gli strumenti si muovono. Lo chiama la regia a ogni fotogramma
-func abitacolo(si: bool) -> void:
+func abitacolo(si: bool, attorno: Vector3 = Vector3.INF) -> void:
 	if not si:
+		arma_in_mano("")
+		_mirino_vero(false)
 		if _abitacolo != null:
 			_abitacolo.spegni()
 		return
@@ -376,7 +474,8 @@ func abitacolo(si: bool) -> void:
 		return
 	if _abitacolo == null:
 		_abitacolo = Abitacolo.new(self)
-	_abitacolo.accendi(punto(&"occhi"))
+	_abitacolo.accendi(attorno if attorno.is_finite() else punto(&"occhi"))
+	_mirino_vero(not attorno.is_finite())
 
 
 func passo_fatto() -> void:

@@ -1,5 +1,6 @@
 {
  "id": "b29",
+ "rivestito": true,
  "categoria": "aereo",
  "nome": "Boeing B-29 Superfortress",
  "versione": 1,
@@ -178,7 +179,7 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 39743,
+  "vicino": 39995,
   "lontano": 2892
  },
  "texture_px": 4096,
@@ -220,8 +221,8 @@
    ]
   },
   [
-   0.08,
-   -0.3
+   0.14,
+   -0.1
   ]
  ],
  "vano": {

@@ -22,6 +22,22 @@ const FIRMATI = {
   'presentazione/': /^(orizzontale|verticale)-[0-9a-f]{10}\.(mp4|webp)$/,
 };
 
+// ---------------------------------------------------------------- pazienza
+export const ATTESE = [5, 15, 30, 60];   // secondi fra un tentativo e l'altro: Aruba a volte non risponde per un minuto o due
+const dormi = (s) => new Promise((fatto) => setTimeout(fatto, s * 1000));
+const pulito = (testo) => testo.replace(/\d{1,3}(\.\d{1,3}){3}(:\d+)?/g, '[server]');   // il registro è pubblico
+/** fa `fai`; se va male dice perché, `dopo` rimette a posto e riprova aspettando ogni volta di più */
+export async function insisti(fai, { volte = ATTESE.length + 1, nome = 'server', dopo = () => {}, pausa = dormi } = {}) {
+  for (let volta = 1; ; volta++) {
+    try { return await fai(); } catch (e) {
+      dopo();
+      if (volta >= volte || e.code === 530 || e.code === 550) throw e;   // password o cartella sbagliate: riprovare non serve
+      console.log(`${nome}: ${pulito(e.message)}. Riprovo fra ${ATTESE[volta - 1]} s (tentativo ${volta + 1} di ${volte})`);
+      await pausa(ATTESE[volta - 1]);
+    }
+  }
+}
+
 // ---------------------------------------------------------------- il server: una cartella (prove) o l'FTP
 // leggi(vie): di una cartella ('' o che finisce con «/») l'elenco nome → misura, di un file il contenuto (null se non c'è)
 // scambia([[file, testo]]): ogni file cambia in un colpo solo, nell'ordine dato; rende ciò che poi si legge sul server
@@ -48,35 +64,28 @@ function cartella(radice) {
 
 // Il server è lontano e aprire un collegamento costa qualche secondo: se ne tengono aperti al più INSIEME e ci passa tutto. Con curl no: in FTP
 // cifrato ne apre uno nuovo per ogni file (29/12: 100-150 secondi di passo per pochi MB)
-function ftp({ FTP_SERVER, UTENTE, CHIAVE, CARTELLA_SITO }) {
+function ftp({ FTP_SERVER, UTENTE, CHIAVE, CARTELLA_SITO, ALTRA_MACCHINA }, { pausa } = {}) {
   if (!FTP_SERVER || !UTENTE || !CHIAVE || !CARTELLA_SITO) throw new Error('mancano i dati FTP');
   const [host, porta] = FTP_SERVER.split(':');
   const radice = CARTELLA_SITO.replace(/^\/+/, '');
   const aperti = [];   // un posto per collegamento
-  let giro = 0;
+  let giro = 0, collegato = false;
   async function apri() {
     const { Client } = await import('basic-ftp');
-    const c = new Client(60000);
+    const c = new Client(30000);
     try {
       await c.access({ host, port: Number(porta) || 21, user: UTENTE, password: CHIAVE, secure: true, secureOptions: { rejectUnauthorized: false } });
       await c.cd(radice);   // la cartella del gioco deve esserci: da qui le vie sono tutte relative
-    } catch (e) { c.close(); throw e; }
+    } catch (e) { c.close(); e.message = 'il collegamento non si apre: ' + e.message; throw e; }
+    collegato = true;
     return c;
   }
   const chiudi = (i) => { aperti[i]?.close(); aperti[i] = null; };
-  /** fa una cosa sul collegamento i; se va male lo riapre e riprova, fino a tre volte */
-  async function su(i, fai) {
-    for (let volta = 1; ; volta++) {
-      try {
-        aperti[i] ||= await apri();
-        return await fai(aperti[i]);
-      } catch (e) {
-        chiudi(i);
-        if (volta === 3) throw e;
-        await new Promise((fatto) => setTimeout(fatto, 3000));
-      }
-    }
-  }
+  /** fa una cosa sul collegamento i; se va male lo riapre e riprova */
+  // Se il server non ha mai risposto, niente è stato toccato: l'errore porta «muto» (uscita 3). Ad alcune macchine di GitHub non risponde proprio:
+  // se ce n'è un'altra da provare (ALTRA_MACCHINA=si) si insiste poco
+  const su = (i, fai, volte = !collegato && ALTRA_MACCHINA === 'si' ? 2 : undefined) => insisti(async () => { aperti[i] ||= await apri(); return fai(aperti[i]); },
+    { volte, pausa, nome: `collegamento ${i + 1}`, dopo: () => chiudi(i) }).catch((e) => { e.muto = !collegato && e.code !== 530 && e.code !== 550; throw e; });
   const scarica = async (c, f) => {
     const pezzi = [];
     await c.downloadTo(new Writable({ write(pezzo, _, fatto) { pezzi.push(pezzo); fatto(); } }), f);
@@ -108,8 +117,8 @@ function ftp({ FTP_SERVER, UTENTE, CHIAVE, CARTELLA_SITO }) {
       }
       await Promise.all(code.map(async (coda, i) => {
         for (const [da, a] of coda.file) {
-          try { await su(i, (c) => c.uploadFrom(da, a)); } catch (e) {   // tre volte non va: il resto di questa coda al giro dopo
-            console.error(`${a}: ${e.message}`);
+          try { await su(i, (c) => c.uploadFrom(da, a), i ? 2 : 3); } catch (e) {   // non va: il resto di questa coda al giro dopo
+            console.error(`${a}: ${pulito(e.message)}`);
             break;
           }
         }
@@ -245,25 +254,29 @@ export async function pubblica(sito, locale, { prova = false, impronta = '' } = 
   await scambia(sito, [...(daParte ? [['versioni/' + daParte, prima]] : []), ['versioni/' + nome, pagina], ['index.html', pagina]]);
   console.log(`online ${nuova.versione}: saliti ${sale.length} file, ${mb(pesa)} MB; ${((Date.now() - inizio) / 1000).toFixed(0)} s, di cui ${(salire / 1000).toFixed(0)} a caricare`);
 
-  // 4: pulizia. Se anche una sola delle pagine tenute non si legge, non si toglie niente
-  const nominati = new Set([...nomina(pagina), ...(prima ? nomina(prima) : [])]);
-  for (const [i, testo] of tenute.entries()) {
-    if (!testo) throw new Error(`versioni/${daLeggere[i]} non si legge: non tolgo niente`);
-    for (const f of nomina(testo.toString('utf8'))) nominati.add(f);
-  }
-  const via = [];
-  let peso = 0;
-  for (const s of SOTTO) {
-    for (const [n, byte] of ora[s]) {
-      if (FIRMATI[s].test(n) && !nominati.has(s + n)) via.push(s + n);
-      else peso += byte;
+  // 4: pulizia. Se anche una sola delle pagine tenute non si legge, non si toglie niente. La pagina è già cambiata: se qui va storto si dice e basta
+  try {
+    const nominati = new Set([...nomina(pagina), ...(prima ? nomina(prima) : [])]);
+    for (const [i, testo] of tenute.entries()) {
+      if (!testo) throw new Error(`versioni/${daLeggere[i]} non si legge: non tolgo niente`);
+      for (const f of nomina(testo.toString('utf8'))) nominati.add(f);
     }
+    const via = [];
+    let peso = 0;
+    for (const s of SOTTO) {
+      for (const [n, byte] of ora[s]) {
+        if (FIRMATI[s].test(n) && !nominati.has(s + n)) via.push(s + n);
+        else peso += byte;
+      }
+    }
+    const tolti = via.length;
+    via.push(...versioni.filter((n) => !tieni.includes(n)).map((n) => 'versioni/' + n));
+    if (ora[''].has('index.html.nuovo')) via.push('index.html.nuovo');
+    if (via.length) await sito.togli(via);
+    console.log(`tolti ${tolti} file di versioni vecchie; sul server ${mb(peso)} MB, ${tieni.length} versioni: ${tieni.map(versioneDi).join(', ')}`);
+  } catch (e) {
+    console.log(`::warning::pulizia non finita (${pulito(e.message)}): si rifà alla prossima pubblicazione`);
   }
-  const tolti = via.length;
-  via.push(...versioni.filter((n) => !tieni.includes(n)).map((n) => 'versioni/' + n));
-  if (ora[''].has('index.html.nuovo')) via.push('index.html.nuovo');
-  if (via.length) await sito.togli(via);
-  console.log(`tolti ${tolti} file di versioni vecchie; sul server ${mb(peso)} MB, ${tieni.length} versioni: ${tieni.map(versioneDi).join(', ')}`);
   return { sale: sale.length, registra };
 }
 
@@ -302,8 +315,8 @@ if (process.argv[1] && path.basename(process.argv[1]) === 'carica.mjs') {
       if (env.GITHUB_OUTPUT) fs.appendFileSync(env.GITHUB_OUTPUT, `registra=${r.registra ? 'si' : 'no'}\n`);
     }
   } catch (e) {
-    console.error('CARICA: FAIL · ' + e.message);
-    process.exit(1);
+    console.error('CARICA: FAIL · ' + pulito(e.message));
+    process.exit(e.muto ? 3 : 1);
   }
   sito.chiudi();
 }

@@ -55,10 +55,9 @@ const SCOSSA_ATTACCO: float = 8.0
 const COLPO_SCHERMO: float = 0.004           ## frazione dell'altezza dello schermo a colpo pieno (390 punti di iPhone: 1,6)
 const COLPO_OGNI: float = 1.2                 ## s: Davide, 25/12, «ancora troppa vibrazione»: una scossetta ogni tanto, mai un tremito continuo
 const COLPO_DURA: float = 0.3                ## secondi
-## decollo e atterraggio: la camera scende e si mette un poco di lato, a sinistra (l'isola delle portaerei è a destra), così si vedono le
-## ruote che toccano, il fumo, la coda e i flap. In volo, e appena si spara, torna quella di sempre
+## decollo e atterraggio: la camera scende, restando dritta dietro, così si vedono le ruote che toccano, il fumo e la coda. In volo, e
+## appena si spara, torna quella di sempre
 const TERRA_SU: float = 0.55                  ## quanta parte dell'altezza di sempre
-const TERRA_LATO: float = 0.24                ## rad attorno all'aereo (14 gradi)
 const TERRA_ENTRA: float = 1.1                ## 1/s
 const TERRA_BASSO: float = 35.0               ## m sul suolo o sul mare: sotto, col carrello fuori, si sta atterrando
 const TERRA_PIANO: float = 72.0               ## m/s
@@ -78,6 +77,8 @@ var _era_presso: bool = false
 
 var _indietro: bool = false
 var _mira_posto: Vector3 = Vector3.ZERO      ## lo sguardo alla torretta o al traguardo, liscio
+var _posto_vestito: int = 0                   ## il posto attorno a cui l'aereo è vestito da dentro (0 = nessuno)
+var _centro_posto: Vector3                    ## l'occhio di quel posto quando ci si è seduti, assi dell'aereo
 var _su: Vector3 = Vector3.UP                ## il «sopra» del volo, liscio
 var _voluta: Vector3                         ## dove dovrebbe stare la camera da dietro
 var _pos: Vector3
@@ -151,9 +152,9 @@ static func ha_cabina(v: VistaMezzo) -> bool:
 
 
 ## dagli occhi del pilota la sua testa non si vede: se no nuca e colletto passano davanti alla camera
-func _soggettiva(si: bool) -> void:
+func _soggettiva(si: bool, attorno: Vector3 = Vector3.INF) -> void:
 	if is_instance_valid(soggetto) and soggetto is VistaAereo:
-		(soggetto as VistaAereo).abitacolo(si)
+		(soggetto as VistaAereo).abitacolo(si, attorno)
 		var p: PilotaInCabina = (soggetto as VistaAereo).pilota()
 		if p != null:
 			p.in_soggettiva = si
@@ -283,6 +284,9 @@ func _camera_scelta(delta: float) -> Vector3:
 		_alla_postazione(t, posti, delta)
 		return Vector3.INF
 	_mira_posto = Vector3.ZERO
+	if _posto_vestito != 0 and is_instance_valid(soggetto) and soggetto is VistaAereo:
+		(soggetto as VistaAereo).arma_in_mano("")
+	_posto_vestito = 0
 	var v: Vista = Vista.INDIETRO if _indietro else vista
 	_soggettiva(v == Vista.CABINA)
 	var schermo: Vector2 = get_viewport().get_visible_rect().size
@@ -459,11 +463,6 @@ func _da_dietro(t: Transform3D, delta: float) -> void:
 	su *= scala.y
 	var giu: float = Inquadratura.giu(lontana, su, tan(deg_to_rad(camera.fov) * 0.5))
 	var mira: Vector3 = t.origin + avanti * Inquadratura.MIRA - _su * (tan(giu) * (lontana + Inquadratura.MIRA) - su)
-	if basso > 0.0:
-		var di_lato: Basis = Basis(_su, -TERRA_LATO * basso)
-		posto = t.origin + di_lato * (posto - t.origin)
-		mira = t.origin + di_lato * (mira - t.origin)
-		posto.y = maxf(posto.y, _suolo(posto) + SOPRA_SUOLO)
 	# da sé la camera non si gira mai: solo il dito libero (o V e le frecce), che la porta attorno all'aereo, poi torna dietro
 	if sguardo != Vector2.ZERO:
 		var giro: Basis = Basis(_su, -sguardo.x) * Basis(avanti.cross(_su).normalized(), sguardo.y)
@@ -535,10 +534,9 @@ func _al_posto() -> Object:
 
 ## dalla torretta si guarda dove puntano le canne; dal traguardo, dove cadrebbe la bomba, con la prua in cima allo schermo
 func _alla_postazione(t: Transform3D, posti: Object, delta: float) -> void:
-	_soggettiva(true)
+	var posto: Object = posti.call(&"posto")
 	_pronta = false
 	var io: Aereo = soggetto.mezzo as Aereo
-	var posto: Object = posti.call(&"posto")
 	var torretta: int = posto.get(&"torretta")
 	var occhio: Vector3 = t * (posto.get(&"occhi") as Vector3)
 	var in_piedi: bool = get_viewport().get_visible_rect().size.aspect() < 1.0
@@ -562,6 +560,14 @@ func _alla_postazione(t: Transform3D, posti: Object, delta: float) -> void:
 		if dietro.is_finite():
 			occhio = dietro
 	_metti(occhio, occhio + _mira_posto * 100.0, su)
+	# la cabina si veste attorno a chi spara: l'occhio di quando ci si è seduti, poi resta lì (rifarlo a ogni mira costerebbe)
+	if _posto_vestito != int(posti.get(&"attivo")):
+		_posto_vestito = int(posti.get(&"attivo"))
+		_centro_posto = t.affine_inverse() * occhio
+		if soggetto is VistaAereo and io.danni != null:
+			var nome: String = String((io.danni.get(&"armamento").get(&"torrette") as Array)[torretta].get(&"nome")) if torretta >= 0 else ""
+			(soggetto as VistaAereo).arma_in_mano(nome, occhio)
+	_soggettiva(true, _centro_posto)
 
 
 func _suolo_vero(p: Vector3) -> float:
