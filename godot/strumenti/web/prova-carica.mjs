@@ -20,6 +20,7 @@ function pagina(v, { programmi, senzaPezzo } = {}) {
   const pezzi = [`pezzi/gioco-${h(v)}.bin`, `pezzi/motore-${h(0)}.bin`];
   for (const f of pezzi) if (!(senzaPezzo && f.includes(h(v)))) fs.writeFileSync(path.join(dir, f), f);
   fs.writeFileSync(path.join(dir, `pagina-${h(v)}.js`), 'script ' + v);
+  fs.writeFileSync(path.join(dir, `barlow-semi-condensed-${h(v)}.woff2`), 'carattere ' + v);
   fs.writeFileSync(path.join(dir, 'app.webmanifest'), 'uguale sempre');
   const c = { versione: 'v' + v, file: { 'index.pck': { pezzi: pezzi.map((nome) => ({ nome })) } } };
   if (programmi) {
@@ -29,7 +30,7 @@ function pagina(v, { programmi, senzaPezzo } = {}) {
       fs.writeFileSync(path.join(dir, c.programmi[m]), 'p' + v);
     }
   }
-  fs.writeFileSync(path.join(dir, 'index.html'), `<script src="pagina-${h(v)}.js"></script><script type="application/json" id="configurazione">${JSON.stringify(c)}</script>`);
+  fs.writeFileSync(path.join(dir, 'index.html'), `<link rel="preload" href="barlow-semi-condensed-${h(v)}.woff2"><script src="pagina-${h(v)}.js"></script><script type="application/json" id="configurazione">${JSON.stringify(c)}</script>`);
   return dir;
 }
 const sito = cartella(SERVER);
@@ -64,6 +65,7 @@ await quieto(async () => {
   await pubblica(sito, pagina(4), { impronta: 'a' });
   assert.deepEqual(tutto(tre), []);
   assert.ok(!ci(`pezzi/gioco-${h(1)}.bin`) && !ci(`pagina-${h(1)}.js`), 'la quarta versione indietro se ne va');
+  assert.ok(!ci(`barlow-semi-condensed-${h(1)}.woff2`) && ci(`barlow-semi-condensed-${h(2)}.woff2`), 'i caratteri seguono la stessa sorte della pagina');
   assert.ok(ci(`pezzi/gioco-${h(2)}.bin`) && ci(`pezzi/motore-${h(0)}.bin`));
   assert.equal(fs.readdirSync(path.join(SERVER, 'versioni')).length, 3);
 
