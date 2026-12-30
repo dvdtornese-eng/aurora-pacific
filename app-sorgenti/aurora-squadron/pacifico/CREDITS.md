@@ -351,3 +351,8 @@ Vampate, colpi e fumo ritagliati (`godot/strumenti/effetti/ritaglia-sparo.py`) d
 ## Gioco Godot: caratteri dei menu (29/12)
 
 - Barlow Condensed 800 e 900 corsivi (titoli, carte e tasti dei menu), oltre ai 500 e 600 dritti: The Barlow Project Authors, SIL Open Font License 1.1, da Fontsource (`godot/interfaccia/tema/font/`, licenza in `LICENZA-barlow-condensed.txt`).
+
+## Gioco Godot: armi dei mitraglieri (30/12, `godot/mezzi/armi/`)
+
+- Browning M2 .50: «M2 Browning (Low-Poly)» di **GoldbergR**, CC BY 4.0, https://sketchfab.com/3d-models/m2-browning-low-poly-b3ccf9641d474e7fa928cce6dcfc30ae (file preso dalla copia di get3dmodels.com). Modificato: senza canna lunga, alleggerito, scalato, materiali nuovi.
+- Type 92 (tipo Lewis) da aereo: «Type 92 (Lewis) aircraft machine gun» di **everlasting17th** (everlastinggrey), CC BY 4.0, https://sketchfab.com/3d-models/16fa605f24334ff3803a73a5e984d6d8 (file preso dalla raccolta Objaverse). Modificato: senza canna, alleggerito, texture a 512 px, scalato.

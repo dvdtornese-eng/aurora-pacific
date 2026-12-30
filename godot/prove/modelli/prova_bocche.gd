@@ -93,8 +93,10 @@ func prova_i_colpi_partono_dalle_canne() -> void:
 	verifica(contate[0] > 30, "solo %d postazioni misurate" % contate[0])
 
 
-## dal posto si vede il mirino, sgombro per un metro e mezzo, e si vedono le canne da cui partono i colpi, in più direzioni di mira
+## dal posto si vede il mirino, sgombro per un metro e mezzo, e si vedono le canne da cui partono i colpi, in più direzioni di mira,
+## anche con l'arma vera in mano (quasi dappertutto ci sta)
 func prova_dal_posto_mirino_e_canne_si_vedono() -> void:
+	var armati: Array[int] = [0]
 	_ogni_posto(func(id: String, a: Aereo, v: VistaAereo, t: Armi.Torretta, _torretta: Node3D, _canne: MeshInstance3D, aiuto: Prova) -> void:
 		var lato: Vector3 = t.asse.cross(Vector3.UP if absf(t.asse.y) < 0.9 else Vector3.RIGHT).normalized()
 		var mire: Array[Vector3] = [t.asse, t.asse + lato * 0.5, t.asse - lato * 0.5, t.asse + Vector3.UP * 0.5, t.asse - Vector3.UP * 0.25]
@@ -108,6 +110,9 @@ func prova_dal_posto_mirino_e_canne_si_vedono() -> void:
 			aiuto.call("_ferma", v)
 			var dentro: Transform3D = v.global_transform.affine_inverse()
 			var occhio: Vector3 = dentro * v.occhio_alle_canne(t.nome, t.verso)
+			if voluto == mire[0]:                   # l'arma si monta sedendosi, e poi gira con le canne
+				v.arma_in_mano(t.nome, v.global_transform * occhio)
+				armati[0] += int(not (v.get(&"_armi_mano") as Array).is_empty())
 			var campo: CampoVisivo = CampoVisivo.new(v, false)
 			var destra: Vector3 = d.cross(Vector3.UP).normalized()
 			var su: Vector3 = destra.cross(d).normalized()
@@ -122,6 +127,7 @@ func prova_dal_posto_mirino_e_canne_si_vedono() -> void:
 				viste = viste or (avanti > 0.1 and absf(q.dot(destra)) < avanti * 1.1 and absf(q.dot(su)) < avanti * 0.53)
 			verifica(viste, "%s «%s» mirando %s: le canne non si vedono" % [id, t.nome, d])
 		t.verso = Vector3.ZERO)
+	verifica(armati[0] >= 30, "solo %d postazioni con l'arma in mano" % armati[0])
 
 
 ## dove vanno i colpi delle armi fisse visti dalla cabina: il punto dove si incrociano e, per ogni bocca, il colpo a cento metri

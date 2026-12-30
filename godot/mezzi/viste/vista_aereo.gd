@@ -323,6 +323,49 @@ func _punta_torrette(a: Aereo, delta: float) -> void:
 			m.punta(voluto, 1.0 - exp(-fretta * delta))
 
 
+## le armi vere dietro le canne del posto di chi gioca (mezzi/armi): [file, lunghezza, quanto sporge sopra, quanto sotto l'asse]
+const ARMI_VERE: Dictionary[String, Array] = {"USA": ["res://mezzi/armi/m2.glb", 0.86, 0.13, 0.07], "Giappone": ["res://mezzi/armi/type92.glb", 0.39, 0.09, 0.154]}
+var _armi_mano: Array[Node3D] = []
+## le bocche misurate (nucleo/volo/bocche.json), lette da qui: nominare la classe delle postazioni si porterebbe dietro la battaglia
+static var _bocche_viste: Dictionary = {}
+
+
+## Mette culatta, impugnature e caricatore in coda alle canne di quel posto, solo per chi gioca e finché ci sta; "" le toglie.
+## `occhio` (mondo) è quello di quando ci si siede: l'arma sta un palmo davanti e sotto la linea di mira, rimpicciolita se serve
+func arma_in_mano(nome: String, occhio: Vector3 = Vector3.ZERO) -> void:
+	for n: Node3D in _armi_mano:
+		if is_instance_valid(n):
+			n.get_parent().remove_child(n)
+			n.free()
+	_armi_mano.clear()
+	if nome == "" or nome.contains("CANNON"):               # i cannoni da 20 hanno un'altra forma: restano le loro canne
+		return
+	if _bocche_viste.is_empty():
+		_bocche_viste = DatiAerei.leggi_json("res://nucleo/volo/bocche.json")
+	var punte: Array = (_bocche_viste.get(String(scheda.id), {}) as Dictionary).get(nome, {}).get("punte", [])
+	var arma: Array = ARMI_VERE.get(DatiAerei.di(scheda.id).get("nazione", "USA"), ARMI_VERE["USA"])
+	for m: Mobile in _mobili:
+		var canne: MeshInstance3D = m.canne as MeshInstance3D
+		if m.nome != nome or canne == null or not ResourceLoader.exists(arma[0]):
+			continue
+		var e: Vector3 = canne.global_transform.affine_inverse() * occhio
+		for punta: Array in punte:
+			var p: Vector3 = Sagome._v(punta)
+			var dietro: float = minf(e.z - 0.1, canne.mesh.get_aabb().end.z + 0.25)
+			var misura: float = minf(1.0, (dietro - p.z - 0.22) / float(arma[1]))      # davanti resta della canna
+			misura = minf(misura, (absf(e.y - p.y) - 0.07) / float(arma[2] if e.y > p.y else arma[3]))
+			if misura < 0.4:
+				continue
+			var g: Node3D = (load(arma[0]) as PackedScene).instantiate() as Node3D
+			canne.add_child(g)
+			g.scale = Vector3.ONE * misura
+			g.position = Vector3(p.x, p.y, dietro - float(arma[1]) * misura)
+			var cassetta: Node3D = g.find_child("Cassetta", true, false) as Node3D
+			if cassetta != null and punte.size() > 1:        # nelle torrette binate le cassette si compenetrano
+				cassetta.visible = false
+			_armi_mano.append(g)
+
+
 ## chi gioca sta a quella torretta e guarda verso «dove» (mondo): i suoi occhi, dietro e sopra le canne. Senza modello che gira, INF
 func occhio_alle_canne(nome: String, dove: Vector3) -> Vector3:
 	for m: Mobile in _mobili:
@@ -369,6 +412,7 @@ func pilota() -> PilotaInCabina:
 ## si guarda dal posto di guida: la cabina prende i suoi particolari e gli strumenti si muovono. Lo chiama la regia a ogni fotogramma
 func abitacolo(si: bool, attorno: Vector3 = Vector3.INF) -> void:
 	if not si:
+		arma_in_mano("")
 		if _abitacolo != null:
 			_abitacolo.spegni()
 		return
