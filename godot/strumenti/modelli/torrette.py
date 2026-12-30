@@ -24,6 +24,7 @@ torrette.json, per aereo, una voce per postazione (misure in metri nel sistema d
                sporgenza = avanti mirando molto in alto o in basso; chino = giù mirando dalla parte opposta al riposo; salita = su mirando
                quasi a picco. Gli ultimi quattro si possono omettere. Si prova con prove/modelli/foto_postazioni.gd
   copia        {"scatole", "perno", "riposo", "da": altro aereo, "scala", "uv": [u,v] punto scuro della texture di arrivo}
+  tubi         come copia: la canna vera da mettere dove il modello ha solo un triangolo (vedi tubi())
   raddrizza    true se nel modello la canna è storta rispetto a «riposo» (vedi raddrizza())
 """
 import json
@@ -283,6 +284,30 @@ def copiate(voce, tipo, prima):
     return out
 
 
+def tubi(prim, voce, tipo, prima):
+    """le canne fatte di un solo triangolo (cartoncini): al loro posto va una canna vera copiata da un altro aereo, lunga quanto il cartoncino"""
+    gusci = isole(prim)
+    piccoli = [x for x in gusci if len(x[1]) <= 3]
+    lunghe = [x for x in piccoli if x[3][2] - x[2][2] > 0.25]
+    if not lunghe:
+        return prim
+    canna = copiate({'copia': voce['tubi'], 'nome': voce['nome']}, tipo, prima)
+    punti = [p['pos'][i] for p in canna for i in p['idx']]       # solo i vertici usati
+    da, a = tuple(map(min, zip(*punti))), tuple(map(max, zip(*punti)))
+    mezzo = tuple((da[i] + a[i]) / 2 for i in range(3))
+    via = [set() for _ in prim]
+    for k, tri, _mn, _mx in piccoli:
+        via[k].update(tri)
+    out = [dict(p, idx=[x for t in range(0, len(p['idx']), 3) if t not in via[k] for x in p['idx'][t:t + 3]]) for k, p in enumerate(prim)]
+    for k, tri, mn, mx in lunghe:
+        bocca = [v for t in tri for i in prim[k]['idx'][t:t + 3] for v in [prim[k]['pos'][i]] if v[2] < mn[2] + 0.01]
+        x, y = (sum(c) / len(bocca) for c in list(zip(*bocca))[:2])
+        lunga = (mx[2] - mn[2]) / (a[2] - da[2])
+        for p in canna:
+            out.append(dict(p, pos=[(v[0] - mezzo[0] + x, v[1] - mezzo[1] + y, mn[2] + (v[2] - da[2]) * lunga) for v in p['pos']]))
+    return out
+
+
 def _ruota(v, da, a):
     """v girato di quanto porta il verso «da» sul verso «a» (tutti e due lunghi 1)"""
     k = vettore(da, a)
@@ -399,6 +424,8 @@ def applica(glb, tipo, elenco=False, scrivi_scheda=True):
             if any(p['idx'] for p in prim):
                 figli.append(nuovo({'name': f'Torretta_{n}_{nome}', 'mesh': g.mesh(f'Torretta_{n}_{nome}', porta(prim, perno, DRITTA))}))
         prim = mesh_copie[n] if n in mesh_copie else porta(f['canne'], f['perno_canne'], f['base'])
+        if 'tubi' in f['voce']:
+            prim = tubi(prim, f['voce'], tipo, g)
         if f['voce'].get('raddrizza'):
             prim = raddrizza(prim, f['voce']['raddrizza'])
         figli.append(nuovo({'name': f'Canne_{n}', 'mesh': g.mesh(f'Canne_{n}', prim), 'translation': list(meno(f['perno_canne'], perno)),
