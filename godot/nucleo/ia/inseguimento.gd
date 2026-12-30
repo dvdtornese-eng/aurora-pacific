@@ -497,19 +497,17 @@ func scansa(b: Battaglia) -> void:
 		_tetto_velocita(b, io)
 
 
-## i nemici vicini vanno alla crociera di chi gioca e virano come il suo aereo, mai di più, anche quando lui usa TURBO o FRENO. È un tetto: non fa
-## mai correre nessuno
+## i nemici vicini vanno più piano del giocatore, e ingaggiati ancora di più, così si raggiungono sempre. Se lui va
+## molto piano restano alla minima velocità che li tiene in aria. Frena soltanto: non fa mai correre nessuno
 func _tetto_velocita(b: Battaglia, io: Aereo) -> void:
 	var n: Dictionary = b.duello["velocita"]
-	var vira: float = (io.modello as VoloArcade)._virata if io.modello is VoloArcade else VoloArcade.VIRATA
 	for a: Aereo in b.aerei:
 		if a.pilota == null or not a.vivo or a.a_terra or a.squadra == io.squadra or a.modello is Rullaggio:
 			continue
 		if a.pos.distance_to(io.pos) > float(n["entro_m"]):
 			continue
-		var tetto: float = maxf(_crociera(io), float(VoloLontano.scheda(a.tipo)[5]) + float(n["margine_minima_ms"]))
+		var tetto: float = maxf(io.tas * float(n["ingaggiato" if ingaggiati.has(a.id) else "normale"]), float(VoloLontano.scheda(a.tipo)[5]) + float(n["margine_minima_ms"]))
 		a.agile = true
-		a.intento.virata_max = minf(a.intento.virata_max, vira / float(VoloLontano.scheda(a.tipo)[0]))
 		if a.passo_coda > tetto or a.passo_coda <= 0.0 and a.tas > tetto:
 			a.passo_coda = tetto
 

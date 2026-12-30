@@ -21,11 +21,6 @@ var rollio: float = 4.5              ## rad/s d'ali
 var suolo_m: float = 45.0            ## m sopra terra e mare sotto cui non scende
 var bancata_max: float = 4.0         ## rad: i grandi non si rovesciano
 
-var legge: VoloArcade = null         ## l'aereo di chi gioca: allora vira, accelera e perde velocità come lui (i numeri qui sopra non contano)
-var parte: float = 1.0               ## …e quanta di quella virata sa usare questo pilota
-var perde_in_curva: float = 1.0      ## …e quanto rallenta in curva: 1 = come lui
-var libera: bool = false             ## strappo rapido: la barra vale così com'è, come in VoloArcade._passo_manovra
-
 var f: Vector3 = Vector3.FORWARD     ## muso
 var su: Vector3 = Vector3.UP         ## sopra l'aereo
 var v: float = 90.0
@@ -43,14 +38,6 @@ func carica(a: Aereo) -> void:
 	_raddrizza_assi()
 
 
-## la virata massima adesso, rad/s: con una legge è quella di chi gioca alla stessa velocità (più stretta da lenti, più larga da veloci)
-func virata_ora() -> float:
-	if legge == null:
-		return virata
-	var croc: float = legge.crociera()
-	return legge._virata * clampf(1.0 + VoloArcade.AGILITA * (croc - v) / croc, VoloArcade.AGILE_MIN, VoloArcade.AGILE_MAX) * parte
-
-
 func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	if not a.vivo or a.a_terra:
 		return
@@ -60,7 +47,7 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	var m: Menomazioni = a.menomazioni
 	var destra: Vector3 = f.cross(su)
 	var regge: float = 0.6 + 0.4 * m.beccheggio * minf(m.portanza_sx, m.portanza_dx)
-	var tira_max: float = virata_ora() * regge
+	var tira_max: float = virata * regge
 	var rolla_max: float = rollio * (0.6 + 0.4 * m.rollio)
 	var dir: Vector3 = it.dir
 	var barra: bool = it.barra
@@ -108,11 +95,8 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 			cp = clampf(lerpf(y * 5.0, minf(fuori * 4.0, tira_max) * maxf(Numeri.coseno(gira), 0.0), k), -0.35 * tira_max, tira_max)
 			cy = clampf(x * 3.0, -PEDALIERA, PEDALIERA) * (1.0 - 0.6 * k)
 	var pronto: float = minf(1.0, PRONTO * dt)
-	if not libera or not barra:
-		cr = clampf(cr, -rolla_max, rolla_max)
-		cp = clampf(cp, -tira_max, tira_max)
-	_wr += (cr - _wr) * pronto
-	_wp += (cp - _wp) * pronto
+	_wr += (clampf(cr, -rolla_max, rolla_max) - _wr) * pronto
+	_wp += (clampf(cp, -tira_max, tira_max) - _wp) * pronto
 	_wy += (cy - _wy) * pronto
 	# prima le ali, poi il muso: ognuno attorno al suo asse
 	su = _gira(su, destra, _wr * dt)
@@ -123,10 +107,7 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	f = _gira(f, destra, _wy * dt)
 	_raddrizza_assi()
 	var voluta: float = clampf(it.vel, 38.0, 185.0)
-	if legge != null:
-		v += ((voluta * (0.62 + 0.38 * m.spinta) - v) * VoloArcade.SPINTA - 9.8 * f.y * VoloArcade.GRAVITA - VoloArcade.ATTRITO * perde_in_curva * (_wp * _wp + _wy * _wy)) * dt
-	else:
-		v += (clampf((voluta - v) * 2.2, -FRENA, ACCELERA * maxf(m.spinta, 0.55)) - Numeri.G * f.y * PESO) * dt
+	v += (clampf((voluta - v) * 2.2, -FRENA, ACCELERA * maxf(m.spinta, 0.55)) - Numeri.G * f.y * PESO) * dt
 	v = clampf(v, 34.0, 190.0)
 	var q: Vector3 = a.pos + f * (v * dt)
 	q.y = maxf(q.y, mondo.quota_suolo(q.x, q.z) + 1.0)

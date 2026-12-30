@@ -6,11 +6,7 @@
   "larghezza": 11.0,
   "fonte": "https://en.wikipedia.org/wiki/Sims-class_destroyer [misure DA VERIFICARE]",
   "uso": "I cacciatorpediniere americani a un fumaiolo del 1941-42: Sims, Benham, Bagley, Gridley.",
-  "cambia": "numero tolto, tolto il fumaiolo di poppa e la torre di mezzo, scafo portato a 106 m.",
-  "da_rifare": [
-   "Alberatura e sovrastrutture sono quelle del Fletcher."
-  ],
-  "tetto": 41954,
+  "cambia": "numero tolto, tolto il fumaiolo di poppa, scafo portato a 106 m.",
   "togli": [
    {
     "x": [
@@ -18,54 +14,84 @@
      2.6
     ],
     "y": [
-     -8.6,
-     -1.6
+     -9.8,
+     -1.2
     ],
     "z": [
-     7.0,
-     16.0
+     6.9,
+     16
     ]
    },
    {
     "x": [
-     -4.5,
-     4.5
+     -6,
+     6
     ],
     "y": [
-     -8.6,
-     -1.6
+     -1.1,
+     6.0
     ],
     "z": [
-     8.2,
-     16.0
+     9.6,
+     13.2
+    ]
+   },
+   {
+    "x": [
+     -3,
+     3
+    ],
+    "y": [
+     -15.0,
+     -6.0
+    ],
+    "z": [
+     11.0,
+     14.5
     ]
    }
   ],
   "torri": [
    [
     1,
-    "base",
+    [
+     0,
+     38.8,
+     5.0
+    ],
     "prua",
     1,
     null
    ],
    [
     2,
-    "base",
+    [
+     0,
+     29.0,
+     8.9
+    ],
     "prua",
     1,
     null
    ],
    [
     3,
-    "base",
+    [
+     0,
+     -31.8,
+     2.9
+    ],
     "poppa",
     1,
     null
    ],
    [
     4,
-    "base",
+    [
+     0,
+     -40.2,
+     2.9
+    ],
     "poppa",
     1,
     null
@@ -75,13 +101,31 @@
    "fumaiolo": [
     [
      0,
-     8.6,
-     15.5
+     11,
+     14
     ]
    ]
   },
-  "normali": true,
-  "grana": 0.2
+  "da_rifare": [
+   "Alberatura e sovrastrutture sono quelle del Fletcher."
+  ],
+  "tetto": 41954,
+  "copre": [
+   {
+    "x": [
+     -7,
+     7
+    ],
+    "y": [
+     46.4,
+     53.0
+    ],
+    "z": [
+     1.0,
+     3.6
+    ]
+   }
+  ]
  },
  "porter": {
   "base": "fletcher",
@@ -90,27 +134,27 @@
   "larghezza": 11.3,
   "fonte": "https://en.wikipedia.org/wiki/Porter-class_destroyer [misure DA VERIFICARE]",
   "uso": "I conduttori americani con le torrette binate: Porter, Clark, Phelps, Balch.",
-  "cambia": "numero tolto, quattro torri binate più grandi al posto delle cinque singole.",
-  "da_rifare": [
-   "Fumaioli, plancia e alberi sono quelli del Fletcher."
-  ],
-  "tetto": 45248,
+  "cambia": "numero tolto, quattro torri binate più grandi (a poppa una sopraelevata su una tuga), plancia più grande, treppiede solo sull’albero di prua (quello di poppa fu tolto nel 1941).",
   "torri": [
    [
     1,
-    "base",
+    [
+     0,
+     38.8,
+     5.0
+    ],
     "prua",
     1.18,
     {
-     "doppie": {
+     "terza": {
       "da": {
        "x": [
         -0.5,
         0.5
        ],
        "y": [
-        1.7,
-        6.0
+        2.3,
+        6
        ]
       },
       "dx": 0.55
@@ -119,19 +163,23 @@
    ],
    [
     2,
-    "base",
+    [
+     0,
+     29.0,
+     8.9
+    ],
     "prua",
     1.18,
     {
-     "doppie": {
+     "terza": {
       "da": {
        "x": [
         -0.5,
         0.5
        ],
        "y": [
-        1.7,
-        6.0
+        2.3,
+        6
        ]
       },
       "dx": 0.55
@@ -140,19 +188,23 @@
    ],
    [
     3,
-    "base",
+    [
+     0,
+     -29.0,
+     5.55
+    ],
     "poppa",
     1.18,
     {
-     "doppie": {
+     "terza": {
       "da": {
        "x": [
         -0.5,
         0.5
        ],
        "y": [
-        -6.0,
-        -1.7
+        -6,
+        -2.3
        ]
       },
       "dx": 0.55
@@ -161,19 +213,23 @@
    ],
    [
     4,
-    "base",
+    [
+     0,
+     -40.2,
+     2.9
+    ],
     "poppa",
     1.18,
     {
-     "doppie": {
+     "terza": {
       "da": {
        "x": [
         -0.5,
         0.5
        ],
        "y": [
-        -6.0,
-        -1.7
+        -6,
+        -2.3
        ]
       },
       "dx": 0.55
@@ -181,8 +237,144 @@
     }
    ]
   ],
-  "normali": true,
-  "grana": 0.2
+  "da_rifare": [
+   "Fumaioli e sovrastrutture sono quelli del Fletcher, plancia e tuga di poppa rimesse a occhio. [DA VERIFICARE]"
+  ],
+  "tetto": 45248,
+  "copre": [
+   {
+    "x": [
+     -7,
+     7
+    ],
+    "y": [
+     46.4,
+     53.0
+    ],
+    "z": [
+     1.0,
+     3.6
+    ]
+   }
+  ],
+  "copia": [
+   {
+    "da": {
+     "x": [
+      -0.6,
+      0.6
+     ],
+     "y": [
+      17.4,
+      20.6
+     ],
+     "z": [
+      17,
+      23
+     ]
+    },
+    "sposta": [
+     -3.6,
+     -6.0,
+     -10.0
+    ],
+    "scala": [
+     1,
+     1,
+     2.67
+    ],
+    "inclina": [
+     0.23,
+     0.36
+    ]
+   },
+   {
+    "da": {
+     "x": [
+      -0.6,
+      0.6
+     ],
+     "y": [
+      17.4,
+      20.6
+     ],
+     "z": [
+      17,
+      23
+     ]
+    },
+    "sposta": [
+     3.6,
+     -6.0,
+     -10.0
+    ],
+    "scala": [
+     1,
+     1,
+     2.67
+    ],
+    "inclina": [
+     -0.23,
+     0.36
+    ]
+   },
+   {
+    "da": {
+     "x": [
+      -4.8,
+      4.8
+     ],
+     "y": [
+      -25.8,
+      -19.5
+     ],
+     "z": [
+      2.7,
+      5.6
+     ]
+    },
+    "sposta": [
+     0,
+     -5.9,
+     -0.65
+    ],
+    "chiuso": true,
+    "scala": [
+     1,
+     1,
+     1.23
+    ]
+   }
+  ],
+  "sposta": [
+   {
+    "da": {
+     "x": [
+      -4.5,
+      4.5
+     ],
+     "y": [
+      20.9,
+      26.0
+     ],
+     "z": [
+      6.6,
+      18.6
+     ]
+    },
+    "sposta": [
+     0,
+     -0.9,
+     0
+    ],
+    "scala": [
+     1.3,
+     1.2,
+     1.25
+    ],
+    "chiuso": true
+   }
+  ]
  },
  "northampton": {
   "base": "minneapolis",

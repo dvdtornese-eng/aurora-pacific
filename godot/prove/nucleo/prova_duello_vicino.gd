@@ -1,6 +1,6 @@
 extends Prova
 ## Il duello ravvicinato: chi va verso i nemici ne ha sempre uno addosso, chi aspetta gira lì attorno, chi è nel duello non se ne va.
-## I nemici vanno alla velocità di chi gioca: volando dritto non lo raggiungono, perciò la prova li va a cercare come fa chi gioca.
+## I nemici vanno al 70 e al 55% della sua velocità: volando dritto li si semina, perciò la prova li va a cercare come fa chi gioca.
 
 const SEMI: Array[int] = [1, 2, 3]
 const SECONDI: float = 240.0
@@ -202,7 +202,7 @@ func prova_il_duello_vivo_ha_la_sua_regola() -> void:
 
 
 ## Inquadrare un caccia o sparargli fa partire il duello. Si controlla: reagisce subito (30 gradi entro un secondo e mezzo), cambia
-## direzione di colpo più volte, va alla velocità di chi gioca, e chi gioca gli arriva vicino. Parte di muso o da davanti, in fuga
+## direzione di colpo più volte, va più piano di chi gioca, e chi gioca gli arriva vicino. Parte di muso o da davanti, in fuga
 func prova_inquadrando_o_sparando_parte_il_duello() -> void:
 	for caso: Array in [["guardando, di muso", false, 700.0, -1.0], ["sparando, di muso", true, 700.0, -1.0], ["guardando, in fuga", false, 600.0, 1.0]]:
 		var b: Battaglia = _apri(1)
@@ -224,17 +224,16 @@ func prova_inquadrando_o_sparando_parte_il_duello() -> void:
 		var comandi: ComandiVolo = ComandiVolo.new()
 		comandi.fuoco = spara
 		var come: String = caso[0]
-		var prima: Vector3 = lui.avanti()      # da qui: reagisce appena lo si guarda, non quando finisce lo sguardo
-		var subito: float = 0.0
 		for i: int in (2 if spara else 40):
 			b.passo(comandi)
 			b.passo_n += 1
-			subito = maxf(subito, prima.angle_to(lui.avanti()))
 		verifica(b.inseguimento.ingaggiati.has(lui.id), "%s: entra nel duello" % come)
+		var prima: Vector3 = lui.avanti()
+		var subito: float = 0.0
 		var colpi_di_scena: int = 0
 		var un_secondo_fa: Vector3 = prima
 		var minima: float = INF
-		var uguale_a_lui: int = 0
+		var piu_lento: int = 0
 		var guardati: int = 0
 		for i: int in 20 * 60:
 			b.passo(comandi)
@@ -246,15 +245,14 @@ func prova_inquadrando_o_sparando_parte_il_duello() -> void:
 				colpi_di_scena += int(un_secondo_fa.angle_to(lui.avanti()) > deg_to_rad(35.0))
 				un_secondo_fa = lui.avanti()
 			minima = minf(minima, d)
-			if i >= 6 * 60 and i % 60 == 0:        # il tempo di arrivarci
+			if i >= 6 * 60 and i % 60 == 0:        # il tempo di frenare
 				guardati += 1
-				var crociera: float = Inseguimento._crociera(b.giocatore)
-				uguale_a_lui += int(lui.tas > crociera * 0.75 and lui.tas < crociera * 1.2)      # in curva e in salita si perde, in discesa si guadagna
-		nota("%s: subito %.0f gradi, %d cambi secchi in 20 s, al più vicino %.0f m, alla velocità di lui il %d%% del tempo" % [come, rad_to_deg(subito), colpi_di_scena, minima, uguale_a_lui * 100 / maxi(guardati, 1)])
+				piu_lento += int(lui.tas <= maxf(b.giocatore.tas * 0.6, float(VoloLontano.scheda(lui.tipo)[5]) + 5.0))
+		nota("%s: subito %.0f gradi, %d cambi secchi in 20 s, al più vicino %.0f m, più lento di lui il %d%% del tempo" % [come, rad_to_deg(subito), colpi_di_scena, minima, piu_lento * 100 / maxi(guardati, 1)])
 		verifica(subito > deg_to_rad(30.0), "%s: reagisce subito (%.0f gradi in 1,5 s)" % [come, rad_to_deg(subito)])
 		verifica(colpi_di_scena >= 5, "%s: cambia direzione di colpo (%d volte in 20 s)" % [come, colpi_di_scena])
 		verifica(minima < 350.0, "%s: chi gioca gli arriva vicino (%.0f m)" % [come, minima])
-		verifica(uguale_a_lui * 100 >= guardati * 90, "%s: ingaggiato va alla velocità di chi gioca (%d su %d)" % [come, uguale_a_lui, guardati])
+		verifica(piu_lento * 100 >= guardati * 90, "%s: ingaggiato va al 55%% di chi gioca, o alla sua minima (%d su %d)" % [come, piu_lento, guardati])
 
 
 ## Colpito o sotto il fuoco, chiunque scarta subito: anche un bombardiere e chi sta eseguendo un compito (mitraglia, scorta)

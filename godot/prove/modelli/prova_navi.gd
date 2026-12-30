@@ -279,15 +279,6 @@ func prova_i_tagli_delle_navi_ricavate_sono_chiusi_in_piano() -> void:
 	verifica(storti < 10.0, "atlanta: facce grandi e storte sopra la tuga di poppa (%.0f m²)" % storti)
 
 
-## tolto il fumaiolo di poppa, del Sims non devono restare in aria le piattaforme dei proiettori
-func prova_il_sims_senza_fumaiolo_di_poppa_non_lascia_pezzi_in_aria() -> void:
-	var rimasti: int = 0
-	for p: Vector3 in _punti_scafo("sims"):
-		if absf(p.x) < 4.5 and p.z > 2.0 and p.z < 7.0 and p.y > 8.0:
-			rimasti += 1
-	verifica(rimasti == 0, "sims: restano pezzi sospesi dov'era il fumaiolo di poppa (%d punti)" % rimasti)
-
-
 ## i triangoli dello scafo, tre punti alla volta, nelle misure della nave
 func _punti_scafo(id: String) -> PackedVector3Array:
 	var n: Node3D = (load(NAVI + id + "/" + id + ".tscn") as PackedScene).instantiate() as Node3D

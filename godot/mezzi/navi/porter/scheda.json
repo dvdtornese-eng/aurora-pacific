@@ -5,28 +5,28 @@
  "versione": 1,
  "veste": "fletcher",
  "misure": [
-  11.3,
-  29.89,
+  11.29,
+  34.33,
   116.1
  ],
  "scatola": [
   [
-   -5.65,
-   -4.1,
-   -58.05
+   -5.651,
+   -4.11,
+   -58.058
   ],
   [
-   5.65,
-   25.786,
-   58.05
+   5.639,
+   30.223,
+   58.042
   ]
  ],
  "scena": "res://mezzi/navi/porter/porter.tscn",
  "dal": "1941-12-07",
  "al": "1945-08-15",
- "licenza": "cc-by-4.0",
+ "licenza": "meshy",
  "triangoli": {
-  "vicino": 42336,
+  "vicino": 45189,
   "lontano": 5800
  },
  "texture_px": 2048,
@@ -41,8 +41,8 @@
    "nome": "Torre_1",
    "centro": [
     0.0,
-    6.092,
-    -37.824
+    4.857,
+    -39.225
    ],
    "guarda": "prua"
   },
@@ -50,8 +50,8 @@
    "nome": "Torre_2",
    "centro": [
     0.0,
-    7.983,
-    -29.935
+    8.645,
+    -29.318
    ],
    "guarda": "prua"
   },
@@ -59,8 +59,8 @@
    "nome": "Torre_3",
    "centro": [
     0.0,
-    6.315,
-    31.553
+    5.391,
+    29.318
    ],
    "guarda": "poppa"
   },
@@ -68,8 +68,8 @@
    "nome": "Torre_4",
    "centro": [
     0.0,
-    3.88,
-    39.239
+    2.817,
+    40.64
    ],
    "guarda": "poppa"
   }
@@ -78,54 +78,54 @@
   "occhi": [
    [
     0.0,
-    13.58,
-    -22.249
+    13.599,
+    -21.23
    ]
   ],
   "fumaiolo": [
    [
     0.0,
-    15.035,
-    -8.697
+    13.599,
+    -11.12
    ],
    [
     0.0,
-    14.065,
-    5.158
+    11.656,
+    4.044
    ]
   ],
   "albero": [
    [
     0.0,
-    26.481,
-    -14.057
+    25.255,
+    -17.186
    ]
   ],
   "bocche": [
    [
-    -3.715,
-    4.85,
-    -8.091
+    -3.727,
+    4.857,
+    -8.088
    ],
    [
-    3.715,
-    4.85,
-    -8.091
+    3.727,
+    4.857,
+    -8.088
    ],
    [
-    -3.715,
-    4.85,
-    8.091
+    -3.727,
+    4.857,
+    8.088
    ],
    [
-    3.715,
-    4.85,
-    8.091
+    3.727,
+    4.857,
+    8.088
    ]
   ]
  },
  "da_rifare": [
-  "Fumaioli, plancia e alberi sono quelli del Fletcher."
+  "Fumaioli e sovrastrutture sono quelli del Fletcher, plancia e tuga di poppa rimesse a occhio. [DA VERIFICARE]"
  ],
  "fonti": {
   "misure": "https://en.wikipedia.org/wiki/Porter-class_destroyer [misure DA VERIFICARE]",

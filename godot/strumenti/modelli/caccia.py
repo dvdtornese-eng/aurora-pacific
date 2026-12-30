@@ -142,77 +142,9 @@ def sposta(scafo, q, come):
     return copie
 
 
-def a_pezzi(r, file):
-    """un originale fatto di pezzi separati, con tanti materiali (i modelli disegnati a mano, non quelli di Meshy): le tinte dei
-    materiali vanno in una tavolozza sola, e le torri sono i pezzi coi materiali di «a_pezzi» dentro la loro scatola: niente tagli"""
-    prima = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=str(file))
-    nuovi = [o for o in bpy.data.objects if o not in prima]
-    tinte, maglie = [], []
-    for o in nuovi:
-        if o.type != 'MESH':
-            continue
-        nomi = [m.name if m else '' for m in o.data.materials] or ['']
-        dove = []
-        for m in list(o.data.materials) or [None]:
-            col = np.array([.5, .5, .5])
-            nodo = m and m.node_tree and next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
-            if nodo:
-                entra = nodo.inputs['Base Color']
-                img = getattr(entra.links[0].from_node, 'image', None) if entra.links else None
-                if img:
-                    px = np.empty(len(img.pixels), np.float32)
-                    img.pixels.foreach_get(px)
-                    col = px.reshape(-1, img.channels)[:, :3].mean(0)
-                else:
-                    col = np.array(entra.default_value[:3]) ** (1 / 2.2)
-            dove.append(len(tinte))
-            tinte.append(col)
-        o.data.calc_loop_triangles()
-        q = B.leggi(o)
-        di = np.array([dove[min(t.material_index, len(dove) - 1)] for t in o.data.loop_triangles])
-        maglie.append((q, di, any(n.startswith(tuple(r['a_pezzi'])) for n in nomi)))
-    for o in nuovi:
-        bpy.data.objects.remove(o)
-    n = len(tinte)
-    img = bpy.data.images.new('tavolozza', n * 4, 4, alpha=True)
-    px = np.ones((4, n * 4, 4), np.float32)
-    for k, c in enumerate(tinte):
-        px[:, k * 4:k * 4 + 4, :3] = c
-    img.pixels.foreach_set(px.ravel())
-    img.pack()
-    v, t, uv, base = [], [], [], 0
-    for q, di, _ in maglie:
-        v.append(q.v), t.append(q.t + base)
-        uv.append(np.repeat(np.stack([(di * 4 + 2) / (n * 4), np.full(len(di), .5)], 1)[:, None, :], 3, 1))
-        base += len(q.v)
-    m = raddrizza(B.Maglia(np.concatenate(v), np.concatenate(t), np.concatenate(uv)), r)
-    B.di('originale', len(m.t), 'triangoli,', len(maglie), 'pezzi')
-    B.di('misure', np.ptp(m.v, axis=0).round(2), 'min', m.v.min(0).round(2))
-    di_chi, da, dat = np.zeros(len(m.t), np.int32), 0, 0
-    for q, _, mobile in maglie:
-        centro = (m.v[da:da + len(q.v)].min(0) + m.v[da:da + len(q.v)].max(0)) / 2
-        if mobile:
-            for i, torre in enumerate(r['torri']):
-                if all(torre[k][0] <= centro[j] <= torre[k][1] for j, k in enumerate('xyz')):
-                    di_chi[dat:dat + len(q.t)] = i + 1
-        da, dat = da + len(q.v), dat + len(q.t)
-    em = B.materiale_emette('originale', img=img)
-    sotto = m.v[m.t][..., 2].max(1) < r.get('taglia_sopra', 1e9)   # punte d'antenna sottili: da lontano sparirebbero
-    pezzi = []
-    for k in range(len(r['torri']) + 1):
-        if not (di_chi == k).any():
-            raise SystemExit(f'torre {k}: nessun pezzo nella scatola')
-        pezzi.append(saldato(m.prendi((di_chi == k) & sotto).crea('Scafo_alto' if k == 0 else f'Torre_{k}_alto', em)))
-    return pezzi[0], pezzi[1:]
-
-
 def forma(r, a, lav):
     B.vuota()
     come = r.get('taglio', 'MANIFOLD')
-    if 'a_pezzi' in r:
-        scafo, alti = a_pezzi(r, a.originale)
-        return riduci_e_salva(r, a, lav, scafo, alti)
     grezzo, mat = B.importa(a.originale)
     B.di('originale', len(grezzo.t), 'triangoli')
     m = raddrizza(grezzo, r)
@@ -271,12 +203,7 @@ def forma(r, a, lav):
         B.di(o.name, len(q.t), 'triangoli', q.v.min(0).round(1), q.v.max(0).round(1))
     if mossi:
         scafo = B.fondi([scafo] + mossi, 'Scafo_alto')
-    riduci_e_salva(r, a, lav, scafo, alti)
-
-
-def riduci_e_salva(r, a, lav, scafo, alti):
-    """dalle maglie piene (scafo e torri) alla nave leggera con una sola immagine da cuocere"""
-    pulito(scafo, r.get('briciole', 1.0))
+    pulito(scafo, 1.0)
     f = .35 if a.prova else 1
     basso = []
     for k, (o, quanti) in enumerate([(scafo, r['triangoli']['scafo'])] + [(o, r['triangoli']['torre']) for o in alti]):
@@ -373,8 +300,6 @@ def dipingi(r, a, lav):
     nave.data.shade_flat()                                       # con le facce smussate la coperta accanto alle pareti risultava inclinata: chiazze
     su = B.cuoci(nave, 'NORMAL', a.lato, spazio='OBJECT')[..., 2] * 2 - 1
     L = r['livrea']
-    if 'ombra_minima' in L:                                      # pezzi sovrapposti e ringhiere: senza un fondo vengono neri
-        ao = np.maximum(ao, L['ombra_minima'])
     z = p[..., 2]
     lum = c @ np.array([.2126, .7152, .0722], np.float32)
     medio = B.sfoca(lum, 24) + 1e-3

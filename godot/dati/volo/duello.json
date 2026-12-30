@@ -34,8 +34,10 @@
     "stacco_vira": 2.6
   },
   "velocita": {
-    "nota": "I nemici entro questa distanza non vanno mai più forte della crociera di chi gioca; mai sotto la minima del loro aereo più il margine, per restare in aria",
+    "nota": "I nemici entro questa distanza vanno più piano di chi gioca (quote della sua velocità), ingaggiati ancora di più; mai sotto la minima del loro aereo più il margine, per restare in aria",
     "entro_m": 1500,
+    "normale": 0.7,
+    "ingaggiato": 0.55,
     "margine_minima_ms": 2
   },
   "sotto_tiro": {
@@ -47,13 +49,13 @@
     "dura_s": 1.4
   },
   "inseguimento": {
-    "nota": "coda_m: a questa distanza l'aereo di chi gioca va alla velocità di chi insegue; vicino_m e lontano_m: più addosso il nemico allunga, più indietro aspetta; addosso_m: più vicino di così smette di volare dritto e fa la figura dopo; figure_virata: quanto sono strette le sue virate (1 = come prima: meno, esce meno dallo schermo); coda_fretta: m/s in più per ogni metro di troppo (0 = la velocità la decide solo chi gioca: si recupera tagliando le curve o col TURBO); aspetta e aspetta_max: di quanto rallenta il nemico rimasto avanti; ritorno: volte la velocità di chi gioca, tornando",
-    "lascia_m": 700, "coda_m": 110,
-    "vicino_m": 85,
-    "lontano_m": 125,
+    "nota": "coda_m: a questa distanza l'aereo di chi gioca va alla velocità di chi insegue; vicino_m e lontano_m: più addosso il nemico allunga, più indietro aspetta; addosso_m: più vicino di così smette di volare dritto e fa la figura dopo; figure_virata: quanto sono strette le sue virate (1 = come prima: meno, esce meno dallo schermo); coda_fretta: m/s in più per ogni metro di troppo; aspetta e aspetta_max: di quanto rallenta il nemico rimasto avanti; ritorno: volte la velocità di chi gioca, tornando",
+    "lascia_m": 700, "coda_m": 90,
+    "vicino_m": 70,
+    "lontano_m": 105,
     "addosso_m": 55,
     "figure_virata": 0.82,
-    "coda_fretta": 0.0,
+    "coda_fretta": 0.12,
     "aspetta": 0.16,
     "aspetta_max": 24,
     "ritorno": 1.25,

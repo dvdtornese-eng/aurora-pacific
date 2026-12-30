@@ -235,8 +235,8 @@ func prova_le_sagome_di_chi_entra_dopo() -> void:
 	Pacchetti.usa(PaginaTelefono.new(tutti, via))
 	var tempi: Array[Array] = Pacchetti.in_due_tempi(m)
 	verifica(&"aerei-a6m-lontano" in tempi[1], "gli Zero entrano dopo")
-	verifica(&"navi-sims-lontano" in tempi[0] and &"navi-trasporto-lontano" in tempi[0], "le navi vicine si vedono dal primo istante")
-	verifica(&"edifici-hangar_idrovolanti-lontano" in tempi[1] and &"navi-akagi-lontano" in tempi[1] and &"navi-mogami-lontano" in tempi[1], "ciò che sta oltre i 3800 m arriva in volo")
+	verifica(&"navi-akagi-lontano" in tempi[0] and &"navi-yorktown-lontano" in tempi[0], "le navi vicine si vedono dal primo istante")
+	verifica(&"edifici-hangar_idrovolanti-lontano" in tempi[1] and &"navi-mogami-lontano" in tempi[1], "ciò che sta oltre i 3800 m arriva in volo")
 	await Pacchetti.prendi(tempi[0])
 	Pacchetti.dopo = tempi[1]
 	var zero: Aereo = Aereo.new()

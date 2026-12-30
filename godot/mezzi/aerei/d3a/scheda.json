@@ -164,9 +164,6 @@
   "REAR GUN"
  ],
  "torrette_occhi": [
-  [
-   0.2,
-   0.35
-  ]
+  null
  ]
 }
