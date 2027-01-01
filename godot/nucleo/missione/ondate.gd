@@ -508,9 +508,14 @@ func _ronda(b: Battaglia, i: Infinita, r: Dictionary, t: float) -> void:
 	_in_fila(b, nome, da, 0, centro.y, false)
 
 
-## c'è qualcuno su quella portaerei, fermo o di corsa: il ponte sotto le ruote deve muoversi a ogni passo
-static func sul_ponte(b: Battaglia, n: Nave) -> bool:
-	return n.classe == &"portaerei" and b.aerei.any(func(a: Aereo) -> bool: return a.modello is Rullaggio and (a.modello as Rullaggio).ponte.nave == n)
+## le navi con qualcuno sul ponte, fermo o di corsa: il ponte sotto le ruote deve muoversi a ogni passo
+static func ponti_occupati(b: Battaglia) -> Dictionary:
+	var t: Dictionary = {}
+	for a: Aereo in b.aerei:
+		var r: Rullaggio = a.modello as Rullaggio
+		if r != null and r.ponte.nave != null:
+			t[r.ponte.nave] = true
+	return t
 
 
 ## c'è qualcuno che sta correndo su quel ponte: la nave va dritta (Flotta)

@@ -277,7 +277,9 @@ func _conduci(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 				_dopo(b, io, a, q, avanti, stessa)
 		Fase.ALLARGA:
 			var meta: Vector3 = _ritrovo(b, io, a, float(n["davanti_m"]), vel, _quota_giusta(io, q))
-			if tempo < 0.7 or meta == Vector3.ZERO:
+			if meta == Vector3.ZERO and avanti < 0.0 and (tempo >= 0.7 or stessa < 0.0):
+				meta = io.pos + io.vel * clampf(d / 260.0, 0.0, 3.0)      # davanti non ci arriva più: si gira e lo insegue, invece di andarsene dritto
+			elif tempo < 0.7 or meta == Vector3.ZERO:
 				meta = a.pos + (q.fianco + Vector3.UP * clampf((io.pos.y - a.pos.y) / 200.0, -0.4, 0.4)) * 300.0
 			_verso(it, a, meta, vel)
 			if tempo > 0.7 and mirino > float(n["ripreso_cos"]) and d > float(n["rompe_da_m"]) or tempo > float(n["allarga_s"]):
@@ -301,6 +303,11 @@ func _conduci(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 				_fase(b, q, Fase.VIENE)
 			elif (b.passo_n - q.turno_a) * Battaglia.DT > float(n["turno_ogni_s"][liv]) and _libero(q, liv):
 				_fase(b, q, Fase.ATTACCA)
+	# in coda ma fuori tiro, e più veloce non può andare: ogni tanto una S secca, invece di seguirlo dritto
+	if (q.fase == Fase.ALLARGA or q.fase == Fase.ATTACCA) and avanti < 0.0 and stessa > float(n["allinea_cos"]) and d > float(n["tiro_m"]):
+		var s: float = ((b.passo_n + a.id * 97) % 300) * Battaglia.DT / float(n["esse_s"])
+		if s < 2.0:
+			it.dir = _ruota(muso, float(n["esse"]) * (1.0 if s < 1.0 else -1.0))
 	# a velocità uguale chi insegue si avvicina tagliando le curve: sotto `largo_m` il nemico le apre un poco verso il largo, e la distanza torna
 	if (q.fase == Fase.FINESTRA or q.fase == Fase.ALLARGA) and avanti > 0.0 and stessa > 0.0 and d < float(n["largo_m"]):
 		it.dir = (it.dir + r / d * float(n["apre"]) * minf((float(n["largo_m"]) - d) / 40.0, 1.0)).normalized()

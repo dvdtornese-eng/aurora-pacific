@@ -50,7 +50,7 @@ void fragment() {
 		// il telaio è di metallo verniciato: pieno, anche quello dall'altra parte del muso
 		vec3 luce = da_foto(telaio) * (sole_colore * 0.45 + cielo_colore(vec3(0.0, 1.0, 0.0)) * 0.55) * (FRONT_FACING ? 1.0 : 0.6);
 #ifdef NEL_BROWSER
-		vec4 esce = uscita_mista(mix(luce, v_aria.rgb, v_aria.a), 1.0, v_aria.rgb);
+		vec4 esce = uscita_mista(gradazione(mix(luce, v_aria.rgb, v_aria.a)), 1.0, gradazione(v_aria.rgb));
 		ALBEDO = esce.rgb;
 		ALPHA = 0.96;
 #else
@@ -73,7 +73,7 @@ void fragment() {
 		float a = 0.022 + 0.11 * fascia + 0.008 * contro;
 		vec3 luce = mix(cielo_colore(vec3(0.0, 1.0, 0.0)) * 1.5 + sole_colore * 0.10, sole_colore * 1.4, contro * 0.15) * a;
 #ifdef NEL_BROWSER
-		vec4 esce = uscita_mista(luce, a, cielo_colore(vec3(verso.x, abs(verso.y), verso.z)));
+		vec4 esce = uscita_mista(gradazione(luce / max(a, 0.02)) * a, a, gradazione(cielo_colore(vec3(verso.x, abs(verso.y), verso.z))));
 		ALBEDO = esce.rgb;
 		ALPHA = esce.a;
 #else
@@ -95,7 +95,7 @@ void fragment() {
 		float a = clamp(max(copre, sole * 0.5), 0.0, 0.95);
 #ifdef NEL_BROWSER
 		// dietro c'è l'abitacolo: scuro
-		vec4 esce = uscita_mista(mix(luce, v_aria.rgb * a, v_aria.a), a, v_aria.rgb * 0.12);
+		vec4 esce = uscita_mista(gradazione(mix(luce / max(a, 0.02), v_aria.rgb, v_aria.a)) * a, a, gradazione(v_aria.rgb * 0.12));
 		ALBEDO = esce.rgb;
 		ALPHA = esce.a;
 #else

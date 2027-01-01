@@ -142,9 +142,16 @@ func prova_il_cielo_uguale_per_tutti_non_si_rifa_a_ogni_vertice() -> void:
 
 
 ## scena campione (30/12): da dietro l'aereo si perdeva nel mare. Il cielo si specchia largo sul taglio della vernice: non
-## dipende dal sole (niente lampo stretto) ed è la metà sulle navi
+## dipende dal sole (niente lampo stretto) e sulle navi è molto meno. Il 1/1 le ali blu viste da dietro avevano ancora la
+## luminosità del mare accanto (119 contro 113 su 255): il velo sul dorso degli aerei è salito
 func prova_il_bordo_prende_il_cielo_e_non_il_sole() -> void:
 	var testo: String = FileAccess.get_file_as_string(INCLUSO)
 	var velo: String = testo.get_slice("vec3 velo =", 1).get_slice("return", 0)
 	verifica(velo.contains("cielo_su") and velo.contains("BORDO_CIELO") and velo.contains("lustro"), "il bordo prende il cielo")
 	verifica(not velo.contains("sole") and not velo.contains("arriva"), "e non dipende dal sole")
+	verifica(_costante(testo, "DORSO_CIELO") >= 0.08, "il dorso degli aerei si stacca dal mare")
+	verifica(_costante(testo, "DORSO_NAVI") <= 0.02 and _costante(testo, "BORDO_NAVI") <= 0.13, "e i ponti delle navi non si lavano")
+
+
+func _costante(testo: String, nome: String) -> float:
+	return testo.get_slice("const float %s = " % nome, 1).get_slice(";", 0).to_float()

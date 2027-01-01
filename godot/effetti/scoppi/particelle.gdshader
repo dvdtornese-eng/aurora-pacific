@@ -221,6 +221,14 @@ void fragment() {
 		copre = p.a * tinta.a;
 		vec3 giorno = l_sole * (0.45 + 0.35 * max(sole_c.z, 0.0)) + l_alto * 0.9;
 		c = p.rgb * tinta.rgb * tinta.a * mix(vec3(fuoco.x), giorno, fuoco.w);
+		// il punto caldo dei colpi a segno (lampi 2-4 con una tinta calda: quelli bianchi di scoppi e contraerea restano com'erano)
+		if (cosa.y > 1.5 && cosa.y < 4.5 && tinta.b < 0.6) {
+			vec2 r = q.xy * 2.0 - 1.0;
+			float d2 = dot(r, r);
+			float alone = exp(-d2 * 10.0) * (1.0 - smoothstep(0.4, 0.8, d2)) * tinta.a;
+			c += tinta.rgb * alone * fuoco.x * 0.4;
+			copre = min(copre + alone * 0.2, 1.0);
+		}
 		c = mix(c, aria.rgb * copre, aria.a);
 		// la luce pura somma, non copre: quanto più è fuoco tanto meno nasconde quello che ha dietro
 		copre *= mix(0.35, 1.0, fuoco.w);

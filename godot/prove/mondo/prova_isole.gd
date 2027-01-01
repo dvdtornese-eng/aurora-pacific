@@ -546,7 +546,7 @@ func prova_il_browser_usa_le_misure_del_telefono() -> void:
 	for f: String in DirAccess.get_files_at("res://profili/"):
 		if f.get_extension() != "tres":
 			continue
-		var nome := StringName(f.get_basename())
+		var nome: StringName = (load("res://profili/" + f) as ProfiloGrafico).nome      # il gioco cerca le misure per nome, non per file
 		verifica(TerrenoIsole.VICINANZA.has(nome), "terreno: misure per «%s»" % nome)
 		verifica(TerrenoAlto.SCELTE.has(nome), "terreno alto: misure per «%s»" % nome)
 		verifica(VegetazioneAlta.SCELTE.has(nome), "vegetazione: misure per «%s»" % nome)
