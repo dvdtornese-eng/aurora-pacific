@@ -177,18 +177,13 @@ func prepara_ombre_aerei(metodo: String) -> void:
 
 func fotogramma(_delta: float) -> void:
 	if _ombre_aerei != null:
-		# con le ombre vere (Ultra) quelle finte restano solo sull'acqua, che non le riceve, e oltre la loro portata
-		_ombre_aerei.vere_fino = _sole.directional_shadow_max_distance * _sole.directional_shadow_fade_start if _sole.shadow_enabled else 0.0
 		_ombre_aerei.fotogramma(_camera)
 
 
 ## accende solo quello che il profilo chiede e il renderer sa fare
 func imposta_profilo(p: ProfiloGrafico) -> void:
 	_profilo = p
-	var metodo: String = RenderingServer.get_current_rendering_method()
-	var avanti: bool = metodo == "forward_plus"
-	var browser: bool = metodo == "gl_compatibility"
-	var vere: bool = browser and p.ombre_browser > 0.0       # ombre vere anche nel browser: solo Ultra, solo da vicino
+	var avanti: bool = RenderingServer.get_current_rendering_method() == "forward_plus"
 	_cielo.radiance_size = radianza(avanti)
 	RenderingServer.directional_shadow_atlas_set_size(lato_ombre(avanti), true)      # 16 bit
 	_ambiente.glow_enabled = p.bagliore
@@ -200,8 +195,8 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 		get_viewport().use_debanding = true
 	# il renderer Mobile taglia l'immagine a 2,0: con la soglia del computer (2,2) sul telefono non brillava niente
 	_ambiente.glow_hdr_threshold = soglia_bagliore(avanti)
-	# SSAO, SSIL, SSR e nebbia volumetrica: il renderer Mobile non li disegna; nel browser c'è solo un SSAO semplificato
-	_ambiente.ssao_enabled = (avanti or browser) and p.ssao
+	# SSAO, SSIL, SSR e nebbia volumetrica: il renderer Mobile non li disegna
+	_ambiente.ssao_enabled = avanti and p.ssao
 	_ambiente.ssao_radius = 3.0
 	_ambiente.ssao_intensity = 1.6
 	_ambiente.ssil_enabled = avanti and p.ssil
@@ -214,20 +209,18 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	_attributi.dof_blur_far_transition = 12000.0
 	_attributi.dof_blur_amount = 0.03
 
-	_sole.shadow_enabled = sole_con_ombre(metodo, p)
-	var distanza: float = p.ombre_browser if vere else p.ombre_distanza
-	_sole.directional_shadow_max_distance = distanza
-	if p.ombre_cascate >= 4 and not vere:
+	_sole.shadow_enabled = sole_con_ombre(RenderingServer.get_current_rendering_method())
+	_sole.directional_shadow_max_distance = p.ombre_distanza
+	if p.ombre_cascate >= 4:
 		_sole.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 		_sole.directional_shadow_split_1 = 0.05
 		_sole.directional_shadow_split_2 = 0.14
 		_sole.directional_shadow_split_3 = 0.40
 	else:
 		_sole.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-		_sole.directional_shadow_split_1 = PRIMA_MAPPA / distanza      # l'aereo inseguito, con ombre nitide
+		_sole.directional_shadow_split_1 = PRIMA_MAPPA / p.ombre_distanza      # l'aereo inseguito, con ombre nitide
 	_sole.directional_shadow_blend_splits = avanti
-	# nel browser le ombre vere sono morbide: da SOFT_HIGH in su il motore legge la mappa 13 volte
-	var filtro: RenderingServer.ShadowQuality = RenderingServer.SHADOW_QUALITY_SOFT_HIGH if vere else filtro_ombre(avanti)
+	var filtro: RenderingServer.ShadowQuality = filtro_ombre(avanti)
 	# Solo quando cambia: Godot (provato con la 4.8.0, renderer Mobile) a ogni chiamata, anche con lo stesso valore, butta
 	# tutte le pipeline già compilate, e a ogni volo si ricompilava tutto nei primi fotogrammi.
 	if filtro != _filtro_messo:
@@ -243,10 +236,9 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 
 ## Nel browser il sole non fa ombre: il motore disegna una luce con le ombre in un secondo giro e la somma ai colori già
 ## pronti per lo schermo, quindi aerei e navi uscivano slavati (una palla grigia al sole 0,82 invece di 0,63) e ogni oggetto
-## al sole si disegnava due volte, più la mappa delle ombre: troppo per un iPhone. Fa eccezione Ultra (`ombre_browser`): i
-## materiali mettono tutto nella luce del sole (comune/aria.gdshaderinc, luce_tutta) e il secondo giro non slava.
-static func sole_con_ombre(metodo: String, p: ProfiloGrafico = null) -> bool:
-	return metodo != "gl_compatibility" or (p != null and p.ombre_browser > 0.0)
+## al sole si disegnava due volte, più la mappa delle ombre: troppo per un iPhone.
+static func sole_con_ombre(metodo: String) -> bool:
+	return metodo != "gl_compatibility"
 
 
 ## Qualità del filtro delle ombre. Nel renderer Mobile si usa HARD: una lettura sola, sfumata dalla scheda grafica. SOFT_VERY_LOW

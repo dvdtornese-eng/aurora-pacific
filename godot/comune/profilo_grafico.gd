@@ -51,7 +51,6 @@ extends Resource
 @export_group("Luce")
 @export var ombre_distanza: float = 1200.0
 @export var ombre_cascate: int = 4
-@export var ombre_browser: float = 0.0      ## m di ombre vere del sole nel browser, vicino alla camera (0 = niente, restano quelle finte)
 @export var ssao: bool = true
 @export var ssil: bool = false
 @export var ssr: bool = false
