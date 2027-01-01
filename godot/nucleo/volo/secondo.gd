@@ -734,6 +734,7 @@ static func _terreno(b: Battaglia, io: Aereo) -> float:
 ## Resta un appoggio per quando è il secondo pilota a portare l'aereo (giro di pista e lancio del siluro): lì il terreno non se lo va a cercare.
 const PAVIMENTO: float = 4.0            ## m sul suolo o sul mare: più giù non ci porta
 const PAVIMENTO_ALA: float = 5.0        ## m in più in piena virata: l'ala bassa non deve entrare in acqua
+const FUORI_ASSE: float = 40.0          ## m di lato dalla pista: da qui in là, in finale, si guarda il terreno
 const MORBIDO: float = 1.4              ## 1/s: di quanti m/s si può scendere per ogni metro che resta (a 10 m dal pavimento, 14 m/s)
 const GUARDA: Array[float] = [0.3, 0.6, 1.0, 1.5, 2.2]   ## s davanti: colline e scogliere
 const MANO: float = 3.5                 ## quanta barra per ogni unità di seno della traiettoria che manca
@@ -742,7 +743,9 @@ const MARGINE_TUFFO: float = 5.0        ## m in più per una picchiata: il muso 
 
 ## `lui`: l'aereo lo sta portando qualcun altro (il copilota, con chi gioca a una torretta)
 func tieni_su(b: Battaglia, io: Aereo, m: ComandiVolo, lui: bool = false) -> void:
-	if not io.modello is VoloArcade or io.a_terra or (not lui and fase != Fase.GIRO and fase != Fase.LANCIO):
+	# anche in finale, finché si rientra di lato: il sentiero di discesa è libero solo sull'asse, accanto può esserci una collina
+	var di_lato: bool = fase == Fase.FINALE and pista != null and pista.nave == null and absf(pista.dentro(io.pos).x) > FUORI_ASSE
+	if not io.modello is VoloArcade or io.a_terra or (not lui and not di_lato and fase != Fase.GIRO and fase != Fase.LANCIO):
 		return
 	var tas: float = maxf(io.tas, 20.0)
 	var qui: float = b.mondo.quota_suolo(io.pos.x, io.pos.z)

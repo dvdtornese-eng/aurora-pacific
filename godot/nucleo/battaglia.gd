@@ -1234,7 +1234,8 @@ func _contro_la_nave(o: Ordigno) -> bool:
 	if o.attesa > 0.0:
 		return true
 	_scoppio(o, &"nave", o.scala()).chi = o.contro.id
-	_nave_presa(o.contro, _quante(o.contro, 2 if o.tocchi > 0 else 1, o.potenza), o.pos, o.padrone, minf(o.potenza, 1.5))
+	var volte: int = 2 if o.tocchi > 0 else 1
+	_nave_presa(o.contro, _quante(o.contro, volte, o.potenza), o.pos, o.padrone, minf(o.potenza, 1.5) * volte)
 	return false
 
 
