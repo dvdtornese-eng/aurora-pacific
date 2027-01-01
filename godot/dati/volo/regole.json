@@ -4,6 +4,7 @@
     "sensazioni": true,
     "duello_vivo": true,
     "comandi_facili": true,
+    "acrobazie": true,
     "duello_ravvicinato": true,
     "resistenza_nuova": true,
     "resistenza_aerei": 1.3,
@@ -27,15 +28,15 @@
   },
   "in_attesa": {
     "op": {
-      "sensazioni": false, "duello_vivo": false, "comandi_facili": false, "limite_bot_ovunque": false, "a_terra_grande": false, "quota_scoppi_m": 0, "tetto_scoppi_m": 0,
+      "sensazioni": false, "duello_vivo": false, "comandi_facili": false, "acrobazie": false, "limite_bot_ovunque": false, "a_terra_grande": false, "quota_scoppi_m": 0, "tetto_scoppi_m": 0,
       "gregario_vicino": false, "navi_nella_zona": false, "lontani_di_rado": false, "fotogrammi": 0, "ricarica_s": 0
     },
     "dogfight": {
-      "duello_vivo": false, "comandi_facili": false, "duello_ravvicinato": false, "resistenza_nuova": false, "limite_bot": false, "limite_bot_ovunque": false, "a_terra_grande": false,
+      "duello_vivo": false, "comandi_facili": false, "acrobazie": false, "duello_ravvicinato": false, "resistenza_nuova": false, "limite_bot": false, "limite_bot_ovunque": false, "a_terra_grande": false,
       "quota_scoppi_m": 0, "tetto_scoppi_m": 0, "gregario_vicino": false, "navi_nella_zona": false, "lontani_di_rado": false, "fotogrammi": 0, "ricarica_s": 0
     },
     "*": {
-      "sensazioni": false, "duello_vivo": false, "comandi_facili": false, "duello_ravvicinato": false, "resistenza_nuova": false, "limite_bot": false, "limite_bot_ovunque": false,
+      "sensazioni": false, "duello_vivo": false, "comandi_facili": false, "acrobazie": false, "duello_ravvicinato": false, "resistenza_nuova": false, "limite_bot": false, "limite_bot_ovunque": false,
       "a_terra_grande": false, "quota_scoppi_m": 0, "tetto_scoppi_m": 0, "gregario_vicino": false, "navi_nella_zona": false, "lontani_di_rado": false, "fotogrammi": 0, "ricarica_s": 0
     }
   }
