@@ -63,3 +63,22 @@ func _guarda(via: String, cerca: RegEx) -> int:
 	for d: String in DirAccess.get_directories_at(via):
 		letti += _guarda(via.path_join(d), cerca)
 	return letti
+
+
+## chi conta gli sganci di chi gioca («bombe finite», «il siluro è andato») ha il carico contato: le bombe non tornano in volo
+func prova_chi_conta_gli_sganci_non_ricarica() -> void:
+	var viste: int = 0
+	for nome: String in DirAccess.get_files_at("res://dati/campagna/missioni"):
+		var id: String = nome.get_basename()
+		var m: Dictionary = Campagna.missione(StringName(id))
+		if String((m["giocatore"] as Dictionary).get("carico", "")) != "" and _conta_gli_sganci(m):
+			viste += 1
+			uguale(float(Regole.di(m)["ricarica_s"]), 0.0, "%s: il carico è contato" % id)
+	verifica(viste >= 20, "missioni col carico contato: %d" % viste)
+
+
+func _conta_gli_sganci(x: Variant) -> bool:
+	if x is Dictionary:
+		var d: Dictionary = x
+		return String(d.get("evento", "")) == "SGANCIO" and String(d.get("chi", "")) == "giocatore" or d.values().any(_conta_gli_sganci)
+	return x is Array and (x as Array).any(_conta_gli_sganci)

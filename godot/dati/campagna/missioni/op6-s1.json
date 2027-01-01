@@ -6,7 +6,7 @@
  "apertura_s": 14,
  "ambiente": {"mappa": "munda", "data": "1943-07-25", "fuso": 11, "lat": -8.33, "lon": 157.27, "ora": 15.5, "livello": 0.05, "foschia": 0.18, "vento": [-3, 0, -2], "fumi": [{"pos": [-1950, 60], "tipo": "incendio", "brucia": "medio"}, {"pos": [-4650, -420], "tipo": "incendio", "brucia": "medio"}]},
  "area": {"centro": [-3000, 1000], "raggio_m": 11000, "tetto_m": 3600, "richiamo": "op6-s1.radio.torna"},
- "regole": {"attaccanti_sul_giocatore_max": 2},
+ "regole": {"ricarica_s": 0, "attaccanti_sul_giocatore_max": 2},
  "ripiego_modelli": {},
  "punti": {"largo": [-7000, 300, 5200], "arrivo_nemici": [-9500, 1200, -7500], "sopra_bibilo": [-2700, 600, -900], "bianco_a_est": [-1455, 60, -835], "bianco_a_ovest": [-2195, 90, -1370]},
  "giocatore": {"tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "carico": "bombe_500_100_100", "pos": [-5250, 620, 4950], "rotta": 21, "velocita": 82, "manetta": 0.75},
