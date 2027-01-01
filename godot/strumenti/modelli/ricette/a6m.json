@@ -230,6 +230,5 @@
    "livrea": "https://www.j-aircraft.com (zeroclr.htm e out_of_ameiro.htm: grigio oliva chiaro, cofano nero); fascia rossa singola e codice AI = Akagi; AI-155 a Midway [DA VERIFICARE]"
   }
  },
- "cruscotto": {"disegno": "giappone", "scatola": [[-0.3, 0.3], [0.5, 0.8], [-0.2, 0.0]], "alto": 0.755, "largo": 0.6},
- "rivesti": {"ammorbidisci": {"rilievo": 0.4, "pezze": 0.6, "vernici": ["#7C7F6C"]}}
+ "cruscotto": {"disegno": "giappone", "scatola": [[-0.3, 0.3], [0.5, 0.8], [-0.2, 0.0]], "alto": 0.755, "largo": 0.6}
 }
