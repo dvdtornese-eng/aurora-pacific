@@ -221,7 +221,7 @@ func prova_contraerea_di_bordo() -> void:
 
 func prova_pattuglia() -> void:
 	var g: Dictionary = _gruppo("p", "a6m", "giappone", 2, [2500, 1500, 0], 180, {"tipo": "pattuglia", "centro": "qui", "raggio_m": 2500, "ingaggia_m": 0}, {"velocita": 95})
-	var b: Battaglia = _apri(_missione([g], {"punti": {"qui": [0, 0, 0]}}))
+	var b: Battaglia = _senza_duello(_apri(_missione([g], {"punti": {"qui": [0, 0, 0]}})))
 	b.giocatore.metti(Vector3(0.0, 4000.0, 15000.0), Vector3.FORWARD, 80.0)
 	_vola(b, 60.0)
 	var fuori: float = 0.0
@@ -234,7 +234,7 @@ func prova_pattuglia() -> void:
 	uguale(b.primo_di(&"p").intento.nota, &"in pattuglia", "senza badare a nessuno")
 	# con una distanza d'ingaggio attacca chi entra
 	g["compito"]["ingaggia_m"] = 4000
-	b = _apri(_missione([g], {"punti": {"qui": [0, 0, 0]}}))
+	b = _senza_duello(_apri(_missione([g], {"punti": {"qui": [0, 0, 0]}})))
 	b.giocatore.metti(Vector3(0.0, 1800.0, 9000.0), Vector3.FORWARD, 80.0)
 	_vola(b, 15.0)
 	uguale(b.gruppi[&"p"].sq.libero[0], 0, "finché è lontano gira")
@@ -262,6 +262,7 @@ func prova_mitraglia() -> void:
 			{"bersagli": [fila.merged({"id": "a", "pos": [-3074, 667]}), fila.merged({"id": "b", "pos": [-3010, 640]})]})
 	m["ambiente"] = {"mappa": "midway", "ora": 9.0, "livello": 0.2, "foschia": 0.1, "vento": [0, 0, 0]}
 	var b: Battaglia = _apri(m)
+	b.limite_bot = false      # qui si guarda come mitragliano, non quanti ne possono distruggere
 	b.giocatore.metti(Vector3(-15000.0, 4000.0, 0.0), Vector3.FORWARD, 80.0)
 	verifica(b.installazioni[&"a"].pos.y > 0.5, "il bersaglio sta sulla sabbia")
 	var e: Array[Evento] = _vola(b, 150.0)

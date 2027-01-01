@@ -47,7 +47,7 @@ func prova_la_battaglia_libera_e_viva_per_dieci_minuti_e_non_cresce() -> void:
 	var caduti: int = conta.get(Evento.Tipo.ESPLOSIONE, 0)
 	print("  in dieci minuti: %d colpi di terra e d'aria, %d esplosioni, al massimo %s mezzi a terra, aerei e batterie" % [conta.get(Evento.Tipo.SPARO, 0), caduti, massimo])
 	verifica(mosso > 100.0, "si muovono (%d m in 30 s)" % int(mosso))
-	verifica(caduti > 15, "si distruggono a vicenda (%d esplosioni)" % caduti)
+	verifica(caduti >= 3, "si distruggono a vicenda, al massimo uno su tre: il resto è di chi gioca (%d esplosioni)" % caduti)
 	uguale(_a_terra(b), 0, "nessuno è finito in mare")
 	for id: StringName in [&"presidio", &"sbarco_carri", &"cannoni_isola"]:
 		verifica(b.schiera.vivi(b, id) >= 1, "%s: dopo dieci minuti c'è ancora (rinascono)" % id)

@@ -1305,7 +1305,7 @@ func _nave_presa(n: Nave, quante: int, dove: Vector3, chi: int, vale: float = 1.
 			bombe = n.resiste                 # ridotta fin dove arrivano le raffiche, ne basta una
 	elif chi == giocatore.id:                # nelle missioni una bomba di chi gioca può valerne più d'una [scelta di gioco]
 		bombe *= int(regole["bombe_giocatore"])
-	if chi != giocatore.id and n.resiste > 0 and not bot_puo_finire(n):
+	if chi != giocatore.id and chi >= 0 and n.resiste > 0 and not bot_puo_finire(n):      # -1: lo ordina la missione (azione «colpisci»)
 		bombe = minf(bombe, maxf(n.resiste - 0.5 - n.bombe - n.mezze, 0.0))     # ferita quanto si vuole, ma a galla
 	var giu: bool = n.colpita(bombe, passo_n)
 	evento(Evento.Tipo.NAVE_COLPITA, dove, n.id, chi).forza = n.integrita
@@ -1858,5 +1858,5 @@ func colpisci(nome: StringName, da: int) -> void:
 		return
 	var e: Evento = evento(Evento.Tipo.SCOPPIO_BOMBA, x.pos, x.id, da)
 	e.nome = &"terra"
-	if x.colpita(da == giocatore.id or bot_puo_finire(x)):
+	if x.colpita(da == giocatore.id or da < 0 or bot_puo_finire(x)):
 		_cade(x, da)
