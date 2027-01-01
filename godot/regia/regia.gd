@@ -61,6 +61,19 @@ const TERRA_SU: float = 0.55                  ## quanta parte dell'altezza di se
 const TERRA_ENTRA: float = 1.1                ## 1/s
 const TERRA_BASSO: float = 35.0               ## m sul suolo o sul mare: sotto, col carrello fuori, si sta atterrando
 const TERRA_PIANO: float = 72.0               ## m/s
+## le figure acrobatiche: nel tonneau l'orizzonte resta fermo e gira l'aereo; negli altri rovesciamenti la camera arriva un poco dopo.
+## Numeri di Acrobazie, scritti qui perché la regia non nomina il nucleo della battaglia (prova_attesa)
+const FIGURA_BOTTE: int = 4
+const FIGURA_SEGUE: float = 3.5               ## 1/s, durante la figura
+const FIGURA_TORNA: float = 6.0               ## 1/s, dopo
+## la velocità si vede: gradi di campo in più a tutto TURBO e in meno col FRENO, e metri in più o in meno mentre accelera o frena
+const CAMPO_VELOCE: float = 5.0
+const CAMPO_LENTO: float = -1.5
+const CAMPO_FIGURA: float = 3.0
+const CAMPO_ARRIVA: float = 2.0               ## 1/s
+const SPINTA_M: float = 0.09                  ## m di distanza per m/s²
+const SPINTA_MAX: float = 1.6                 ## m
+
 const RIPOSO_RIPRESE: float = 40.0           ## secondi fra una ripresa di abbattimento e l'altra: di più stanca
 const LONTANO_RIPRESE: float = 1500.0
 
@@ -91,6 +104,11 @@ var _stretto: float = 0.0                     ## 0..1, quanto il campo è quello
 var _tiene: float = 0.0                       ## s per cui lo resta ancora
 var _allontana: PackedFloat32Array           ## _k a ogni velocità, per lo schermo e il soggetto di _k_per
 var _k_per: Vector3 = Vector3.ZERO
+var _figura: int = 0                          ## la figura acrobatica in corso
+var _raddrizza: bool = false                  ## la camera sta ancora tornando dritta dopo una figura
+var _campo_in_piu: float = 0.0                ## gradi, per la velocità e le figure
+var _spinta: float = 0.0                      ## m, per l'accelerazione
+var _vel_prima: float = -1.0
 var _passaggio: Vector3 = Vector3.INF
 var _scossa: float = 0.0
 var _scossa_mira: float = 0.0
@@ -296,7 +314,7 @@ func _camera_scelta(delta: float) -> Vector3:
 		camera.fov = campo_di(v, schermo, Impostazioni.leggi("volo/grandangolo"))
 	camera.near = VICINO_ATTACCATA if PUNTO.has(v) else VICINO
 	if v == Vista.INSEGUI:
-		camera.fov = _campo_nel_duello(camera.fov, delta)
+		camera.fov = minf(_campo_nel_duello(camera.fov, delta) + _sente_la_velocita(delta), VISTA_MAX.y)
 	if v != Vista.INSEGUI:
 		_piega = 0.0
 		_raffica = 0.0
@@ -401,8 +419,51 @@ func _metti_vista_sopra(voluta: Transform3D, campo: float, aereo: Vector3, k: fl
 func _sopra_del_volo(t: Transform3D, delta: float) -> Vector3:
 	var a: Quaternion = soggetto.assetto_volo()
 	if a.length_squared() > 0.5:
-		return a * Vector3.UP
+		return _sopra_nella_figura(-t.basis.z, a * Vector3.UP, delta)
 	return Inquadratura.sopra_del_volo(_su, -t.basis.z, t.basis.y, delta)
+
+
+## nelle figure il «sopra» della camera si porta avanti lungo la rotta invece di rotolare con l'aereo, poi torna il suo
+func _sopra_nella_figura(avanti: Vector3, vero: Vector3, delta: float) -> Vector3:
+	var io: Aereo = _il_suo_in_volo()
+	var n: Variant = io.modello.get(&"manovra") if io != null and acrobazie(Sessione.partita) and io.modello != null else 0
+	_figura = int(n) if n != null and int(n) >= FIGURA_BOTTE else 0
+	if _figura == 0 and not _raddrizza or vista != Vista.INSEGUI or delta <= 0.0:
+		_raddrizza = false
+		return vero
+	var su: Vector3 = _su - avanti * _su.dot(avanti)
+	if su.length_squared() < 1e-4:
+		return vero
+	su = su.normalized()
+	var manca: float = su.signed_angle_to(vero, avanti)
+	_raddrizza = _figura != 0 or absf(manca) > 0.02
+	if _figura == FIGURA_BOTTE or not _raddrizza:
+		return su if _raddrizza else vero
+	return su.rotated(avanti, manca * (1.0 - exp(-(FIGURA_SEGUE if _figura != 0 else FIGURA_TORNA) * delta))).normalized()
+
+
+static func acrobazie(p: Partita) -> bool:
+	var r: Variant = p.get(&"regole") if p != null else null
+	return r is Dictionary and bool((r as Dictionary).get("acrobazie", false))
+
+
+## gradi di campo in più o in meno: il TURBO allarga, il FRENO stringe di un filo, una figura allarga. E quanto l'aereo scappa avanti
+func _sente_la_velocita(delta: float) -> float:
+	var io: Aereo = _il_suo_in_volo()
+	if io == null or not acrobazie(Sessione.partita) or io.a_terra:
+		_campo_in_piu = 0.0
+		_spinta = 0.0
+		_vel_prima = -1.0
+		return 0.0
+	var v: float = io.tas
+	if _vel_prima >= 0.0 and delta > 0.0:
+		_spinta += (clampf((v - _vel_prima) / delta * SPINTA_M, -SPINTA_MAX, SPINTA_MAX) - _spinta) * (1.0 - exp(-3.0 * delta))
+	_vel_prima = v
+	var c: float = Inquadratura.CROCIERA
+	var vuole: float = clampf((v - c) / 40.0, 0.0, 1.0) * CAMPO_VELOCE + clampf((c - v) / 30.0, 0.0, 1.0) * CAMPO_LENTO
+	vuole += CAMPO_FIGURA if _figura != 0 else 0.0
+	_campo_in_piu += (vuole - _campo_in_piu) * (1.0 - exp(-CAMPO_ARRIVA * delta))
+	return _campo_in_piu
 
 
 ## il campo di una vista su uno schermo di questa forma; `scelto` è il grandangolo di chi gioca e vale solo da dietro
@@ -434,7 +495,7 @@ func _da_dietro(t: Transform3D, delta: float) -> void:
 		_allontana = Inquadratura.per_velocita(soggetto.misure(), CAMPO_MISURA, schermo / TemaUI.punto(get_viewport()), soggetto.centro())
 		_k_per = per
 	_k = Inquadratura.quanto_a(_allontana, vel)
-	var lontana: float = Inquadratura.distanza(vel) * _k
+	var lontana: float = Inquadratura.distanza(vel) * _k + _spinta
 	var su: float = Inquadratura.SOPRA * _k
 	var io_giu: Aereo = soggetto.mezzo as Aereo
 	var vuole: float = 1.0 if io_giu != null and al_suolo(io_giu, io_giu.pos.y - _suolo_vero(io_giu.pos)) else 0.0
