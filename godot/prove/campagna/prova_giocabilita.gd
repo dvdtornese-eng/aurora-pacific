@@ -1,5 +1,5 @@
 extends Prova
-## Davide, 29/12: la giocabilità della Battaglia aperta vale in tutta la campagna, in tutte le 80 missioni. In quindici è regolata (le «regole»
+## La giocabilità della Battaglia aperta vale in tutta la campagna, in tutte le 80 missioni. In quindici è regolata (le «regole»
 ## della missione): duello con un solo caccia che ti sta addosso, navi di scena che prendono i colpi di una volta.
 ## Qui sta l'elenco, perché nessuna cambi senza accorgersene.
 
