@@ -11,6 +11,7 @@ render_mode unshaded, blend_add, depth_draw_never, cull_disabled, skip_vertex_tr
 #include "res://comune/aria.gdshaderinc"
 #include "res://effetti/uscita.gdshaderinc"
 
+const float ALONE_SCARICO = 2.6;      // il quadro di uno scarico è tante volte più largo della fiammella: ci sta il suo chiarore
 const float FASCIO = 0.0115;      // quanto si apre un proiettore, per parte (rad)
 const mat2 GIRO_A = mat2(vec2(0.80, 0.60), vec2(-0.60, 0.80)), GIRO_B = mat2(vec2(0.34, 0.94), vec2(-0.94, 0.34));   // le scaglie: due grane storte, se no sull'acqua si vedono i quadretti
 const float SPALLA = 0.2, TETTO = 0.45;      // il riflesso di uno scoppio: fin qui com'è, poi si arrotonda e non brucia mai a bianco pieno
@@ -83,11 +84,12 @@ void vertex() {
 		vec3 lato = cross(asse, normalize(-qui));
 		float fianco = length(lato);
 		lato = fianco > 1e-3 ? lato / fianco : vec3(1.0, 0.0, 0.0);
-		posto = qui + lato * (m.x * r) + (tipo == 2 ? asse * (m.y * r) : vec3(0.0));
+		float largo_q = tipo == 2 ? ALONE_SCARICO : 1.0;
+		posto = qui + lato * (m.x * r * largo_q) + (tipo == 2 ? asse * (m.y * r) : vec3(0.0));
 		// da dietro la fiammella punta verso chi guarda e il quadro sarebbe di taglio, cioè niente: lì diventa un tondo
 		float di_punta = tipo == 2 ? 1.0 - smoothstep(0.15, 0.6, fianco) : 0.0;
 		posto += cross(lato, normalize(-qui)) * (m.y * r * di_punta);
-		q = vec4(m.x, m.y * 0.5 + 0.5, (m.y * 0.5 + 0.5) * lunga, tipo == 2 ? di_punta : 1.0);
+		q = vec4(m.x * largo_q, m.y * 0.5 + 0.5, (m.y * 0.5 + 0.5) * lunga, tipo == 2 ? di_punta : 1.0);
 		lontano = p + v * (m.y * 0.5 + 0.5) * 0.4;
 	}
 	cosa = vec4(float(tipo), raggio, forza, seme);
@@ -151,7 +153,8 @@ void fragment() {
 		float giro = q.x * q.x + (lungo * 2.0 - 1.0) * (lungo * 2.0 - 1.0);
 		corpo = mix(corpo, exp(-3.5 * giro) * (1.0 - smoothstep(0.7, 1.0, giro)), q.w);
 		vec3 azzurra = mix(vec3(0.55, 0.70, 1.25), vec3(0.16, 0.42, 1.15), q.w);
-		luce *= corpo * mix(azzurra, vec3(1.25, 0.55, 0.18), smoothstep(0.1, 0.55, lungo) * (1.0 - q.w));
+		float attorno = exp(-q.x * q.x * 0.6 - (lungo - 0.3) * (lungo - 0.3) * 14.0) * (1.0 - smoothstep(1.6, ALONE_SCARICO, abs(q.x))) * smoothstep(0.0, 0.2, lungo) * (1.0 - smoothstep(0.8, 1.0, lungo)) * 0.16;
+		luce *= corpo * mix(azzurra, vec3(1.25, 0.55, 0.18), smoothstep(0.1, 0.55, lungo) * (1.0 - q.w)) + vec3(1.25, 0.55, 0.18) * attorno;
 	} else {
 		// lo sguardo passa a `lontano` metri dall'asse, all'altezza `s`: la luce lì è quella della lampada sparsa su un cerchio più
 		// grande, per il tratto di fascio che si attraversa. Vale anche per chi ci sta dentro, che vede un velo e non una parete

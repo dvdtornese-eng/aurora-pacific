@@ -36,6 +36,6 @@ void fragment() {
 	float n = texture(rumore, bioccoli).r - 0.5;
 	// un poco più chiaro al centro, come guardando nella nebbia
 	float fin_qui = coperto.y - quanto * ultimo * 0.08 * distance(SCREEN_UV, vec2(0.5));
-	ALBEDO = al_motore(tinta * (1.0 + n * 0.5));
+	ALBEDO = al_motore(gradazione(tinta * (1.0 + n * 0.5)));
 	ALPHA = clamp((fin_qui - coperto.x) / (1.0 - coperto.x), 0.0, 1.0);
 }
