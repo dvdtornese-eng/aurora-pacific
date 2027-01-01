@@ -280,6 +280,7 @@ func prova_condizioni_a_tempo() -> void:
 			{"id": "visto", "se": {"tipo": "tutte", "di": [{"tipo": "osservato", "cosa": "davanti", "entro_m": 6000, "secondi": 3}]}, "allora": []},
 			{"id": "non_visto", "se": {"tipo": "osservato", "cosa": "dietro", "entro_m": 9000, "secondi": 3}, "allora": []}]})
 	var b: Battaglia = _apri(m)
+	_senza_duello(b)          # si guarda la condizione della missione: nel duello chi è in coda non ci resta quattro secondi di fila
 	_vola(b, 2.0)
 	verifica(not b.storia.scattati.has("coda"), "due secondi in coda non bastano")
 	_vola(b, 6.0)
