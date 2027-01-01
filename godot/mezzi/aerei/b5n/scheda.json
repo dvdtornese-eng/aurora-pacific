@@ -1,5 +1,6 @@
 {
  "id": "b5n",
+ "rivestito": true,
  "categoria": "aereo",
  "nome": "Nakajima B5N2 modello 12 «Kate»",
  "versione": 2,
@@ -174,6 +175,10 @@
   "REAR GUN"
  ],
  "torrette_occhi": [
-  null
+  [
+   0.14,
+   0.25,
+   -0.04
+  ]
  ]
 }

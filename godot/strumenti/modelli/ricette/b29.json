@@ -1,5 +1,33 @@
 {
  "id": "b29",
+ "ritocchi_pelle": [
+  {
+   "_": "la paratia dietro i piloti era nera: voltandosi dalla cabina non si vedeva altro. Verde zinco, liscia",
+   "scatola": [
+    [
+     -1.45,
+     1.45
+    ],
+    [
+     -1.5,
+     1.4
+    ],
+    [
+     -7.9,
+     -7.76
+    ]
+   ],
+   "verso": [
+    0,
+    0,
+    -1
+   ],
+   "fai": "vernicia",
+   "colore": "#6E7856",
+   "ruvido": 0.8,
+   "rilievo": false
+  }
+ ],
  "nome": "Boeing B-29 Superfortress",
  "origine": {
   "file": "boeing-b-29-superfortress_aperto.glb",
@@ -1170,9 +1198,68 @@
    "dentro": 0.012,
    "triangoli": 5000
   },
-  {"gruppo": "particolari", "nota": "i telai del muso di vetro, da dentro", "scatola": [[0, 1.5], [-1.6, 1.5], [-10.43, -9.5]], "colore": "#4A5140", "dentro": 0.006, "triangoli": 1900},
-  {"gruppo": "anello_muso", "scatola": [[0, 1.5], [-1.6, 1.5], [-10.43, -9.5]], "colore": "#4A5140", "dentro": 0.006, "triangoli": 1200},
-  {"gruppo": "fusoliera", "nota": "attorno ai piloti, senza asse: ciò che la prima passata lascia", "scatola": [[0, 1.5], [-1.6, 1.5], [-10.43, -8.2]], "colore": "#5E6B4A", "dentro": 0.006, "triangoli": 3600},
+  {
+   "gruppo": "particolari",
+   "nota": "i telai del muso di vetro, da dentro",
+   "scatola": [
+    [
+     0,
+     1.5
+    ],
+    [
+     -1.6,
+     1.5
+    ],
+    [
+     -10.43,
+     -9.5
+    ]
+   ],
+   "colore": "#4A5140",
+   "dentro": 0.006,
+   "triangoli": 1900
+  },
+  {
+   "gruppo": "anello_muso",
+   "scatola": [
+    [
+     0,
+     1.5
+    ],
+    [
+     -1.6,
+     1.5
+    ],
+    [
+     -10.43,
+     -9.5
+    ]
+   ],
+   "colore": "#4A5140",
+   "dentro": 0.006,
+   "triangoli": 1200
+  },
+  {
+   "gruppo": "fusoliera",
+   "nota": "attorno ai piloti, senza asse: ciò che la prima passata lascia",
+   "scatola": [
+    [
+     0,
+     1.5
+    ],
+    [
+     -1.6,
+     1.5
+    ],
+    [
+     -10.43,
+     -8.2
+    ]
+   ],
+   "colore": "#5E6B4A",
+   "dentro": 0.006,
+   "triangoli": 3600
+  },
   {
    "gruppo": "gondole",
    "nota": "la bocca d'uscita sopra l'ala: senza, ci si vedeva attraverso",
@@ -1605,7 +1692,26 @@
    ]
   }
  ],
- "cruscotto": {"disegno": "usa", "scatola": [[-0.82, 0.44], [-0.3, 0.62], [-9.43, -9.22]], "centro": -0.3, "alto": 0.6, "largo": 1.1},
+ "cruscotto": {
+  "disegno": "usa",
+  "scatola": [
+   [
+    -0.82,
+    0.44
+   ],
+   [
+    -0.3,
+    0.62
+   ],
+   [
+    -9.43,
+    -9.22
+   ]
+  ],
+  "centro": -0.3,
+  "alto": 0.6,
+  "largo": 1.1
+ },
  "luce_cabina": {
   "centro": [
    0,
@@ -2264,11 +2370,41 @@
   "elica_raggio": 2.52,
   "elica_pale": 4,
   "punti": {
-  "occhi": [[-0.3, 0.775, -8.62]],
-  "coda": [[0.0, 6.9, 17.28]],
-  "muso": [[0.0, 2.5, -3.46]],
-  "ala": [[13.99, 2.17, 1.42]],
-  "dorso": [[0.0, 3.26, 5.99]],
+   "occhi": [
+    [
+     -0.3,
+     0.775,
+     -8.62
+    ]
+   ],
+   "coda": [
+    [
+     0.0,
+     6.9,
+     17.28
+    ]
+   ],
+   "muso": [
+    [
+     0.0,
+     2.5,
+     -3.46
+    ]
+   ],
+   "ala": [
+    [
+     13.99,
+     2.17,
+     1.42
+    ]
+   ],
+   "dorso": [
+    [
+     0.0,
+     3.26,
+     5.99
+    ]
+   ],
    "torrette": [
     [
      0,
@@ -2352,5 +2488,111 @@
    "misure": "Apertura 141 piedi e 3 pollici, lunghezza 99 piedi: museo dell'USAF e l'originale",
    "livrea": "Segni della 73ª squadra: Wikipedia «USAAF unit identification aircraft markings» e cooksontributeb29.com. Il giorno esatto del passaggio alla lettera grande, in aprile 1945, è [DA VERIFICARE]"
   }
+ },
+ "rivesti": {
+  "tinta": [
+   1.04,
+   1.0,
+   0.93
+  ],
+  "mezza": 1.48,
+  "alta": 1.75,
+  "coda_z": 10.0,
+  "asse": [
+   [
+    -10.8,
+    -0.2
+   ],
+   [
+    -7,
+    0.05
+   ],
+   [
+    4,
+    0.05
+   ],
+   [
+    9.7,
+    0.35
+   ],
+   [
+    14,
+    0.7
+   ],
+   [
+    19.7,
+    1.2
+   ]
+  ],
+  "ordinate": 1.5,
+  "correnti": 14,
+  "gondole": [
+   {
+    "x": 4.27,
+    "y": 0.22,
+    "raggio": 1.15,
+    "z": [
+     -4.6,
+     2.5
+    ]
+   },
+   {
+    "x": 9.42,
+    "y": 0.64,
+    "raggio": 1.1,
+    "z": [
+     -4.3,
+     2.2
+    ]
+   }
+  ],
+  "centine": 1.35,
+  "corde": [
+   0.12,
+   0.3,
+   0.56,
+   0.74
+  ],
+  "tela": [
+   "Alettone",
+   "Equilibratore",
+   "Timone"
+  ],
+  "non_vernice": [
+   "#43474A",
+   "#15171A"
+  ],
+  "tono": 0.8,
+  "giunto": 0.55,
+  "sole": 0.25,
+  "sporco": 0.3,
+  "consumo": 0.0,
+  "metallo_nudo": 0.8,
+  "fumo": [
+   {
+    "da": [
+     4.27,
+     -0.6,
+     -0.9
+    ],
+    "lungo": 4.5,
+    "largo": 0.4,
+    "forza": 0.55,
+    "sotto": true,
+    "spesso": 0.9
+   },
+   {
+    "da": [
+     9.42,
+     -0.2,
+     -0.5
+    ],
+    "lungo": 4.5,
+    "largo": 0.4,
+    "forza": 0.55,
+    "sotto": true,
+    "spesso": 0.9
+   }
+  ]
  }
 }

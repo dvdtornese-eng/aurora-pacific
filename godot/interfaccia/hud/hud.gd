@@ -54,6 +54,9 @@ const PULSANTI: Dictionary[StringName, Array] = {
 	&"bersaglio": ["", 50.0, 10, TemaUI.CREMA],    ## tenuto, guarda il nemico agganciato; con un gregario il tocco breve dà l'ordine
 }
 
+var _telefono: bool = false            ## lato corto sotto i 500 punti
+var _senza_fuoco: bool = false         ## il tasto FIRE è nascosto: si spara da sé
+
 ## per le prove e le foto, che non hanno uno schermo vero: unità per punto, margini (alto, destra, basso, sinistra in
 ## punti) e schermo a tocco (1 sì, 0 no). 0, [] e -1 = si legge il sistema
 static var punto_prova: float = 0.0
@@ -245,6 +248,7 @@ func disponi() -> void:
 	var alto: float = maxf(10.0, m[0])
 	area = Rect2(sinistra, alto, dim.x - sinistra - maxf(14.0, m[1]), dim.y - alto - maxf(12.0, m[2]))
 	var telefono: bool = minf(dim.x, dim.y) < 500.0
+	_telefono = telefono
 	var stretto: bool = telefono and dim.y > dim.x
 	var a_tocco: bool = schermo_a_tocco()
 	# da mancini, col tocco, tutto sta allo specchio
@@ -258,6 +262,8 @@ func disponi() -> void:
 	_posto(caduta, Rect2(Vector2.ZERO, dim))
 	_posto(segni_viste, Rect2(Vector2.ZERO, dim))
 	segni.pochi = a_tocco
+	var taglia: int = 0 if telefono else (1 if a_tocco else 2)     # telefono, tablet, computer
+	segni.taglia = taglia
 	stick.k = k
 	stick.size = Vector2(128, 128) * k
 
@@ -272,6 +278,10 @@ func disponi() -> void:
 	# sul telefono di lato fra FIRE e la carta ingrandita c'è poco: ci sta solo un poco più in là
 	if telefono and not stretto:
 		posti[&"bersaglio"] = Vector2(50, 93)
+	if _senza_fuoco:                                # senza FIRE il pollice trova BOOST nell'angolo, il freno di fianco e l'occhio sopra
+		posti[&"turbo"] = Vector2(0, 0)
+		posti[&"freno"] = Vector2(92, 4)
+		posti[&"bersaglio"] = Vector2(11, 90)
 	if (pulsanti[&"posto"] as Control).visible:     # grandi aerei: il tasto del posto sta lì, quello del bersaglio si scosta
 		posti[&"bersaglio"] = Vector2(85, 141)
 	for nome: StringName in posti:
@@ -283,7 +293,7 @@ func disponi() -> void:
 
 	# la carta coi tre quadranti attaccati. Col tocco sta in alto, dalla parte dove il pollice che vola non arriva: sotto la leva
 	# virtuale sparirebbe (22/12: anche sui tablet). Senza tocco, in basso a sinistra come sul cruscotto
-	var raggi: Vector2 = (RAGGI_APERTA if aperta and dim.x >= 340.0 else RAGGI)[0 if telefono else (1 if a_tocco else 2)]
+	var raggi: Vector2 = (RAGGI_APERTA if aperta and dim.x >= 340.0 else RAGGI)[taglia]
 	_base_carta = raggi
 	var pausa_sopra: bool = stretto or not a_tocco
 	if grande:
@@ -298,6 +308,14 @@ func disponi() -> void:
 		var d: float = PULSANTI[&"posto"][1]
 		_posto(del_posto, Rect2(dx - 192.0 - d, giu - base - 134.0 - d - 4.0, d, d), mancino)
 	_posto(pulsanti[&"pausa"], Rect2(dx - 44.0 if pausa_sopra else dx - lato - 52.0, alto_a, 44, 44), mancino)
+	# se con la carta grande un tasto resta lo stesso sotto i quadranti, va in colonna sotto la pausa: lì non c'è niente
+	if not pausa_sopra:
+		var alto_t: float = alto_a + 52.0
+		for nome: StringName in [&"posto", &"bersaglio"]:
+			if _sotto_gli_strumenti(pulsanti[nome]):
+				var d: float = PULSANTI[nome][1]
+				_posto(pulsanti[nome], Rect2(dx - lato - 30.0 - d / 2.0, alto_t, d, d), mancino)
+				alto_t += d + 8.0
 
 	# nell'altro angolo in alto l'obiettivo, e i danni quando ce ne sono
 	contatori.solo_uno = a_tocco
@@ -331,6 +349,14 @@ func disponi() -> void:
 	_disegna_tela()
 
 
+## tasti e quadranti sono tondi: coperto vuol dire che i due cerchi si toccano
+func _sotto_gli_strumenti(c: Control) -> bool:
+	var suo: Rect2 = c.get_meta(&"posto")
+	return [kmh, motore, quota, carta].any(func(s: Control) -> bool:
+			var r: Rect2 = s.get_meta(&"posto")
+			return r.get_center().distance_to(suo.get_center()) < (r.size.x + suo.size.x) / 2.0)
+
+
 ## il tasto con l'occhio c'è quando c'è qualcuno da guardare
 func _tasto_del_bersaglio(p: Partita, si: bool) -> void:
 	if _giro % 15 == 0 or not si:
@@ -349,7 +375,7 @@ func _colonna() -> void:
 		y += guida.altezza() + 6.0
 	# stretta, le serve qualche riga in più per la stessa frase
 	var alta_radio: float = Radio.ALTA * (1.5 if _largo_radio < _largo_colonna else 1.0)
-	_posto(radio, Rect2(sx, y, _largo_radio, alta_radio), _colonna_specchiata)
+	_posto(radio, Rect2(sx, y, _largo_radio + Radio.BORDO * 2.0, alta_radio), _colonna_specchiata)
 	var dim: Vector2 = size / k
 	if minf(dim.x, dim.y) < 500.0 and dim.y > dim.x:
 		_posto(spia, Rect2(sx, y + alta_radio + 6.0, minf(160.0, _largo_radio), 26), _colonna_specchiata)
@@ -648,9 +674,18 @@ func _guida(p: Partita, senza_carico: bool, in_alto: String, delta: float) -> vo
 		_passo = PassoVolo.ora(p, _dati, obiettivi, segni.obiettivi, senza_carico, _passo)
 	var senza_fine: Infinita = (p as Battaglia).infinita if p is Battaglia else null
 	var altrui: Callable = Callable() if senza_fine == null else func(id: String) -> bool: return not senza_fine.tuo(id, p.secondi())
-	if guida.metti(_passo, obiettivi.stati, delta, _dati, altrui):
+	var passo: Dictionary = _atterraggio(p as Battaglia)
+	if guida.metti(_passo if passo.is_empty() else passo, obiettivi.stati, delta, _dati, altrui):
 		_colonna()
 		_sporco = true
+
+
+## l'atterraggio lo sta facendo il secondo pilota: la riga in alto lo dice, e come riprendersi l'aereo
+static func _atterraggio(b: Battaglia) -> Dictionary:
+	if b == null or not b.comandi_facili or b.secondo.pista == null or b.secondo.fase not in [Secondo.Fase.GIRO, Secondo.Fase.FINALE]:
+		return {}
+	return {"id": "atterraggio", "azione": &"atterra", "quanti": 0, "lettera": "",
+		"distanza": Compiti.piano(b.giocatore.pos, b.secondo.pista.punto(0.0, 0.0)), "testo": Traduzioni.t("Hands off the stick, I'm landing you. BOOST takes over.")}
 
 
 func _contatori(p: Partita, io: Aereo, rimasto: int, quadro: Array) -> void:
@@ -722,7 +757,13 @@ func _pulsanti_di_volo(io: Aereo, vola: bool, rimasto: int) -> void:
 		pulsanti[&"posto"].metti_testo(NOMI_POSTI.get(posto.nome, "GUNS") if posto != null else "GUNS")
 	_mostra(pulsanti[&"turbo"], si and posto == null)
 	# un aereo da ricognizione senza armi non ha niente da premere (op5-s2)
-	_mostra(pulsanti[&"fuoco"], si and (armato(io) if posto == null else posto.torretta >= 0))
+	# sul telefono, se si spara da sé, il tasto FIRE non serve: al suo posto va BOOST
+	var solo_auto: bool = si and posto == null and b != null and b.comandi_facili and _telefono and comandi != null and comandi.a_dito() \
+			and bool(Impostazioni.leggi("comandi/fuoco_automatico"))
+	if solo_auto != _senza_fuoco:
+		_senza_fuoco = solo_auto
+		disponi()
+	_mostra(pulsanti[&"fuoco"], si and not solo_auto and (armato(io) if posto == null else posto.torretta >= 0))
 	if si:
 		# si accende anche quando spara da sé
 		pulsanti[&"fuoco"].metti_a_segno(io.comandi.fuoco if posto == null else b.postazioni.sparando)

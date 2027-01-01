@@ -128,6 +128,17 @@ if (!js.includes(copia)) { console.error('index.js di Godot è cambiato: non tro
 fs.writeFileSync(path.join(IN, 'motore.js'), js.replace(copia, 'buffer?FS.writeFile(path,new Uint8Array(buffer),{canOwn:true}):FS.unlink(path)'));
 for (const f of ['programmi.js', 'pagina.js', 'pagina.css', 'app.webmanifest', 'icona.png']) fs.copyFileSync(path.join(QUI, f), path.join(IN, f));
 let html = fs.readFileSync(path.join(QUI, 'pagina.html'), 'utf8');
+// il carattere del menu (un peso per famiglia, sottoinsieme latino): accanto alla pagina, con l'impronta nel nome. Copie di quelli del tema
+// (interfaccia/tema/font), tenute qui perché chi prova e carica la pagina scarica solo strumenti/; prova-pagina.mjs controlla che siano uguali
+let css = fs.readFileSync(path.join(IN, 'pagina.css'), 'utf8');
+for (const [nome, file] of [['barlow-condensed', 'barlow-condensed-latin-900-italic.woff2'], ['barlow-semi-condensed', 'barlow-semi-condensed-latin-600-normal.woff2']]) {
+  const b = fs.readFileSync(path.join(QUI, 'font', file)), n = `${nome}-${impronta(b)}.woff2`;
+  fs.writeFileSync(path.join(IN, n), b);
+  for (const t of [css, html]) if (!t.includes(`"${nome}.woff2"`)) throw new Error('pagina.css e pagina.html devono nominare ' + nome + '.woff2');
+  css = css.replaceAll(`"${nome}.woff2"`, `"${n}"`);
+  html = html.replaceAll(`"${nome}.woff2"`, `"${n}"`);
+}
+fs.writeFileSync(path.join(IN, 'pagina.css'), css);
 const metti = (vecchio, nuovo) => { if (!html.includes(vecchio)) throw new Error('pagina.html: manca ' + vecchio); html = html.replace(vecchio, () => nuovo); };
 metti('id="configurazione">{}<', `id="configurazione">${JSON.stringify(config).replaceAll('<', '\\u003c')}<`);
 // L'impronta sta nel nome, non dopo un «?»: un file nuovo si carica prima che la pagina nuova lo nomini. Col nome fisso chi apriva durante

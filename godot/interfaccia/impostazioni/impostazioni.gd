@@ -149,7 +149,7 @@ func impagina() -> void:
 		b.clip_text = true
 		KitMenu.vesti(b, p)
 		b.custom_minimum_size = Vector2(largo_tasto, 44.0 * p)
-		KitMenu.adatta(b, Traduzioni.t(sch[1]), TemaUI.voci(), 18.0, largo_tasto - 22.0 * p, p)
+		KitMenu.adatta(b, Traduzioni.t(sch[1]), TemaUI.forte(), 19.0, largo_tasto - 22.0 * p, p)
 		b.pressed.connect(apri_scheda.bind(sch[0]))
 		griglia.add_child(b)
 		tasti_schede[sch[0]] = b
@@ -172,7 +172,7 @@ func impagina() -> void:
 	tasto_chiudi.position = Vector2(carta.end.x - 52.0 * p, carta.position.y + 3.0 * p)
 	_titolo.position = Vector2(x_titolo, carta.position.y + 4.0 * p)
 	var largo_titolo: float = tasto_chiudi.position.x - x_titolo - 8.0 * p
-	KitMenu.adatta(_titolo, Traduzioni.t("SETTINGS"), TemaUI.voci(), 24.0, largo_titolo, p)
+	KitMenu.adatta(_titolo, Traduzioni.t("SETTINGS"), TemaUI.azione(), 30.0, largo_titolo, p)
 	_titolo.size = Vector2(largo_titolo, 48.0 * p)
 	_riempi()
 	if not fuoco_nome.is_empty():
@@ -260,11 +260,12 @@ func _volo(c: VBoxContainer, p: float) -> void:
 		modelli.append([Traduzioni.t("Custom"), "personalizzata"])
 	c.add_child(_scelte(Traduzioni.t("FLIGHT MODEL"), "volo/profilo", modelli, p))
 	c.add_child(_scelte(Traduzioni.t("DIFFICULTY"), "gioco/difficolta", [[Traduzioni.t("Easy"), "facile"], [Traduzioni.t("Medium"), "medio"], [Traduzioni.t("Hard"), "difficile"]], p))
+	c.add_child(_si_no(Traduzioni.t("Enemy damage"), "gioco/danni_nemici", p))
 
 	c.add_child(_si_no(Traduzioni.t("Kill cam"), "gioco/riprese", p))
-	var largo: VBoxContainer = RigheMenu.cursore(Traduzioni.t("Wide angle (view from behind)"), Impostazioni.leggi("volo/grandangolo"),
-			Regia.GRANDANGOLO_MIN, Regia.GRANDANGOLO_MAX, 1.0, func(x: float) -> void: Impostazioni.scrivi("volo/grandangolo", x), p, true)
-	largo.set_meta(&"voce", "volo/grandangolo")
+	var largo: VBoxContainer = RigheMenu.cursore(Traduzioni.t("Wide angle (view from behind)"), Impostazioni.leggi("volo/vista"),
+			Regia.VISTA_MIN.x, Regia.VISTA_MAX.x, 1.0, func(x: float) -> void: Impostazioni.scrivi("volo/vista", x), p, true)
+	largo.set_meta(&"voce", "volo/vista")
 	c.add_child(largo)
 
 
@@ -283,8 +284,10 @@ func _grafica(c: VBoxContainer, p: float) -> void:
 	if PaginaWeb.schermo_intero_possibile():
 		c.add_child(RigheMenu.gruppo(Traduzioni.t("Full screen"), [[Traduzioni.t("No"), false], [Traduzioni.t("Yes"), true]],
 			PaginaWeb.a_schermo_intero(), PaginaWeb.schermo_intero, p))
-	c.add_child(_scelte(Traduzioni.t("Graphics quality"), "grafica/profilo", [[Traduzioni.t("Auto"), "auto"], [Traduzioni.t("Ultra"), "ultra"],
-		[Traduzioni.t("High"), "high"], [Traduzioni.t("Medium"), "medium"], [Traduzioni.t("Low"), "low"], [Traduzioni.t("Mobile"), "mobile"]], p))
+	var livelli: Array = [[Traduzioni.t("Auto"), "auto"], [Traduzioni.t("Ultra"), "ultra"], [Traduzioni.t("High"), "high"], [Traduzioni.t("Medium"), "medium"], [Traduzioni.t("Low"), "low"], [Traduzioni.t("Mobile"), "mobile"]]
+	if OS.has_feature("web"):      # nel browser «auto» è il livello di mezzo: vale anche per chi non ha scelto
+		livelli = [[Traduzioni.t("Performance"), "web_fluida"], [Traduzioni.t("High quality"), "auto"], [Traduzioni.t("Ultra quality"), "web_ultra"]]
+	c.add_child(_scelte(Traduzioni.t("Graphics quality"), "grafica/profilo", livelli, p))
 	c.add_child(RigheMenu.testo(Traduzioni.t("Some graphics changes apply after you restart the game."), p))
 
 

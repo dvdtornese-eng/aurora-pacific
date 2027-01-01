@@ -51,13 +51,21 @@ func prova_barre_e_bersagli_a_terra() -> void:
 		var amica: RefCounted = _del(b, AMICA)
 		verifica(amica == null or not amica.grande, "%s: le cose nostre a terra hanno la sola barra" % formato)
 		verifica(_del(b, NAVE) != null, "%s: una nave a 4,3 km ha segno e barra" % formato)
+		var taglia: int = 0 if formato.begins_with("iphone") else (1 if formato.begins_with("ipad") else 2)
+		uguale(b.hud.segni.taglia, taglia, "%s: telefono, tablet o computer" % formato)
+		var nave: RefCounted = _del(b, NAVE)
+		if nave != null:
+			var vicina: bool = nave.nave and nave.dist < Segni.NAVE_VICINA
+			uguale(b.hud.segni._dove_barra(nave, 9.0).size, (Segni.BARRA_APERTA_NAVE if vicina else Segni.BARRA_APERTA)[taglia], "%s: la barra della nave ha la misura del formato" % formato)
 		_via(b)
 		b = _banco(formato, false)
 		terra = _del(b, TERRA)
 		verifica(terra == null or not terra.grande, "%s: fuori dalla Battaglia aperta la sola barretta" % formato)
 		verifica(_del(b, NAVE) == null, "%s: e la nave a 4,3 km niente" % formato)
 		_via(b)
-	verifica(Segni.BARRA_APERTA.x >= 28.0 and Segni.BARRA_APERTA.y >= 3.0 and Segni.BARRA_APERTA_NAVE.x > Segni.BARRA_APERTA.x, "barre grandi abbastanza da vedersi")
+	uguale(Segni.BARRA_APERTA, [Vector2(20, 1), Vector2(22, 1), Vector2(26, 1)] as Array[Vector2], "barre degli aerei: telefono, tablet, computer")
+	uguale(Segni.BARRA_APERTA_NAVE, [Vector2(28, 1), Vector2(32, 1), Vector2(38, 1)] as Array[Vector2], "barre delle navi vicine")
+	uguale(Segni.BARRA_ORLO, 0.0, "una riga sola: il bordo la faceva sembrare due volte e mezzo più alta")
 
 
 ## una flotta lontana: le barre non si sovrappongono in una striscia sola, e chi è già colpito tiene la sua
@@ -85,6 +93,13 @@ func prova_barre_di_una_flotta() -> void:
 			viste.append(q)
 			colpita = colpita or s.id == 507
 		verifica(colpita, "%s: la nave già colpita tiene la sua barra" % formato)
+		if b.hud.segni.taglia > 0:
+			for i: int in b.hud.segni.quanti:
+				var s: RefCounted = b.hud.segni.segni[i]
+				if not s.scritta or s.alfa <= 0.0 or s.alfa_scritta <= 0.0 or s.specie not in [Segni.Specie.RIQUADRO, Segni.Specie.OBIETTIVO]:
+					continue
+				var t: Rect2 = Rect2(s.p.x + s.dove.x - Segni.LARGA_SCRITTA / 2.0, s.p.y + s.dove.y, Segni.LARGA_SCRITTA, s.alta)
+				verifica(not viste.any(func(o: Rect2) -> bool: return o.intersects(t)), "%s: la distanza di %d tocca una barra" % [formato, s.id])
 		_via(b)
 
 
@@ -172,6 +187,29 @@ func prova_mappa_e_pausa() -> void:
 	b.dito(0, b.centro(b.hud.carta), false)
 	verifica(b.ui.mappa == null and b.hud.grande and not radice.get_tree().paused, "fuori dalla Battaglia aperta la carta cresce come prima")
 	_via(b)
+
+
+## «Modifica la scena» sulla mappa grande: solo sul sito; il dito sul tasto porta alla Regia, altrove chiude come sempre
+func prova_modifica_la_scena_dalla_mappa() -> void:
+	for formato: String in ["iphone-in-piedi", "iphone-di-lato", "ipad-di-lato"]:
+		var b: Banco = _banco(formato)
+		b.ui.apri_mappa()
+		var m: MappaIntera = b.ui.mappa
+		verifica(not m.regia and not m.tasto().has_area(), "%s: fuori dal sito il tasto non c'è" % formato)
+		m.regia = true
+		var t: Rect2 = m.tasto()
+		verifica(m.area.encloses(t) and t.size.y >= 44.0 and m.testi_stretti().is_empty(), "%s: il tasto sta nello schermo ed è grande da toccare" % formato)
+		verifica(t.get_center().distance_to(m.sullo_schermo(m.centro)) > m.sullo_schermo(m.centro + Vector2(m.raggio, 0)).x - m.sullo_schermo(m.centro).x,
+				"%s: il tasto non copre la mappa" % formato)
+		var premuto: Array[int] = [0]
+		m.modifica.disconnect(m.modifica.get_connections()[0]["callable"])
+		m.modifica.connect(func() -> void: premuto[0] += 1)
+		_aspetta(b, 0.5)
+		b.dito(0, t.get_center(), true)
+		b.dito(0, t.get_center(), false)
+		verifica(premuto[0] == 1 and not m.in_chiusura, "%s: il dito sul tasto chiede la Regia, non chiude la mappa" % formato)
+		b.ui.chiudi_mappa()
+		_via(b)
 
 
 ## i confini sono quelli veri della battaglia: la linea sta dove l'aereo si ferma, la spia si accende prima

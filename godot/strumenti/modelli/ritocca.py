@@ -15,6 +15,12 @@ Voce «ritocchi_pelle» della ricetta (metri, sistema del gioco; valgono anche p
             "cuci"     nei «nodi» salda i bordi aperti che combaciano a meno di «presa» metri (0,0025), anche dove a un lato lungo ne
                        corrispondono tanti corti: da lontano Godot semplifica i due lati ognuno a modo suo e si apre una fessura
             "fondo"    chiude di nero un muso cavo che si vede dalla presa d'aria: tubo fra le due «sezioni» z della fusoliera, tappo dietro
+            "schiarisci" toglie le chiazze nere dell'ombra cotta: nella mappa orm l'ombra non scende sotto «minimo» (0,85)
+            "contorno" una deriva di pochi triangoli torna tonda: il bordo dei «nodi» nella «scatola», visto di fianco, segue la curva che passa per i
+                       «punti» [z, y] in giro attorno al «centro» [z, y]; «salta» [da, a] gradi (0 verso la coda, 90 in alto) lascia fermo il
+                       tratto dove entra la fusoliera. I lati lunghi del bordo si dividono, le texture restano dove sono
+            "tondo"    un'ogiva a spicchi torna rotonda: ogni triangolo dei pezzi chiusi nella «scatola» diventa una pezza curva (rotondo.py),
+                       ogni lato in «livelli» parti; la scatola è nel sistema del nodo
             "tappo"    mette un pezzo di pelle liscia dietro un buco tagliato male sotto l'ala («dentro» metri all'interno, colore preso lì intorno)
   affusola  {"z": […], "k": […]} facoltativo: stringe la scatola in x lungo z (k = 1 larga intera), come nei pezzi
   sfuma     metri di passaggio al bordo della scatola (0,03)
@@ -124,6 +130,16 @@ def vernicia(img, pos, uv, voce, tinta, glb):
     return Image.fromarray(a.astype(np.uint8)), len(r)
 
 
+def schiarisci(img, pos, uv, voce):
+    """toglie le chiazze nere dell'ombra cotta (mappa orm, canale rosso): sotto «minimo» (0,85) non scende"""
+    a = np.asarray(img).copy()
+    r, c, _ = punti(pos, uv, img.width, voce['scatola'], voce.get('verso'), voce.get('affusola'))
+    if not len(r): raise SystemExit(f'ritocca: nessun punto nella scatola {voce["scatola"]}')
+    a[r, c, 0] = np.maximum(a[r, c, 0], round(voce.get('minimo', .85) * 255))
+    allarga(a, r, c, uv)
+    return Image.fromarray(a), len(r)
+
+
 def tinta_di(voce, file):
     """il colore della voce nelle livree; nella mappa orm (ombra, ruvido, metallo) ruvido e niente metallo"""
     if file.stem.endswith('_normali'): return [128, 128, 255]
@@ -150,6 +166,84 @@ def liscia(via, nodi, angolo=35.0):
             a['POSITION'], a['NORMAL'], a['TEXCOORD_0'] = g.nuovo(tutto[:, :3], 'VEC3'), g.nuovo(tutto[:, 3:6], 'VEC3'), g.nuovo(tutto[:, 6:], 'VEC2')
             p['indices'] = g.nuovo(indici.ravel().astype(np.uint32 if len(tutto) > 65535 else np.uint16), 'SCALAR'); fatti += len(indici) // 3
     g.scrivi(via); return fatti
+
+
+def _primitive(g, nodi):
+    """(primitiva, spostamento del nodo) dei pezzi di vernice dei nodi"""
+    for n in g.j['nodes']:
+        if 'mesh' in n and n['name'].split('_')[0] in nodi:
+            for p in g.j['meshes'][n['mesh']]['primitives']:
+                if g.j['materials'][p.get('material', 0)]['name'] == 'vernice': yield p, np.array(n.get('translation', [0, 0, 0]), float)
+
+
+def _rimetti(g, p, P, N, U, t):
+    """scrive nella primitiva i vertici nuovi, una volta sola quelli uguali"""
+    N = N / (np.linalg.norm(N, axis=1)[:, None] + 1e-12); q = np.concatenate([P, N, U], 1).astype(np.float32)[t.ravel()]
+    q, i = np.unique(q, axis=0, return_inverse=True); a = p['attributes']
+    a['POSITION'], a['NORMAL'], a['TEXCOORD_0'] = g.nuovo(q[:, :3], 'VEC3'), g.nuovo(q[:, 3:6], 'VEC3'), g.nuovo(q[:, 6:], 'VEC2')
+    p['indices'] = g.nuovo(i.ravel().astype(np.uint32 if len(q) > 65535 else np.uint16), 'SCALAR')
+
+
+def contorno(via, voce, passo=8.0, fascia=.3):
+    """il bordo di una deriva sulla curva dei punti; torna di quanto si è spostato al massimo, in metri"""
+    from cruscotto import Glb
+    from scipy.interpolate import CubicSpline
+    g = Glb(via); s = np.array(voce['scatola'], float); c = np.array(voce['centro'], float); da, a = voce['salta']; massimo = 0.0
+    q = np.array(voce['punti'], float) - c; o = np.degrees(np.arctan2(q[:, 1], q[:, 0])) % 360; f = np.argsort(o); o, r = o[f], np.linalg.norm(q, axis=1)[f]
+    curva = CubicSpline(np.append(o, o[0] + 360), np.append(r, r[0]), bc_type='periodic')
+    gradi = lambda P: np.degrees(np.arctan2(P[:, 1] - c[1], P[:, 2] - c[0])) % 360
+    raggio = lambda P: np.hypot(P[:, 1] - c[1], P[:, 2] - c[0])
+    mio = lambda P, t: ((P[t] >= s[:, 0]) & (P[t] <= s[:, 1])).all((1, 2))
+    pezzi = [(p, d, g.dati[p['attributes']['POSITION']].astype(float) + d, g.dati[p['indices']].reshape(-1, 3).astype(int)) for p, d in _primitive(g, voce['nodi'])]
+    orli = np.zeros((len(pezzi), 720)); u = np.linspace(0, 1, 65)[:, None, None]
+    for o, (_, _, P, t) in zip(orli, pezzi):
+        k = t[mio(P, t)]; e = np.concatenate([k[:, [0, 1]], k[:, [1, 2]], k[:, [2, 0]]]); e = (P[e[:, 0]] * (1 - u) + P[e[:, 1]] * u).reshape(-1, 3)
+        np.maximum.at(o, (gradi(e) * 2).astype(int) % 720, raggio(e))
+    orli = np.where(orli > orli.max(0) * .93, orli, orli.max(0))        # la cerniera del timone sta molto più in dentro del bordo vero: non è un bordo
+    fermo = lambda P: np.clip(np.minimum((da - gradi(P)) % 360, (gradi(P) - a) % 360) / 6, 0, 1) * (((gradi(P) - da) % 360) > (a - da) % 360)
+    for ora, (p, d, P, t) in zip(orli, pezzi):
+        if not mio(P, t).any(): continue
+        pieni = np.flatnonzero(ora > curva(np.arange(720) / 2 + .25) * .85); com_e = lambda P: np.interp(gradi(P) * 2, pieni + .5, ora[pieni], period=720)      # dove c'è la fessura della cerniera il bordo si legge ai lati
+        N, U = (g.dati[p['attributes'][k]].astype(float) for k in ('NORMAL', 'TEXCOORD_0'))
+        while True:                                          # i lati lunghi del bordo in due, finché servono
+            dentro = np.zeros(len(P), bool); dentro[t[mio(P, t)]] = True; orlo = dentro & (raggio(P) > com_e(P) * .93) & (fermo(P) > 0); g0 = gradi(P)
+            lati = t[:, [[0, 1], [1, 2], [2, 0]]]; largo = np.abs((g0[lati[..., 0]] - g0[lati[..., 1]] + 180) % 360 - 180)
+            tocca = orlo[lati].all(2) & (largo > passo)
+            if not tocca.any(): break
+            coppie, dove = np.unique(np.sort(lati[tocca], 1), axis=0, return_inverse=True); m = np.full(tocca.shape, -1); m[tocca] = len(P) + dove.ravel()
+            P, N, U = (np.concatenate([x, (x[coppie[:, 0]] + x[coppie[:, 1]]) / 2]) for x in (P, N, U)); nuovi = [t[~tocca.any(1)]]
+            for x, y in zip(t[tocca.any(1)], m[tocca.any(1)]):
+                giro = [w for i in range(3) for w in ((x[i], y[i]) if y[i] >= 0 else (x[i],))]; i = next(i for i in range(3) if y[i] >= 0)
+                j = giro.index(y[i]); giro = giro[j:] + giro[:j]; nuovi.append(np.array([[giro[0], giro[h], giro[h + 1]] for h in range(1, len(giro) - 1)]))
+            t = np.concatenate(nuovi)
+        r = raggio(P); ora_r = com_e(P); k = (curva(gradi(P)) / ora_r - 1) * np.clip((r / ora_r - 1 + fascia) / fascia, 0, 1) ** 2 * fermo(P) * dentro
+        massimo = max(massimo, np.abs(k * r).max()); P[:, 1] += (P[:, 1] - c[1]) * k; P[:, 2] += (P[:, 2] - c[0]) * k
+        _rimetti(g, p, P - d, N, U, t)
+    g.scrivi(via); return massimo
+
+
+def tondo(via, voce):
+    """le pezze curve di rotondo.py sui pezzi chiusi nella scatola; torna di quanto sporgono al massimo, in metri"""
+    import bpy
+    from cruscotto import Glb
+    from rotondo import arrotonda
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    g = Glb(via); s = np.array(voce['scatola'], float); massimo = 0.0
+    for p, _ in list(_primitive(g, voce['nodi'])):
+        at = p['attributes']; P, N, U = (g.dati[at[k]].astype(float) for k in ('POSITION', 'NORMAL', 'TEXCOORD_0')); t = g.dati[p['indices']].reshape(-1, 3).astype(int)
+        _, w = np.unique(np.round(P, 4), axis=0, return_inverse=True); w = w.ravel(); q = w[t]
+        _, pezzo = connected_components(coo_matrix((np.ones(2 * len(q)), (q[:, :2].ravel(), q[:, 1:].ravel())), shape=(w.max() + 1,) * 2), False)
+        fuori = np.unique(pezzo[w[((P < s[:, 0]) | (P > s[:, 1])).any(1)]]); suoi = ~np.isin(pezzo[q[:, 0]], fuori)
+        if not suoi.any(): continue
+        k = t[suoi]; m = bpy.data.meshes.new('t'); m.from_pydata(P[k.ravel()].tolist(), [], np.arange(k.size).reshape(-1, 3).tolist())
+        m.uv_layers.new(name='uv').data.foreach_set('uv', U[k.ravel()].ravel()); m.normals_split_custom_set(N[k.ravel()].tolist()); o = bpy.data.objects.new('t', m)
+        massimo = max(massimo, arrotonda(o, voce.get('livelli', 3), voce.get('fino', .03))); m = o.data
+        n = len(m.loops); vi = np.empty(n, int); m.loops.foreach_get('vertex_index', vi); co = np.empty(len(m.vertices) * 3); m.vertices.foreach_get('co', co)
+        no = np.empty(n * 3); m.corner_normals.foreach_get('vector', no); uv = np.empty(n * 2); m.uv_layers[0].data.foreach_get('uv', uv)
+        base = len(P); P, N, U = np.concatenate([P, co.reshape(-1, 3)[vi]]), np.concatenate([N, no.reshape(-1, 3)]), np.concatenate([U, uv.reshape(-1, 2)])
+        _rimetti(g, p, P, N, U, np.concatenate([t[~suoi], base + np.arange(n).reshape(-1, 3)]))
+    g.scrivi(via); return massimo
 
 
 def bordi(t):
@@ -294,6 +388,8 @@ if __name__ == '__main__':
         glb = cartella / f'{nome}.glb'
         if v['fai'] == 'liscia': print(f"{nome}.glb: liscia {liscia(glb, v['nodi'], v.get('angolo', 35))} facce")
         if v['fai'] == 'cuci': print(f"{nome}.glb: cucite {cuci(glb, v['nodi'], v.get('presa', .0025))} facce")
+        for fai, f in (('contorno', contorno), ('tondo', tondo)):
+            for w in voci({'ritocchi_pelle': [v]}, fai): print(f"{nome}.glb: {fai}, fino a {f(glb, w) * 1000:.0f} mm")
         for w in voci({'ritocchi_pelle': [v]}, 'tappo'): print(f"{nome}.glb: tappo, {tappo(glb, w, Image.open(cartella / f'{nome}_colore.webp').convert('RGB'))} facce")
         if v['fai'] == 'fondo': print(f"{nome}.glb: fondo, {fondo(glb, v, v['nero'])} facce")
     conta(cartella / f'{nome}.glb', cartella / 'scheda.json')
@@ -307,3 +403,6 @@ if __name__ == '__main__':
                 img, n = vernicia(img, pos, uv, v, tinta_di(v, f), cartella / f'{nome}.glb') if fai == 'vernicia' else (spiana if fai == 'spiana' else copia)(img, pos, uv, v)
                 print(f'{f.name}: {fai} {n} punti')
             salva(img, f, f.stem.endswith('_normali') and ricetta.get('normali_esatte'))
+    for v in voci(ricetta, 'schiarisci'):                 # per ultimo: vale sulla mappa orm, anche dopo «vernicia»
+        f = cartella / f'{nome}_orm.webp'; img, n = schiarisci(Image.open(f).convert('RGB'), pos, uv, v)
+        print(f'{f.name}: schiarisci {n} punti'); salva(img, f, False)

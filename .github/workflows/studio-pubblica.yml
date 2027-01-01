@@ -1,6 +1,8 @@
-# Lo studio delle missioni (cartella laboratorio/) su tornil.it in /apps/aurora-pacific-3d/studio/.
-# Lo apre solo l'amministratore (server/gate.php del repository tornil, che tiene anche le missioni salvate).
-# Tocca SOLO quella cartella. Secrets FTP_SERVER, FTP_USERNAME, FTP_PASSWORD e variabile FTP_CARTELLA: gli stessi di pubblica.yml.
+# Lo studio delle missioni (cartella laboratorio/) su tornil.it, due volte la stessa pagina:
+#   /apps/aurora-pacific-3d/studio/  lo apre solo l'amministratore (server/gate.php del repository tornil)
+#   /apps/aurora-pacific-3d/regia/   «Regia» nel menu del gioco: chiunque apra il gioco. Sul sito scrive sempre solo l'amministratore
+#                                    (lo impone il server); gli altri tengono le bozze nel loro browser
+# Tocca SOLO quelle due cartelle. Secrets FTP_SERVER, FTP_USERNAME, FTP_PASSWORD e variabile FTP_CARTELLA: gli stessi di pubblica.yml.
 # Sui rami claude/** costruisce e prova (anche in WebKit, il motore di Safari) senza caricare niente.
 name: Pubblica lo studio delle missioni
 
@@ -12,6 +14,7 @@ on:
       - 'godot/dati/**'
       - 'godot/strumenti/campagna/**'
       - 'godot/mezzi/**/scheda.json'
+      - 'godot/mezzi/parcheggio/vista_parcheggio.gd'
       - 'godot/nucleo/evento.gd'
       - 'godot/nucleo/missione/**'
       - 'godot/audio/suoni.json'
@@ -37,8 +40,12 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      - name: La Regia sa salvare ogni scena e missione del gioco
+        run: node laboratorio/lab.mjs controlla tutti
       - name: La pagina con i dati del gioco
         run: node laboratorio/online/pubblica.mjs uscita-studio
+      - name: Campagne e missioni pubblicate dalla repo
+        run: node laboratorio/prova-campagne.mjs
       - name: La pagina controlla le missioni come il gioco
         run: node laboratorio/online/controlla.mjs uscita-studio
       - name: Nel browser, come su tornil.it (Safari e Chrome, iPhone e iPad)
@@ -58,3 +65,15 @@ jobs:
           timeout: 120000
           local-dir: ./uscita-studio/
           server-dir: ${{ vars.FTP_CARTELLA || secrets.FTP_CARTELLA || '/www.tornil.it/' }}_privato/apps/aurora-pacific-3d/studio/
+      - name: La regia, la stessa pagina aperta a chi apre il gioco
+        if: github.ref == 'refs/heads/main'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOLLO || 'ftps' }}
+          security: loose
+          timeout: 120000
+          local-dir: ./uscita-studio/
+          server-dir: ${{ vars.FTP_CARTELLA || secrets.FTP_CARTELLA || '/www.tornil.it/' }}_privato/apps/aurora-pacific-3d/regia/

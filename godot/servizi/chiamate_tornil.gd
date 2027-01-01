@@ -7,7 +7,10 @@ extends RefCounted
 const INDIRIZZO: String = "https://www.tornil.it"
 const APP: String = "aurora-pacifico"
 const NOME_IN_CLASSIFICA: int = 24
-const STUDIO: String = "/apps/aurora-pacific-3d/studio/"      ## lo studio delle missioni (laboratorio/, docs/godot/STUDIO.md)
+const STUDIO: String = "/apps/aurora-pacific-3d/studio/"      ## lo studio delle missioni (laboratorio/, docs/godot/STUDIO.md): solo amministratore
+const REGIA: String = "/apps/aurora-pacific-3d/regia/"        ## la stessa pagina, aperta a chi apre il gioco col suo account
+const SCENE: String = "/apps/aurora-pacific-3d/scene/scene.txt"  ## le scene salvate per chi gioca (.github/workflows/regia-scene.yml)
+const MISSIONI: String = "/apps/aurora-pacific-3d/scene/missioni.txt"  ## le missioni e le campagne nuove, dallo stesso workflow
 
 ## l'app è tornata in primo piano / sta per andare sotto
 signal sveglia
@@ -173,35 +176,34 @@ func segna(punti: int) -> Dictionary:
 	return {"codice": 200 if r["codice"] == 200 and r["json"].has("record") else _strana(r["codice"])}
 
 
+## la Regia c'è sul sito, per chi è entrato; non sul link pubblico, dove il server non la apre
+func ha_regia() -> bool:
+	return web and not pubblico
+
+
 ## il sito serve lo studio solo all'amministratore (gate.php): se risponde, il menu mostra la sua porta. Nascondere la voce
 ## non protegge niente, la porta la chiude il server
 func ha_studio() -> bool:
 	return web and not pubblico and (await _chiama(STUDIO))["codice"] == 200
 
 
-## le missioni pubblicate nello studio → { codice, missioni: [{ id, titolo, campagna, capitolo, numero }] }
-func studio_pubblicate() -> Dictionary:
-	var r: Dictionary = await _chiama("/api/gestione.php?azione=studio.pubblicate")
+## le scene salvate nella Regia, pubblicate dalla repo del gioco → { codice, scene: { "midway": differenze } }
+func scene_salvate() -> Dictionary:
+	var r: Dictionary = await _chiama("%s?v=%d" % [SCENE, int(Time.get_unix_time_from_system())])
+	var scene: Variant = r["json"].get("scene")
+	return {"codice": r["codice"], "scene": scene if scene is Dictionary else {}}
+
+
+## le missioni nuove pubblicate dalla repo del gioco → { codice, missioni: com'è scritto, lo controlla MissioniSalvate }.
+## Nessun file (404) = nessuna missione; una risposta senza elenco (la pagina di un wifi) non dice niente
+func missioni_salvate() -> Dictionary:
+	var r: Dictionary = await _chiama("%s?v=%d" % [MISSIONI, int(Time.get_unix_time_from_system())])
+	if r["codice"] == 404:
+		return {"codice": 200, "missioni": []}
 	var elenco: Variant = r["json"].get("missioni")
 	if r["codice"] != 200 or not elenco is Array:
-		return {"codice": _strana(r["codice"])}
-	var missioni: Array[Dictionary] = []
-	for x: Variant in elenco as Array:
-		var m: Dictionary = {"id": Carriera.intero(Carriera.voce(x, "id"), 1e9), "numero": Carriera.intero(Carriera.voce(x, "numero"), 99)}
-		for chiave: String in ["titolo", "campagna", "capitolo"]:
-			m[chiave] = Carriera.pulisci_testo(Carriera.voce(x, chiave), 60 if chiave != "titolo" else 80)
-		if m["id"] > 0 and m["titolo"] != "":
-			missioni.append(m)
-	return {"codice": 200, "missioni": missioni}
-
-
-## la versione pubblicata di una missione → { codice, documento } (il testo com'è, lo controlla Bozza)
-func studio_pubblicata(id: int) -> Dictionary:
-	var r: Dictionary = await _chiama("/api/gestione.php?azione=studio.pubblicata&id=%d" % id)
-	var testo: Variant = r["json"].get("documento")
-	if r["codice"] != 200 or not testo is String:
-		return {"codice": _strana(r["codice"]), "documento": ""}
-	return {"codice": 200, "documento": testo}
+		return {"codice": _strana(r["codice"]), "missioni": []}
+	return {"codice": 200, "missioni": elenco}
 
 
 func chiudi() -> void:

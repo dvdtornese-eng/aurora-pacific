@@ -19,7 +19,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, skip_
 #include "res://comune/aria.gdshaderinc"
 #include "res://effetti/uscita.gdshaderinc"
 
-const int STRATI = 13;
+const int STRATI = 16;
 const float SI_VEDE_FINO_A = 60.0;       // metri, come in scoppi.gd: da qui in là il centro di un colpo cresce con la distanza, se no su un telefono è mezzo pixel
 const float ACQUA_GRIGIA = 0.75, ACQUA_SOLE = 0.85, ACQUA_CIELO = 1.5, ACQUA_VETRO = 0.36;   // l'acqua sollevata: quanto il sole perde la sua tinta, quanto pesano sole, cielo e la luce che la attraversa da dietro
 const float LAMPO_S = 0.05;     // quanto dura il lampo di chi salta la parte a punte del filmato
@@ -118,6 +118,12 @@ void vertex() {
 		a *= clamp(r / (px * 0.6), 0.25, 1.0);
 		posto = centro - alto * lunga * 0.5 + destra * (m.x * largo * 3.0) + alto * (m.y * (lunga * 0.5 + largo));
 	} else {
+		if (quale == 2 && forma == 0 && lume[s].x > 0.0) {
+			// lampi e aloni: un quadro piatto infilato nello scafo o nel terreno si vede tagliato. Sta davanti a ciò che illumina, grande uguale sullo schermo
+			float via = min(r, d * 0.4);
+			centro += n * via;
+			r *= 1.0 - via / d;
+		}
 		// il «su» del disegno è quello vero, finché non si guarda dall'alto: lì si passa piano a quello della camera
 		vec3 su = forma == 1 ? normalize(v0) : normalize(mix(vec3(0.0, 1.0, 0.0), INV_VIEW_MATRIX[1].xyz, smoothstep(0.75, 0.97, abs(n.y))));
 		float lungo = dot(su, n);
@@ -215,6 +221,14 @@ void fragment() {
 		copre = p.a * tinta.a;
 		vec3 giorno = l_sole * (0.45 + 0.35 * max(sole_c.z, 0.0)) + l_alto * 0.9;
 		c = p.rgb * tinta.rgb * tinta.a * mix(vec3(fuoco.x), giorno, fuoco.w);
+		// il punto caldo dei colpi a segno (lampi 2-4 con una tinta calda: quelli bianchi di scoppi e contraerea restano com'erano)
+		if (cosa.y > 1.5 && cosa.y < 4.5 && tinta.b < 0.6) {
+			vec2 r = q.xy * 2.0 - 1.0;
+			float d2 = dot(r, r);
+			float alone = exp(-d2 * 10.0) * (1.0 - smoothstep(0.4, 0.8, d2)) * tinta.a;
+			c += tinta.rgb * alone * fuoco.x * 0.4;
+			copre = min(copre + alone * 0.2, 1.0);
+		}
 		c = mix(c, aria.rgb * copre, aria.a);
 		// la luce pura somma, non copre: quanto più è fuoco tanto meno nasconde quello che ha dietro
 		copre *= mix(0.35, 1.0, fuoco.w);

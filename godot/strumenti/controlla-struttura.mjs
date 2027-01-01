@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { fuoriTetto } from './pacchetti/rilievi.mjs';
 import { difettiMotore } from './web/motore/controlla-motore.mjs';
@@ -148,12 +149,36 @@ controlla('rilievi e materiali dei mezzi entro il tetto del browser (node strume
 // (22/12) il motore del browser è compilato senza le parti che il gioco non usa: chi ne usa una nuova deve saperlo qui, non sul telefono
 controlla('il gioco usa solo classi che il motore del browser ha (strumenti/web/motore)', difettiMotore(null, RAD));
 
+// (29/12) Mac, iPhone e iPad leggono 16 immagini per disegno e il motore se ne tiene 4: la tredicesima di un materiale si posa su quella da cui
+// il cielo legge ora e meteo, e il cielo diventa nero. Era successo al mare di Midway, e nelle prove su Linux (32 immagini) non si vedeva
+const IMMAGINI = 12;
+const intero = (f, visti = new Set()) => {
+  if (visti.has(f) || !file.includes(f)) return '';
+  visti.add(f);
+  return leggi(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1').replace(/#include\s+"res:\/\/([^"]+)"/g, (_, g) => intero(g, visti));
+};
+controlla(`nessun materiale legge più di ${IMMAGINI} immagini: con una in più il cielo è nero su Mac e iPhone`, file.filter(f => f.endsWith('.gdshader')).flatMap(f => {
+  // lo stesso nome in due rami di un #ifdef è un'immagine sola; schermo e profondità hanno un posto loro nel motore
+  const nomi = new Map([...intero(f).matchAll(/uniform\s+(?:(?:high|medium|low)p\s+)?sampler\w+\s+(\w+)\s*(?:\[\s*(\d+)\s*\])?([^;]*);/g)]
+    .filter(m => !/hint_(screen|depth|normal_roughness)_texture/.test(m[3])).map(m => [m[1], Number(m[2] || 1)]));
+  const n = [...nomi.values()].reduce((s, q) => s + q, 0);
+  return n > IMMAGINI ? [`${f}: ${n}`] : [];
+}));
+
 const MB = f => fs.statSync(path.join(RAD, f)).size / 1048576;
 controlla('nessun file sopra 25 MB (gli originali stanno nelle Release, non in git)', file.filter(f => MB(f) > 25).map(f => `${f}  ${MB(f).toFixed(1)} MB`));
 controlla("nessun segno di conflitto lasciato da un'unione", file.filter(f => /\.(gd|gdshader|gdshaderinc|cfg|csv|json|md|sh|mjs|py|tres|tscn|godot|yml|html)$/.test(f)).flatMap(f =>
   leggi(f).split('\n').flatMap((r, i) => /^(<{7}|>{7}) /.test(r) ? [`${f}:${i + 1}  ${r.slice(0, 40)}`] : [])));
 controlla('nessuna chiave o password nei file', file.filter(f => /\.(gd|cfg|json|md|sh|mjs|py|tres|tscn|godot|yml)$/.test(f)).filter(f =>
   /-----BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{24,}|(password|passwd|api_?key|secret|token)\s*[:=]\s*["'][^"'\s]{12,}["']/i.test(leggi(f))));
+
+// la Regia (laboratorio/) controlla prima di salvare: un tipo o un campo nuovo dei dati che lei non conosce spegne «Salva» sul sito
+const regia = path.join(RAD, '..', 'laboratorio', 'lab.mjs');
+if (fs.existsSync(regia)) {
+  const r = spawnSync(process.execPath, [regia, 'controlla', 'tutti'], { encoding: 'utf8' });
+  esito(r.status === 0, 'la Regia salva ogni scena e missione del gioco (node laboratorio/lab.mjs controlla tutti)',
+    `${r.stdout}${r.stderr}`.split('\n').filter(x => x.includes(': errore: ') || /Error/.test(x)));
+}
 
 const peso = file.reduce((s, f) => s + MB(f), 0);
 console.log(`STRUTTURA: ${male ? 'FAIL' : 'PASS'} · ${file.length} file, ${gd.length} script, ${classi.size} classi, ${peso.toFixed(1)} MB${male ? `, ${male} controlli falliti` : ''}`);

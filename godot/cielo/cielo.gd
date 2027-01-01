@@ -36,6 +36,9 @@ const GRIGIO_ALTO := Vector3(0.085, 0.115, 0.145)
 const GRIGIO_ALTO_TEMPESTA := Vector3(0.026, 0.038, 0.052)
 const GRIGIO_BASSO := Vector3(0.300, 0.340, 0.368)
 const GRIGIO_BASSO_TEMPESTA := Vector3(0.180, 0.215, 0.240)
+## l'orizzonte col sole alto e l'aria vicina: ARIA_ORIZZONTE e ARIA_VICINA di aria.gdshaderinc
+const ORIZZONTE_TINTA := Vector3(0.62, 0.76, 0.89)
+const ARIA_VICINA := Vector3(0.74, 0.87, 1.05)
 const LUNA_TINTA := Vector3(0.034, 0.044, 0.068)
 const NOTTE_FONDO := Vector3(0.0022, 0.0042, 0.0100)
 
@@ -62,6 +65,7 @@ var _toni_voluti := PackedFloat32Array()     # pesi del cubo che si sta preparan
 var _toni_fetta: int = -1                    # prossima fetta da mescolare, -1 = niente in corso
 var _cielo_di: Array[float] = []             # com'era il mondo quando si è rifatta la radianza
 var _fulmini := Fulmini.new()
+var _abbaglio := Abbaglio.new()       ## il sole guardato in faccia (cielo/abbaglio.gd)
 var _pioggia := Pioggia.new()
 var _ombre_aerei: OmbreAerei                  ## solo dove il sole non fa ombre (il browser)
 var _camera: Camera3D
@@ -144,6 +148,7 @@ func _ready() -> void:
 	add_child(_sole)
 	add_child(_fulmini)
 	add_child(_pioggia)
+	add_child(_abbaglio)
 
 	Mondo.cambiato.connect(aggiorna)
 	aggiorna()
@@ -153,9 +158,11 @@ func imposta_camera(c: Camera3D) -> void:
 	_camera = c
 	_fulmini.camera = c
 	_pioggia.camera = c
+	_abbaglio.camera = c
 
 
 func imposta_scena(s: ScenaVolo) -> void:
+	_abbaglio.scena = s
 	prepara_ombre_aerei(RenderingServer.get_current_rendering_method())
 	if _ombre_aerei != null:
 		_ombre_aerei.imposta_scena(s)
@@ -170,13 +177,18 @@ func prepara_ombre_aerei(metodo: String) -> void:
 
 func fotogramma(_delta: float) -> void:
 	if _ombre_aerei != null:
+		# con le ombre vere (Ultra) quelle finte restano solo sull'acqua, che non le riceve, e oltre la loro portata
+		_ombre_aerei.vere_fino = _sole.directional_shadow_max_distance * _sole.directional_shadow_fade_start if _sole.shadow_enabled else 0.0
 		_ombre_aerei.fotogramma(_camera)
 
 
 ## accende solo quello che il profilo chiede e il renderer sa fare
 func imposta_profilo(p: ProfiloGrafico) -> void:
 	_profilo = p
-	var avanti: bool = RenderingServer.get_current_rendering_method() == "forward_plus"
+	var metodo: String = RenderingServer.get_current_rendering_method()
+	var avanti: bool = metodo == "forward_plus"
+	var browser: bool = metodo == "gl_compatibility"
+	var vere: bool = browser and p.ombre_browser > 0.0       # ombre vere anche nel browser: solo Ultra, solo da vicino
 	_cielo.radiance_size = radianza(avanti)
 	RenderingServer.directional_shadow_atlas_set_size(lato_ombre(avanti), true)      # 16 bit
 	_ambiente.glow_enabled = p.bagliore
@@ -188,8 +200,8 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 		get_viewport().use_debanding = true
 	# il renderer Mobile taglia l'immagine a 2,0: con la soglia del computer (2,2) sul telefono non brillava niente
 	_ambiente.glow_hdr_threshold = soglia_bagliore(avanti)
-	# SSAO, SSIL, SSR e nebbia volumetrica: il renderer Mobile non li disegna
-	_ambiente.ssao_enabled = avanti and p.ssao
+	# SSAO, SSIL, SSR e nebbia volumetrica: il renderer Mobile non li disegna; nel browser c'è solo un SSAO semplificato
+	_ambiente.ssao_enabled = (avanti or browser) and p.ssao
 	_ambiente.ssao_radius = 3.0
 	_ambiente.ssao_intensity = 1.6
 	_ambiente.ssil_enabled = avanti and p.ssil
@@ -202,18 +214,20 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	_attributi.dof_blur_far_transition = 12000.0
 	_attributi.dof_blur_amount = 0.03
 
-	_sole.shadow_enabled = sole_con_ombre(RenderingServer.get_current_rendering_method())
-	_sole.directional_shadow_max_distance = p.ombre_distanza
-	if p.ombre_cascate >= 4:
+	_sole.shadow_enabled = sole_con_ombre(metodo, p)
+	var distanza: float = p.ombre_browser if vere else p.ombre_distanza
+	_sole.directional_shadow_max_distance = distanza
+	if p.ombre_cascate >= 4 and not vere:
 		_sole.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 		_sole.directional_shadow_split_1 = 0.05
 		_sole.directional_shadow_split_2 = 0.14
 		_sole.directional_shadow_split_3 = 0.40
 	else:
 		_sole.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-		_sole.directional_shadow_split_1 = PRIMA_MAPPA / p.ombre_distanza      # l'aereo inseguito, con ombre nitide
+		_sole.directional_shadow_split_1 = PRIMA_MAPPA / distanza      # l'aereo inseguito, con ombre nitide
 	_sole.directional_shadow_blend_splits = avanti
-	var filtro: RenderingServer.ShadowQuality = filtro_ombre(avanti)
+	# nel browser le ombre vere sono morbide: da SOFT_HIGH in su il motore legge la mappa 13 volte
+	var filtro: RenderingServer.ShadowQuality = RenderingServer.SHADOW_QUALITY_SOFT_HIGH if vere else filtro_ombre(avanti)
 	# Solo quando cambia: Godot (provato con la 4.8.0, renderer Mobile) a ogni chiamata, anche con lo stesso valore, butta
 	# tutte le pipeline già compilate, e a ogni volo si ricompilava tutto nei primi fotogrammi.
 	if filtro != _filtro_messo:
@@ -221,6 +235,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 		RenderingServer.directional_soft_shadow_filter_set_quality(filtro)
 		RenderingServer.positional_soft_shadow_filter_set_quality(filtro)
 
+	_abbaglio.riflessi = p.nome != &"low"     # sul profilo più basso restano solo velo e raggi
 	_pioggia.quante = p.pioggia_gocce
 	_pioggia.tende_max = Pioggia.TENDE if avanti else 8
 	aggiorna()
@@ -228,9 +243,10 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 
 ## Nel browser il sole non fa ombre: il motore disegna una luce con le ombre in un secondo giro e la somma ai colori già
 ## pronti per lo schermo, quindi aerei e navi uscivano slavati (una palla grigia al sole 0,82 invece di 0,63) e ogni oggetto
-## al sole si disegnava due volte, più la mappa delle ombre: troppo per un iPhone.
-static func sole_con_ombre(metodo: String) -> bool:
-	return metodo != "gl_compatibility"
+## al sole si disegnava due volte, più la mappa delle ombre: troppo per un iPhone. Fa eccezione Ultra (`ombre_browser`): i
+## materiali mettono tutto nella luce del sole (comune/aria.gdshaderinc, luce_tutta) e il secondo giro non slava.
+static func sole_con_ombre(metodo: String, p: ProfiloGrafico = null) -> bool:
+	return metodo != "gl_compatibility" or (p != null and p.ombre_browser > 0.0)
 
 
 ## Qualità del filtro delle ombre. Nel renderer Mobile si usa HARD: una lettura sola, sfumata dalla scheda grafica. SOFT_VERY_LOW
@@ -434,6 +450,8 @@ func colore_verso(piano: Vector2, h: float, tempesta: float) -> Vector3:
 	if buio > 0.0:
 		var luna: Vector3 = _dati.colore_cielo(LUNA_DIR.y, piano.dot(Vector2(LUNA_DIR.x, LUNA_DIR.z).normalized()), h)
 		c += (luna * LUNA_TINTA + NOTTE_FONDO) * buio
+	var raso: float = 1.0 - smoothstep(0.0, 0.36, h)
+	c *= Vector3.ONE.lerp(ORIZZONTE_TINTA, raso * raso * smoothstep(0.25, 0.60, sole.y))
 	var copertura: float = Mondo.copertura_qui()
 	var velo: float = smoothstep(0.45, 0.9, copertura)
 	if velo > 0.0:
@@ -466,7 +484,7 @@ func colore_aria(piano: Vector2) -> Vector3:
 	var basso: float = (1.0 - smoothstep(0.35, 0.60, sole.y)) * smoothstep(-0.05, 0.05, sole.y) * (1.0 - velo)
 	if basso > 0.0:
 		c = c.lerp(_dati.colore_cielo(sole.y, 0.0, H).lerp(c, 0.35 * maxf(piano.dot(sole_piano), 0.0)), basso * (1.0 - A * A))
-	return c * Vector3(0.80, 0.90, 1.04).lerp(Vector3.ONE, A)
+	return c * ARIA_VICINA.lerp(Vector3.ONE, A)
 
 
 ## [zenit, orizzonte medio] come li vede la vernice nel browser (browser_zenit e browser_intorno in browser.gdshaderinc): due colori

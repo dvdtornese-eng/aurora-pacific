@@ -1,5 +1,6 @@
 {
  "id": "t28",
+ "rivestito": true,
  "categoria": "aereo",
  "nome": "North American T-28 Trojan",
  "versione": 1,
@@ -131,8 +132,8 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 19757,
-  "lontano": 2798
+  "vicino": 19763,
+  "lontano": 2797
  },
  "texture_px": 2048,
  "elica_verso": 1

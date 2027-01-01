@@ -156,7 +156,7 @@ func prova_le_scritte_della_casa_crescono_coi_tasti() -> void:
 		var m: MenuPrincipale = await _con_le_mosse(formato)
 		var p: float = KitMenu.punto_scena(m.get_viewport())
 		verifica(p > KitMenu.punto(m.get_viewport()) * 1.2, "%s: lo schermo è grande, i comandi crescono" % formato)
-		vicino(float(m.casa._riga_volo.get_theme_font_size("font_size")), 21.0 * p, 1.5, "%s: il nome della missione cresce" % formato)
+		verifica(float(m.casa._riga_volo.get_theme_font_size("font_size")) > 28.0 * p, "%s: il nome del volo sulla carta grande cresce" % formato)
 		verifica(float(m.casa.tasto_vola.get_theme_font_size("font_size")) > 33.0 * p, "%s: la scritta di VOLA cresce" % formato)
 		dopo(v)
 
@@ -179,3 +179,25 @@ func prova_il_titolo_non_resta_schiacciato_dai_tasti() -> void:
 			verifica(not titolo.intersects(b.get_global_rect()), "%s: il titolo non tocca %s" % [formato, b.name])
 		verifica(m.casa.riquadro.size.y * m.get_viewport().get_visible_rect().size.y > 180.0 * p, "%s: all'aereo resta posto" % formato)
 		dopo(v)
+
+
+## la matita della Regia: sul sito la vede chiunque sia entrato, non solo l'amministratore (dal 29/12).
+## Sul link pubblico no: lì la pagina non si apre
+func prova_sul_sito_la_matita_della_regia_c_e_per_tutti() -> void:
+	const Finto: GDScript = preload("res://prove/interfaccia/server_finto.gd")
+	const Comune: GDScript = preload("res://prove/interfaccia/comune_conto.gd")
+	for pubblico: bool in [false, true]:
+		var sito: RefCounted = Finto.new()
+		var cartella: String = Comune.cartella("regia")
+		var t: ServizioTornil = ServizioTornil.new(cartella, sito.apri())
+		t.chiamate.scadenza_s = 5.0
+		t.chiamate.web = true
+		t.chiamate.pubblico = pubblico
+		Archivio.apri(t)
+		var m: MenuPrincipale = await menu_in(schermo("390x844"))
+		uguale(m.casa.angoli.has(&"studio"), not pubblico, "la matita, link pubblico %s" % pubblico)
+		m.get_viewport().queue_free()
+		await fotogrammi(2)
+		Archivio.chiudi()
+		Comune.svuota(cartella)
+		sito.chiudi()

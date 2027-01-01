@@ -11,8 +11,10 @@ const PARTENZA: Dictionary[String, Variant] = {
 	"volo/profilo": "arcade",           ## arcade, realistica, personalizzata
 	"volo/aiuti": {},                   ## solo per «personalizzata»: chiavi in dati/volo/
 	"volo/grandangolo": 80.0,           ## campo della camera da dietro, gradi (col telefono in piedi 6 di più): solo dal lato largo (Davide, 24/12)
+	"volo/vista": 56.0,                 ## camera da dietro nella vista vicina, gradi a schermo largo: di base stretta, si allarga (Regia.VISTA_*)
 	"gioco/lingua": "auto",             ## auto, en, it, es, fr, de, ja, pt
 	"gioco/difficolta": "medio",        ## facile, medio, difficile
+	"gioco/danni_nemici": false,        ## se i nemici possono rompere l'aereo di chi gioca
 	"gioco/riprese": true,              ## le riprese al rallentatore quando si abbatte qualcuno
 	"gioco/mano_battaglia": 0,          ## quante battaglie aperte si sono fatte: i tipi di aerei cambiano ogni volta (ModoAtollo); non è una scelta di chi gioca
 	"gioco/tutto_sbloccato": false,     ## fase di prova: nell'officina ogni cosa è libera (si accende dall'officina)
@@ -83,10 +85,18 @@ func scrivi(voce: String, valore: Variant) -> void:
 	cambiata.emit(StringName(voce.get_slice("/", 0)), StringName(voce.get_slice("/", 1)))
 
 
+## nel browser i livelli sono tre: «web_fluida», «web» (anche «auto» e le scelte vecchie) e «web_ultra»
+static func profilo_per(scelta: String, web: bool, telefono: bool) -> String:
+	if web:
+		return scelta if scelta in ["web_fluida", "web_ultra"] else "web"
+	if scelta == "auto":
+		return "mobile" if telefono else "high"
+	return scelta
+
+
 ## il profilo grafico da usare adesso. «auto»: Mobile sui telefoni e tablet, High sui computer. Nel browser è sempre Web: lì c'è un
 ## renderer solo e gli altri profili chiederebbero cose che non ha
 func profilo_grafico() -> ProfiloGrafico:
-	var nome: String = "web" if OS.has_feature("web") else leggi("grafica/profilo")
-	if nome == "auto":
-		nome = "mobile" if Schermo.e_telefono() else "high"
-	return load("res://profili/%s.tres" % nome) as ProfiloGrafico
+	var nome: String = profilo_per(leggi("grafica/profilo"), OS.has_feature("web"), Schermo.e_telefono())
+	var p := load("res://profili/%s.tres" % nome) as ProfiloGrafico
+	return p.per_telefono() if Pacchetti.sul_telefono else p

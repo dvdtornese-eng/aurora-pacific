@@ -125,10 +125,140 @@ func prova_si_urta_cio_che_si_vede() -> void:
 	for p: Vector2 in [Vector2(-15300, -2000), Vector2(3900, 9700), Vector2(-8200, -3500), Vector2(-10100, -10750), Vector2(-11350, -11350), Vector2(1500, -11500), Vector2(-2900, -430)]:
 		vicino(maxf(isole.quota(p.x, p.y), 0.0), m.quota_suolo(p.x, p.y), 0.5, "vista e urti d'accordo a %s" % p)
 	# presso le isole dove si vola basso il mare legge un fondale fitto, così schiuma e bassofondo stanno sulla riva vera
-	verifica(isole.fondale_vicino != null and isole.fondale_vicino.get_size() == Vector2(768, 768), "c'è il fondale fitto per la riva")
+	uguale(isole.fondale_largo.get_size(), Vector2(1024, 1024 + 768), "il fondale fitto per la riva sta sotto a quello largo")
 	uguale(isole.fondale_vicino_rettangoli.size(), 4, "quattro riquadri")
 	isole.free()
 	verifica(FumoVulcano.di(Vector3.ZERO).multimesh.instance_count <= 32, "il fumo è leggero")
+
+
+## fino al 29/12 la costa era un setaccio: migliaia di pozzette in una fascia di 250 m, quindi sabbia nuda e acqua a macchie. E gli
+## ovali erano perfetti. La terra delle basi non ha buchi, e la costa è più lunga di quella di un ovale con la stessa area
+func prova_le_coste_non_sono_un_setaccio() -> void:
+	var m: MondoSim = _mondo()
+	for a: Array in [[-10100.0, -10750.0, 2400.0], [-8600.0, -3480.0, 1290.0], [1500.0, -11500.0, 700.0]]:
+		var lato: int = int(a[2] * 2.0 / 20.0)
+		var terra: PackedByteArray = []
+		for j: int in lato:
+			for i: int in lato:
+				terra.append(int(m._attorno.quota(a[0] - a[2] + i * 20.0, a[1] - a[2] + j * 20.0) > 0.0))
+		# dal centro, a macchia d'olio: quanta terra è unita e quanta riva ha
+		var viste: Dictionary[int, bool] = {}
+		var coda: PackedInt32Array = [lato / 2 * lato + lato / 2]
+		viste[coda[0]] = true
+		var riva: int = 0
+		while not coda.is_empty():
+			var q: int = coda[coda.size() - 1]
+			coda.remove_at(coda.size() - 1)
+			for d: int in [1, -1, lato, -lato]:
+				var p: int = q + d
+				if p < 0 or p >= terra.size() or terra[p] == 0:
+					riva += 1
+				elif not viste.has(p):
+					viste[p] = true
+					coda.append(p)
+		var tonda: float = 4.0 * sqrt(viste.size() * 4.0 / PI)      # i lati a scalini di un cerchio con la stessa area
+		verifica(riva > tonda * 1.02 and riva < tonda * 1.9, "costa di (%d, %d): %d lati contro %d di un cerchio" % [a[0], a[1], riva, tonda])
+
+
+## (29/12) si vedeva lo scatto dove l'acqua tocca l'isola. La riva entrava in mare con un muretto di 8 metri: ogni punto
+## di terra accanto al mare (a 40 m) resta basso. E anche l'isolotto davanti al vulcano ha le
+## quote fitte, se no la linea dell'acqua era fatta di spezzoni dritti di 40 m
+func prova_la_riva_entra_in_acqua_senza_muretti() -> void:
+	var m: MondoSim = _mondo()
+	var g: GrigliaQuote = m._attorno
+	var riva: int = 0
+	var alta: float = 0.0
+	var dove := Vector2.ZERO
+	for j: int in range(1, g.nz - 1):
+		for i: int in range(1, g.nx - 1):
+			var x: float = g.x0 + (i + 0.5) * g.passo
+			var z: float = g.z0 + (j + 0.5) * g.passo
+			var q: float = g.quota(x, z)
+			if q <= 0.0 or (g.quota(x - 40.0, z) > 0.0 and g.quota(x + 40.0, z) > 0.0 and g.quota(x, z - 40.0) > 0.0 and g.quota(x, z + 40.0) > 0.0):
+				continue
+			riva += 1
+			if q > alta:
+				alta = q
+				dove = Vector2(x, z)
+	verifica(riva > 3000 and alta < 4.0, "%d punti di riva, il più alto %.1f m a %s" % [riva, alta, dove])
+	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://isole/dati/%s/isole.json" % ID))
+	var v: Dictionary = info["aree"]["vulcano"]
+	var area := Rect2(v["x0"], v["z0"], v["lati"][0] * v["passo"], v["lati"][1] * v["passo"])
+	verifica(v.get("quote", false) and area.encloses(Rect2(-12320, -1660, 660, 400)), "quote fitte fin oltre l'isolotto del vulcano")
+
+
+## (30/12) torri di blocchi di pietra in mare, diverse dal resto delle isole, e sassi a mezz'aria sui fianchi del vulcano. Le isolette
+## sono terra come le altre, e di pietre posate sul terreno non ce ne sono più: dove il suolo scende restavano staccate
+func prova_nessuna_pietra_staccata_dal_terreno() -> void:
+	var isole := Isole.new()
+	isole.imposta_mappa("midway")
+	isole.imposta_contorno(ID)
+	var contorno: Array[Node] = isole.find_children("*", "VegetazioneAlta", true, false)
+	verifica(not contorno.is_empty(), "le isole attorno hanno la loro vegetazione")
+	for v: Node in contorno:
+		var piante: Dictionary = (v as VegetazioneAlta).piante_della_cella(Vector2i(floori(-14300.0 / VegetazioneAlta.CELLA), floori(-1300.0 / VegetazioneAlta.CELLA)))
+		verifica(piante.keys().all(func(k: StringName) -> bool: return not str(k).contains("roccia")), "sul vulcano niente sassi (%s)" % [piante.keys()])
+	isole.free()
+	verifica(not _mondo().mappa.has("scogli"), "la mappa non posa blocchi di pietra")
+	for id: String in ["midway", "wake", "roi"]:
+		var isola := Isole.new()
+		isola.imposta_mappa(id)
+		var sassi: Array[int] = [0]
+		(isola.find_children("*", "PianteIsole", true, false)[0] as PianteIsole).ogni_pianta(func(specie: int, _p: Vector3, _scala: float) -> void:
+			sassi[0] += 1 if specie == PianteIsole.ROCCIA else 0)
+		uguale(sassi[0], 0, "%s: niente sassi posati" % id)
+		isola.free()
+
+
+## le isolette nuove al posto delle torri di pietra: basse, con la riva che sale piano e il verde sopra
+func prova_le_isolette_sono_terra_come_le_altre() -> void:
+	var m: MondoSim = _mondo()
+	var piante: PackedByteArray = GrigliaQuote.apri_gz("res://isole/dati/%s/piante_largo.bin" % ID)
+	for c: Vector2 in [Vector2(7600, -1400), Vector2(2000, 10950), Vector2(-3900, -18000), Vector2(7300, -11500), Vector2(-17600, -6300),
+			Vector2(-12350, -500), Vector2(-12450, -11350)]:
+		var cima: float = 0.0
+		var verdi: int = 0
+		for dx: int in range(-240, 241, 40):
+			for dz: int in range(-240, 241, 40):
+				cima = maxf(cima, m.quota_suolo(c.x + dx, c.y + dz))
+				verdi += int(piante[int((c.y + dz + 24576.0) / 40.0) * 1024 + int((c.x + dx + 20480.0) / 40.0)] != 0)
+		verifica(cima > 1.0 and cima < 100.0 and verdi >= 3, "%s: alta %.0f m, %d punti di verde" % [c, cima, verdi])
+
+
+## il confine fra la giungla e l'erba dell'isola nemica era una riga dritta di centinaia di metri
+func prova_il_bosco_non_finisce_col_righello() -> void:
+	var codici: PackedByteArray = GrigliaQuote.apri_gz("res://isole/dati/%s/piante_nord.bin" % ID)
+	var bosco: Callable = func(i: int, j: int) -> bool: return codici[j * 640 + i] == VegetazioneAlta.Cosa.FORESTA
+	for r: Rect2i in [Rect2i(446, 399, 29, 25), Rect2i(471, 399, 21, 20)]:      # a 8 m: x -9230..-9000 e -9030..-8860
+		var lati: int = 0
+		for j: int in range(r.position.y, r.end.y):
+			for i: int in range(r.position.x, r.end.x):
+				lati += int(bosco.call(i, j) != bosco.call(i + 1, j)) + int(bosco.call(i, j) != bosco.call(i, j + 1))
+		verifica(lati > r.size.x * 3, "orlo frastagliato: %d lati su %d colonne (una riga dritta ne ha una e mezza per colonna)" % [lati, r.size.x])
+
+
+## creste e solchi veri (29/12, creste frattali ed erosione): in giro sui fianchi dei coni la quota va su e giù il
+## doppio di prima (26 e 15 metri di scarto); le piste, gli edifici e la riva restano com'erano (le prove qui sopra)
+func prova_i_fianchi_sono_incisi() -> void:
+	var m: MondoSim = _mondo()
+	for giro: Array in [["vulcano", -15000.0, -2000.0, 900.0, 38.0], ["cono", 11800.0, -2600.0, 900.0, 21.0]]:
+		var quote: PackedFloat32Array = []
+		for i: int in 280:
+			quote.append(m.quota_suolo(giro[1] + giro[3] * cos(i * TAU / 280), giro[2] + giro[3] * sin(i * TAU / 280)))
+		var media: float = 0.0
+		for q: float in quote:
+			media += q / quote.size()
+		var scarto: float = 0.0
+		for q: float in quote:
+			scarto += (q - media) * (q - media) / quote.size()
+		verifica(sqrt(scarto) > giro[4], "%s: scarto di quota in giro %.0f m" % [giro[0], sqrt(scarto)])
+
+
+## fuori dal rettangolo di Midway la mappa della barriera non dice niente: letta sul bordo diceva «ciglio» e metteva schiuma a
+## macchie su tutto il bassofondo delle isole nuove
+func prova_la_schiuma_del_ciglio_solo_a_midway() -> void:
+	var mare: String = FileAccess.get_file_as_string("res://oceano/mare.gdshader")
+	verifica(mare.contains("all(greaterThan(uv_b, vec2(0.0))) && all(lessThan(uv_b, vec2(1.0)))"), "il mare guarda la barriera solo dove c'è")
 
 
 func prova_pesano_poco() -> void:
@@ -136,7 +266,8 @@ func prova_pesano_poco() -> void:
 	for f: String in DirAccess.get_files_at("res://isole/dati/" + ID):
 		if not f.ends_with(".import"):
 			byte += FileAccess.get_file_as_bytes("res://isole/dati/%s/%s" % [ID, f]).size()
-	verifica(byte < 3 * 1024 * 1024, "le isole stanno sotto 3 MB (%.1f)" % (byte / 1048576.0))
+	byte += FileAccess.get_file_as_bytes("res://dati/mappe/%s.json" % ID).size()
+	verifica(byte <= 2377365, "le isole non pesano più di prima dei solchi (%d byte)" % byte)
 	var missione: Dictionary = {"id": "atollo", "ambiente": _scenario()["ambiente"], "giocatore": {"tipo": "sbd"}, "gruppi": []}
 	uguale(Taglio.di("res://dati/mappe/%s.bin" % ID), &"mappa-midway_isole", "nel browser hanno un pacchetto loro")
 	verifica(&"mappa-midway_isole" in Pacchetti.della_missione(missione), "e la Battaglia aperta lo chiede")

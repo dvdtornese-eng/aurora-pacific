@@ -6,19 +6,19 @@
  "veste": "minneapolis",
  "misure": [
   16.2,
-  40.58,
+  41.75,
   164.9
  ],
  "scatola": [
   [
-   -8.151,
-   -5.836,
-   -82.471
+   -8.1,
+   -5.86,
+   -82.821
   ],
   [
-   8.049,
-   34.744,
-   82.429
+   8.1,
+   35.886,
+   82.079
   ]
  ],
  "scena": "res://mezzi/navi/atlanta/atlanta.tscn",
@@ -26,7 +26,7 @@
  "al": "1945-08-15",
  "licenza": "meshy",
  "triangoli": {
-  "vicino": 50574,
+  "vicino": 42233,
   "lontano": 5800
  },
  "texture_px": 4096,
@@ -41,8 +41,8 @@
    "nome": "Torre_1",
    "centro": [
     0.0,
-    7.748,
-    -58.88
+    8.033,
+    -59.158
    ],
    "guarda": "prua"
   },
@@ -50,8 +50,8 @@
    "nome": "Torre_2",
    "centro": [
     0.0,
-    10.159,
-    -48.76
+    10.532,
+    -48.99
    ],
    "guarda": "prua"
   },
@@ -59,26 +59,26 @@
    "nome": "Torre_3",
    "centro": [
     0.0,
-    12.569,
-    -38.64
+    13.032,
+    -38.823
    ],
    "guarda": "prua"
   },
   {
    "nome": "Torre_4",
    "centro": [
-    -4.811,
-    8.781,
-    19.32
+    -5.165,
+    8.524,
+    9.243
    ],
    "guarda": "poppa"
   },
   {
    "nome": "Torre_5",
    "centro": [
-    4.811,
-    8.781,
-    19.32
+    5.165,
+    8.524,
+    9.243
    ],
    "guarda": "poppa"
   },
@@ -86,8 +86,8 @@
    "nome": "Torre_6",
    "centro": [
     0.0,
-    9.9,
-    44.16
+    10.175,
+    46.217
    ],
    "guarda": "poppa"
   },
@@ -95,8 +95,8 @@
    "nome": "Torre_7",
    "centro": [
     0.0,
-    7.49,
-    54.28
+    7.676,
+    53.612
    ],
    "guarda": "poppa"
   },
@@ -104,8 +104,8 @@
    "nome": "Torre_8",
    "centro": [
     0.0,
-    5.079,
-    64.4
+    5.266,
+    62.856
    ],
    "guarda": "poppa"
   }
@@ -114,49 +114,49 @@
   "occhi": [
    [
     0.0,
-    21.523,
-    -25.76
+    22.315,
+    -26.806
    ]
   ],
   "fumaiolo": [
    [
     0.0,
-    21.523,
-    -9.2
+    22.761,
+    -9.706
    ],
    [
     0.0,
-    20.662,
-    6.44
+    22.047,
+    5.546
    ]
   ],
   "albero": [
    [
     0.0,
-    34.436,
-    -13.8
+    35.703,
+    -15.714
    ]
   ],
   "bocche": [
    [
-    -6.013,
-    9.47,
-    -12.88
+    -6.456,
+    9.818,
+    -12.941
    ],
    [
-    6.013,
-    9.47,
-    -12.88
+    6.456,
+    9.818,
+    -12.941
    ],
    [
-    -6.013,
-    9.47,
-    1.84
+    -6.456,
+    9.818,
+    1.849
    ],
    [
-    6.013,
-    9.47,
-    1.84
+    6.456,
+    9.818,
+    1.849
    ]
   ]
  },
@@ -164,8 +164,8 @@
   "Plancia e fumaioli sono quelli del New Orleans. Alberatura [DA VERIFICARE]"
  ],
  "fonti": {
-  "servizio": "date di servizio (dal, al): della classe, scritte a memoria [DA VERIFICARE]",
   "misure": "https://en.wikipedia.org/wiki/Atlanta-class_cruiser",
-  "forma": "ricavata dal modello «minneapolis» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"
+  "forma": "ricavata dal modello «minneapolis» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)",
+  "servizio": "date di servizio (dal, al): della classe, scritte a memoria [DA VERIFICARE]"
  }
 }

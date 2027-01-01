@@ -1,0 +1,26 @@
+{
+ "risorse": [
+  {
+   "file": "m2.glb",
+   "origine": "«M2 Browning (Low-Poly)», https://sketchfab.com/3d-models/m2-browning-low-poly-b3ccf9641d474e7fa928cce6dcfc30ae ; il GLB di Sketchfab (con autore e licenza scritti dentro) scaricato il 30/12 senza registrazione dalla copia di https://www.get3dmodels.com/combat-assets/m2-browning-machine-gun/",
+   "autore": "GoldbergR (Sketchfab)",
+   "licenza": "cc-by-4.0",
+   "prova_licenza": "CC Attribution 4.0 sulla pagina del modello su Sketchfab (letta il 30/12 anche dalla sua API pubblica)",
+   "modifiche": "Modificato: tolta la canna lunga, ribattini tolti e triangoli ridotti (da 14.389 a circa 3.150), scalato sul proiettile .50, canna verso -Z, zero davanti al manicotto, materiali nuovi a tinta unita"
+  },
+  {
+   "file": "type92*",
+   "origine": "«Type 92 (Lewis) aircraft machine gun», https://sketchfab.com/3d-models/16fa605f24334ff3803a73a5e984d6d8 ; GLB preso il 30/12 senza registrazione dalla raccolta Objaverse (https://huggingface.co/datasets/allenai/objaverse, glbs/000-155), che conserva autore e licenza di ogni modello",
+   "autore": "everlasting17th (Sketchfab: everlastinggrey)",
+   "licenza": "cc-by-4.0",
+   "prova_licenza": "CC Attribution 4.0 sulla pagina del modello su Sketchfab e nei dati di Objaverse (letti il 30/12)",
+   "modifiche": "Modificato: tolte canna, presa di gas e mirino davanti, triangoli ridotti (da 18.045 a 3.050), texture ridotte da 1024 a 512 px e messe accanto al .glb, portato alla misura vera (0,98 m fuori tutto), canna verso -Z, zero davanti al castello"
+  },
+  {
+   "file": "mirino*",
+   "origine": "Collimatori modellati per il gioco da strumenti/modelli/mirino.py, nessun modello di altri",
+   "autore": "progetto Aurora Pacific",
+   "licenza": "propria"
+  }
+ ]
+}

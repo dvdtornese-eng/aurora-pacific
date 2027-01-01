@@ -1,5 +1,6 @@
 {
  "id": "tbd",
+ "rivestito": true,
  "categoria": "aereo",
  "nome": "Douglas TBD-1 Devastator",
  "versione": 1,
@@ -149,7 +150,7 @@
  ],
  "triangoli": {
   "vicino": 39893,
-  "lontano": 2524
+  "lontano": 2423
  },
  "texture_px": 4096,
  "elica_verso": 1,

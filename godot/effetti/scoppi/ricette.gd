@@ -31,6 +31,18 @@ const FOGLI: Dictionary[StringName, Dictionary] = {
 	&"terra": {"raggio": 13.0, "tempo": 1.42, "durata": 3.5},
 }
 
+## Le misure di ogni scoppio a scala 1, in metri di diametro disegnato: lampo (un fotogramma), palla di fuoco (sotto il secondo), fumo
+## appena formato (poi si allarga fino a una volta e mezzo). Chi ritocca una ricetta resta qui dentro (prove/effetti/prova_misure.gd)
+const MISURE: Dictionary[StringName, Dictionary] = {
+	&"colpo_20mm": {"ricetta": &"granata", "lampo": 4.5, "fuoco": 0.0, "fumo": 5.0},
+	&"flak": {"ricetta": &"flak", "lampo": 7.0, "fuoco": 8.0, "fumo": 12.0},
+	&"aereo": {"ricetta": &"aereo", "lampo": 17.0, "fuoco": 16.0, "fumo": 19.0},
+	&"bomba_terra": {"ricetta": &"bomba_terra", "lampo": 33.0, "fuoco": 29.0, "fumo": 36.0},
+	&"bomba_nave": {"ricetta": &"bomba_nave", "lampo": 35.0, "fuoco": 43.0, "fumo": 45.0},
+}
+## quanta parte del quadro di una particella è disegnata davvero
+const PIENO: float = 0.75
+
 const PUNTO: int = 0
 const SCINTILLA: int = 1
 const LAMPO: Array = [2, 3, 4]
@@ -43,6 +55,9 @@ const PELLE: Dictionary[StringName, Color] = {
 const PELLE_PARTE: Array[Color] = [Color("#354a3c"), Color("#5a717e")]        ## Giappone, Stati Uniti
 const PELLE_NAVE: Color = Color("#6b747a")
 const BAGLIORE: int = 8
+## l'alone di lampi, scoppi e fuochi (29/12, a parità di costo): il bagliore a schermo intero nel browser resta
+## spento per la fluidità, qui è una particella sola dell'effetto, al posto di una scintilla o di una fiamma
+const ALONE: Color = Color(1.0, 0.66, 0.36)
 
 const TUTTE: Dictionary[StringName, Dictionary] = {
 	# un aereo che salta in aria: lampo, palla di fuoco che si apre, fuliggine che resta, schegge accese
@@ -50,16 +65,21 @@ const TUTTE: Dictionary[StringName, Dictionary] = {
 		"fogli": [&"scoppio", &"fumo"], "durata": 11.0, "lampo": {"colore": Color(1.0, 0.62, 0.28), "forza": 9.0, "raggio": 130.0, "secondi": 0.55},
 		"scossa": 0.9, "raggio_scossa": 450.0,
 		"strati": [
-			{"disegno": "b", "primo": 0.3, "n": 9, "ritardo": [0.25, 0.9], "vita": [6.5, 10.5], "r0": [3.5, 5.5], "r1": [9.0, 14.0], "posto": 5.0, "vel": [3.0, 9.0], "eredita": 0.42,
-				"attrito": 1.1, "spinta": 1.3, "vento": 0.9, "contatto": 2.0, "compare": 0.07, "sparisce": 0.35, "tinta": Color("#302b29"), "tinta2": Color("#4f4a45"), "opacita": 0.85, "dirada": 0.85, "sotto": 0.9, "cala": 9.0, "giro": [-0.08, 0.08], "angolo": [-3.1, 3.1]},
+			{"disegno": "b", "primo": 0.3, "n": 9, "ritardo": [0.25, 0.9], "vita": [6.5, 10.5], "r0": [3.0, 4.5], "r1": [9.0, 13.0], "posto": 5.0, "vel": [3.0, 9.0], "eredita": 0.42,
+				"attrito": 1.1, "spinta": 3.2, "vento": 0.9, "contatto": 2.0, "compare": 0.07, "sparisce": 0.35, "tinta": Color("#302b29"), "tinta2": Color("#4f4a45"), "opacita": 0.85, "dirada": 0.85, "sotto": 0.9, "cala": 9.0, "giro": [-0.08, 0.08], "angolo": [-3.1, 3.1]},
 			# spento il fuoco, la palla lascia il posto al fumo morbido prima di diventare una zolla nera ritagliata
-			{"disegno": "a", "n": 1, "vita": [2.1, 2.3], "r0": [10.7, 11.5], "r1": [12.0, 13.0], "eredita": 0.42, "attrito": 1.1, "spinta": 1.2, "vento": 0.6,
-				"contatto": 2.0, "compare": 0.0, "sparisce": 0.36, "tinta": Color("#4c4642"), "tempo": 1.05, "sotto": 1.5, "cala": 2.4, "emissione": 1.05, "angolo": [-0.5, 0.5]},
-			{"disegno": "a", "n": 4, "ritardo": [0.03, 0.28], "vita": [1.5, 2.0], "r0": [5.0, 7.5], "r1": [6.0, 9.0], "posto": 5.5, "vel": [5.0, 15.0], "eredita": 0.5, "attrito": 1.5, "spinta": 1.0, "vento": 0.6,
-				"contatto": 2.0, "compare": 0.0, "sparisce": 0.36, "tinta": Color("#4b4540"), "tempo": 1.0, "sotto": 1.5, "cala": 2.4, "emissione": 1.0, "angolo": [-3.1, 3.1]},
-			{"disegno": LAMPO, "n": 2, "vita": [0.09, 0.12], "r0": [7.0, 9.0], "r1": [11.0, 13.0], "eredita": 0.6, "emissione": 1.9, "giorno": 0.0, "sparisce": 0.4, "angolo": [-3.1, 3.1]},
-			{"disegno": BAGLIORE, "n": 1, "vita": [0.30, 0.34], "r0": [26.0, 28.0], "r1": [18.0, 19.0], "eredita": 0.6, "emissione": 0.55, "giorno": 0.0, "sparisce": 0.1, "tinta": Color(1.0, 0.72, 0.42)},
-			{"disegno": SCINTILLA, "forma": "scintilla", "n": 16, "vita": [0.7, 1.9], "r0": [0.12, 0.22], "r1": [0.05, 0.08], "vel": [28.0, 75.0], "eredita": 0.6, "attrito": 1.3, "spinta": -9.8, "vento": 0.2,
+			{"disegno": "a", "n": 1, "vita": [2.1, 2.3], "r0": [8.0, 8.8], "r1": [10.0, 11.0], "eredita": 0.42, "attrito": 1.1, "spinta": 1.2, "vento": 0.6,
+				"contatto": 2.0, "compare": 0.0, "sparisce": 0.36, "tinta": Color("#4c4642"), "tempo": 1.05, "sotto": 1.5, "cala": 2.4, "emissione": 2.6, "spegne": 4.5, "angolo": [-0.5, 0.5]},
+			{"disegno": "a", "n": 4, "ritardo": [0.03, 0.28], "vita": [1.5,2.0], "r0": [4.0, 6.0], "r1": [5.0, 7.5], "posto": 4.0, "vel": [5.0, 15.0], "eredita": 0.5, "attrito": 1.5, "spinta": 1.0, "vento": 0.6,
+				"contatto": 2.0, "compare": 0.0, "sparisce": 0.36, "tinta": Color("#4b4540"), "tempo": 1.0, "sotto": 1.5, "cala": 2.4, "emissione": 2.6, "spegne": 1.5, "angolo": [-3.1, 3.1], "giro": [-0.35, 0.35]},
+			# volute in più, più piccole e che girano, con gli stessi tempi di quelle grandi: solo dove le particelle sono piene (`ricco`)
+			{"disegno": "a", "ricco": true, "n": 2, "ritardo": [0.03, 0.2], "vita": [1.5, 2.0], "r0": [2.6, 3.4], "r1": [4.0, 5.0], "posto": 2.0, "vel": [4.0, 9.0], "eredita": 0.5, "attrito": 1.5, "spinta": 1.0, "vento": 0.6,
+				"contatto": 2.0, "compare": 0.0, "sparisce": 0.36, "tinta": Color("#4b4540"), "tempo": 1.0, "sotto": 1.5, "cala": 2.4, "emissione": 2.6, "spegne": 1.5, "angolo": [-3.1, 3.1], "giro": [-0.9, 0.9]},
+			{"disegno": LAMPO, "n": 2, "vita": [0.045, 0.06], "r0": [8.0, 9.0], "r1": [11.0, 12.0], "eredita": 0.6, "emissione": 1.9, "giorno": 0.0, "sparisce": 0.4, "angolo": [-3.1, 3.1]},
+			{"disegno": BAGLIORE, "n": 1, "vita": [0.10, 0.12], "r0": [17.0, 18.0], "r1": [12.0, 13.0], "eredita": 0.6, "emissione": 0.55, "giorno": 0.0, "sparisce": 0.1, "tinta": Color(1.0, 0.72, 0.42)},
+			{"disegno": SCHEGGE, "n": 6, "vita": [1.3, 2.2], "r0": [0.9, 1.3], "r1": [1.0, 1.4], "vel": [16.0, 36.0], "eredita": 0.6, "attrito": 0.9, "spinta": -9.8, "vento": 0.2,
+				"compare": 0.01, "sparisce": 0.75, "tinta": Color("#9aa0a2"), "angolo": [-3.1, 3.1], "giro": [-7.0, 7.0], "fino_a": 900.0},
+			{"disegno": SCINTILLA, "forma": "scintilla", "n": 10, "vita": [0.7, 1.9], "r0": [0.12, 0.22], "r1": [0.05, 0.08], "vel": [28.0, 75.0], "eredita": 0.6, "attrito": 1.3, "spinta": -9.8, "vento": 0.2,
 				"posa": 0.030, "emissione": 1.8, "spegne": 1.6, "giorno": 0.0, "sparisce": 0.6, "tinta": Color(1.0, 0.62, 0.25), "fino_a": 900.0},
 		],
 	},
@@ -70,27 +90,30 @@ const TUTTE: Dictionary[StringName, Dictionary] = {
 		"scossa": 0.35, "raggio_scossa": 260.0,
 		"strati": [
 			{"disegno": "b", "primo": 0.3, "n": 3, "ritardo": [0.22, 0.6], "vita": [1.5, 2.3], "r0": [1.4, 2.0], "r1": [3.2, 4.6], "posto": 2.0, "vel": [1.0, 4.0], "eredita": 0.6, "attrito": 0.9, "spinta": 1.0, "vento": 0.9,
-				"contatto": 2.0, "compare": 0.1, "sparisce": 0.2, "tinta": Color("#302b29"), "tinta2": Color("#4f4a45"), "opacita": 0.7, "dirada": 0.95, "sotto": 0.9, "cala": 6.0, "angolo": [-3.1, 3.1], "giro": [-0.1, 0.1]},
+				"contatto": 2.0, "compare": 0.1, "sparisce": 0.2, "tinta": Color("#302b29"), "tinta2": Color("#4f4a45"), "opacita": 0.7, "dirada": 0.95, "sotto": 0.9, "cala": 9.0, "angolo": [-3.1, 3.1], "giro": [-0.1, 0.1]},
 			{"disegno": "a", "n": 1, "vita": [1.45, 1.65], "r0": [3.8, 4.4], "r1": [5.4, 5.9], "eredita": 0.88, "attrito": 0.5, "spinta": 1.0, "vento": 0.4,
-				"contatto": 2.0, "compare": 0.0, "sparisce": 0.36, "tinta": Color("#4c4642"), "dirada": 0.7, "tempo": 1.05, "sotto": 1.3, "cala": 2.4, "emissione": 1.05, "angolo": [-0.5, 0.5]},
+				"contatto": 2.0, "compare": 0.0, "sparisce": 0.36, "tinta": Color("#4c4642"), "dirada": 0.7, "tempo": 1.05, "sotto": 1.3, "cala": 7.0, "emissione": 2.2, "spegne": 2.4, "angolo": [-0.5, 0.5]},
 			{"disegno": "a", "n": 3, "ritardo": [0.03, 0.30], "vita": [1.0, 1.4], "r0": [1.7, 2.6], "r1": [2.4, 3.5], "posto": 1.6, "vel": [3.0, 8.0], "eredita": 0.8, "attrito": 0.8, "spinta": 1.0, "vento": 0.4,
-				"contatto": 2.0, "compare": 0.0, "sparisce": 0.36, "tinta": Color("#4b4540"), "dirada": 0.7, "tempo": 1.0, "sotto": 1.3, "cala": 2.4, "emissione": 1.0, "angolo": [-3.1, 3.1]},
-			{"disegno": LAMPO, "n": 1, "vita": [0.09, 0.12], "r0": [2.6, 3.2], "r1": [3.8, 4.6], "eredita": 0.95, "emissione": 1.9, "giorno": 0.0, "sparisce": 0.4, "tinta": Color(1.0, 0.72, 0.42), "angolo": [-3.1, 3.1]},
-			{"disegno": SCINTILLA, "forma": "scintilla", "n": 14, "vita": [0.6, 1.6], "r0": [0.09, 0.16], "r1": [0.03, 0.05], "vel": [22.0, 60.0], "eredita": 0.8, "attrito": 1.2, "spinta": -9.8, "vento": 0.2,
+				"contatto": 2.0, "compare": 0.0, "sparisce": 0.36, "tinta": Color("#4b4540"), "dirada": 0.7, "tempo": 1.0, "sotto": 1.3, "cala": 7.0, "emissione": 2.2, "spegne": 2.2, "angolo": [-3.1, 3.1]},
+			{"disegno": LAMPO, "n": 1, "vita": [0.045, 0.06], "r0": [2.6, 3.2], "r1": [3.8, 4.6], "eredita": 0.95, "emissione": 1.9, "giorno": 0.0, "sparisce": 0.4, "tinta": Color(1.0, 0.72, 0.42), "angolo": [-3.1, 3.1]},
+			{"disegno": BAGLIORE, "n": 1, "vita": [0.10, 0.12], "r0": [12.0, 14.0], "r1": [8.0, 9.0], "eredita": 0.9, "emissione": 0.55, "giorno": 0.0, "sparisce": 0.1, "tinta": ALONE},
+			{"disegno": SCINTILLA, "forma": "scintilla", "n": 13, "vita": [0.6, 1.6], "r0": [0.09, 0.16], "r1": [0.03, 0.05], "vel": [22.0, 60.0], "eredita": 0.8, "attrito": 1.2, "spinta": -9.8, "vento": 0.2,
 				"posa": 0.030, "emissione": 1.8, "spegne": 1.4, "giorno": 0.0, "sparisce": 0.6, "tinta": Color(1.0, 0.56, 0.22), "fino_a": 1200.0},
 		],
 	},
 	# contraerea: lampo piccolo, nuvoletta nera frastagliata che resta appesa
 	# nuvole grigio-viola, come nei filmati di Midway che ha mandato Davide (23/12)
 	&"flak": {
-		"fogli": [&"flak", &"fumo"], "durata": 12.0, "lampo": {"colore": Color(1.0, 0.7, 0.4), "forza": 4.0, "raggio": 60.0, "secondi": 0.16}, "scossa": 0.5, "raggio_scossa": 160.0,
+		"fogli": [&"flak", &"fumo"], "durata": 9.0, "lampo": {"colore": Color(1.0, 0.7, 0.4), "forza": 4.0, "raggio": 60.0, "secondi": 0.16}, "scossa": 0.5, "raggio_scossa": 160.0,
 		"strati": [
-			# il fumo morbido c'è da subito attorno allo scoppio: da solo il disegno, coi bordi netti, a luce radente sembrava una zolla di terra
-			{"disegno": "b", "primo": 0.3, "n": 4, "ritardo": [0.02, 0.16], "vita": [6.5, 10.0], "r0": [4.8, 6.0], "r1": [8.0, 11.0], "posto": 2.6, "vel": [0.5, 2.5], "attrito": 1.0, "spinta": 0.1, "vento": 1.0,
-				"compare": 0.03, "sparisce": 0.2, "tinta": Color("#333137"), "tinta2": Color("#4c4950"), "opacita": 0.85, "dirada": 0.9, "angolo": [-3.1, 3.1], "giro": [-0.1, 0.1]},
-			{"disegno": "a", "primo": -0.30, "n": 1, "vita": [2.0, 2.6], "r0": [3.6, 4.0], "r1": [7.8, 8.8], "cresce": 0.3, "attrito": 1.0, "vento": 1.0, "compare": 0.0, "sparisce": 0.15, "tinta": Color("#444148"), "dirada": 0.6, "emissione": 1.05, "sotto": 0.5, "cala": 16.0, "angolo": [-3.1, 3.1]},
-			{"disegno": LAMPO, "n": 1, "vita": [0.05, 0.06], "r0": [3.2, 4.0], "r1": [4.6, 5.4], "emissione": 1.8, "giorno": 0.0, "sparisce": 0.5, "angolo": [-3.1, 3.1]},
-			{"disegno": SCINTILLA, "forma": "scintilla", "n": 7, "vita": [0.25, 0.55], "r0": [0.05, 0.08], "r1": [0.02, 0.03], "vel": [50.0, 110.0], "attrito": 4.0, "spinta": -9.8, "posa": 0.016,
+			# (29/12) riferimento la scena del ponte di «Devotion»: un lampo piccolo e secco, poi fumo grigio spento che si allarga morbido e si
+			# scioglie. Prima era una zolla marrone e nera coi bordi netti, ferma in aria per dieci secondi
+			{"disegno": "b", "primo": 0.3, "n": 5, "ritardo": [0.02, 0.14], "vita": [4.0, 7.0], "r0": [2.0, 2.8], "r1": [6.0, 8.5], "posto": 2.2, "vel": [1.0, 4.5], "attrito": 1.4, "spinta": 0.1, "vento": 1.0,
+				"compare": 0.03, "sparisce": 0.06, "tinta": Color("#48494b"), "tinta2": Color("#85878b"), "opacita": 0.5, "dirada": 0.9, "angolo": [-3.1, 3.1], "giro": [-0.14, 0.14]},
+			{"disegno": "a", "primo": -0.30, "n": 1, "vita": [0.65, 0.9], "r0": [2.2, 2.6], "r1": [4.6, 5.4], "cresce": 0.3, "attrito": 1.0, "vento": 1.0, "compare": 0.0, "sparisce": 0.05, "tinta": Color("#494a4b"), "opacita": 0.75, "dirada": 0.6, "emissione": 1.05, "spegne": 2.0, "sotto": 0.5, "cala": 26.0, "angolo": [-3.1, 3.1]},
+			{"disegno": LAMPO, "n": 1, "vita": [0.045, 0.06], "r0": [2.6, 3.2], "r1": [4.0, 4.8], "emissione": 2.0, "giorno": 0.0, "sparisce": 0.5, "angolo": [-3.1, 3.1]},
+			{"disegno": BAGLIORE, "n": 1, "vita": [0.07, 0.09], "r0": [13.0, 15.0], "r1": [9.0, 10.0], "emissione": 0.5, "giorno": 0.0, "sparisce": 0.1, "tinta": ALONE},
+			{"disegno": SCINTILLA, "forma": "scintilla", "n": 6, "vita": [0.25, 0.55], "r0": [0.05, 0.08], "r1": [0.02, 0.03], "vel": [50.0, 110.0], "attrito": 4.0, "spinta": -9.8, "posa": 0.016,
 				"emissione": 1.5, "spegne": 1.5, "giorno": 0.0, "sparisce": 0.4, "tinta": Color(1.0, 0.6, 0.25), "fino_a": 450.0},
 		],
 	},
@@ -128,9 +151,10 @@ const TUTTE: Dictionary[StringName, Dictionary] = {
 			{"disegno": "a", "forma": "asse", "n": 4, "ritardo": [0.02, 0.15], "vita": [2.6, 3.6], "r0": [15.0, 23.0], "r1": [15.0, 23.0], "posto": 7.0, "schiaccia": 0.0, "asse_piega": 0.75, "tempo": 1.42, "vento": 0.3, "compare": 0.0, "sparisce": 0.8,
 				"tinta": Color("#7c6c58"), "contatto": 0.5},
 			{"disegno": "b", "n": 3, "vita": [1.7, 2.4], "r0": [12.0, 15.0], "r1": [15.0, 20.0], "posto": 3.0, "schiaccia": 0.6, "alzata": 6.0, "vel": [3.0, 9.0], "cono": 80.0, "attrito": 1.4, "spinta": 2.5, "vento": 0.5, "compare": 0.0, "sparisce": 0.6,
-				"tinta": Color("#6b625a"), "tempo": 1.25, "sotto": 0.8, "cala": 7.0, "emissione": 1.05, "contatto": 1.5, "angolo": [-0.6, 0.6]},
-			{"disegno": LAMPO, "n": 2, "vita": [0.08, 0.11], "r0": [12.0, 14.0], "r1": [19.0, 23.0], "alzata": 4.0, "emissione": 1.9, "giorno": 0.0, "sparisce": 0.4, "angolo": [-0.8, 0.8]},
-			{"disegno": SCINTILLA, "forma": "scintilla", "n": 20, "vita": [0.6, 1.8], "r0": [0.12, 0.22], "r1": [0.03, 0.05], "vel": [25.0, 70.0], "cono": 75.0, "attrito": 1.0, "spinta": -9.8, "posa": 0.030,
+				"tinta": Color("#6b625a"), "tempo": 1.25, "sotto": 0.8, "cala": 7.0, "emissione": 1.6, "spegne": 5.0, "contatto": 1.5, "angolo": [-0.6, 0.6]},
+			{"disegno": LAMPO, "n": 2, "vita": [0.045, 0.06], "r0": [12.0, 14.0], "r1": [19.0, 23.0], "alzata": 4.0, "emissione": 1.9, "giorno": 0.0, "sparisce": 0.4, "angolo": [-0.8, 0.8]},
+			{"disegno": BAGLIORE, "n": 1, "vita": [0.12, 0.14], "r0": [28.0, 32.0], "r1": [20.0, 22.0], "alzata": 6.0, "emissione": 0.5, "giorno": 0.0, "sparisce": 0.1, "tinta": ALONE},
+			{"disegno": SCINTILLA, "forma": "scintilla", "n": 19, "vita": [0.6, 1.8], "r0": [0.12, 0.22], "r1": [0.03, 0.05], "vel": [25.0, 70.0], "cono": 75.0, "attrito": 1.0, "spinta": -9.8, "posa": 0.030,
 				"emissione": 1.8, "spegne": 1.6, "giorno": 0.0, "sparisce": 0.6, "tinta": Color(1.0, 0.6, 0.25), "fino_a": 900.0},
 		],
 	},
@@ -143,10 +167,13 @@ const TUTTE: Dictionary[StringName, Dictionary] = {
 			# il fumo che la palla di fuoco lascia quando si spegne, alto quanto lei: senza, dopo tre secondi spariva di colpo e ne restava un mucchietto
 			{"disegno": "b", "primo": 0.12, "n": 8, "ritardo": [0.9, 1.7], "vita": [7.0, 10.0], "r0": [13.0, 17.0], "r1": [23.0, 31.0], "posto": 13.0, "schiaccia": 1.1, "alzata": 21.0, "vel": [1.0, 4.0], "attrito": 0.8, "spinta": 2.0, "vento": 1.0,
 				"compare": 0.10, "sparisce": 0.22, "tinta": Color("#3d3835"), "tinta2": Color("#58514c"), "opacita": 0.85, "contatto": 1.5, "angolo": [-3.1, 3.1], "giro": [-0.08, 0.08]},
-			{"disegno": "a", "n": 2, "vita": [2.8, 3.3], "r0": [23.0, 27.0], "r1": [30.0, 35.0], "alzata": 5.0, "posto": 2.0, "vel": [2.0, 5.0], "cono": 40.0, "attrito": 1.2, "spinta": 6.5, "vento": 0.6, "compare": 0.0, "sparisce": 0.72, "tinta": Color("#625a55"), "tempo": 1.22, "sotto": 1.1, "cala": 7.0, "emissione": 1.08, "contatto": 1.5, "angolo": [-0.5, 0.5]},
-			{"disegno": "a", "n": 6, "ritardo": [0.04, 0.8], "vita": [1.8, 2.7], "r0": [10.0, 14.0], "r1": [14.0, 20.0], "alzata": 5.0, "posto": 7.0, "vel": [6.0, 16.0], "cono": 85.0, "attrito": 1.4, "spinta": 2.5, "vento": 0.6, "compare": 0.0, "sparisce": 0.7, "tinta": Color("#5e5651"), "tempo": 1.25, "sotto": 1.1, "cala": 7.0, "emissione": 1.0, "contatto": 1.5, "angolo": [-3.1, 3.1]},
-			{"disegno": LAMPO, "n": 2, "vita": [0.09, 0.12], "r0": [13.0, 15.0], "r1": [20.0, 24.0], "alzata": 5.0, "emissione": 1.9, "giorno": 0.0, "sparisce": 0.4, "angolo": [-3.1, 3.1]},
-			{"disegno": SCINTILLA, "forma": "scintilla", "n": 26, "vita": [0.8, 2.4], "r0": [0.12, 0.24], "r1": [0.04, 0.06], "vel": [28.0, 95.0], "cono": 85.0, "attrito": 1.1, "spinta": -9.8, "posa": 0.030,
+			{"disegno": "a", "n": 2, "vita": [2.8, 3.3], "r0": [22.0, 24.0], "r1": [26.0, 29.0], "alzata": 5.0, "posto": 2.0, "vel": [2.0, 5.0], "cono": 40.0, "attrito": 1.2, "spinta": 6.5, "vento": 0.6, "compare": 0.0, "sparisce": 0.72, "tinta": Color("#625a55"), "tempo": 1.22, "sotto": 1.1, "cala": 9.0, "emissione": 2.6, "spegne": 8.0, "contatto": 1.5, "angolo": [-0.5, 0.5]},
+			{"disegno": "a", "n": 6, "ritardo": [0.04, 0.8], "vita": [1.8, 2.7], "r0": [10.0, 14.0], "r1": [14.0, 20.0], "alzata": 5.0, "posto": 7.0, "vel": [6.0, 16.0], "cono": 85.0, "attrito": 1.4, "spinta": 2.5, "vento": 0.6, "compare": 0.0, "sparisce": 0.7, "tinta": Color("#5e5651"), "tempo": 1.25, "sotto": 1.1, "cala": 9.0, "emissione": 2.6, "spegne": 6.0, "contatto": 1.5, "angolo": [-3.1, 3.1], "giro": [-0.3, 0.3]},
+			{"disegno": "a", "ricco": true, "n": 3, "ritardo": [0.04, 0.8], "vita": [1.8, 2.7], "r0": [6.0, 8.0], "r1": [9.0, 12.0], "alzata": 6.0, "posto": 5.0, "vel": [8.0, 18.0], "cono": 85.0, "attrito": 1.4, "spinta": 2.5, "vento": 0.6,
+				"compare": 0.0, "sparisce": 0.7, "tinta": Color("#5e5651"), "tempo": 1.25, "sotto": 1.1, "cala": 9.0, "emissione": 2.6, "spegne": 6.0, "contatto": 1.5, "angolo": [-3.1, 3.1], "giro": [-0.8, 0.8]},
+			{"disegno": LAMPO, "n": 2, "vita": [0.045, 0.06], "r0": [13.0, 15.0], "r1": [20.0, 24.0], "alzata": 5.0, "emissione": 1.9, "giorno": 0.0, "sparisce": 0.4, "angolo": [-3.1, 3.1]},
+			{"disegno": BAGLIORE, "n": 1, "vita": [0.14, 0.16], "r0": [30.0, 34.0], "r1": [22.0, 25.0], "alzata": 8.0, "emissione": 0.5, "giorno": 0.0, "sparisce": 0.1, "tinta": ALONE},
+			{"disegno": SCINTILLA, "forma": "scintilla", "n": 22, "vita": [0.8, 2.4], "r0": [0.12, 0.24], "r1": [0.04, 0.06], "vel": [28.0, 95.0], "cono": 85.0, "attrito": 1.1, "spinta": -9.8, "posa": 0.030,
 				"emissione": 1.8, "spegne": 1.5, "giorno": 0.0, "sparisce": 0.6, "tinta": Color(1.0, 0.6, 0.25), "fino_a": 1200.0},
 		],
 	},
@@ -156,7 +183,8 @@ const TUTTE: Dictionary[StringName, Dictionary] = {
 		"strati": [
 			{"disegno": "b", "primo": 0.25, "n": 36, "ritardo": [0.0, 20.0], "a_passo": true, "vita": [20.0, 20.0], "r0": [3.8, 4.8], "r1": [15.0, 22.0], "cresce": 0.72, "posto": 1.6, "schiaccia": 0.2, "alzata": 3.0, "vel": [2.5, 4.0], "cono": 12.0, "attrito": 0.22, "spinta": 1.15, "vento": 1.0,
 				"compare": 0.03, "sparisce": 0.30, "tinta": Color("#25211f"), "tinta2": Color("#3d3733"), "opacita": 0.95, "sotto": 1.4, "cala": 16.0, "neutro": 0.4, "contatto": 0.6, "angolo": [-3.1, 3.1], "giro": [-0.07, 0.07], "ripete": true},
-			{"disegno": "a", "forma": "asse", "n": 9, "ritardo": [0.0, 1.2], "a_passo": true, "vita": [1.2, 1.2], "r0": [1.7, 5.0], "r1": [1.7, 5.0], "posto": 4.2, "schiaccia": 0.0, "asse_piega": 0.38, "compare": 0.0, "sparisce": 1.0, "emissione": 1.0, "tinta": Color("#5a4a40"), "contatto": 0.4, "ripete": true},
+			{"disegno": "a", "forma": "asse", "n": 8, "ritardo": [0.0, 1.2], "a_passo": true, "vita": [1.2, 1.2], "r0": [1.7, 5.0], "r1": [1.7, 5.0], "posto": 4.2, "schiaccia": 0.0, "asse_piega": 0.38, "compare": 0.0, "sparisce": 1.0, "emissione": 1.0, "tinta": Color("#5a4a40"), "contatto": 0.4, "ripete": true},
+			{"disegno": BAGLIORE, "n": 1, "fisso": true, "vita": [1.2, 1.2], "r0": [11.0, 11.0], "r1": [11.0, 11.0], "alzata": 3.0, "emissione": 0.3, "giorno": 0.0, "compare": 0.0, "sparisce": 1.0, "tinta": ALONE, "ripete": true},
 		],
 	},
 	# un siluro contro lo scafo: la colonna più alta di tutte, sporca alla base, e quasi niente fuoco: lo scoppio è sott'acqua
@@ -200,7 +228,8 @@ const TUTTE: Dictionary[StringName, Dictionary] = {
 		"strati": [
 			{"disegno": "b", "n": 16, "ritardo": [0.0, 12.0], "a_passo": true, "vita": [12.0, 12.0], "r0": [1.8, 2.6], "r1": [9.0, 13.0], "cresce": 0.72, "posto": 4.0, "schiaccia": 0.0, "alzata": 2.0, "vel": [1.5, 3.0], "cono": 12.0, "attrito": 0.25, "spinta": 0.95, "vento": 1.0,
 				"compare": 0.04, "sparisce": 0.28, "tinta": Color("#332e2b"), "tinta2": Color("#4c4540"), "opacita": 0.9, "sotto": 1.4, "cala": 14.0, "contatto": 0.6, "angolo": [-3.1, 3.1], "giro": [-0.07, 0.07], "ripete": true},
-			{"disegno": "a", "forma": "asse", "n": 8, "ritardo": [0.0, 1.2], "a_passo": true, "vita": [1.2, 1.2], "r0": [1.8, 3.6], "r1": [1.8, 3.6], "posto": 6.0, "schiaccia": 0.0, "asse_piega": 0.2, "compare": 0.0, "sparisce": 1.0, "emissione": 1.0, "tinta": Color("#5a4a40"), "contatto": 0.3, "ripete": true},
+			{"disegno": "a", "forma": "asse", "n": 7, "ritardo": [0.0, 1.2], "a_passo": true, "vita": [1.2, 1.2], "r0": [1.8, 3.6], "r1": [1.8, 3.6], "posto": 6.0, "schiaccia": 0.0, "asse_piega": 0.2, "compare": 0.0, "sparisce": 1.0, "emissione": 1.0, "tinta": Color("#5a4a40"), "contatto": 0.3, "ripete": true},
+			{"disegno": BAGLIORE, "n": 1, "fisso": true, "vita": [1.2, 1.2], "r0": [11.0, 11.0], "r1": [11.0, 11.0], "alzata": 2.0, "emissione": 0.3, "giorno": 0.0, "compare": 0.0, "sparisce": 1.0, "tinta": ALONE, "ripete": true},
 		],
 	},
 	# un hangar: fiamme su tutta la pianta, che escono alte dal tetto sfondato. Il fumo di questi tre fa la stessa strada della «colonna»,
@@ -210,7 +239,8 @@ const TUTTE: Dictionary[StringName, Dictionary] = {
 		"strati": [
 			{"disegno": "b", "n": 24, "fisso": true, "ritardo": [0.0, 15.0], "a_passo": true, "vita": [15.0, 15.0], "r0": [7.0, 10.0], "r1": [32.0, 44.0], "cresce": 0.6, "posto": 18.0, "schiaccia": 0.1, "alzata": 9.0, "vel": [7.5, 10.5], "cono": 8.0, "attrito": 0.06, "spinta": 0.3, "vento": 0.8,
 				"compare": 0.04, "sparisce": 0.35, "tinta": Color("#1d1a18"), "tinta2": Color("#332e2a"), "opacita": 0.96, "sotto": 1.5, "cala": 9.0, "contatto": 1.5, "angolo": [-3.1, 3.1], "giro": [-0.06, 0.06], "ripete": true},
-			{"disegno": "a", "forma": "asse", "n": 18, "fisso": true, "ritardo": [0.0, 1.7], "a_passo": true, "vita": [1.7, 1.7], "r0": [6.0, 13.0], "r1": [6.0, 13.0], "posto": 22.0, "schiaccia": 0.0, "asse_piega": 0.12, "compare": 0.0, "sparisce": 1.0, "emissione": 1.0, "tinta": Color("#4a3c33"), "contatto": 0.6, "ripete": true},
+			{"disegno": "a", "forma": "asse", "n": 17, "fisso": true, "ritardo": [0.0, 1.7], "a_passo": true, "vita": [1.7, 1.7], "r0": [6.0, 13.0], "r1": [6.0, 13.0], "posto": 22.0, "schiaccia": 0.0, "asse_piega": 0.12, "compare": 0.0, "sparisce": 1.0, "emissione": 1.0, "tinta": Color("#4a3c33"), "contatto": 0.6, "ripete": true},
+			{"disegno": BAGLIORE, "n": 1, "fisso": true, "vita": [1.2, 1.2], "r0": [20.0, 20.0], "r1": [20.0, 20.0], "alzata": 8.0, "emissione": 0.3, "giorno": 0.0, "compare": 0.0, "sparisce": 1.0, "tinta": ALONE, "ripete": true},
 		],
 	},
 	# aerei parcheggiati ala contro ala: un fuoco per ognuno, in fila; `verso` è la direzione della fila
@@ -270,11 +300,12 @@ const LUNGHE: Dictionary[StringName, Dictionary] = {
 ## evento, tutti in un disegno solo, ad anello (scoppi.gd, `cortina`). Da vicino c'è l'effetto intero «flak». Raggi grandi: a 5 km si devono
 ## ancora contare
 const CORTINA: Dictionary = {"fogli": [&"flak", &"fumo"], "strati": [
-	{"disegno": "b", "primo": 0.3, "n": 1, "ritardo": [0.04, 0.12], "vita": [7.0, 10.0], "r0": [16.0, 20.0], "r1": [30.0, 40.0], "attrito": 1.0, "spinta": 0.1, "vento": 1.0,
-		"compare": 0.02, "sparisce": 0.4, "tinta": Color("#232127"), "tinta2": Color("#3c3940"), "opacita": 0.93, "senza_aria": 0.55, "angolo": [-3.1, 3.1], "giro": [-0.08, 0.08]},
-	{"disegno": "a", "primo": -0.30, "n": 1, "vita": [2.0, 2.6], "r0": [12.0, 14.0], "r1": [24.0, 30.0], "cresce": 0.3, "attrito": 1.0, "vento": 1.0, "compare": 0.0, "sparisce": 0.15,
-		"tinta": Color("#35323a"), "emissione": 1.05, "senza_aria": 0.55, "angolo": [-3.1, 3.1]},
-	{"disegno": BAGLIORE, "n": 1, "vita": [0.35, 0.5], "r0": [46.0, 54.0], "r1": [28.0, 34.0], "emissione": 2.6, "giorno": 0.0, "sparisce": 0.2, "tinta": Color(1.0, 0.72, 0.36)},
+	{"disegno": "b", "primo": 0.3, "n": 1, "ritardo": [0.04, 0.12], "vita": [6.0, 9.0], "r0": [11.0, 14.0], "r1": [30.0, 40.0], "attrito": 1.0, "spinta": 0.1, "vento": 1.0,
+		"compare": 0.02, "sparisce": 0.12, "tinta": Color("#45464b"), "tinta2": Color("#63656a"), "opacita": 0.78, "senza_aria": 0.55, "angolo": [-3.1, 3.1], "giro": [-0.1, 0.1]},
+	{"disegno": "a", "primo": -0.30, "n": 1, "vita": [0.9, 1.3], "r0": [9.0, 11.0], "r1": [18.0, 22.0], "cresce": 0.3, "attrito": 1.0, "vento": 1.0, "compare": 0.0, "sparisce": 0.05,
+		"tinta": Color("#6a6b70"), "emissione": 1.05, "senza_aria": 0.55, "angolo": [-3.1, 3.1]},
+	# il lampo: di giorno un punto di luce che scatta, non una pallina arancione (29/12); al buio cresce e resta (scoppi.gd, `cortina`)
+	{"disegno": BAGLIORE, "n": 1, "vita": [0.05, 0.08], "r0": [10.0, 13.0], "r1": [5.0, 6.0], "emissione": 2.6, "giorno": 0.0, "sparisce": 0.2, "tinta": Color(1.0, 0.80, 0.52)},
 ]}
 
 ## colpi e schizzi piccoli: tanti insieme, tutti in un disegno solo (scoppi.gd, `colpetto`)
@@ -311,6 +342,18 @@ const COLPETTI: Dictionary[StringName, Dictionary] = {
 	# dietro a un carro o a una jeep in marcia (veicoli_visti.gd): chiara, bassa, si scioglie in due secondi
 	&"polvere": {"strati": [
 		{"disegno": "b", "primo": 0.3, "n": 1, "vita": [1.5, 2.3], "r0": [0.7, 1.0], "r1": [2.6, 3.8], "vel": [0.6, 1.6], "cono": 40.0, "eredita": 1.0, "attrito": 1.6, "spinta": 0.15, "vento": 0.8, "compare": 0.12, "sparisce": 0.15, "tinta": Color("#80817c"), "opacita": 0.36, "contatto": 0.5, "angolo": [-3.1, 3.1], "giro": [-0.2, 0.2]},
+	]},
+	# sotto un aereo che corre o passa raso (Effetti._raso): a terra la polvere si alza ai lati, sull'acqua una nebbiolina bassa.
+	# `lontano`: chi ci sta dentro con la camera non ne resta accecato
+	&"polverone": {"strati": [
+		{"disegno": "b", "primo": 0.5, "n": 1, "vita": [1.5, 2.4], "r0": [0.9, 1.4], "cresce": 0.7, "r1": [4.2, 6.2], "vel": [3.0, 6.0], "cono": 25.0, "eredita": 0.62, "attrito": 1.1, "spinta": 0.25, "vento": 0.8, "compare": 0.02, "sparisce": 0.2, "tinta": Color("#ab9c7c"), "tinta2": Color("#978a6f"), "opacita": 0.26, "contatto": 0.6, "lontano": 5.0, "angolo": [-3.1, 3.1], "giro": [-0.3, 0.3]},
+	]},
+	# la fumata di un cannone delle portaerei: esce dritta dalla canna, si allarga e il vento la porta via. Resta più piccola della nave
+	&"fumata": {"strati": [
+		{"disegno": "b", "primo": 0.3, "n": 3, "ritardo": [0.02, 0.10], "vita": [2.2, 3.8], "r0": [1.0, 1.7], "cresce": 0.6, "r1": [4.5, 7.0], "vel": [10.0, 30.0], "cono": 11.0, "eredita": 0.4, "attrito": 2.2, "spinta": 0.35, "vento": 1.0, "compare": 0.03, "sparisce": 0.2, "tinta": Color("#8d7f70"), "tinta2": Color("#a89c8e"), "opacita": 0.62, "contatto": 1.0, "angolo": [-3.1, 3.1], "giro": [-0.1, 0.1]},
+	]},
+	&"nebbia_mare": {"strati": [
+		{"disegno": "b", "acqua": true, "primo": 0.72, "n": 1, "vita": [0.9, 1.6], "r0": [1.3, 1.9], "r1": [4.4, 6.4], "vel": [3.0, 6.5], "cono": 25.0, "eredita": 0.68, "attrito": 1.1, "spinta": -0.8, "vento": 1.0, "compare": 0.02, "sparisce": 0.2, "tinta": Color("#f2f6f8"), "opacita": 0.12, "contatto": 0.6, "lontano": 5.0, "angolo": [-3.1, 3.1], "giro": [-0.3, 0.3]},
 	]},
 	# la gomma ferma che tocca e prende di colpo la velocità della pista: uno sbuffo chiaro per ruota (Davide, 16/12)
 	&"gomma": {"strati": [

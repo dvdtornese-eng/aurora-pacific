@@ -20,6 +20,7 @@ var _rinnovi: int = 0
 var pezzi: Dictionary[StringName, Node] = {}
 
 var _scorreva: bool = true           ## se il mondo andava da solo prima della partita
+var _prima: int = 0                  ## us: l'ultimo fotogramma, per sapere se il dispositivo regge (Ritmo.senti)
 var _nero: Sipario = null            ## il sipario dei tagli dentro una missione: nasce quando serve
 
 @onready var palcoscenico: Node3D = $Palcoscenico   ## tutto ciò che ha coordinate della simulazione
@@ -71,7 +72,8 @@ static func applica_profilo(vp: Viewport, p: ProfiloGrafico) -> void:
 	# senza scheda grafica (foto nel cloud) il 2x non esiste e si spegne da solo: lì si usa il 4x, sui dispositivi veri non cambia niente
 	# (4 = RenderingDevice.DEVICE_TYPE_CPU: scritto col numero perché nel browser quella classe non esiste e lo script non si compila)
 	var doppio: Viewport.MSAA = Viewport.MSAA_4X if RenderingServer.get_video_adapter_type() == 4 else Viewport.MSAA_2X
-	vp.msaa_3d = doppio if p.antialias == 2 else Viewport.MSAA_DISABLED
+	vp.msaa_3d = doppio if p.antialias == 2 else Viewport.MSAA_4X if p.antialias == 4 else Viewport.MSAA_DISABLED
+	vp.anisotropic_filtering_level = p.anisotropia as Viewport.AnisotropicFiltering
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if p.antialias == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
 	Risoluzione.metti(vp, p, Risoluzione.tetto(p, vp.get_visible_rect().size if vp is not Window else (vp as Window).size))
 
@@ -102,7 +104,8 @@ func _chiama(n: Node, metodo: StringName, valore: Variant) -> void:
 
 func _partita_iniziata(p: Partita) -> void:
 	_svuota()
-	Ritmo.metti(Ritmo.per(p.missione))
+	Ritmo.metti(Ritmo.per(p))
+	p.fatica = Ritmo.formazioni_ridotte()
 	_scorreva = Mondo.scorre
 	Mondo.scorre = false
 	_tempo_che_fa(p)
@@ -119,6 +122,7 @@ func _partita_iniziata(p: Partita) -> void:
 		add_child(r)
 	if p.giocatore != null:
 		regia.inquadra(viste[p.giocatore.id])
+		Nitido.metti(viste[p.giocatore.id], Nitido.quanto(missione, profilo))   # l'aereo visto da dietro: per ora solo nella Battaglia aperta
 
 
 ## dove a terra la missione posa qualcosa (bersagli, contraerea): lì non crescono alberi. Cerchi (x, z, raggio)
@@ -187,6 +191,8 @@ static func _vista_per(m: Mezzo) -> VistaMezzo:
 	if m is Ordigno:
 		return VistaOrdigno.new()
 	# carri e jeep degli agenti non hanno una scena loro. Qui non si nomina Veicolo: si porterebbe dietro la battaglia prima della barra
+	if VistaParcheggio.ha(m.tipo):
+		return VistaParcheggio.new()
 	return VistaVeicolo.new() if m.tipo in TipiAgenti.LEGGERI else VistaTerra.new()
 
 
@@ -222,13 +228,21 @@ func _taglio(e: Evento) -> void:
 		_nero.layer = 90                      # sopra strumenti e comandi, sotto il sipario fra una schermata e l'altra
 		_nero.lascia_passare = true           # il pollice appoggiato nel buio è già sullo stick quando si riapre
 		add_child(_nero)
+	var ponte: bool = e.nome == &"ponte"  # solo rimesso in cima al ponte: un velo breve, senza scritta, e i comandi restano in mano
 	if e.forza < 0.5:
 		regia.salta()
-		Sessione.comandi_fermi = true
-		_nero.chiudi(TestiMissione.testo(e.nome))
+		if not ponte:
+			Sessione.comandi_fermi = true
+		_nero.chiudi("" if ponte else TestiMissione.testo(e.nome))
 		return
 	var p: Partita = Sessione.partita
 	regia.salta()
+	if ponte:
+		_nero.copri()
+		viste[p.giocatore.id].stacca()    # disegnato lassù, non a metà strada; la camera riparte già al suo posto
+		regia.inquadra(viste[p.giocatore.id])
+		_nero.apri()
+		return
 	Sessione.comandi_fermi = true
 	_nero.copri()
 	_tempo_che_fa(p)
@@ -270,7 +284,11 @@ func _evento(e: Evento) -> void:
 
 func _process(delta: float) -> void:
 	var p: Partita = Sessione.partita
+	var ora: int = Time.get_ticks_usec()
+	Ritmo.senti((ora - _prima) / 1000.0)
+	_prima = ora
 	if p != null:
+		p.fatica = Ritmo.formazioni_ridotte()
 		if p.giocatore != null:
 			Mondo.segui(p.giocatore.pos)
 		var f: float = clampf(Engine.get_physics_interpolation_fraction(), 0.0, 1.0)

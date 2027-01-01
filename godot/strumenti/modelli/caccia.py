@@ -1,19 +1,21 @@
 """Navi senza ponte di volo (cacciatorpediniere): la chiama prepara_nave.py quando la ricetta non ha «ponte».
 
-La forma è tutta dell'originale di Meshy. Le torri si staccano con un taglio booleano (risolutore MANIFOLD: l'originale è
+La forma è dell'originale di Meshy, o ridisegnata da uno script di rifatti/ (ricetta «rifatto»). Le torri si staccano con un taglio booleano (risolutore MANIFOLD: l'originale è
 chiuso), col perno al centro della barbetta: sotto resta il piano di taglio, chiuso, che si vede solo quando la torre gira.
 Una torre con «copia» («da», «perno» x y z, «scala») è presa da un'altra e posata sul suo «perno» alla quota z[0]: le vecchie si tolgono
 con «sposta» senza «a».
 Un solo materiale, «vernice».
 """
+import importlib
 import json
+import math
 import os
 
 import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage, stats
 
 import base as B
@@ -142,9 +144,94 @@ def sposta(scafo, q, come):
     return copie
 
 
+def a_pezzi(r, file):
+    """un originale fatto di pezzi separati, con tanti materiali (i modelli disegnati a mano, non quelli di Meshy): le tinte dei
+    materiali vanno in una tavolozza sola, e le torri sono i pezzi coi materiali di «a_pezzi» dentro la loro scatola: niente tagli"""
+    prima = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(file))
+    nuovi = [o for o in bpy.data.objects if o not in prima]
+    tinte, maglie = [], []
+    via = tuple(r.get('via_pezzi', []))                          # dettagli minuti che da lontano sono briciole
+    for o in nuovi:
+        if o.type != 'MESH' or (via and o.name.startswith(via)):
+            continue
+        if 'sfoltisci' in r and len(o.data.polygons) > 300:      # pezzo per pezzo: ridotta tutta insieme la nave si accartoccia
+            B.solo(o)
+            if o.data.users > 1:
+                o.data = o.data.copy()
+            B.applica(o, 'WELD', merge_threshold=1e-3)
+            B.applica(o, 'DECIMATE', ratio=max(r['sfoltisci'], 300 / len(o.data.polygons)), use_collapse_triangulate=True)
+        nomi = [m.name if m else '' for m in o.data.materials] or ['']
+        dove = []
+        for m in list(o.data.materials) or [None]:
+            col = np.array([.5, .5, .5])
+            nodo = m and m.node_tree and next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+            if nodo:
+                entra = nodo.inputs['Base Color']
+                img = getattr(entra.links[0].from_node, 'image', None) if entra.links else None
+                if img:
+                    px = np.empty(len(img.pixels), np.float32)
+                    img.pixels.foreach_get(px)
+                    col = px.reshape(-1, img.channels)[:, :3].mean(0)
+                else:
+                    col = np.array(entra.default_value[:3]) ** (1 / 2.2)
+            dove.append(len(tinte))
+            tinte.append(col)
+        o.data.calc_loop_triangles()
+        q = B.leggi(o)
+        di = np.array([dove[min(t.material_index, len(dove) - 1)] for t in o.data.loop_triangles])
+        maglie.append((q, di, any(n.startswith(tuple(r['a_pezzi'])) for n in [o.name, *nomi])))
+    for o in nuovi:
+        bpy.data.objects.remove(o)
+    n = len(tinte)
+    img = bpy.data.images.new('tavolozza', n * 4, 4, alpha=True)
+    px = np.ones((4, n * 4, 4), np.float32)
+    for k, c in enumerate(tinte):
+        px[:, k * 4:k * 4 + 4, :3] = c
+    img.pixels.foreach_set(px.ravel())
+    img.pack()
+    v, t, uv, base = [], [], [], 0
+    for q, di, _ in maglie:
+        v.append(q.v), t.append(q.t + base)
+        uv.append(np.repeat(np.stack([(di * 4 + 2) / (n * 4), np.full(len(di), .5)], 1)[:, None, :], 3, 1))
+        base += len(q.v)
+    m = raddrizza(B.Maglia(np.concatenate(v), np.concatenate(t), np.concatenate(uv)), r)
+    B.di('originale', len(m.t), 'triangoli,', len(maglie), 'pezzi')
+    B.di('misure', np.ptp(m.v, axis=0).round(2), 'min', m.v.min(0).round(2))
+    di_chi, da, dat = np.zeros(len(m.t), np.int32), 0, 0
+    for q, _, mobile in maglie:
+        centro = (m.v[da:da + len(q.v)].min(0) + m.v[da:da + len(q.v)].max(0)) / 2
+        if mobile:
+            for i, torre in enumerate(r['torri']):
+                if all(torre[k][0] <= centro[j] <= torre[k][1] for j, k in enumerate('xyz')):
+                    di_chi[dat:dat + len(q.t)] = i + 1
+        da, dat = da + len(q.v), dat + len(q.t)
+    em = B.materiale_emette('originale', img=img)
+    sotto = m.v[m.t][..., 2].max(1) < r.get('taglia_sopra', 1e9)   # punte d'antenna sottili: da lontano sparirebbero
+    pezzi = []
+    for k in range(len(r['torri']) + 1):
+        if not (di_chi == k).any():
+            raise SystemExit(f'torre {k}: nessun pezzo nella scatola')
+        pezzi.append(saldato(m.prendi((di_chi == k) & sotto).crea('Scafo_alto' if k == 0 else f'Torre_{k}_alto', em)))
+    return pezzi[0], pezzi[1:]
+
+
 def forma(r, a, lav):
     B.vuota()
     come = r.get('taglio', 'MANIFOLD')
+    if 'rifatto' in r:                                           # nave ridisegnata: lo script in rifatti/ dà scafo e torri già netti
+        scafo, torri = importlib.import_module('rifatti.' + r['rifatto']).costruisci(a.originale)
+        em = B.materiale_emette('originale')
+        for k, o in enumerate([scafo, *torri]):
+            o.data.materials.clear()
+            o.data.materials.append(em)
+            o.data.polygons.foreach_set('material_index', np.zeros(len(o.data.polygons), np.int32))
+            o.name = 'Scafo_alto' if k == 0 else f'Torre_{k}_alto'
+        bpy.context.view_layer.update()
+        return riduci_e_salva(r, a, lav, scafo, torri)
+    if 'a_pezzi' in r:
+        scafo, alti = a_pezzi(r, a.originale)
+        return riduci_e_salva(r, a, lav, scafo, alti)
     grezzo, mat = B.importa(a.originale)
     B.di('originale', len(grezzo.t), 'triangoli')
     m = raddrizza(grezzo, r)
@@ -203,7 +290,12 @@ def forma(r, a, lav):
         B.di(o.name, len(q.t), 'triangoli', q.v.min(0).round(1), q.v.max(0).round(1))
     if mossi:
         scafo = B.fondi([scafo] + mossi, 'Scafo_alto')
-    pulito(scafo, 1.0)
+    riduci_e_salva(r, a, lav, scafo, alti)
+
+
+def riduci_e_salva(r, a, lav, scafo, alti):
+    """dalle maglie piene (scafo e torri) alla nave leggera con una sola immagine da cuocere"""
+    pulito(scafo, r.get('briciole', 1.0))
     f = .35 if a.prova else 1
     basso = []
     for k, (o, quanti) in enumerate([(scafo, r['triangoli']['scafo'])] + [(o, r['triangoli']['torre']) for o in alti]):
@@ -214,12 +306,82 @@ def forma(r, a, lav):
         n.data.foreach_set('value', np.full(len(x.data.polygons), k, np.int32))
         basso.append(x)
     nave = B.fondi(basso, 'Nave')
+    if 'spigolo_vivo' in r:                                      # lamiere: oltre questi gradi lo spigolo resta netto
+        nave.data.set_sharp_from_angle(angle=math.radians(r['spigolo_vivo']))
     nave.data.materials.clear()
     nave.data.materials.append(B.materiale('Nave'))
     B.srotola(nave, a.lato)
     bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=f'{lav}/forma.blend')
     B.di('forma: vicino', B.triangoli(nave), 'triangoli')
+
+
+def spigoli(nave, lato, soglia=40.0, largo=2):
+    """maschere nella texture degli spigoli veri della maglia: (sporgenti, rientranti). Disegnati sulle facce che li toccano"""
+    me = nave.data
+    uv = me.uv_layers.active.data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.faces.ensure_lookup_table()
+    fuori, dentro = Image.new('L', (lato, lato)), Image.new('L', (lato, lato))
+    penne = ImageDraw.Draw(fuori), ImageDraw.Draw(dentro)
+    for e in bm.edges:
+        if len(e.link_faces) != 2 or e.calc_length() < .25:
+            continue
+        ang = np.degrees(e.calc_face_angle(0.0))
+        if ang < soglia or min(f.calc_area() for f in e.link_faces) * 2 / e.calc_length() < .3:
+            continue                                             # sartie, ringhiere e schegge sottili: schiarite diventerebbero fili bianchi
+        penna = penne[0 if e.is_convex else 1]
+        forza = int(np.clip((ang - soglia) / 40 * 155 + 100, 0, 255))
+        for f in e.link_faces:
+            punti = []
+            for giro in me.polygons[f.index].loop_indices:
+                if me.loops[giro].vertex_index in (e.verts[0].index, e.verts[1].index):
+                    u = uv[giro].uv
+                    punti.append((u.x * lato, (1 - u.y) * lato))
+            if len(punti) == 2:
+                penna.line(punti, fill=forza, width=largo)
+    bm.free()
+    return tuple(ndimage.gaussian_filter(np.asarray(i, np.float32) / 255, .7) for i in (fuori, dentro))
+
+
+def particolari(r, col, p, su, spig, ponte):
+    """ciò che fa leggere la nave da vicino: spigoli chiari, pieghe scure, oblò, finestre di plancia, giunti o strisce del ponte.
+    Ogni voce è facoltativa nella livrea (o nella ricetta per le finestre): senza, la tinta resta quella di prima"""
+    L = r['livrea']
+    x, y, z = p[..., 0], p[..., 1], p[..., 2]
+
+    def tinta(k, colore):
+        col[...] += (B.srgb(colore) - col) * k[..., None]
+    d = L.get('doghe')                                           # sul ponte: strisce di traverso ogni «passo» metri
+    if d:
+        k = ((y / d['passo']) % 1.0 < d['largo'] / d['passo']) & ponte & (su > .9)
+        tinta(k.astype(np.float32) * d.get('forza', .8), d['colore'])
+    for o in L.get('oblo', []):                                  # le file di oblò sulle murate
+        passo, raggio = o['passo'], o['raggio']
+        meta = np.zeros_like(y)
+        piena = (np.abs(su) < .6) & (z > .45) & (z < 1.1)          # lo scafo a fior d'acqua: piazzole e lance più in alto non contano
+        passi = np.arange(y[piena].min(), y[piena].max() + 4, 4.0) if piena.any() else np.zeros(2)
+        larghe = [np.abs(x[piena & (np.abs(y - q) < 2.0)]).max(initial=0.0) for q in passi]
+        meta = np.interp(y, passi, larghe)                       # mezza larghezza dello scafo a quella quota: gli oblò stanno sulla murata
+        dy = ((y + passo / 2) % passo) - passo / 2
+        dist = np.sqrt(dy * dy + (z - o['z']) ** 2)
+        murata = (np.abs(su) < .6) & (np.abs(x) > meta * .82) & (meta > 1.0) & (y > o['da']) & (y < o['a'])
+        tinta(np.clip((raggio + .07 - dist) / .05, 0, 1) * murata * (z > o['z']) * .9, '#B9C0C6')   # il labbro in luce
+        tinta(np.clip((raggio - dist) / .05, 0, 1) * murata, '#0E1216')
+    for q in r.get('finestre', []):                              # vetri di plancia: rettangoli scuri in fila sulle pareti della scatola
+        parete = dentro_scatole(p.reshape(-1, 3), [q]).reshape(z.shape) & (np.abs(su) < .5)
+        t = np.where(np.abs(x) > np.abs(y - sum(q['y']) / 2) * .9, y, x)
+        k = parete & (np.abs(z - q['quota']) < q['alte'] / 2) & ((t / q['passo']) % 1.0 < .68)
+        cornice = parete & (np.abs(z - q['quota']) < q['alte'] / 2 + .1)
+        tinta(cornice.astype(np.float32) * .7, '#C4CBD0')
+        tinta(k.astype(np.float32), '#10161C')
+    if spig:
+        su_fuori, su_dentro = spig
+        forza = L.get('bordi', 0.0)
+        col *= (1 + su_fuori * forza * 1.6)[..., None]
+        col += (su_fuori * forza * .045)[..., None]
+        col *= (1 - su_dentro * forza * .9)[..., None]
 
 
 def dipingi(r, a, lav):
@@ -232,10 +394,12 @@ def dipingi(r, a, lav):
     nave.data.shade_flat()                                       # con le facce smussate la coperta accanto alle pareti risultava inclinata: chiazze
     su = B.cuoci(nave, 'NORMAL', a.lato, spazio='OBJECT')[..., 2] * 2 - 1
     L = r['livrea']
+    if 'ombra_minima' in L:                                      # pezzi sovrapposti e ringhiere: senza un fondo vengono neri
+        ao = np.maximum(ao, L['ombra_minima'])
     z = p[..., 2]
     lum = c @ np.array([.2126, .7152, .0722], np.float32)
     medio = B.sfoca(lum, 24) + 1e-3
-    dett = np.clip(lum / medio, .6, 1.5) ** .6
+    dett = np.clip(lum / medio, .6, 1.5) ** L.get('dettaglio', .6)
     grana = B.rumore(p, [5, 8, 3], 3) * .6 + B.rumore(p, [1.2, 1.8, 1], 4) * .4
     col = np.broadcast_to(B.srgb(L['sotto_acqua']), c.shape).copy()
 
@@ -252,22 +416,25 @@ def dipingi(r, a, lav):
         for t in r['torri']:                                     # il tetto di una torre bassa non è coperta
             k &= ~dentro_scatole(p.reshape(-1, 3), [{'x': t['x'], 'y': t['y'], 'z': [t['z'][0] + .3, t['z'][1]]}]).reshape(z.shape)
     col = tinta(col, k.astype(np.float32), q['colore'])
+    ponte = k
     for t in r['torri']:                                         # il piano scoperto dal taglio, sotto ogni torre
         k = dentro_scatole(p.reshape(-1, 3), [{'x': t['x'], 'y': t['y'], 'z': [t['z'][0] - .03, t['z'][0] + .03]}]).reshape(z.shape)
         col[k & (su > .9)] = B.srgb(q['colore'])
     for n in r.get('chiari', []):                                # numeri sullo scafo, già nell'originale
         k = dentro_scatole(p.reshape(-1, 3), [n]).reshape(z.shape) & (lum > n['soglia'])
         col[k] = B.srgb(n['colore'])
+        dett[k] = 1.0                                             # se il colore è quello dello scafo, il numero sparisce del tutto
     for n in r.get('tinte', []):
         k = dentro_scatole(p.reshape(-1, 3), [n]).reshape(z.shape)
         col[k] = B.srgb(n['colore'])
+    particolari(r, col, p, su, ponte=ponte, spig=spigoli(nave, a.lato, L.get('spigoli_da', 40.0), max(2, a.lato // 1024)) if L.get('bordi') else None)
     sale = np.clip(1 - abs(z - .8) / 1.4, 0, 1) * B.rumore(p, [2, 4, .8], 7) ** 2
     col += (B.srgb('#A9B0B2') - col) * (sale * .3)[..., None]
     cola = B.rumore(p, [.3, .3, 4.0], 11) * B.rumore(p, [3, 4, 5], 12)
     rug = np.clip((cola - .55) * 6, 0, 1) * np.clip((z + .3) / .6, 0, 1) * np.clip(1.1 - ao, 0, .8)
     rug *= 1 - .7 * np.clip(su, 0, 1)                            # la ruggine cola sulle pareti, non si allarga sui ponti
     col += (B.srgb('#5A3A26') - col) * (rug * .5)[..., None]
-    col *= (dett * (.90 + grana * .20) * (.72 + .28 * ao))[..., None]
+    col *= (dett * (.90 + grana * .20) * ((1 - L.get('ombra', .28)) + L.get('ombra', .28) * ao))[..., None]
     B.salva(col, f'{lav}/tex/colore.webp')
     ruv = np.clip(.62 + (grana - .5) * .16 + rug * .2, .3, .95)
     B.salva(np.stack([ao, ruv, np.zeros_like(ruv)], -1), f'{lav}/tex/orm.webp', True, 88)
@@ -328,7 +495,7 @@ def esporta(r, a, lav):
         B.solo(c)
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
         copie.append(c)
-    lont = L.forma(copie, r['triangoli']['lontano'], r.get('lontano_grana', .3), r['lontano_togli_sotto'])
+    lont = L.forma(copie, r['triangoli']['lontano'], r.get('lontano_grana', .3), r['lontano_togli_sotto'], gonfia=r.get('lontano_gonfia'))
     c = L.tinta(lont, pezzi, {'vernice': T + 'colore.webp'}, {'vernice': T + 'orm.webp'}, r['texture']['lontano'])
     B.salva(c, T + 'lontano_colore.webp')
     lont.data.validate(clean_customdata=False)

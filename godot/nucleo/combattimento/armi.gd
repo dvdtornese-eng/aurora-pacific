@@ -128,6 +128,7 @@ class Armamento:
 
 var elenco: Array[Arma] = []
 var profili: Dictionary = {}
+var esposizione: Dictionary = {}                 ## come fa male il fuoco di navi e terra a chi gioca (tiro.json)
 var giocatore: Dictionary = {}                  ## quanto fanno male i colpi di chi gioca (dati/volo/tiro.json)
 var aperta: Dictionary = {}                      ## le regole della Battaglia aperta: quanto reggono aerei e navi (tiro.json «battaglia_aperta»)
 var _indici: Dictionary = {}
@@ -140,6 +141,7 @@ func _init() -> void:
 	var tiro: Dictionary = DatiAerei.leggi_json(PATH_TIRO)
 	profili = tiro["profili"]
 	giocatore = tiro["giocatore"]
+	esposizione = tiro["esposizione"]
 	aperta = tiro["battaglia_aperta"]
 	_convergenza = tiro["convergenza_m"]
 	gittata = tiro["volo_colpi"]["gittata"]
@@ -311,7 +313,7 @@ func colpo_di_torretta(a: Aereo, bal: Balistica, eventi: Eventi, w: Arma, p: Vec
 
 ## i mitraglieri: ogni torretta spara da sola al nemico più vicino dentro il suo settore, con anticipo e caduta. Quelli del giocatore
 ## vedono ciò che vede lui: a chi nessuno ha ancora riconosciuto non sparano
-func difesa(a: Aereo, aerei: Array[Aereo], bal: Balistica, eventi: Eventi, dt: float, caso: Caso) -> void:
+func difesa(a: Aereo, aerei: Array[Aereo], bal: Balistica, eventi: Eventi, dt: float, caso: Caso, riposo: float = 0.1) -> void:
 	var d: Danni = a.danni as Danni
 	# i mitraglieri sparano anche coi motori fermi: tacciono solo se l'aereo si è rotto
 	if d == null or not a.vivo or not d.presente() or d.stato == Danni.Stato.SMEMBRATO:
@@ -337,7 +339,7 @@ func difesa(a: Aereo, aerei: Array[Aereo], bal: Balistica, eventi: Eventi, dt: f
 		if scelto == null:
 			t.bersaglio = -1
 			t.verso = Vector3.ZERO
-			t.attesa = 0.1
+			t.attesa = riposo
 			continue
 		if t.bersaglio != scelto.id:
 			# brandeggia, inquadra, stima l'anticipo

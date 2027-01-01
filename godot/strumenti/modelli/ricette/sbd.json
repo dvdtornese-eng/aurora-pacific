@@ -336,5 +336,6 @@
   },
   "da_rifare": ["Codice di fusoliera B-1 (VB-6, Enterprise) da verificare con una foto.", "Il mitragliere non c'è ancora: il suo posto è vuoto.", "Il flap centrale, sotto la fusoliera, resta chiuso."]
  },
- "cruscotto": {"disegno": "usa", "scatola": [[-0.33, 0.33], [0.36, 0.67], [-0.45, -0.36]], "alto": 0.66, "largo": 0.62}
+ "cruscotto": {"disegno": "usa", "scatola": [[-0.33, 0.33], [0.36, 0.67], [-0.45, -0.36]], "alto": 0.66, "largo": 0.62},
+ "rivesti": {"centine": 0.62, "corde": [0.14, 0.34, 0.58, 0.76], "tela": ["Alettone", "Equilibratore", "Timone"], "togli_scaglie": true, "tono": 0.55, "giunto": 0.55, "sole": 0.6, "sporco": 0.6, "consumo": 0.4, "mezza": 0.76, "alta": 1.0, "coda_z": 4.2, "asse": [[-3.2, 0.0], [0, 0.1], [3, 0.1], [6.7, 0.25]], "ordinate": 0.65, "correnti": 10, "non_vernice": ["#D9A92F", "#3A3D40"], "fumo": [{"da": [0.72, -0.28, -1.6], "lungo": 2.6, "largo": 0.18, "spesso": 0.2, "forza": 0.6}], "passi": [{"x": [0.62, 1.2], "z": [-0.6, 1.3], "quanto": 0.1}]}
 }

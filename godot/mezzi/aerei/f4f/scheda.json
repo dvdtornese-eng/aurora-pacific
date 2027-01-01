@@ -1,5 +1,6 @@
 {
  "id": "f4f",
+ "rivestito": true,
  "categoria": "aereo",
  "nome": "Grumman F4F-4 Wildcat",
  "versione": 1,
@@ -156,7 +157,7 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 57685,
+  "vicino": 57688,
   "lontano": 2597
  },
  "texture_px": 4096,

@@ -1,5 +1,6 @@
 {
  "id": "ki43",
+ "rivestito": true,
  "categoria": "aereo",
  "nome": "Nakajima Ki-43-II «Oscar»",
  "versione": 1,
@@ -154,7 +155,7 @@
  ],
  "triangoli": {
   "vicino": 39064,
-  "lontano": 1713
+  "lontano": 2354
  },
  "texture_px": 4096,
  "elica_verso": 1

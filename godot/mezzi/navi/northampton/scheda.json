@@ -6,19 +6,19 @@
  "veste": "minneapolis",
  "misure": [
   20.1,
-  46.92,
+  48.25,
   182.9
  ],
  "scatola": [
   [
-   -10.113,
-   -5.836,
-   -91.474
+   -10.05,
+   -5.86,
+   -91.862
   ],
   [
-   9.987,
-   41.081,
-   91.426
+   10.05,
+   42.393,
+   91.038
   ]
  ],
  "scena": "res://mezzi/navi/northampton/northampton.tscn",
@@ -26,8 +26,8 @@
  "al": "1945-08-15",
  "licenza": "meshy",
  "triangoli": {
-  "vicino": 52152,
-  "lontano": 5800
+  "vicino": 37814,
+  "lontano": 5626
  },
  "texture_px": 4096,
  "uso": "Northampton e, per lo stesso profilo, la classe Portland (Portland, Indianapolis).",
@@ -41,8 +41,8 @@
    "nome": "Torre_1",
    "centro": [
     0.0,
-    9.069,
-    -53.675
+    9.42,
+    -53.928
    ],
    "guarda": "prua"
   },
@@ -50,8 +50,8 @@
    "nome": "Torre_2",
    "centro": [
     0.0,
-    12.092,
-    -38.164
+    12.56,
+    -38.344
    ],
    "guarda": "prua"
   },
@@ -59,8 +59,8 @@
    "nome": "Torre_3",
    "centro": [
     0.0,
-    5.995,
-    59.593
+    6.228,
+    59.874
    ],
    "guarda": "poppa"
   }
@@ -69,55 +69,53 @@
   "occhi": [
    [
     0.0,
-    25.191,
-    -28.572
+    26.166,
+    -29.732
    ]
   ],
   "fumaiolo": [
    [
     0.0,
-    25.191,
-    14.286
+    25.852,
+    7.792
    ],
    [
     0.0,
-    25.191,
-    -12.245
+    26.69,
+    -12.098
    ]
   ],
   "albero": [
    [
     0.0,
-    40.305,
-    -15.306
+    41.866,
+    -17.429
    ]
   ],
   "bocche": [
    [
-    -7.461,
-    11.084,
-    -14.286
+    -8.01,
+    11.513,
+    -14.353
    ],
    [
-    7.461,
-    11.084,
-    -14.286
+    8.01,
+    11.513,
+    -14.353
    ],
    [
-    -7.461,
-    11.084,
-    2.041
+    -8.01,
+    11.513,
+    2.05
    ],
    [
-    7.461,
-    11.084,
-    2.041
+    8.01,
+    11.513,
+    2.05
    ]
   ]
  },
- "da_rifare": [
-  "L'albero di prua a treppiede non c'è."
- ],
+ "da_rifare": [],
  "fonti": {
   "misure": "https://en.wikipedia.org/wiki/Northampton-class_cruiser",
   "forma": "ricavata dal modello «minneapolis» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"

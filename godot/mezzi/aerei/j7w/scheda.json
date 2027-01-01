@@ -1,5 +1,6 @@
 {
  "id": "j7w",
+ "rivestito": true,
  "categoria": "aereo",
  "nome": "Kyushu J7W1 Shinden",
  "versione": 1,
@@ -143,7 +144,7 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 40652,
+  "vicino": 40544,
   "lontano": 2799
  },
  "texture_px": 4096,

@@ -8,7 +8,7 @@ shader_type sky;
 uniform int versione = 0;          // cambiarla fa rifare la radianza (la scrive cielo.gd quando il mondo cambia)
 uniform vec3 disco_sole = vec3(30.0, 28.0, 24.0);   // luminosità del disco, già col colore dell'ora
 
-const float RAGGIO_SOLE = 0.0095;  // radianti: un poco più del vero, per leggerlo sul telefono
+const float RAGGIO_SOLE = 0.016;   // radianti: più del vero (0,0046), per leggerlo sul telefono
 const float RAGGIO_LUNA = 0.0170;
 const vec3 LUNA_LUCE = vec3(0.744, 0.198, 0.638);    // da dove è illuminata la luna: gibbosa
 const vec3 ASSE_LATTEA = vec3(0.566, 0.424, -0.707); // perpendicolare alla fascia della Via Lattea
@@ -74,8 +74,9 @@ void sky() {
 		if (cs > 0.9) {
 			float ang = acos(min(cs, 1.0));
 			float r = ang / RAGGIO_SOLE;
-			float disco = smoothstep(1.06, 0.86, r) * (0.45 + 0.55 * sqrt(max(1.0 - r * r, 0.0)));
-			vec3 alone = disco_sole * (0.060 * exp(-ang * 80.0) + 0.009 * exp(-ang * 16.0));
+			// cuore pieno e orlo che si scioglie nell'alone: mai una palla dai bordi netti
+			float disco = smoothstep(1.45, 0.45, r);
+			vec3 alone = disco_sole * (0.090 * exp(-ang * 48.0) + 0.014 * exp(-ang * 12.0));
 			c += (disco_sole * disco + alone) * sereno * orizzonte * (1.0 - buio);
 		}
 		if (buio > 0.0) {
@@ -112,5 +113,12 @@ void sky() {
 			}
 		}
 	}
-	COLOR = al_motore(c);
+	float trema = 0.0;
+#ifdef NEL_BROWSER
+	// a 8 bit la sfumatura del cielo fa fasce: un tremolio fermo di un livello, diverso da punto a punto e uguale a ogni fotogramma
+	if (!AT_CUBEMAP_PASS) {
+		trema = (fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715)))) - 0.5) * (1.6 / 255.0);
+	}
+#endif
+	COLOR = al_motore(AT_CUBEMAP_PASS ? c : gradazione(c)) + vec3(trema);
 }

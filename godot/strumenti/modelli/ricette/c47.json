@@ -1813,7 +1813,7 @@
     ],
     [
      -1.3,
-     1.3
+     1.8
     ],
     [
      -6.8,
@@ -1854,5 +1854,6 @@
   ],
   "raggio": 1.9,
   "minimo": 0.6
- }
+ },
+ "rivesti": {"tinta": [1.12, 1.1, 1.07], "mezza": 1.32, "alta": 1.55, "coda_z": 8.2, "asse": [[-6.7, -0.1], [-3, 0.1], [3, 0], [7, 0.3], [9, 0.6], [12.9, 0.9]], "gondole": [{"x": 2.84, "y": -0.97, "raggio": 0.85, "z": [-3.8, 0.2]}], "fumo": [{"da": [2.84, -1.5, -1.9], "lungo": 3.0, "largo": 0.3, "forza": 0.45, "spesso": 0.8, "sotto": true}], "passi": [{"x": [1.3, 2.2], "z": [-1.0, 1.6], "quanto": 0.1}], "ordinate": 1.1, "correnti": 14, "centine": 1.1, "corde": [0.12, 0.35, 0.62, 0.78], "tela": ["Alettone", "Equilibratore", "Timone"], "tono": 0.4, "giunto": 0.65, "sole": 0.55, "sporco": 0.6, "consumo": 0.45}
 }

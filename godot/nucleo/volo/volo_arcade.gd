@@ -166,6 +166,15 @@ var _vmax: float = VEL_MAX
 var _beccheggio: float = RATE_BECCHEGGIO
 var _virata: float = VIRATA
 
+# risposta: di serie sono i numeri del gioco web; con le acrobazie l'aereo ha più massa (dati/volo/acrobazie.json)
+var acrobazie: Acrobazie = null
+var gravita: float = GRAVITA
+var _avvio: float = AVVIO
+var _rilascio: float = RILASCIO
+var _aderenza: float = ADERENZA
+var _bancata: float = BANCATA
+var _stretta: float = 0.0
+
 var _ala_sx: float = 0.0         ## 0 = intatta, 1 = fuori uso (s.ala[0])
 var _ala_dx: float = 0.0
 var _pronto: bool = false
@@ -178,6 +187,18 @@ var serrato: float = 0.0                 ## 0..1: quanto gli si è addosso. Allo
 var tetto_turbo: float = INF             ## m/s: con TURBO, vicino a chi si insegue, non oltre questa
 const ACCANTO_MIN: float = 0.8           ## della crociera: più piano di così si diventa un bersaglio
 const ACCANTO_MAX: float = 0.97          ## di BOOST: premerlo deve ancora servire
+## l'atterraggio di chi gioca: piano e col carrello fuori il muso sta più su della traiettoria (l'incidenza). Sta solo in `a.assetto`, che si
+## vede e tocca terra: la traiettoria e la camera (assetto_volo) non la sentono, e passo_grezzo non la conosce
+const INCIDENZA: float = 0.16          ## rad
+const INCIDENZA_PIENA: float = 48.0    ## m/s: di qui in giù tutta
+const INCIDENZA_NIENTE: float = 70.0   ## m/s: di qui in su niente
+const INCIDENZA_MUSO: float = 0.2      ## rad: salendo, l'incidenza non porta il muso oltre
+const INCIDENZA_METTE: float = 0.2     ## rad/s
+const INCIDENZA_TOGLIE: float = 0.8    ## rad/s: sparando il muso torna sulla traiettoria, dove vanno i colpi
+var incidenza: float = 0.0             ## rad, adesso
+var muso_in_linea: bool = false        ## vale un passo: sta sparando da sé (lo dice Secondo)
+var accelera_max: float = INF          ## m/s²: dopo lo stacco (Secondo). Vale un passo; INF = il volo di sempre
+
 # risultato di _ruota e assi del volo, per non creare oggetti
 var _ox: float = 0.0
 var _oy: float = 0.0
@@ -206,6 +227,19 @@ func imposta_aereo(tipo: StringName, peso: float = 1.0) -> void:
 ## la velocità di crociera di questo aereo, col carico che ha, m/s
 func crociera() -> float:
 	return _croc
+
+
+## più massa e figure dai comandi. Un aereo agile risponde prima, uno pesante dopo; vale fino alla fine della partita
+func accendi_acrobazie(tipo: StringName) -> void:
+	var n: Dictionary = Acrobazie.volo()
+	var k: float = clampf(float((AEREI.get(String(tipo), AEREI["p51"]) as Array)[1]), 0.7, 1.15)
+	acrobazie = Acrobazie.new()
+	gravita = n["gravita"]
+	_avvio = float(n["avvio"]) * k
+	_rilascio = float(n["rilascio"]) * k
+	_aderenza = float(n["aderenza"]) * k
+	_bancata = float(n["bancata"]) * k
+	_stretta = n["stretta"]
 
 
 ## ali danneggiate: 0 = intatta, 1 = fuori uso
@@ -276,6 +310,9 @@ func _metti(x: float, y: float, z: float, w0: float, x0: float, y0: float, z0: f
 	avviso_confine = false
 	secco = false
 	speso = 0.0
+	incidenza = 0.0
+	if acrobazie != null:
+		acrobazie.azzera()
 	_pronto = true
 
 
@@ -308,8 +345,25 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	passo_grezzo(sx, sy, tasti, dt)
 	if _spinta <= 0.02:
 		py -= SENZA_MOTORE * dt    # col motore fermo si plana: la quota se ne va da sola
-	urto = py <= maxf(mondo.quota_suolo(px, pz), 0.0) + ALT_RUOTE
+	var suolo: float = maxf(mondo.quota_suolo(px, pz), 0.0)
+	urto = py <= suolo + ALT_RUOTE
+	if acrobazie != null:
+		acrobazie.quota = py - suolo
+	_incidi(a, c, dt)
+	muso_in_linea = false
+	accelera_max = INF
 	_copia(a, (dx * vel - ax) / dt, (dy * vel - ay) / dt, (dz * vel - az) / dt)
+
+
+## quanta incidenza ci vuole adesso, e ci va piano
+func _incidi(a: Aereo, c: ComandiVolo, dt: float) -> void:
+	var voluta: float = 0.0
+	# le ruote fisse sono sempre fuori: per loro conta che siano state chieste, se no alzavano il muso anche in combattimento
+	if a.giocatore and manovra == 0 and not (c.fuoco or muso_in_linea) and (a.secondi_carrello > 0.0 or c.carrello):
+		voluta = INCIDENZA * a.carrello * clampf((INCIDENZA_NIENTE - vel) / (INCIDENZA_NIENTE - INCIDENZA_PIENA), 0.0, 1.0)
+		_ruota(qw, qx, qy, qz, 0.0, 0.0, -1.0)
+		voluta = minf(voluta, maxf(0.0, INCIDENZA_MUSO - _oy))
+	incidenza = move_toward(incidenza, voluta, (INCIDENZA_TOGLIE if voluta < incidenza else INCIDENZA_METTE) * dt)
 
 
 ## copia lo stato nell'Aereo (ax, ay, az = accelerazione rispetto all'aria, per il fattore di carico)
@@ -317,6 +371,10 @@ func _copia(a: Aereo, ax: float, ay: float, az: float) -> void:
 	a.pos = Vector3(px, py, pz)
 	a.assetto = Quaternion(qx, qy, qz, qw)
 	a.assetto_volo = Quaternion(vx, vy, vz, vw)
+	if incidenza > 0.0:
+		_ruota(vw, vx, vy, vz, 1.0, 0.0, 0.0)     # attorno all'ala senza l'inclinazione di virata: il muso va solo su
+		var s: float = Numeri.sen(incidenza * 0.5)
+		a.assetto = (Quaternion(_ox * s, _oy * s, _oz * s, Numeri.coseno(incidenza * 0.5)) * a.assetto).normalized()
 	a.vel = Vector3(dx * vel + vento_x, dy * vel, dz * vel + vento_z)
 	# qui il rollio positivo è «ala destra giù», in Aereo omega.z positivo è «ala destra su»
 	a.omega = Vector3(wp, wy, -wr)
@@ -369,7 +427,11 @@ func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> vo
 	if tasto != 0 and manovra_tasto == 0 and manovra == 0 and passo_n >= manovra_pronta:
 		_inizia_manovra(sx)
 	manovra_tasto = tasto
-	if manovra != 0 and passo_n - manovra_da >= _durata(manovra):
+	if acrobazie != null and manovra == 0:
+		var figura: int = acrobazie.riconosci(sx, sy, vel, _croc, fy, uy)
+		if figura != 0:
+			_inizia_figura(figura, fy)
+	if manovra != 0 and manovra < Acrobazie.BOTTE and passo_n - manovra_da >= _durata(manovra):
 		manovra = 0
 		wr = 0.0
 
@@ -405,7 +467,10 @@ func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> vo
 	wp = _segue(wp, beccheggio, dt)
 	wy = _segue(wy, rotta, dt)
 	if manovra != 0:
-		_passo_manovra()
+		if manovra < Acrobazie.BOTTE:
+			_passo_manovra()
+		elif not acrobazie.guida(self, sx, sy, _beccheggio * agile, fy, uy):
+			manovra = 0
 
 	# senza più slancio e lento, il muso scende da solo finché la salita torna quella che il motore regge
 	var regime: float = 0.0
@@ -440,7 +505,10 @@ func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> vo
 	if cede > 0.0:
 		_gira_mondo(fz * CEDE * cede, 0.0, -fx * CEDE * cede, dt)
 	# l'inclinazione in virata è solo da vedere
-	rol += (sxv - rol) * minf(1.0, (BANCATA_RILASCIO if (sxv * rol >= 0.0 and absf(sxv) < absf(rol)) else BANCATA) * dt)
+	var piega: float = sxv
+	if acrobazie != null:
+		piega = sxv * (1.0 + _stretta * acrobazie.stretta) if manovra < Acrobazie.BOTTE else 0.0
+	rol += (piega - rol) * minf(1.0, (minf(_bancata, BANCATA_RILASCIO) if (piega * rol >= 0.0 and absf(piega) < absf(rol)) else _bancata) * dt)
 	_componi()
 
 	# velocità
@@ -460,27 +528,30 @@ func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> vo
 	var tx: float = _ox
 	var ty: float = _oy
 	var tz: float = _oz
-	var sforzo: float = 0.0 if manovra != 0 else wp * wp + wy * wy
+	var sforzo: float = 0.0 if manovra != 0 and manovra < Acrobazie.LOOPING else wp * wp + wy * wy
 	var ripido: float = clampf((-dy - 0.5) * 4.0, 0.0, 1.0) if picchiata_freni > 0.0 else 0.0
+	var vel_prima: float = vel
 	if ripido > 0.0:
 		# solo per i picchiatori: oltre i 30° in giù la velocità la fanno il peso e l'aria, non la manetta
 		var limite: float = picchiata_freni if freni_aperti else PICCHIATA_PULITA
 		var vera: float = -9.8 * dy * (1.0 - vel * vel / (limite * limite)) - ATTRITO * sforzo
-		vel += lerpf((voluta - vel) * SPINTA - 9.8 * dy * GRAVITA - ATTRITO * sforzo, vera, ripido) * dt
+		vel += lerpf((voluta - vel) * SPINTA - 9.8 * dy * gravita - ATTRITO * sforzo, vera, ripido) * dt
 		vel = clampf(vel, VEL_MIN, lerpf(_vmax, PICCHIATA_PULITA, ripido))
 	else:
 		if stanco > 0.0 and dy > 0.0:
 			var spinge: float = (voluta - vel) * SPINTA
 			var regge: float = 9.8 * regime / vel    # quanto il motore tiene su a questa velocità
-			vel += (lerpf(spinge, minf(spinge, regge), stanco) - 9.8 * dy * lerpf(GRAVITA, 1.0, stanco) - ATTRITO * sforzo) * dt
+			vel += (lerpf(spinge, minf(spinge, regge), stanco) - 9.8 * dy * lerpf(gravita, 1.0, stanco) - ATTRITO * sforzo) * dt
 		else:
-			vel += ((voluta - vel) * SPINTA - 9.8 * dy * GRAVITA - ATTRITO * sforzo) * dt
+			vel += ((voluta - vel) * SPINTA - 9.8 * dy * gravita - ATTRITO * sforzo) * dt
 		if picchiata_freni <= 0.0 or vel <= _vmax:
 			vel = clampf(vel, VEL_MIN, _vmax)
 		else:
 			vel -= (vel - _vmax) * 1.5 * dt    # uscendo dalla picchiata il di più si perde in un paio di secondi, senza scatti
+	if accelera_max < INF:
+		vel = minf(vel, vel_prima + accelera_max * dt)
 	# la traiettoria segue il muso con un filo di ritardo
-	var ad: float = minf(1.0, ADERENZA * dt)
+	var ad: float = minf(1.0, _aderenza * dt)
 	dx += (tx - dx) * ad
 	dy += (ty - dy) * ad
 	dz += (tz - dz) * ad
@@ -510,7 +581,7 @@ func _regime_di_salita(emergenza: bool, dt: float) -> float:
 
 
 func _segue(att: float, voluta: float, dt: float) -> float:
-	var k: float = RILASCIO if (voluta * att >= 0.0 and absf(voluta) < absf(att)) else AVVIO
+	var k: float = _rilascio if (voluta * att >= 0.0 and absf(voluta) < absf(att)) else _avvio
 	return att + (voluta - att) * minf(1.0, k * dt)
 
 
@@ -529,6 +600,16 @@ func _inizia_manovra(sx: float) -> void:
 	manovra_pronta = passo_n + RICARICA
 	invulnerabile_fino = maxi(invulnerabile_fino, passo_n + INVULNERABILE)
 	manovra_iniziata = true
+
+
+## una figura chiesta con la leva: niente ricarica e niente riparo dai colpi, è volo
+func _inizia_figura(quale: int, muso: float) -> void:
+	manovra = quale
+	manovra_da = passo_n
+	manovre += 1
+	manovra_iniziata = true
+	rol_auto = 0
+	acrobazie.comincia(quale, muso)
 
 
 func _passo_manovra() -> void:

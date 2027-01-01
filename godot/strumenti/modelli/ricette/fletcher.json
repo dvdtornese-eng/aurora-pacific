@@ -5,11 +5,11 @@
  "versione": 1,
  "dal": "1942-06-30",
  "al": "1945-08-15",
- "licenza": "meshy",
+ "licenza": "cc-by-4.0",
  "uso": "Cacciatorpediniere americano, scorta nel Pacifico dal 1942.",
  "origine": {
-  "avanti": "-x",
-  "destra": "y",
+  "avanti": "x",
+  "destra": "-y",
   "alto": "z",
   "stringi": 1.0
  },
@@ -20,143 +20,174 @@
  "torri": [
   {
    "x": [
-    -2.7,
-    2.7
+    -2.2,
+    2.2
    ],
    "y": [
-    36.0,
-    43.8
+    34.0,
+    45.0
    ],
    "z": [
-    4.95,
-    9.5
+    6.28,
+    10.0
    ],
    "perno": [
     0.0,
-    38.8
+    37.4
    ],
    "guarda": "prua"
   },
   {
    "x": [
-    -2.5,
-    2.5
+    -2.2,
+    2.2
    ],
    "y": [
-    26.4,
-    33.7
+    26.0,
+    35.5
    ],
    "z": [
-    8.9,
-    12.5
+    8.23,
+    11.5
    ],
    "perno": [
     0.0,
-    29.0
+    29.6
    ],
    "guarda": "prua"
   },
   {
    "x": [
-    -2.8,
-    2.8
+    -2.2,
+    2.2
    ],
    "y": [
-    -35.2,
-    -27.4
+    -37.5,
+    -27.5
    ],
    "z": [
-    2.9,
-    7.0
+    6.51,
+    10.0
    ],
    "perno": [
     0.0,
-    -31.8
+    -31.2
+   ],
+   "guarda": "poppa"
+  },
+  {
+   "x": [
+    -2.2,
+    2.2
+   ],
+   "y": [
+    -45.5,
+    -35.5
+   ],
+   "z": [
+    4.0,
+    7.5
+   ],
+   "perno": [
+    0.0,
+    -38.8
+   ],
+   "guarda": "poppa"
+  },
+  {
+   "x": [
+    -2.2,
+    2.2
+   ],
+   "y": [
+    -22.5,
+    -13.0
+   ],
+   "z": [
+    6.51,
+    10.0
+   ],
+   "perno": [
+    0.0,
+    -20.1
    ],
    "guarda": "poppa",
    "gira": 180
-  },
-  {
-   "x": [
-    -2.8,
-    2.8
-   ],
-   "y": [
-    -44.9,
-    -35.2
-   ],
-   "z": [
-    2.9,
-    7.0
-   ],
-   "perno": [
-    0.0,
-    -40.2
-   ],
-   "guarda": "poppa",
-   "taglia": [
-    {
-     "x": [
-      -1.5,
-      1.5
-     ],
-     "y": [
-      -38.0,
-      -34.0
-     ],
-     "z": [
-      4.4,
-      7.5
-     ]
-    }
-   ]
   }
  ],
  "livrea": {
-  "nome": "Measure 21, 1942",
-  "sotto_acqua": "#4A2420",
+  "nome": "Measure 12, 1942",
+  "sotto_acqua": "#5A2A22",
   "fasce": [
    {
     "da": -0.3,
-    "colore": "#161718"
+    "colore": "#141516"
    },
    {
     "da": 0.4,
-    "colore": "#3A4656"
+    "colore": "#474D57"
+   },
+   {
+    "da": 3.3,
+    "colore": "#686D72"
+   },
+   {
+    "da": 16.0,
+    "colore": "#80858A"
    }
   ],
   "coperta": {
    "dove": "in_su",
    "sopra": 2.0,
-   "sotto": 9.5,
-   "colore": "#2C3542"
-  }
+   "sotto": 17.0,
+   "colore": "#50555C"
+  },
+  "bordi": 0.2,
+  "dettaglio": 0.2,
+  "spigoli_da": 50,
+  "ombra": 0.18,
+  "doghe": {
+   "passo": 2.4,
+   "largo": 0.07,
+   "colore": "#363A40",
+   "forza": 0.6
+  },
+  "oblo": [
+   {
+    "z": 2.0,
+    "passo": 2.7,
+    "raggio": 0.24,
+    "da": -40,
+    "a": 46
+   }
+  ],
+  "ombra_minima": 0.65
  },
  "punti": {
   "occhi": [
    [
     0.0,
-    21.0,
+    22.0,
     14.0
    ]
   ],
   "fumaiolo": [
    [
     0.0,
-    11.0,
-    14.0
+    8.6,
+    15.5
    ],
    [
     0.0,
-    -4.0,
-    12.0
+    -5.1,
+    14.5
    ]
   ],
   "albero": [
    [
     0.0,
-    17.0,
-    26.0
+    13.9,
+    27.3
    ]
   ],
   "bocche": [
@@ -189,6 +220,7 @@
  },
  "lontano_da": 900,
  "lontano_togli_sotto": 8.0,
+ "taglia_sopra": 27.6,
  "texture": {
   "vicino": 2048,
   "lontano": 512
@@ -196,44 +228,50 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "Cacciatorpediniere americano Fletcher DD-445 fatto con Meshy sull'account di Davide il 18/12/2026 (anteprima 01a2891b-89f8-7247-af3f-dbe7b998e143, rifinitura 01a2891c-b597-725d-a265-69fcd5ff1162); originale «fletcher-dd445.glb», 1,08 milioni di triangoli",
-   "autore": "Davide Tornese, con Meshy",
-   "licenza": "meshy",
-   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py e caccia.py): misure vere, quattro torri staccate con un taglio e rese mobili, quelle di poppa girate verso poppa e tolta una canna doppia, livrea ridipinta, riduzione. Sotto ogni torre il taglio resta chiuso da un piano."
+   "origine": "«Fletcher», modello di JZHU (https://sketchfab.com/3d-models/5cddc3309139413e8c08462c8741b884), presa dalla raccolta aperta Objaverse",
+   "autore": "JZHU",
+   "licenza": "cc-by-4.0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py e caccia.py): misure vere, cinque torri rese mobili, livrea ridipinta, riduzione."
   },
   {
    "file": "*.webp",
-   "origine": "Rilievo e sporco dell'originale di Meshy, tinte del 1942 date dallo script",
-   "autore": "Davide Tornese, con Meshy",
-   "licenza": "meshy"
+   "origine": "Rilievo, sporco e tinte dati dallo script sul modello di JZHU",
+   "autore": "JZHU",
+   "licenza": "cc-by-4.0"
   }
  ],
  "da_rifare": [
-  "La torre numero 3 (sulla tuga di poppa) è fusa con lo scafo: intorno ha alberi e sartie di Meshy.",
-  "Lanciasiluri, mitragliere, direttore e radar non sono parti mobili.",
-  "Le sartie di Meshy sono grosse e in parte staccate."
+  "Lanciasiluri, mitragliere, direttore e radar non sono parti mobili."
  ],
  "fonti": {
   "misure": "https://www.history.navy.mil/research/histories/ship-histories/danfs/f/fletcher.html (376'3\", larga 39'8\", pescaggio 13'), entrata in servizio il 30/6/1942",
-  "livrea": "https://www.usndazzle.com/Camo.php (ridipinta in Measure 21 nel Pacifico del Sud, dopo la Measure 12 a chiazze del luglio 1942); https://shipcamouflage.com/measure_21.htm (Navy Blue sulle pareti, Deck Blue sui ponti) [DA VERIFICARE le tinte esatte]",
-  "torri": "posizione presa dal modello di Meshy"
+  "livrea": "https://shipcamouflage.com/measure_12.htm (Measure 12 del 1942: Sea Blue fino al ponte principale, Ocean Gray sulle sovrastrutture, Haze Gray in alto, Deck Blue sui ponti) [DA VERIFICARE le tinte esatte e la nave per nave]",
+  "torri": "le cinque torri sono pezzi a sé del modello",
+  "modello": "https://sketchfab.com/3d-models/5cddc3309139413e8c08462c8741b884 (JZHU, CC BY 4.0), presa dalla raccolta Objaverse"
  },
- "chiari": [
+ "finestre": [
   {
    "x": [
-    -7.0,
-    7.0
+    -4.5,
+    4.5
    ],
    "y": [
-    45.0,
-    54.0
+    14.0,
+    26.0
    ],
    "z": [
-    0.8,
-    3.8
+    9.0,
+    15.0
    ],
-   "soglia": 0.5,
-   "colore": "#B9BEC2"
+   "quota": 12.0,
+   "alte": 0.55,
+   "passo": 0.85
   }
- ]
+ ],
+ "a_pezzi": [
+  "gunbody",
+  "gunbarrel"
+ ],
+ "briciole": 0.25,
+ "lontano_grana": 0.2
 }

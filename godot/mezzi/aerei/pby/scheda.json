@@ -1,5 +1,6 @@
 {
  "id": "pby",
+ "rivestito": true,
  "categoria": "aereo",
  "nome": "Consolidated PBY-5A Catalina",
  "versione": 1,
@@ -182,9 +183,21 @@
   "VENTRAL GUN"
  ],
  "torrette_occhi": [
-  null,
-  null,
-  null,
-  null
+  [
+   0.22,
+   0.2
+  ],
+  [
+   0.38,
+   0.55
+  ],
+  [
+   0.38,
+   0.55
+  ],
+  [
+   0.28,
+   0.5
+  ]
  ]
 }

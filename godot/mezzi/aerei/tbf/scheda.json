@@ -1,5 +1,6 @@
 {
  "id": "tbf",
+ "rivestito": true,
  "categoria": "aereo",
  "nome": "Grumman TBF-1 Avenger",
  "versione": 2,
@@ -171,8 +172,17 @@
   "VENTRAL GUN"
  ],
  "torrette_occhi": [
-  null,
-  null
+  [
+   0.3,
+   0.2,
+   -0.12
+  ],
+  [
+   0.08,
+   0.2,
+   0.0,
+   0.35
+  ]
  ],
  "vano": {
   "apre": 100,

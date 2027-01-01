@@ -1,5 +1,6 @@
 {
  "id": "a5m",
+ "rivestito": true,
  "categoria": "aereo",
  "nome": "Mitsubishi A5M4 «Claude» (controfigura: Nakajima Ki-27)",
  "versione": 1,
@@ -131,7 +132,7 @@
  ],
  "triangoli": {
   "vicino": 37339,
-  "lontano": 1707
+  "lontano": 2338
  },
  "texture_px": 4096,
  "elica_verso": 1

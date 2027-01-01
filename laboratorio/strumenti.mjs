@@ -13,7 +13,7 @@ export const COMPITI = {
 
 /** `solo` = in che genere di file ha senso */
 export const STRUMENTI = [
-  { id: 'sposta', nome: 'Sposta', aiuto: 'Tocca per scegliere, trascina per spostare.' },
+  { id: 'sposta', nome: 'Sposta', aiuto: 'Tocca per scegliere, poi trascina per spostare.' },
   { id: 'flotta', nome: 'Flotta', solo: 'battaglia', aiuto: 'Tocca il mare: nasce una flotta con le sue navi.' },
   { id: 'nave', nome: 'Nave', aiuto: 'Tocca il mare. Entra nella flotta più vicina della stessa parte.' },
   { id: 'aeroporto', nome: 'Aeroporto', aiuto: 'Tocca terra: hangar, torre, aerei parcheggiati e carburante. Le piste sono quelle della carta.' },
@@ -23,6 +23,7 @@ export const STRUMENTI = [
   { id: 'caccia', nome: 'Caccia', aiuto: 'Tocca il posto da sorvegliare.' },
   { id: 'bombardieri', nome: 'Bombardieri', aiuto: '' },
   { id: 'partenza', nome: 'Partenza', aiuto: 'Tocca dove comincia chi gioca.' },
+  { id: 'tutto', nome: 'Sposta tutto', solo: 'missione', aiuto: 'Tocca dove vuoi cominciare: tutta la partita ti segue, con le stesse distanze.' },
   { id: 'punto', nome: 'Punto', aiuto: 'Un posto con un nome, da usare nei compiti.' },
   { id: 'cancella', nome: 'Cancella', aiuto: 'Tocca ciò che va tolto. «Annulla» lo rimette.' },
 ];

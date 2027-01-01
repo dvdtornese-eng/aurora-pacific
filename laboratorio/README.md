@@ -20,6 +20,8 @@ node laboratorio/prova.mjs [--pagina]             # le prove (--pagina: la pagin
   scortare i bombardieri, difendere una nave o l'aeroporto, affondare, colpire a terra, atterrare, appontare), i nemici, quanti e
   quanto bravi, i compagni, l'ora, il tempo e il nome; si vedono solo gli obiettivi possibili su quella mappa con quell'aereo. Poi
   la si cambia come le altre. Campagna, capitolo e numero la mettono in ordine nel menu.
+- **Campagne**: le tue missioni in ordine, campagna per campagna (su, giù, togli, aggiungi, rinomina, «Salva l'ordine»).
+  «Pubblica» e «Ritira» passano da `regia/missioni/` in questa repo, con una conferma su GitHub (`node laboratorio/prova-campagne.mjs`).
 - **Col dito** (telefono): un oggetto si sposta solo dopo averlo toccato; trascinando altrove si gira la carta, con due dita si
   stringe e si sposta.
 - **Sul telefono diritto** il pannello sotto la carta si allarga col tasto in cima (e da solo quando si scrive).
@@ -27,7 +29,11 @@ node laboratorio/prova.mjs [--pagina]             # le prove (--pagina: la pagin
 - **Barra degli strumenti**: nave, aeroporto, edificio, contraerea, caccia, bombardieri, partenza, punto, gomma (negli scenari di
   battaglia anche flotta e mezzi a terra). Per i bombardieri si toccano sulla carta da dove partono e che cosa colpiscono.
 - **La missione** (a destra, senza niente di scelto): titolo, ora, tempo, foschia, vento, bravura e numero dei nemici, quanti ti
-  attaccano insieme, contraerea, mappa.
+  attaccano insieme, benzina, contraerea, mappa.
+- **Gli obiettivi** (`obiettivi.mjs`): il primo c'è sempre, fino a cinque in più. Di ognuno: che cosa (abbattere, affondare,
+  distruggere, difendere, arrivare, resistere, posarsi), chi o dove, quanti, le parole, se serve per vincere. «Tutti i nemici»
+  comprende anche quelli messi dopo.
+- **Sposta tutto** (nella barra): un tocco e tutta la partita ricomincia da lì, con le stesse distanze. Chi vola resta sopra i monti.
 - **La radio** (in fondo a «La missione»): «Aggiungi una frase» (chi parla, al massimo 16 parole, quando: dopo un po' di secondi,
   quando cadono nemici, quando ti avvicini a qualcosa, quando un obiettivo è deciso). Si riscrivono anche le frasi del gioco. Le
   frasi tue o riscritte si leggono soltanto: la voce registrata diceva altro.
@@ -47,7 +53,7 @@ quella di `godot/dati/modi/midway.json`. Non c'è la prova automatica: con un er
 `/apps/aurora-pacific-3d/studio/`, solo per l'amministratore. La costruisce `online/pubblica.mjs` e la carica
 `.github/workflows/studio-pubblica.yml`: è la stessa pagina, con `online/fonte.mjs` al posto di `fonte.mjs`. I dati del gioco
 stanno dentro la pagina, il controllo delle missioni gira nel browser (`online/controlla.mjs` verifica che dica le stesse cose),
-le missioni salvate e pubblicate le tiene il sito (repository `tornil`, azioni `studio.*`). «Gioca» apre il gioco con la bozza,
+le bozze le tiene il sito (repository `tornil`, azioni `studio.*`). «Gioca» apre il gioco con la bozza,
 senza salvare progressi. Ci si arriva anche dal menu del gioco (tasto con la matita, solo se il sito apre lo studio), e
 «‹ Gioco» torna indietro. Lo stesso tasto del menu elenca le missioni pubblicate (`godot/interfaccia/conto/studio.gd`) e le fa
 volare. `online/prova-pagina.mjs` la prova in Chromium e WebKit con un sito finto, prima di pubblicarla.

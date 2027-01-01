@@ -14,8 +14,10 @@ extends Resource
 ## il 3D non supera mai questi pixel, per quanto grande sia lo schermo; 0 = nessun limite
 @export var pixel_3d_max: int = 0
 @export var fps_obiettivo: int = 60
-## 0 niente, 1 FXAA, 2 MSAA 2x, 3 nel tempo (TAA)
+## 0 niente, 1 FXAA, 2 MSAA 2x, 3 nel tempo (TAA), 4 MSAA 4x
 @export var antialias: int = 0
+## filtro delle texture viste di taglio: 0 spento, 1 2x, 2 4x, 3 8x, 4 16x (`Viewport.AnisotropicFiltering`)
+@export_range(0, 4) var anisotropia: int = 1
 
 @export_group("Mare")
 ## lato della maglia più fitta attorno alla camera, in metri
@@ -49,6 +51,7 @@ extends Resource
 @export_group("Luce")
 @export var ombre_distanza: float = 1200.0
 @export var ombre_cascate: int = 4
+@export var ombre_browser: float = 0.0      ## m di ombre vere del sole nel browser, vicino alla camera (0 = niente, restano quelle finte)
 @export var ssao: bool = true
 @export var ssil: bool = false
 @export var ssr: bool = false
@@ -76,6 +79,14 @@ extends Resource
 ## vero per telefono, tablet e browser: immagini a metà misura, meno posti per effetti e rottami, shader leggeri
 func leggero() -> bool:
 	return renderer != &"forward_plus"
+
+
+## sul telefono si disegnano meno pixel 3D e meno particelle. iPad e computer restano interi
+func per_telefono() -> ProfiloGrafico:
+	var p := duplicate() as ProfiloGrafico
+	p.scala_3d = minf(scala_3d, 0.67)
+	p.particelle_densita = minf(particelle_densita, 0.55)
+	return p
 
 
 ## il profilo di cui valgono le tabelle scritte per nome (passi, distanze): il browser usa quelle del telefono

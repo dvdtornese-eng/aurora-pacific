@@ -1,6 +1,6 @@
 # Battaglia aperta (`atollo`)
 
-Midway, 4 giugno 1942, sempre lo stesso schieramento: due flotte una di fronte all'altra, l'isola nemica dietro la loro, l'atollo davanti, ognuno col suo compito. Chi gioca
+Midway, 4 giugno 1942, sempre lo stesso schieramento: le navi in gruppi separati, le americane vicino a Midway e le giapponesi vicino alla loro isola; chi gioca parte in mezzo, ognuno col suo compito. Chi gioca
 va dove vuole e smette dalla pausa («Finisci la battaglia»), coi punti salvi. Richieste di Davide del 22 e 23/12 (R01-R07 di `docs/godot/DIRETTIVA-2312.md`).
 Nel codice restano i nomi di prima: modo `atollo`, chiave `infinita` della missione.
 
@@ -35,19 +35,22 @@ dopo qualche secondo, uno lontano e ignorato lascia il posto a uno più vicino, 
 **Un'altra occasione**: un file accanto a `midway.json` con `"da": "midway"` e le sole chiavi che cambiano, più una riga in `occasioni`. Nessun codice.
 Le tabelle si fondono, il resto si sostituisce; un elenco con `+` davanti al nome (`"+giro"`) si aggiunge in fondo a quello di partenza.
 
-## La mappa (29/12, richiesta di Davide: «tutto più nel mezzo, tutto più vicino»)
-Regole 60. L'area è un cerchio di 10,5 km attorno a [-5000, -5500] e la quota massima è 4572 m (15.000 piedi); oltre il bordo l'aereo viene riportato dentro.
-La storia non vincola le posizioni: [scelta di gioco].
+## La mappa (30/12: gruppi separati, partenza al centro)
+Regole 80. L'area è un cerchio di 14,5 km attorno a [-4300, -5200] e la quota massima è 4572 m (15.000 piedi); oltre il bordo l'aereo viene riportato dentro.
+Si parte da [-4700, -6000], a circa 7 km da Midway e dall'isola nemica, col muso verso il nemico. La storia non vincola le posizioni: [scelta di gioco].
+Ogni gruppo è una zona a sé: almeno 3 km fra uno e l'altro lungo tutto il giro. Fanno eccezione i convogli, che stanno davanti alle spiagge dove sbarcano.
 
 | Che cosa | Dove (x, z) |
 |---|---|
 | Midway: aeroporto, porto, spiaggia | attorno a 0, 0 |
-| Isola nemica `base_nord`, a 13 km da Midway: due piste, 18 edifici, 8 cannoni | -10100, -10750 |
+| Isola nemica `base_nord`, a 13 km da Midway: due piste, 45 edifici, 10 cannoni | -10100, -10750 |
 | Avamposto giapponese `base_ovest`, con pista | -8200, -3500 |
 | Avamposto americano `base_est` | 1500, -11500 |
-| Portaerei di Nagumo | -7910, -8950 |
-| Task Force 17 e 16 | -6810, -6560 e -5540, -8100 |
-| Sbarco giapponese a Midway: Tanaka e Kurita | -7000, 600 e -7400, 1700 |
+| Portaerei di Nagumo: quattro in quadrato, sette di scorta in cerchio | -5000, -11000 |
+| Corazzate e incrociatori giapponesi: due al centro, incrociatori ai fianchi, cacciatorpediniere in testa e in coda | -11400, -14700 |
+| Task Force 16: due portaerei al centro, otto di scorta in cerchio | -1250, 4380 |
+| Task Force 17: una portaerei al centro, cinque di scorta in cerchio | 3850, 3900 |
+| Sbarco giapponese a Midway: Tanaka, due ondate | -4300, 2350 e -5200, 1700 |
 | Sbarco americano a `base_ovest`: Turner | -6500, -5000 |
 
 Compito `schiera`: ogni nave gira attorno al suo posto (`posto`, metri avanti e a destra di `rotta`), tutte insieme, su un anello lungo 1200 m e stretto 540: la flotta si
@@ -66,7 +69,8 @@ quelli del gioco: si colpiscono, si distruggono e tornano dopo un po' quando nes
 | `base_est` | Stati Uniti | comando, serbatoi, baracca, cannoni: la difende chi vola americano, la attacca chi vola giapponese |
 
 Obiettivi facoltativi, sulle piste che ci sono già: `base_ovest`, `base_nord`, `copri_sbarco_ovest` (americani), `base_est`, `affonda_harris`, `sbarco_ovest` (giapponesi).
-Gli edifici stanno in spiazzi senza alberi, larghi abbastanza da riconoscerli dall'alto. Quantità dal 29/12 (consegna 3): 34 navi, 44 edifici, 32 cannoni e mitragliere, 36 mezzi a terra (14 in giro), 12 mezzi da sbarco insieme da quattro
+Attorno a piste, edifici e cannoni l'erba è rasa, fra l'uno e l'altro resta il bosco (`spiazzi` nel copione che cuoce le isole, che legge gli edifici da qui e si ferma
+se uno non poggia in piano o sta a meno di 40 m dalla riva). In questa modalità si disegnano un terzo più grandi del vero (`Battaglia.EDIFICI_GRANDI`). Quantità dal 29/12 (consegna 3, edifici rifatti la mattina dopo): 34 navi, 119 edifici (45 isola nemica, 28 Eastern, 19 Sand, 15 avamposto ovest, 12 est), 32 cannoni e mitragliere, 36 mezzi a terra (14 in giro), 12 mezzi da sbarco insieme da quattro
 trasporti (`tanaka`, `tanaka_2`, `turner`, `turner_2`); le controlla `prova_le_quantita_approvate`. Gli aerei in volo restano quelli di prima (`tetto_aerei`): una ronda aspetta
 se c'è un'ondata in ritardo (`Ondate._in_ritardo`). Che su quelle isole ci fossero basi, e lo sbarco americano, è [scelta di gioco].
 
@@ -92,6 +96,7 @@ Posizioni in metri `[x, z]` (x est, z sud), quote in `[x, quota, z]`, rotte in g
 | `edifici[]`, `cannoni[]` | come `bersagli` e `contraerea` di una missione; `gruppo` = `stazioni` o `aeroporto` |
 | `cannoni[].respiro` | quanto dura la pausa fra due raffiche di una mitragliera (1 = come in campagna; a Midway 2, perché i pezzi sono tanti) |
 | `a_terra[]` | voci `agenti`: carri, jeep, mezzi da sbarco |
+| `traversate` | le grandi formazioni di passaggio: `prima_s`, `ogni_s`, `prima_a_m` (quanto manca alla prima quando si apre il volo), `mitraglieri_m` (fin dove sparano), `se_fatica` (quanti al massimo se il dispositivo rallenta), e per parte `id, come` (l'ondata da cui prende il tipo di aereo)`, formazione, quanti, velocita, quota_m, rotte[], lato_m`. A turno, prima i nemici: entrano da un bordo, attraversano tutta la zona passando dalle parti di chi gioca, escono dal bordo opposto. Non contano nel tetto degli aerei |
 | `ondate{parte}` | `prima_s`, `ogni_s`, `in_volo_insieme`, `giro[]`: a turno `id, compito` (`bombarda`, `picchiata`, `silura`, `mitraglia`, `atterra`, `ricognizione`), `contro` (`navi`, `stazioni`, `aeroporto`, `zona`), `bersagli[]` in ordine, `da[]` (ponti o piste), `tipo, carico, velocita, quota_m, scorta`, `quanti` = [di partenza, in più a ogni grado, al massimo], `gia_per_strada` = a che punto del viaggio è quando si comincia |
 | `giro[]` con `atterra` | un trasporto, uno per volta: parte da un ponte, passa per `punti[]`, si posa su `pista` e rulla a `posto` (metri oltre il centro, metri a destra). `insidia` = chi viene a cercarlo quando tocca a chi gioca scortarlo, `peso` = quanto spesso si chiede. Una pista che nessun'altra ondata usa. Mentre scende, la sua scorta smette di seguirlo e gli gira sopra |
 | `giro[]` con `dal_largo` | al posto di `da[]`: il nome di un punto in mare aperto (o una lista: vale il primo che chi gioca non sta guardando) da cui il gruppo entra già in volo, solo se chi gioca non lo vede e in quanti ci stanno. Per chi viene da una base lontana (bombardieri pesanti, trasporti, idrovolanti); a lavoro finito torna lì |

@@ -33,6 +33,7 @@ FOLLOW LEAD,FOLLOW LEAD,SEGUI IL CAPO,SIGUE AL LÍDER,SUIS LE CHEF,FOLGE IHM,隊
 FREE HUNT,FREE HUNT,CACCIA LIBERA,CAZA LIBRE,CHASSE LIBRE,FREIE JAGD,自由に戦え,CAÇA LIVRE
 LISTEN UP,LISTEN UP,ASCOLTA LA RADIO,ESCUCHA LA RADIO,ÉCOUTE LA RADIO,HÖR DEN FUNK,無線を聞け,OUÇA O RÁDIO
 TAP TO FLY,TAP TO FLY,TOCCA PER PARTIRE,TOCA PARA VOLAR,TOUCHE POUR DÉCOLLER,TIPPEN ZUM STARTEN,タップで出撃,TOQUE PARA VOAR
+EDIT THE SCENE,EDIT THE SCENE,MODIFICA LA SCENA,EDITAR LA ESCENA,MODIFIER LA SCÈNE,SZENE ÄNDERN,シーンを編集,EDITAR A CENA
 TAP TO CLOSE,TAP TO CLOSE,TOCCA PER CHIUDERE,TOCA PARA CERRAR,TOUCHE POUR FERMER,TIPPEN ZUM SCHLIESSEN,タップで閉じる,TOQUE PARA FECHAR
 CLICK TO CLOSE,CLICK TO CLOSE,CLICCA PER CHIUDERE,CLIC PARA CERRAR,CLIQUE POUR FERMER,KLICKEN ZUM SCHLIESSEN,クリックで閉じる,CLIQUE PARA FECHAR
 TOP GUN,TOP GUN,SOPRA,ARRIBA,DESSUS,OBEN,上部,CIMA
@@ -48,3 +49,4 @@ Midway Atoll,Midway Atoll,Atollo di Midway,Atolón de Midway,Atoll de Midway,Mid
 Enemy Island,Enemy Island,Isola nemica,Isla enemiga,Île ennemie,Feindliche Insel,敵の島,Ilha inimiga
 West Outpost,West Outpost,Avamposto ovest,Puesto oeste,Avant-poste ouest,Außenposten West,西の前哨基地,Posto oeste
 East Outpost,East Outpost,Avamposto est,Puesto este,Avant-poste est,Außenposten Ost,東の前哨基地,Posto leste
+"Hands off the stick, I'm landing you. BOOST takes over.","Hands off the stick, I'm landing you. BOOST takes over.","Lascia la leva, atterro io. Con TURBO riprendi l'aereo.","Suelta la palanca, aterrizo yo. TURBO te devuelve el avión.","Lâchez le manche, je vous pose. BOOST vous rend l'avion.","Knüppel loslassen, ich lande. BOOST gibt dir das Flugzeug zurück.","スティックを離して。着陸する。ブーストで操縦に戻る。","Solte o manche, eu pouso. TURBO devolve o avião."

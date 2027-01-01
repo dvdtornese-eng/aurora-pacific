@@ -157,7 +157,7 @@ func prova_piante_solo_dove_possono_stare() -> void:
 		maschere.append([Rect2(a["x0"], a["z0"], float(a["lati"][0]) * float(a["passo"]), float(a["lati"][1]) * float(a["passo"])),
 				GrigliaQuote.apri_gz(DATI + nome + "_maschere.bin"), int(a["lati"][0]), float(a["passo"])])
 	var alte: PackedFloat32Array = []
-	for specie: int in 5:
+	for specie: int in 4:
 		alte.append(piante.altezza_modello(specie))
 	# conteggi: in mare, su pista, su strada, erba alta, casuarine fuori da Sand o fuori misura, cespugli alti
 	var male: Dictionary[String, int] = {"mare": 0, "pista": 0, "strada": 0, "erba": 0, "casuarina": 0, "cespuglio": 0}
@@ -170,8 +170,6 @@ func prova_piante_solo_dove_possono_stare() -> void:
 			var d := Vector2(pista["direzione"][0], pista["direzione"][1])
 			if absf(rel.dot(d)) < float(pista["lunghezza"]) / 2.0 + 1.0 and absf(rel.dot(Vector2(-d.y, d.x))) < float(pista["larghezza"]) / 2.0 + 1.0:
 				male["pista"] += 1
-		if specie == PianteIsole.ROCCIA:
-			return
 		if p.y < 0.4 or isole.quota(p.x, p.z) < 0.55:
 			male["mare"] += 1
 		for m: Array in maschere:
@@ -190,10 +188,10 @@ func prova_piante_solo_dove_possono_stare() -> void:
 	for chiave: String in male:
 		uguale(male[chiave], 0, "piante fuori posto o fuori misura: %s" % chiave)
 	verifica(quante[PianteIsole.CASUARINA] > 500 and quante[PianteIsole.PALMA] < 40, "casuarine a gruppi e pochissime palme (%d e %d)" % [quante[0], quante[3]])
-	nota("casuarine %d, scaevola %d, ciuffi %d, palme %d, blocchi %d" % Array(quante))
+	nota("casuarine %d, scaevola %d, ciuffi %d, palme %d" % Array(quante).slice(0, 4))
 
 
-## erba e sassi stanno a quadrati di più celle (un nodo costa quanto cento piante): pochi nodi, e ogni pianta al suo posto
+## l'erba sta a quadrati di più celle (un nodo costa quanto cento piante): pochi nodi, e ogni pianta al suo posto
 func prova_piante_in_pochi_nodi() -> void:
 	var tetti: Dictionary[String, int] = {"high": 1850, "mobile": 1000}
 	for profilo: String in tetti:
@@ -548,7 +546,7 @@ func prova_il_browser_usa_le_misure_del_telefono() -> void:
 	for f: String in DirAccess.get_files_at("res://profili/"):
 		if f.get_extension() != "tres":
 			continue
-		var nome := StringName(f.get_basename())
+		var nome: StringName = (load("res://profili/" + f) as ProfiloGrafico).nome      # il gioco cerca le misure per nome, non per file
 		verifica(TerrenoIsole.VICINANZA.has(nome), "terreno: misure per «%s»" % nome)
 		verifica(TerrenoAlto.SCELTE.has(nome), "terreno alto: misure per «%s»" % nome)
 		verifica(VegetazioneAlta.SCELTE.has(nome), "vegetazione: misure per «%s»" % nome)

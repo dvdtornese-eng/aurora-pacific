@@ -23,7 +23,7 @@ static func giocabili() -> Array[StringName]:
 
 ## i dati di una missione; vuoto se non è ancora giocabile. È una copia: chi la riceve può cambiarla
 static func missione(id: StringName) -> Dictionary:
-	return _leggi("missioni/%s.json" % id).duplicate(true)
+	return SceneSalvate.missione(String(id), _leggi("missioni/%s.json" % id)).duplicate(true)
 
 
 ## la bozza dello studio prende il posto della sua missione di partenza finché non si ripristina(): chi la cerca per id (HUD,
@@ -46,7 +46,7 @@ static func riscrivi(righe: Dictionary) -> void:
 	for chiave: String in righe:
 		var file: String = "testi/%s.json" % chiave.get_slice(".", 0)
 		var dati: Dictionary = _leggi(file).duplicate(true)
-		var voce_testo: Dictionary = dati["testi"].get(chiave, {})
+		var voce_testo: Dictionary = dati["testi"].get_or_add(chiave, {})      # nuova se è un obiettivo aggiunto nello studio
 		if righe[chiave] is Dictionary:    # una frase nuova alla radio: chi la dice e che cosa
 			dati["testi"][chiave] = {"voce": righe[chiave]["voce"], "en": righe[chiave]["testo"], "it": righe[chiave]["testo"]}
 		elif righe[chiave] is Array:

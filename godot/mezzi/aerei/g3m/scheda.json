@@ -1,5 +1,6 @@
 {
  "id": "g3m",
+ "rivestito": true,
  "categoria": "aereo",
  "nome": "Mitsubishi G3M2 modello 22",
  "versione": 1,
@@ -170,7 +171,7 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 39487,
+  "vicino": 39559,
   "lontano": 2749
  },
  "texture_px": 4096,
@@ -198,12 +199,12 @@
   ],
   null,
   [
-   0.14,
-   0.08
+   0.08,
+   -0.1
   ],
   [
-   0.14,
-   0.08
+   0.08,
+   -0.1
   ]
  ]
 }

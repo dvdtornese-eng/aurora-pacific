@@ -1,5 +1,6 @@
 {
  "id": "j2m",
+ "rivestito": true,
  "categoria": "aereo",
  "nome": "Mitsubishi J2M3 Raiden «Jack»",
  "versione": 2,
@@ -144,8 +145,8 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 39603,
-  "lontano": 1402
+  "vicino": 39483,
+  "lontano": 2550
  },
  "texture_px": 4096,
  "elica_verso": 1,

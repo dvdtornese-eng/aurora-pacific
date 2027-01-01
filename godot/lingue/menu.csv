@@ -10,6 +10,7 @@ Wingspan,Wingspan,Apertura alare,Envergadura,Envergure,Spannweite,翼長,Enverga
 Length,Length,Lunghezza,Longitud,Longueur,Länge,全長,Comprimento
 {} m,{0} m,{0} m,{0} m,{0} m,{0} m,{0} m,{0} m
 DIFFICULTY,DIFFICULTY,DIFFICOLTÀ,DIFICULTAD,DIFFICULTÉ,SCHWIERIGKEIT,難しさ,DIFICULDADE
+Enemy damage,Enemy damage,Danni dei nemici,Daño enemigo,Dégâts ennemis,Schaden durch Feinde,敵のダメージ,Dano inimigo
 FLIGHT MODEL,FLIGHT MODEL,MODELLO DI VOLO,MODELO DE VUELO,MODÈLE DE VOL,FLUGMODELL,飛行モデル,MODELO DE VOO
 Arcade,Arcade,Arcade,Arcade,Arcade,Arcade,アーケード,Arcade
 Realistic,Realistic,Realistico,Realista,Réaliste,Realistisch,リアル,Realista
@@ -22,6 +23,9 @@ Right-handed,Right-handed,Per destrorsi,Para diestros,Droitier,Rechtshänder,右
 Yes,Yes,Sì,Sí,Oui,Ja,はい,Sim
 No,No,No,No,Non,Nein,いいえ,Não
 Graphics quality,Graphics quality,Qualità grafica,Calidad gráfica,Qualité graphique,Grafikqualität,画質,Qualidade gráfica
+Performance,Performance,Prestazioni,Rendimiento,Performances,Leistung,パフォーマンス,Desempenho
+High quality,High quality,Alta qualità,Alta calidad,Haute qualité,Hohe Qualität,高画質,Alta qualidade
+Ultra quality,Ultra quality,Qualità ultra,Calidad ultra,Qualité ultra,Ultra-Qualität,最高画質,Qualidade ultra
 Auto,Auto,Auto,Auto,Auto,Auto,自動,Auto
 Ultra,Ultra,Ultra,Ultra,Ultra,Ultra,最高,Ultra
 Mobile,Mobile,Mobile,Móvil,Mobile,Mobil,モバイル,Móvel
@@ -177,14 +181,11 @@ Blue helmet,Blue,Blu,Azul,Bleu,Blau,青,Azul
 No band,None,Nessuna,Ninguna,Aucune,Keins,なし,Nenhuma
 Draft: nothing is saved,Draft: nothing is saved,Bozza: non si salva niente,Borrador: no se guarda nada,Brouillon : rien n’est enregistré,Entwurf: nichts wird gespeichert,下書き：何も保存されません,Rascunho: nada é salvo
 Studio,Studio,Studio,Estudio,Studio,Studio,スタジオ,Estúdio
-OPEN THE STUDIO,OPEN THE STUDIO,APRI LO STUDIO,ABRIR EL ESTUDIO,OUVRIR LE STUDIO,STUDIO ÖFFNEN,スタジオを開く,ABRIR O ESTÚDIO
-"Make your missions, campaigns and single games","Make your missions, campaigns and single games","Crea le tue missioni, campagne e partite singole","Crea tus misiones, campañas y partidas sueltas","Créez vos missions, campagnes et parties libres","Eigene Missionen, Kampagnen und Einzelspiele bauen",自分のミッション、キャンペーン、単発戦を作る,"Crie suas missões, campanhas e partidas avulsas"
-YOUR MISSIONS,YOUR MISSIONS,LE TUE MISSIONI,TUS MISIONES,VOS MISSIONS,DEINE MISSIONEN,自分のミッション,SUAS MISSÕES
+NEW,NEW,NUOVE,NUEVAS,NOUVELLES,NEU,新着,NOVAS
+NEW MISSIONS,NEW MISSIONS,MISSIONI NUOVE,MISIONES NUEVAS,NOUVELLES MISSIONS,NEUE MISSIONEN,新着ミッション,MISSÕES NOVAS
 SINGLE GAMES,SINGLE GAMES,PARTITE SINGOLE,PARTIDAS SUELTAS,PARTIES LIBRES,EINZELSPIELE,単発戦,PARTIDAS AVULSAS
 MISSION {},MISSION {0},MISSIONE {0},MISIÓN {0},MISSION {0},MISSION {0},ミッション{0},MISSÃO {0}
-Nothing published yet: press «Pubblica» in the studio.,Nothing published yet: press «Pubblica» in the studio.,Ancora niente: nello studio premi «Pubblica».,Todavía nada: en el estudio pulsa «Pubblica».,"Rien pour l’instant : dans le studio, appuyez sur « Pubblica ».",Noch nichts: im Studio auf „Pubblica“ tippen.,まだありません。スタジオで「Pubblica」を押してください。,Nada ainda: no estúdio toque em «Pubblica».
-This mission does not open: publish it again from the studio.,This mission does not open: publish it again from the studio.,Questa missione non si apre: ripubblicala dallo studio.,Esta misión no se abre: publícala de nuevo desde el estudio.,Cette mission ne s’ouvre pas : republiez-la depuis le studio.,Diese Mission lässt sich nicht öffnen: im Studio neu veröffentlichen.,このミッションは開けません。スタジオからもう一度公開してください。,Esta missão não abre: publique-a de novo no estúdio.
-Your mission: nothing is saved,Your mission: nothing is saved,Missione tua: non si salva niente,Misión tuya: no se guarda nada,Votre mission : rien n’est enregistré,Deine Mission: nichts wird gespeichert,自作ミッション：何も保存されません,Missão sua: nada é salvo
+Your mission: nothing is saved,New mission: nothing is saved,Missione nuova: non si salva niente,Misión nueva: no se guarda nada,Nouvelle mission : rien n’est enregistré,Neue Mission: nichts wird gespeichert,新しいミッション：何も保存されません,Missão nova: nada é salvo
 "3D models","3D models","Modelli 3D","Modelos 3D","Modèles 3D","3D-Modelle","3Dモデル","Modelos 3D"
 "Sound and voices","Sound and voices","Suoni e voci","Sonidos y voces","Sons et voix","Klänge und Stimmen","効果音と音声","Sons e vozes"
 "Fonts and icons","Fonts and icons","Caratteri e icone","Fuentes e iconos","Polices et icônes","Schriften und Symbole","フォントとアイコン","Fontes e ícones"
@@ -204,3 +205,9 @@ Show your objectives,Show your objectives,Apri gli obiettivi,Muestra tus objetiv
 "Pause, with your objectives","Pause, with your objectives","Pausa, con i tuoi obiettivi","Pausa, con tus objetivos","Pause, avec tes objectifs","Pause, mit deinen Zielen",ポーズ（目標一覧つき）,"Pausa, com seus objetivos"
 "Previous and next tab, plane or operation","Previous and next tab, plane or operation","Scheda, aereo o operazione precedente e successiva","Pestaña, avión u operación anterior y siguiente","Onglet, avion ou opération précédent et suivant","Voriger und nächster Reiter, Flugzeug oder Operation",前後のタブ・機体・作戦,"Aba, avião ou operação anterior e seguinte"
 {} knots,{0} knots,{0} nodi,{0} nudos,{0} nœuds,{0} Knoten,{0}ノット,{0} nós
+CHANGE FLIGHT,CHANGE FLIGHT,CAMBIA VOLO,CAMBIAR VUELO,CHANGER DE VOL,FLUG WECHSELN,飛行を変更,TROCAR VOO
+BATTLE UNDER WAY,BATTLE UNDER WAY,BATTAGLIA IN CORSO,BATALLA EN CURSO,BATAILLE EN COURS,SCHLACHT LÄUFT,戦闘中,BATALHA EM CURSO
+YOUR MISSION,YOUR MISSION,LA TUA MISSIONE,TU MISIÓN,TA MISSION,DEIN EINSATZ,次の任務,SUA MISSÃO
+TODAY ONLY,TODAY ONLY,SOLO OGGI,SOLO HOY,AUJOURD’HUI SEULEMENT,NUR HEUTE,今日限定,SÓ HOJE
+FREE FLIGHT,FREE FLIGHT,VOLO LIBERO,VUELO LIBRE,VOL LIBRE,FREIER FLUG,フリー飛行,VOO LIVRE
+Regia,Regia,Regia,Regia,Regia,Regia,Regia,Regia

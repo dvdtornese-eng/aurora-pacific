@@ -1,0 +1,291 @@
+{
+ "id": "mutsuki",
+ "categoria": "nave",
+ "nome": "Cacciatorpediniere classe Mutsuki",
+ "versione": 2,
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "cc-by-4.0",
+ "uso": "I vecchi cacciatorpediniere giapponesi a cannoni singoli: Mutsuki e Kamikaze.",
+ "origine": {
+  "avanti": "y",
+  "destra": "x",
+  "alto": "z",
+  "stringi": 1.0
+ },
+ "misure": {
+  "lunghezza": 102.7,
+  "pescaggio": 3.16
+ },
+ "a_pezzi": [
+  "Houan",
+  "Houka",
+  "Housin"
+ ],
+ "via_pezzi": [
+  "Tesuri",
+  "Rail-Ashi",
+  "Chain-Plane",
+  "Sougankyou",
+  "DakakuHyouziki",
+  "TyouBolt",
+  "Darin",
+  "Kassya",
+  "Tokei",
+  "KaitensuuHyouzikei",
+  "DeckLight",
+  "Handle",
+  "Gimbal",
+  "Tumami",
+  "hari",
+  "Arrow",
+  "Rahai",
+  "Compass",
+  "Signal",
+  "Glass-Meter",
+  "Line-",
+  "SupportLine",
+  "Gensou-Houkou",
+  "Singoutou",
+  "Text-",
+  "Divider",
+  "Sankaku",
+  "FloorPipe",
+  "MadoTomegu",
+  "GengaiDenro",
+  "Screw",
+  "BiruziKeel",
+  "ShaftBracket",
+  "Kazi",
+  "MonkeyLadder",
+  "Rope",
+  "Koteigu",
+  "Sunoko"
+ ],
+ "sfoltisci": 0.12,
+ "briciole": 0.7,
+ "torri": [
+  {
+   "x": [
+    -1.6,
+    1.6
+   ],
+   "y": [
+    32,
+    40
+   ],
+   "z": [
+    5.95,
+    8.4
+   ],
+   "perno": [
+    0,
+    34.45
+   ],
+   "guarda": "prua"
+  },
+  {
+   "x": [
+    -1.6,
+    1.6
+   ],
+   "y": [
+    5,
+    11
+   ],
+   "z": [
+    5.65,
+    8.1
+   ],
+   "perno": [
+    0,
+    7.65
+   ],
+   "guarda": "prua"
+  },
+  {
+   "x": [
+    -1.6,
+    1.6
+   ],
+   "y": [
+    -30,
+    -22
+   ],
+   "z": [
+    5.41,
+    7.9
+   ],
+   "perno": [
+    0,
+    -27.2
+   ],
+   "guarda": "prua"
+  },
+  {
+   "x": [
+    -1.6,
+    1.6
+   ],
+   "y": [
+    -41,
+    -32
+   ],
+   "z": [
+    5.41,
+    7.9
+   ],
+   "perno": [
+    0,
+    -34.2
+   ],
+   "guarda": "poppa"
+  }
+ ],
+ "livrea": {
+  "nome": "Grigio d'arsenale, 1942",
+  "sotto_acqua": "#5C2620",
+  "fasce": [
+   {
+    "da": -0.25,
+    "colore": "#1B1C1D"
+   },
+   {
+    "da": 0.35,
+    "colore": "#676C70"
+   }
+  ],
+  "coperta": {
+   "dove": "bruno",
+   "sopra": 2.0,
+   "colore": "#5C4436"
+  },
+  "bordi": 0.2,
+  "spigoli_da": 50,
+  "dettaglio": 0.3,
+  "ombra": 0.2,
+  "doghe": {
+   "passo": 1.8,
+   "largo": 0.09,
+   "colore": "#A39063",
+   "forza": 0.7
+  },
+  "oblo": [
+   {
+    "z": 1.5,
+    "passo": 2.7,
+    "raggio": 0.22,
+    "da": -36,
+    "a": 40
+   }
+  ],
+  "ombra_minima": 0.6
+ },
+ "finestre": [
+  {
+   "x": [
+    -4.0,
+    4.0
+   ],
+   "y": [
+    18.0,
+    27.0
+   ],
+   "z": [
+    8.0,
+    12.0
+   ],
+   "quota": 10.0,
+   "alte": 0.5,
+   "passo": 0.85
+  }
+ ],
+ "punti": {
+  "occhi": [
+   [
+    0.0,
+    23.0,
+    12.0
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0.0,
+    14.0,
+    11.0
+   ],
+   [
+    0.0,
+    0.0,
+    10.5
+   ]
+  ],
+  "albero": [
+   [
+    0.0,
+    18.4,
+    19.0
+   ]
+  ],
+  "bocche": [
+   [
+    -4.0,
+    20.0,
+    4.0
+   ],
+   [
+    4.0,
+    20.0,
+    4.0
+   ],
+   [
+    -4.0,
+    -12.0,
+    4.0
+   ],
+   [
+    4.0,
+    -12.0,
+    4.0
+   ]
+  ]
+ },
+ "triangoli": {
+  "scafo": 40000,
+  "torre": 1200,
+  "lontano": 5800
+ },
+ "lontano_da": 900,
+ "lontano_togli_sotto": 8.0,
+ "lontano_grana": 0.2,
+ "texture": {
+  "vicino": 2048,
+  "lontano": 512
+ },
+ "da_rifare": [
+  "Ringhiere, mitragliere e lanciasiluri non sono parti mobili; le ringhiere non ci sono."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Mutsuki-class_destroyer [misure DA VERIFICARE]",
+  "forma": "«IJN Destroyer Kikuzuki», modello di kikuzukikai (https://sketchfab.com/3d-models/8fbabfa8525f44b185980d26bd3c9475), presa dalla raccolta aperta Objaverse, trattata con strumenti/modelli/prepara_nave.py"
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«IJN Destroyer Kikuzuki», modello di kikuzukikai (https://sketchfab.com/3d-models/8fbabfa8525f44b185980d26bd3c9475), presa dalla raccolta aperta Objaverse",
+   "autore": "kikuzukikai",
+   "licenza": "cc-by-4.0",
+   "modifiche": "Blender (strumenti/modelli/prepara_nave.py e caccia.py): misure vere, quattro cannoni resi mobili, dettagli minuti tolti, triangoli ridotti, vernice nuova."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Rilievo, sporco e tinte dati dallo script sul modello di kikuzukikai",
+   "autore": "kikuzukikai",
+   "licenza": "cc-by-4.0"
+  }
+ ],
+ "lontano_gonfia": [
+  5.8,
+  0.16
+ ]
+}

@@ -127,6 +127,130 @@ func _edifici() -> int:
 	return (ModoAtollo.scenario("midway")["edifici"] as Array).size()
 
 
+## ciò che «Salva» nella Regia tiene (le sole differenze, `regia_midway.json`: AGGIORNA=1 node laboratorio/prova.mjs) cambia la
+## Battaglia aperta di chi gioca; ritirato o guasto, vale quella del gioco
+func prova_la_scena_salvata_nella_regia_si_gioca_e_si_ritira() -> void:
+	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://prove/base/regia_midway.json"))
+	SceneSalvate.cambi = {}
+	SceneSalvate._letto = true
+	SceneSalvate._pronti.clear()
+	var del_gioco: Dictionary = ModoAtollo.scenario("midway")
+	SceneSalvate.cambi = {"midway": f["cambi"]}
+	var q: Dictionary = ModoAtollo.scenario("midway")
+	uguale(float(del_gioco["ambiente"]["ora"]), 12.0, "la Battaglia aperta del gioco parte a mezzogiorno")
+	uguale(q["ambiente"]["ora"], 9.0, "l'ora salvata")
+	uguale(q["flotte"][0]["navi"][0]["posto"], [321.0, 123.0], "la nave spostata")
+	verifica(not (q["edifici"] as Array).any(func(e: Dictionary) -> bool: return e["id"] == f["via"]), "l'edificio tolto non c'è più")
+	verifica((q["edifici"] as Array).any(func(e: Dictionary) -> bool: return e["id"] == "hangar_caccia"), "manca l'hangar aggiunto")
+	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f6f", "seme": 3, "scenario": "midway"})
+	uguale(float(m["ambiente"]["ora"]), 9.0, "la battaglia non parte con l'ora salvata")
+	SceneSalvate.cambi = {"midway": {"flotte": "rotto"}}
+	SceneSalvate._pronti.clear()
+	var guasta: Dictionary = ModoAtollo.scenario("midway")
+	verifica(guasta["flotte"] is Array and guasta["flotte"].size() == (del_gioco["flotte"] as Array).size(), "una modifica guasta non si gioca")
+	SceneSalvate.cambi = {}
+	SceneSalvate._pronti.clear()
+	uguale((ModoAtollo.scenario("midway")["edifici"] as Array).size(), (del_gioco["edifici"] as Array).size(), "torna quella del gioco")
+
+
+## «Salva» della Regia su una missione di campagna: ora, parole e filmato valgono per chi la gioca; guasta o ritirata, no
+func prova_la_missione_salvata_nella_regia_si_gioca_e_si_ritira() -> void:
+	SceneSalvate.cambi = {}
+	SceneSalvate._letto = true
+	SceneSalvate._pronti.clear()
+	var ora: float = float(Campagna.missione(&"op3-m1")["ambiente"]["ora"])
+	var briefing: String = Campagna.testo(&"op3-m1.briefing", &"it")
+	var nuova: float = 9.0 if ora != 9.0 else 10.0
+	SceneSalvate.cambi = {"op3-m1": {"missione": {"ambiente": {"ora": nuova}}, "testi": {"op3-m1.briefing": ["Per tutti."]}, "apertura": null}}
+	SceneSalvate._pronti.clear()
+	uguale(float(Campagna.missione(&"op3-m1")["ambiente"]["ora"]), nuova, "la missione non parte con l'ora salvata")
+	uguale(Campagna.testo(&"op3-m1.briefing", &"it"), "Per tutti.", "il briefing salvato non si legge")
+	verifica(SceneSalvate.filmato("op3-m1") == {"apertura": null}, "«nessun filmato» si è perso")
+	SceneSalvate.cambi = {"op3-m1": {"missione": {"giocatore": "rotto"}}}
+	SceneSalvate._pronti.clear()
+	Campagna.ripristina()
+	uguale(float(Campagna.missione(&"op3-m1")["ambiente"]["ora"]), ora, "una modifica guasta non si gioca")
+	SceneSalvate.cambi = {}
+	SceneSalvate._pronti.clear()
+	uguale(Campagna.testo(&"op3-m1.briefing", &"it"), briefing, "il briefing del gioco non torna")
+	verifica(SceneSalvate.filmato("op3-m1").is_empty(), "resta un filmato scelto")
+
+
+## le file di aerei fermi non hanno una cartella di modello: la Regia le offre su ogni campo, il gioco le accetta anche dove non c'erano
+func prova_una_fila_di_aerei_aggiunta_nella_regia_si_accetta() -> void:
+	for tipo: StringName in VistaParcheggio.TIPI:
+		var m: Dictionary = Campagna.missione(&"op10-m1")
+		m["bersagli"][0]["tipo"] = String(tipo)
+		verifica(not Bozza.leggi(_testo(m, "op10-m1")).is_empty(), "missione rifiutata con %s" % tipo)
+
+
+## un aggiornamento del gioco che rende impossibile una delle modifiche salvate non butta via le altre
+func prova_un_aggiornamento_non_cancella_cio_che_e_stato_salvato() -> void:
+	SceneSalvate._letto = true
+	SceneSalvate.cambi = {"midway": {"ambiente": {"ora": 7.0}, "flotte": "di una volta"},
+		"op3-m1": {"missione": {"ambiente": {"ora": 7.0}, "giocatore": "di una volta"}, "testi": {"op3-m1.briefing": ["Per tutti."]}, "apertura": null}}
+	SceneSalvate._pronti.clear()
+	var q: Dictionary = ModoAtollo.scenario("midway")
+	uguale(float(q["ambiente"]["ora"]), 7.0, "scenario: l'ora salvata resta")
+	verifica(q["flotte"] is Array, "e le flotte tornano quelle del gioco")
+	var m: Dictionary = Campagna.missione(&"op3-m1")
+	uguale(float(m["ambiente"]["ora"]), 7.0, "missione: l'ora salvata resta")
+	verifica(m["giocatore"] is Dictionary, "e chi gioca torna quello del gioco")
+	uguale(Campagna.testo(&"op3-m1.briefing", &"it"), "Per tutti.", "con le parole riscritte")
+	verifica(SceneSalvate.filmato("op3-m1") == {"apertura": null}, "e il filmato scelto")
+	SceneSalvate.cambi = {}
+	SceneSalvate._pronti.clear()
+	Campagna.ripristina()
+
+
+## ciò che la Regia ha pubblicato in questa repo (regia/) vale ancora tutto col gioco di adesso: se no la build si ferma
+func prova_cio_che_e_pubblicato_regge_col_gioco_di_adesso() -> void:
+	var radice_repo: String = ProjectSettings.globalize_path("res://").path_join("../regia")
+	verifica(DirAccess.dir_exists_absolute(radice_repo.path_join("scene")), "la cartella delle scene salvate non c'è: questa prova non guarderebbe niente")
+	var ultime: Dictionary = {}
+	for nome: String in DirAccess.get_files_at(radice_repo.path_join("scene")):       # in ordine di data: vale l'ultima
+		if nome.ends_with(".json"):
+			var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(radice_repo.path_join("scene").path_join(nome)))
+			ultime[d["base"]] = d["cambi"]
+	for base: String in ultime:
+		var c: Dictionary = ultime[base]
+		if c.is_empty():
+			continue
+		if FileAccess.file_exists(Bozza.SCENARI % base):
+			var originale: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Bozza.SCENARI % base))
+			verifica(not Bozza.scenario(JSON.stringify({"base": base, "scenario": SceneSalvate.applica(originale, c)})).is_empty(), base + ": la scena salvata regge")
+		else:
+			var originale: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Bozza.MISSIONI % base))
+			verifica(not SceneSalvate._prova_missione(base, originale, c).is_empty(), base + ": la missione salvata regge")
+	var missioni: Dictionary = {}
+	for nome: String in DirAccess.get_files_at(radice_repo.path_join("missioni")):
+		if nome.begins_with("m") and nome.ends_with(".json"):
+			missioni[nome.get_slice("-", 0)] = FileAccess.get_file_as_string(radice_repo.path_join("missioni").path_join(nome))
+	for chiave: String in missioni:
+		var d: Dictionary = JSON.parse_string(missioni[chiave])
+		if not d.get("via", false):
+			verifica(not Bozza.leggi(missioni[chiave]).is_empty() or not Bozza.scenario(missioni[chiave]).is_empty(), chiave + ": la missione pubblicata regge")
+
+
+## tolti dalla Regia portaerei, trasporti ed edifici (`regia_tolti.json`), la Battaglia aperta si vola lo stesso: nessun
+## attacco, ronda o episodio cerca chi non c'è più
+func prova_la_scena_con_le_navi_tolte_si_vola() -> void:
+	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://prove/base/regia_tolti.json"))
+	SceneSalvate.cambi = {"midway": f["cambi"]}
+	SceneSalvate._letto = true
+	SceneSalvate._pronti.clear()
+	var q: Dictionary = ModoAtollo.scenario("midway")
+	verifica(not (q["flotte"] as Array).any(func(x: Dictionary) -> bool: return x["id"] == "nagumo"), "la flotta tolta c'è ancora")
+	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f6f", "seme": 3, "scenario": "midway"})
+	var b: Battaglia = Battaglia.new()
+	b.prepara(m, 3)
+	var dette: Array[String] = []
+	_vola(b, 180.0, dette)
+	verifica(not dette.is_empty(), "la battaglia non va avanti")
+	SceneSalvate.cambi = {}
+	SceneSalvate._pronti.clear()
+
+
 func prova_lo_scenario_dello_studio_schiera_la_battaglia_aperta() -> void:
 	var testo: String = FileAccess.get_file_as_string(SCENARIO)
 	var q: Dictionary = Bozza.scenario(testo)

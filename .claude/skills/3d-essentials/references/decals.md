@@ -56,6 +56,6 @@ func spawn_bullet_hole(hit_pos: Vector3, hit_normal: Vector3) -> void:
 |--------------|-----------------------------------------|
 | Forward+     | 512 clustered elements (shared with lights, probes) |
 | Mobile       | 8 per mesh resource                     |
-| Compatibility | Not supported — decals don't render    |
+| Compatibility | Godot 4.8+: 8 per surface, 64 per view (`rendering/limits/opengl/max_decals`); not supported before 4.8 |
 
 ---

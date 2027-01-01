@@ -80,6 +80,9 @@ func prova_le_ombre_non_oscurano_il_mobile() -> void:
 func prova_nel_browser_il_sole_non_fa_ombre() -> void:
 	# il renderer del browser somma il sole con le ombre ai colori già pronti per lo schermo: aerei e navi uscivano slavati
 	verifica(not Cielo.sole_con_ombre("gl_compatibility"), "nel browser il sole si disegna insieme al resto, senza secondo giro")
+	for livello: String in ["web_fluida", "web", "web_ultra"]:
+		var p := load("res://profili/%s.tres" % livello) as ProfiloGrafico
+		uguale(Cielo.sole_con_ombre("gl_compatibility", p), livello == "web_ultra", "%s: ombre vere nel browser solo in Ultra" % livello)
 	for metodo: String in ["forward_plus", "mobile"]:
 		verifica(Cielo.sole_con_ombre(metodo), "%s: il sole fa ombra" % metodo)
 	verifica(FileAccess.get_file_as_string("res://cielo/cielo.gd").contains("_sole.shadow_enabled = sole_con_ombre("),
@@ -390,6 +393,18 @@ func prova_i_colori_sono_gli_stessi_nel_browser() -> void:
 	verifica(visti >= 9, "shader del mondo controllati: %d" % visti)
 
 
+## La gradazione sta nei materiali e solo nel browser (altrove c'è già la LUT: due volte no). Cielo, mare, nuvole e tutto ciò che
+## il sole illumina passano dalla stessa funzione, se no all'orizzonte resterebbe un bordo
+func prova_la_gradazione_e_una_sola_e_solo_nel_browser() -> void:
+	var aria: String = FileAccess.get_file_as_string("res://comune/aria.gdshaderinc")
+	var corpo: String = aria.get_slice("vec3 gradazione(vec3 c) {", 1).get_slice("\n}", 0)
+	verifica(corpo.strip_edges().begins_with("#ifdef NEL_BROWSER") and corpo.strip_edges().ends_with("return c;") and not corpo.contains("texture"),
+			"gradazione() fuori dal browser lascia il colore com'è e non legge texture")
+	verifica(aria.contains("return sole ? gradazione("), "ciò che il sole illumina (luce_tutta) è gradato")
+	for file: String in ["cielo/cielo.gdshader", "oceano/mare.gdshader", "nuvole/sagome/sagoma.gdshader", "nuvole/sagome/velo.gdshader"]:
+		verifica(FileAccess.get_file_as_string("res://" + file).contains("gradazione("), file + " passa da gradazione()")
+
+
 ## i due byte nei canali R e G devono dare la stessa quota della mappa a 16 bit
 func prova_le_quote_nel_browser_sono_esatte() -> void:
 	var valori: Array[int] = [0, 1, 255, 256, 4660, 40000, 65279, 65535]
@@ -495,3 +510,20 @@ func prova_la_notte_nel_browser_si_legge() -> void:
 	verifica(telefono >= computer * 1.8 and telefono <= computer * 2.3, "di notte più luce, ma resta notte (%.2f contro %.2f)" % [telefono, computer])
 	uguale(Cielo.esposizione(0.0, 0.0, 0.0, true), Cielo.esposizione(0.0, 0.0, 0.0, false), "di giorno non cambia niente")
 	uguale(Cielo.esposizione(1.0, 0.0, 0.0, true), Cielo.esposizione(1.0, 0.0, 0.0, false), "e al tramonto neppure")
+
+
+## scena campione (30/12): a mezzogiorno l'orizzonte era un latte più chiaro delle nuvole, e il cielo nel browser a fasce
+func prova_l_orizzonte_non_è_latte_e_il_cielo_non_fa_fasce() -> void:
+	var testo: String = FileAccess.get_file_as_string(INCLUSO)
+	for coppia: Array in [["ARIA_ORIZZONTE", Cielo.ORIZZONTE_TINTA], ["ARIA_VICINA", Cielo.ARIA_VICINA]]:
+		var v: Vector3 = coppia[1]
+		verifica(testo.contains("const vec3 %s = vec3(%.2f, %.2f, %.2f);" % [coppia[0], v.x, v.y, v.z]), "%s uguale in aria.gdshaderinc e cielo.gd" % coppia[0])
+		verifica(v.x < v.y and v.y < v.z, "%s sposta verso l'azzurro, non verso il bianco" % coppia[0])
+	var cielo: Cielo = _cielo("mobile")
+	Mondo.imposta(12.0, 0.0)
+	var raso: Vector3 = cielo.colore_verso(Vector2(0.0, 1.0), 0.0, 0.0)
+	verifica(raso.z > raso.x * 1.5 and raso.x < 0.45, "a mezzogiorno l'orizzonte è azzurro %s" % raso)
+	var shader: String = FileAccess.get_file_as_string("res://cielo/cielo.gdshader")
+	var fermo: String = shader.get_slice("un tremolio fermo", 1).get_slice("#endif", 0)
+	verifica(fermo.contains("FRAGCOORD") and not fermo.contains("tempo") and not fermo.contains("TIME"), "il cielo nel browser ha il tremolio contro le fasce, fermo")
+	_ripristina()

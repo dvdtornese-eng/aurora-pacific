@@ -71,7 +71,8 @@ jobs:
             [ "${{ inputs.solo }}" = safari ] || echo ' {"motore":"webkit","schermo":"iphone-lato","programmi":true}, {"motore":"webkit","schermo":"ipad-lato"},'
             [ "${{ inputs.solo }}" = safari ] || echo ' {"motore":"chromium","schermo":"iphone","programmi":true}, {"motore":"chromium","schermo":"mac","tappe":"menu"}, {"motore":"chromium","schermo":"mac","tappe":"volo"}, {"motore":"chromium","schermo":"mac-quadro","tappe":"menu"}, {"motore":"chromium","schermo":"mac-quadro","tappe":"volo"}, {"motore":"chromium","schermo":"android"}, {"motore":"chromium","schermo":"android-lato"},'
             [ "${{ inputs.simulatori }}" != true ] || echo ' {"motore":"safari","schermo":"iphone"}, {"motore":"safari","schermo":"ipad"},'
-            echo ' {"motore":"safari","schermo":"mac"}]'
+            echo ' {"motore":"webkit","schermo":"iphone-lato","tappe":"giro"}, {"motore":"webkit","schermo":"ipad-lato","tappe":"giro"},'   # il giro di controllo: anche con solo=safari
+            echo ' {"motore":"safari","schermo":"mac","tappe":"giro"}, {"motore":"safari","schermo":"mac"}]'
             echo FINE
           } >> "$GITHUB_OUTPUT"
 
@@ -190,6 +191,11 @@ jobs:
           restore-keys: importati-gioco-
       - name: Menu, volo e battaglia senza errori
         run: "node godot/strumenti/collaudi/collauda.mjs foto --progetto gioco --formati iphone-lato --profilo web '--grafica=--rendering-method gl_compatibility --rendering-driver opengl3_es'"
+      - name: Gli aerei chiari nell'hangar non bruciano a bianco
+        timeout-minutes: 10
+        run: |   # la copia di prova non ha strumenti/: si usa il progetto vero, con l'importazione della copia
+          mv godot-prove/.lavoro/gioco/.godot godot/.godot
+          xvfb-run -a -s "-screen 0 1600x1300x24" "$GODOT" --rendering-method gl_compatibility --rendering-driver opengl3_es --audio-driver Dummy --path godot res://strumenti/interfaccia/foto_luce_hangar.tscn -- --uscita="$PWD/godot-prove/uscite/luce-hangar"
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
         with:
@@ -216,7 +222,16 @@ jobs:
             ~/.local/share/godot/export_templates
           key: godot-4.8-stable-linux-modelli-web-1
       - run: godot/strumenti/collaudi/piattaforme/installa-godot.sh ~/godot web_nothreads_release.zip
+      # le due cache grosse (importazioni e brotli, quasi 2 GB) le salva solo main: salvate da ogni ramo riempivano lo spazio di GitHub, main le
+      # perdeva e il caricamento sul sito ripartiva da zero (29/12: 29 minuti invece di 6)
       - uses: actions/cache@v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: godot-prove/.lavoro/gioco-web/.godot
+          key: importati-gioco-web-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
+          restore-keys: importati-gioco-web-
+      - uses: actions/cache/restore@v5
+        if: github.ref != 'refs/heads/main'
         with:
           path: godot-prove/.lavoro/gioco-web/.godot
           key: importati-gioco-web-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
@@ -229,6 +244,13 @@ jobs:
           retention-days: 1
           compression-level: 1
       - uses: actions/cache@v5   # le copie brotli dei pacchetti: si ricomprime solo ciò che è cambiato (la stessa di godot-web-pubblica.yml)
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: godot-prove/brotli
+          key: brotli-web-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
+          restore-keys: brotli-web-
+      - uses: actions/cache/restore@v5
+        if: github.ref != 'refs/heads/main'
         with:
           path: godot-prove/brotli
           key: brotli-web-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
@@ -364,10 +386,10 @@ jobs:
         if: ${{ !cancelled() && !matrix.missioni && matrix.schermo == 'iphone-lato' }}
         run: node godot/strumenti/effetti/prova-browser.mjs --pagina godot-prove/pacchi/pagina-effetti --motore webkit --formati iphone-lato
       - name: Foto nel diario   # comodità, non un controllo: le stesse foto stanno nell'allegato
-        if: failure()   # con tutto verde nessuno le guarda, e il 22/12 facevano aspettare fino a tre minuti
+        if: failure() || matrix.tappe == 'giro'   # con tutto verde nessuno le guarda (22/12: fino a tre minuti), tranne quelle del giro di controllo
         continue-on-error: true
         timeout-minutes: 3
-        run: ${{ matrix.motore == 'safari' && 'brew install --quiet imagemagick > /dev/null 2>&1' || 'bash godot/strumenti/collaudi/piattaforme/installa-pacchetti.sh imagemagick' }}; godot/strumenti/collaudi/immagini/foglio.sh tutte
+        run: ${{ matrix.motore == 'safari' && 'brew install --quiet imagemagick > /dev/null 2>&1' || 'bash godot/strumenti/collaudi/piattaforme/installa-pacchetti.sh imagemagick' }}; godot/strumenti/collaudi/immagini/foglio.sh tutte ${{ matrix.tappe == 'giro' && '640x400+4+4 2x' || '' }}
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
         with:
@@ -375,9 +397,10 @@ jobs:
           path: godot-prove/uscite/
           retention-days: 7
 
-  # Solo se tutto è verde: la pagina intera, coi programmi raccolti dai due motori. Chi pubblica la ritrova dall'impronta (gia-provato.sh) e la carica
+  # Appena il controllo breve è verde (la prova completa continua per conto suo): la pagina intera, coi programmi raccolti dai due motori. Chi pubblica la ritrova dall'impronta (gia-provato.sh) e la carica
   pronta:
-    needs: [gia, prove, controlli, controprove, pacco, missioni, pagina, web]
+    needs: [gia, pacco, missioni, pagina, web]
+    if: inputs.solo != 'browser' && inputs.solo != 'safari'
     name: Pagina pronta da caricare
     runs-on: ubuntu-24.04
     timeout-minutes: 10

@@ -157,7 +157,7 @@ Three layers: depth/height fog set on `WorldEnvironment.environment` (cheap, all
 
 ## 7. Decals
 
-`Decal` nodes project a texture onto whatever surfaces fall within their bounding box — bullet holes, blood splatter, ground details, signage. Forward+ and Mobile render decals; Compatibility does not. Performance scales with overdraw and decal count.
+`Decal` nodes project a texture onto whatever surfaces fall within their bounding box — bullet holes, blood splatter, ground details, signage. Forward+ and Mobile render decals; Compatibility renders them since Godot 4.8 (8 per surface, 64 per view by default, `rendering/limits/opengl/max_decals`), none before 4.8. Performance scales with overdraw and decal count.
 
 > See [references/decals.md](references/decals.md) for the scene setup, runtime spawning recipe (GDScript), and the per-renderer decal limits.
 

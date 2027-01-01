@@ -70,7 +70,9 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	_texture.clear()
 	for nome: StringName in RicetteScoppi.TUTTE:
 		var r: Dictionary = RicetteScoppi.TUTTE[nome]
-		_ricette[nome] = _completa(r["strati"], r["fogli"])
+		# gli strati `ricco` solo a particelle piene (computer, «Ultra»): telefono e «Alta» non pesano più di prima
+		var suoi_strati: Array = (r["strati"] as Array).filter(func(x: Dictionary) -> bool: return _densita >= 1.0 or not x.get("ricco", false))
+		_ricette[nome] = _completa(suoi_strati, r["fogli"])
 		_materiali[nome] = _materiale(_ricette[nome], r["fogli"])
 	var piccoli: Array = []
 	for nome: StringName in RicetteScoppi.COLPETTI:
@@ -239,7 +241,9 @@ func cortina(pos: Vector3, scala: float = 1.0, salva: int = SALVA_COLPI) -> void
 			n = _riempi(s, n, qui, grande, Vector3.UP, Vector3.ZERO, -1.0e6, lontano, Mondo.tempo + 0.17 * colpo, 16)
 			if s["disegno"] is int:         # il bagliore: col buio la cortina sono le vampate, che restano di più
 				for i: int in range(primo, n):
-					_dati[i * NUMERI + 10] *= lerpf(1.0, 4.0, sera)
+					_dati[i * NUMERI + 10] *= lerpf(1.0, 24.0, sera)
+					_dati[i * NUMERI + 2] *= lerpf(1.0, 4.2, sera)
+					_dati[i * NUMERI + 6] *= lerpf(1.0, 5.4, sera)
 	_cortina_n = _in_anello(_cortina, CORTINA, _cortina_n, n)
 
 
@@ -525,7 +529,7 @@ func _materiale(strati: Array, fogli: Array) -> ShaderMaterial:
 		foglio.append(Vector4(s["foglio_n"], s["tempo"], s["posa"] if s["forma"] == "scintilla" else s["dirada"], 1.0 if s["ripete"] else 0.0))
 		luce.append(Vector4(-1.0 if s["acqua"] else float(s["emissione"]), s["spegne"], s["giorno"], s["sotto"]))
 		altro.append(Vector4(s["primo"], s["cala"], s["sparpaglia"], s["lontano"] if float(s["lontano"]) > 0.0 else -float(s["senza_aria"])))
-	assert(strati.size() <= 13, "Scoppi: troppi strati")
+	assert(strati.size() <= 16, "Scoppi: troppi strati")
 	m.set_shader_parameter(&"moto", moto)
 	m.set_shader_parameter(&"misura", misura)
 	m.set_shader_parameter(&"foglio", foglio)

@@ -50,6 +50,8 @@ const vec3 VERDE_CRESTA = vec3(0.0, 0.130, 0.105);
 const vec3 BIANCO_SCHIUMA = vec3(0.80, 0.84, 0.86);
 // sul basso fondale l'ombra di una nuvola toglie al più questa parte del sole (e quindi meno di tanto del colore)
 const float OMBRA_SUL_BASSO = 0.38;
+const vec2 AL_LARGO = vec2(15300.0, 20700.0);    // come SGOMBRO_DA e SGOMBRO_A di nuvole/meteo.gd
+const float OMBRA_AL_LARGO = 0.45;
 // il dettaglio di passaggio radente: si spegne quando un pixel copre da VICINO_DA a VICINO_A metri
 const float VICINO_DA = 0.12;
 const float VICINO_A = 0.55;
@@ -58,6 +60,10 @@ const float MINUTE_FORZA = 0.8;
 const float LATO_SCHIUMETTE = 9.0;      // m coperti dalla trama che sfrangia la schiuma vista da vicino
 // da questa impronta (in tessere della trama) il merletto è la sua media: la trama non si legge nemmeno
 const float MERLETTO_MEDIO = 0.30;
+
+// le isole inventate della Battaglia aperta si riconoscono dal riquadro del loro fondale (vedi oahu.gdshader): solo sulle
+// loro rive l'ultimo palmo d'acqua ha il colore della battigia e le onde viste radenti non fanno trattini
+const vec4 BATTAGLIA = vec4(-20480.0, -24576.0, 40960.0, 40960.0);
 
 // quanto l'aria deve coprire almeno il mare a questa distanza: sull'orizzonte è il cielo
 float mare_coperto(float dist) {
@@ -489,8 +495,11 @@ void fragment() {
 	// più dentro una seconda fila, rada. Tutte e due spezzate e storte, mai righe parallele
 	vec3 rompe = vec3(1.0);      // grumi di decine di metri che spezzano frangenti e risacca (solo sulla barriera)
 	if (prof < 9.0 && fondo.x < 1.2 && schiuma_accesa) {
-		vec4 b = textureLod(barriera_mappa, (p - fondale_rettangolo.xy) / fondale_rettangolo.zw, 0.0);
-		float largo_m = b.r * 510.0;
+		vec2 uv_b = (p - fondale_rettangolo.xy) / fondale_rettangolo.zw;
+		vec4 b = textureLod(barriera_mappa, uv_b, 0.0);
+		// fuori dalla carta il bordo si ripete e dice «ciglio» dappertutto: le isole attorno avevano la schiuma a macchie su tutto
+		// il bassofondo (29/12). Lì basta la risacca lungo la riva
+		float largo_m = all(greaterThan(uv_b, vec2(0.0))) && all(lessThan(uv_b, vec2(1.0))) ? b.r * 510.0 : 510.0;
 		if (largo_m < 300.0) {
 			float sfoca = smoothstep(9.0, 36.0, impronta);
 			rompe = vec3(grumo(p / 53.0, sfoca), grumo(p / 67.0 + 19.0, sfoca), grumo(p / 27.0 + 7.0, sfoca));
@@ -512,6 +521,10 @@ void fragment() {
 			float seconda = smoothstep(96.0, 110.0, d2) * exp(-max(d2 - 110.0, 0.0) / 20.0)
 					* smoothstep(0.56, 0.80, rompe.z * 0.5 + medio.g * 0.5) * 0.62;
 			float q_r = clamp(zona * max(prima_fila * 1.45, seconda), 0.0, 0.96);
+			// l'isola della base ovest entra nel riquadro dell'atollo: lì i frangenti finivano di colpo lungo il suo lato
+			if (fondale_largo_rettangolo == BATTAGLIA) {
+				q_r *= smoothstep(0.0, 700.0, p.x - fondale_rettangolo.x);
+			}
 			if (q_r > 0.001) {
 				bianca = max(bianca, velo_schiuma(p + fuori * onde.x * 6.0, dpx, dpy, 29.0, q_r, impronta, lontano));
 			}
@@ -519,6 +532,9 @@ void fragment() {
 	}
 	// risacca lungo la riva: l'onda arriva, si rompe, scorre e si ritira
 	if (fondo.y < 70.0 && fondo.x > -7.0) {
+		vec2 uv_atollo = (p - fondale_rettangolo.xy) / fondale_rettangolo.zw;
+		bool battaglia = fondale_largo_rettangolo == BATTAGLIA
+				&& (!(all(greaterThan(uv_atollo, vec2(0.0))) && all(lessThan(uv_atollo, vec2(1.0)))) || p.x < fondale_rettangolo.x + 700.0);
 		float d = fondo.y + (medio.a - 0.5) * 11.0 + (medio.b - 0.5) * 9.0;
 		float fase = fract(d / 27.0 + tempo_mondo / 8.0 + macro.r * 1.3);
 		float fronte = pow(1.0 - fase, 3.0) * smoothstep(0.0, 0.05, fase);
@@ -529,6 +545,10 @@ void fragment() {
 		// e mai un orlo continuo: a tratti di decine di metri, e solo dove arriva il mare
 		float tratti_riva = smoothstep(0.28, 0.72, rumore2(p / 43.0 + 5.3).x + (medio.a - 0.5) * 0.5);
 		pezzi *= aperta * mix(0.30, 1.0, tratti_riva);
+		if (battaglia) {
+			// viste quasi di taglio le file al largo si schiacciano in righette bianche dritte: restano quelle sulla riva
+			fronte *= mix(1.0, mix(0.05, 1.0, smoothstep(0.03, 0.18, V.y)), smoothstep(5.0, 16.0, d));
+		}
 		float q_c = clamp(max(fronte * presso * 1.7, orlo) * smoothstep(-7.0, -2.5, fondo.x), 0.0, 1.0) * pezzi;
 		if (q_c > 0.001 && schiuma_accesa) {
 			bianca = max(bianca, velo_schiuma(p + vec2(0.0, fase * 2.5), dpx, dpy, 21.0, q_c, impronta, lontano));
@@ -536,7 +556,12 @@ void fragment() {
 		// l'orlo dell'acqua resta una riga continua, sfrangiata
 		bianca = max(bianca, (1.0 - smoothstep(0.5, 4.5 + impronta, d)) * smoothstep(-7.0, -2.5, fondo.x) * (0.45 + 0.35 * medio.a) * pezzi * float(schiuma_accesa));
 		// l'ultimo palmo d'acqua lascia vedere la sabbia bagnata
-		col = mix(col, SABBIA * 0.55 * (sole_mite * max(sole_dir.y, 0.2) + luce_diffusa), (1.0 - smoothstep(0.05, 0.9, prof)) * 0.6);
+		if (battaglia) {
+			// lo stesso verde sabbia del velo che sale sulla spiaggia (oahu.gdshader): fra acqua e terra nessun gradino di colore
+			col = mix(col, vec3(0.17, 0.42, 0.36) * (sole_mite * max(sole_dir.y, 0.35) + luce_diffusa), (1.0 - smoothstep(0.1, 2.2, prof)) * 0.72);
+		} else {
+			col = mix(col, SABBIA * 0.55 * (sole_mite * max(sole_dir.y, 0.2) + luce_diffusa), (1.0 - smoothstep(0.05, 0.9, prof)) * 0.6);
+		}
 	}
 	// scie delle navi
 	if (scia.schiuma > bianca) {
@@ -551,7 +576,21 @@ void fragment() {
 	vec3 luce_schiuma = sole_bianco * (0.34 + 0.45 * max(dot(n, sole_dir), 0.0)) * (0.35 + 0.65 * giorno) + luce_diffusa * 0.95;
 	col = mix(col, BIANCO_SCHIUMA * luce_schiuma * (0.80 + 0.36 * grana) * (1.0 + 0.45 * tempesta), bianca);
 
-	ALBEDO = al_motore(col);
+	// le ombre delle nuvole al largo (nuvole.gd le segna nel verde): solo dove quelle nuvole si vedono, oltre il raggio
+	// sgombro di meteo.gd (15,3-20,7 km). A filo d'acqua il mare è quasi tutto riflesso: si scurisce il colore intero
+	if (dist > AL_LARGO.x) {
+		vec2 a_terra = punto.xz + origine.xz - sole_dir.xz / max(sole_dir.y, 0.15) * punto.y;
+		float passa = texture(nuvole_ombra, (a_terra - nuvole_ombra_rettangolo.xy) / nuvole_ombra_rettangolo.zw).g;
+		col *= 1.0 - OMBRA_AL_LARGO * (1.0 - passa) * smoothstep(AL_LARGO.x, AL_LARGO.y, dist) * (1.0 - smoothstep(0.55, 0.9, copertura));
+	}
 	// in fondo il mare sfuma del tutto nel colore del cielo: l'orizzonte non ha righe
-	FOG = leggero ? v_aria : aria_coperta(punto, camera, mare_coperto(dist));
+	vec4 aria = leggero ? v_aria : aria_coperta(punto, camera, mare_coperto(dist));
+#ifdef NEL_BROWSER
+	// l'aria si mette qui: la gradazione vuole il colore finito, se no fra mare e cielo resterebbe un bordo
+	ALBEDO = al_motore(gradazione(mix(col, aria.rgb, aria.a)));
+	FOG = vec4(0.0);
+#else
+	ALBEDO = al_motore(col);
+	FOG = aria;
+#endif
 }

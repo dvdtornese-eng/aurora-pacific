@@ -7,6 +7,7 @@ const VEL_GRANATA: float = 620.0    ## m/s, media lungo la traiettoria [DA VERIF
 const RAGGIO_SCOPPIO: float = 26.0  ## m: entro qui le schegge fanno danno [scelta di gioco]
 const VOLA_PER: float = 1.8         ## quante volte il tempo che ci metterebbe senza l'aria: così il proiettile arriva alla portata dichiarata
 const SOPRA_M: float = 160.0         ## m sopra il bersaglio: dove tira chi fa solo scena («efficacia» zero)
+const CONO_MINIMO: float = 0.05      ## sotto questa parte del fuoco pieno i pezzi grossi lasciano stare chi gioca
 const SALVA: float = 1.7            ## s fra una salva e la successiva della batteria [scelta di gioco]
 
 ## Davide, 24/12: «le navi nemiche o i nemici da terra si devono attivare per tempo a distanze predefinite e devono essere coerenti». Le distanze
@@ -61,10 +62,12 @@ func passo(dt: float, b: Battaglia) -> void:
 	_attesa -= dt
 	if _attesa > 0.0:
 		return
-	var a: Aereo = _bersaglio(b.aerei)
+	var a: Aereo = _bersaglio(b.aerei, b if b.quota_scoppi > 0.0 and not MITRAGLIERE.has(arma) else null)
 	if a == null:
 		_attesa = 0.25
 		return
+	if a == b.giocatore:
+		b.esposizione.tira(b.secondi())
 	if MITRAGLIERE.has(arma):
 		_mitraglia(a, b)
 	else:
@@ -89,7 +92,27 @@ func _mira_umana(b: Battaglia) -> Caso:
 	return _mano
 
 
-func _bersaglio(aerei: Array[Aereo]) -> Aereo:
+## la quota sopra ciò che c'è sotto, terra o mare
+static func sopra_il_suolo(mondo: MondoSim, p: Vector3) -> float:
+	return p.y - maxf(mondo.quota_suolo(p.x, p.z), 0.0)
+
+
+## il punto dove scoppia una granata, mai più in basso di `quota_scoppi` né più in alto di `tetto_scoppi`
+static func in_quota(b: Battaglia, p: Vector3) -> Vector3:
+	if b.quota_scoppi <= 0.0:
+		return p
+	var q: float = sopra_il_suolo(b.mondo, p)
+	return p + Vector3.UP * (clampf(q, b.quota_scoppi, b.tetto_scoppi if b.tetto_scoppi > 0.0 else INF) - q)
+
+
+## chi vola a questa quota può trovarsi degli scoppi attorno?
+static func ci_arriva(b: Battaglia, p: Vector3) -> bool:
+	var q: float = sopra_il_suolo(b.mondo, p)
+	return q >= b.quota_scoppi and (b.tetto_scoppi <= 0.0 or q <= b.tetto_scoppi)
+
+
+## `b`: per i pezzi grossi, che lasciano stare chi vola troppo basso o troppo alto, e chi gioca se è fuori dal loro cono (FuocoDiBordo.cono)
+func _bersaglio(aerei: Array[Aereo], b: Battaglia = null) -> Aereo:
 	var meglio: Aereo = null
 	var vicino: float = portata * portata
 	for a: Aereo in aerei:
@@ -98,6 +121,8 @@ func _bersaglio(aerei: Array[Aereo]) -> Aereo:
 		var d: Vector3 = a.pos - pos
 		var q: float = d.length_squared()
 		if q < vicino and d.y > (0.05 if a_bordo == null else -0.03) * sqrt(q):      # dalle navi si tira anche a chi vola a pelo d'acqua
+			if b != null and (not ci_arriva(b, a.pos) or (a == b.giocatore and b.tetto_scoppi > 0.0 and FuocoDiBordo.cono(pos, a.pos) < CONO_MINIMO)):
+				continue
 			vicino = q
 			meglio = a
 	return meglio
@@ -110,6 +135,9 @@ func _cannone(a: Aereo, b: Battaglia, t: float) -> void:
 		var mano: Caso = _mira_umana(b)
 		va *= 1.0 + sbaglia(mano).x * SBAGLIO_GRANATA      # il volo è lungo: lo stesso errore porterebbe lo scoppio a centinaia di metri
 		_attesa *= mano.tra(0.8, 1.45)
+		if b.tetto_scoppi > 0.0:      # più rado lontano dal pezzo; e lo scoppio è uno di quelli che il cono prevede, non uno in più
+			_attesa /= FuocoDiBordo.cono(pos, a.pos)
+			b.fuoco_bordo.carica -= 1.0
 	var volo: float = (a.pos - pos).length() / VEL_GRANATA
 	volo = (a.pos + va * volo - pos).length() / VEL_GRANATA
 	var punto: Vector3 = a.pos + va * volo
@@ -118,7 +146,7 @@ func _cannone(a: Aereo, b: Battaglia, t: float) -> void:
 	var v: Vector3 = Vector3(b.caso.tra(-1.0, 1.0), b.caso.tra(-0.7, 0.7), b.caso.tra(-1.0, 1.0))
 	v = v.normalized() if v.length_squared() > 0.01 else Vector3.UP
 	_quando.append(t + volo)
-	_dove.append(punto + v * lontano)
+	_dove.append(in_quota(b, punto + v * lontano))
 	var e: Evento = b.evento(Evento.Tipo.SPARO, pos + Vector3(0.0, 2.0, 0.0), id)
 	e.nome = arma
 	e.verso = (punto - pos).normalized()
@@ -148,6 +176,7 @@ func _mitraglia(a: Aereo, b: Battaglia) -> void:
 		tiro = storta(tiro, errore)
 	var v: Vector3 = Armi.disperdi(tiro, 0.012 + 0.03 * (1.0 - efficacia), b.caso)
 	var traccia: bool = _raffica % 2 == 0
+	b.colpi.da_terra[id] = true
 	if b.colpi.lancia(bocca, v * w.velocita, w.indice, id, -1 if a_tutti else squadra, traccia, portata / w.velocita * VOLA_PER):
 		var e: Evento = b.evento(Evento.Tipo.SPARO, bocca, id)
 		e.nome = w.chiave

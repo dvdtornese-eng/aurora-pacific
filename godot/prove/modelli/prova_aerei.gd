@@ -124,6 +124,31 @@ func prova_mozzo_senza_quadretti() -> void:
 	verifica(not Vestito.ELICA.code.contains("smoothstep(mozzo"), "le pale si sgranano attorno al mozzo")
 
 
+## l'ombra cotta lasciava chiazze nere sotto la fusoliera del B-25 (29/12): sulla pancia che guarda in giù non scende sotto 0,75
+func prova_pancia_senza_chiazze() -> void:
+	var ombra: Image = Image.new()
+	ombra.load_webp_from_buffer(FileAccess.get_file_as_bytes(CARTELLA + "b25/b25_orm.webp"))
+	var m: Node = (load(CARTELLA + "b25/b25.glb") as PackedScene).instantiate()
+	var guardati: int = 0
+	var neri: int = 0
+	for n: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+		for s: int in n.mesh.get_surface_count():
+			var a: Array = n.mesh.surface_get_arrays(s)
+			var p: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV] if a[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+			var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+			for i: int in range(0, idx.size() if not uv.is_empty() else 0, 3):
+				var dove: Vector3 = n.position + (p[idx[i]] + p[idx[i + 1]] + p[idx[i + 2]]) / 3.0
+				var fuori: Vector3 = (p[idx[i + 2]] - p[idx[i]]).cross(p[idx[i + 1]] - p[idx[i]]).normalized()
+				if absf(dove.x) > 0.8 or dove.y > 0.0 or dove.z < -4.0 or dove.z > 10.0 or fuori.y > -0.7:
+					continue
+				var t: Vector2 = (uv[idx[i]] + uv[idx[i + 1]] + uv[idx[i + 2]]) / 3.0
+				guardati += 1
+				neri += 1 if ombra.get_pixel(int(t.x * ombra.get_width()) % ombra.get_width(), int(t.y * ombra.get_height()) % ombra.get_height()).r < 0.75 else 0
+	m.free()
+	verifica(guardati > 100 and neri <= guardati / 50, "B-25: %d triangoli neri su %d sotto la pancia" % [neri, guardati])
+
+
 ## le pale in moto spariscono oltre il «mozzo»: se l'ogiva è più larga di così, sparisce a puntini anche lei (P-38, 22/12)
 func prova_ogiva_resta_intera() -> void:
 	for id: String in _tutti():
@@ -753,6 +778,48 @@ func prova_normali_dalla_parte_giusta() -> void:
 		verifica(storta <= tutta * tetto, "%s: %.2f%% della pelle ha la luce dalla parte sbagliata, il massimo è %.1f%%" % [id, 100.0 * storta / tutta, 100.0 * tetto])
 
 
+## Chi ha la voce «rivesti» nella ricetta deve avere anche le sue lamiere: una cottura nuova rimette la pelle liscia, di plastica, e il segno
+## nella scheda sparisce con lei. Se è rossa: python strumenti/modelli/rivesti_aereo.py <id>
+func prova_lamiere_dopo_ogni_cottura() -> void:
+	var quanti: int = 0
+	for id: String in _tutti():
+		var via: String = "res://strumenti/modelli/ricette/%s.json" % id
+		if FileAccess.file_exists(via) and (JSON.parse_string(FileAccess.get_file_as_string(via)) as Dictionary).has("rivesti"):
+			quanti += 1
+			verifica(SchedaMezzo.di(StringName(id)).grezza.get("rivestito", false) == true, "%s: è stato ricotto ma le lamiere non sono state ridipinte" % id)
+	verifica(quanti >= 6, "nessun aereo da rivestire: le ricette si leggono ancora?")
+
+
+## le lamiere non sono bombate: quanto cambia la pendenza da un punto all'altro della mappa del rilievo, in millesimi. Con le fessure larghe e i
+## pannelli a cuscino del 30/12 ogni aereo sta sopra il suo tetto (il valore di oggi più un decimo)
+const RILIEVO_MASSIMO: Dictionary = {
+	"a5m": 34, "a6m": 19, "b17": 22, "b25": 19, "b26": 27, "b29": 33, "b5n": 40, "b6n": 25, "c47": 20, "d3a": 211,
+	"d4y": 24, "f4f": 181, "f4u": 18, "f6f": 19, "g3m": 30, "g4m": 24, "j2m": 20, "j7w": 20, "ki21": 28, "ki43": 27,
+	"p38": 18, "p40": 20, "p47": 25, "p51": 24, "pb4y": 24, "pby": 24, "sbd": 23, "t28": 50, "tbd": 220, "tbf": 47,
+}
+
+
+func prova_lamiere_lisce() -> void:
+	for id: String in _tutti():
+		var i: Image = Image.load_from_file("res://mezzi/aerei/%s/%s_normali.webp" % [id, id])
+		i.convert(Image.FORMAT_RGB8)
+		i.resize(1024, 1024, Image.INTERPOLATE_BILINEAR)
+		var b: PackedByteArray = i.get_data()
+		var somma: int = 0
+		for y: int in range(0, 1024, 4):
+			for x: int in range(2, 1022, 4):
+				var k: int = (y * 1024 + x) * 3
+				somma += maxi(absi(b[k] * 2 - b[k - 6] - b[k + 6]), absi(b[k + 1] * 2 - b[k - 5] - b[k + 7]))
+		var quanto: int = roundi(somma * 1000.0 / 127.5 / (256 * 255))
+		verifica(quanto <= int(RILIEVO_MASSIMO.get(id, 0)), "%s: lamiere bombate, rilievo %d su %d" % [id, quanto, RILIEVO_MASSIMO.get(id, 0)])
+
+
+## il bordo sotto il tettuccio del T-28 è liscio: tagliando gli alettoni da tutto l'aereo i suoi triangoli si rifacevano a ventaglio, tutti ammaccati
+## (voce «ali_oltre» della ricetta: si taglia dalle sole ali)
+func prova_t28_bordo_del_tettuccio() -> void:
+	_liscia("t28", {"nodi": ["Corpo"], "angolo": 25.0, "scatola": AABB(Vector3(0.25, 0.2, 0.0), Vector3(0.5, 0.7, 2.3))})
+
+
 ## Le zone ritoccate (voce «ritocchi_pelle» delle ricette) restano a posto anche dopo una cottura nuova: né ammaccature né macchie.
 ## Se è rossa: python strumenti/modelli/ritocca.py mezzi/aerei/<id> strumenti/modelli/ricette/<id>.json
 func prova_ritocchi_applicati() -> void:
@@ -764,6 +831,9 @@ func prova_ritocchi_applicati() -> void:
 		for voce: Dictionary in ricetta.get("ritocchi_pelle", []):
 			if voce["fai"] == "liscia":
 				_liscia(id, voce)
+				continue
+			if voce["fai"] in ["contorno", "tondo"]:
+				_rotonda(id, voce)
 				continue
 			if voce["fai"] == "fondo":
 				var c: Vector3 = Vector3(voce["centro"][0], voce["centro"][1], voce["sezioni"][1])
@@ -818,12 +888,48 @@ func _liscia(id: String, voce: Dictionary) -> void:
 		var storta: float = 0.0
 		for i: int in range(0, ind.size(), 3):
 			var fuori: Vector3 = (p[ind[i + 2]] - p[ind[i]]).cross(p[ind[i + 1]] - p[ind[i]])
+			var c: Vector3 = (p[ind[i]] + p[ind[i + 1]] + p[ind[i + 2]]) / 3.0
+			if voce.has("scatola") and not (voce["scatola"] as AABB).has_point(Vector3(absf(c.x), c.y, c.z)):
+				continue
 			tutta += fuori.length()
 			for k: int in 3:
 				if luce[ind[i + k]].dot(fuori.normalized()) < cos(deg_to_rad(float(voce.get("angolo", 35.0)) + 5.0)):
 					storta += fuori.length()
 					break
-		verifica(storta < tutta * 0.03, "%s: su %s la luce non segue la forma nel %.0f%% della pelle" % [id, n.name, 100.0 * storta / tutta])
+		verifica(tutta > 0.0 and storta < tutta * 0.03, "%s: su %s la luce non segue la forma nel %.0f%% della pelle" % [id, n.name, 100.0 * storta / tutta])
+	m.free()
+
+
+## i bordi arrotondati non sono tornati a segmenti: la deriva non ha spigoli oltre i 24 gradi, la punta dell'ogiva ha un vertice quasi in ogni spicchio di dieci
+func _rotonda(id: String, voce: Dictionary) -> void:
+	var m: Node = (load(SchedaMezzo.di(StringName(id)).scena) as PackedScene).instantiate()
+	var s: Array = voce["scatola"]
+	for lato: float in ([1.0, -1.0] if voce.get("specchio", false) else [1.0]) as Array[float]:
+		var profilo: PackedVector2Array = PackedVector2Array()
+		var spicchi: Dictionary = {}
+		for n: Node in m.get_node("Vicino").find_children("*", "MeshInstance3D", true, false):
+			if String(n.name).get_slice("_", 0) not in voce["nodi"]:
+				continue
+			for p: Vector3 in (n as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+				var q: Vector3 = p + ((n as Node3D).position if voce["fai"] == "contorno" else Vector3.ZERO)
+				q.x *= lato
+				if q.x < s[0][0] or q.x > s[0][1] or q.y < s[1][0] or q.y > s[1][1] or q.z < s[2][0] or q.z > s[2][1]:
+					continue
+				profilo.append(Vector2(q.z, q.y))
+				if q.z < -0.2:
+					spicchi[int(rad_to_deg(fposmod(Vector2(q.x, q.y).angle(), TAU)) / 10.0)] = true
+		if voce["fai"] == "tondo":
+			verifica(spicchi.size() >= 35, "%s: ogiva a segmenti, %d spicchi su 36" % [id, spicchi.size()])
+			continue
+		var giro: PackedVector2Array = PackedVector2Array()
+		for q: Vector2 in Geometry2D.convex_hull(profilo):
+			if giro.is_empty() or q.distance_to(giro[-1]) > 0.04:
+				giro.append(q)
+		var spigolo: float = 0.0
+		for k: int in range(1, giro.size() - 1):
+			if giro[k].x > float(s[2][0]) + 0.3:      # davanti c'è l'innesto nel trave di coda
+				spigolo = maxf(spigolo, rad_to_deg(absf((giro[k] - giro[k - 1]).angle_to(giro[k + 1] - giro[k]))))
+		verifica(giro.size() > 20 and spigolo < 24.0, "%s: deriva a segmenti, spigolo di %.0f gradi" % [id, spigolo])
 	m.free()
 
 

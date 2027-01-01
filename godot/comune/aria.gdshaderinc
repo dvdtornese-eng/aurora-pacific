@@ -33,12 +33,50 @@ global uniform vec4 nuvole_ombra_rettangolo;                             // x0, 
 const float ARIA_DENSITA = 4.5e-5;      // estinzione per metro al livello del mare (cielo.gd usa gli stessi due numeri)
 const float ARIA_DALL_ALTO = 0.62;       // quota della densità vista da 4800 m in su, con il bel tempo
 const float ARIA_LIMPIDA = 0.6;         // quota della densità nei primi chilometri, con il bel tempo
+const vec3 ARIA_ORIZZONTE = vec3(0.62, 0.76, 0.89);   // l'orizzonte col sole alto: azzurro caldo, non latte
+const vec3 ARIA_VICINA = vec3(0.74, 0.87, 1.05);        // l'aria dei primi chilometri: più azzurra, mai bianca
 const float ARIA_SOLE_A0 = -0.890601;   // atan(4 · sin(-18°))
 const float ARIA_SOLE_A1 = 1.325818;    // atan(4)
 // la luna sta sempre lì (come Mondo.LUNA)
 const vec3 ARIA_LUNA = vec3(0.6203, 0.6203, 0.4802);
 const vec3 ARIA_LUNA_TINTA = vec3(0.034, 0.044, 0.068);    // il cielo di luna è lo stesso cielo, fioco e freddo
 const vec3 ARIA_NOTTE_FONDO = vec3(0.0022, 0.0042, 0.0100);
+
+// ------------------------------------------------------------------ la gradazione
+// «Kodachrome in movimento» (docs/art-direction/): nel browser non c'è la LUT, quindi ogni materiale passa da qui il suo colore
+// FINITO (lineare, aria compresa), subito prima della curva dello schermo. Mai su un ALBEDO illuminato. Fuori dal browser non
+// fa niente: lì ci pensa la LUT del cielo, e non va data due volte. Solo aritmetica. Di notte e in tempesta si fa da parte.
+const float GRADA_PERNO = 0.36;         // il grigio di mezzo (lineare) che il contrasto lascia dov'è
+const float GRADA_CONTRASTO = 0.23;     // sotto il perno più scuro (mare, ombre), sopra appena più chiaro
+const float GRADA_FONDO = 0.065;        // chi è già scuro non scende sotto questa luce (canale più alto): il mare fondo non diventa nero
+const float GRADA_COLORE = 1.38;        // saturazione dei colori smorti; chi è già carico (laguna, mare) ne prende poca
+const vec3 GRADA_OMBRA = vec3(0.88, 0.98, 1.10);     // ombre fredde
+const vec3 GRADA_LUCE = vec3(1.13, 1.01, 0.84);      // luci calde, ma non sul blu di mare e cielo
+const vec3 GRADA_BLU_FONDO = vec3(1.08, 0.98, 0.93);  // l'acqua fonda: blu di Prussia, non blu elettrico
+
+vec3 gradazione(vec3 c) {
+#ifdef NEL_BROWSER
+	c = max(c, vec3(0.0));
+	float suo = max(max(c.r, c.g), c.b);
+	float quanto = 1.0 - 0.75 * max(buio, tempesta);
+	float y = dot(c, vec3(0.2126, 0.7152, 0.0722));
+	// contrasto a S: la spalla la fa già la curva dello schermo, qui i chiari si fermano presto e i bianchi non bruciano
+	c *= pow((min(y, 0.55) + 0.03) / (GRADA_PERNO + 0.03), GRADA_CONTRASTO * quanto);
+	y = dot(c, vec3(0.2126, 0.7152, 0.0722));
+	float alto = max(max(c.r, c.g), c.b);
+	float carico = (alto - min(min(c.r, c.g), c.b)) / (alto + 1e-4);
+	c = max(mix(vec3(y), c, 1.0 + (GRADA_COLORE - 1.0) * (1.0 - 0.85 * carico) * quanto), vec3(0.0));
+	// quanto è blu (mare, cielo) e quanto è verde (giungla, erba): il caldo va alle luci che non sono blu
+	float blu = smoothstep(0.15, 0.6, (c.b - c.r) / (c.b + 1e-4));
+	float verde = clamp((c.g - max(c.r, c.b)) / (c.g + 1e-4) * 2.0, 0.0, 1.0);
+	c.r *= 1.0 + 0.30 * verde * quanto;
+	float chiaro = y / (y + 0.14);
+	// sul blu già pieno del mare l'ombra non aggiunge altro blu: lo fa solo più cupo
+	c *= mix(vec3(1.0), mix(mix(GRADA_OMBRA, GRADA_BLU_FONDO, blu), mix(GRADA_LUCE, vec3(1.0), blu), chiaro), quanto);
+	c *= max(1.0, min(suo, GRADA_FONDO) / max(max(max(c.r, c.g), c.b), 1e-5));
+#endif
+	return c;
+}
 
 // ------------------------------------------------------------------ il sole vero
 // Di notte `sole_dir` passa alla luna: il cielo invece deve seguire il sole che tramonta sotto l'orizzonte.
@@ -122,6 +160,10 @@ vec3 cielo_colore(vec3 dir) {
 			c += (luna * ARIA_LUNA_TINTA + ARIA_NOTTE_FONDO) * buio;
 		}
 	}
+	// col sole alto la tabella fa un orizzonte quasi bianco, più chiaro delle nuvole: fino a una ventina di gradi lo si
+	// porta a un azzurro caldo (vale per cielo, foschia e riflessi insieme). All'alba, al tramonto e di notte non tocca
+	float raso = 1.0 - smoothstep(0.0, 0.36, h);
+	c *= mix(vec3(1.0), ARIA_ORIZZONTE, raso * raso * smoothstep(0.25, 0.60, sole.y));
 	// cielo coperto: il grigio prende il posto del sereno (colori del gioco attuale)
 	float velo = smoothstep(0.45, 0.9, copertura);
 	if (velo > 0.0) {
@@ -186,7 +228,7 @@ vec4 aria_coperta(vec3 punto, vec3 camera, float minimo) {
 		c = mix(c, mix(aria_tabella(sole.y, 0.0, verso.y), c, 0.35 * davanti), basso * (1.0 - a * a));
 	}
 	// a media distanza l'aria è più azzurra (Rayleigh), solo lontano prende il colore dell'orizzonte
-	return vec4(c * mix(vec3(0.80, 0.90, 1.04), vec3(1.0), a), a);
+	return vec4(c * mix(ARIA_VICINA, vec3(1.0), a), a);
 }
 
 // l'aria tra camera e punto: rgb = colore, a = quanto copre (da scrivere in FOG)
@@ -210,7 +252,7 @@ float sole_tra_nuvole(vec3 punto) {
 // Esempio: isole/pianta.gdshader. Le altre luci (lampi, fulmini, piste) si aggiungono e basta.
 vec3 luce_tutta(vec3 illuminato, vec3 luce, mat4 vista, vec3 riempie, vec4 aria) {
 	bool sole = dot(luce, mat3(vista) * sole_dir) > 0.9999;
-	return sole ? mix(illuminato + riempie, aria.rgb, aria.a) : illuminato * (1.0 - aria.a);
+	return sole ? gradazione(mix(illuminato + riempie, aria.rgb, aria.a)) : illuminato * (1.0 - aria.a);
 }
 #endif
 

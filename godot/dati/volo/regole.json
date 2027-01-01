@@ -1,0 +1,43 @@
+{
+  "_come_si_legge": "Le regole del gioco, una volta sola per tutte le partite: battaglia aperta, missioni, voli liberi, partite create nella Regia. «motore»: come si combatte e che cosa si sente; una partita non le cambia. «partita»: ciò che una partita può scegliere nelle sue «regole» (qui il valore di chi non sceglie). «in_attesa»: chi non è ancora passato al motore comune e tiene i numeri di prima, per inizio del nome («*» = tutte le altre); lì valgono anche le regolazioni scritte nella missione. Tolto il blocco «in_attesa», ogni partita gioca allo stesso modo. Una partita con «motore_comune»: true non aspetta. Le legge nucleo/regole.gd.",
+  "motore": {
+    "sensazioni": true,
+    "duello_vivo": true,
+    "comandi_facili": true,
+    "acrobazie": true,
+    "duello_ravvicinato": true,
+    "resistenza_nuova": true,
+    "resistenza_aerei": 1.3,
+    "limite_bot": true,
+    "limite_bot_ovunque": true,
+    "navi_come_prima": false,
+    "a_terra_grande": true,
+    "quota_scoppi_m": 150,
+    "tetto_scoppi_m": 2438,
+    "gregario_vicino": true,
+    "navi_nella_zona": true,
+    "lontani_di_rado": true,
+    "fotogrammi": 30
+  },
+  "partita": {
+    "attaccanti_sul_giocatore_max": 2,
+    "benzina": true,
+    "bombe_giocatore": 1,
+    "ricarica_s": 25,
+    "siluri_difettosi": false
+  },
+  "in_attesa": {
+    "op": {
+      "sensazioni": false, "duello_vivo": false, "comandi_facili": false, "acrobazie": false, "limite_bot_ovunque": false, "a_terra_grande": false, "quota_scoppi_m": 0, "tetto_scoppi_m": 0,
+      "gregario_vicino": false, "navi_nella_zona": false, "lontani_di_rado": false, "fotogrammi": 0, "ricarica_s": 0
+    },
+    "dogfight": {
+      "duello_vivo": false, "comandi_facili": false, "acrobazie": false, "duello_ravvicinato": false, "resistenza_nuova": false, "limite_bot": false, "limite_bot_ovunque": false, "a_terra_grande": false,
+      "quota_scoppi_m": 0, "tetto_scoppi_m": 0, "gregario_vicino": false, "navi_nella_zona": false, "lontani_di_rado": false, "fotogrammi": 0, "ricarica_s": 0
+    },
+    "*": {
+      "sensazioni": false, "duello_vivo": false, "comandi_facili": false, "acrobazie": false, "duello_ravvicinato": false, "resistenza_nuova": false, "limite_bot": false, "limite_bot_ovunque": false,
+      "a_terra_grande": false, "quota_scoppi_m": 0, "tetto_scoppi_m": 0, "gregario_vicino": false, "navi_nella_zona": false, "lontani_di_rado": false, "fotogrammi": 0, "ricarica_s": 0
+    }
+  }
+}

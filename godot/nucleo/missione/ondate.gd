@@ -1,9 +1,10 @@
 class_name Ondate
 extends RefCounted
-## Chi parte dai ponti e dalle piste in una battaglia che non finisce (docs/godot/g1/modi/BATTAGLIA-APERTA.md). Due cose, tutte e due scritte nello scenario:
+## Chi parte dai ponti e dalle piste in una battaglia che non finisce (docs/godot/g1/modi/BATTAGLIA-APERTA.md). Tre cose, tutte scritte nello scenario:
 ##  - ondate: a intervalli regolari, da una parte e dall'altra, un gruppo di bombardieri, siluranti o caccia parte per il suo bersaglio con
 ##    la sua scorta. Aspetta in fila sul ponte, decolla, fa tutta la strada, attacca e torna. Quello che trova lo decide la partita. Un
 ##    trasporto (compito «atterra») parte da un ponte, posa le ruote sulla pista dell'isola, rulla al suo posto e lì resta;
+##  - traversate: ogni tanto una grande formazione di bombardieri attraversa tutta la zona, da un bordo all'altro;
 ##  - ronde: i caccia che girano sopra una flotta o un'isola. Ci sono solo se chi gioca è da quelle parti; chi cade lo rimpiazza un decollo.
 ## Nessuno nasce in aria a partita cominciata: una portaerei affondata non manda più nessuno finché non ne arriva un'altra. Fanno eccezione
 ## chi all'inizio è già per strada, la ronda che era già lì quando chi gioca arriva da lontano, e chi viene da una base fuori dalla mappa
@@ -19,6 +20,8 @@ const INSIEME_S: float = 6.0           ## s dopo che si è staccato l'ultimo
 const SENZA_FINE: int = 7              ## un bersaglio solo per tutto il gruppo
 const RECUPERA: float = 0.35            ## parte dell'intervallo che un'ondata partita tardi può recuperare
 const FERMO: float = 1.5               ## m/s: chi è atterrato è arrivato al suo posto
+const VERSO_CHI_GIOCA: float = 0.7     ## quanto la strada di una traversata si sposta dal centro della zona verso chi gioca
+const BORDO: float = 0.97              ## parte del raggio della zona dove una traversata comincia e finisce
 const GIRA_SOPRA: float = 900.0          ## m: raggio di chi copre dall'alto un trasporto che atterra
 
 class Volo:
@@ -41,6 +44,9 @@ var prossima: Dictionary[String, float] = {}               ## parte → quando d
 var turno: Dictionary[String, int] = {}                    ## parte → quale tocca
 var _era_lontano: Dictionary[String, bool] = {}            ## ronda → chi gioca non la vede da un po': tornando la trova già in volo
 var _manca_da: Dictionary[String, float] = {}
+var _di_passaggio: Dictionary[StringName, bool] = {}       ## i gruppi delle traversate: grandi bombardieri che non tolgono il posto a nessuno
+var _traversata: int = 0                                   ## quante ne sono già passate
+var _traversata_a: float = 0.0                             ## s: quando entra la prossima
 
 
 func prepara(d: Dictionary) -> void:
@@ -50,6 +56,9 @@ func prepara(d: Dictionary) -> void:
 		turno[parte] = 0
 	for r: Dictionary in dati.get("ronde", []):
 		_era_lontano[r["id"]] = true
+	_traversata_a = dati.get("traversate", {}).get("prima_s", 0.0)
+	for x: Dictionary in dati.get("traversate", {}).get("giro", []):
+		_di_passaggio[StringName(x["id"])] = true
 
 
 func passo(b: Battaglia, i: Infinita, t: float) -> void:
@@ -62,6 +71,7 @@ func passo(b: Battaglia, i: Infinita, t: float) -> void:
 		_segui(b, v, t)
 	for r: Dictionary in dati.get("ronde", []):
 		_ronda(b, i, r, t)
+	_attraversano(b, i, t)
 
 
 ## un fatto della partita: ha fatto danni qualcuno di un'ondata?
@@ -153,7 +163,7 @@ func _lancia(b: Battaglia, i: Infinita, parte: String, t: float) -> void:
 		var n: int = b.gruppi[v.id].vivi() + (b.gruppi[_scorta(v.id)].vivi() if b.gruppi.has(_scorta(v.id)) else 0)
 		var nave: Nave = b.per_nave.get(v.ponte)
 		var affonda: bool = nave != null and nave.affonda          # chi fa in tempo parte lo stesso
-		if not affonda and (t < prossima[parte] or in_giro >= int(dati["ondate"][parte]["in_volo_insieme"]) or (v.ponte != &"" and posti(b, i) < n)):
+		if not affonda and (t < prossima[parte] or in_giro >= int(dati["ondate"][parte]["in_volo_insieme"]) or (v.ponte != &"" and posti_di(b, i, parte) < n)):
 			return
 		if v.ponte == &"":
 			if _dal_largo(b, i, v, t):
@@ -182,6 +192,19 @@ func posti(b: Battaglia, i: Infinita) -> int:
 	return i.tetto() - i.in_aria(b) - in_corsa
 
 
+## quanti ne può ancora alzare una parte. Con «fetta_nemica» nello scenario il cielo è diviso: i nostri non si prendono tutti i posti lasciando
+## chi gioca con pochi nemici
+func posti_di(b: Battaglia, i: Infinita, parte: String) -> int:
+	var loro: float = dati.get("fetta_nemica", 0.0)
+	if loro <= 0.0:
+		return posti(b, i)
+	var squadra: int = Mezzo.USA if parte == "usa" else Mezzo.GIAPPONE
+	var suoi: int = 0
+	for a: Aereo in b.aerei:
+		suoi += int(a.vivo and a.squadra == squadra and not di_passaggio(b, a) and (not a.modello is Rullaggio or (b.gruppi.has(b.gruppo_di(a.id)) and not b.gruppi[b.gruppo_di(a.id)].fermi)))
+	return mini(posti(b, i), int(i.tetto() * (1.0 - loro if squadra == b.giocatore.squadra else loro)) - suoi)
+
+
 ## gli aerei di un'ondata che dovrebbe già essere partita e aspetta posto: le ronde non glielo prendono uno alla volta
 func _in_ritardo(b: Battaglia, t: float) -> int:
 	var n: int = 0
@@ -194,7 +217,7 @@ func _in_ritardo(b: Battaglia, t: float) -> int:
 ## chi viene da una base lontana entra dal bordo della mappa, già in rotta, in quanti ci stanno. Falso se chi gioca lo vedrebbe comparire: aspetta
 func _dal_largo(b: Battaglia, i: Infinita, v: Volo, t: float) -> bool:
 	var x: Dictionary = _voce(v.parte, v.id)
-	var liberi: int = posti(b, i)
+	var liberi: int = posti_di(b, i, v.parte)
 	if liberi < (1 if x["compito"] in DA_SOLI else 2):
 		return false
 	var da_dove: Array = _ingressi(x).filter(func(n: String) -> bool: return Riserve.fuori_vista(b, b.luogo(StringName(n)), Riserve.LONTANO_ARIA + 2.0 * Riserve.LARGO))
@@ -485,9 +508,14 @@ func _ronda(b: Battaglia, i: Infinita, r: Dictionary, t: float) -> void:
 	_in_fila(b, nome, da, 0, centro.y, false)
 
 
-## c'è qualcuno su quella portaerei, fermo o di corsa: il ponte sotto le ruote deve muoversi a ogni passo
-static func sul_ponte(b: Battaglia, n: Nave) -> bool:
-	return n.classe == &"portaerei" and b.aerei.any(func(a: Aereo) -> bool: return a.modello is Rullaggio and (a.modello as Rullaggio).ponte.nave == n)
+## le navi con qualcuno sul ponte, fermo o di corsa: il ponte sotto le ruote deve muoversi a ogni passo
+static func ponti_occupati(b: Battaglia) -> Dictionary:
+	var t: Dictionary = {}
+	for a: Aereo in b.aerei:
+		var r: Rullaggio = a.modello as Rullaggio
+		if r != null and r.ponte.nave != null:
+			t[r.ponte.nave] = true
+	return t
 
 
 ## c'è qualcuno che sta correndo su quel ponte: la nave va dritta (Flotta)
@@ -499,3 +527,51 @@ static func decolla_da(b: Battaglia, ponte: StringName) -> bool:
 			if g != null and not g.fermi:
 				return true
 	return false
+
+
+# ---- le traversate: i grandi bombardieri ----
+
+## fa parte di una grande formazione di passaggio: non si conta nel tetto degli aerei, così i caccia restano quelli di sempre
+func di_passaggio(b: Battaglia, a: Aereo) -> bool:
+	return _di_passaggio.has(b.gruppo_di(a.id))
+
+
+## ogni tanto una grande formazione compare a un bordo della zona, l'attraversa tutta, passando dalle parti di chi gioca, e sparisce al bordo
+## opposto. Non bombarda e non si ferma: i suoi mitraglieri sparano a chi le si avvicina
+func _attraversano(b: Battaglia, i: Infinita, t: float) -> void:
+	var d: Dictionary = dati.get("traversate", {})
+	if d.is_empty() or t < _traversata_a:
+		return
+	var giro: Array = d["giro"]
+	var x: Dictionary = giro[_traversata % giro.size()]
+	var id: StringName = StringName(x["id"])
+	if not Riserve.pronto(b, id):               # di quella di prima resta in giro un ferito
+		return
+	var rotte: Array = x["rotte"]
+	var dir: Vector3 = Campagna.verso(rotte[_traversata / giro.size() % rotte.size()])
+	var via: PackedVector3Array = traversata(b._centro, b._raggio, b.giocatore.pos, dir, x.get("lato_m", 0.0))
+	var qui: Vector3 = via[0]
+	if t <= Riserve.APRE_S:                     # all'inizio la battaglia è già cominciata: la prima è quasi arrivata
+		qui = via[1] - dir * minf(float(d["prima_a_m"]), via[1].distance_to(via[0]))
+	elif not Riserve.fuori_vista(b, qui, Riserve.LONTANO_ARIA + 2.0 * Riserve.LARGO):
+		return
+	qui.y = x["quota_m"]
+	var quanti: int = x["quanti"]
+	Riserve.rifai(b, id, {"quanti": mini(quanti, int(d["se_fatica"])) if b.fatica else quanti, "esperienza": i.esperienza(b.gruppi[id].squadra == b.giocatore.squadra),
+		"compito": {"tipo": "rotta", "punti": [[via[2].x, x["quota_m"], via[2].z]], "poi": "esci", "passo_suo": true}})
+	for a: Aereo in b.gruppi[id].membri:        # si copre tutta la formazione: spara anche chi sta dall'altra parte
+		for torretta: Armi.Torretta in (a.danni as Danni).armamento.torrette:
+			torretta.portata = maxf(torretta.portata, d["mitraglieri_m"])
+	Riserve.metti(b, id, qui, dir)
+	_traversata += 1
+	_traversata_a = t + float(d["ogni_s"])
+
+
+## la strada: dove si entra, dove si passa più vicino a chi gioca, dove si esce
+static func traversata(centro: Vector3, raggio: float, chi: Vector3, dir: Vector3, lato: float) -> PackedVector3Array:
+	var passa: Vector3 = centro.lerp(chi, VERSO_CHI_GIOCA) + dir.cross(Vector3.UP) * lato - centro
+	passa.y = 0.0
+	var lungo: float = passa.dot(dir)
+	var mezza: float = sqrt(maxf(raggio * raggio * BORDO * BORDO - (passa - dir * lungo).length_squared(), 0.0))
+	var piano: Vector3 = Vector3(centro.x, 0.0, centro.z) + passa
+	return [piano - dir * (lungo + mezza), piano, piano + dir * (mezza - lungo)]

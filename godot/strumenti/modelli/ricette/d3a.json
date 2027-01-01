@@ -3358,5 +3358,6 @@
    ],
    "sfuma": 0.01
   }
- ]
+ ],
+ "rivesti": {"tinta": [1.1, 1.09, 1.07], "mezza": 0.72, "alta": 0.9, "coda_z": 4.5, "asse": [[-3, -0.05], [0, 0], [3, 0], [7.2, 0.3]], "tela": ["Alettone", "Equilibratore", "Timone"], "ordinate": 0.85, "correnti": 10, "centine": 0.75, "corde": [0.14, 0.4, 0.66, 0.8], "tono": 0.42, "giunto": 0.62, "sole": 0.5, "sporco": 0.55, "consumo": 0.4}
 }

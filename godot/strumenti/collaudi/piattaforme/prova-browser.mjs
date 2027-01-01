@@ -6,7 +6,7 @@
 // --chi true: dopo il decollo scrive quali materiali fanno i triangoli. --ritorno true (o quante): riapre la pagina tre volte, senza e con i programmi in anticipo.
 // --registra true: mette nella pagina i programmi della scheda grafica che il gioco ha chiesto (../../web/registra-programmi.mjs).
 //   node godot/strumenti/collaudi/piattaforme/prova-browser.mjs [--cartella godot-prove/pacchi/pagina-web] [--missione op3-m1]
-//        [--motore chromium|webkit|safari|aperto] [--formati iphone-lato,ipad,android] [--secondi 40] [--tappe menu,volo]
+//        [--motore chromium|webkit|safari|aperto] [--formati iphone-lato,ipad,android] [--secondi 40] [--tappe menu,volo | giro: la Battaglia aperta nei momenti fissi]
 //        [--scelte aereo=f6f,carico=pieno: solo nei voli liberi] [--premi 0.93x0.55: un tocco lì, in parti dello schermo, o un tasto (Digit1), e due foto dopo]
 // «safari» è il Safari vero, solo su un Mac (sudo safaridriver --enable): mac = quello del computer, iphone e ipad = quello dei simulatori di
 // Xcode, che stanno solo in piedi. Non dice quanto corre un iPhone vero né quando gli finisce la memoria.
@@ -22,7 +22,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { RADICE } from '../comune.mjs';
-import { codifica } from '../immagini/png.mjs';
+import { codifica, leggi } from '../immagini/png.mjs';
 import { mettiProgrammi } from '../../web/registra-programmi.mjs';
 import { apriAperto, macchina, posta, ubbidisci } from './browser-aperto.mjs';
 
@@ -43,6 +43,14 @@ export const RIGHE_GUASTE = /ERROR:|CONTEXT_LOST|out of memory/i;   // le righe 
 const TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png' };
 let cartella;
 const TETTI = JSON.parse(fs.readFileSync(path.join(RADICE, 'godot/strumenti/collaudi/prestazioni/tetti.json'), 'utf8')).web;
+
+/** quanta parte del terzo in alto è nera del tutto: di giorno il cielo non lo è mai, e di notte resta un filo di blu */
+export function cieloNero(png) {
+  const { larghezza: w, altezza: h, dati } = leggi(png), righe = Math.floor(h / 3), passo = dati.length / (w * h);
+  let nero = 0;
+  for (let i = 0; i < w * righe; i++) if (dati[i * passo] + dati[i * passo + 1] + dati[i * passo + 2] === 0) nero++;
+  return nero / (w * righe);
+}
 
 const stampa = (f) => {   // i punti letti dalla scheda grafica, in un PNG
   const rgb = Buffer.from(f.dati, 'base64'), rgba = new Uint8Array(f.w * f.h * 4).fill(255);
@@ -291,11 +299,17 @@ export async function apri(motore, nome, server) {
   if (motore === 'aperto') return apriAperto(nome, server, { accendi, stampa, pesi });
   const { chromium, webkit } = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright');
   const browser = motore === 'webkit' ? await webkit.launch() : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const pagina = await (await browser.newContext({ viewport: { width, height }, hasTouch: tocco, isMobile: tocco, userAgent: CHI[nome.split('-')[0]] })).newPage();
+  const pagina = await (await browser.newContext({ viewport: { width, height }, hasTouch: tocco, isMobile: tocco, locale: op.tappe === 'giro' ? 'it-IT' : undefined, userAgent: CHI[nome.split('-')[0]] })).newPage();
   const p = { chiusa: false, lati: async () => [width, height] };
   pagina.on('crash', () => { p.chiusa = true; });
   // quello che la scheda grafica di un iPhone non sa fare (letto il 22/12 dal simulatore su un Mac fisico): senza questo, qui passa e lì si vede nero.
   // Vale anche per Android: è il caso più stretto fra i telefoni
+  // Mac, iPhone e iPad leggono 16 immagini per disegno, questa scheda finta 32: con 16 una in più del dovuto scrive sopra a quelle del motore. Dal 29/12
+  // il mare ne aveva 13 e su ogni apparecchio Apple il cielo era nero, qui azzurro (controlla-struttura.mjs conta i materiali)
+  await pagina.addInitScript(() => {
+    const W = WebGL2RenderingContext.prototype, { getParameter } = W;
+    W.getParameter = function (n) { return n === 0x8872 ? Math.min(16, getParameter.call(this, n)) : getParameter.call(this, n); };   // MAX_TEXTURE_IMAGE_UNITS
+  });
   if (tocco) await pagina.addInitScript(() => {
     const W = WebGL2RenderingContext.prototype, { getExtension, getSupportedExtensions } = W, manca = (n) => ['OES_texture_float_linear', 'EXT_float_blend'].includes(n) || /s3tc/.test(n);
     W.getExtension = function (n) { return manca(n) ? null : getExtension.call(this, n); };
@@ -429,6 +443,22 @@ async function provaVideo(pagina) {
   });
 }
 
+// Il giro di controllo della Battaglia aperta (--tappe giro): il gioco porta l'aereo nei momenti fissi (godot/avvio/controllo_vista.gd), qui si
+// fotografa e si controlla ciò che si può misurare. Le foto poi si guardano: cielo, colori, ruote, navi, scoppi, barre, elica.
+const NAVI_MIN_M = 700;   // le due navi più vicine non stanno mai sotto questa distanza
+async function giro(pagina, foto, difetti, nome, attesa) {
+  for (const momento of ['partenza', 'duello', 'aeroporto', 'flotta', 'mare']) {
+    await pagina.valuta(new Function(`window.auroraVisto = null; window.auroraControllo('${momento}')`));
+    let visto = null;
+    for (const fine = Date.now() + attesa; !visto && Date.now() < fine;) { await pausa(500); visto = await pagina.valuta(() => window.auroraVisto || null); }
+    if (!visto) throw new Error(`giro: il momento «${momento}» non è arrivato`);
+    console.log(`       ${nome} giro ${momento}: ${JSON.stringify(visto)}`);
+    await foto(`giro-${momento}`);
+    if (visto.ruote_fuori.length) difetti.push(`giro ${momento}: carrello fuori in volo (${visto.ruote_fuori.join(', ')})`);
+    if (visto.navi_m >= 0 && visto.navi_m < NAVI_MIN_M) difetti.push(`giro ${momento}: due navi a ${visto.navi_m} m (almeno ${NAVI_MIN_M})`);
+  }
+}
+
 async function tappa(motore, server, quale, nome, dove) {
   const difetti = [], pagina = await apri(motore, nome, server), t0 = Date.now(), secondi = () => Math.round((Date.now() - t0) / 100) / 10;
   let righe = [];
@@ -440,7 +470,8 @@ async function tappa(motore, server, quale, nome, dove) {
       if (pagina.chiusa) throw new Error('la pagina si è chiusa da sola (memoria finita?)');
       righe = await pagina.valuta(() => (window.__spia ? window.__spia.righe : null));
       if (!righe) throw new Error('la pagina è ripartita da capo (memoria finita?)');
-      if (righe.some((r) => r.includes(`SCENA ${s}`))) return secondi();
+      // «briefing|volo»: dalla prima schermata VOLA porta nella Battaglia aperta, che non ha briefing
+      if (s.split('|').some((n) => righe.some((r) => r.includes(`SCENA ${n}`)))) return secondi();
       if (await pagina.valuta(() => window.__spia?.persa)) throw new Error(`il browser ha tolto la scheda grafica al gioco prima della scena «${s}»`);
       if (Date.now() > fine) throw new Error(`dopo ${attesa / 1000} s la scena «${s}» non è arrivata`);
       await pausa(500);
@@ -458,12 +489,20 @@ async function tappa(motore, server, quale, nome, dove) {
     if (cosa.startsWith('ritorno-')) { ritorni.push(mb); vecchie.push(prima.length); }
     fs.writeFileSync(path.join(dove, `${nome}-${cosa}.png`), dati);
     if (dati.length < w * h / 40) difetti.push(`${cosa}: la foto è quasi vuota (${dati.length} byte), schermo nero?`);
+    if (cosa === 'volo' || (cosa.startsWith('giro-') && cosa !== 'giro-menu')) { const nero = cieloNero(dati); if (nero > 0.3) difetti.push(`${cosa}: il cielo è nero (${Math.round(nero * 100)}% del terzo in alto)`); }
   };
   /** tocca «Vola» dove si vede, come il pollice, e aspetta la scena dopo */
   const vola = async (da, verso) => {
-    await pagina.valuta(() => { window.__spia.vola = null; window.__spia.cercaVola = true; });
-    await pausa(3000);
-    const dove = await pagina.valuta(() => window.__spia.vola);
+    const cerca = async () => {
+      await pagina.valuta(() => { window.__spia.vola = null; window.__spia.cercaVola = true; });
+      await pausa(3000);
+      return pagina.valuta(() => window.__spia.vola);
+    };
+    // «SCENA menu» dice che la scena c'è, non che si vede: sopra può stare ancora la schermata d'attesa (Safari, al ritorno dal volo)
+    // e le carte entrano scivolando. Si guarda finché il tasto ambra non compare, poi ancora una volta per toccarlo dove è arrivato
+    let dove = null;
+    for (const fine = Date.now() + 45000; !dove && Date.now() < fine;) dove = await cerca();
+    if (dove) dove = await cerca() || dove;
     if (!dove) throw new Error(`nella scena «${da}» non trovo il pulsante «Vola»`);
     await pagina.valuta(leggiCronometro);
     await pagina.tocca(...dove);
@@ -474,16 +513,23 @@ async function tappa(motore, server, quale, nome, dove) {
   };
   const esito = { tappa: quale, schermo: nome }, corre = motore === 'aperto' || (motore === 'safari' && nome.startsWith('mac'));
   try {
-    await pagina.vai(`${server.via()}${quale === 'volo' ? `?scena=volo&missione=${op.missione || 'op3-m1'}&seme=7${op.scelte ? '&' + op.scelte.replaceAll(',', '&') : ''}` : op.registra ? '?prepara=tutto' : ''}`);
+    if (quale === 'giro') {   // il menu è uno dei momenti fissi: si fotografa prima di andare in battaglia
+      await pagina.vai(server.via());
+      await scena('menu');
+      await pausa(5000);
+      await foto('giro-menu');
+    }
+    await pagina.vai(`${server.via()}${quale === 'giro' ? '?scena=volo&missione=atollo&seme=7&controllo=1' : quale === 'volo' ? `?scena=volo&missione=${op.missione || 'op3-m1'}&seme=7${op.scelte ? '&' + op.scelte.replaceAll(',', '&') : ''}` : op.registra ? '?prepara=tutto' : ''}`);
     console.log(`       ${nome}: ${await pagina.valuta(leggiScheda).catch((e) => e.message)}`);
-    esito.pronta_s = await scena(quale);
+    esito.pronta_s = await scena(quale === 'giro' ? 'volo' : quale);
     const tela = await pagina.valuta(leggiTela);
     console.log(`       ${nome}: ${tela.testo}`);
     if (tela.vuota) difetti.push(`la tela del gioco non ha punti: si vede nero (${tela.testo})`);
     await pagina.valuta(leggiRitmo);
-    await pausa(Number(op.secondi || 40) * 1000);
+    await pausa(Number(op.secondi || (quale === 'giro' ? 8 : 40)) * 1000);
     if (corre) { esito.ritmo = await pagina.valuta(leggiRitmo); console.log(`       ${nome} ${quale}: ${esito.ritmo.testo}`); }
-    await foto(quale);
+    if (quale === 'giro') await giro(pagina, foto, difetti, nome, attesa);
+    else await foto(quale);
     if (quale === 'volo' && op.premi) {      // un tasto dello schermo: «--premi 0.72x0.62», in parti della pagina
       if (/^[A-Z]/.test(op.premi)) {         // o un tasto del computer, col nome del browser: «--premi Digit1»
         await pagina.batti(op.premi);
@@ -505,11 +551,13 @@ async function tappa(motore, server, quale, nome, dove) {
       esito.attesa = a;
       // il percorso di chi gioca, nella stessa pagina: la memoria si somma e si vede se basta
       const compila = () => pagina.valuta(() => Math.round(window.__spia.compila));
-      esito.briefing_s = await vola('menu', 'briefing');
+      // chi gioca ha poca rete: stando fermi sul menu non deve scendere la partita, che arriva dopo «Vola» (tetto in tetti.json)
+      if (!op.registra) { esito.menu_fermo_mb = Math.round(server.dati / MB); console.log(`       ${nome}: fermi sul menu, scaricati ${esito.menu_fermo_mb} MB`); }
+      esito.briefing_s = await vola('menu', 'briefing|volo');
       for (const r of (await pagina.valuta(() => window.__spia.righe)).filter((x) => x.startsWith('ATTESA '))) console.log(`       ${nome}: ${r}`);
       await pausa(8000);
       await foto('briefing');
-      esito.decollo_s = await vola('briefing', 'volo');
+      esito.decollo_s = righe.some((r) => r.includes('SCENA volo')) ? esito.briefing_s : await vola('briefing', 'volo');
       // uno shader nuovo a battaglia cominciata è un gioco che si ferma un attimo: qui si contano
       await pausa(5000);
       await pagina.valuta(() => { window.__spia.in_volo = true; });   // da qui si contano (quelli vuoti di programmi.js no)
@@ -534,7 +582,7 @@ async function tappa(motore, server, quale, nome, dove) {
         await pagina.vai(`${server.via()}${come}`);
         const menu = await scena('menu') - da, al_menu = await compila();
         await foto(`ritorno-${volta + 1}`);
-        const tocco = secondi(), briefing = await vola('menu', 'briefing') - tocco;
+        const tocco = secondi(), briefing = await vola('menu', 'briefing|volo') - tocco;
         (esito.ritorni ||= []).push({ come, menu_s: menu, briefing_s: briefing, compila_ms: [al_menu, await compila() - al_menu] });
         console.log(`       ${nome}: di nuovo, ${come || 'in anticipo'}: menu in ${menu.toFixed(1)} s, briefing ${briefing.toFixed(1)} s dopo il tocco, fermo per gli shader ${esito.ritorni.at(-1).compila_ms.join(' + ')} ms, programmi ${await conto()}`);
         for (const r of righe.filter((x) => x.startsWith('ATTESA '))) console.log(`       ${nome}: ${r}`);

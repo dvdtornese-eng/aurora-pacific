@@ -24,260 +24,6 @@
   "pescaggio": 5.92,
   "quota_ponte": 7.8
  },
- "togli": [
-  {
-   "x": [
-    -13.0,
-    -9.46
-   ],
-   "y": [
-    -12.2,
-    -9.9
-   ],
-   "z": [
-    -4.6,
-    3.9
-   ]
-  },
-  {
-   "x": [
-    9.46,
-    13.0
-   ],
-   "y": [
-    -12.2,
-    -9.9
-   ],
-   "z": [
-    -4.6,
-    3.9
-   ]
-  },
-  {
-   "x": [
-    -13.0,
-    -8.93
-   ],
-   "y": [
-    -46.4,
-    -44.4
-   ],
-   "z": [
-    -2.2,
-    4.2
-   ]
-  },
-  {
-   "x": [
-    8.93,
-    13.0
-   ],
-   "y": [
-    -46.4,
-    -44.4
-   ],
-   "z": [
-    -2.2,
-    4.2
-   ]
-  },
-  {
-   "x": [
-    -13.0,
-    -8.2
-   ],
-   "y": [
-    -66.6,
-    -65.1
-   ],
-   "z": [
-    -1.2,
-    3.6
-   ]
-  },
-  {
-   "x": [
-    8.2,
-    13.0
-   ],
-   "y": [
-    -66.6,
-    -65.1
-   ],
-   "z": [
-    -1.2,
-    3.6
-   ]
-  },
-  {
-   "x": [
-    -13.0,
-    -8.4
-   ],
-   "y": [
-    -64.3,
-    -62.7
-   ],
-   "z": [
-    -0.4,
-    4.2
-   ]
-  },
-  {
-   "x": [
-    8.4,
-    13.0
-   ],
-   "y": [
-    -64.3,
-    -62.7
-   ],
-   "z": [
-    -0.4,
-    4.2
-   ]
-  },
-  {
-   "x": [
-    -13.0,
-    -6.85
-   ],
-   "y": [
-    32.8,
-    34.1
-   ],
-   "z": [
-    -4.6,
-    0.0
-   ]
-  },
-  {
-   "x": [
-    6.85,
-    13.0
-   ],
-   "y": [
-    32.8,
-    34.1
-   ],
-   "z": [
-    -4.6,
-    0.0
-   ]
-  },
-  {
-   "x": [
-    -13.0,
-    -7.5
-   ],
-   "y": [
-    32.8,
-    34.1
-   ],
-   "z": [
-    0.02,
-    2.2
-   ]
-  },
-  {
-   "x": [
-    7.5,
-    13.0
-   ],
-   "y": [
-    32.8,
-    34.1
-   ],
-   "z": [
-    0.02,
-    2.2
-   ]
-  },
-  {
-   "x": [
-    -13.0,
-    -6.4
-   ],
-   "y": [
-    36.7,
-    38.0
-   ],
-   "z": [
-    -4.6,
-    0.0
-   ]
-  },
-  {
-   "x": [
-    6.4,
-    13.0
-   ],
-   "y": [
-    36.7,
-    38.0
-   ],
-   "z": [
-    -4.6,
-    0.0
-   ]
-  },
-  {
-   "x": [
-    -13.0,
-    -7.05
-   ],
-   "y": [
-    36.7,
-    38.0
-   ],
-   "z": [
-    0.02,
-    2.2
-   ]
-  },
-  {
-   "x": [
-    7.05,
-    13.0
-   ],
-   "y": [
-    36.7,
-    38.0
-   ],
-   "z": [
-    0.02,
-    2.2
-   ]
-  },
-  {
-   "x": [
-    -13.0,
-    -7.62
-   ],
-   "y": [
-    36.7,
-    38.0
-   ],
-   "z": [
-    2.22,
-    4.0
-   ]
-  },
-  {
-   "x": [
-    7.62,
-    13.0
-   ],
-   "y": [
-    36.7,
-    38.0
-   ],
-   "z": [
-    2.22,
-    4.0
-   ]
-  }
- ],
  "torri": [
   {
    "x": [
@@ -338,49 +84,83 @@
   }
  ],
  "livrea": {
-  "nome": "Measure 21, 1942",
+  "nome": "Measure 12, 1942",
   "sotto_acqua": "#4A2420",
   "fasce": [
    {
     "da": -0.3,
-    "colore": "#161718"
+    "colore": "#141516"
    },
    {
     "da": 0.4,
-    "colore": "#3A4656"
+    "colore": "#474D57"
+   },
+   {
+    "da": 6.2,
+    "colore": "#686D72"
+   },
+   {
+    "da": 24.0,
+    "colore": "#80858A"
    }
   ],
   "coperta": {
    "dove": "in_su",
    "sopra": 2.0,
    "sotto": 9.5,
-   "colore": "#2C3542"
-  }
+   "colore": "#50555C"
+  },
+  "bordi": 0.2,
+  "spigoli_da": 50,
+  "dettaglio": 0.4,
+  "ombra": 0.22,
+  "doghe": {
+   "passo": 2.4,
+   "largo": 0.07,
+   "colore": "#363A40",
+   "forza": 0.6
+  },
+  "oblo": [
+   {
+    "z": 3.2,
+    "passo": 3.0,
+    "raggio": 0.26,
+    "da": -70,
+    "a": 72
+   },
+   {
+    "z": 5.0,
+    "passo": 3.0,
+    "raggio": 0.26,
+    "da": -70,
+    "a": 72
+   }
+  ]
  },
  "punti": {
   "occhi": [
    [
     0,
-    28,
+    29,
     25
    ]
   ],
   "fumaiolo": [
    [
     0,
-    10,
-    25
+    10.5,
+    25.5
    ],
    [
     0,
-    -7,
-    24
+    -6,
+    24.7
    ]
   ],
   "albero": [
    [
     0,
-    15,
+    17,
     40
    ]
   ],
@@ -424,7 +204,7 @@
    "origine": "Incrociatore classe New Orleans fatto con Meshy sull'account di Davide il 22/12/2026 da una fotografia della USS Astoria (NH 97682, US Navy, pubblico dominio); anteprima 01a29c99-d437-741c-89f2-6938d18012fe, rifinitura 01a29c9c-0bd2-7523-be70-0043df10bd97; originale di 2,11 milioni di triangoli, fuori dal repository",
    "autore": "Davide Tornese, con Meshy",
    "licenza": "meshy",
-   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py e caccia.py): misure vere, tolti dai fianchi gli spruzzi diventati aste e i cordoni dell'onda di prua, tre torri staccate con un taglio e rese mobili, livrea ridipinta, riduzione. Sotto ogni torre il taglio resta chiuso da un piano."
+   "modifiche": "Blender (strumenti/modelli/rifatti/minneapolis.py): dell'originale restano le linee dello scafo, misurate sezione per sezione; sovrastruttura, fumaioli, alberi, torri, cannoni, mitragliere, catapulte, gru, lance e idrovolanti sono modellati netti sulle misure della classe. Livrea ridipinta (prepara_nave.py e caccia.py)."
   },
   {
    "file": "*.webp",
@@ -434,28 +214,36 @@
   }
  ],
  "da_rifare": [
-  "L'opera viva è solo accennata: l'originale finisce alla linea d'acqua.",
-  "I cannoni da 127 e le mitragliere sono fusi con lo scafo: non si muovono.",
-  "Gli idrovolanti sulle catapulte non ci sono.",
+  "L'opera viva è solo abbozzata.",
+  "Le canne girano con la torre ma non si alzano.",
   "Il nome e il numero sulla prua non ci sono."
  ],
  "fonti": {
   "misure": "docs/godot/modelli/misure-vere.json, nave-new-orleans: https://en.wikipedia.org/wiki/New_Orleans-class_cruiser (588 ft 2 in, larga 61 ft 9 in, pescaggio 19 ft 5 in)",
-  "livrea": "https://shipcamouflage.com/measure_21.htm (Navy Blue sulle pareti, Deck Blue sui ponti), la stessa del Fletcher; data del passaggio a Measure 21 per ogni nave [DA VERIFICARE]",
-  "torri": "posizione presa dal modello di Meshy, tre torri trinate da 203 mm: due a prua e una a poppa",
+  "livrea": "https://shipcamouflage.com/measure_12.htm (Measure 12 del 1942: Sea Blue fino al ponte principale, Ocean Gray sulle sovrastrutture, Haze Gray in alto, Deck Blue sui ponti) [DA VERIFICARE le tinte esatte e la nave per nave]",
+  "torri": "tre torri trinate da 203 mm, due a prua e una a poppa, coi perni di prima",
   "quota_ponte": "7,8 m al ponte principale, presa dalle proporzioni del modello [DA VERIFICARE]"
  },
- "chiudi": true,
- "spiana": [
+ "rifatto": "minneapolis",
+ "briciole": 0.2,
+ "spigolo_vivo": 35,
+ "finestre": [
   {
+   "x": [
+    -4.0,
+    4.0
+   ],
    "y": [
-    -6.0,
-    64.0
+    22.0,
+    29.6
    ],
    "z": [
-    -2.0,
-    8.0
-   ]
+    20.4,
+    24.2
+   ],
+   "quota": 23.0,
+   "alte": 0.55,
+   "passo": 0.85
   }
  ]
 }
