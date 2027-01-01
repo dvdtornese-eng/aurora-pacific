@@ -31,7 +31,7 @@
     "fuoco_cos": 0.995, "raffica_s": 1.6, "pausa_s": 0.5,
     "scarta_ogni_s": [2.6, 2.1, 1.7, 1.4],
     "nota_addosso": "largo_m: più vicino di così apre un poco le curve (apre) e torna subito alla crociera (riprende), mai oltre; rompe_da_m: chi gioca gli arriva così vicino e lui rompe; allarga_s: per quanto cerca di ripassargli davanti; urto_m: più vicino di così si sposta",
-    "largo_m": 130, "apre": 0.4, "riprende": 4.0, "allinea_cos": 0.85, "rompe_da_m": 150, "allarga_s": 6.0, "esse_s": 1.1, "esse": 0.8, "urto_m": 45,
+    "largo_m": 130, "apre": 0.4, "riprende": 4.0, "allinea_cos": 0.85, "rompe_da_m": 150, "allarga_s": 6.0, "urto_m": 45,
     "nota_quota": "il duello scende di scende_m rispetto a dov'era chi gioca quando è cominciato, fino a quota_min_m dal suolo; ci porta chi gioca standogli più in basso al massimo di sotto_m",
     "scende_m": 250, "quota_min_m": 420, "sotto_m": 60
   },

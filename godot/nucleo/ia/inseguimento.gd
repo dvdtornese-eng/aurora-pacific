@@ -232,8 +232,7 @@ func _al_posto_del_piu_lontano(b: Battaglia, io: Aereo) -> void:
 	for a: Aereo in b.aerei:
 		if suoi.has(a.id) and not ingaggiati.has(a.id) and (via == null or a.pos.distance_squared_to(io.pos) > via.pos.distance_squared_to(io.pos)):
 			via = a
-	# chi sta combattendo non si manda via a metà duello: per un poco ce n'è uno in più
-	if via != null and (suoi.size() > quanti or not b.vicino.duellanti.has(via.id)):
+	if via != null:
 		suoi.erase(via.id)
 
 
