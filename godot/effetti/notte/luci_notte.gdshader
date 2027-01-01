@@ -12,6 +12,8 @@ render_mode unshaded, blend_add, depth_draw_never, cull_disabled, skip_vertex_tr
 #include "res://effetti/uscita.gdshaderinc"
 
 const float FASCIO = 0.0115;      // quanto si apre un proiettore, per parte (rad)
+const mat2 GIRO_A = mat2(vec2(0.80, 0.60), vec2(-0.60, 0.80)), GIRO_B = mat2(vec2(0.34, 0.94), vec2(-0.94, 0.34));   // le scaglie: due grane storte, se no sull'acqua si vedono i quadretti
+const float SPALLA = 0.2, TETTO = 0.45;      // il riflesso di uno scoppio: fin qui com'è, poi si arrotonda e non brucia mai a bianco pieno
 
 varying vec4 q;               // 0: x,y nel quadro · 1: punto sul mare (scena) · 2 e 3: x di traverso, y lungo 0..1, z metri lungo
 varying flat vec4 cosa;       // tipo, raggio, forza, seme
@@ -136,10 +138,12 @@ void fragment() {
 		// scaglie: da vicino si vedono una per una, da lontano si fondono
 		vec2 vero = q.xz + origine.xz;
 		float punto = length(fwidth(q.xz));
-		float fini = grana(vero * vec2(0.55, 0.55) + vec2(tempo_mondo * 0.9, tempo_mondo * 0.5)) * grana(vero * 0.23 - vec2(tempo_mondo * 0.45, 0.0));
+		float fini = grana(GIRO_A * vero * 0.55 + vec2(tempo_mondo * 0.9, tempo_mondo * 0.5)) * grana(GIRO_B * vero * 0.23 - vec2(tempo_mondo * 0.45, 0.0));
 		float larghe = grana(vero * 0.045 + tempo_mondo * 0.10);
-		float scaglie = mix(smoothstep(0.18, 0.62, fini) * 2.6, 1.0, smoothstep(0.8, 5.0, punto)) * mix(0.45 + 1.1 * larghe, 1.0, smoothstep(8.0, 40.0, punto));
+		float scaglie = mix(smoothstep(0.08, 0.72, fini) * 2.5, 1.0, smoothstep(0.8, 5.0, punto)) * mix(0.45 + 1.1 * larghe, 1.0, smoothstep(8.0, 40.0, punto));
 		luce *= quante * (specchio * 9.0 + 0.16) * arriva * scaglie;
+		float picco = max(luce.r, max(luce.g, luce.b)), oltre = max(picco - SPALLA, 0.0);
+		luce *= (picco - oltre + oltre / (1.0 + oltre / (TETTO - SPALLA))) / max(picco, 1e-4);     // stessa tinta, meno forza
 	} else if (tipo == 2) {
 		// azzurra appena fuori dal tubo, poi arancio che si perde
 		float lungo = q.y;
