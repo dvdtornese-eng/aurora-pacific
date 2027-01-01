@@ -38,6 +38,10 @@
       "perche": "striscia piatta dei traccianti e delle vampe"
     },
     {
+      "percorso": "res://effetti/scarichi/scarichi.gd",
+      "perche": "quadratini piatti alla bocca dei collettori su cui lo shader disegna il bagliore degli scarichi"
+    },
+    {
       "percorso": "res://isole/piante.gd",
       "perche": "cartoncini piatti: ciuffi d'erba e fotografia della casuarina vera vista da lontano; gli alberi vicini sono il modello piante.glb"
     },
