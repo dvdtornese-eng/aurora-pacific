@@ -111,7 +111,7 @@ void fragment() {
 	SPECULAR = s.spec;
 	AO = s.ao;
 	AO_LIGHT_AFFECT = 0.15;
-	NORMAL_MAP = texture(normali, UV).rgb;
+	NORMAL_MAP = texture(normali, UV, -nitido).rgb;
 	NORMAL_MAP_DEPTH = s.fn;
 #ifdef NEL_BROWSER
 	BROWSER_RIEMPI(s.fn)

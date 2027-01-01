@@ -33,6 +33,8 @@ const PARTI: int = 16                   ## numeri per istanza nel buffer: 12 di 
 
 ## quota del suolo in coordinate vere, come Isole.quota; senza isole è tutto mare
 var quota_suolo: Callable
+## m dalla camera entro cui terra e ponti hanno già l'ombra vera del sole (Ultra): lì il cartoncino non si mette
+var vere_fino: float = 0.0
 
 var _scena: ScenaVolo
 var _aerei: Dictionary = {}                                  ## modello -> [riquadro, lato in m, centro del riquadro nel modello]
@@ -317,7 +319,7 @@ func _posa(v: VistaAereo, verso: Vector3, occhio: Vector3, luce: float) -> void:
 	var forza: float = luce * (1.0 - smoothstep(QUOTA_PIENA, QUOTA_ZERO, giu)) * smoothstep(0.08, 0.25, contro) \
 			* (1.0 - smoothstep(DISTANZA_PIENA, DISTANZA_ZERO, _tocca.distance_to(occhio))) \
 			* (SCURA_SOLIDO if _ponte >= 0 or _tocca.y > 0.05 else SCURA_MARE) * lerpf(1.0, 0.7, clampf(giu / QUOTA_ZERO, 0.0, 1.0))
-	if forza < 0.01:
+	if forza < 0.01 or ((_ponte >= 0 or _tocca.y > 0.05) and _tocca.distance_to(occhio) < vere_fino):
 		return
 	# gli assi dell'aereo schiacciati sul piano lungo il sole: un'ala inclinata accorcia la sagoma, il sole basso la allunga
 	var destra: Vector3 = assi.x * lato
