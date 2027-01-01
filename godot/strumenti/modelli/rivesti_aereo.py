@@ -20,6 +20,9 @@ Voce «rivesti» della ricetta, metri nel sistema del gioco (x destra, y alto, -
   fumo       [{"da": [x, y, z], "lungo", "largo", "forza"}] (specchio); "sotto": true se corre sotto l'ala
   finestre   [{"z": [da, a], "y": [da, a], "campi": [quanti lungo z, quanti in altezza]}] vetri dipinti sulle fiancate: prendono telaio e riflesso
   tinta      per quanto si moltiplica il colore di partenza, tre numeri; togli_scaglie: via le macchie bianche dipinte dalla catena
+  rilievo    (1) quanto resta del rilievo dell'originale, dove ha pieghe e bozzi
+  ammorbidisci  al posto di tutto il resto, per chi ha già la pelle dell'originale: {"rilievo": quanto resta di giunti e chiodi, "pezze": quanto resta
+             delle differenze fra una lamiera e l'altra nelle tinte di "vernici"}
   passi      [{"x": [..], "z": [..], "quanto"}] dove si cammina sull'ala
 """
 import json
@@ -169,11 +172,17 @@ def a_quadretti(a, soglia, passo):
     return np.where(piatto[:, None, :, None, None], media[:, None, :, None, :], q).reshape(h, w, 3).round().clip(0, 255).astype(np.uint8)
 
 
-def scrivi(via, a, qualita, telefono, soglia, passo):
+def scrivi(via, a, qualita, telefono, soglia, passo, grana=None):
+    """`grana`: per la pelle dell'originale, tutta grana. Senza perdita il file peserebbe il triplo; il numero è la soglia dei quadretti (0 = nessuno)"""
     i = Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
     i.save(via + '.webp', quality=qualita, method=5)
-    t = a_quadretti(np.asarray(i.resize((telefono, telefono), Image.LANCZOS)), soglia, passo)
-    Image.fromarray(t).save(via + '_telefono.webp', lossless=True, method=4)      # senza perdita: se no la grana ricompare
+    t = i.resize((telefono, telefono), Image.LANCZOS)
+    if grana == 0:
+        t.save(via + '_telefono.webp', quality=qualita, method=5)
+    elif grana:                                   # i colori di una livrea devono stare nel loro pacchetto (tetto 1,8 MB)
+        Image.fromarray(a_quadretti(np.asarray(t), grana, 2)).save(via + '_telefono.webp', quality=90, method=5)
+    else:
+        Image.fromarray(a_quadretti(np.asarray(t), soglia, passo)).save(via + '_telefono.webp', lossless=True, method=4)      # senza perdita: se no la grana ricompare
 
 
 def leggi(via, lato):
@@ -288,8 +297,8 @@ def dipingi(R, v, t, n, nodo, nomi, faccia, posto, buoni, col, ruv, met, metallo
     d_b = np.where(superf, linee, np.abs(b / np.maximum(pb, .05) + .5 - np.round(b / np.maximum(pb, .05) + .5)) * pb)
     d_a[tela] = 9.0
     d_b[tela] = 9.0
-    lin = np.maximum(_copre(d_a - .012, np.maximum(pm, .012)), _copre(d_b - .012, np.maximum(pm, .012)))
-    ombra = np.maximum(np.clip(1 - d_a / .09, 0, 1), np.clip(1 - d_b / .09, 0, 1)) ** 2
+    lin = np.maximum(_copre(d_a - .004, pm), _copre(d_b - .004, pm))          # fessura di 8 mm: se il punto è più largo, più pallida e non più larga
+    ombra = np.maximum(np.clip(1 - d_a / .09, 0, 1), np.clip(1 - d_b / .09, 0, 1)) ** 2       # solo per la vernice che salta: dipinta gonfia i pannelli
     # rivetti: due file a tre centimetri dal giunto, uno ogni cinque; più le file delle ordinate e centine di mezzo
     lungo_a = np.where(superf, z, b)
     mezzo = np.abs(a / np.maximum(pa / 3, .1) - np.round(a / np.maximum(pa / 3, .1))) * pa / 3
@@ -301,18 +310,15 @@ def dipingi(R, v, t, n, nodo, nomi, faccia, posto, buoni, col, ruv, met, metallo
 
     lin = lin.astype(np.float32)
     h = np.zeros(len(x), np.float32)
-    h -= lin * .0045
-    h += riv * .0018
-    # la lamiera fra due file fa pancia di un millimetro: è il riflesso che trema lungo una fiancata vera
-    onda = (np.cos(np.pi * 2 * a / np.maximum(pa / 3, .1)) * .0011 + (B.rumore(p, [.9, .7, .9], 21) - .5) * .004) * ~tela
-    h += onda
+    h -= lin * .0008                                         # fra un giunto e l'altro la lamiera resta liscia: niente pance, niente onde
+    h += riv * .0003
     nerv = np.abs(a / .33 - np.round(a / .33)) * .33 if tela.any() else 9.0
-    h += np.where(tela, np.exp(-(nerv / .035) ** 2) * .004, 0)
-    c *= 1 - (np.where(tela, np.exp(-((np.abs(nerv) - .05) / .03) ** 2) * .10, 0))[:, None]
+    h += np.where(tela, np.exp(-(nerv / .035) ** 2) * .0008, 0)
+    c *= 1 - (np.where(tela, np.exp(-((np.abs(nerv) - .05) / .03) ** 2) * .05, 0))[:, None]
 
     # toni
-    c *= (1 + (t1 - .5) * .46 * tono)[:, None]
-    c *= 1 + (t2 - .5)[:, None] * np.array([.12, .02, -.10]) * tono
+    c *= (1 + (t1 - .5) * .14 * tono)[:, None]
+    c *= 1 + (t2 - .5)[:, None] * np.array([.04, .01, -.03]) * tono
     su = np.clip(nn[:, 1], 0, 1)
     grigio = c @ np.array([.3, .59, .11])
     macchia = B.rumore(p, [2.6, 2.0, 3.6], 5) * .6 + B.rumore(p, [.8, .7, 1.1], 6) * .4
@@ -324,10 +330,8 @@ def dipingi(R, v, t, n, nodo, nomi, faccia, posto, buoni, col, ruv, met, metallo
     # sporco nel verso dell'aria: strisce lunghe e sottili che partono dai giunti
     st = np.clip((B.rumore(p, [.10, .10, 2.4], 9) - .52) * 2.6, 0, 1) * (.35 + .65 * B.rumore(p, [1.5, 1.2, 2.5], 10))
     c *= (1 - st * .38 * sporco)[:, None]
-    c *= (1 - ombra * .30 * giunto - riga_m * .14 * giunto)[:, None]
-    c *= (1 - lin * .80 * giunto)[:, None]
-    luce = np.maximum(_copre(np.abs(d_a - .022) - .007, pm), _copre(np.abs(d_b - .022) - .007, pm)) * (1 - lin)
-    c += (c * .22 + .004) * (luce * giunto)[:, None]
+    c *= (1 - riga_m * .06 * giunto)[:, None]
+    c *= (1 - lin * .75 * giunto)[:, None]
     c *= (1 - riv * .16)[:, None]
 
     # l'olio dei motori: una striscia larga dietro ogni gondola, sopra e sotto l'ala
@@ -362,7 +366,7 @@ def dipingi(R, v, t, n, nodo, nomi, faccia, posto, buoni, col, ruv, met, metallo
         fumo = np.maximum(fumo, k * q['forza'] * ((nn[:, 1] < .3) if q.get('sotto') else (nn[:, 1] > -.3)))
     c += (np.array([.018, .017, .016]) - c) * np.clip(fumo, 0, .85)[:, None]
 
-    r = ruv[m] + (t2 - .5) * .12 * (1 + nudo) + st * .06 + (macchia - .5) * .10 + fumo * .2
+    r = ruv[m] + (t2 - .5) * .04 * (1 + nudo) + st * .06 + (macchia - .5) * .10 + fumo * .2
     r = r + (.40 - r) * sc * .6
     M = met[m]
     M = M + (.75 - M) * sc * .7
@@ -406,6 +410,36 @@ def rilievo(prima, h, posto, m):
     return n * .5 + .5
 
 
+def smussa(nor, m, resta, largo_px, chiodi=None):
+    """abbassa il rilievo dell'originale; la parte larga non si tocca: è la forma tonda dell'aereo. `chiodi`: quanto resta dei segni finissimi
+    (chiodi e fili dei giunti, entro pochi punti), che non bombano la lamiera"""
+    pesi = ndimage.gaussian_filter(m.astype(np.float32), largo_px) + 1e-6
+    n = nor * 2 - 1
+    largo = np.stack([ndimage.gaussian_filter(n[..., k] * m, largo_px) / pesi for k in (0, 1)], -1)
+    fine = 0 if chiodi is None else (n[..., :2] - np.stack([ndimage.gaussian_filter(n[..., k], 3) for k in (0, 1)], -1)) * (chiodi - resta)
+    n[..., :2] = np.where(m[..., None], largo + (n[..., :2] - largo) * resta + fine, n[..., :2])
+    n[..., 2] = np.where(m, np.sqrt(np.clip(1 - (n[..., :2] ** 2).sum(-1), .01, 1)), n[..., 2])
+    return n * .5 + .5
+
+
+def ammorbidisci(q, m, col, ruv, met, nor):
+    """per gli aerei con la pelle dell'originale: giunti e chiodi restano ma bassi, le lamiere di tono diverso si avvicinano fra loro"""
+    for k in q.get('vernici', []):                # lineari, non srgb; solo i punti di quella tinta, e sempre meno quanto più se ne allontanano
+        k = B.srgb(k)
+        g = col.max(-1)
+        d = np.abs(col / np.maximum(g, 1e-4)[..., None] - k / k.max()).max(-1)
+        qui = m & (d < .12) & (g > k.max() * .4) & (g < k.max() * 2.2)
+        vale = np.clip(1.5 - np.abs(np.log(np.maximum(g, 1e-4) / np.median(g[qui]))) / .3, 0, 1) * np.clip((.12 - d) / .04, 0, 1)      # il fumo e le linee restano, senza un taglio netto
+        for a in (g, ruv, met):
+            medio = np.median(a[qui])
+            r = (medio + (a - medio) * (1 - (1 - q['pezze']) * vale)) / np.maximum(a, 1e-4)
+            if a is g:
+                col = np.where(qui[..., None], col * r[..., None], col)
+            else:
+                a[qui] = (a * r)[qui]
+    return np.clip(col, 0, 1), ruv, met, smussa(nor, m, q['rilievo'], 14, q.get('chiodi'))
+
+
 def rivesti(nome, da=None, fuori=None, lato=None, solo_livrea=None):
     casa = os.path.join(MEZZI, nome)
     da, fuori = da or casa, fuori or casa
@@ -432,10 +466,14 @@ def rivesti(nome, da=None, fuori=None, lato=None, solo_livrea=None):
             nor = leggi(os.path.join(da, nome + '_normali.webp'), lato)
         v, t, n, nodo, nomi, faccia, posto, buoni = fatto
         lin = np.where(srgb <= .04045, srgb / 12.92, ((srgb + .055) / 1.055) ** 2.4).astype(np.float32)
-        c, r, me, h, m = dipingi(R, v, t, n, nodo, nomi, faccia, posto, buoni, lin, orm[..., 1], orm[..., 2], ricetta.get('usura', {}).get('metallo', '#8E918F'))
-        scrivi(os.path.join(fuori, base + 'colore'), B.a_srgb(c), 84, lato // 2, 17, 3)
+        if 'ammorbidisci' in R:
+            c, r, me, piane = ammorbidisci(R['ammorbidisci'], faccia >= 0, lin, orm[..., 1].copy(), orm[..., 2].copy(), nor)
+        else:
+            piane = None
+            c, r, me, h, m = dipingi(R, v, t, n, nodo, nomi, faccia, posto, buoni, lin, orm[..., 1], orm[..., 2], ricetta.get('usura', {}).get('metallo', '#8E918F'))
+        scrivi(os.path.join(fuori, base + 'colore'), B.a_srgb(c), 84, lato // 2, 17, 3, None if piane is None else 9)
         if not k:
-            scrivi(os.path.join(fuori, nome + '_normali'), rilievo(nor, h, posto, m), 82, lato // 2, 18, 4)
+            scrivi(os.path.join(fuori, nome + '_normali'), rilievo(smussa(nor, m, R['rilievo'], 30) if 'rilievo' in R else nor, h, posto, m) if piane is None else piane, 82, lato // 2, 18, 4, None if piane is None else 0)
             o = Image.fromarray((np.clip(np.stack([orm[..., 0], r, me], -1), 0, 1) * 255 + .5).astype(np.uint8)).resize((lato // 2, lato // 2), Image.LANCZOS)
             o.save(os.path.join(fuori, nome + '_orm.webp'), quality=80, method=5)
             o.resize((lato // 4, lato // 4), Image.LANCZOS).save(os.path.join(fuori, nome + '_orm_telefono.webp'), quality=80, method=5)

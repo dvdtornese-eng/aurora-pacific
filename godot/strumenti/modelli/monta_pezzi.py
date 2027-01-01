@@ -635,12 +635,25 @@ def spezza(o, z):
     return dietro
 
 
-def ricuci(davanti, dietro, z):
+def spezza_ali(o, x):
+    """come `spezza`, ma di lato: `o` tiene il centro dell'aereo, torna un oggetto con le due ali oltre ±x (aperte sul taglio)"""
+    ali = P.copia(o, o.name + '_ali')
+    for ob, centro in ((o, True), (ali, False)):
+        bm = bmesh.new(); bm.from_mesh(ob.data)
+        for l in (1, -1):
+            bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], dist=1e-5, plane_co=(l * x, 0, 0), plane_no=(1, 0, 0))
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if (abs(f.calc_center_median().x) > x) == centro], context='FACES')
+        bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(ob.data); bm.free()
+    return ali
+
+
+def ricuci(davanti, dietro, z, sul_taglio=None):
     """il contrario di `spezza`: via il tappo nato per tagliare i timoni, e i due bordi tornano uno"""
+    sul_taglio = sul_taglio or (lambda v: abs(v.co.y + z) < 1e-4)
     bm = bmesh.new(); bm.from_mesh(dietro.data)
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(abs(v.co.y + z) < 1e-4 for v in f.verts)], context='FACES'); bm.to_mesh(dietro.data); bm.free()
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(sul_taglio(v) for v in f.verts)], context='FACES'); bm.to_mesh(dietro.data); bm.free()
     nome = davanti.name; o = B.fondi([davanti, dietro], nome)
-    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=[v for v in bm.verts if abs(v.co.y + z) < 1e-4], dist=2e-4); bm.to_mesh(o.data); bm.free()
+    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=[v for v in bm.verts if sul_taglio(v)], dist=2e-4); bm.to_mesh(o.data); bm.free()
     return o
 
 
@@ -1046,6 +1059,8 @@ def main():
             meta(ala.data)
         if 'oltre' in s:                                         # solo la coda della fusoliera: davanti la cabina resta aperta
             davanti, ala = ala, spezza(ala, s['oltre'])
+        if 'ali_oltre' in s:                                     # solo le ali: `chiudi_buchi` su tutto l'aereo ammacca il bordo del tettuccio
+            davanti, ala = ala, spezza_ali(ala, s['ali_oltre'])
         aperti = P.chiudi_buchi(ala, s.get('buchi', 1.2 if 'oltre' in s else .5))
         if aperti:
             raise SystemExit(f"{s['da']}: {aperti} spigoli aperti, il taglio di {n} non si può fare")
@@ -1059,6 +1074,8 @@ def main():
             specchia(ala.data, 1)
         if 'oltre' in s:
             pezzi['Corpo'][s['da']] = ricuci(davanti, ala, s['oltre'])
+        if 'ali_oltre' in s:
+            pezzi['Corpo'][s['da']] = ricuci(davanti, ala, 0, lambda v, x=s['ali_oltre']: abs(abs(v.co.x) - x) < 1e-4)
     for n, d in r.get('distacca', {}).items():
         for lato_, s in (('dx', 1), ('sx', -1)):
             pezzi[f'{n}_{lato_}'] = {n: distacca(pezzi['Corpo'][d['da']], d['pianta'], s, f'{n}_{lato_}')}
