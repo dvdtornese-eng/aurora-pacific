@@ -172,14 +172,17 @@ def a_quadretti(a, soglia, passo):
     return np.where(piatto[:, None, :, None, None], media[:, None, :, None, :], q).reshape(h, w, 3).round().clip(0, 255).astype(np.uint8)
 
 
-def scrivi(via, a, qualita, telefono, soglia, passo, grana=False):
+def scrivi(via, a, qualita, telefono, soglia, passo, grana=None):
+    """`grana`: per la pelle dell'originale, tutta grana. Senza perdita il file peserebbe il triplo; il numero è la soglia dei quadretti (0 = nessuno)"""
     i = Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
     i.save(via + '.webp', quality=qualita, method=5)
-    if grana:                                     # pelle dell'originale, tutta grana: senza perdita peserebbe il triplo
-        i.resize((telefono, telefono), Image.LANCZOS).save(via + '_telefono.webp', quality=qualita, method=5)
-        return
-    t = a_quadretti(np.asarray(i.resize((telefono, telefono), Image.LANCZOS)), soglia, passo)
-    Image.fromarray(t).save(via + '_telefono.webp', lossless=True, method=4)      # senza perdita: se no la grana ricompare
+    t = i.resize((telefono, telefono), Image.LANCZOS)
+    if grana == 0:
+        t.save(via + '_telefono.webp', quality=qualita, method=5)
+    elif grana:                                   # i colori di una livrea devono stare nel loro pacchetto (tetto 1,8 MB)
+        Image.fromarray(a_quadretti(np.asarray(t), grana, 2)).save(via + '_telefono.webp', quality=90, method=5)
+    else:
+        Image.fromarray(a_quadretti(np.asarray(t), soglia, passo)).save(via + '_telefono.webp', lossless=True, method=4)      # senza perdita: se no la grana ricompare
 
 
 def leggi(via, lato):
@@ -407,12 +410,14 @@ def rilievo(prima, h, posto, m):
     return n * .5 + .5
 
 
-def smussa(nor, m, resta, largo_px):
-    """abbassa il rilievo dell'originale; la parte larga non si tocca: è la forma tonda dell'aereo"""
+def smussa(nor, m, resta, largo_px, chiodi=None):
+    """abbassa il rilievo dell'originale; la parte larga non si tocca: è la forma tonda dell'aereo. `chiodi`: quanto resta dei segni finissimi
+    (chiodi e fili dei giunti, entro pochi punti), che non bombano la lamiera"""
     pesi = ndimage.gaussian_filter(m.astype(np.float32), largo_px) + 1e-6
     n = nor * 2 - 1
     largo = np.stack([ndimage.gaussian_filter(n[..., k] * m, largo_px) / pesi for k in (0, 1)], -1)
-    n[..., :2] = np.where(m[..., None], largo + (n[..., :2] - largo) * resta, n[..., :2])
+    fine = 0 if chiodi is None else (n[..., :2] - np.stack([ndimage.gaussian_filter(n[..., k], 3) for k in (0, 1)], -1)) * (chiodi - resta)
+    n[..., :2] = np.where(m[..., None], largo + (n[..., :2] - largo) * resta + fine, n[..., :2])
     n[..., 2] = np.where(m, np.sqrt(np.clip(1 - (n[..., :2] ** 2).sum(-1), .01, 1)), n[..., 2])
     return n * .5 + .5
 
@@ -432,7 +437,7 @@ def ammorbidisci(q, m, col, ruv, met, nor):
                 col = np.where(qui[..., None], col * r[..., None], col)
             else:
                 a[qui] = (a * r)[qui]
-    return np.clip(col, 0, 1), ruv, met, smussa(nor, m, q['rilievo'], 14)
+    return np.clip(col, 0, 1), ruv, met, smussa(nor, m, q['rilievo'], 14, q.get('chiodi'))
 
 
 def rivesti(nome, da=None, fuori=None, lato=None, solo_livrea=None):
@@ -466,9 +471,9 @@ def rivesti(nome, da=None, fuori=None, lato=None, solo_livrea=None):
         else:
             piane = None
             c, r, me, h, m = dipingi(R, v, t, n, nodo, nomi, faccia, posto, buoni, lin, orm[..., 1], orm[..., 2], ricetta.get('usura', {}).get('metallo', '#8E918F'))
-        scrivi(os.path.join(fuori, base + 'colore'), B.a_srgb(c), 84, lato // 2, 17, 3, piane is not None)
+        scrivi(os.path.join(fuori, base + 'colore'), B.a_srgb(c), 84, lato // 2, 17, 3, None if piane is None else 9)
         if not k:
-            scrivi(os.path.join(fuori, nome + '_normali'), rilievo(smussa(nor, m, R['rilievo'], 30) if 'rilievo' in R else nor, h, posto, m) if piane is None else piane, 82, lato // 2, 18, 4, piane is not None)
+            scrivi(os.path.join(fuori, nome + '_normali'), rilievo(smussa(nor, m, R['rilievo'], 30) if 'rilievo' in R else nor, h, posto, m) if piane is None else piane, 82, lato // 2, 18, 4, None if piane is None else 0)
             o = Image.fromarray((np.clip(np.stack([orm[..., 0], r, me], -1), 0, 1) * 255 + .5).astype(np.uint8)).resize((lato // 2, lato // 2), Image.LANCZOS)
             o.save(os.path.join(fuori, nome + '_orm.webp'), quality=80, method=5)
             o.resize((lato // 4, lato // 4), Image.LANCZOS).save(os.path.join(fuori, nome + '_orm_telefono.webp'), quality=80, method=5)
