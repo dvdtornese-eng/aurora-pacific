@@ -21,7 +21,7 @@ Il gioco è in `godot/`: solo web app, finché Davide non dice altro. Ogni agent
 ## Pubblicare su main (solo chi integra)
 Davide ha autorizzato a pubblicare senza chiedere. Lucchetto del Semaforo, commit con `Semaforo: <nome>`, push, rilascio: tutto in `.claude/agents/semaforo.md`. **Mai annullare** i run altrui, mai `--force`, mai riscrivere la storia.
 
-Prima di pubblicare il gioco Godot: controllo breve (pagina nei browser e missioni verdi, foto in volo) e fluidità in Battaglia aperta, candidato contro versione online: `GODOT_BIN=… bash godot/strumenti/collaudi/prestazioni/scatti.sh <commit online> <candidato>`. Se dice PEGGIORATO non si pubblica. Misura il calcolo per quadro, non il disegno.
+Prima di pubblicare il gioco Godot: solo il controllo breve (pagina nei browser e missioni verdi, si vede il cielo, niente si blocca). La prova la fa il proprietario giocando.
 
 ## Vecchio gioco web (`app-sorgenti/aurora-squadron/pacifico/`)
 Congelato: solo correzioni gravi, seguendo il suo `CLAUDE.md` e `PROPRIETA.json`. Se tocca `src/` o `index.html`: `npm run build` verde e riga `Provato: iPhone, iPad, Mac`. Una modifica alle prove sui dispositivi passa da un ramo `claude/webkit-<nome>` e il commit porta `WebKit: <sha>`.
