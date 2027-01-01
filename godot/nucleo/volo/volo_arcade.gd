@@ -166,15 +166,6 @@ var _vmax: float = VEL_MAX
 var _beccheggio: float = RATE_BECCHEGGIO
 var _virata: float = VIRATA
 
-# risposta: di serie sono i numeri del gioco web; con le acrobazie l'aereo ha più massa (dati/volo/acrobazie.json)
-var acrobazie: Acrobazie = null
-var gravita: float = GRAVITA
-var _avvio: float = AVVIO
-var _rilascio: float = RILASCIO
-var _aderenza: float = ADERENZA
-var _bancata: float = BANCATA
-var _stretta: float = 0.0
-
 var _ala_sx: float = 0.0         ## 0 = intatta, 1 = fuori uso (s.ala[0])
 var _ala_dx: float = 0.0
 var _pronto: bool = false
@@ -227,19 +218,6 @@ func imposta_aereo(tipo: StringName, peso: float = 1.0) -> void:
 ## la velocità di crociera di questo aereo, col carico che ha, m/s
 func crociera() -> float:
 	return _croc
-
-
-## più massa e figure dai comandi. Un aereo agile risponde prima, uno pesante dopo; vale fino alla fine della partita
-func accendi_acrobazie(tipo: StringName) -> void:
-	var n: Dictionary = Acrobazie.volo()
-	var k: float = clampf(float((AEREI.get(String(tipo), AEREI["p51"]) as Array)[1]), 0.7, 1.15)
-	acrobazie = Acrobazie.new()
-	gravita = n["gravita"]
-	_avvio = float(n["avvio"]) * k
-	_rilascio = float(n["rilascio"]) * k
-	_aderenza = float(n["aderenza"]) * k
-	_bancata = float(n["bancata"]) * k
-	_stretta = n["stretta"]
 
 
 ## ali danneggiate: 0 = intatta, 1 = fuori uso
@@ -311,8 +289,6 @@ func _metti(x: float, y: float, z: float, w0: float, x0: float, y0: float, z0: f
 	secco = false
 	speso = 0.0
 	incidenza = 0.0
-	if acrobazie != null:
-		acrobazie.azzera()
 	_pronto = true
 
 
@@ -345,10 +321,7 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	passo_grezzo(sx, sy, tasti, dt)
 	if _spinta <= 0.02:
 		py -= SENZA_MOTORE * dt    # col motore fermo si plana: la quota se ne va da sola
-	var suolo: float = maxf(mondo.quota_suolo(px, pz), 0.0)
-	urto = py <= suolo + ALT_RUOTE
-	if acrobazie != null:
-		acrobazie.quota = py - suolo
+	urto = py <= maxf(mondo.quota_suolo(px, pz), 0.0) + ALT_RUOTE
 	_incidi(a, c, dt)
 	muso_in_linea = false
 	accelera_max = INF
@@ -427,11 +400,7 @@ func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> vo
 	if tasto != 0 and manovra_tasto == 0 and manovra == 0 and passo_n >= manovra_pronta:
 		_inizia_manovra(sx)
 	manovra_tasto = tasto
-	if acrobazie != null and manovra == 0:
-		var figura: int = acrobazie.riconosci(sx, sy, vel, _croc, fy, uy)
-		if figura != 0:
-			_inizia_figura(figura, fy)
-	if manovra != 0 and manovra < Acrobazie.BOTTE and passo_n - manovra_da >= _durata(manovra):
+	if manovra != 0 and passo_n - manovra_da >= _durata(manovra):
 		manovra = 0
 		wr = 0.0
 
@@ -467,10 +436,7 @@ func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> vo
 	wp = _segue(wp, beccheggio, dt)
 	wy = _segue(wy, rotta, dt)
 	if manovra != 0:
-		if manovra < Acrobazie.BOTTE:
-			_passo_manovra()
-		elif not acrobazie.guida(self, sx, sy, _beccheggio * agile, fy, uy):
-			manovra = 0
+		_passo_manovra()
 
 	# senza più slancio e lento, il muso scende da solo finché la salita torna quella che il motore regge
 	var regime: float = 0.0
@@ -505,10 +471,7 @@ func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> vo
 	if cede > 0.0:
 		_gira_mondo(fz * CEDE * cede, 0.0, -fx * CEDE * cede, dt)
 	# l'inclinazione in virata è solo da vedere
-	var piega: float = sxv
-	if acrobazie != null:
-		piega = sxv * (1.0 + _stretta * acrobazie.stretta) if manovra < Acrobazie.BOTTE else 0.0
-	rol += (piega - rol) * minf(1.0, (minf(_bancata, BANCATA_RILASCIO) if (piega * rol >= 0.0 and absf(piega) < absf(rol)) else _bancata) * dt)
+	rol += (sxv - rol) * minf(1.0, (BANCATA_RILASCIO if (sxv * rol >= 0.0 and absf(sxv) < absf(rol)) else BANCATA) * dt)
 	_componi()
 
 	# velocità
@@ -528,22 +491,22 @@ func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> vo
 	var tx: float = _ox
 	var ty: float = _oy
 	var tz: float = _oz
-	var sforzo: float = 0.0 if manovra != 0 and manovra < Acrobazie.LOOPING else wp * wp + wy * wy
+	var sforzo: float = 0.0 if manovra != 0 else wp * wp + wy * wy
 	var ripido: float = clampf((-dy - 0.5) * 4.0, 0.0, 1.0) if picchiata_freni > 0.0 else 0.0
 	var vel_prima: float = vel
 	if ripido > 0.0:
 		# solo per i picchiatori: oltre i 30° in giù la velocità la fanno il peso e l'aria, non la manetta
 		var limite: float = picchiata_freni if freni_aperti else PICCHIATA_PULITA
 		var vera: float = -9.8 * dy * (1.0 - vel * vel / (limite * limite)) - ATTRITO * sforzo
-		vel += lerpf((voluta - vel) * SPINTA - 9.8 * dy * gravita - ATTRITO * sforzo, vera, ripido) * dt
+		vel += lerpf((voluta - vel) * SPINTA - 9.8 * dy * GRAVITA - ATTRITO * sforzo, vera, ripido) * dt
 		vel = clampf(vel, VEL_MIN, lerpf(_vmax, PICCHIATA_PULITA, ripido))
 	else:
 		if stanco > 0.0 and dy > 0.0:
 			var spinge: float = (voluta - vel) * SPINTA
 			var regge: float = 9.8 * regime / vel    # quanto il motore tiene su a questa velocità
-			vel += (lerpf(spinge, minf(spinge, regge), stanco) - 9.8 * dy * lerpf(gravita, 1.0, stanco) - ATTRITO * sforzo) * dt
+			vel += (lerpf(spinge, minf(spinge, regge), stanco) - 9.8 * dy * lerpf(GRAVITA, 1.0, stanco) - ATTRITO * sforzo) * dt
 		else:
-			vel += ((voluta - vel) * SPINTA - 9.8 * dy * gravita - ATTRITO * sforzo) * dt
+			vel += ((voluta - vel) * SPINTA - 9.8 * dy * GRAVITA - ATTRITO * sforzo) * dt
 		if picchiata_freni <= 0.0 or vel <= _vmax:
 			vel = clampf(vel, VEL_MIN, _vmax)
 		else:
@@ -551,7 +514,7 @@ func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> vo
 	if accelera_max < INF:
 		vel = minf(vel, vel_prima + accelera_max * dt)
 	# la traiettoria segue il muso con un filo di ritardo
-	var ad: float = minf(1.0, _aderenza * dt)
+	var ad: float = minf(1.0, ADERENZA * dt)
 	dx += (tx - dx) * ad
 	dy += (ty - dy) * ad
 	dz += (tz - dz) * ad
@@ -581,7 +544,7 @@ func _regime_di_salita(emergenza: bool, dt: float) -> float:
 
 
 func _segue(att: float, voluta: float, dt: float) -> float:
-	var k: float = _rilascio if (voluta * att >= 0.0 and absf(voluta) < absf(att)) else _avvio
+	var k: float = RILASCIO if (voluta * att >= 0.0 and absf(voluta) < absf(att)) else AVVIO
 	return att + (voluta - att) * minf(1.0, k * dt)
 
 
@@ -600,16 +563,6 @@ func _inizia_manovra(sx: float) -> void:
 	manovra_pronta = passo_n + RICARICA
 	invulnerabile_fino = maxi(invulnerabile_fino, passo_n + INVULNERABILE)
 	manovra_iniziata = true
-
-
-## una figura chiesta con la leva: niente ricarica e niente riparo dai colpi, è volo
-func _inizia_figura(quale: int, muso: float) -> void:
-	manovra = quale
-	manovra_da = passo_n
-	manovre += 1
-	manovra_iniziata = true
-	rol_auto = 0
-	acrobazie.comincia(quale, muso)
 
 
 func _passo_manovra() -> void:

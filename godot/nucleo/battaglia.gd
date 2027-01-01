@@ -292,8 +292,6 @@ func _metti_giocatore(d: Dictionary) -> void:
 		m.muri = false
 		m.motore = Dotazione.numero(dotazione, "spinta")
 		_metti_muri(m)
-		if regole["acrobazie"]:
-			m.accendi_acrobazie(giocatore.tipo)
 		giocatore.modello = m
 	carica(giocatore, StringName(d.get("carico", "")))
 	aerei.append(giocatore)
@@ -600,8 +598,6 @@ func _segue_me(a: Aereo) -> bool:
 	return gruppi[_gruppo_di[a.id]].compito.get("capo", "") == "giocatore"
 
 
-const MIRATO: float = 0.98           ## coseno: un nemico così al centro lo si sta mirando
-
 ## la velocità (m/s) per restare dietro a chi si ha davanti al muso e va dalla stessa parte: prima i nemici, poi i compagni in
 ## formazione. 0 = nessuno
 func _passo_di_chi_e_davanti() -> float:
@@ -609,8 +605,6 @@ func _passo_di_chi_e_davanti() -> float:
 	var volo: VoloArcade = io.modello as VoloArcade
 	volo.serrato = 0.0
 	volo.tetto_turbo = INF
-	if volo.acrobazie != null:
-		volo.acrobazie.occupato = false
 	if io.comandi.automatico and secondo.passo > 0.0 and io.vivo and not io.a_terra:
 		volo.serrato = 1.0                    # sta portando l'aereo alla pista: la velocità la dice lui
 		return secondo.passo
@@ -634,8 +628,6 @@ func _passo_di_chi_e_davanti() -> float:
 		var stretto: float = (0.88 if nemico else 0.94) - (0.06 if a.id == _davanti else 0.0)
 		if c < stretto or a.vel.dot(muso) < 0.35 * a.tas:
 			continue
-		if nemico and c > MIRATO and volo.acrobazie != null:
-			volo.acrobazie.occupato = true
 		var v: float = (2.0 if nemico else 1.0) + c - d / CODA_LONTANO * 0.5 + (0.2 if a.id == _davanti else 0.0)
 		if v > voto:
 			voto = v
