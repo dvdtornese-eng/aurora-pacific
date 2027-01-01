@@ -142,8 +142,12 @@ func prova_dal_posto_mirino_e_canne_si_vedono() -> void:
 			for r: Vector3 in [d, d + su * 0.08, d - su * 0.08, d + destra * 0.08, d - destra * 0.08]:
 				coperti += 0 if campo.nel_vuoto(occhio, r.normalized(), 1.5) else 1
 			verifica(coperti == 0, "%s «%s» mirando %s: il mirino è coperto (%d raggi su 5)" % [id, t.nome, d, coperti])
+			var bocche: PackedVector3Array = Postazioni.punte(StringName(id), t, d)
+			if voluto == mire[0] and bocche.size() == 1:      # una canna sola sta al centro: di lato l'arma usciva dal quadro
+				var fuori: float = absf((bocche[0] - occhio).dot(destra)) / maxf(0.1, (bocche[0] - occhio).dot(d))
+				verifica(fuori < 0.25, "%s «%s»: l'arma sta di lato (%.2f), non davanti agli occhi" % [id, t.nome, fuori])
 			var viste: bool = false
-			for punta: Vector3 in Postazioni.punte(StringName(id), t, d):      # nel quadro della torretta (58 gradi di campo)
+			for punta: Vector3 in bocche:      # nel quadro della torretta (58 gradi di campo)
 				var q: Vector3 = punta - occhio
 				var avanti: float = q.dot(d)
 				viste = viste or (avanti > 0.1 and absf(q.dot(destra)) < avanti * 1.1 and absf(q.dot(su)) < avanti * 0.53)
@@ -258,3 +262,26 @@ func prova_davanti_al_collimatore_non_c_e_niente() -> void:
 				var m: Vector3 = vetro + Vector3((x - 1) * 0.006, (y - 1) * 0.013, 0.0)
 				coperti += int(campo.distanza(e, (m - e).normalized(), 1.3) < INF)
 		verifica(coperti == 0, "%s, cabina: qualcosa del modello davanti al vetro del collimatore (%d punti su 12)" % [id, coperti]))
+
+
+## le armi fisse sparano dalla pelle dell'aereo che si vede: subito dietro la bocca c'è la canna o il bordo dell'ala, davanti niente (l'elica
+## a parte). Più di venti nascevano a mezz'aria o dentro il cofano
+func prova_le_armi_fisse_sparano_dalla_pelle() -> void:
+	var quante: int = 0
+	for id: String in DirAccess.get_directories_at("res://mezzi/aerei"):
+		var scheda: SchedaMezzo = SchedaMezzo.di(StringName(id))
+		var m: Node3D = (load(scheda.scena) as PackedScene).instantiate() as Node3D
+		var facce: PackedVector3Array = PackedVector3Array()
+		for n: Node in m.get_node("Vicino").find_children("*", "MeshInstance3D", true, false):
+			if not String(n.name).begins_with("Elica"):
+				facce.append_array((n as Node3D).transform * (n as MeshInstance3D).mesh.get_faces())
+		m.free()
+		var pelle: TriangleMesh = TriangleMesh.new()
+		pelle.create_from_faces(facce)
+		for b: Vector3 in scheda.punti.get(&"bocche", []):
+			if b.z > 0.0:
+				continue                                          # l'arma del mitragliere, che guarda indietro
+			quante += 1
+			verifica(pelle.intersect_segment(b + Vector3.FORWARD * 0.03, b + Vector3.FORWARD * 5.0).is_empty(), "%s: davanti alla bocca %s c'è l'aereo" % [id, b])
+			verifica(not pelle.intersect_segment(b + Vector3.FORWARD * 0.03, b + Vector3.BACK * 0.5).is_empty(), "%s: la bocca %s è a mezz'aria" % [id, b])
+	verifica(quante > 50, "le bocche delle armi fisse non si leggono più (%d)" % quante)
