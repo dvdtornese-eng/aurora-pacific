@@ -193,6 +193,12 @@ void fragment() {
 	float soglia = f * 0.42 * stile.x;
 	float a = q.w * smoothstep(soglia, soglia + 0.8, densita);
 
+	// il fumo scuro (aerei colpiti, detriti) ha due strati: un cuore fitto appena uscito, che scurisce, e attorno un velo che poi si dirada
+	float scuro = step(dot(albedo, vec3(0.3, 0.5, 0.2)), 0.16);
+	float nucleo = (1.0 - smoothstep(0.1, 0.8, r)) * (1.0 - smoothstep(0.08, 0.5, f)) * scuro * clamp(tondo, 0.0, 1.0);
+	a *= 1.0 - scuro * 0.55 * smoothstep(0.1, 0.5, f) * smoothstep(0.25, 0.9, abs(vn));
+	a = max(a, min(q.w * 1.25, 1.0) * nucleo);
+
 	// volume finto: un cilindro di fumo illuminato dal lato del sole, con i grumi in rilievo
 	float v = clamp(vn, -1.0, 1.0);
 	vec2 g = (n1.gb - 0.5) + 0.55 * (n2.gb - 0.5);
@@ -207,7 +213,7 @@ void fragment() {
 	// dove il fumo è sottile la luce lo attraversa e lo schiarisce: senza questo, contro il mare, il bordo sembra blu
 	vec3 tinta = mix(albedo, max(albedo, vec3(0.20, 0.19, 0.18)), (1.0 - corpo) * 0.75);
 	vec3 c = tinta * luce * (0.55 + 0.9 * n2.a * strappo + 0.45 * (1.0 - strappo));
-	c = mix(c, aria.rgb, aria.a);
+	c = mix(c * (1.0 - 0.45 * nucleo), aria.rgb, aria.a);
 
 	// chi brucia o precipita: la fiamma che resta indietro. Si guarda anche da dieci metri (la ripresa di un abbattimento): lingue
 	// larghe e sfocate col cuore quasi bianco. Il rumore fino del fumo, piegato su di sé, lì sembrava marmo venato di marrone

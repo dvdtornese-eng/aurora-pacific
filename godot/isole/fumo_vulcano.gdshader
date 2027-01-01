@@ -47,6 +47,6 @@ void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
 	float n = texture(grana, UV * 0.55 + vec2(v_seme, v_seme * 3.7)).r;
 	float a = (1.0 - smoothstep(0.35, 1.0, length(p) + (n - 0.5) * 0.9)) * v_velo * 0.85;
-	ALBEDO = al_motore(mix(v_colore * (0.82 + 0.36 * n), v_aria.rgb, v_aria.a));
+	ALBEDO = al_motore(gradazione(mix(v_colore * (0.82 + 0.36 * n), v_aria.rgb, v_aria.a)));
 	ALPHA = a;
 }
