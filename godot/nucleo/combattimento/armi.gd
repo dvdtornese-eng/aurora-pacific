@@ -313,7 +313,7 @@ func colpo_di_torretta(a: Aereo, bal: Balistica, eventi: Eventi, w: Arma, p: Vec
 
 ## i mitraglieri: ogni torretta spara da sola al nemico più vicino dentro il suo settore, con anticipo e caduta. Quelli del giocatore
 ## vedono ciò che vede lui: a chi nessuno ha ancora riconosciuto non sparano
-func difesa(a: Aereo, aerei: Array[Aereo], bal: Balistica, eventi: Eventi, dt: float, caso: Caso) -> void:
+func difesa(a: Aereo, aerei: Array[Aereo], bal: Balistica, eventi: Eventi, dt: float, caso: Caso, riposo: float = 0.1) -> void:
 	var d: Danni = a.danni as Danni
 	# i mitraglieri sparano anche coi motori fermi: tacciono solo se l'aereo si è rotto
 	if d == null or not a.vivo or not d.presente() or d.stato == Danni.Stato.SMEMBRATO:
@@ -339,7 +339,7 @@ func difesa(a: Aereo, aerei: Array[Aereo], bal: Balistica, eventi: Eventi, dt: f
 		if scelto == null:
 			t.bersaglio = -1
 			t.verso = Vector3.ZERO
-			t.attesa = 0.1
+			t.attesa = riposo
 			continue
 		if t.bersaglio != scelto.id:
 			# brandeggia, inquadra, stima l'anticipo
