@@ -70,9 +70,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	_texture.clear()
 	for nome: StringName in RicetteScoppi.TUTTE:
 		var r: Dictionary = RicetteScoppi.TUTTE[nome]
-		# gli strati `ricco` solo a particelle piene (computer, «Ultra»): telefono e «Alta» non pesano più di prima
-		var suoi_strati: Array = (r["strati"] as Array).filter(func(x: Dictionary) -> bool: return _densita >= 1.0 or not x.get("ricco", false))
-		_ricette[nome] = _completa(suoi_strati, r["fogli"])
+		_ricette[nome] = _completa(r["strati"], r["fogli"])
 		_materiali[nome] = _materiale(_ricette[nome], r["fogli"])
 	var piccoli: Array = []
 	for nome: StringName in RicetteScoppi.COLPETTI:

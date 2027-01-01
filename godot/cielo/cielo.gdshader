@@ -120,5 +120,5 @@ void sky() {
 		trema = (fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715)))) - 0.5) * (1.6 / 255.0);
 	}
 #endif
-	COLOR = al_motore(AT_CUBEMAP_PASS ? c : gradazione(c)) + vec3(trema);
+	COLOR = al_motore(c) + vec3(trema);
 }

@@ -45,7 +45,7 @@ void fragment() {
 	vec3 col = sotto ? ventre * mix(1.0, 0.62, strato * smoothstep(0.25, 0.75, n)) : ventre + sole_colore * (0.35 + 0.6 * n);
 	col = mix(col, aria.rgb, sotto ? smoothstep(2500.0, 24000.0, dist) : aria.a);
 #ifdef NEL_BROWSER
-	ALBEDO = al_motore(gradazione(col));
+	ALBEDO = al_motore(col);
 #else
 	ALBEDO = col * alfa;
 #endif
