@@ -14,10 +14,8 @@ extends Resource
 ## il 3D non supera mai questi pixel, per quanto grande sia lo schermo; 0 = nessun limite
 @export var pixel_3d_max: int = 0
 @export var fps_obiettivo: int = 60
-## 0 niente, 1 FXAA, 2 MSAA 2x, 3 nel tempo (TAA), 4 MSAA 4x
+## 0 niente, 1 FXAA, 2 MSAA 2x, 3 nel tempo (TAA)
 @export var antialias: int = 0
-## filtro delle texture viste di taglio: 0 spento, 1 2x, 2 4x, 3 8x, 4 16x (`Viewport.AnisotropicFiltering`)
-@export_range(0, 4) var anisotropia: int = 1
 
 @export_group("Mare")
 ## lato della maglia più fitta attorno alla camera, in metri

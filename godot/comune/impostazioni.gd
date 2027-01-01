@@ -85,18 +85,11 @@ func scrivi(voce: String, valore: Variant) -> void:
 	cambiata.emit(StringName(voce.get_slice("/", 0)), StringName(voce.get_slice("/", 1)))
 
 
-## nel browser i livelli sono tre: «web_fluida», «web» (anche «auto» e le scelte vecchie) e «web_ultra»
-static func profilo_per(scelta: String, web: bool, telefono: bool) -> String:
-	if web:
-		return scelta if scelta in ["web_fluida", "web_ultra"] else "web"
-	if scelta == "auto":
-		return "mobile" if telefono else "high"
-	return scelta
-
-
 ## il profilo grafico da usare adesso. «auto»: Mobile sui telefoni e tablet, High sui computer. Nel browser è sempre Web: lì c'è un
 ## renderer solo e gli altri profili chiederebbero cose che non ha
 func profilo_grafico() -> ProfiloGrafico:
-	var nome: String = profilo_per(leggi("grafica/profilo"), OS.has_feature("web"), Schermo.e_telefono())
+	var nome: String = "web" if OS.has_feature("web") else leggi("grafica/profilo")
+	if nome == "auto":
+		nome = "mobile" if Schermo.e_telefono() else "high"
 	var p := load("res://profili/%s.tres" % nome) as ProfiloGrafico
 	return p.per_telefono() if Pacchetti.sul_telefono else p
