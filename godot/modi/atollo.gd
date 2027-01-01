@@ -140,7 +140,6 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	return {
 		"teatro": q["luogo"], "ambiente": amb, "durata_prevista_s": [300, 3600],
 		"area": (q["area"] as Dictionary).merged({"richiamo": "atollo.radio.torna"}),
-		"motore_comune": true,
 		"regole": {"attaccanti_sul_giocatore_max": 2, "bombe_giocatore": q["bombe_giocatore"]},
 		"punti": q["punti"], "luoghi": q.get("luoghi", []), "giocatore": io, "gruppi": _gruppi(s, q, noi, loro), "navi": navi, "bersagli": q["edifici"], "contraerea": cannoni, "agenti": agenti,
 		"obiettivi": obiettivi,

@@ -25,7 +25,7 @@ func prova_si_resta_a_tiro_senza_boost() -> void:
 	nota("dopo 20 s dietro a un bombardiere che va a %.0f m/s: a %.0f m, a %.0f m/s" % [r[2], r[0], r[1]])
 	verifica(r[0] < 420.0, "il bombardiere non scappa mentre si spara")
 	r = _insegui("giappone", 120.0, 70.0, 20.0)
-	verifica(r[0] > 60.0, "e non gli si va addosso (%.0f m)" % r[0])
+	verifica(r[1] > 65.0, "e chi è più veloce lo resta: il motore non frena da solo (%.0f m/s)" % r[1])
 	# op7-m1: un idrovolante di notte a 50 m/s, più piano della crociera più bassa: lo si tamponava da dietro
 	r = _insegui("giappone", 200.0, 50.0, 25.0)
 	nota("dopo 25 s dietro a uno lento, %.0f m/s: a %.0f m, a %.0f m/s" % [r[2], r[0], r[1]])

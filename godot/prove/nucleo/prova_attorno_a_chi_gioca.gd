@@ -17,6 +17,7 @@ func _mischia(accesa: bool) -> Dictionary:
 		m["senza_danni"] = true
 		m["gruppi"][0]["quanti"] = 2
 		var b: Battaglia = _apri(m, seme)
+		_senza_duello(b)      # i caccia nel duello non fanno tagli: si guarda chi non ci è ancora dentro
 		b.mischia.accesa = accesa
 		var chi: Pollice = Pollice.new()
 		chi._caso = Caso.new(900 + seme)
@@ -102,6 +103,7 @@ func prova_il_compagno_combatte_e_torna() -> void:
 func prova_la_preda_cambia_quota() -> void:
 	for quale: int in 4:
 		var b: Battaglia = _apri(_missione([_gruppo("loro", "a6m", "giappone", 4, [0, 3000, -350], 0, {"tipo": "rotta", "punti": [[0, 3000, -9000]], "poi": "gira"})]))
+		_senza_duello(b)
 		var a: Aereo = b.gruppi[&"loro"].membri[quale]
 		var p: PilotaIA = a.pilota as PilotaIA
 		var su: float = -INF

@@ -58,11 +58,9 @@ func _bomba(b: Battaglia, n: Nave) -> bool:
 func prova_gli_aerei_reggono_il_30_in_piu() -> void:
 	var aperta: Battaglia = _apri()
 	var altrove: Battaglia = _apri(&"dogfight")
-	vicino(altrove.colpi.letalita / aperta.colpi.letalita, 1.3, 0.001, "solo nella Battaglia aperta i colpi fanno meno male")
-	var chiesta: Battaglia = _apri(&"dogfight", {"resistenza_nuova": true})
-	vicino(chiesta.colpi.letalita, aperta.colpi.letalita, 0.001, "e nelle missioni che la chiedono")
+	vicino(altrove.colpi.letalita, aperta.colpi.letalita, 0.001, "gli aerei reggono uguale in ogni partita")
 	# e si vede: gli stessi colpi sugli stessi aerei ne servono circa il 30% in più per metterli fuori combattimento
-	var normali: float = _colpi_per_abbattere(altrove, altrove.colpi.letalita)
+	var normali: float = _colpi_per_abbattere(altrove, aperta.colpi.letalita * 1.3)
 	var duri: float = _colpi_per_abbattere(altrove, aperta.colpi.letalita)
 	verifica(duri / normali > 1.15 and duri / normali < 1.45, "colpi per abbattere uno Zero: %.1f invece di %.1f" % [duri, normali])
 
