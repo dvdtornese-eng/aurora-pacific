@@ -33,6 +33,7 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
               pezzi: poi si nominano in «pezzi» dove sono finiti. Il file sta in --innesti. Autore e licenza vanno in «risorse»
   dividi      [{"nodo", "in": {"nodo nuovo": [x0, x1], …}}]: un pezzo lungo che nella realtà sono due (flap e alettone), tagliato lungo x
   taglia      [{"gruppo", "asse": "x|y|z", "da": m}]: via ciò che sta oltre quel piano (il tettuccio del Ki-27, che senza la parte dietro è il parabrezza dell'A5M)
+  densita     {gruppo: quanta texture prende rispetto agli altri}: 0.5 per gli interni, di più dove ci sono scritte
   prestiti    [{"file" accanto all'originale, già nel sistema del gioco, "centro", "arriva", "scala"}]: un pezzo di un altro modello (il motore dell'F4U,
               lo stesso R-2800, al posto di uno da 330.000 triangoli che ridotto era un mucchio di schegge)
   superfici   tagli veri dentro un'ala chiusa, come in prepara_aereo.py, con in più "da": il gruppo da tagliare e "oltre": z, se si taglia solo la coda di una
@@ -1130,7 +1131,7 @@ def main():
             if x not in ob_bassi + vb:
                 P.butta(x)
         bpy.ops.wm.save_as_mainfile(filepath=str(Path(a.lavoro) / f'{nome}-forma.blend')); return
-    P.stendi(ob_bassi, .0012); B.di('steso')
+    P.stendi(ob_bassi, .0012, [r.get('densita', {}).get(k, 1) for _, k in tutti]); B.di('steso')
     for n, k in tutti:
         luci(pezzi[n][k], bassi[n][k])
     px = cuoci_tutto([(pezzi[n][k], bassi[n][k]) for n, k in tutti], lato, r)
