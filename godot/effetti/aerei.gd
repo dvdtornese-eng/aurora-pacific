@@ -10,7 +10,6 @@ const FIAMME: int = 3                    ## posti in fondo al disegno, riscritti
 const RITMO: float = 21.0                ## sbuffi al secondo al massimo
 const PASSO: float = 4.5                 ## metri fra uno sbuffo e l'altro, se il ritmo lo permette
 const PASSAGGIO: float = 0.08            ## s in cui la scia di prima continua sotto quella nuova
-const ALONE_AEREO_M: float = 11.0         ## il chiarore di notte attorno a un aereo in fiamme
 const LONTANO: float = 6000.0            ## oltre, niente sbuffi: resta il nastro
 const CARICO_VAPORE: float = 4.2         ## g a cui il vapore comincia a vedersi
 const FUMI: Dictionary[StringName, int] = {&"bianco": 0, &"vapore": 0, &"olio": 1, &"nero": 1}
@@ -115,10 +114,7 @@ func luci(l: LuciNotte) -> void:
 	for s: Stato in _stati.values():
 		if s.fuoco > 0.0 and s.finito < 0.0 and is_instance_valid(s.vista):
 			var p: Vector3 = Mondo.in_simulazione(s.vista.global_transform * s.da)
-			var k: float = clampf(s.fuoco + 0.3, 0.4, 1.0)
-			l.alone(p, ALONE_AEREO_M, 0.3 * k, LuciNotte.FUOCO)      # più stretto e tenue di quello di un incendio: l'aereo deve restare visibile
-			if p.y < 700.0:
-				l.riflesso(p, 3.2, 1.6 * k, LuciNotte.FUOCO)
+			l.fuoco(p, 3.2, clampf(s.fuoco + 0.3, 0.4, 1.0), p.y < 700.0)
 
 
 func quanti() -> int:

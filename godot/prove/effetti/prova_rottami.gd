@@ -343,14 +343,14 @@ func prova_la_pelle_ferita_e_la_stessa_vernice() -> void:
 	# ciò che vale solo nell'hangar («#ifdef AL_CHIUSO») non riguarda chi vola: là non ci sono ferite
 	vernice = RegEx.create_from_string("(?s)#ifdef AL_CHIUSO\\n.*?#endif\\n").sub(vernice, "", true)
 	var pelle: String = FileAccess.get_file_as_string("res://effetti/danni/pelle.gdshaderinc")
-	for nome: String in ["colore", "orm", "normali", "rilievo", "ruvidita_minima", "nitido"]:
+	for nome: String in ["colore", "orm", "normali", "rilievo", "ruvidita_minima"]:
 		uguale(_uniforme(pelle, nome), _uniforme(vernice, nome), "l'uniforme «%s» è uguale" % nome)
-	for riga: String in ["texture(orm, UV, -nitido).rgb", "ALBEDO = texture(colore, UV, -nitido).rgb;", "ROUGHNESS = max(m.g, ruvidita_minima);", "METALLIC = m.b;", "AO = m.r;", "AO_LIGHT_AFFECT = 0.15;", "FOG = v_aria;", "NORMAL_MAP_DEPTH = rilievo;", "BROWSER_VERTICE(MODEL_NORMAL_MATRIX * NORMAL)", "BROWSER_RIEMPI(rilievo)", "BROWSER_SOLE"]:
+	for riga: String in ["texture(orm, UV).rgb", "ALBEDO = texture(colore, UV).rgb;", "ROUGHNESS = max(m.g, ruvidita_minima);", "METALLIC = m.b;", "AO = m.r;", "AO_LIGHT_AFFECT = 0.15;", "FOG = v_aria;", "NORMAL_MAP_DEPTH = rilievo;", "BROWSER_VERTICE(MODEL_NORMAL_MATRIX * NORMAL)", "BROWSER_RIEMPI(rilievo)", "BROWSER_SOLE"]:
 		verifica(vernice.contains(riga), "la vernice fa ancora «%s»: se no va cambiata anche effetti/danni/pelle.gdshaderinc" % riga)
 	# la «velatura» (schiarire o annerire gli aerei fermi) vale 1 per chi vola: la pelle ferita non ne ha bisogno, se resta così di partenza
 	verifica(vernice.contains("uniform vec3 velatura = vec3(1.0);"), "di partenza la velatura non cambia il colore")
 	var righe: int = vernice.count(";\n") - vernice.count("ALBEDO *= velatura;\n")
-	verifica(righe == 17, "la vernice non ha righe nuove (%d): se servono, vanno anche nella pelle ferita" % righe)
+	verifica(righe == 16, "la vernice non ha righe nuove (%d): se servono, vanno anche nella pelle ferita" % righe)
 	for via: String in ["res://effetti/danni/ferita.gdshader", "res://effetti/rottami/monco.gdshader"]:
 		var testo: String = FileAccess.get_file_as_string(via)
 		verifica(testo.contains("diffuse_burley") and testo.contains("specular_schlick_ggx"), "%s: la stessa luce della vernice" % via)
@@ -359,21 +359,6 @@ func prova_la_pelle_ferita_e_la_stessa_vernice() -> void:
 		var testo: String = FileAccess.get_file_as_string(via)      # colpiti, la cabina e le lancette restano
 		for pezzo: String in ["ABITACOLO_VERTICE", "ABITACOLO_FRAMMENTO(UV)", "ABITACOLO_LUCE_BROWSER", "ABITACOLO_LUCE\n"]:
 			verifica(testo.contains(pezzo), "%s: manca %s" % [via, pezzo.strip_edges()])
-
-
-## l'aereo di chi gioca legge le mappe più fitte (Nitido): colpito deve restare così, la pelle ferita non torna molle
-func prova_la_pelle_ferita_resta_nitida() -> void:
-	var pelle: String = FileAccess.get_file_as_string("res://effetti/danni/pelle.gdshaderinc")
-	verifica(pelle.contains("texture(orm, uv, -nitido)") and pelle.contains("texture(colore, uv, -nitido)"), "la pelle ferita non usa la correzione")
-	for via: String in ["res://effetti/danni/ferita.gdshader", "res://effetti/rottami/monco.gdshader"]:
-		verifica(FileAccess.get_file_as_string(via).contains("texture(normali, UV, -nitido)"), "%s: le normali non usano la correzione" % via)
-	var da := ShaderMaterial.new()
-	da.shader = Nitido.VERNICE
-	da.set_shader_parameter(&"nitido", Nitido.ATOLLO)
-	var a := ShaderMaterial.new()
-	a.shader = load("res://effetti/danni/ferita.gdshader")
-	Rottami.copia_vernice(da, a)
-	uguale(a.get_shader_parameter(&"nitido"), Nitido.ATOLLO, "la correzione passa al materiale ferito")
 
 
 func _uniforme(testo: String, nome: String) -> String:

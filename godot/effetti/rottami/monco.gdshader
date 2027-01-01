@@ -37,7 +37,7 @@ void fragment() {
 	SPECULAR = s.spec;
 	AO = s.ao;
 	AO_LIGHT_AFFECT = 0.15;
-	NORMAL_MAP = texture(normali, UV, -nitido).rgb;
+	NORMAL_MAP = texture(normali, UV).rgb;
 	NORMAL_MAP_DEPTH = s.fn;
 	if (dot(s.piega, s.piega) > 1e-6) { NORMAL = ferita_normale(NORMAL, s.piega, VIEW_MATRIX, MODEL_MATRIX); }
 	ABITACOLO_FRAMMENTO(UV)

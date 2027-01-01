@@ -7,8 +7,6 @@ extends Node
 ## ogni tipo sono passati e, a ogni foto, le chiamate di disegno. Con --mio conta solo ciò che fa il giocatore; con --elenco=TIPO,TIPO
 ## scrive quegli eventi uno per uno. --cosa=ORA --quale=S si ferma al secondo S, qualunque cosa succeda; --poi=PUNTO il pilota finto non
 ## combatte: vola basso verso quel punto della missione; --parte=X,QUOTA,Z il giocatore comincia da un'altra parte (per non aspettare minuti di viaggio).
-## --bagliore=1 accende il bagliore a schermo intero anche dove il profilo lo tiene spento (per vedere come cambia e quanto costa);
-## --ms=N a ogni istante disegna N volte e scrive quanto prende il disegno (media, mediana, 99 su cento).
 ## --ora=21 --livello=2 un'altra ora e un altro tempo (solo la scena: la partita è la stessa); --dentro=CABINA la vista del giocatore.
 
 const MASSIMO_PASSI: int = 60 * 420
@@ -50,12 +48,6 @@ func _ready() -> void:
 	volo.regia.salta()
 	if _opzioni.has("ora") or _opzioni.has("livello"):
 		Mondo.imposta(_opzioni.get("ora", str(Mondo.ora)).to_float(), _opzioni.get("livello", str(Mondo.livello)).to_float(), Mondo.foschia, NAN if _opzioni.has("ora") else Mondo.azimut)
-	if _opzioni.has("bagliore"):
-		var cielo: Cielo = volo.pezzi[&"cielo"] as Cielo
-		var p: ProfiloGrafico = (cielo.get(&"_profilo") as ProfiloGrafico).duplicate() as ProfiloGrafico
-		p.bagliore = _opzioni["bagliore"] == "1"
-		cielo.imposta_profilo(p)
-		cielo.aggiorna()
 	if _opzioni.has("dentro"):
 		volo.regia.metti_vista(Regia.Vista[_opzioni["dentro"]])
 	volo.pezzi[&"interfaccia"].set(&"visible", _opzioni.has("strumenti"))
@@ -106,27 +98,9 @@ func _ready() -> void:
 		print("MISURA %.2f s: chiamate %d, triangoli %d, scoppi vivi %d, traccianti in volo %d, aerei che fumano %d" % [t,
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
 			effetti.scoppi.vivi(), effetti.traccianti.in_volo(), effetti.aerei.quanti()])
-		if _opzioni.has("ms"):
-			_tempi_disegno(t, int(_opzioni["ms"]))
 	var via: String = "%s/%s-%s.jpg" % [_opzioni.get("foto", "/tmp"), _opzioni.get("cosa", "ESPLOSIONE").to_lower() + ("" if _mia else "-gioco"), _opzioni.get("profilo", "high")]
 	print("FOTO ", via, " " if FoglioFoto.salva(foto, via, int(_opzioni.get("colonne", "3")), int(_opzioni.get("larga", "640"))) == OK else " NON SCRITTA")
 	get_tree().quit()
-
-
-# la lettura dell'immagine aspetta che la scheda abbia finito: senza scheda grafica i millisecondi sono alti, vale il confronto
-func _tempi_disegno(t: float, quanti: int) -> void:
-	var ms: PackedFloat32Array = []
-	for i: int in quanti + 3:
-		var t0: int = Time.get_ticks_usec()
-		RenderingServer.force_draw(false)
-		get_viewport().get_texture().get_image()
-		if i >= 3:
-			ms.append((Time.get_ticks_usec() - t0) / 1000.0)
-	ms.sort()
-	var somma: float = 0.0
-	for x: float in ms:
-		somma += x
-	print("DISEGNO %.2f s: media %.2f ms, mediana %.2f ms, 99%% %.2f ms su %d" % [t, somma / ms.size(), ms[ms.size() / 2], ms[int(ms.size() * 0.99)], ms.size()])
 
 
 # la missione chiesta, con i ripieghi e le opzioni della riga di comando

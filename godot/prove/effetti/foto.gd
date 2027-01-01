@@ -9,7 +9,6 @@ extends Node3D
 ##   --giudica           conta i colori: ogni inquadratura con «vede» dice in quale istante ci devono essere fuoco vivo, arancio o fumo scuro
 ##   --prepara           prima fa la preparazione vera del gioco (interfaccia/attesa/preparazione.gd), poi scrive «INIZIA nome» a ogni inquadratura:
 ##                       chi conta gli shader compilati sa se uno nasce in battaglia (strumenti/effetti/prova-browser.mjs)
-##   --bagliore=1          accende il bagliore a schermo intero anche dove il profilo lo tiene spento (per vedere come cambia i colori)
 ##   --crudo             senza la correzione dei colori del cielo: per confrontare due renderer sugli effetti e basta
 ##   --solo=effetti      senza cielo, mare e nuvole (più svelto) --misura    scrive chiamate, triangoli e memoria per ogni istante
 ## Il tempo del mondo lo muove questa scena a passi di 1/60: fra un istante e l'altro non si disegna niente.
@@ -45,9 +44,6 @@ func _ready() -> void:
 		var kv: PackedStringArray = a.trim_prefix("--").split("=", true, 1)
 		_opzioni[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	_profilo = load("res://profili/%s.tres" % _opzioni.get("profilo", "high")) as ProfiloGrafico
-	if _opzioni.has("bagliore"):
-		_profilo = _profilo.duplicate() as ProfiloGrafico
-		_profilo.bagliore = _opzioni["bagliore"] == "1"
 	Mondo.scorre = false
 	ScenaVolo.applica_profilo(get_viewport(), _profilo)
 	get_viewport().use_taa = false      # le immagini singole: l'antialias temporale ricorda quelle prima

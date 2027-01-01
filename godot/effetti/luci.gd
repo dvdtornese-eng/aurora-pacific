@@ -97,7 +97,7 @@ func riflessi(notte: LuciNotte) -> void:
 	for l: Lampo in _lampi:
 		var f: float = _forza(l)
 		if f > 0.01 and l.pos.y < l.luce.omni_range:
-			notte.riflesso(l.pos + Vector3.UP * 4.0, l.luce.omni_range * 0.16, minf(f * 0.05, 0.16), l.luce.light_color)
+			notte.riflesso(l.pos + Vector3.UP * 4.0, l.luce.omni_range * 0.16, minf(f * 0.5, 1.6), l.luce.light_color)
 
 
 func _forza(l: Lampo) -> float:
