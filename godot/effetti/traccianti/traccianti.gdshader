@@ -279,7 +279,7 @@ void fragment() {
 		float lungo = max(1.0 - pow(max(d, 0.0), 2.0), 0.0) * (1.0 - smoothstep(0.93, 1.0, quadro.x));   // piena quasi tutta, sfuma in coda: una linea, non un cono
 		float q = abs(quadro.y) * FASCIA;      // in mezze larghezze: larga uguale da capo a coda (mai un cono), sfuma solo la luce
 		float cuore = 1.0 - smoothstep(0.45, 1.15, q);
-		float alone = exp(-q * q * 0.45) * 0.26 * (1.0 - smoothstep(1.7, FASCIA, q));     // il bagliore disegnato, sottile: nel browser quello vero è spento
+		float alone = exp(-q * q * 0.5) * 0.12;
 		float a = clamp((cuore + alone * (1.0 - cuore)) * lungo * cosa.z, 0.0, 1.0) * 0.55;     // un puntino appena
 		vec3 c = da_foto(mix(LUCE_CODA, LUCE_PUNTA, cuore * smoothstep(0.15, 0.85, quadro.x)));
 		luce = c * a * clamp(tinta.r * 1.5, tinta.g, 0.8);

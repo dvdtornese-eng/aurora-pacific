@@ -583,14 +583,7 @@ void fragment() {
 		float passa = texture(nuvole_ombra, (a_terra - nuvole_ombra_rettangolo.xy) / nuvole_ombra_rettangolo.zw).g;
 		col *= 1.0 - OMBRA_AL_LARGO * (1.0 - passa) * smoothstep(AL_LARGO.x, AL_LARGO.y, dist) * (1.0 - smoothstep(0.55, 0.9, copertura));
 	}
-	// in fondo il mare sfuma del tutto nel colore del cielo: l'orizzonte non ha righe
-	vec4 aria = leggero ? v_aria : aria_coperta(punto, camera, mare_coperto(dist));
-#ifdef NEL_BROWSER
-	// l'aria si mette qui: la gradazione vuole il colore finito, se no fra mare e cielo resterebbe un bordo
-	ALBEDO = al_motore(gradazione(mix(col, aria.rgb, aria.a)));
-	FOG = vec4(0.0);
-#else
 	ALBEDO = al_motore(col);
-	FOG = aria;
-#endif
+	// in fondo il mare sfuma del tutto nel colore del cielo: l'orizzonte non ha righe
+	FOG = leggero ? v_aria : aria_coperta(punto, camera, mare_coperto(dist));
 }
