@@ -13,6 +13,9 @@ const PASSAGGIO: float = 0.08            ## s in cui la scia di prima continua s
 const ALONE_AEREO_M: float = 11.0         ## il chiarore di notte attorno a un aereo in fiamme
 const LONTANO: float = 6000.0            ## oltre, niente sbuffi: resta il nastro
 const CARICO_VAPORE: float = 4.2         ## g a cui il vapore comincia a vedersi
+const PIENA_POTENZA: float = 0.97        ## giri (0..1) da cui il motore è a tutta: lascia il suo filo di fumo caldo
+const SCIA_MOTORE_M: float = 600.0       ## m: oltre, niente filo
+const SCIA_MOTORE_ALTRI: int = 3         ## aerei vicini oltre a chi gioca che lo lasciano (sul telefono nessuno)
 const FUMI: Dictionary[StringName, int] = {&"bianco": 0, &"vapore": 0, &"olio": 1, &"nero": 1}
 
 class Stato:
@@ -126,8 +129,13 @@ func quanti() -> int:
 
 
 func fotogramma() -> void:
+	var altri: int = 0
 	for id: int in viste:
 		_vapore(viste[id])
+		if id == giocatore:
+			_scia_motore(viste[id])
+		elif massimo > 8 and altri < SCIA_MOTORE_ALTRI and _scia_motore(viste[id]):
+			altri += 1
 	for id: int in _perdite:
 		if viste.has(id) and is_instance_valid(viste[id]):
 			var q: Vector4 = _perdite[id]
@@ -262,6 +270,20 @@ func _vapore(v: VistaMezzo) -> void:
 	for i: int in 2:
 		var punta: Vector3 = v.scheda.punto(&"luci", i) if v.scheda != null and v.scheda.punti.has(&"luci") else Vector3((0.5 - i) * v.misure().x, 0.0, 0.3)
 		nastri.punto(a.id * 8 + i, &"condensa", Mondo.in_simulazione(v.global_transform * punta), f, 1.0)
+
+
+# il filo di fumo caldo dei motori a tutta: corto e tenue, uno per collettore (al più quattro). Chi è colpito fuma già per conto suo
+func _scia_motore(v: VistaMezzo) -> bool:
+	var a: Aereo = v.mezzo as Aereo
+	if a == null or not a.vivo or a.giri <= PIENA_POTENZA or a.vel.length_squared() < 900.0 or v.scheda == null or _stati.has(a.id):
+		return false
+	if (a.danni is Danni and (a.danni as Danni).motore_fermo != 0) or (a.id != giocatore and _distanza(a.pos) > SCIA_MOTORE_M):
+		return false
+	var quanti_scarichi: int = mini((v.scheda.punti.get(&"scarichi", []) as Array).size(), 4)
+	for i: int in quanti_scarichi:
+		# i numeri 4..7 dell'aereo: 0 e 1 sono le estremità alari, 2 il fumo, 3 il carburante
+		nastri.punto(a.id * 8 + 4 + i, &"scarico", Mondo.in_simulazione(v.global_transform * (v.scheda.punto(&"scarichi", i) + Vector3(0.0, 0.0, 0.6))))
+	return quanti_scarichi > 0
 
 
 func _distanza(pos: Vector3) -> float:

@@ -48,7 +48,7 @@ const SCHIZZI_FINO_A: Vector2 = Vector2(35.0, 120.0)    ## m di quota: tutti sot
 const SCHIZZI_OGNI: float = 0.07                        ## s fra due schizzi, con quante navi si vuole
 const SCHIZZI_AVANTI: Vector2 = Vector2(45.0, 260.0)    ## m davanti a lui
 const SCHIZZI_DI_LATO: Vector2 = Vector2(9.0, 70.0)     ## m di lato
-const DA_MOSTRARE: Array[StringName] = [&"scie", &"feriti", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce", &"veicoli", &"fari"]
+const DA_MOSTRARE: Array[StringName] = [&"scie", &"feriti", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce", &"veicoli", &"fari", &"scarichi"]
 
 var armi: ArmiViste = ArmiViste.new()
 var scoppi: Scoppi = Scoppi.new()
@@ -69,6 +69,7 @@ var veicoli: VeicoliVisti = VeicoliVisti.new()          ## carri e jeep veri deg
 var viste: Dictionary[int, VistaMezzo] = {}        ## i mezzi in scena: lo stesso dizionario di ScenaVolo
 var _scena: ScenaVolo
 var granate_colorate: bool = false       ## vedi colore_granata
+var _leggero: bool = false
 var _isole: Node
 var _cielo: Node
 var _da_spegnere: Dictionary[int, float] = {}      ## id -> ora del mondo
@@ -116,6 +117,7 @@ func _exit_tree() -> void:
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
+	_leggero = p.leggero()
 	aerei.imposta_profilo(p)
 	scoppi.imposta_profilo(p)
 	traccianti.imposta_profilo(p)
@@ -271,6 +273,13 @@ func mostra(cosa: StringName, dove: Vector3) -> void:
 		&"rovescio": rovesci.mostra(sul_mare)
 		&"gocce": vetro.mostra(self, dove)
 		&"veicoli": veicoli.mostra(dove)
+		&"scarichi":
+			for chi: int in viste:
+				var n: MeshInstance3D = Scarichi.metti(viste[chi])
+				if n != null:
+					viste[chi].visible = true
+					n.visible = true
+					break
 
 
 func fotogramma(_delta: float) -> void:
@@ -290,6 +299,7 @@ func fotogramma(_delta: float) -> void:
 	for chi: int in viste:
 		if not _tipi.has(chi):
 			danni.conosci(_tipo(chi))
+		Scarichi.aggiorna(viste[chi], not _leggero or chi == aerei.giocatore)      # sul telefono solo il proprio
 	danni.fotogramma()
 	_cadono()
 	_fumano_i_pezzi()
