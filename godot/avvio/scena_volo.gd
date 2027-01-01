@@ -72,7 +72,8 @@ static func applica_profilo(vp: Viewport, p: ProfiloGrafico) -> void:
 	# senza scheda grafica (foto nel cloud) il 2x non esiste e si spegne da solo: lì si usa il 4x, sui dispositivi veri non cambia niente
 	# (4 = RenderingDevice.DEVICE_TYPE_CPU: scritto col numero perché nel browser quella classe non esiste e lo script non si compila)
 	var doppio: Viewport.MSAA = Viewport.MSAA_4X if RenderingServer.get_video_adapter_type() == 4 else Viewport.MSAA_2X
-	vp.msaa_3d = doppio if p.antialias == 2 else Viewport.MSAA_DISABLED
+	vp.msaa_3d = doppio if p.antialias == 2 else Viewport.MSAA_4X if p.antialias == 4 else Viewport.MSAA_DISABLED
+	vp.anisotropic_filtering_level = p.anisotropia as Viewport.AnisotropicFiltering
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if p.antialias == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
 	Risoluzione.metti(vp, p, Risoluzione.tetto(p, vp.get_visible_rect().size if vp is not Window else (vp as Window).size))
 
