@@ -40,21 +40,6 @@ func _indice(b: Battaglia, nome: StringName) -> int:
 	return 0
 
 
-func prova_i_mitraglieri_lontani_senza_bersaglio_si_guardano_attorno_di_rado() -> void:
-	var giro: Dictionary = {"tipo": "rotta", "punti": [[0, 3000, -100000]], "poi": "gira"}
-	var b: Battaglia = _apri(_missione([_gruppo("vicini", "b17", "usa", 1, [600, 3000, 0], 0, giro), _gruppo("lontani", "b17", "usa", 1, [0, 3000, 6000], 0, giro)]))
-	b.regole["lontani_di_rado"] = true
-	for a: Aereo in b.aerei:
-		for t: Armi.Torretta in (a.danni as Danni).armamento.torrette:
-			t.attesa = 0.0
-	_passi(b, 1, ComandiVolo.new())
-	var riposi: Array[float] = []
-	for a: Aereo in b.aerei:
-		if not a.giocatore:
-			riposi.append((a.danni as Danni).armamento.torrette[0].attesa)
-	verifica(riposi.size() == 2 and is_equal_approx(riposi[0], 0.1) and is_equal_approx(riposi[1], 0.4), "vicino ogni 0,1 s, lontano ogni 0,4 s: %s" % [riposi])
-
-
 func prova_i_posti_sono_quelli_che_l_aereo_monta() -> void:
 	var b: Battaglia = _b25()
 	_passi(b, 2, ComandiVolo.new())

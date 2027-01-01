@@ -499,9 +499,8 @@ func _cerca(p: Partita, nome: String) -> Array[Mezzo]:
 		if vicina != null:
 			v.append(vicina)
 		return v
-	var cercato: StringName = StringName(nome)        # convertito una volta: farlo per ognuno dei 290 mezzi a terra costava
 	for m: Mezzo in p.altri:
-		if m is Installazione and ((m as Installazione).nome == cercato or (nome == A_TERRA and m.squadra != p.giocatore.squadra)):
+		if m is Installazione and (String((m as Installazione).nome) == nome or (nome == A_TERRA and m.squadra != p.giocatore.squadra)):
 			v.append(m)
 	if v.is_empty() and p.has_method(&"mezzi_di"):
 		v.append_array(p.call(&"mezzi_di", StringName(nome)))

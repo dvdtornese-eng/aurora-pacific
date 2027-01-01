@@ -20,7 +20,7 @@ const COMPAGNI: float = 0.3                   ## i compagni aiutano, ma la missi
 const REGGONO: float = 0.33                   ## fase di prova: quanto male si fa a chi, perduto lui, fa perdere la missione
 const COLPI_BOTTO: float = 1.0
 const NAVE_LONTANA: float = 4500.0            ## m: più in là, in una battaglia con decine di navi e di aerei, chi non si vede si muove a passi più lunghi
-const GRUPPO_LONTANO: float = 3000.0   ## come gli agenti a terra: a quella distanza un aereo è un puntino
+const GRUPPO_LONTANO: float = 5000.0
 const DI_RADO_NAVE: int = 6
 const DI_RADO: int = 3                        ## primo con Compiti.GUARDA e divisore dei 30 passi di chi esce: nessuno sguardo si perde
 const PRIMA_DEL_SALTO: int = 36               ## passi fra l'annuncio di un salto e il salto: il tempo di fare nero (Sipario.SECONDI)
@@ -686,9 +686,8 @@ func passo(c: ComandiVolo) -> void:
 		Gesti.muovi(g, secondi())
 	inseguimento.scansa(self)
 	vicino.passo(self)
-	var occupati: Dictionary = {} if tutti_i_passi else Ondate.ponti_occupati(self)      # una volta per passo, non per ogni nave
 	for n: Nave in navi:
-		if tutti_i_passi or n.pos.distance_squared_to(giocatore.pos) < NAVE_LONTANA * NAVE_LONTANA or occupati.has(n):
+		if tutti_i_passi or n.pos.distance_squared_to(giocatore.pos) < NAVE_LONTANA * NAVE_LONTANA or Ondate.sul_ponte(self, n):
 			Navigazione.passo(self, n, DT)
 		elif (passo_n + n.id) % DI_RADO_NAVE == 0:
 			Navigazione.passo(self, n, DT * DI_RADO_NAVE, DI_RADO_NAVE)
@@ -717,8 +716,7 @@ func passo(c: ComandiVolo) -> void:
 	for a: Aereo in aerei:
 		if a.vivo:
 			armi.spara(a, colpi, _ev, DT, caso)
-			# i mitraglieri senza bersaglio di un aereo lontano si guardano attorno di rado: da lì non si vede la differenza
-			armi.difesa(a, aerei, colpi, _ev, DT, caso, 0.4 if not tutti_i_passi and a.pos.distance_squared_to(giocatore.pos) > GRUPPO_LONTANO * GRUPPO_LONTANO else 0.1)
+			armi.difesa(a, aerei, colpi, _ev, DT, caso)
 	schiera.passo(self, DT)
 	benzina.passo(self, DT)
 	for x: Batteria in batterie:
