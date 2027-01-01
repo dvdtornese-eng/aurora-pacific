@@ -206,7 +206,14 @@ void light() {
 	}
 	// sotto una nuvola passa una parte del sole (il riempimento azzurro sta nell'emissione)
 	float ombra = LIGHT_IS_DIRECTIONAL ? mix(OMBRA_SOLE_MINIMO, 1.0, ombra_nubi) : 1.0;
-	vec3 arriva = (diffusa + attraverso) * ATTENUATION * LIGHT_COLOR / PI * ombra;
+	float al_sole = ATTENUATION;
+#ifdef NEL_BROWSER
+	// ombre vere (solo Ultra): nell'ombra di un aereo alle foglie resta un po' di sole, se no vengono nere. Senza ombre vale 1
+	if (LIGHT_IS_DIRECTIONAL) {
+		al_sole = mix(0.4, 1.0, al_sole);
+	}
+#endif
+	vec3 arriva = (diffusa + attraverso) * al_sole * LIGHT_COLOR / PI * ombra;
 #ifdef NEL_BROWSER
 	SPECULAR_LIGHT += luce_tutta(arriva * ALBEDO, LIGHT, VIEW_MATRIX, v_riempie, v_aria);
 #else
