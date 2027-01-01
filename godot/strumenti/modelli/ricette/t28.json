@@ -655,6 +655,7 @@
   "Alettone_dx": {
    "da": "fusoliera",
    "buchi": 0.6,
+   "ali_oltre": 3.0,
    "tratti": [
     {
      "a": [
