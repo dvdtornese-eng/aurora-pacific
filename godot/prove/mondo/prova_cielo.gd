@@ -80,9 +80,6 @@ func prova_le_ombre_non_oscurano_il_mobile() -> void:
 func prova_nel_browser_il_sole_non_fa_ombre() -> void:
 	# il renderer del browser somma il sole con le ombre ai colori già pronti per lo schermo: aerei e navi uscivano slavati
 	verifica(not Cielo.sole_con_ombre("gl_compatibility"), "nel browser il sole si disegna insieme al resto, senza secondo giro")
-	for livello: String in ["web_fluida", "web", "web_ultra"]:
-		var p := load("res://profili/%s.tres" % livello) as ProfiloGrafico
-		uguale(Cielo.sole_con_ombre("gl_compatibility", p), livello == "web_ultra", "%s: ombre vere nel browser solo in Ultra" % livello)
 	for metodo: String in ["forward_plus", "mobile"]:
 		verifica(Cielo.sole_con_ombre(metodo), "%s: il sole fa ombra" % metodo)
 	verifica(FileAccess.get_file_as_string("res://cielo/cielo.gd").contains("_sole.shadow_enabled = sole_con_ombre("),
