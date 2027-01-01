@@ -197,6 +197,9 @@ func _conduci(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 	it.nota = NOTE[q.fase]
 	# la sua velocità è la crociera di chi gioca, sempre: con TURBO e FRENO chi gioca lo raggiunge o lo lascia passare
 	var vel: float = Inseguimento._crociera(io)
+	# in coda ma fuori tiro spinge un poco, come in una leggera discesa: se no chi vola dritto non lo raggiunge mai nessuno
+	if avanti < 0.0 and stessa > 0.5 and d > float(n["tiro_m"]) * 0.8:
+		vel *= float(n["coda_fretta"])
 	# colpito: scarta subito, qualunque cosa stia facendo, e poi per un poco no (se no non lo si abbatte mai)
 	if p.colpito_da == io.id and p.colpito_a > q.colpito_a:
 		q.colpito_a = p.colpito_a
@@ -303,8 +306,9 @@ func _conduci(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 				_fase(b, q, Fase.VIENE)
 			elif (b.passo_n - q.turno_a) * Battaglia.DT > float(n["turno_ogni_s"][liv]) and _libero(q, liv):
 				_fase(b, q, Fase.ATTACCA)
-	# in coda ma fuori tiro, e più veloce non può andare: ogni tanto una S secca, invece di seguirlo dritto
-	if (q.fase == Fase.ALLARGA or q.fase == Fase.ATTACCA) and avanti < 0.0 and stessa > float(n["allinea_cos"]) and d > float(n["tiro_m"]):
+	# e ogni tanto una S secca, invece di seguirlo dritto
+	if (q.fase == Fase.ALLARGA or q.fase == Fase.ATTACCA) and avanti < 0.0 and stessa > float(n["allinea_cos"]) \
+			and d > float(n["tiro_m" if q.fase == Fase.ATTACCA else "rompe_da_m"]):
 		var s: float = ((b.passo_n + a.id * 97) % 300) * Battaglia.DT / float(n["esse_s"])
 		if s < 2.0:
 			it.dir = _ruota(muso, float(n["esse"]) * (1.0 if s < 1.0 else -1.0))

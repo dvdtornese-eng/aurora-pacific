@@ -168,32 +168,30 @@ func prova_lo_si_insegue_da_vicino() -> void:
 	verifica(urti <= 1, "non tampona chi gioca (%d urti)" % urti)
 
 
-## la campagna lo accende con la sua regola: stessi caccia addosso, senza la regia della Battaglia aperta
-func prova_una_missione_lo_accende_con_la_sua_regola() -> void:
-	for acceso: bool in [false, true]:
+## una partita qualsiasi ha lo stesso duello della Battaglia aperta, anche se la sua missione non lo nomina o prova a spegnerlo
+func prova_una_partita_qualsiasi_ha_lo_stesso_duello() -> void:
+	for regole: Dictionary in [{}, {"duello_ravvicinato": false, "duello_vivo": false}]:
 		var m: Dictionary = Modi.missione(&"dogfight", {"aereo": "f6f", "seme": 1})
 		m["senza_danni"] = true
-		m["regole"] = (m.get("regole", {}) as Dictionary).merged({"duello_ravvicinato": acceso}, true)
+		m["regole"] = (m.get("regole", {}) as Dictionary).merged(regole, true)
 		var b: Battaglia = Battaglia.new()
 		b.prepara(m, 1)
 		for k: int in 60 * 30:
 			b.eventi.clear()
 			b.passo(ComandiVolo.new())
 			b.passo_n += 1
-		verifica(b.infinita == null and b.duello_ravvicinato == acceso, "la regola non accende il duello ravvicinato")
-		verifica(not b.duello_vivo, "nella campagna il duello vivo resta spento: ha i suoi numeri di prima")
-		verifica(b.inseguimento.suoi.is_empty() != acceso, "regola %s: i caccia addosso sono %d" % [acceso, b.inseguimento.suoi.size()])
+		verifica(b.infinita == null and b.duello_vivo and b.duello_ravvicinato, "il duello è acceso")
+		verifica(not b.inseguimento.suoi.is_empty(), "i caccia addosso sono %d" % b.inseguimento.suoi.size())
 
 
-## il duello vivo è della Battaglia aperta; una missione lo chiede con la sua regola, e porta con sé quello ravvicinato
+## il duello vivo porta con sé quello ravvicinato
 func prova_il_duello_vivo_ha_la_sua_regola() -> void:
 	var aperta: Battaglia = _apri(1)
 	verifica(aperta.duello_vivo and aperta.duello_ravvicinato, "nella Battaglia aperta è acceso")
 	var m: Dictionary = Modi.missione(&"dogfight", {"aereo": "f6f", "seme": 1})
-	m["regole"] = (m.get("regole", {}) as Dictionary).merged({"duello_vivo": true}, true)
 	var b: Battaglia = Battaglia.new()
 	b.prepara(m, 1)
-	verifica(b.duello_vivo and b.duello_ravvicinato, "con regole.duello_vivo è acceso")
+	verifica(b.duello_vivo and b.duello_ravvicinato, "e in ogni altra partita")
 	var v: float = VoloArcade.VEL_CROCIERA
 	b.giocatore.tas = v
 	verifica(Inseguimento.passo_per(b, 190.0) < v, "col duello vivo a 190 m il nemico aspetta")

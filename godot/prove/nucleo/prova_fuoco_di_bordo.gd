@@ -23,10 +23,10 @@ func _avanti(b: Battaglia, secondi: float) -> void:
 
 ## solo il fuoco di bordo, con chi gioca fermo a `metri` dalla nave più a est della flotta nemica (verso est, così nessuna è più vicina):
 ## colpi leggeri e scoppi dei pezzi grossi in `secondi`
-func _ritmo(b: Battaglia, metri: float, secondi: float) -> Vector2i:
-	var nave: Nave = null
+func _ritmo(b: Battaglia, metri: float, secondi: float, sopra: StringName = &"") -> Vector2i:
+	var nave: Nave = b.per_nave.get(sopra)
 	for n: Nave in b.navi:
-		if n.vivo and n.squadra != b.giocatore.squadra and n.classe != &"trasporto" and (nave == null or n.pos.x > nave.pos.x):
+		if sopra == &"" and n.vivo and n.squadra != b.giocatore.squadra and n.classe != &"trasporto" and (nave == null or n.pos.x > nave.pos.x):
 			nave = n
 	var prima: Vector2i = Vector2i(b.fuoco_bordo.sparati, b.fuoco_bordo.scoppiati)
 	for i: int in int(secondi / Partita.DT):
@@ -77,10 +77,12 @@ func prova_piu_navi_piu_scoppi() -> void:
 	for x: Batteria in una.batterie:
 		if x.a_bordo == null and not Batteria.MITRAGLIERE.has(x.arma):
 			x.vivo = false
-	var con_tante: int = _ritmo(tante, 900.0, 30.0).y
-	var con_una: int = _ritmo(una, 900.0, 30.0).y
-	verifica(con_una >= 18 and con_una <= 48, "una nave sola: circa uno scoppio al secondo (%d in 30 s)" % con_una)
-	verifica(con_tante >= con_una * 2 and con_tante <= 240, "con più navi almeno il doppio, ma mai un muro (%d contro %d)" % [con_tante, con_una])
+	var chi: StringName = una.per_nave.find_key(grosse[0])
+	var con_tante: int = _ritmo(tante, 900.0, 30.0, chi).y      # accanto alla stessa nave
+	var con_una: int = _ritmo(una, 900.0, 30.0, chi).y
+	# dal 30/12 la contraerea è a cono: fitta già sopra una nave sola, di più in mezzo alla flotta, mai oltre CONO_SCOPPI
+	verifica(con_una >= 60 and con_una <= 200, "una nave sola: fuoco pieno nel suo cono (%d in 30 s)" % con_una)
+	verifica(con_tante >= con_una * 1.2 and con_tante <= 30.0 * FuocoDiBordo.CONO_SCOPPI + 2.0, "con più navi di più, ma mai un muro (%d contro %d)" % [con_tante, con_una])
 
 
 ## Davide, 24/12: «gli scoppi li devo vedere davanti a me». Nascono avanti, di lato alla rotta, mai nel mirino, e qualcuno vicino
