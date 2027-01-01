@@ -1,5 +1,5 @@
 extends Prova
-## Un motore solo per tutte le partite: chi non è in attesa gioca con le stesse regole, qualunque partita sia, e il codice non chiede
+## Un motore solo per tutte le partite: ogni partita gioca con le stesse regole, e il codice non chiede
 ## mai che partita è. Le regole stanno in dati/volo/regole.json (`Regole`).
 
 ## i pezzi che fanno l'esperienza di gioco, e i nomi delle partite che lì non devono comparire
@@ -7,14 +7,8 @@ const MOTORE: Array[String] = ["nucleo", "regia", "comandi", "audio", "effetti",
 const PARTITE: String = "&?\"(dogfight|libera|sopravvivenza|scuola|atollo|bombardieri|op)\""
 
 
-func _unite() -> Dictionary:
-	var tutte: Dictionary = DatiAerei.leggi_json(Regole.FILE).duplicate(true)
-	tutte.erase("in_attesa")
-	return tutte
-
-
-func prova_senza_attesa_ogni_partita_ha_le_stesse_regole() -> void:
-	var tutte: Dictionary = _unite()
+func prova_ogni_partita_ha_le_stesse_regole() -> void:
+	var tutte: Dictionary = DatiAerei.leggi_json(Regole.FILE)
 	var viste: int = 0
 	var partite: Array[Dictionary] = []
 	for id: StringName in Modi.TUTTI:
@@ -23,7 +17,7 @@ func prova_senza_attesa_ogni_partita_ha_le_stesse_regole() -> void:
 		if nome.ends_with(".json"):
 			partite.append(Campagna.missione(StringName(nome.get_basename())))
 	for m: Dictionary in partite:
-		var r: Dictionary = Regole.di(m, tutte)
+		var r: Dictionary = Regole.di(m)
 		viste += 1
 		for k: String in tutte["motore"]:
 			uguale(r[k], tutte["motore"][k], "%s: %s" % [m["id"], k])
@@ -32,27 +26,10 @@ func prova_senza_attesa_ogni_partita_ha_le_stesse_regole() -> void:
 	uguale(viste, 80 + Modi.TUTTI.size(), "tutte le partite")
 
 
-func prova_la_battaglia_aperta_e_le_partite_nuove_non_aspettano() -> void:
-	var motore: Dictionary = DatiAerei.leggi_json(Regole.FILE)["motore"]
-	for m: Dictionary in [Modi.missione(&"atollo", {"aereo": "f6f", "seme": 3}), {"id": "op1-m1", "motore_comune": true, "regole": {"duello_vivo": false}}]:
-		var r: Dictionary = Regole.di(m)
-		for k: String in motore:
-			uguale(r[k], motore[k], "%s: %s" % [m["id"], k])
-
-
-func prova_chi_aspetta_tiene_i_numeri_di_prima() -> void:
-	var c: Dictionary = Regole.di(Campagna.missione(&"op3-m2"))
-	uguale([c["duello_vivo"], c["duello_ravvicinato"], c["resistenza_nuova"], c["limite_bot"], c["limite_bot_ovunque"], c["quota_scoppi_m"], c["tetto_scoppi_m"], c["siluri_difettosi"]],
-		[false, true, true, true, false, 0.0, 0.0, true], "campagna")
-	uguale(Regole.di(Campagna.missione(&"op7-m2"))["duello_ravvicinato"], false, "le regolazioni scritte nella missione, finché aspetta")
-	var d: Dictionary = Regole.di(Modi.missione(&"dogfight", {"aereo": "f6f", "seme": 3}))
-	uguale([d["sensazioni"], d["duello_vivo"], d["resistenza_nuova"], d["benzina"]], [true, false, false, false], "duelli singoli")
-	uguale(Regole.di({})["sensazioni"], false, "le altre")
-
-
 ## una partita sceglie il suo, non il motore
 func prova_una_partita_cambia_solo_cio_che_e_suo() -> void:
-	var r: Dictionary = Regole.di({"motore_comune": true, "regole": {"attaccanti_sul_giocatore_max": 4, "resistenza_nuova": false, "inventata": 1}})
+	var r: Dictionary = Regole.di({"regole": {"attaccanti_sul_giocatore_max": 4, "resistenza_nuova": false, "inventata": 1}})
+	verifica(not (DatiAerei.leggi_json(Regole.FILE) as Dictionary).has("in_attesa"), "nessuno aspetta più")
 	uguale(r["attaccanti_sul_giocatore_max"], 4, "quanti attaccano insieme")
 	uguale(r["resistenza_nuova"], true, "quanto reggono aerei e navi no")
 	verifica(not r.has("inventata"), "e niente regole che nessuno conosce")
@@ -61,7 +38,6 @@ func prova_una_partita_cambia_solo_cio_che_e_suo() -> void:
 ## chi difende una cosa nostra la può perdere; il resto, dai compagni come dai nemici, cade al massimo uno su tre
 func prova_cio_che_si_difende_si_puo_perdere() -> void:
 	var m: Dictionary = Modi.missione(&"sopravvivenza", {"aereo": "f6f", "seme": 3})
-	m["motore_comune"] = true
 	var b: Battaglia = Battaglia.new()
 	b.prepara(m, 3)
 	var nave: Nave = b.per_nave[StringName(ModoSopravvivenza.NAVE)]
@@ -87,3 +63,22 @@ func _guarda(via: String, cerca: RegEx) -> int:
 	for d: String in DirAccess.get_directories_at(via):
 		letti += _guarda(via.path_join(d), cerca)
 	return letti
+
+
+## chi conta gli sganci di chi gioca («bombe finite», «il siluro è andato») ha il carico contato: le bombe non tornano in volo
+func prova_chi_conta_gli_sganci_non_ricarica() -> void:
+	var viste: int = 0
+	for nome: String in DirAccess.get_files_at("res://dati/campagna/missioni"):
+		var id: String = nome.get_basename()
+		var m: Dictionary = Campagna.missione(StringName(id))
+		if String((m["giocatore"] as Dictionary).get("carico", "")) != "" and _conta_gli_sganci(m):
+			viste += 1
+			uguale(float(Regole.di(m)["ricarica_s"]), 0.0, "%s: il carico è contato" % id)
+	verifica(viste >= 20, "missioni col carico contato: %d" % viste)
+
+
+func _conta_gli_sganci(x: Variant) -> bool:
+	if x is Dictionary:
+		var d: Dictionary = x
+		return String(d.get("evento", "")) == "SGANCIO" and String(d.get("chi", "")) == "giocatore" or d.values().any(_conta_gli_sganci)
+	return x is Array and (x as Array).any(_conta_gli_sganci)

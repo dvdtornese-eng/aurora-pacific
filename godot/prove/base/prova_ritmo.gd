@@ -24,7 +24,7 @@ func prova_solo_la_battaglia_aperta_va_a_ritmo_fisso() -> void:
 	var campagna: Battaglia = Battaglia.new()
 	campagna.regole = Regole.di(Campagna.missione(&"op3-m1"))
 	uguale(Ritmo.per(aperta), 30, "la Battaglia aperta")
-	uguale(Ritmo.per(campagna), 0, "la campagna resta libera")
+	uguale(Ritmo.per(campagna), 30, "e la campagna, allo stesso modo")
 	uguale(Ritmo.per(PartitaFinta.new()), 0, "una partita senza regole anche")
 	Ritmo.metti(30)
 	uguale(pagina.chiesto, 30, "lo chiede alla pagina")

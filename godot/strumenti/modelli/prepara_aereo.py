@@ -893,7 +893,8 @@ def isole_a_misura(oggetti, massimo=2.5):
     return len(storte)
 
 
-def stendi(oggetti, margine):
+def stendi(oggetti, margine, densita=None):
+    """densita: per ogni oggetto, quanta texture prende rispetto agli altri (1 = come tutti)"""
     scegli(oggetti)
     bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.mesh.select_all(action='SELECT')
@@ -908,6 +909,8 @@ def stendi(oggetti, margine):
     bpy.ops.uv.average_islands_scale()
     bpy.ops.object.mode_set(mode='OBJECT')
     rimpicciolite = isole_a_misura(oggetti)
+    for o, k in zip(oggetti, densita or []):
+        uv = np.empty(len(o.data.loops) * 2, np.float32); o.data.uv_layers.active.data.foreach_get('uv', uv); o.data.uv_layers.active.data.foreach_set('uv', uv * k)
     bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.uv.pack_islands(margin_method='FRACTION', margin=margine, rotate=True, shape_method='CONCAVE')
     bpy.ops.object.mode_set(mode='OBJECT')
