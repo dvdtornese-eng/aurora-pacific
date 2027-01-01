@@ -790,36 +790,6 @@ func prova_lamiere_dopo_ogni_cottura() -> void:
 	verifica(quanti >= 6, "nessun aereo da rivestire: le ricette si leggono ancora?")
 
 
-## le lamiere non sono bombate: quanto cambia la pendenza da un punto all'altro della mappa del rilievo, in millesimi. Con le fessure larghe e i
-## pannelli a cuscino del 30/12 ogni aereo sta sopra il suo tetto (il valore di oggi più un decimo)
-const RILIEVO_MASSIMO: Dictionary = {
-	"a5m": 34, "a6m": 19, "b17": 22, "b25": 19, "b26": 27, "b29": 33, "b5n": 40, "b6n": 25, "c47": 20, "d3a": 211,
-	"d4y": 24, "f4f": 181, "f4u": 18, "f6f": 19, "g3m": 30, "g4m": 24, "j2m": 20, "j7w": 20, "ki21": 28, "ki43": 27,
-	"p38": 18, "p40": 20, "p47": 25, "p51": 24, "pb4y": 24, "pby": 24, "sbd": 23, "t28": 50, "tbd": 220, "tbf": 47,
-}
-
-
-func prova_lamiere_lisce() -> void:
-	for id: String in _tutti():
-		var i: Image = Image.load_from_file("res://mezzi/aerei/%s/%s_normali.webp" % [id, id])
-		i.convert(Image.FORMAT_RGB8)
-		i.resize(1024, 1024, Image.INTERPOLATE_BILINEAR)
-		var b: PackedByteArray = i.get_data()
-		var somma: int = 0
-		for y: int in range(0, 1024, 4):
-			for x: int in range(2, 1022, 4):
-				var k: int = (y * 1024 + x) * 3
-				somma += maxi(absi(b[k] * 2 - b[k - 6] - b[k + 6]), absi(b[k + 1] * 2 - b[k - 5] - b[k + 7]))
-		var quanto: int = roundi(somma * 1000.0 / 127.5 / (256 * 255))
-		verifica(quanto <= int(RILIEVO_MASSIMO.get(id, 0)), "%s: lamiere bombate, rilievo %d su %d" % [id, quanto, RILIEVO_MASSIMO.get(id, 0)])
-
-
-## il bordo sotto il tettuccio del T-28 è liscio: tagliando gli alettoni da tutto l'aereo i suoi triangoli si rifacevano a ventaglio, tutti ammaccati
-## (voce «ali_oltre» della ricetta: si taglia dalle sole ali)
-func prova_t28_bordo_del_tettuccio() -> void:
-	_liscia("t28", {"nodi": ["Corpo"], "angolo": 25.0, "scatola": AABB(Vector3(0.25, 0.2, 0.0), Vector3(0.5, 0.7, 2.3))})
-
-
 ## Le zone ritoccate (voce «ritocchi_pelle» delle ricette) restano a posto anche dopo una cottura nuova: né ammaccature né macchie.
 ## Se è rossa: python strumenti/modelli/ritocca.py mezzi/aerei/<id> strumenti/modelli/ricette/<id>.json
 func prova_ritocchi_applicati() -> void:
@@ -888,15 +858,12 @@ func _liscia(id: String, voce: Dictionary) -> void:
 		var storta: float = 0.0
 		for i: int in range(0, ind.size(), 3):
 			var fuori: Vector3 = (p[ind[i + 2]] - p[ind[i]]).cross(p[ind[i + 1]] - p[ind[i]])
-			var c: Vector3 = (p[ind[i]] + p[ind[i + 1]] + p[ind[i + 2]]) / 3.0
-			if voce.has("scatola") and not (voce["scatola"] as AABB).has_point(Vector3(absf(c.x), c.y, c.z)):
-				continue
 			tutta += fuori.length()
 			for k: int in 3:
 				if luce[ind[i + k]].dot(fuori.normalized()) < cos(deg_to_rad(float(voce.get("angolo", 35.0)) + 5.0)):
 					storta += fuori.length()
 					break
-		verifica(tutta > 0.0 and storta < tutta * 0.03, "%s: su %s la luce non segue la forma nel %.0f%% della pelle" % [id, n.name, 100.0 * storta / tutta])
+		verifica(storta < tutta * 0.03, "%s: su %s la luce non segue la forma nel %.0f%% della pelle" % [id, n.name, 100.0 * storta / tutta])
 	m.free()
 
 

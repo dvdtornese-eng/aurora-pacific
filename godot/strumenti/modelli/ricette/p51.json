@@ -2226,6 +2226,5 @@
    "nota": "dalla presa sotto l'ogiva si vedeva il cielo attraverso il muso"
   }
  ],
- "normali_piane": 2,
- "rivesti": {"ammorbidisci": {"rilievo": 0.6, "pezze": 0.35, "vernici": ["#b7b9bb", "#a0a6ac", "#4d4a30"]}}
+ "normali_piane": 2
 }
