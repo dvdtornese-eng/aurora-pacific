@@ -25,6 +25,7 @@ torrette.json, per aereo, una voce per postazione (misure in metri nel sistema d
                quasi a picco. Gli ultimi quattro si possono omettere. Si prova con prove/modelli/foto_postazioni.gd
   copia        {"scatole", "perno", "riposo", "da": altro aereo, "scala", "uv": [u,v] punto scuro della texture di arrivo}
   tubi         come copia: la canna vera da mettere dove il modello ha solo un triangolo (vedi tubi())
+  sostegno     [lungo, raggio, braccio]: il tubo che tiene l'arma appesa alla pancia, dal perno in su, e quello dal perno alle canne
   raddrizza    true se nel modello la canna è storta rispetto a «riposo» (vedi raddrizza())
 A parte, «_mirini»: per aereo, le scatole del mirino disegnato nel modello, da togliere (il gioco monta il collimatore).
 """
@@ -391,6 +392,21 @@ def togli_mirini(glb, scatole, scrivi_scheda=True):
     print(f'{Path(glb).stem}: tolti {tolti} pezzi del mirino di prima')
 
 
+def sostegno(voce, braccio=False, lati=8):
+    """il tubo dal perno alla pancia e, con `braccio`, quello dal perno alla coda delle canne (che parte più avanti): otto lati"""
+    lungo, raggio = (voce['sostegno'][2], voce['sostegno'][1]) if braccio else voce['sostegno'][:2]
+    gira = (lambda x, y, z: (x, z, -y)) if braccio else (lambda x, y, z: (x, y, z))
+    pos, nor, idx = [], [], []
+    for i in range(lati):
+        a = 2 * math.pi * i / lati
+        for y in (-raggio, lungo):
+            pos.append(gira(raggio * math.cos(a), y, raggio * math.sin(a)))
+            nor.append(gira(math.cos(a), 0.0, math.sin(a)))
+        b, c = 2 * i, 2 * ((i + 1) % lati)
+        idx += [b, b + 1, c, c, b + 1, c + 1]
+    return [{'materiale': 0, 'idx': idx, 'uv': [tuple(voce['copia']['uv'])] * len(pos), 'pos': pos, 'nor': nor}]
+
+
 def applica(glb, tipo, elenco=False, scrivi_scheda=True):
     """lavora sul .glb dato; torna i nomi delle postazioni in ordine di nodo"""
     tutte = json.loads((QUI / 'torrette.json').read_text())
@@ -454,6 +470,8 @@ def applica(glb, tipo, elenco=False, scrivi_scheda=True):
         for nome, prim in (('ferro', f['ferro']), ('vetro', f['vetro'])):
             if any(p['idx'] for p in prim):
                 figli.append(nuovo({'name': f'Torretta_{n}_{nome}', 'mesh': g.mesh(f'Torretta_{n}_{nome}', porta(prim, perno, DRITTA))}))
+        if 'sostegno' in f['voce']:
+            figli.append(nuovo({'name': f'Torretta_{n}_sostegno', 'mesh': g.mesh(f'Torretta_{n}_sostegno', sostegno(f['voce']))}))
         prim = mesh_copie[n] if n in mesh_copie else porta(f['canne'], f['perno_canne'], f['base'])
         if 'tubi' in f['voce']:
             prim = tubi(prim, f['voce'], tipo, g)
@@ -461,6 +479,8 @@ def applica(glb, tipo, elenco=False, scrivi_scheda=True):
             prim = raddrizza(prim, f['voce']['raddrizza'])
         figli.append(nuovo({'name': f'Canne_{n}', 'mesh': g.mesh(f'Canne_{n}', prim), 'translation': list(meno(f['perno_canne'], perno)),
                             'rotation': quaternione(f['base'])}))
+        if 'sostegno' in f['voce']:
+            g.j['nodes'][figli[-1]]['children'] = [nuovo({'name': f'Torretta_{n}_braccio', 'mesh': g.mesh(f'Torretta_{n}_braccio', sostegno(f['voce'], True))})]
         scena.append(nuovo({'name': f'Torretta_{n}', 'translation': list(perno), 'children': figli}))
     g.scrivi(glb)
     if scrivi_scheda:
