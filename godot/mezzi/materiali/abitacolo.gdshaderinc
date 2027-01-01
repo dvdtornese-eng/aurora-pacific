@@ -54,18 +54,6 @@ vec4 ab_disegno(vec2 uv, vec2 dx, vec2 dy) {
 	return textureGrad(abitacolo_disegno, uv, dx, dy);
 }
 
-// Viti e chiodi: file ogni «fila» metri, una testa di raggio «raggio» ogni «passo», sul piano della faccia (con due assi fissi sulle facce oblique
-// diventavano ovali larghi come bottoni). Torna + sulla testa e - nell'ombra attorno; da lontano, sotto il punto di schermo, svanisce.
-float ab_viti(vec3 p, vec3 n, float passo, float fila, float raggio, float punto) {
-	vec3 a = abs(n);
-	vec2 g = a.x > a.y && a.x > a.z ? p.zy : (a.y > a.z ? p.zx : p.xy);
-	g = (fract(g / vec2(passo, fila)) - 0.5) * vec2(passo, fila);
-	float d = length(g);
-	float testa = smoothstep(raggio + punto, raggio - punto, d);
-	float ombra = smoothstep(raggio * 2.0 + punto, raggio, length(g + vec2(0.0, raggio * 0.4))) * (1.0 - testa);
-	return (testa - ombra) * clamp(raggio / punto - 0.4, 0.0, 1.0);
-}
-
 // La canna vista dal mitragliere: ferro brunito, il filo di luce sopra, il manicotto forato e le ghiere
 float ab_ferro(vec3 normale, inout vec3 col, inout float ruvido, inout float metallo) {
 	vec3 p = v_ab + abitacolo.xyz;
@@ -105,11 +93,10 @@ float ab_cabina(vec3 normale, inout vec3 col, inout float ruvido, inout float me
 	metallo = mix(metallo, 0.75, scrosta);
 	ruvido = mix(ruvido, 0.38, scrosta);
 	vec3 qx = dFdx(q), qy = dFdy(q);
-	float punto = max(length(qx), length(qy)) * 0.5 + 1e-5;       // m: mezzo punto dello schermo
 	if (strumenti > 0.5) {
 		return 0.0;                                               // il cruscotto ha il suo disegno
 	}
-	if (q.y < -0.07 && q.z < -0.42 && q.z > -1.05 && abs(q.x) < (q.z > -0.62 ? 0.22 : 0.3) && (q.y > -0.34 || (n.y > 0.6 && q.y > -0.5))) {
+	if (q.y < -0.07 && q.z < -0.42 && q.z > -1.05 && abs(q.x) < 0.3 && (q.y > -0.34 || (n.y > 0.6 && q.y > -0.5))) {
 		// davanti al pilota: palpebra, culatte, mirino e staffe. Sopra cuoio nero, il resto ferro brunito
 		if (n.y > 0.6) {
 			float cuoio = ab_grana(p * 260.0);
@@ -118,7 +105,8 @@ float ab_cabina(vec3 normale, inout vec3 col, inout float ruvido, inout float me
 			ruvido = 0.55 + 0.3 * cuoio;
 			return 0.03;
 		}
-		float testa = ab_viti(p, n, 0.045, 0.09, 0.0025, punto);
+		vec2 vite = fract(p.xy * 22.0) - 0.5;
+		float testa = smoothstep(0.16, 0.12, length(vite)) * step(0.62, ab_sorte(vec3(floor(p.xy * 22.0), 3.0)));
 		col = vec3(0.095, 0.105, 0.110) * (0.75 + 0.5 * fine) + testa * 0.14 + scrosta * 0.08;
 		metallo = 0.45;
 		ruvido = 0.34 + 0.2 * grosso;
@@ -128,16 +116,18 @@ float ab_cabina(vec3 normale, inout vec3 col, inout float ruvido, inout float me
 	float montante = 0.0;
 	if (abs(q.x) < 0.75 * largo && dot(n, -q) > 0.0) {
 		// visti da dentro sono più scuri; sopra il bordo hanno le loro viti
-		col *= mix(1.0, 0.72, alto);
+		vec3 g = abs(fract(p * 17.0) - 0.5);
+		float vite = smoothstep(0.17, 0.11, length(g.xy)) + smoothstep(0.17, 0.11, length(g.yz));
+		col = col * mix(1.0, 0.72, alto) + clamp(vite, 0.0, 1.0) * 0.07 * smoothstep(-0.2, -0.12, q.y);
 	}
 	// montanti e telai attorno alla testa, di fronte e di costa: la vernice di dentro con le sue viti (non il muso, che guarda in su
 	// sotto gli occhi, né la pelle di fuori, che guarda in là)
-	montante = smoothstep(1.35, 1.2, length(q) / largo) * smoothstep(-0.4, -0.2, dot(n, -normalize(q)))
-		* max(smoothstep(-0.16, 0.0, q.y), smoothstep(-0.42, -0.22, q.y) * smoothstep(0.65, 0.5, abs(n.y)));      // sfuma: un taglio netto faceva una riga sul sedile
-	if (montante > 0.0) {
-		vec3 dentro_col = mix(col, ab_interno * (0.70 + 0.18 * grosso) + scrosta * 0.12, 0.8);
-		col = mix(col, dentro_col * (1.0 + 0.45 * ab_viti(p, n, 0.038, 0.11, 0.0028, punto)), montante);
-		ruvido = mix(ruvido, 0.45 + 0.3 * grosso, montante);
+	if (length(q) < 1.3 * largo && (q.y > -0.05 || (q.y > -0.3 && abs(n.y) < 0.55)) && dot(n, -normalize(q)) > -0.3) {
+		montante = 1.0;
+		vec3 passo = abs(fract(p * 24.0) - 0.5);
+		float testa = smoothstep(0.11, 0.07, length(passo.xz)) + smoothstep(0.11, 0.07, length(passo.xy));
+		col = mix(col, ab_interno * (0.55 + 0.5 * grosso) + scrosta * 0.12, 0.8) + clamp(testa, 0.0, 1.0) * 0.08;
+		ruvido = 0.45 + 0.3 * grosso;
 	}
 	// mensole, sedile e pavimento guardano in su; le fiancate guardano l'asse del pilota (le facce di fuori guardano in là)
 	bool piano = n.y > 0.72 && q.y < -0.3 && abs(q.x) < 0.5 * largo && q.z > -1.05 * largo;
@@ -167,7 +157,9 @@ float ab_cabina(vec3 normale, inout vec3 col, inout float ruvido, inout float me
 		return 0.12;
 	} else if (piano) {
 		// il tunnel dei comandi davanti al sedile
-		col *= 0.55 * (1.0 + 0.6 * ab_viti(p, n, 0.05, 0.12, 0.003, punto));
+		vec2 vite = fract(p.xz * 14.0) - 0.5;
+		float testa = smoothstep(0.12, 0.08, length(vite)) * step(0.5, ab_sorte(vec3(floor(p.xz * 14.0), 7.0)));
+		col = col * 0.55 + testa * 0.12;
 		ruvido = 0.45;
 	} else if (abs(n.x) > 0.3 && n.x * q.x < 0.0) {
 		float v = clamp((-q.y - 0.22) / 0.8, 0.004, 0.996);
@@ -176,7 +168,12 @@ float ab_cabina(vec3 normale, inout vec3 col, inout float ruvido, inout float me
 		d.a *= smoothstep(0.3, 0.55, abs(n.x)) * (1.0 - alto);
 	} else {
 		// paratie davanti e dietro: lamiera con le file di rivetti
-		col *= 1.0 + 0.5 * ab_viti(p, n, 0.038, 0.11, 0.0028, punto) * (1.0 - montante);
+		vec2 g = fract(vec2(p.x * 9.0, p.y * 30.0)) - 0.5;
+		float fila = step(0.8, ab_grana(vec3(0.0, floor(p.y * 30.0) * 7.31, 0.5)));
+		float punto = smoothstep(0.2, 0.12, length(g * vec2(0.55, 1.0))) * fila;
+		float ombra_punto = smoothstep(0.24, 0.14, length((g + vec2(0.0, 0.14)) * vec2(0.55, 1.0))) * fila;
+		col *= 1.0 - 0.45 * ombra_punto;
+		col += punto * 0.05;
 	}
 	float a = d.a * vano;
 	col = mix(col, d.rgb, a);
@@ -186,7 +183,7 @@ float ab_cabina(vec3 normale, inout vec3 col, inout float ruvido, inout float me
 	// in fondo alla vasca arriva meno luce
 	float fondo = mix(0.42, 1.0, smoothstep(-1.15, -0.3, q.y));
 	occlusione *= mix(1.0, fondo, vano);
-	return max(mix(0.03, 0.2 * fondo, vano * (piano ? 1.0 : 1.0 - alto)), 0.28 * montante);
+	return mix(0.03, 0.2 * fondo, vano * (piano ? 1.0 : 1.0 - alto));
 }
 
 // ---- gli strumenti che si muovono ----

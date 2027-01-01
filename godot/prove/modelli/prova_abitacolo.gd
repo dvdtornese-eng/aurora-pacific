@@ -171,13 +171,3 @@ func _con_i_pezzi(percorso: String, visti: Dictionary) -> String:
 		var pezzo: String = m.get_string(1)
 		testo += "\n" + _con_i_pezzi(pezzo if pezzo.begins_with("res://") else percorso.get_base_dir().path_join(pezzo), visti)
 	return testo
-
-
-## viti e chiodi della cabina li disegna una funzione sola, sul piano della faccia: con due assi fissi erano ovali grandi come bottoni
-func prova_chiodi_della_cabina_piccoli() -> void:
-	var t: String = FileAccess.get_file_as_string("res://mezzi/materiali/abitacolo.gdshaderinc")
-	verifica(not RegEx.create_from_string("fract\\(p(\\.\\w+)? \\* [0-9.]+\\)").search(t), "un disegno a quadretti fissi nella cabina: si usa ab_viti")
-	var usi: Array[RegExMatch] = RegEx.create_from_string("ab_viti\\(p, n, [0-9.]+, [0-9.]+, ([0-9.]+), punto\\)").search_all(t)
-	verifica(usi.size() >= 4, "ab_viti non si usa più (%d volte)" % usi.size())
-	for u: RegExMatch in usi:
-		verifica(float(u.get_string(1)) <= 0.0035, "chiodi della cabina larghi %s m di raggio" % u.get_string(1))

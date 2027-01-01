@@ -841,7 +841,7 @@ def usura(col, orm, alto, p, n, u):
         for s in ((1, -1) if f['da'][0] else (1,)):
             z = p[..., 2] - f['da'][2]; t = np.clip(z / f['lungo'], 0, 1); largo = f['largo'] * (.35 + .65 * t)
             dist = np.hypot(p[..., 0] - f['da'][0] * s, p[..., 1] - f['da'][1] - f.get('scende', 0) * t)
-            k = np.exp(-(dist / largo) ** 2) * np.clip((z + .15) / .45, 0, 1) ** 1.5 * (1 - t) ** .8 * (.55 + .45 * corre)
+            k = np.exp(-(dist / largo) ** 2) * (z > -.02) * (1 - t) ** .8 * (.55 + .45 * corre)
             if 'su' in f:
                 k = k * L._dove({'su': f['su']}, p, n)
             col *= (1 - f.get('forza', .75) * np.clip(k * 1.3, 0, 1))[..., None]; orm[..., 1] += .25 * k
