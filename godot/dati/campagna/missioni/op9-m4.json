@@ -19,7 +19,7 @@
   "fumi": [{"pos": [-546, -2008], "tipo": "fumogeno", "brucia": "nero"}]
  },
  "area": {"centro": [1197, -3289], "raggio_m": 13000, "tetto_m": 3500, "richiamo": "op9-m4.radio.torna"},
- "regole": {"attaccanti_sul_giocatore_max": 2},
+ "regole": {"ricarica_s": 0, "attaccanti_sul_giocatore_max": 2},
  "punti": {"via_capo": [-40, 120, -10124], "via_due": [4104, 60, -8935], "larga": [1658, 150, -2802], "fuori_sin": [7605, 90, -2766], "fuori_des": [-2270, 90, -7211]},
  "giocatore": {"tipo": "tbf", "parte": "usa", "ruolo": "silurante", "carico": "siluro_mk13", "pos": [617, 210, -467], "rotta": 31, "velocita": 84, "manetta": 0.85},
  "gruppi": [
