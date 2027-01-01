@@ -54,6 +54,6 @@ void fragment() {
 	float massa = 0.45 + 0.75 * onda(x * 5.0 + seme + tempo_mondo * 0.03) * (0.6 + 0.4 * onda(v * 2.5 - tempo_mondo * 0.09 + x * 3.0));
 	float bordo = smoothstep(1.0, 0.20, abs(u) / larghezza(v)) * smoothstep(0.0, 0.03, v) * (1.0 - smoothstep(0.50, 1.0, v));
 	float a = massa * (0.80 + 0.50 * fili * (0.5 + scende)) * bordo * va;
-	ALBEDO = al_motore(vtinta * (0.92 + 0.16 * fili * scende));
+	ALBEDO = al_motore(gradazione(vtinta * (0.92 + 0.16 * fili * scende)));
 	ALPHA = clamp(a * 0.88, 0.0, 0.85);
 }

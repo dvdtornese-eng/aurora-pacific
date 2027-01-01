@@ -384,7 +384,7 @@ void fragment() {
 	float davanti = alfa * 0.5 * misure.w;
 	alfa = misure.z > 0.5 ? davanti : (alfa - davanti) / max(1.0 - davanti, 0.004);
 #ifdef NEL_BROWSER
-	ALBEDO = al_motore(col);
+	ALBEDO = al_motore(gradazione(col));
 #else
 	ALBEDO = col * alfa;
 #endif

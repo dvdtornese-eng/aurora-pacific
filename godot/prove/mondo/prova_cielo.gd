@@ -390,6 +390,18 @@ func prova_i_colori_sono_gli_stessi_nel_browser() -> void:
 	verifica(visti >= 9, "shader del mondo controllati: %d" % visti)
 
 
+## La gradazione sta nei materiali e solo nel browser (altrove c'è già la LUT: due volte no). Cielo, mare, nuvole e tutto ciò che
+## il sole illumina passano dalla stessa funzione, se no all'orizzonte resterebbe un bordo
+func prova_la_gradazione_e_una_sola_e_solo_nel_browser() -> void:
+	var aria: String = FileAccess.get_file_as_string("res://comune/aria.gdshaderinc")
+	var corpo: String = aria.get_slice("vec3 gradazione(vec3 c) {", 1).get_slice("\n}", 0)
+	verifica(corpo.strip_edges().begins_with("#ifdef NEL_BROWSER") and corpo.strip_edges().ends_with("return c;") and not corpo.contains("texture"),
+			"gradazione() fuori dal browser lascia il colore com'è e non legge texture")
+	verifica(aria.contains("return sole ? gradazione("), "ciò che il sole illumina (luce_tutta) è gradato")
+	for file: String in ["cielo/cielo.gdshader", "oceano/mare.gdshader", "nuvole/sagome/sagoma.gdshader", "nuvole/sagome/velo.gdshader"]:
+		verifica(FileAccess.get_file_as_string("res://" + file).contains("gradazione("), file + " passa da gradazione()")
+
+
 ## i due byte nei canali R e G devono dare la stessa quota della mappa a 16 bit
 func prova_le_quote_nel_browser_sono_esatte() -> void:
 	var valori: Array[int] = [0, 1, 255, 256, 4660, 40000, 65279, 65535]
