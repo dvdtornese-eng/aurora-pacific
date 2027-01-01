@@ -50,7 +50,6 @@ func prova_il_gregario_decide_una_volta() -> void:
 ## chi è rimasto lontano ritrova il suo capo, non l'amico più vicino
 func prova_ritrova_il_capo() -> void:
 	var b: Battaglia = _apri(_missione([_gruppo("g", "a6m", "giappone", 4, [0, 1500, -9000], 0, {"tipo": "libero"}, {"esperienza": "veterano"})]), 3)
-	_senza_duello(b)
 	var m: Array[Aereo] = b.gruppi[&"g"].membri
 	for i: int in [1, 2, 3]:
 		m[i].metti(Vector3(2200.0, 1500.0, -9000.0 + 200.0 * i), Vector3.RIGHT, 95.0)

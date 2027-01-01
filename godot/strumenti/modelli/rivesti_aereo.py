@@ -424,7 +424,7 @@ def smussa(nor, m, resta, largo_px, chiodi=None):
 
 def ammorbidisci(q, m, col, ruv, met, nor):
     """per gli aerei con la pelle dell'originale: giunti e chiodi restano ma bassi, le lamiere di tono diverso si avvicinano fra loro"""
-    for k in q.get('vernici', []) if q.get('pezze', 1) < 1 else []:      # a 1 i colori non si toccano: il fumo resta sfumato. Lineari, non srgb; solo i punti di quella tinta, e sempre meno quanto più se ne allontanano
+    for k in q.get('vernici', []):                # lineari, non srgb; solo i punti di quella tinta, e sempre meno quanto più se ne allontanano
         k = B.srgb(k)
         g = col.max(-1)
         d = np.abs(col / np.maximum(g, 1e-4)[..., None] - k / k.max()).max(-1)

@@ -8,7 +8,6 @@ func _duello(acceso: bool, seme: int = 1) -> Battaglia:
 	var b: Battaglia = _apri(_missione([_gruppo("preda", "a6m", "giappone", 1, [0, 3000, -300], 0, {"tipo": "attacca", "gruppi": ["giocatore"]})]), seme)
 	b.inseguimento.accesa = acceso
 	b.mischia.accesa = false
-	_senza_duello(b)      # qui si prova il passo di chi non è ancora nel duello; il duello è in prova_duello_vicino
 	return b
 
 

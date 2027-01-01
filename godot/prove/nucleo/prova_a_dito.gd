@@ -142,7 +142,7 @@ func prova_si_insegue() -> void:
 	verifica(spari > 60, "e l'automatico spara da sé (%d colpi)" % spari)
 
 
-func prova_il_turbo_resta_suo() -> void:
+func prova_col_turbo_non_lo_si_passa() -> void:
 	var b: Battaglia = _apri(_missione([_gruppo("lepre", "b5n", "giappone", 1, [0, 3000, -200], 0, {"tipo": "rotta", "punti": [[0, 3000, -30000]]}, {"velocita": 80, "ruolo": "bombardiere"})]))
 	var a: Aereo = b.primo_di(&"lepre")
 	var c: ComandiVolo = ComandiVolo.new()
@@ -155,7 +155,7 @@ func prova_il_turbo_resta_suo() -> void:
 		a.metti(Vector3(0, 3000, -200 - 80.0 * b.passo_n / 60.0), Vector3(0, 0, -1), 80.0)
 		if b.giocatore.pos.distance_to(a.pos) < 150.0:
 			piu = maxf(piu, b.giocatore.vel.length() - 80.0)
-	verifica(piu > 30.0, "TURBO spinge tutto anche vicino a chi si insegue: la velocità la decide chi gioca (%.0f m/s in più di lui)" % piu)
+	verifica(piu < 26.0, "vicino a chi si insegue TURBO dà al massimo una spinta (%.0f m/s in più di lui)" % piu)
 
 
 func prova_la_presa_sceglie_bene() -> void:
@@ -198,8 +198,8 @@ func _quanto_regge(tipo: String, ruolo: String, difficolta: String, seme: int, m
 ## op1-m4, 22/12: con la presa un bombardiere cadeva prima di averlo inseguito.
 ## 23/12, Davide: «bastano 2 o 3 colpi», prima ancora non cadevano mai: la via di mezzo sta fra questi limiti
 func prova_un_bombardiere_non_cade_subito() -> void:
-	for d: String in ["medio", "difficile"]:                  # il caccia sotto tiro scarta: 7 s in medio e 9 in difficile (1/1/2027), prima 3,5
-		for x: Array in [["g4m", "bombardiere", 3.0, 7.0], ["a6m", "caccia", 2.5, 10.0]]:
+	for d: String in ["medio", "difficile"]:                  # misurati circa 3,5 s il bombardiere e 3,5 s il caccia
+		for x: Array in [["g4m", "bombardiere", 3.0, 7.0], ["a6m", "caccia", 2.5, 6.0]]:
 			var t: float = 0.0
 			var vero: float = 0.0
 			for seme: int in [1, 2, 3]:

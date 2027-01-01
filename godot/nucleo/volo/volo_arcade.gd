@@ -464,9 +464,7 @@ func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> vo
 
 	# le velocità angolari vere inseguono quelle chieste
 	wr = _segue(wr, rollio, dt)
-	# tirando per uscire da una discesa risponde pronto come senza la massa in più: vicino a terra il ritardo vorrebbe dire non uscirne
-	var esce: bool = acrobazie != null and manovra == 0 and sy > 0.3 and fy < 0.0
-	wp = wp + (beccheggio - wp) * minf(1.0, maxf(_avvio, AVVIO) * dt) if esce else _segue(wp, beccheggio, dt)
+	wp = _segue(wp, beccheggio, dt)
 	wy = _segue(wy, rotta, dt)
 	if manovra != 0:
 		if manovra < Acrobazie.BOTTE:
@@ -553,7 +551,7 @@ func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> vo
 	if accelera_max < INF:
 		vel = minf(vel, vel_prima + accelera_max * dt)
 	# la traiettoria segue il muso con un filo di ritardo
-	var ad: float = minf(1.0, (maxf(_aderenza, ADERENZA) if esce else _aderenza) * dt)
+	var ad: float = minf(1.0, _aderenza * dt)
 	dx += (tx - dx) * ad
 	dy += (ty - dy) * ad
 	dz += (tz - dz) * ad

@@ -115,10 +115,10 @@ func prova_la_barra_o_il_turbo_riprendono_l_aereo() -> void:
 		verifica(not b.secondo.chiesto and b.secondo.fase == Secondo.Fase.VOLO, "%s: l'aereo torna a chi gioca" % ("BOOST" if turbo else "barra decisa"))
 
 
-func prova_valgono_in_ogni_partita() -> void:
+func prova_le_altre_partite_non_cambiano() -> void:
 	verifica(_aperta().comandi_facili, "accesa nella Battaglia aperta")
-	verifica(_apri(Campagna.missione(&"op3-m2")).comandi_facili, "accesi nella campagna")
-	verifica(_apri(Modi.missione(&"dogfight", {"aereo": "f6f", "seme": 3})).comandi_facili, "accesi nei duelli singoli")
+	verifica(not _apri(Campagna.missione(&"op3-m2")).comandi_facili, "spenta nella campagna")
+	verifica(not _apri(Modi.missione(&"dogfight", {"aereo": "f6f", "seme": 3})).comandi_facili, "spenta nei duelli singoli")
 
 
 ## senza il tasto FIRE nessun bersaglio a terra deve restare fuori dallo sparo automatico

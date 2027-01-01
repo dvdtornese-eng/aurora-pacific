@@ -10,7 +10,20 @@ const FILE: String = "res://dati/volo/regole.json"
 static func di(dati: Dictionary, tutte: Dictionary = DatiAerei.leggi_json(FILE)) -> Dictionary:
 	var sue: Dictionary = dati.get("regole", {})
 	var r: Dictionary = (tutte["motore"] as Dictionary).merged(tutte["partita"])
+	var attesa: Dictionary = _attesa(dati, tutte.get("in_attesa", {}))
+	if not attesa.is_empty():
+		return r.merged(attesa, true).merged(sue, true)
 	for k: String in tutte["partita"]:
 		r[k] = sue.get(k, r[k])
 	return r
 
+
+## i numeri di prima, per chi non è ancora passato al motore comune: vince il nome più preciso
+static func _attesa(dati: Dictionary, gruppi: Dictionary) -> Dictionary:
+	if dati.get("motore_comune", false):
+		return {}
+	var nome: String = str(dati.get("id", ""))
+	for k: String in gruppi:
+		if k != "*" and nome.begins_with(k):
+			return gruppi[k]
+	return gruppi.get("*", {})
