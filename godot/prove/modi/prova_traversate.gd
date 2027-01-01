@@ -35,7 +35,7 @@ func prova_la_prima_si_vede_entro_un_minuto() -> void:
 		_avanti(b)
 		var g: GruppoMissione = b.gruppi[v[1]]
 		uguale(g.squadra, v[2], "la prima è dei nemici")
-		verifica(g.vivi() >= 11 and g.vivi() <= 14, "metà delle grandi ondate di prima (%d)" % g.vivi())
+		verifica(g.vivi() >= 20 and g.vivi() <= 30, "da venti a trenta (%d)" % g.vivi())
 		uguale(b.infinita.in_aria(b), b.aerei.filter(func(a: Aereo) -> bool: return a.vivo and not a.modello is Rullaggio).size() - g.vivi(), "non tolgono il posto ai caccia")
 		var vicini: float = INF
 		var larga: float = 0.0
@@ -71,7 +71,7 @@ func prova_poi_una_ogni_cinque_minuti() -> void:
 	while b.secondi() < 6.0:
 		_avanti(b)
 	var g: GruppoMissione = b.gruppi[&"grandi_usa"]
-	verifica(g.in_volo and g.vivi() >= 7 and g.vivi() <= 8, "ed è dell'altra parte, in otto se il dispositivo rallenta (%d)" % g.vivi())
+	verifica(g.in_volo and g.vivi() >= 14 and g.vivi() <= 16, "ed è dell'altra parte, in sedici se il dispositivo rallenta (%d)" % g.vivi())
 	vicino(Compiti.piano(b.primo_di(g.nome).pos, b._centro), b._raggio * Ondate.BORDO, 500.0, "compare al bordo")
 	verifica(Riserve.fuori_vista(b, b.primo_di(g.nome).pos, Riserve.LONTANO_ARIA), "dove chi gioca non la vede comparire")
 	# arrivata in fondo sparisce tutta
