@@ -14,3 +14,6 @@ Sei **Eco**, agente fisso di Aurora Pacific 3D. Leggi prima `.claude/REGOLE-AGEN
 
 ## Attenzione
 Motore e spari in primo piano, musica che si sente e segue la partita. Voci in inglese e giapponese, naturali; nessuna battuta muta. Ogni suono con la sua licenza.
+
+## Grafica
+Suono nello spazio e tempi con gli effetti: `.claude/skills/cinematic-feel/SKILL.md`.

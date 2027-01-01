@@ -23,6 +23,10 @@ uniform float lustro : hint_range(0.0, 2.0) = 1.0;
 const vec3 BROWSER_CIELO = vec3(3.0, 2.7, 2.1);
 const float BROWSER_BASSO = 0.42;                        // col sole basso i tre punti cadono dove il cielo è più chiaro della media
 const vec3 BROWSER_MARE = vec3(0.70, 0.85, 0.75);       // la luce che torna su dal mare: più di cielo.gdshader, che Godot sfuma col cielo
+// il cielo che si specchia LARGO sulla vernice opaca vista di taglio: stacca l'aereo dal mare. Mai un lampo stretto: dipende
+// solo da come si guarda la superficie, non dal sole. Sulle navi e sui mezzi (lustro 0) la metà, o i ponti si lavano
+const float BORDO_CIELO = 0.26;
+const float DORSO_CIELO = 0.032;       // e un velo sulle superfici che guardano in su
 const float BROWSER_AO_SOLE = 0.15;    // quanto l'occlusione cotta scurisce anche il sole (come AO_LIGHT_AFFECT)
 
 // lo specchio del sole su un aereo: col sole basso davanti faceva bianche le ali intere. Si piega verso un tetto (luce lineare)
@@ -105,7 +109,11 @@ vec4 browser_riempi(vec3 colore_vero, float ao, float ruvido, float metallo, vec
 	// il rilievo della texture sposta la normale: più in su prende più cielo, più in giù più mare
 	vec3 diffusa = max(cielo_qui.rgb + (cielo_su - cielo_giu) * 0.5 * (dot(n, su) - cielo_qui.a), vec3(0.0));
 	vec3 riflessa = mix(cielo_giu, cielo_su, smoothstep(-0.7 - ruvido * 0.5, 0.2 + ruvido * 0.5, dot(reflect(-verso, n), su)));
-	return vec4((colore_vero * (1.0 - metallo) * diffusa + specchio * riflessa) * ao, ao);
+	float alto = dot(n, su);
+	float taglio = 1.0 - clamp(dot(n, verso), 0.0, 1.0);
+	vec3 velo = mix(cielo_giu, cielo_su, smoothstep(-0.5, 0.6, alto)) * (BORDO_CIELO * taglio * taglio * sqrt(taglio) + DORSO_CIELO * max(alto, 0.0));
+	velo *= (1.0 - metallo) * mix(0.5, 1.0, min(lustro, 1.0));
+	return vec4((colore_vero * (1.0 - metallo) * diffusa + specchio * riflessa + velo) * ao, ao);
 }
 
 // diffusa di Burley e riflesso GGX, gli stessi conti di Godot

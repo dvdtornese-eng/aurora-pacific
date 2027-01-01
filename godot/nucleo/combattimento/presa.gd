@@ -16,6 +16,7 @@ const A_DITO: float = 1.7
 const SPARA_DA: float = 860.0          ## m (750 fino al 25/12, Davide: gittata un poco più lunga)
 const SPARA_A_TERRA: float = 900.0     ## m: navi e bersagli a terra
 const STRETTO: float = 0.045           ## rad: a terra il muso deve essere più preciso
+const ALA: float = 6.0                 ## m: un aereo sulle ruote è largo almeno così
 const RAFFICA: int = 16                ## passi: una volta cominciata, la raffica dura almeno così
 const SFUMA: float = 0.4               ## parte del cerchio in cui l'aiuto è pieno; da lì al bordo si spegne piano, senza scatti
 
@@ -87,7 +88,7 @@ static func _fuori(muso: Vector3, lui: Vector3, tiro: Vector3) -> float:
 
 
 ## se lo sparo automatico deve premere il grilletto adesso: un nemico nel cerchio e a tiro, o il muso su una nave o un bersaglio a terra
-func spara(b: Partita, a_terra: Array[Mezzo]) -> bool:
+func spara(b: Partita, a_terra: Array[Mezzo], senza_tasto: bool = false) -> bool:
 	var io: Aereo = b.giocatore
 	if not io.vivo or io.a_terra:
 		_spara_fino = -1
@@ -104,6 +105,22 @@ func spara(b: Partita, a_terra: Array[Mezzo]) -> bool:
 			if d < SPARA_A_TERRA and r.dot(muso) > 0.0 and (r - muso * r.dot(muso)).length() < maxf(largo, d * STRETTO * 0.5):
 				si = true
 				break
+	if not si and senza_tasto:
+		si = _il_resto(b, io, io.avanti())
 	if si:
 		_spara_fino = b.passo_n + RAFFICA
 	return b.passo_n < _spara_fino
+
+
+## dove il tasto FIRE non c'è niente deve restare fuori: gli aerei nemici sulle ruote, e una nave mirata a prua o a poppa
+static func _il_resto(b: Partita, io: Aereo, muso: Vector3) -> bool:
+	for a: Aereo in b.aerei:
+		if a.vivo and a.a_terra and a.squadra != io.squadra:
+			var r: Vector3 = a.pos - io.pos
+			var d: float = r.length()
+			if d < SPARA_A_TERRA and r.dot(muso) > 0.0 and (r - muso * r.dot(muso)).length() < maxf(ALA, d * STRETTO * 0.5):
+				return true
+	for n: Nave in b.navi:
+		if n.vivo and n.squadra != io.squadra and n.nel_mirino(io.pos, io.pos + muso * SPARA_A_TERRA):
+			return true
+	return false

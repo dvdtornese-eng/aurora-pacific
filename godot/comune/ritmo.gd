@@ -15,6 +15,11 @@ static var _quanti: int = 0
 static var _lenti: int = 0
 
 
+## vero sempre sul telefono, altrove solo se il dispositivo non regge: le grandi formazioni arrivano ridotte
+static func formazioni_ridotte() -> bool:
+	return fatica or Pacchetti.sul_telefono
+
+
 ## quello voluto per una partita. Senza nomi di classe della battaglia: questo si legge all'apertura del gioco (prova_attesa)
 static func per(p: Partita) -> int:
 	var regole: Variant = p.get(&"regole")
@@ -25,6 +30,15 @@ static func metti(voluti: int) -> void:
 	var pagina: Object = Pacchetti.fonte
 	var puo: bool = pagina != null and (pagina is JavaScriptObject or pagina.has_method(&"ritmo"))
 	fps = int(pagina.call(&"ritmo", voluti)) if puo else 0
+	if puo:
+		Engine.max_physics_steps_per_frame = passi_massimi(fps)
+
+
+## quando il calcolo della battaglia non ce la fa, Godot recupera più passi nello stesso fotogramma, che diventa ancora più
+## lungo: con quattro ogni immagine restava ferma un decimo di secondo. Al più un passo di recupero, e il gioco rallenta
+## invece di andare a scatti. La partita non cambia: i passi sono gli stessi, solo meno fitti
+static func passi_massimi(a_ritmo: int) -> int:
+	return 60 / a_ritmo + 1 if a_ritmo > 0 else 2
 
 
 ## ogni quanti fotogrammi, per chi a sessanta al secondo lavora uno ogni `a_sessanta`

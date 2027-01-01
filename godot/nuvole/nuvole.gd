@@ -12,6 +12,7 @@ const RISORSE := "res://nuvole/risorse/"
 ## qualunque sia lo schermo. Su un Mac Retina la metà dei pixel era un milione e trecentomila, e costava 29 ms
 const PUNTI_PER_PASSO := 9300
 const OMBRA_LATO := 256             # un periodo di 32 km: 125 m a punto
+const OMBRA_AL_LARGO_DA := 520.0    # al largo si segna solo l'ombra delle nuvole da questo raggio in su
 
 ## le nuvole messe a mano per la vecchia isola di prova
 @export var scenografia: bool = false
@@ -208,9 +209,14 @@ func _disegna_ombra() -> Image:
 	var spessore := PackedFloat32Array()
 	spessore.resize(OMBRA_LATO * OMBRA_LATO)
 	spessore.fill(meteo.strato * 2.2)
-	# senza nuvole sopra, niente chiazze d'ombra a terra: resta solo quella uniforme del cielo coperto
-	for n: Dictionary in (meteo.nuvole if MappaNuvole.sgombro() == 0.0 else []):
+	# senza nuvole sopra, niente chiazze d'ombra a terra (rosso): resta solo quella uniforme del cielo coperto. Le nuvole al
+	# largo però l'ombra sul mare ce l'hanno: sta nel verde, e la legge solo il mare oltre il raggio sgombro (mare.gdshader)
+	var al_largo: bool = MappaNuvole.sgombro() > 0.0
+	var lontano := spessore.duplicate()
+	for n: Dictionary in meteo.nuvole:
 		var r: float = n["raggio"]
+		if al_largo and r < OMBRA_AL_LARGO_DA:
+			continue
 		var c: Vector2 = (n["centro"] as Vector2) - verso * (MappaNuvole.BASE + float(n["alta"]) * 0.35)
 		var impronta: Array = meteo.forme[int(n["forma"])]["impronta"]
 		var specchio: float = n["specchio"]
@@ -236,15 +242,18 @@ func _disegna_ombra() -> Image:
 				if (r0 | r1) & due == 0:
 					continue
 				var quanti: int = int(r0 & colonne[k] != 0) + int(r0 & colonne[k + 1] != 0) + int(r1 & colonne[k] != 0) + int(r1 & colonne[k + 1] != 0)
-				spessore[riga + posmod(x0 + (k >> 1), OMBRA_LATO)] += forza * quanti / 4.0
+				lontano[riga + posmod(x0 + (k >> 1), OMBRA_LATO)] += forza * quanti / 4.0
+	if not al_largo:
+		spessore = lontano
 	var out := PackedByteArray()
-	out.resize(OMBRA_LATO * OMBRA_LATO)
-	for i: int in out.size():
-		out[i] = int(255.0 * (0.12 + 0.88 * exp(-spessore[i])))
-	var uno := Image.create_from_data(OMBRA_LATO, OMBRA_LATO, false, Image.FORMAT_L8, out)
+	out.resize(OMBRA_LATO * OMBRA_LATO * 2)
+	for i: int in OMBRA_LATO * OMBRA_LATO:
+		out[i * 2] = int(255.0 * (0.12 + 0.88 * exp(-spessore[i])))
+		out[i * 2 + 1] = int(255.0 * (0.12 + 0.88 * exp(-lontano[i])))
+	var uno := Image.create_from_data(OMBRA_LATO, OMBRA_LATO, false, Image.FORMAT_RG8, out)
 	# il periodo ripetuto su un quadrato una volta e mezzo, così attorno all'origine non ci sono mai bordi
 	var lato: int = OMBRA_LATO * 3 / 2
-	var tutto := Image.create_empty(lato, lato, false, Image.FORMAT_L8)
+	var tutto := Image.create_empty(lato, lato, false, Image.FORMAT_RG8)
 	# il quadro parte da -0,75 periodi: l'immagine va messa un quarto di periodo indietro, e ripetuta
 	for y: int in [-OMBRA_LATO / 4, OMBRA_LATO * 3 / 4]:
 		for x: int in [-OMBRA_LATO / 4, OMBRA_LATO * 3 / 4]:

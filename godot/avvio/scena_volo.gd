@@ -104,7 +104,7 @@ func _chiama(n: Node, metodo: StringName, valore: Variant) -> void:
 func _partita_iniziata(p: Partita) -> void:
 	_svuota()
 	Ritmo.metti(Ritmo.per(p))
-	p.fatica = Ritmo.fatica
+	p.fatica = Ritmo.formazioni_ridotte()
 	_scorreva = Mondo.scorre
 	Mondo.scorre = false
 	_tempo_che_fa(p)
@@ -121,6 +121,7 @@ func _partita_iniziata(p: Partita) -> void:
 		add_child(r)
 	if p.giocatore != null:
 		regia.inquadra(viste[p.giocatore.id])
+		Nitido.metti(viste[p.giocatore.id], Nitido.quanto(missione, profilo))   # l'aereo visto da dietro: per ora solo nella Battaglia aperta
 
 
 ## dove a terra la missione posa qualcosa (bersagli, contraerea): lì non crescono alberi. Cerchi (x, z, raggio)
@@ -286,7 +287,7 @@ func _process(delta: float) -> void:
 	Ritmo.senti((ora - _prima) / 1000.0)
 	_prima = ora
 	if p != null:
-		p.fatica = Ritmo.fatica
+		p.fatica = Ritmo.formazioni_ridotte()
 		if p.giocatore != null:
 			Mondo.segui(p.giocatore.pos)
 		var f: float = clampf(Engine.get_physics_interpolation_fraction(), 0.0, 1.0)

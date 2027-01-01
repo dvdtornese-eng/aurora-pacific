@@ -154,6 +154,7 @@ func prova_vola_come_chi_gioca() -> void:
 	var puntato: Dictionary[int, int] = {}
 	var puntato_max: int = 0
 	var strappi: int = 0
+	var distanze: Array[float] = []        # di quello che chi gioca insegue, quando lo ha davanti e nel quadro
 	while b.secondi() < 70.0 and not b.finita:
 		var io: Aereo = b.giocatore
 		chi.preda = b.aereo_di(b.vicino.primo) if b.vicino.primo >= 0 else null
@@ -183,6 +184,10 @@ func prova_vola_come_chi_gioca() -> void:
 			veloci += float(a.tas > suo * 1.12)
 		if b.passo_n % 6 == 0 and not b.vicino.duellanti.is_empty():
 			guardati += 1
+			if chi.preda != null and chi.preda.vivo and b.vicino.duellanti.has(chi.preda.id):
+				var verso: Vector3 = chi.preda.pos - io.pos
+				if verso.normalized().dot(io.avanti()) > 0.8 and chi.preda.avanti().dot(io.avanti()) > 0.0 and verso.length() < 400.0:
+					distanze.append(verso.length())
 			for id: int in b.vicino.duellanti:
 				var l: Vector3 = io.assetto_volo.inverse() * (b.aereo_di(id).pos - io.pos)
 				if l.z < 0.0 and absf(l.x) < -0.84 * l.z and absf(l.y) < -0.404 * l.z and l.length() < 600.0:      # il quadro del telefono di lato
@@ -196,6 +201,13 @@ func prova_vola_come_chi_gioca() -> void:
 	verifica(strappi <= 2, "%d strappi rapidi in un duello" % strappi)
 	verifica(visti * 100 >= guardati * 60, "chi gioca ne ha uno nel quadro solo per il %d%% del tempo" % (visti * 100 / guardati))
 	verifica(puntato_max * Battaglia.DT < 3.0, "col mirino addosso non cambia direzione per %.1f s" % (puntato_max * Battaglia.DT))
+	# vicino, ma non addosso
+	distanze.sort()
+	verifica(distanze.size() > 100, "inseguito da vicino solo per %d sguardi" % distanze.size())
+	var addosso: int = distanze.filter(func(m: float) -> bool: return m < 60.0).size()
+	nota("inseguito a %.0f m, sotto i 60 m il %d%% del tempo" % [distanze[distanze.size() / 2], addosso * 100 / distanze.size()])
+	verifica(distanze[distanze.size() / 2] > 93.0 and distanze[distanze.size() / 2] < 140.0, "inseguito sta a %.0f m" % distanze[distanze.size() / 2])
+	verifica(addosso * 100 < distanze.size() * 3, "chi gioca gli finisce addosso il %d%% del tempo" % (addosso * 100 / distanze.size()))
 
 
 ## col FRENO e col TURBO di chi gioca il nemico non cambia velocità

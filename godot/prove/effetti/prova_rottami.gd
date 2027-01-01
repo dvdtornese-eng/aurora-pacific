@@ -340,6 +340,8 @@ func prova_la_bruciatura_cresce_e_si_ferma() -> void:
 ## la pelle ferita rifà i conti della vernice dei mezzi: se una cambia e l'altra no, l'aereo cambia colore al primo colpo
 func prova_la_pelle_ferita_e_la_stessa_vernice() -> void:
 	var vernice: String = FileAccess.get_file_as_string("res://mezzi/materiali/vernice.gdshader")
+	# ciò che vale solo nell'hangar («#ifdef AL_CHIUSO») non riguarda chi vola: là non ci sono ferite
+	vernice = RegEx.create_from_string("(?s)#ifdef AL_CHIUSO\\n.*?#endif\\n").sub(vernice, "", true)
 	var pelle: String = FileAccess.get_file_as_string("res://effetti/danni/pelle.gdshaderinc")
 	for nome: String in ["colore", "orm", "normali", "rilievo", "ruvidita_minima"]:
 		uguale(_uniforme(pelle, nome), _uniforme(vernice, nome), "l'uniforme «%s» è uguale" % nome)
