@@ -163,7 +163,7 @@ func _scegli_suoi(b: Battaglia, io: Aereo) -> void:
 	for a: Aereo in b.aerei:
 		var suo: bool = suoi.has(a.id)
 		var va: bool = a.pilota != null and a.vivo and not a.a_terra and not a.modello is Rullaggio and a.ruolo == &"caccia" \
-				and a.squadra != io.squadra and not (a.danni as Danni).fuori_combattimento() and not _si_butta(b, a) \
+				and a.squadra != io.squadra and not (a.danni as Danni).fuori_combattimento() \
 				and (suo or a.secondi_carrello <= 0.0 or a.carrello < 0.05) \
 				and a.pos.distance_squared_to(io.pos) < (MOLLA_M * MOLLA_M if suo else chiama_m * chiama_m)
 		# nel duello vivo i nemici vanno più piano di chi gioca: chi gli resta alle spalle lascia il posto a uno che ha davanti
@@ -196,7 +196,7 @@ func _innesca(b: Battaglia, io: Aereo) -> void:
 	var chi: Aereo = null
 	var presi: Array[Aereo] = []
 	for a: Aereo in b.aerei:
-		if a.pilota == null or not a.vivo or a.a_terra or a.ruolo != &"caccia" or a.squadra == io.squadra or a.modello is Rullaggio or _si_butta(b, a):
+		if a.pilota == null or not a.vivo or a.a_terra or a.ruolo != &"caccia" or a.squadra == io.squadra or a.modello is Rullaggio:
 			continue
 		var p: PilotaIA = a.pilota as PilotaIA
 		if p.colpito_da == io.id and p.tempo - p.colpito_a < 0.1:
@@ -223,16 +223,6 @@ func _innesca(b: Battaglia, io: Aereo) -> void:
 		if not suoi.has(a.id):
 			_al_posto_del_piu_lontano(b, io)
 			suoi[a.id] = true
-
-
-## chi ha l'ordine di buttarsi su una nave («segui» una nave) va fino in fondo: il duello non lo porta via, si ferma solo abbattendolo
-func _si_butta(b: Battaglia, a: Aereo) -> bool:
-	var g: GruppoMissione = b.gruppi.get(b.gruppo_di(a.id))
-	return g != null and _ordine_di_buttarsi(b, g)
-
-
-static func _ordine_di_buttarsi(b: Battaglia, g: GruppoMissione) -> bool:
-	return g.compito.get("tipo", "") == "segui" and b.per_nave.has(StringName(g.compito["capo"]))
 
 
 func _al_posto_del_piu_lontano(b: Battaglia, io: Aereo) -> void:
@@ -416,7 +406,7 @@ func _punta(b: Battaglia, io: Aereo) -> void:
 ## dopo l'ordine del gruppo e prima che i piloti decidano: chi è puntato da dietro, o appena colpito, pensa a sé finché è inseguito
 func rompe(b: Battaglia, g: GruppoMissione) -> void:
 	var io: Aereo = b.giocatore
-	if not b.duello_ravvicinato or g.squadra == io.squadra or _ordine_di_buttarsi(b, g):
+	if not b.duello_ravvicinato or g.squadra == io.squadra:
 		return
 	for i: int in g.sq.membri.size():
 		var a: Aereo = g.sq.membri[i]

@@ -41,7 +41,6 @@ func prova_bombe_in_quota_e_in_picchiata_colpiscono() -> void:
 	var picchiatori: Dictionary = _gruppo("giu", "d3a", "giappone", 3, [3000, 3900, 1000], 0, {"tipo": "picchiata", "bersagli": ["comando"], "aerei_per_bersaglio": 3, "separa_a_m": 4000,
 		"sgancio_quota_m": 500, "intervallo_s": 4, "errore_m": 12, "uscita": "casa"}, {"ruolo": "bombardiere", "carico": "bomba_250", "velocita": 82, "formazione": "shotai"})
 	var b: Battaglia = _apri(_missione([alti, picchiatori], {"bersagli": bersagli, "punti": {"casa": [0, 3000, 15000]}}))
-	b.limite_bot = false      # qui si guarda la mira; il limite a ciò che i compagni e i nemici distruggono è in prova_regole
 	var minima: float = INF
 	var scoppi: int = 0
 	var a_segno: int = 0
@@ -67,7 +66,7 @@ func prova_bombe_in_quota_e_in_picchiata_colpiscono() -> void:
 
 func prova_contraerea() -> void:
 	var batterie: Array = [
-		{"id": "b1", "arma": "flak_76", "parte": "giappone", "pos": [0, -1800], "portata_m": 6000, "efficacia": 0.5},
+		{"id": "b1", "arma": "flak_76", "parte": "giappone", "pos": [0, -4000], "portata_m": 6000, "efficacia": 0.5},
 		{"id": "b2", "arma": "mitragliere_25", "parte": "giappone", "pos": [300, -4000], "portata_m": 2000, "efficacia": 0.5},
 	]
 	var m: Dictionary = _missione([], {"contraerea": batterie, "inneschi": [

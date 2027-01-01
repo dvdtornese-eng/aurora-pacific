@@ -6,7 +6,7 @@
  "apertura_s": 15,
  "ambiente": {"mappa": "mare", "data": "1944-10-24", "fuso": 9, "lat": 12.8, "lon": 122.5, "ora": 13.7, "livello": 0.25, "foschia": 0.14, "vento": [-3, 0, 1]},
  "area": {"centro": [0, 0], "raggio_m": 12000, "tetto_m": 3500, "richiamo": "op9-m2.radio.torna"},
- "regole": {"ricarica_s": 0, "navi_come_prima": true, "attaccanti_sul_giocatore_max": 2},
+ "regole": {"navi_come_prima": true, "attaccanti_sul_giocatore_max": 2},
  "punti": {
   "largo_a_destra": [3250, 60, 1153],
   "via_1": [-574, 60, 5381],

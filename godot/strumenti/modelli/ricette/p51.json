@@ -958,7 +958,6 @@
    "dentro": 0.012
   }
  ],
- "densita": {"cabina": 0.45, "ripiano": 0.45, "fodera0": 0.3, "fodera1": 0.3, "fodera2": 0.3, "carrello": 0.55, "ruotino": 0.5, "elica": 0.65, "fusoliera": 1.5, "coda": 1.3, "deriva": 1.3, "timone": 1.3},
  "texture": 4096,
  "ruvido": 0.34,
  "normali_esatte": true,
@@ -1083,7 +1082,27 @@
      5.7
     ]
    },
-   {"colore": "#4b4a31", "metallo": 0, "x": [0, 0.36], "z": [-2.81, 0.3], "sfuma": 0.006, "fianco": [[0.105, -2.85], [0.152, -2.4], [0.305, -0.25], [0.335, 0.3], [0.75, 0.35], [0.75, -2.85]]},
+   {
+    "colore": "#4b4a31",
+    "metallo": 0,
+    "x": [
+     0,
+     0.31
+    ],
+    "y": [
+     0.1,
+     0.7
+    ],
+    "z": [
+     -2.81,
+     0.3
+    ],
+    "su": [
+     0.42,
+     1.1
+    ],
+    "sfuma_su": 0.03
+   },
    {
     "colore": "#17191b",
     "metallo": 0,
@@ -1661,7 +1680,7 @@
    "vano": "#6b7048"
   },
   "spazzola": 0.07,
-  "riflesso": 0.06,
+  "riflesso": 0.11,
   "lamiere": [
    {
     "z": [
@@ -1685,7 +1704,7 @@
      -0.13,
      0.19
     ],
-    "quanto": 0.042,
+    "quanto": 0.14,
     "dove": {
      "x": [
       0,
@@ -1711,7 +1730,7 @@
      0.44,
      0.765
     ],
-    "quanto": 0.022,
+    "quanto": 0.075,
     "dove": {
      "x": [
       0.62,
@@ -1734,7 +1753,7 @@
     "z": [
      5.05
     ],
-    "quanto": 0.027,
+    "quanto": 0.09,
     "dove": {
      "x": [
       0.15,
@@ -1758,7 +1777,7 @@
     "z": [
      5.0
     ],
-    "quanto": 0.03,
+    "quanto": 0.1,
     "dove": {
      "x": [
       0,
@@ -2208,5 +2227,5 @@
   }
  ],
  "normali_piane": 2,
- "rivesti": {"ammorbidisci": {"rilievo": 0.6, "pezze": 1, "vernici": ["#b7b9bb", "#a0a6ac", "#4d4a30"]}}
+ "rivesti": {"ammorbidisci": {"rilievo": 0.6, "pezze": 0.35, "vernici": ["#b7b9bb", "#a0a6ac", "#4d4a30"]}}
 }

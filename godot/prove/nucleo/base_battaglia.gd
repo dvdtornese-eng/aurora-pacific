@@ -30,13 +30,6 @@ func _apri(dati: Dictionary, seme: int = 1) -> Battaglia:
 	return b
 
 
-## chi prova un compito solo toglie di mezzo il duello: in ogni partita i caccia nemici lasciano il compito e vengono da chi gioca
-func _senza_duello(b: Battaglia) -> Battaglia:
-	b.duello_vivo = false
-	b.duello_ravvicinato = false
-	return b
-
-
 ## fa passare dei secondi e restituisce tutti gli eventi
 func _vola(b: Battaglia, secondi: float, chi: PilotaFinto = null) -> Array[Evento]:
 	var tutti: Array[Evento] = []

@@ -1194,28 +1194,3 @@ func _triangoli(n: Node) -> int:
 		for s: int in mesh.get_surface_count():
 			t += (mesh as ArrayMesh).surface_get_array_index_len(s) / 3
 	return t
-
-
-## i fianchi con numeri e stelle hanno abbastanza immagine: nel browser e sul telefono è larga 2048 punti, e a 131 punti per metro le scritte
-## erano sgranate. Qui stanno gli aerei già rifiniti
-func prova_scritte_nitide() -> void:
-	for id: String in ["p51"]:
-		var v: VistaAereo = _monta(id, "mobile")
-		var m: Mesh = (v.find_child("Corpo", true, false) as MeshInstance3D).mesh
-		var pelle: float = 0.0
-		var immagine: float = 0.0
-		for s: int in m.get_surface_count():
-			var d: Array = m.surface_get_arrays(s)
-			var p: PackedVector3Array = d[Mesh.ARRAY_VERTEX]
-			var uv: PackedVector2Array = d[Mesh.ARRAY_TEX_UV]
-			var t: PackedInt32Array = d[Mesh.ARRAY_INDEX]
-			for i: int in range(0, t.size(), 3):
-				var c: Vector3 = (p[t[i]] + p[t[i + 1]] + p[t[i + 2]]) / 3.0
-				var n: Vector3 = (p[t[i + 1]] - p[t[i]]).cross(p[t[i + 2]] - p[t[i]])
-				if c.z < 2.5 or c.z > 4.0 or absf(c.x) < 0.15 or absf(n.x) < n.length() * 0.7:
-					continue
-				pelle += n.length()
-				immagine += absf((uv[t[i + 1]] - uv[t[i]]).cross(uv[t[i + 2]] - uv[t[i]]))
-		var fitta: float = 2048.0 * sqrt(immagine / maxf(pelle, 0.001))
-		verifica(fitta > 160.0, "%s: sui fianchi solo %.0f punti per metro, le scritte sono sgranate" % [id, fitta])
-		v.queue_free()

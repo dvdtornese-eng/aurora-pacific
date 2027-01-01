@@ -135,7 +135,7 @@ func prova_i_compagni_seminano() -> void:
 	var b: Battaglia = _pronta(8, {"punti": {"via": [0, 60, -9000]}}, [g])
 	var e: Array[Evento] = _vola(b, 45.0)
 	uguale(_quanti(e, Evento.Tipo.SGANCIO), 35, "tutto il carico in una fila sola")
-	verifica(_caduti(b) == 2, "lungo la fila, ma chi non è chi gioca ne distrugge al massimo uno su tre (%d su 8)" % _caduti(b))
+	verifica(_caduti(b) >= 6, "lungo la fila (%d su 8)" % _caduti(b))
 	uguale(b.vivi(&"s"), 1, "e passa oltre intero")
 
 

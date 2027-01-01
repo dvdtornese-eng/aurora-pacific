@@ -6,7 +6,7 @@
  "apertura_s": 15,
  "ambiente": {"mappa": "mare", "data": "1944-06-20", "fuso": 10, "lat": 13.5, "lon": 134.5, "ora": 18.95, "livello": 0.3, "foschia": 0.16, "vento": [-5, 0, 1]},
  "area": {"centro": [-22500, 0], "raggio_m": 10500, "tetto_m": 3500, "richiamo": "op8-m4.radio.torna"},
- "regole": {"ricarica_s": 0, "attaccanti_sul_giocatore_max": 2},
+ "regole": {"attaccanti_sul_giocatore_max": 2},
  "punti": {"via": [-17500, 80, -1500], "casa_loro": [-29000, 900, -5000], "flotta": [1500, 60, 300], "canotto": [2900, 0, -150], "al_largo": [-9000, 500, -6000]},
  "giocatore": {"tipo": "tbf", "parte": "usa", "ruolo": "silurante", "carico": "siluro_mk13", "pos": [-19600, 330, -250], "rotta": 271, "velocita": 84, "manetta": 0.85},
  "gruppi": [

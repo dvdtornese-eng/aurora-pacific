@@ -90,7 +90,6 @@ func prova_chi_segue_un_nemico_gli_resta_dietro() -> void:
 	var b: Battaglia = _apri(_missione([
 		_gruppo("preda", "a6m", "usa", 2, [2000, 3000, 0], 0, {"tipo": "rotta", "punti": [[2000, 3000, -25000]], "poi": "gira"}, {"formazione": "colonna"}),
 		_gruppo("coda", "p40", "giappone", 1, [2000, 3030, 300], 0, {"tipo": "segui", "capo": "preda", "scarto": [-260, 0, 0]}, {"formazione": "colonna", "esperienza": "novellino"})]))
-	_senza_duello(b)
 	var lontano: float = 0.0
 	var distratto: bool = false
 	for i: int in 60:

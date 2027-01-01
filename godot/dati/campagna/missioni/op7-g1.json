@@ -6,7 +6,7 @@
  "apertura_s": 14,
  "ambiente": { "mappa": "mare", "data": "1943-11-25", "fuso": 12, "lat": 3.1, "lon": 173.9, "ora": 19.4, "livello": 0.2, "foschia": 0.15, "vento": [0, 0, 0] },
  "area": { "centro": [-4000, -1500], "raggio_m": 17000, "tetto_m": 3000, "richiamo": "op7-g1.radio.torna" },
- "regole": { "ricarica_s": 0, "attaccanti_sul_giocatore_max": 2 },
+ "regole": { "attaccanti_sul_giocatore_max": 2 },
 
  "punti": {
   "largo": [-4900, 60, -2280],

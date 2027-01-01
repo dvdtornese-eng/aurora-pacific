@@ -6,7 +6,7 @@
  "apertura_s": 15,
  "ambiente": {"mappa": "huon", "data": "1943-03-03", "fuso": 10, "lat": -7.25, "lon": 148.5, "ora": 10.0, "livello": 0.3, "foschia": 0.12, "vento": [-3, 0, 1]},
  "area": {"centro": [0, 0], "raggio_m": 11000, "tetto_m": 3200, "richiamo": "op5-m3.radio.torna"},
- "regole": {"ricarica_s": 0, "attaccanti_sul_giocatore_max": 2},
+ "regole": {"attaccanti_sul_giocatore_max": 2},
  "ripiego_modelli": {"b17": "b25", "arashio": "fubuki", "shirayuki": "fubuki"},
  "punti": {"sud": [2329, 300, 8693], "nord": [-477, 300, -5256], "alto": [-388, 2400, -1449], "ovest_alto": [-9340, 2100, -85]},
  "giocatore": {"tipo": "b25", "parte": "usa", "ruolo": "bombardiere", "versione": "assalto_1943", "carico": "bombe_500_rit_x4", "pos": [1292, 110, 5555], "rotta": 345, "velocita": 105, "manetta": 0.9},
