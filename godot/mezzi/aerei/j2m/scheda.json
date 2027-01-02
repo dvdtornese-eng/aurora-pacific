@@ -145,7 +145,7 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 39128,
+  "vicino": 39483,
   "lontano": 2550
  },
  "texture_px": 4096,
@@ -159,6 +159,5 @@
    ],
    "misura": 1.05
   }
- ],
- "interni": "giappone"
+ ]
 }

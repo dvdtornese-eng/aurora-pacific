@@ -26,7 +26,6 @@ var _attese: Dictionary[StringName, PackedFloat64Array] = {}   ## id → quando 
 var _squadra_aerea: Dictionary[StringName, StringName] = {}    ## id → il gruppo di aerei che vola adesso
 var flotta: Flotta = Flotta.new()                       ## le navi che si comandano da sole
 var sbarchi: Sbarchi = Sbarchi.new()
-var sommergibili: Sommergibili = Sommergibili.new()
 var caso: Caso = Caso.new(1)
 
 
@@ -43,9 +42,6 @@ func aggiungi(b: Battaglia, voce: Dictionary) -> void:
 	var mia: Dictionary = voce.duplicate()
 	if voce["cosa"] == "nave":
 		flotta.aggiungi(b, mia)
-		return
-	if voce["cosa"] == "sommergibile":
-		sommergibili.aggiungi(b, mia)
 		return
 	_compiti[id] = mia
 	_nascite[id] = 0
@@ -111,7 +107,6 @@ func vivi(b: Battaglia, id: StringName) -> int:
 
 func passo(b: Battaglia, dt: float) -> void:
 	flotta.passo(b)
-	sommergibili.passo(b)
 	if _compiti.is_empty():
 		return
 	var t: float = b.secondi()

@@ -1,13 +1,6 @@
 {
  "risorse": [
   {
-   "file": "tbd_interni*.glb",
-   "origine": "Sedile, mensole, pedaliera, cloche e manetta: geometria nuova scritta da strumenti/modelli/interni/interni.py",
-   "autore": "progetto Aurora Pacific",
-   "licenza": "propria",
-   "modifiche": "Fatti in Blender 5.3; i mobili di prima li toglie strumenti/modelli/via_mobili.py"
-  },
-  {
    "file": "*.glb",
    "origine": "https://sketchfab.com/3d-models/douglas-tbd-devastator-5e8ae7e285d74f59b77fcbbd6a351f96 «Douglas TBD Devastator»",
    "autore": "helijah (Sketchfab)",

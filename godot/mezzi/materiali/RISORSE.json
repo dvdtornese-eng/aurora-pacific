@@ -13,8 +13,8 @@
    "licenza": "propria"
   },
   {
-   "file": "interni_*.webp",
-   "origine": "Vernici, pelle, tela, quadri e targhette degli interni americani e giapponesi, disegnati da strumenti/modelli/interni/disegna_interni.py; nessuna immagine di altri, scritte col carattere DIN Condensed ridotto a punti",
+   "file": "interni_usa_*.webp",
+   "origine": "Vernici, pelle, tela, quadri e targhette degli interni americani, disegnati da strumenti/modelli/interni/disegna_interni.py; nessuna immagine di altri, scritte col carattere DIN Condensed ridotto a punti",
    "autore": "progetto Aurora Pacific",
    "licenza": "propria"
   }

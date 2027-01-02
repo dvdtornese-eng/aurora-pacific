@@ -2026,6 +2026,5 @@
   "ritocchi_pelle": [
     {"scatola": [[-0.4, 0.4], [-0.6, -0.45], [-1.68, -0.62]], "verso": [0, 1, 0], "fai": "vernicia", "colore": "#48533f", "ruvido": 0.85, "rilievo": false, "nodi": ["Corpo"]}
   ],
- "rivesti": {"ammorbidisci": {"rilievo": 0.5,
-   "resto": 0.82, "pezze": 0.4, "fini": 3, "vernici": ["#5B7280", "#A9AFAF", "#5D6650", "#A8231F", "#D9D8D0"]}}
+ "rivesti": {"rilievo": 0.3, "centine": 0.62, "corde": [0.14, 0.34, 0.58, 0.76], "tela": ["Alettone", "Equilibratore", "Timone"], "togli_scaglie": false, "tono": 0.55, "giunto": 0.55, "sole": 0.6, "sporco": 0.6, "consumo": 0.35, "mezza": 0.68, "alta": 1.15, "coda_z": 4.6, "asse": [[-3.5, -0.19], [0, -0.05], [3, -0.05], [7, 0.2]], "ordinate": 0.72, "correnti": 10, "fumo": [{"da": [0.72, -0.45, -2.2], "lungo": 2.8, "largo": 0.2, "spesso": 0.2, "forza": 0.55}], "passi": [{"x": [0.68, 1.3], "z": [-0.8, 1.4], "quanto": 0.1}]}
 }

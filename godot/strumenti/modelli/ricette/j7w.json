@@ -253,7 +253,7 @@
   {
    "gruppo": "telaio",
    "materiale": "Material.001",
-   "colore": "#334332",
+   "colore": "#33402F",
    "ruvido": 0.6,
    "vernice": true,
    "scatola": [
@@ -564,7 +564,7 @@
     1080,
     1090
    ],
-   "colore": "#5C6B4B",
+   "colore": "#5C6B4E",
    "ruvido": 0.75,
    "rovescia": true,
    "scala": [
@@ -859,7 +859,7 @@
    ]
   }
  ],
- "fodera": [{"gruppo": "fusoliera", "scatola": [[0, 0.7], [-0.9, 0.82], [-3.0, -1.1]], "colore": "#5C6B4B", "dentro": 0.012, "nota": "la fiancata da dentro"}, {"gruppo": "fusoliera", "scatola": [[0, 0.7], [-0.9, 0.82], [-3.0, -1.1]], "colore": "#5C6B4B", "dentro": 0.004, "nota": "un secondo foglio, più vicino alla pelle: sull'orlo dell'apertura non si vede il cielo"}, {"gruppo": "telaio", "nota": "i montanti del tettuccio visti da dentro", "scatola": [[0, 0.6], [0.2, 1.1], [-3.0, -1.1]], "colore": "#3A4530", "dentro": 0.008, "asse": [0, 0.4]}, {"gruppo": "telaio", "scatola": [[0, 0.6], [0.2, 1.1], [-3.0, -1.1]], "colore": "#3A4530", "dentro": 0.003}],
+ "fodera": [{"gruppo": "fusoliera", "scatola": [[0, 0.7], [-0.9, 0.82], [-3.0, -1.1]], "colore": "#5C6B4E", "dentro": 0.012, "nota": "la fiancata da dentro"}, {"gruppo": "fusoliera", "scatola": [[0, 0.7], [-0.9, 0.82], [-3.0, -1.1]], "colore": "#5C6B4E", "dentro": 0.004, "nota": "un secondo foglio, più vicino alla pelle: sull'orlo dell'apertura non si vede il cielo"}, {"gruppo": "telaio", "nota": "i montanti del tettuccio visti da dentro", "scatola": [[0, 0.6], [0.2, 1.1], [-3.0, -1.1]], "colore": "#3A4530", "dentro": 0.008, "asse": [0, 0.4]}, {"gruppo": "telaio", "scatola": [[0, 0.6], [0.2, 1.1], [-3.0, -1.1]], "colore": "#3A4530", "dentro": 0.003}],
  "cruscotto": {
   "disegno": "giappone",
   "scatola": [
@@ -919,8 +919,394 @@
  "texture": 4096,
  "ruvido": 0.6,
  "normali_esatte": true,
- "livrea": {"nome": "Prototipo in verde e grigio, 1945", "classi": {"verde": "#33402f", "grigio": "#8D958D"}, "forza": 0.0, "macchie": 0.015, "zone": [{"colore": "#334332"}, {"colore": "#8D958D", "su": [-1.1, -0.42], "sfuma_su": 0.12, "onda": 0.02}, {"nota": "fianchi bassi della fusoliera", "colore": "#8D958D", "x": [0, 0.75], "y": [-1, -0.45], "z": [-6.7, 2.4], "onda": 0.02, "sfuma": 0.04, "su": [-1.1, 0.3]}, {"nota": "antiriflesso davanti alla cabina", "colore": "#22222A", "su": [0.62, 2], "sfuma_su": 0.06, "x": [0, 0.5], "y": [0.15, 1.0], "z": [-6.3, -2.85], "sfuma": 0.01}, {"nota": "bordo d'attacco giallo, segno di riconoscimento", "colore": "#C68D22", "x": [0.75, 2.7], "y": [-0.85, -0.4], "z": [-1.4, 0.0], "pianta": [[0.7, -1.3], [2.7, -0.54], [2.7, -0.23], [0.7, -0.85]], "sfuma": 0.006}, {"nota": "ogiva e pale marroni", "colore": "#4b342b", "raggio": [0, 1.75, 0, 0.0], "z": [2.15, 3.2], "sfuma": 0.004}, {"nota": "punte gialle", "colore": "#D7A520", "raggio": [0, 1.8, 0, 1.55], "z": [2.3, 2.7], "sfuma": 0.004}, {"nota": "montanti visti da dentro", "colore": "#5C6B4B", "x": [0, 0.42], "y": [0.42, 1.0], "z": [-2.95, -1.2], "sfuma": 0.004, "dentro": 0.55}], "corda": [{"x": [0.9, 3.2, 5.0], "davanti": [-0.95, -0.07, 0.62], "dietro": [1.44, 1.67, 1.88]}], "linee": [{"asse": "corda", "linee": [0.13, 0.34, 0.57], "dove": {"x": [0.75, 5.3], "y": [-0.8, -0.35], "z": [-1.9, 1.9]}, "toni": 0.015}, {"asse": "x", "linee": [1.15, 1.75, 2.3, 2.9, 3.5, 4.1, 4.7], "dove": {"x": [0.75, 5.3], "y": [-0.8, -0.35], "z": [-1.9, 1.7]}, "toni": 0.015}, {"asse": "z", "linee": [-5.9, -4.6, -3.8, -2.92, -1.2, -0.5, 0.4, 1.2, 1.9], "dove": {"x": [0, 0.66], "y": [-1, 1.0], "z": [-6.6, 2.3]}, "toni": 0.015}, {"asse": "y", "linee": [-0.55, -0.1, 0.3], "dove": {"x": [0.15, 0.66], "z": [-5.8, 2.1]}, "toni": 0.015}, {"asse": "y", "linee": [-1.3, -0.9, -0.3, 0.05], "dove": {"x": [2.25, 2.46], "y": [-1.8, 0.45], "z": [1.1, 2.1]}, "toni": 0.015}], "insegne": [{"forma": "hinomaru", "lato": "sopra", "centro": [3.9, 1.0], "misura": 1.15, "bordo": 0.06, "specchio": true}, {"forma": "hinomaru", "lato": "sotto", "centro": [3.9, 1.0], "misura": 1.1, "specchio": true}, {"forma": "hinomaru", "lato": "fianchi", "centro": [1.0, -0.08], "misura": 0.9, "bordo": 0.05, "solo": {"x": [0.2, 0.7]}}], "spazzola": 0.03, "lamiere": [{"z": [-5.9, -4.6, -3.8, -2.92, -1.2, -0.5, 0.4, 1.2, 1.9], "quanto": 0.045, "dove": {"x": [0, 0.7100000000000001], "y": [-2, 1.6], "z": [-6.2, 2.1999999999999997]}, "y": [-0.55, -0.1, 0.3]}, {"x": [1.75, 2.9, 4.1], "corda": [0.13, 0.57], "quanto": 0.03, "dove": {"x": [0.75, 5.3], "y": [-0.8, -0.35], "z": [-1.9, 1.7]}}]},
- "usura": {"metallo": "#8E918F", "scaglie": 0.3, "metallico": 0.5, "fumo": [{"da": [0.6, -0.12, 0.8], "lungo": 1.4, "largo": 0.16, "forza": 0.5}], "consumo": [{"dove": {"su": [-0.2, 2], "x": [0.75, 5.3], "z": [-1.9, 0.3], "y": [-0.8, -0.35]}, "quanto": 0.05}, {"dove": {"su": [0.3, 2], "x": [0.6, 1.6], "z": [-0.3, 1.3], "y": [-0.8, -0.35]}, "quanto": 0.07}]},
+ "livrea": {
+  "nome": "Prototipo in verde e grigio, 1945",
+  "classi": {
+   "verde": "#33402f",
+   "grigio": "#8d928f"
+  },
+  "forza": 0.0,
+  "macchie": 0.14,
+  "zone": [
+   {
+    "colore": "#33402F"
+   },
+   {
+    "colore": "#8d928f",
+    "su": [
+     -1.1,
+     -0.42
+    ],
+    "sfuma_su": 0.12,
+    "onda": 0.02
+   },
+   {
+    "nota": "fianchi bassi della fusoliera",
+    "colore": "#8d928f",
+    "x": [
+     0,
+     0.75
+    ],
+    "y": [
+     -1,
+     -0.45
+    ],
+    "z": [
+     -6.7,
+     2.4
+    ],
+    "onda": 0.02,
+    "sfuma": 0.04,
+    "su": [
+     -1.1,
+     0.3
+    ]
+   },
+   {
+    "nota": "antiriflesso davanti alla cabina",
+    "colore": "#22242A",
+    "su": [
+     0.62,
+     2
+    ],
+    "sfuma_su": 0.06,
+    "x": [
+     0,
+     0.5
+    ],
+    "y": [
+     0.15,
+     1.0
+    ],
+    "z": [
+     -6.3,
+     -2.85
+    ],
+    "sfuma": 0.01
+   },
+   {
+    "nota": "bordo d'attacco giallo, segno di riconoscimento",
+    "colore": "#C98F22",
+    "x": [
+     0.75,
+     2.7
+    ],
+    "y": [
+     -0.85,
+     -0.4
+    ],
+    "z": [
+     -1.4,
+     0.0
+    ],
+    "pianta": [
+     [
+      0.7,
+      -1.3
+     ],
+     [
+      2.7,
+      -0.54
+     ],
+     [
+      2.7,
+      -0.23
+     ],
+     [
+      0.7,
+      -0.85
+     ]
+    ],
+    "sfuma": 0.006
+   },
+   {
+    "nota": "ogiva e pale marroni",
+    "colore": "#4b342b",
+    "raggio": [
+     0,
+     1.75,
+     0,
+     0.0
+    ],
+    "z": [
+     2.15,
+     3.2
+    ],
+    "sfuma": 0.004
+   },
+   {
+    "nota": "punte gialle",
+    "colore": "#D9A520",
+    "raggio": [
+     0,
+     1.8,
+     0,
+     1.55
+    ],
+    "z": [
+     2.3,
+     2.7
+    ],
+    "sfuma": 0.004
+   },
+   {
+    "nota": "montanti visti da dentro",
+    "colore": "#5C6B4E",
+    "x": [
+     0,
+     0.42
+    ],
+    "y": [
+     0.42,
+     1.0
+    ],
+    "z": [
+     -2.95,
+     -1.2
+    ],
+    "sfuma": 0.004,
+    "dentro": 0.55
+   }
+  ],
+  "corda": [
+   {
+    "x": [
+     0.9,
+     3.2,
+     5.0
+    ],
+    "davanti": [
+     -0.95,
+     -0.07,
+     0.62
+    ],
+    "dietro": [
+     1.44,
+     1.67,
+     1.88
+    ]
+   }
+  ],
+  "linee": [
+   {
+    "asse": "corda",
+    "linee": [
+     0.13,
+     0.34,
+     0.57
+    ],
+    "dove": {
+     "x": [
+      0.75,
+      5.3
+     ],
+     "y": [
+      -0.8,
+      -0.35
+     ],
+     "z": [
+      -1.9,
+      1.9
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     1.15,
+     1.75,
+     2.3,
+     2.9,
+     3.5,
+     4.1,
+     4.7
+    ],
+    "dove": {
+     "x": [
+      0.75,
+      5.3
+     ],
+     "y": [
+      -0.8,
+      -0.35
+     ],
+     "z": [
+      -1.9,
+      1.7
+     ]
+    }
+   },
+   {
+    "asse": "z",
+    "linee": [
+     -5.9,
+     -4.6,
+     -3.8,
+     -2.92,
+     -1.2,
+     -0.5,
+     0.4,
+     1.2,
+     1.9
+    ],
+    "dove": {
+     "x": [
+      0,
+      0.66
+     ],
+     "y": [
+      -1,
+      1.0
+     ],
+     "z": [
+      -6.6,
+      2.3
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     -0.55,
+     -0.1,
+     0.3
+    ],
+    "dove": {
+     "x": [
+      0.15,
+      0.66
+     ],
+     "z": [
+      -5.8,
+      2.1
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     -1.3,
+     -0.9,
+     -0.3,
+     0.05
+    ],
+    "dove": {
+     "x": [
+      2.25,
+      2.46
+     ],
+     "y": [
+      -1.8,
+      0.45
+     ],
+     "z": [
+      1.1,
+      2.1
+     ]
+    }
+   }
+  ],
+  "insegne": [
+   {
+    "forma": "hinomaru",
+    "lato": "sopra",
+    "centro": [
+     3.9,
+     1.0
+    ],
+    "misura": 1.15,
+    "bordo": 0.06,
+    "specchio": true
+   },
+   {
+    "forma": "hinomaru",
+    "lato": "sotto",
+    "centro": [
+     3.9,
+     1.0
+    ],
+    "misura": 1.1,
+    "specchio": true
+   },
+   {
+    "forma": "hinomaru",
+    "lato": "fianchi",
+    "centro": [
+     1.0,
+     -0.08
+    ],
+    "misura": 0.9,
+    "bordo": 0.05,
+    "solo": {
+     "x": [
+      0.2,
+      0.7
+     ]
+    }
+   }
+  ]
+ },
+ "usura": {
+  "metallo": "#8E918F",
+  "scaglie": 0.25,
+  "metallico": 0.5,
+  "fumo": [
+   {
+    "da": [
+     0.6,
+     -0.12,
+     0.8
+    ],
+    "lungo": 1.4,
+    "largo": 0.16,
+    "forza": 0.5
+   }
+  ],
+  "consumo": [
+   {
+    "dove": {
+     "su": [
+      -0.2,
+      2
+     ],
+     "x": [
+      0.75,
+      5.3
+     ],
+     "z": [
+      -1.9,
+      0.3
+     ],
+     "y": [
+      -0.8,
+      -0.35
+     ]
+    },
+    "quanto": 0.1
+   },
+   {
+    "dove": {
+     "su": [
+      0.3,
+      2
+     ],
+     "x": [
+      0.6,
+      1.6
+     ],
+     "z": [
+      -0.3,
+      1.3
+     ],
+     "y": [
+      -0.8,
+      -0.35
+     ]
+    },
+    "quanto": 0.14
+   }
+  ]
+ },
  "risorse": [
   {
    "file": "*.glb",
@@ -1085,6 +1471,5 @@
    ]
   }
  },
- "rivesti": {"ammorbidisci": {"rilievo": 0.6, "pezze": 1}},
- "densita": {"fusoliera": 1.4, "derive": 1.4, "telaio": 0.65, "pale": 0.6, "ogive": 0.6, "Timone": 1.4, "carrello": 0.5, "carrello_muso": 0.5, "vasca": 0.5, "cabina": 0.5}
+ "rivesti": {"tinta": [1.08, 1.08, 1.07], "mezza": 0.68, "alta": 0.95, "coda_z": 2.2, "asse": [[-6.6, -0.2], [-3, -0.1], [0, 0], [3.1, -0.05]], "tela": [], "fumo": [{"da": [0.6, -0.12, 0.8], "lungo": 1.4, "largo": 0.16, "forza": 0.45}], "ordinate": 0.85, "correnti": 10, "centine": 0.75, "corde": [0.14, 0.4, 0.66, 0.8], "tono": 0.42, "giunto": 0.62, "sole": 0.3, "sporco": 0.55, "consumo": 0.3}
 }

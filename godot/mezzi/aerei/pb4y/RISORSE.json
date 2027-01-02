@@ -1,13 +1,6 @@
 {
  "risorse": [
   {
-   "file": "pb4y_interni*.glb",
-   "origine": "Sedile, mensole, pedaliera, cloche e manetta: geometria nuova scritta da strumenti/modelli/interni/interni.py",
-   "autore": "progetto Aurora Pacific",
-   "licenza": "propria",
-   "modifiche": "Fatti in Blender 5.3; i mobili di prima li toglie strumenti/modelli/via_mobili.py"
-  },
-  {
    "file": "*.glb",
    "origine": "https://sketchfab.com/3d-models/4571ae7b91ea41c889df0c21024e5835 «Consolidated B-24L Liberator — KN751»; sedili, cruscotto, cloche e canne della torretta da https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798 «North American B-25J Mitchell», paratia dietro i sedili da https://sketchfab.com/3d-models/f3ac8db7269f4f61a8713143505b918c «Boeing B-29 Superfortress»",
    "autore": "mgg8 (Sketchfab)",

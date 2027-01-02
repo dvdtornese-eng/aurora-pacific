@@ -105,13 +105,7 @@
         {"id": "neville", "tipo": "trasporto", "classe": "trasporto", "posto": [0, 0], "nomi": ["Neville", "Fuller", "Barnett"], "resiste": 3}
       ]}
   ],
-  "sommergibili": [
-    {"id": "i168", "tipo": "i15", "parte": "giappone", "nomi": ["I-168", "I-174", "I-171"], "pos": [-7000, -7800], "rotta": 130, "punto": [-6500, -8200], "resiste": 2, "rinasce_s": 240},
-    {"id": "i175", "tipo": "i15", "parte": "giappone", "nomi": ["I-175", "I-169", "I-162"], "pos": [5500, 3200], "rotta": 280, "punto": [3850, 3900], "resiste": 2, "rinasce_s": 240, "immerso": true},
-    {"id": "grouper", "tipo": "gato", "parte": "usa", "nomi": ["Grouper", "Growler", "Trout"], "pos": [-7600, -11600], "rotta": 80, "punto": [-5000, -11000], "resiste": 2, "rinasce_s": 240, "immerso": true},
-    {"id": "gato", "tipo": "gato", "parte": "usa", "nomi": ["Gato", "Grunion", "Tambor"], "pos": [-2500, -9200], "rotta": 290, "punto": [-8000, -9500], "resiste": 2, "rinasce_s": 240}
-  ],
-   "edifici": [
+  "edifici": [
     {"id": "hangar", "gruppo": "stazioni", "parte": "usa", "tipo": "hangar_idrovolanti", "pos": [-2513, 179], "rotta": 45, "raggio_m": 55, "bombe_per_cadere": 2, "raffiche_per_cadere": 4, "brucia": "nero"},
     {"id": "serbatoi", "gruppo": "stazioni", "parte": "usa", "tipo": "serbatoi_carburante", "pos": [-3169, 973], "rotta": 20, "raggio_m": 45, "bombe_per_cadere": 2, "raffiche_per_cadere": 3, "brucia": "nero"},
     {"id": "deposito", "gruppo": "stazioni", "parte": "usa", "tipo": "deposito_carburante", "pos": [-3402, -171], "rotta": 110, "raggio_m": 40, "bombe_per_cadere": 1, "raffiche_per_cadere": 3, "brucia": "nero"},
