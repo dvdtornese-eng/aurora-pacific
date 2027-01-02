@@ -4,7 +4,7 @@ extends "res://prove/nucleo/base_battaglia.gd"
 
 func _con_due_nemici() -> Battaglia:
 	var amico: Dictionary = _gruppo("rosso", "f4f", "usa", 2, [60, 3000, 60], 0, {"tipo": "segui", "capo": "giocatore"})
-	var vicini: Dictionary = _gruppo("vicini", "b5n", "giappone", 2, [2500, 3000, -2500], 0, {"tipo": "rotta", "punti": [[2500, 3000, -30000]], "poi": "avanti"}, {"ruolo": "bombardiere"})
+	var vicini: Dictionary = _gruppo("vicini", "b5n", "giappone", 2, [1800, 3000, -1800], 0, {"tipo": "rotta", "punti": [[1800, 3000, -30000]], "poi": "avanti"}, {"ruolo": "bombardiere"})
 	var davanti: Dictionary = _gruppo("davanti", "b5n", "giappone", 2, [0, 3000, -5000], 0, {"tipo": "rotta", "punti": [[0, 3000, -30000]], "poi": "avanti"}, {"ruolo": "bombardiere"})
 	return _apri(_missione([amico, vicini, davanti], {"giocatore": {"tipo": "f4f", "parte": "usa", "ruolo": "caccia", "pos": [0, 3000, 0], "rotta": 0, "velocita": 90, "manetta": 0.7}}))
 

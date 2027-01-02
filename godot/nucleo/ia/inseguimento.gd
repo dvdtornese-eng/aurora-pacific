@@ -516,7 +516,10 @@ func _tetto_velocita(b: Battaglia, io: Aereo) -> void:
 	for a: Aereo in b.aerei:
 		if a.pilota == null or not a.vivo or a.a_terra or a.squadra == io.squadra or a.modello is Rullaggio:
 			continue
-		if a.pos.distance_to(io.pos) > float(n["entro_m"]):
+		# chi la missione mette in coda deve poter arrivare; arrivato vale il tetto di tutti
+		var g: GruppoMissione = b.gruppi.get(b.gruppo_di(a.id))
+		var in_coda: bool = g != null and g.compito.get("stile", "") == "coda"
+		if a.pos.distance_to(io.pos) > float(n["entro_coda_m" if in_coda else "entro_m"]):
 			continue
 		var tetto: float = maxf(_crociera(io), float(VoloLontano.scheda(a.tipo)[5]) + float(n["margine_minima_ms"]))
 		a.agile = true
