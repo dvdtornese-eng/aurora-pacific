@@ -20,6 +20,7 @@ const RICARICA_S: float = 120.0         ## s fra un lancio e l'altro
 const VENTAGLIO: Array[float] = [-0.06, 0.0, 0.06]   ## rad
 const SILURO: Array[StringName] = [&"siluro_91", &"siluro_mk13"]   ## gli stessi degli aerei [scelta di gioco: quelli di bordo erano più lunghi]
 const MARGINE: float = 800.0            ## m d'acqua libera che si vogliono davanti alla prua
+const CACCIA_S: float = 200.0         ## s di caccia a un sommergibile: da 3 km un cacciatorpediniere ci mette tanto
 const SCARTI: Array[float] = [0.0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6, 2.3, -2.3, 3.1]
 ## per classe: a che distanza vuole combattere, s fra una salva e l'altra, m di errore, quante salve su cento vanno a segno da lì
 const TIRA: Dictionary[StringName, Array] = {
@@ -96,6 +97,23 @@ func stato(nave: StringName) -> StringName:
 	return _di[nave].stato if _di.has(nave) else &""
 
 
+## a cercare un sommergibile (Sommergibili): falso se ha altro da fare
+func caccia(nave: StringName, dove: Vector3, t: float) -> bool:
+	var p: Plancia = _di.get(nave)
+	if p == null or p.stato not in [&"pattuglia", &"scorta", &"schiera", &"ingaggia"]:
+		return false
+	_cambia(p, &"caccia", t)
+	p.meta = dove
+	return true
+
+
+## dove il cacciatore lo sente adesso
+func punta(nave: StringName, dove: Vector3) -> void:
+	var p: Plancia = _di.get(nave)
+	if p != null and p.stato == &"caccia":
+		p.meta = dove
+
+
 func vive(b: Battaglia, id: StringName) -> int:
 	return plance.filter(func(p: Plancia) -> bool: return p.voce == id and _a_galla(b.per_nave[p.nave])).size()
 
@@ -150,13 +168,13 @@ func _cambia(p: Plancia, nuovo: StringName, t: float) -> void:
 ## la nemica: la più vicina, meglio se già ferita, meglio se un'altra dei nostri le sta già tirando. Chi ne ha una se la tiene un po'
 func _scegli(b: Battaglia, p: Plancia, n: Nave, t: float) -> void:
 	var ora: Nave = b.per_nave.get(p.nemica)
-	if _a_galla(ora) and Compiti.piano(ora.pos, n.pos) < VEDE * 1.2 and t < p.pensa_a:
+	if _a_galla(ora) and not ora.immersa() and Compiti.piano(ora.pos, n.pos) < VEDE * 1.2 and t < p.pensa_a:
 		return
 	p.pensa_a = t + PENSA_S
 	p.nemica = &""
 	var meglio: float = VEDE
 	for x: Nave in b.navi:
-		if x.squadra == n.squadra or not _a_galla(x):
+		if x.squadra == n.squadra or not _a_galla(x) or x.immersa():
 			continue
 		var voto: float = Compiti.piano(x.pos, n.pos) - 1500.0 * (1.0 - x.integrita)
 		if x.classe == &"trasporto" or x.classe == &"petroliera":
@@ -187,6 +205,10 @@ func _decidi(b: Battaglia, p: Plancia, n: Nave, v: Dictionary, t: float) -> void
 	var base: Vector3 = _p(v.get("base", [n.pos.x, n.pos.z]))
 	var contro: Nave = b.per_nave.get(p.nemica)
 	match p.stato:
+		&"caccia":
+			if t - p.dal > CACCIA_S:
+				_cambia(p, _di_partenza(v, p.posto), t)
+			return
 		&"ripiega":
 			if Compiti.piano(n.pos, base) < ARRIVATA:
 				_cambia(p, &"ripara", t)
@@ -272,6 +294,9 @@ func _esegui(b: Battaglia, p: Plancia, n: Nave, v: Dictionary, t: float) -> void
 			var m: Nave = _minaccia(b, n)
 			var via: Vector3 = (n.pos - m.pos).normalized() if m != null else Navigazione._prua(n.rotta)
 			_verso(b, p, n, n.pos + via * 2000.0)
+		&"caccia":
+			n.nodi_ordinati = svelti
+			_verso(b, p, n, p.meta)
 		&"ingaggia":
 			n.nodi_ordinati = svelti
 			_di_fianco(b, p, n, b.per_nave[p.nemica])
@@ -373,7 +398,7 @@ func _distanzia(b: Battaglia, n: Nave, v: Dictionary) -> void:
 		return
 	var spinta: Vector3 = Vector3.ZERO
 	for o: Nave in b.navi:
-		if o == n or not _a_galla(o):
+		if o == n or not _a_galla(o) or o.immersa():
 			continue
 		var via: Vector3 = n.pos - o.pos
 		via.y = 0.0
@@ -480,7 +505,7 @@ func _fuoco(b: Battaglia, p: Plancia, n: Nave, t: float) -> void:
 	if n.classe == &"portaerei":
 		var piu_vicina: Nave = null
 		for x: Nave in b.navi:
-			if x.squadra != n.squadra and _a_galla(x) and Compiti.piano(x.pos, n.pos) < (Compiti.piano(piu_vicina.pos, n.pos) if piu_vicina != null else TIRA_PORTAEREI[0]):
+			if x.squadra != n.squadra and _a_galla(x) and not x.immersa() and Compiti.piano(x.pos, n.pos) < (Compiti.piano(piu_vicina.pos, n.pos) if piu_vicina != null else TIRA_PORTAEREI[0]):
 				piu_vicina = x
 		if (piu_vicina.id if piu_vicina != null else -1) != n.tira_a:
 			Cannoni.ordina(n, piu_vicina, TIRA_PORTAEREI[1], TIRA_PORTAEREI[2], t, caso)
@@ -488,7 +513,7 @@ func _fuoco(b: Battaglia, p: Plancia, n: Nave, t: float) -> void:
 	if not TIRA.has(n.classe):
 		return
 	var contro: Nave = b.per_nave.get(p.nemica)
-	if contro != null and (not _a_galla(contro) or Compiti.piano(contro.pos, n.pos) > VEDE):
+	if contro != null and (not _a_galla(contro) or contro.immersa() or Compiti.piano(contro.pos, n.pos) > VEDE):
 		contro = null
 	n.tira_danno = float(TIRA[n.classe][3]) * float(voci[p.voce].get("mira", 1.0))
 	n.tira_bene = TIRA[n.classe][0]
@@ -507,7 +532,7 @@ func _lancia(b: Battaglia, n: Nave, c: Nave) -> bool:
 		return false
 	var dir: Vector3 = Vector3(dove.x - n.pos.x, 0.0, dove.z - n.pos.z).normalized()
 	for x: Nave in b.navi:
-		if x != n and x.squadra == n.squadra and _a_galla(x):
+		if x != n and x.squadra == n.squadra and _a_galla(x) and not x.immersa():
 			var d: Vector3 = x.pos - n.pos
 			var avanti: float = d.dot(dir)
 			if avanti > 0.0 and avanti < Compiti.piano(dove, n.pos) and absf(d.dot(dir.cross(Vector3.UP))) < 0.12 * avanti + x.lunga() * 0.6:

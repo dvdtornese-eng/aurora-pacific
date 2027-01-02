@@ -2992,6 +2992,7 @@
   "mozzo": 0.42,
   "elica_pale": 3,
   "punti": {
+   "equipaggio": [[0.38, 1.18, -2.46]],
    "occhi": [
     [
      -0.38,
