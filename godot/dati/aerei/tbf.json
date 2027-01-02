@@ -26,7 +26,7 @@
   "rollio_kmh_gradi": [[200, 30], [300, 42], [450, 28]]
  },
  "armamento": {
-  "gruppi": [{"arma": "an_30", "comando": "fuoco", "colpi": 300, "bocche": [[0.33, 0.73, -3.35]]}],
+  "gruppi": [{"arma": "an_30", "comando": "fuoco", "colpi": 300, "bocche": [[0.33, 0.73, -2.78]]}],
   "torrette": [
    {"nome": "DORSAL TURRET", "arma": "m2_50_dif", "pos": [0, 1.2, 2.7], "asse": [0, 1, 0.35], "cos": 0.15, "canne": 1, "colpi": 400, "portata": 480},
    {"nome": "VENTRAL GUN", "arma": "an_30_dif", "pos": [0, -0.7, 5.0], "asse": [0, -1, 0.7], "cos": 0.5, "canne": 1, "colpi": 500, "portata": 480}
