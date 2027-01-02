@@ -91,8 +91,15 @@ var _ultima: Dictionary[int, float] = {}                 ## e quando è comparsa
 var _primo_passo: int = -1                         ## il primo passo di simulazione di questo fotogramma
 
 
+var registro: RegistroEffetti = RegistroEffetti.new()      ## di ogni scoppio e schizzo, l'evento che l'ha causato
+
+
 func _init() -> void:
 	veicoli.scoppi = scoppi
+	scoppi.annota = registro.nato
+	registro.a_voce = "--registro-effetti" in OS.get_cmdline_user_args()
+	if OS.has_feature("web"):
+		registro.a_voce = registro.a_voce or String(JavaScriptBridge.get_interface("location").search).contains("registro=1")
 	for n: Node3D in [chiazze, scie, terra, nastri, scoppi, aerei, navi, traccianti, rottami, luci, notte, rovesci, veicoli]:
 		add_child(n)
 	aerei.scoppi = scoppi
@@ -238,6 +245,7 @@ func svuota() -> void:
 	_alza.clear()
 	_strappi.clear()
 	_da_spegnere.clear()
+	registro.svuota()
 
 
 ## i nomi sono in DA_MOSTRARE, uno per fotogramma; serve un aereo in `viste`, uno solo: lo shader è lo stesso per tutti. Poi si butta via tutto
@@ -284,18 +292,27 @@ func mostra(cosa: StringName, dove: Vector3) -> void:
 
 func fotogramma(_delta: float) -> void:
 	_primo_passo = -1
+	# ciò che nasce qui non ha un evento in mano: è il seguito di uno, e il registro ne prende nota
+	registro.seguito = &"aereo"
 	aerei.fotogramma()
+	registro.seguito = &"affondamento"
 	navi.fotogramma()
+	registro.seguito = &"incendio"
 	terra.fotogramma()
+	registro.seguito = &"raso"
 	_raso()
+	registro.seguito = &"scia"
 	_in_acqua()
 	_razzi()
+	registro.seguito = &""
 	luci.fotogramma()
 	notte.giocatore = aerei.giocatore
 	notte.fotogramma()
 	rovesci.fotogramma()
 	_bagna()
+	registro.seguito = &"rottami"
 	rottami.fotogramma()
+	registro.seguito = &""
 	for chi: int in viste:
 		if not _tipi.has(chi):
 			danni.conosci(_tipo(chi))
@@ -403,6 +420,15 @@ func spegni(id: int) -> void:
 
 
 func evento(e: Evento) -> void:
+	if not e.pos.is_finite():
+		registro.scartati += 1
+		return
+	registro.causa = e
+	_disegna_evento(e)
+	registro.causa = null
+
+
+func _disegna_evento(e: Evento) -> void:
 	notte.proiettori.evento(e, viste)        # i proiettori si accendono solo ad attacco iniziato
 	match e.tipo:
 		Evento.Tipo.SPARO: _sparo(e)
@@ -474,6 +500,7 @@ func evento(e: Evento) -> void:
 			else:
 				lancia(&"tuffo", Vector3(e.pos.x, 0.0, e.pos.z), Vector3.UP, 0.3)
 		Evento.Tipo.SILURO_A_SEGNO: _siluro(e)
+		Evento.Tipo.GRANATA: traccianti.granata(e.pos, e.vel, e.forza)
 		Evento.Tipo.NAVE_AFFONDA: navi.affonda(_vista(e.chi), e.nome)
 		Evento.Tipo.TOCCO: _ruote_a_terra(e)
 		Evento.Tipo.SALVA_NAVE:
@@ -505,8 +532,23 @@ func _ruote_a_terra(e: Evento) -> void:
 		scoppi.colpetto(&"gomma", dove, 1.0, Vector3.UP, v.mezzo.vel, dove.y)
 
 
+## il colpo in mare è di un cannone (di nave o di un carro), non una bomba caduta dal cielo
+func di_cannone(e: Evento) -> bool:
+	if String(e.arma).begins_with("granata"):
+		return true
+	var m: Mezzo = viste[e.da].mezzo if viste.has(e.da) else null
+	return m is Nave or m is Veicolo
+
+
 # forza 0 = non è scoppiata: un siluro rotto entrando in acqua fa solo uno spruzzo, uno arrivato a fine corsa niente
 func _bomba(e: Evento) -> void:
+	if e.arma == &"fine_corsa":
+		scie.finisce_vicino(e.pos)      # affonda senza toccare niente: nessuno schizzo dal nulla
+		return
+	if e.nome == &"mare" and e.forza > 0.0 and di_cannone(e):
+		# un proiettile di cannone alza acqua e basta: niente lampo né fiamme come una bomba
+		lancia(&"tuffo", Vector3(e.pos.x, 0.0, e.pos.z), Vector3.UP, clampf(e.forza * 0.7, 0.3, 1.4), Vector3.ZERO, colore_granata(e.da))
+		return
 	if e.forza <= 0.0:
 		match e.nome:
 			&"mare":
