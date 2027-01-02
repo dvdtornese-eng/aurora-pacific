@@ -1,13 +1,6 @@
 {
  "risorse": [
   {
-   "file": "f4f_interni*.glb",
-   "origine": "Sedile, mensole, pedaliera, cloche e manetta: geometria nuova scritta da strumenti/modelli/interni/interni.py",
-   "autore": "progetto Aurora Pacific",
-   "licenza": "propria",
-   "modifiche": "Fatti in Blender 5.3; i mobili di prima li toglie strumenti/modelli/via_mobili.py"
-  },
-  {
    "file": "*.glb",
    "origine": "https://sketchfab.com/3d-models/grumman-f4f-wildcat-airplane-ac26b8bf6be44ba7b903ca7fbdedf7e4 «Grumman F4F Wildcat Airplane». Sedile, cruscotto e manetta da https://sketchfab.com/3d-models/douglas-tbd-devastator-5e8ae7e285d74f59b77fcbbd6a351f96 «Douglas TBD Devastator»",
    "autore": "Kohl 3D (Sketchfab: rojatsu); sedile, cruscotto e manetta: helijah (Sketchfab)",

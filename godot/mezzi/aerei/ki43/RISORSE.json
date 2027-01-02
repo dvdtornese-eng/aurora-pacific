@@ -1,13 +1,6 @@
 {
  "risorse": [
   {
-   "file": "ki43_interni*.glb",
-   "origine": "Sedile, mensole, pedaliera, cloche e manetta: geometria nuova scritta da strumenti/modelli/interni/interni.py",
-   "autore": "progetto Aurora Pacific",
-   "licenza": "propria",
-   "modifiche": "Fatti in Blender 5.3; i mobili di prima li toglie strumenti/modelli/via_mobili.py"
-  },
-  {
    "file": "*.glb",
    "origine": "https://sketchfab.com/3d-models/39680b038f75498d9266ab4016e7e14e «Nakajima Ki-43-II Hayabusa — 6430»",
    "autore": "mgg8 (Sketchfab)",

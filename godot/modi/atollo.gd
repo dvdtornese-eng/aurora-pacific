@@ -126,7 +126,7 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 		io["carico"] = ModoLibera.CARICHI.get(s["aereo"], ModoLibera.CARICHI[""])
 	var navi: Array = []
 	var cannoni: Array = (q["cannoni"] as Array).duplicate()
-	var agenti: Array = _flotte(q, navi, cannoni) + _sommergibili(q, navi) + (q["a_terra"] as Array)
+	var agenti: Array = _flotte(q, navi, cannoni) + (q["a_terra"] as Array)
 	var episodi: Array = _episodi(q, noi, loro)
 	var obiettivi: Array = []
 	for e: Dictionary in episodi:
@@ -219,18 +219,6 @@ static func _flotte(q: Dictionary, navi: Array, cannoni: Array) -> Array:
 				cannoni.append({"id": "cannoni_" + x["id"], "parte": f["parte"], "nave": x["id"], "arma": "cannone_navale_127", "portata_m": 4200, "efficacia": 0.015})
 		voci.append(f.merged({"id": "flotta_" + f["id"], "cosa": "nave", "navi": f["navi"].map(func(x: Dictionary) -> String: return x["id"]),
 			"posti": f["navi"].map(func(x: Dictionary) -> Array: return x["posto"])}, true))
-	return voci
-
-
-## i sommergibili: navi anche loro (danni, affondamento, vista), ma li muove Sommergibili. `immerso`: comincia già a quota periscopio
-static func _sommergibili(q: Dictionary, navi: Array) -> Array:
-	var voci: Array = []
-	for x: Dictionary in q.get("sommergibili", []):
-		navi.append({"id": x["id"], "tipo": x["tipo"], "classe": "sommergibile", "parte": x["parte"], "pos": [x["pos"][0], 0, x["pos"][1]],
-			"rotta": x["rotta"], "nodi": 10, "resiste": x["resiste"], "compito": {"tipo": "naviga", "schiva_m": 0},
-			"nomi": x["nomi"], "insegna": (x["nomi"][0] as String).to_upper()})
-		voci.append({"id": "sommergibile_" + x["id"], "cosa": "sommergibile", "parte": x["parte"], "navi": [x["id"]], "punto": x["punto"],
-			"immerso": x.get("immerso", false), "rinasce_s": x.get("rinasce_s", 240)})
 	return voci
 
 

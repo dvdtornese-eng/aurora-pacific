@@ -1,13 +1,6 @@
 {
  "risorse": [
   {
-   "file": "j7w_interni*.glb",
-   "origine": "Sedile, mensole, pedaliera, cloche e manetta: geometria nuova scritta da strumenti/modelli/interni/interni.py",
-   "autore": "progetto Aurora Pacific",
-   "licenza": "propria",
-   "modifiche": "Fatti in Blender 5.3; i mobili di prima li toglie strumenti/modelli/via_mobili.py"
-  },
-  {
    "file": "*.glb",
    "origine": "https://sketchfab.com/3d-models/shinden-fighter-airplane-0265d202c69f4c5d85c79f7d8a7a38cf «Shinden fighter airplane»",
    "autore": "jkillgore (Sketchfab)",

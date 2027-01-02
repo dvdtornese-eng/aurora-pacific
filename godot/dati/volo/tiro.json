@@ -4,7 +4,7 @@
  "profili": {"arcade": {"letalita": 1.8}, "realistica": {"letalita": 1.0}},
  "battaglia_aperta": {
   "nota": "Vale dove è accesa la regola «resistenza_nuova» (regole.json, dove sta anche quanto reggono gli aerei). bombe_per_affondare: bombe di chi gioca che mandano giù una nave nemica intatta, per classe; il siluro ne vale siluro_vale. raffiche_a_meta_s: secondi di colpi a segno che portano la nave a metà (3 s a segno ogni 30, cioè 5, 10 e 15 minuti di passaggi); sotto raffiche_fondo le raffiche non la portano",
-  "bombe_per_affondare": {"trasporto": 2, "petroliera": 2, "cacciatorpediniere": 2, "incrociatore": 3, "portaerei": 3, "corazzata": 4, "sommergibile": 2},
+  "bombe_per_affondare": {"trasporto": 2, "petroliera": 2, "cacciatorpediniere": 2, "incrociatore": 3, "portaerei": 3, "corazzata": 4},
   "siluro_vale": 2,
   "raffiche_a_meta_s": {"trasporto": 30, "petroliera": 30, "cacciatorpediniere": 30, "incrociatore": 60, "portaerei": 90, "corazzata": 90},
   "raffiche_fondo": 0.3

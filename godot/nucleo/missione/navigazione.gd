@@ -30,15 +30,12 @@ static func passo(b: Battaglia, n: Nave, dt: float, passi: int = 1) -> void:
 	if n.affonda:
 		n.rotta_voluta = n.rotta
 		n.nodi_ordinati = 0.0
-		var dura: float = AFFONDA_SOMMERGIBILE_S if Nave.PERISCOPIO_M.has(n.tipo) else DURA[n.affonda_come]
-		n.allagamento = minf(1.0, (b.passo_n - n.affonda_da) * Partita.DT / dura)
+		n.allagamento = minf(1.0, (b.passo_n - n.affonda_da) * Partita.DT / DURA[n.affonda_come])
 		n.vivo = n.allagamento < 1.0
 	elif posmod(b.passo_n - n.id, GUARDA) < passi:
 		n.rotta_voluta = _rotta(b, n)
 		_scansa(b, n)
 		_costa(b, n)
-	if not n.affonda:          # si immerge più in fretta di quanto riemerga
-		n.quota_m = move_toward(n.quota_m, n.quota_voluta, (SCENDE_MS if n.quota_voluta > n.quota_m else SALE_MS) * dt)
 	var manca: float = _giro(n.rotta_voluta - n.rotta)
 	n.timone += clampf(clampf(manca / 0.3, -1.0, 1.0) - n.timone, -dt / TIMONE_S, dt / TIMONE_S)
 	# ferita va più piano; una virata stretta toglie velocità
@@ -63,12 +60,12 @@ static func passo(b: Battaglia, n: Nave, dt: float, passi: int = 1) -> void:
 ## cede chi ha l'altra a dritta e le passa di poppa (l'altra tira dritto, se non è ormai addosso); altrimenti si va dalla parte opposta
 static func _scansa(b: Battaglia, n: Nave) -> void:
 	n.scansa = false
-	if n.nodi_ordinati <= 0.0 or n.immersa():          # un sommergibile immerso passa sotto
+	if n.nodi_ordinati <= 0.0:
 		return
 	var prua: Vector3 = _prua(n.rotta)
 	var destra: Vector3 = Vector3(-prua.z, 0.0, prua.x)
 	for o: Nave in b.navi:
-		if o == n or not o.vivo or o.immersa() or o.nome == n.urta or n.nome == o.urta or Compiti.piano(o.pos, n.pos) > SCANSA_ENTRO:
+		if o == n or not o.vivo or o.nome == n.urta or n.nome == o.urta or Compiti.piano(o.pos, n.pos) > SCANSA_ENTRO:
 			continue
 		var verso: Vector3 = o.pos - n.pos
 		if prua.dot(verso) < -0.25 * n.lunga():          # è dietro: tocca a lei
@@ -120,11 +117,9 @@ static func _terra_avanti(b: Battaglia, n: Nave, rotta: float) -> bool:
 ## rete di sicurezza, che non si buca: uno scafo che arriva a SPAZIO da un altro non va oltre da quella parte, gli scorre accanto.
 ## Con le misure che si vedono (Nave.sagoma e Nave.baglio)
 static func _stacca(b: Battaglia, n: Nave, dt: float) -> void:
-	if n.immersa():
-		return
 	var lunga: float = n.sagoma()
 	for o: Nave in b.navi:
-		if o == n or o.immersa() or absf(n.pos.x - o.pos.x) > LONTANE or absf(n.pos.z - o.pos.z) > LONTANE or not o.vivo or o.nome == n.urta or n.nome == o.urta:
+		if o == n or absf(n.pos.x - o.pos.x) > LONTANE or absf(n.pos.z - o.pos.z) > LONTANE or not o.vivo or o.nome == n.urta or n.nome == o.urta:
 			continue
 		var lunga_o: float = o.sagoma()
 		var larghe: float = (n.baglio() + o.baglio()) * 0.5
@@ -233,9 +228,6 @@ static func _rotta(b: Battaglia, n: Nave) -> float:
 	return n.rotta_ordinata
 
 
-const SCENDE_MS: float = 0.9             ## m/s in immersione: quota periscopio in una ventina di secondi [scelta di gioco]
-const SALE_MS: float = 0.6
-const AFFONDA_SOMMERGIBILE_S: float = 30.0
 const SECCA: float = -6.0                ## m di quota del fondo: da qui in su una nave grande tocca
 const GUARDA_SECCA: float = 750.0        ## m d'acqua fonda che si vogliono davanti, finita la virata
 const LIBERA: Array[float] = [0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.4, -2.4]   ## rad
@@ -281,9 +273,6 @@ static func posa(n: Nave, t: float, mosso: float) -> void:
 		rollio = 0.0
 		becco = 0.0
 		n.pos.y = 0.0
-		if Nave.PERISCOPIO_M.has(n.tipo):           # prua in giù mentre scende, in su mentre risale; affondando va giù di poppa
-			n.pos.y = -n.quota_m
-			becco = -clampf((n.quota_voluta - n.quota_m) * 0.02, -0.12, 0.12) if not n.affonda else 0.35 * n.allagamento
 	rollio += n.timone * minf(n.nodi / 28.0, 1.0) * (0.11 if n.lunga() < 150.0 else 0.06)      # timone a dritta: si alza la fiancata di dritta
 	# ferita ma a galla: l'acqua che ha dentro la tiene inclinata e più bassa
 	rollio -= n.sbanda

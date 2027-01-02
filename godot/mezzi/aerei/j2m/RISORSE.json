@@ -1,13 +1,6 @@
 {
  "risorse": [
   {
-   "file": "j2m_interni*.glb",
-   "origine": "Sedile, mensole, pedaliera, cloche e manetta: geometria nuova scritta da strumenti/modelli/interni/interni.py",
-   "autore": "progetto Aurora Pacific",
-   "licenza": "propria",
-   "modifiche": "Fatti in Blender 5.3; i mobili di prima li toglie strumenti/modelli/via_mobili.py"
-  },
-  {
    "file": "*.glb",
    "origine": "https://sketchfab.com/3d-models/87078bfbdb4e40b19d5aeafd4eb26513 «Mitsubishi J2M3 Raiden «Jack»»",
    "autore": "mgg8 (Sketchfab)",

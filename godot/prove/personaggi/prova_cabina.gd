@@ -212,7 +212,7 @@ func prova_perso_e_soggettiva() -> void:
 	var maglie: Array[Node] = p.find_children("*", "Skeleton3D", true, false)[0].find_children("*", "MeshInstance3D", true, false)
 	for m: Node in maglie:
 		var mt: BaseMaterial3D = (m as MeshInstance3D).get_active_material(0) as BaseMaterial3D
-		verifica(mt != null and mt.distance_fade_mode != BaseMaterial3D.DISTANCE_FADE_DISABLED and mt.distance_fade_min_distance > 0.05, "dalla cabina niente si disegna a ridosso degli occhi")
+		verifica(mt != null and mt.distance_fade_mode != BaseMaterial3D.DISTANCE_FADE_DISABLED and mt.distance_fade_min_distance > 0.25, "dalla cabina niente si disegna a ridosso degli occhi")
 		# testa, colletto e cinghie si chiudono sul bacino, le maniche restano intere (erano tagliate a brandelli a mezzo metro dagli occhi)
 		var pelle: Skin = (m as MeshInstance3D).skin
 		for i: int in pelle.get_bind_count():
@@ -300,33 +300,6 @@ func _pilota(squadra: int) -> PilotaInCabina:
 	var p: PilotaInCabina = PilotaInCabina.per_squadra(squadra)
 	radice.add_child(p)
 	return p
-
-
-## dagli occhi si disegna la maglia di sole braccia e gambe, da fuori l'altra: mai tutte e due, se no una spunta dentro l'altra
-func prova_una_maglia_alla_volta() -> void:
-	for squadra: int in SQUADRE:
-		for gambe: bool in [false, true] as Array[bool]:
-			var a: Aereo = _aereo(squadra)
-			var p: PilotaInCabina = PilotaInCabina.per_squadra(squadra, gambe)
-			radice.add_child(p)
-			for dentro: bool in [false, true, false] as Array[bool]:
-				p.in_soggettiva = dentro
-				_vola(p, a, 1)
-				var viste: Array = p.find_children("Pilota*", "MeshInstance3D", true, false).filter(func(m: Node) -> bool: return (m as MeshInstance3D).visible).map(func(m: Node) -> String: return String(m.name))
-				var giusta: String = ("Pilota" if gambe else "Pilota_corto") + ("_cabina" if dentro else "")
-				uguale(viste, [giusta], "squadra %d, %s" % [squadra, "dagli occhi" if dentro else "da fuori"])
-			p.queue_free()
-
-
-## chi si lancia ha le stesse 11 ossa e costa quanto prima: in cielo ce n'è più d'uno
-func prova_paracadutisti() -> void:
-	for via: String in Paracadutista.MODELLI.values():
-		var n: Node = (load(via) as PackedScene).instantiate()
-		var m: MeshInstance3D = n.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
-		uguale((n.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D).get_bone_count(), 11, via)
-		uguale(m.mesh.get_surface_count(), 1, via + ": un materiale solo")
-		verifica((m.mesh as ArrayMesh).surface_get_array_index_len(0) / 3 <= 4500, via + ": più di 4500 triangoli")
-		n.free()
 
 
 ## la maglia di quello vicino, che è l'unica attaccata alle ossa
