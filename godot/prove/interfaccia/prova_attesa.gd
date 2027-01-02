@@ -40,6 +40,12 @@ func prova_l_elenco_viene_dai_dati_e_non_lascia_fuori_scene() -> void:
 	verifica(missioni.size() >= 8, "le missioni della campagna e dei modi (%d)" % missioni.size())
 	var tutte: Array = Array(missioni).map(func(via: String) -> Dictionary: return Campagna.missione(StringName(via.get_file().get_basename())))
 	tutte.append(Modi.missione(&"libera", {"aereo": "f4u", "carico": "bombe", "seme": 3}))      # i razzi li porta solo la battaglia libera
+	# i sommergibili stanno solo nella Battaglia aperta: la sua attesa li deve preparare
+	var aperta: Dictionary = Modi.missione(&"atollo", {"aereo": "f4u", "seme": 3})
+	var sue: PackedStringArray = Preparazione.risorse(aperta, Preparazione.partita_di(aperta))
+	for tipo: StringName in Nave.PERISCOPIO_M:
+		verifica(sue.has(SchedaMezzo.di(tipo, &"nave").scena), "nella Battaglia aperta si prepara " + tipo)
+	tutte.append(aperta)
 	for altra: Dictionary in tutte:
 		for via: String in Preparazione.risorse(altra, Preparazione.partita_di(altra)):
 			if not tutto.has(via):
