@@ -689,14 +689,14 @@
      "svolgimento": [
       "0:00 a 3.660 metri sopra l'atollo: sotto, un cacciatorpediniere esplode sotto i cannoni della costa",
       "0:13 le navi sono fuori tiro dei cannoni: giù, due bombe piccole a testa",
-      "0:48 dentro la contraerea, senza un solo caccia nemico in cielo",
-      "1:30 il trasporto brucia (primo punto di ripresa); finite le bombe si continua con le mitragliatrici",
-      "1:40 il Due colpisce un cacciatorpediniere; gli altri tornano sull'isola a caricare altre bombe",
-      "2:20 il cacciatorpediniere rimasto indietro salta in aria da solo, davanti al muso",
-      "2:33 punto di ripresa: il Due ha il vetro pieno d'olio, bisogna volare piano davanti a lui",
-      "4:15 il Due scende sui sassi della spiaggia sud"
+      "0:29 dentro la contraerea, senza un solo caccia nemico in cielo",
+      "1:15 il trasporto brucia (primo punto di ripresa); finite le bombe si continua con le mitragliatrici",
+      "1:20 il Due colpisce un cacciatorpediniere; gli altri tornano sull'isola a caricare altre bombe",
+      "1:57 il cacciatorpediniere rimasto indietro salta in aria da solo, davanti al muso",
+      "2:12 punto di ripresa: il Due ha il vetro pieno d'olio, bisogna volare piano davanti a lui",
+      "3:54 il Due scende sui sassi della spiaggia sud"
      ],
-     "punto_di_ripresa": "2:33",
+     "punto_di_ripresa": "2:12",
      "obiettivi_dinamici": [
       {
        "se": "finiscono le bombe e il trasporto non brucia",
@@ -1431,15 +1431,16 @@
      "svolgimento": [
       "0:00 sopra i bombardieri, in tre, senza radio: chi vola pensa a voce bassa",
       "0:10 due colpi d'ala al Tre, che risponde mettendosi a testa in giù, con mezza polpetta di riso in mano",
-      "0:30 il capo batte le ali: bimotori più bassi, di fronte. Va lui; da vicino si vedono i dischi rossi: sono dell'Esercito",
-      "1:08 fermato o no, si torna sui propri bombardieri",
-      "1:17 Clark: gli aerei a terra in fila, poche nuvolette molto più sotto, le bombe tutte insieme",
-      "2:10 gli altri tre Zero scendono a mitragliare; il Tre vuole andare anche lui, e solo le ali possono dirgli di no",
-      "2:30 punto di ripresa: tre P-40 salgono verso i bombardieri; se il Tre è andato, ne ha uno dietro e non lo sa",
-      "3:55 punto di ripresa: altri tre P-40, da Iba, scendono dall'alto e tirano dritto",
-      "4:45 hanno finito la benzina: due colpi d'ala, e qualcuno risponde"
+      "0:23 il capo batte le ali: bimotori più bassi, di fronte. Va lui; da vicino si vedono i dischi rossi: sono dell'Esercito",
+      "0:52 fermato o no, si torna sui propri bombardieri",
+      "0:58 punto di ripresa: tre P-40 salgono verso i bombardieri",
+      "1:02 Clark: gli aerei a terra in fila, poche nuvolette molto più sotto, le bombe tutte insieme",
+      "2:00 gli altri tre Zero scendono a mitragliare; il Tre vuole andare anche lui, e solo le ali possono dirgli di no",
+      "2:36 se il Tre è andato, ne ha uno dietro e non lo sa",
+      "3:26 punto di ripresa: altri tre P-40, da Iba, scendono dall'alto e tirano dritto",
+      "4:10 hanno finito la benzina: due colpi d'ala, e qualcuno risponde"
      ],
-     "punto_di_ripresa": "3:55",
+     "punto_di_ripresa": "3:26",
      "obiettivi_dinamici": [
       {
        "se": "il capo punta sui bimotori dell'Esercito scambiandoli per nemici",
@@ -1579,16 +1580,16 @@
      ],
      "svolgimento": [
       "0:00 tremila metri, radio spenta: il Tre vola in coda a destra del capo",
-      "0:17 quattro caccia americani passano più in alto, in senso opposto: nessuno spara, nessuno si muove, e loro non vedono niente",
-      "0:38 il capo abbassa il muso e toglie motore: giù con lui, in planata",
-      "1:20 dentro la prima nuvola il capo sparisce; chi tiene la rotta lo ritrova dove l'aveva lasciato",
-      "2:20 davanti c'è la tenda di pioggia che copre l'isola",
-      "3:05 punto di ripresa: fuori dalla pioggia, la pista è lì; i caccia a terra sono in fila",
-      "3:20 il capo sgancia, e si sgancia con lui: caccia, officina, caccia, magazzino",
-      "3:55 due caccia scendono dalle nuvole: stretti al capo, verso ovest",
-      "4:45 dentro le nuvole: tutti battono le ali; chi pilota pensa a quelli fra le tende"
+      "0:26 il capo abbassa il muso e toglie motore: giù con lui, in planata",
+      "0:50 quattro caccia americani passano più in alto, in senso opposto: nessuno spara, nessuno si muove, e loro non vedono niente",
+      "1:10 dentro la prima nuvola il capo sparisce; chi tiene la rotta lo ritrova dove l'aveva lasciato",
+      "1:50 davanti c'è la tenda di pioggia che copre l'isola",
+      "2:10 punto di ripresa: fuori dalla pioggia, la pista è lì; i caccia a terra sono in fila",
+      "2:25 il capo sgancia, e si sgancia con lui: caccia, officina, caccia, magazzino",
+      "2:50 due caccia scendono dalle nuvole: stretti al capo, verso ovest",
+      "3:35 dentro le nuvole: tutti battono le ali; chi pilota pensa a quelli fra le tende"
      ],
-     "punto_di_ripresa": "3:10",
+     "punto_di_ripresa": "2:54",
      "obiettivi_dinamici": [
       {
        "se": "chi pilota si allontana dal capo mentre passano i quattro caccia",
@@ -2081,13 +2082,13 @@
      "svolgimento": [
       "0:00 il sedicesimo è appena partito: tocca al diciassettesimo, sul ponte che sale e scende",
       "0:14 il secondo pilota legge la prua a voce: scende, aspetta; sale, adesso. Chi parte al momento sbagliato sfiora l'acqua",
-      "1:05 taglio in nero: la costa a est di Tokyo verso mezzogiorno, a trenta metri. Dalla spiaggia salutano",
-      "1:25 un bimotore giapponese passa davanti e saluta con le ali: non sparargli",
-      "1:45 taglio in nero: la baia, la fabbrica dritta davanti sotto il suo fumo (punto di ripresa). Resta basso",
-      "2:45 su a quattrocento metri, contraerea imprecisa, tre caccia; quattro edifici in fila, una bomba per uno",
-      "3:20 giù e a ovest, verso il Fuji. Due manici di scopa in coda, e la benzina per la Cina: quasi"
+      "0:55 taglio in nero: la costa a est di Tokyo verso mezzogiorno, a trenta metri. Dalla spiaggia salutano",
+      "1:10 un bimotore giapponese passa davanti e saluta con le ali: non sparargli",
+      "1:30 taglio in nero: la baia, la fabbrica dritta davanti sotto il suo fumo (punto di ripresa). Resta basso",
+      "2:00 su a quattrocento metri, contraerea imprecisa, tre caccia; quattro edifici in fila, una bomba per uno",
+      "3:00 giù e a ovest, verso il Fuji. Due manici di scopa in coda, e la benzina per la Cina: quasi"
      ],
-     "punto_di_ripresa": "1:50",
+     "punto_di_ripresa": "1:35",
      "obiettivi_dinamici": [
       {
        "se": "parti con la prua che scende",
@@ -2590,11 +2591,11 @@
       "1:20 due pesanti e due leggeri, nessun ponte piatto: il mitragliere mette in codice e trasmette (punto di ripresa)",
       "1:35 dalla nave rispondono fin troppo contenti",
       "1:50 un ricognitore nemico va verso le nostre portaerei: abbatterlo prima che le veda",
-      "2:50 passa in alto tutto il gruppo d'attacco: tanti aerei per quattro incrociatori",
-      "3:25 la Yorktown (punto di ripresa): bassi e lenti sul ponte, il foglio cade",
-      "4:30 «Le due portaerei dove sono?» «Quali portaerei?»"
+      "2:30 passa in alto tutto il gruppo d'attacco: tanti aerei per quattro incrociatori",
+      "2:50 la Yorktown (punto di ripresa): bassi e lenti sul ponte, il foglio cade",
+      "3:45 «Le due portaerei dove sono?» «Quali portaerei?»"
      ],
-     "punto_di_ripresa": "3:20",
+     "punto_di_ripresa": "2:50",
      "obiettivi_dinamici": [
       {
        "se": "il giocatore passa vicino a tutte e quattro le navi entro due minuti",
@@ -2605,7 +2606,7 @@
        "allora": "trasmette e se ne va, e la terza stella è persa"
       }
      ],
-     "durata_min": 5,
+     "durata_min": 4,
      "meteo": "mattina, cielo aperto, visibilità lunga, vento da sud-est",
      "nemici": [
       "2 incrociatori pesanti (MANCA: al loro posto la Haruna)",
@@ -2696,15 +2697,15 @@
      ],
      "svolgimento": [
       "0:00 sopra le navi, pioggia tutto intorno: il radar ha un puntino che non parla",
-      "0:12 la nave guida a voce: a destra, a sinistra, ancora",
-      "0:35 il compagno lo vede e vuole sparare; il giocatore ha quaranta secondi per mettersi accanto e guardare",
-      "0:50 una stella sull'ala: è un ricognitore nostro con l'antenna spezzata. Chi tarda sente il compagno sparare",
-      "1:05 due contatti vicini: uno muove le ali, l'altro tace (punto di ripresa)",
-      "1:50 quattro motori: è l'idrovolante che conta le navi, e ha un cannone in coda",
-      "2:20 giù prima che trasmetta; se ci riesce, almeno che non torni a casa",
-      "2:45 dieci puntini da nord: «i nostri ricognitori, spero. Vai a vedere»"
+      "0:09 la nave guida a voce: a destra, a sinistra, ancora",
+      "0:20 il compagno lo vede e vuole sparare; il giocatore ha quaranta secondi per mettersi accanto e guardare",
+      "0:35 una stella sull'ala: è un ricognitore nostro con l'antenna spezzata. Chi tarda sente il compagno sparare",
+      "0:45 due contatti vicini: uno muove le ali, l'altro tace (punto di ripresa)",
+      "1:00 quattro motori: è l'idrovolante che conta le navi, e ha un cannone in coda",
+      "1:20 giù prima che trasmetta; se ci riesce, almeno che non torni a casa",
+      "1:50 dieci puntini da nord: «i nostri ricognitori, spero. Vai a vedere»"
      ],
-     "punto_di_ripresa": "1:05",
+     "punto_di_ripresa": "0:40",
      "obiettivi_dinamici": [
       {
        "se": "il giocatore si mette accanto al primo contatto entro quaranta secondi",
@@ -2715,7 +2716,7 @@
        "allora": "trasmette la posizione delle navi, e la terza stella è persa; dopo un altro minuto è fuori portata"
       }
      ],
-     "durata_min": 3,
+     "durata_min": 2,
      "meteo": "mattina, rovesci e nuvole basse, vento da 12 a 22 nodi",
      "nemici": [
       "MANCA:H6K (idrovolante quadrimotore): al suo posto vola il G4M"
@@ -3660,16 +3661,16 @@
      "svolgimento": [
       "0:00 la flotta compare sotto, il cielo è vuoto: i caccia sono in basso, dietro ai siluranti",
       "0:16 il capo sceglie il bersaglio; freni aperti",
-      "1:05 giù: quaranta secondi di picchiata, il mitragliere conta le quote (primo punto di ripresa)",
-      "1:43 sgancio e richiamata; la contraerea si sveglia adesso",
-      "1:50 punto di ripresa: uscita a pelo d'acqua nel varco fra due cacciatorpediniere",
-      "2:05 due Zero in coda: spara il mitragliere, il giocatore vola dritto e si stringe ai compagni",
-      "2:45 il mitragliere, seduto all'indietro, vede bruciare tre portaerei",
-      "3:20 altri due Zero di fronte: adesso sparano le armi di prua",
-      "4:20 l'appello per radio; uno non risponde",
-      "4:45 verso casa"
+      "0:50 giù: quaranta secondi di picchiata, il mitragliere conta le quote (primo punto di ripresa)",
+      "1:25 sgancio e richiamata; la contraerea si sveglia adesso",
+      "1:35 punto di ripresa: uscita a pelo d'acqua nel varco fra due cacciatorpediniere",
+      "1:50 due Zero in coda: spara il mitragliere, il giocatore vola dritto e si stringe ai compagni",
+      "2:30 il mitragliere, seduto all'indietro, vede bruciare tre portaerei",
+      "3:05 altri due Zero di fronte: adesso sparano le armi di prua",
+      "4:05 l'appello per radio; uno non risponde",
+      "4:30 verso casa"
      ],
-     "punto_di_ripresa": "1:50",
+     "punto_di_ripresa": "1:35",
      "obiettivi_dinamici": [
       {
        "se": "la prima bomba finisce in mare",
@@ -5014,14 +5015,14 @@
      ],
      "svolgimento": [
       "0:00 bandiera bianca, si sale verso nord-ovest",
-      "1:00 bandiera nera: arrivano dalle montagne, alle spalle",
-      "2:15 primo passaggio dall'alto",
-      "2:55 bombe sul campo, la benzina brucia",
-      "3:10 altri otto da nord-ovest: si risale",
-      "4:10 secondo passaggio dall'alto",
-      "6:00 il Tre atterra con uno Zero dietro"
+      "0:40 bandiera nera: arrivano dalle montagne, alle spalle",
+      "1:35 primo passaggio dall'alto",
+      "2:10 bombe sul campo, la benzina brucia",
+      "2:25 altri otto da nord-ovest: si risale",
+      "3:30 secondo passaggio dall'alto",
+      "5:50 il Tre atterra con uno Zero dietro"
      ],
-     "punto_di_ripresa": "3:30",
+     "punto_di_ripresa": "2:35",
      "obiettivi_dinamici": [
       {
        "se": "la bandiera è su",
@@ -5144,10 +5145,10 @@
       "0:45 la bomba, poi via bassi sul mare con uno Zero in coda",
       "1:13 taglio in nero: tre ore dopo, la strada di casa",
       "1:16 punto di ripresa: fumo davanti, è la Hornet",
-      "1:35 la Hornet è ferma; un incrociatore lampeggia di andare sulla Enterprise",
-      "2:15 una nave amica spara per sbaglio, poi smette",
-      "2:40 ruote giù, il mitragliere legge le palette",
-      "4:05 il cavo, su un ponte già pieno di aerei"
+      "1:22 la Hornet è ferma; un incrociatore lampeggia di andare sulla Enterprise",
+      "1:40 una nave amica spara per sbaglio, poi smette",
+      "1:50 ruote giù, il mitragliere legge le palette",
+      "3:15 il cavo, su un ponte già pieno di aerei"
      ],
      "punto_di_ripresa": "1:18",
      "obiettivi_dinamici": [
@@ -5164,7 +5165,7 @@
        "allora": "il mitragliere indica l'altra nave, e la lancetta della benzina scende"
       }
      ],
-     "durata_min": 4.5,
+     "durata_min": 3.5,
      "meteo": "mattina chiara, nuvole basse e sparse, vento leggero da sud-est; più nuvole al ritorno",
      "nemici": [
       "la portaerei Shokaku con la scorta",
@@ -5384,15 +5385,15 @@
      ],
      "svolgimento": [
       "0:00 in volo lungo la costa, dodici Dauntless rimessi insieme in una mattina",
-      "0:35 cinque trasporti all'ancora, in pieno giorno",
-      "1:10 picchiata: ognuno sceglie la sua nave",
-      "2:20 la spiaggia è vuota, secondo punto di ripresa quando si scende a cercare",
-      "2:50 basso lungo gli alberi, sparano dalle palme",
-      "3:20 i mucchi di casse e fusti: bombe piccole e mitragliatrici",
-      "4:00 due Zero scendono",
-      "4:50 rientro con gli ultimi litri di benzina"
+      "0:20 cinque trasporti all'ancora, in pieno giorno",
+      "0:50 picchiata: ognuno sceglie la sua nave",
+      "2:05 la spiaggia è vuota, secondo punto di ripresa quando si scende a cercare",
+      "2:35 basso lungo gli alberi, sparano dalle palme",
+      "3:05 i mucchi di casse e fusti: bombe piccole e mitragliatrici",
+      "3:45 due Zero scendono",
+      "4:35 rientro con gli ultimi litri di benzina"
      ],
-     "punto_di_ripresa": "2:40",
+     "punto_di_ripresa": "2:25",
      "obiettivi_dinamici": [
       {
        "se": "la bomba grossa è andata",
@@ -8196,13 +8197,13 @@
       "0:31 le prime nuvolette nere",
       "0:39 primo fumo bianco: il maggiore picchia sul cannone a ovest",
       "0:50 secondo fumo bianco, in cima: tocca al giocatore",
-      "1:44 due Zero alle spalle; il mitragliere spara se si vola dritto",
-      "2:18 un fumo bianco nasce a est, ma è addosso a Talpa",
-      "2:36 punto di ripresa: Talpa conta fino a tre, il cannone è l'ultimo fumo che nasce",
-      "3:46 il terzo cannone tace",
-      "3:52 Talpa agita le braccia; gli Avenger passano sulla pista"
+      "0:56 due Zero alle spalle; il mitragliere spara se si vola dritto",
+      "1:51 un fumo bianco nasce a est, ma è addosso a Talpa",
+      "2:09 punto di ripresa: Talpa conta fino a tre, il cannone è l'ultimo fumo che nasce",
+      "3:19 il terzo cannone tace",
+      "3:25 Talpa agita le braccia; gli Avenger passano sulla pista"
      ],
-     "punto_di_ripresa": "2:36",
+     "punto_di_ripresa": "2:09",
      "obiettivi_dinamici": [
       {
        "se": "il secondo fumo bianco nasce in cima alla collina",

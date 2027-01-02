@@ -1,6 +1,7 @@
 extends "res://prove/nucleo/base_giocate.gd"
 ## Mar dei Coralli, giocate intere: chi gioca vince, chi vola dritto e basta no.
 
+const Attese := preload("res://prove/campagna/attese.gd")
 const Obiettivi := preload("res://interfaccia/hud/obiettivi.gd")
 
 
@@ -319,3 +320,17 @@ func prova_chi_si_fa_riconoscere() -> void:
 	uguale(segni.quadro(b, dati, false)[0], "ENEMY", "e il riquadro in alto non la chiama bersaglio")
 	verifica(b.storia.scattati.has("cessa") and b.storia.scattati.has("gia_sveglia"), "lo sanno tutti")
 	uguale([b.storia.stati.get("basso", &""), b.vivi(&"altri") > 0 and b.primo_di(&"altri") != null], [&"fallito", true], "e sono già in volo")
+
+
+## 2/1/27: prima il primo nemico arrivava a 66 s (op2-m1) e a 94 s (op2-s2)
+func prova_il_primo_nemico_di_mare_dei_coralli_entro_un_minuto() -> void:
+	for id: StringName in [&"op2-m1", &"op2-s2"]:
+		var m: Dictionary = Attese.misura(id)
+		verifica(m.primo <= 60.0, "%s: il primo nemico entro un minuto (a %.0f s)" % [id, m.primo])
+
+
+## 2/1/27: preso il ricognitore si tornava per quasi tre minuti senza niente (167 s al pilota di prova): la Yorktown è più vicina
+func prova_il_ritorno_col_rapporto_non_e_lungo() -> void:
+	var m: Dictionary = Attese.misura(&"op2-s1")
+	var ritorno: float = m.fine - float(m.quando.get(&"preso", 0.0))
+	verifica(m.quando.has(&"preso") and ritorno <= 140.0, "dal ricognitore abbattuto alla fine %.0f s" % ritorno)

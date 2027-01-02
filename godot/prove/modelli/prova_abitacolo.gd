@@ -111,6 +111,46 @@ func prova_strumenti_veri() -> void:
 
 
 ## 0 = spenta, se no quanto è grande la cabina accesa
+## dove ci sono sedile e mobili veri (InterniAereo) quelli vecchi del modello e quelli dipinti spariscono, cloche e manetta seguono le mani,
+## e chi si siede dentro trova la forma piena
+func prova_interni_veri() -> void:
+	for id: String in ["p40", "f4f", "sbd", "a6m", "g3m"]:
+		var suo: VistaAereo = _monta(id)
+		var dentro: InterniAereo = suo.find_child("Interni", false, false) as InterniAereo
+		verifica(dentro != null, "%s ha perso sedile e interni" % id)
+		if dentro != null:
+			var tela: ShaderMaterial = (dentro.find_child("Sedile", true, false) as MeshInstance3D).get_surface_override_material(0) as ShaderMaterial
+			for quale: StringName in [&"colore", &"orm", &"normali"]:
+				verifica(tela.get_shader_parameter(quale) is Texture2D, "%s: agli interni manca l'immagine «%s»" % [id, quale])
+			# gli occhi stanno un busto sopra il cuscino: nel G3M erano 20 cm più giù e il pilota affondava nel pavimento
+			var cuscino: float = (dentro.find_child("Sedile", true, false) as MeshInstance3D).mesh.get_aabb().position.y
+			verifica(suo.punto(&"occhi").y - cuscino > 0.72, "%s: gli occhi sono solo %.2f m sopra i piedi del sedile" % [id, suo.punto(&"occhi").y - cuscino])
+		suo.free()
+	var v: VistaAereo = _monta("p51")
+	var interni: InterniAereo = v.find_child("Interni", false, false) as InterniAereo
+	verifica(interni != null, "il P-51D ha perso sedile e interni")
+	if interni == null:
+		return
+	var sedile: MeshInstance3D = interni.find_child("Sedile", true, false) as MeshInstance3D
+	var leggero: int = sedile.mesh.get_faces().size()
+	uguale((sedile.get_surface_override_material(0) as ShaderMaterial).get_shader_parameter(&"interni"), 1.0, "il sedile ha la sua vernice")
+	var corpo: MeshInstance3D = v.find_child("Corpo", true, false) as MeshInstance3D
+	uguale((corpo.get_surface_override_material(0) as ShaderMaterial).get_shader_parameter(&"interni"), 2.0, "sull'aereo non si dipingono altri mobili")
+	var vecchi: int = 0
+	var sta: AABB = AABB(Vector3(-0.2, 0.0, 0.64), Vector3(0.4, 0.5, 0.4))
+	for p: Vector3 in corpo.mesh.get_faces():
+		vecchi += int(sta.has_point(p))
+	uguale(vecchi, 0, "nel posto del sedile c'è ancora quello vecchio")
+	v.abitacolo(true)
+	verifica(sedile.mesh.get_faces().size() > leggero, "chi si siede dentro vede ancora la forma leggera")
+	var cloche: Node3D = interni.find_child("Cloche", true, false) as Node3D
+	interni.segui(Vector3(0.05, 0.0, 0.0))
+	verifica((cloche.basis * Vector3.UP).x > 0.1, "la cloche non segue la mano verso destra")
+	interni.segui(Vector3(0.0, 0.05, 0.0))
+	verifica((cloche.basis * Vector3.UP).z > 0.1, "la cloche non segue la mano tirando")
+	v.free()
+
+
 func _accesa(m: ShaderMaterial) -> float:
 	var x: Variant = m.get_shader_parameter(&"abitacolo")
 	return (x as Vector4).w if x is Vector4 else 0.0

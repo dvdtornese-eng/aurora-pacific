@@ -190,7 +190,7 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 53289,
+  "vicino": 52878,
   "lontano": 2776
  },
  "texture_px": 4096,
@@ -218,5 +218,6 @@
    "id": "usmc-midway-1942",
    "nome": "Blu e grigio, inizio 1943"
   }
- ]
+ ],
+ "interni": "usa"
 }

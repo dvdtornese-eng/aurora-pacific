@@ -1,0 +1,16 @@
+{
+ "come": "Dal nodo Corpo si toglie ogni pezzo sciolto che sta TUTTO dentro uno di questi volumi. Coordinate del gioco: x0, x1, y0, y1, z0, z1. I pezzi con materiale cruscotto restano.",
+ "volumi": {
+  "pavimento": [-0.315, 0.315, -0.34, -0.285, -0.01, 1.4],
+  "cloche": [-0.03, 0.03, -0.31, 0.22, 0.34, 0.47],
+  "sedile": [-0.215, 0.215, -0.08, 0.52, 0.62, 1.12],
+  "poggiatesta": [-0.11, 0.11, 0.66, 0.8, 1.08, 1.15],
+  "piastra": [-0.19, 0.19, 0.43, 0.8, 1.09, 1.18],
+  "manetta": [-0.335, -0.265, 0.14, 0.26, 0.18, 0.5],
+  "radio_vecchia": [-0.19, 0.19, 0.43, 0.66, 1.17, 1.7],
+  "ripiano_vecchio": [-0.235, 0.235, 0.475, 0.525, 1.17, 1.99],
+  "sotto_cruscotto": [-0.42, 0.42, -0.36, 0.31, -0.19, 0.11],
+  "striscia_sinistra": [-0.406, -0.245, -0.44, -0.12, -0.3, 1.46],
+  "striscia_destra": [0.235, 0.406, -0.44, -0.12, -0.3, 1.46]
+ }
+}

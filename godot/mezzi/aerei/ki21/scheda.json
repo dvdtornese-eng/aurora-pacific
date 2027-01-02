@@ -49,7 +49,7 @@
    [
     0,
     0.89,
-    3.56
+    3.52
    ]
   ],
   "torrette": [
@@ -186,7 +186,7 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 38970,
+  "vicino": 38531,
   "lontano": 2747
  },
  "texture_px": 4096,
@@ -204,5 +204,6 @@
   "apre": 100,
   "siluri": false,
   "gonfia": 1.0
- }
+ },
+ "interni": "giappone"
 }

@@ -158,11 +158,12 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 59866,
+  "vicino": 58321,
   "lontano": 2420
  },
  "texture_px": 4096,
  "elica_verso": 1,
+ "interni": "usa",
  "scritte": [
   {
    "testo": "137",

@@ -1,6 +1,13 @@
 {
  "risorse": [
   {
+   "file": "tbf_interni*.glb",
+   "origine": "Sedile, mensole, pedaliera, cloche e manetta: geometria nuova scritta da strumenti/modelli/interni/interni.py",
+   "autore": "progetto Aurora Pacific",
+   "licenza": "propria",
+   "modifiche": "Fatti in Blender 5.3; i mobili di prima li toglie strumenti/modelli/via_mobili.py"
+  },
+  {
    "file": "*.glb",
    "origine": "https://sketchfab.com/3d-models/4db814ed356a498cabe4badafd06ff6c «Grumman Tbm Avenger»; la mitragliatrice della torretta da https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798 «North American B-25 Mitchell» di mgg8 (CC0)",
    "autore": "helijah (https://sketchfab.com/helijah); mitragliatrice: mgg8",

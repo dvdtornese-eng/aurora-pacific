@@ -233,3 +233,39 @@ func prova_operazione_i() -> void:
 	verifica(tornati >= 6, "tornano almeno in sei")
 
 
+
+
+## op6-m2 e op6-s1 (e, dagli altri file, op8-s1, op9-g1, op10-m1, op10-s2): il primo nemico entro un minuto e nessun tratto
+## di oltre un minuto e mezzo senza niente entro 2500 m. Contano aerei, navi e postazioni a terra. [primo, tratto più lungo]
+static func nemici_e_vuoti(id: StringName, fino: float = 500.0) -> Array[float]:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(id).duplicate(true), 1)
+	var chi: PilotaFinto = PilotaMissione.per(id, 1)
+	chi.bravura = 0.5
+	var apertura: float = Campagna.missione(id).get("apertura_s", 0.0)
+	var primo: float = INF
+	var da: float = apertura
+	var lungo: float = 0.0
+	while not b.finita and b.secondi() < fino:
+		b.eventi.clear()
+		var c: ComandiVolo = ComandiVolo.new()
+		if b.secondi() < apertura:
+			b.tieni_dritto(c)
+		else:
+			c = chi.decidi(b)
+		b.passo(c)
+		b.passo_n += 1
+		var nemici: Array = (b.aerei as Array) + (b.navi as Array) + (b.altri as Array)
+		if nemici.any(func(x: Mezzo) -> bool: return x.vivo and x.squadra != b.giocatore.squadra and x.pos.distance_to(b.giocatore.pos) <= 2500.0):
+			primo = minf(primo, b.secondi())
+			da = maxf(da, b.secondi())
+		elif b.secondi() > apertura:
+			lungo = maxf(lungo, b.secondi() - da)
+	return [primo, lungo]
+
+
+func prova_il_primo_nemico_entro_un_minuto() -> void:
+	for id: StringName in [&"op6-m2", &"op6-s1"]:
+		var t: Array[float] = nemici_e_vuoti(id)
+		verifica(t[0] <= 60.0, "%s: il primo nemico entro un minuto (a %.0f s)" % [id, t[0]])
+		verifica(t[1] <= 90.0, "%s: mai un minuto e mezzo senza nemici (%.0f s)" % [id, t[1]])

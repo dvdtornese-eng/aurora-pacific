@@ -43,10 +43,10 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 0:00 | comincia la fase ponte |  |
 | 0:01 |  | secondo: «Sedici su sedici. Nessuno si è bagnato. Non roviniamo la media.» |
 | 0:07 |  | io: «Quanto ponte abbiamo?» |
-| 0:10 |  | secondo: «Centoquaranta metri. Poi c'è il mare.» |
+| 0:10 |  | secondo: «Quattrocentosessanta piedi. Poi c'è il mare.» |
 | 0:14 | nuovo obiettivo: prua |  |
 | 0:15 |  | secondo: «Guarda la prua. Se scende, aspettiamo. Quando ricomincia a salire, tutto motore.» |
-| 0:20 |  | secondo: «Flap giù, tutti. Ci serve ogni metro.» |
+| 0:20 |  | secondo: «Flap giù, tutti. Ci serve ogni palmo.» |
 | 0:25 |  | secondo: «Scende. Aspetta.» |
 | 0:27 |  | secondo: «Sale! Adesso!» |
 | 0:32 |  | secondo: «Scende ancora. Non adesso.» |
@@ -58,70 +58,70 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 0:58 | obiettivo riuscito: prua |  |
 | 0:58 |  | secondo: «Con la prua in cielo. Bellissimo. Non farmelo rifare mai più.» |
 | 1:04 |  | io: «Quanto manca al Giappone?» |
+| 1:05 | salto: op2-m1.scritta.costa |  |
+| 1:06 | comincia la fase costa |  |
+| 1:06 | entra bimotore |  |
 | 1:06 |  | secondo: «Quattro ore. E la benzina per la Cina ci basta. Quasi.» |
-| 1:13 | salto: op2-m1.scritta.costa |  |
-| 1:15 | comincia la fase costa |  |
-| 1:15 | entra bimotore |  |
-| 1:18 |  | secondo: «Terra. Quello è il Giappone.» |
-| 1:27 |  | mitragliere: «Dietro, dalla spiaggia, ci salutano. Ci credono dei loro.» |
-| 1:33 |  | secondo: «Bimotore, davanti, a destra. Quello è dei loro davvero.» |
-| 1:38 |  | mitragliere: «Gli sparo?» |
-| 1:40 |  | io: «No. Finché non spariamo, siamo un aereo come un altro.» |
-| 1:45 | fa un segno (ali): bimotore |  |
-| 1:46 |  | secondo: «Ci saluta con le ali. Gente educata.» |
-| 1:52 | salto: op2-m1.scritta.baia |  |
-| 1:54 | comincia la fase baia |  |
-| 1:54 | punto di ripresa |  |
-| 1:55 | nuovo obiettivo: basso |  |
-| 1:57 |  | secondo: «La baia. La fabbrica è dritta davanti, sotto quel fumo.» |
-| 1:57 | nuovo obiettivo: fabbrica |  |
-| 2:03 |  | puntatore: «Quattro edifici in fila, quattro bombe. Una per uno, se vai dritto.» |
-| 2:10 |  | io: «Ma quel mirino funziona?» |
-| 2:13 |  | puntatore: «È costato venti centesimi. Funziona benissimo.» |
-| 2:17 |  | secondo: «Resta basso. Quaggiù siamo solo un rumore.» |
-| 2:24 |  | puntatore: «Adesso su! Quattrocento metri!» |
-| 2:24 | comincia la fase attacco |  |
-| 2:24 | entra caccia |  |
-| 2:24 | obiettivo riuscito: basso |  |
-| 2:31 |  | secondo: «Nuvolette nere. Tirano corto.» |
-| 2:35 |  | mitragliere: «Tre caccia, a destra! Arrivano!» |
-| 2:45 |  | puntatore: «Dritto... dritto...» |
-| 2:52 |  | puntatore: «Adesso! Una alla volta! Adesso!» |
-| 2:54 | il giocatore sgancia su officina |  |
-| 2:55 | il giocatore sgancia su forno |  |
-| 2:56 | il giocatore sgancia su deposito |  |
-| 2:57 | il giocatore sgancia su capannone |  |
-| 3:03 |  | puntatore: «Presa la prima!» |
-| 3:03 | bersaglio perso: officina |  |
-| 3:05 |  | puntatore: «E due!» |
-| 3:05 | bersaglio perso: deposito |  |
-| 3:06 | bersaglio perso: capannone |  |
-| 3:06 |  | puntatore: «E tre!» |
-| 3:14 |  | secondo: «Giù, basso, e a ovest!» |
-| 3:14 | comincia la fase ovest |  |
-| 3:25 |  | mitragliere: «Da dietro non viene nessuno. Hanno visto le mie due mitragliatrici in coda.» |
-| 3:30 |  | io: «Abbiamo due mitragliatrici in coda?» |
-| 3:33 |  | mitragliere: «Due manici di scopa. Dipinti di nero.» |
-| 3:37 |  | secondo: «Dietro quelle nuvole c'è il Fuji. Sempre dritto.» |
-| 3:41 |  | io: «E dopo?» |
-| 3:43 |  | secondo: «Il mare. Poi la Cina.» |
-| 3:46 |  | io: «E la benzina?» |
-| 3:48 |  | secondo: «Quasi.» |
-| 3:50 | obiettivo riuscito: fabbrica |  |
-| 3:50 | esito: vittoria |  |
+| 1:11 |  | secondo: «Terra. Quello è il Giappone.» |
+| 1:13 |  | mitragliere: «Dietro, dalla spiaggia, ci salutano. Ci credono dei loro.» |
+| 1:19 |  | secondo: «Bimotore, davanti, a destra. Quello è dei loro davvero.» |
+| 1:24 |  | mitragliere: «Gli sparo?» |
+| 1:26 |  | io: «No. Finché non spariamo, siamo un aereo come un altro.» |
+| 1:29 | fa un segno (ali): bimotore |  |
+| 1:32 |  | secondo: «Ci saluta con le ali. Gente educata.» |
+| 1:36 | salto: op2-m1.scritta.baia |  |
+| 1:38 | comincia la fase baia |  |
+| 1:38 | punto di ripresa |  |
+| 1:39 | nuovo obiettivo: basso |  |
+| 1:40 |  | secondo: «La baia. La fabbrica è dritta davanti, sotto quel fumo.» |
+| 1:41 | nuovo obiettivo: fabbrica |  |
+| 1:45 |  | puntatore: «Quattro edifici in fila, quattro bombe. Una per uno, se vai dritto.» |
+| 1:51 |  | io: «Ma quel mirino funziona?» |
+| 1:53 |  | puntatore: «È costato venti centesimi. Funziona benissimo.» |
+| 1:57 |  | secondo: «Resta basso. Quaggiù siamo solo un rumore.» |
+| 2:02 |  | puntatore: «Adesso su! Milletrecento piedi!» |
+| 2:02 | comincia la fase attacco |  |
+| 2:02 | entra caccia |  |
+| 2:02 | obiettivo riuscito: basso |  |
+| 2:09 |  | secondo: «Nuvolette nere. Tirano corto.» |
+| 2:13 |  | mitragliere: «Tre caccia, a destra! Arrivano!» |
+| 2:22 |  | puntatore: «Dritto... dritto...» |
+| 2:29 |  | puntatore: «Adesso! Una alla volta! Adesso!» |
+| 2:31 | il giocatore sgancia su officina |  |
+| 2:32 | il giocatore sgancia su forno |  |
+| 2:33 | il giocatore sgancia su deposito |  |
+| 2:34 | il giocatore sgancia su capannone |  |
+| 2:40 |  | puntatore: «Presa la prima!» |
+| 2:40 | bersaglio perso: officina |  |
+| 2:42 |  | puntatore: «E due!» |
+| 2:42 | bersaglio perso: deposito |  |
+| 2:43 | bersaglio perso: capannone |  |
+| 2:43 |  | puntatore: «E tre!» |
+| 2:51 |  | secondo: «Giù, basso, e a ovest!» |
+| 2:51 | comincia la fase ovest |  |
+| 3:02 |  | mitragliere: «Da dietro non viene nessuno. Hanno visto le mie due mitragliatrici in coda.» |
+| 3:07 |  | io: «Abbiamo due mitragliatrici in coda?» |
+| 3:10 |  | mitragliere: «Due manici di scopa. Dipinti di nero.» |
+| 3:14 |  | secondo: «Dietro quelle nuvole c'è il Fuji. Sempre dritto.» |
+| 3:18 |  | io: «E dopo?» |
+| 3:20 |  | secondo: «Il mare. Poi la Cina.» |
+| 3:23 |  | io: «E la benzina?» |
+| 3:26 |  | secondo: «Quasi.» |
+| 3:27 | obiettivo riuscito: fabbrica |  |
+| 3:27 | esito: vittoria |  |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
 | fermo | sconfitta | 1:28 | 0 | 100% | 0 |
-| scarso | vittoria | 4:48 | 0 | 40% | 1 |
-| medio | vittoria | 3:54 | 0 | 73% | 3 |
-| bravo | vittoria | 3:42 | 0 | 90% | 3 |
-| ansioso | vittoria | 3:31 | 0 | 68% | 1 |
-| sprecone | sconfitta | 3:22 | 0 | 83% | 0 |
-| turista | sconfitta | 5:55 | 0 | 30% | 0 |
-| abbattuto | sconfitta | 2:42 | 0 | 0% | 0 |
+| scarso | vittoria | 4:26 | 0 | 39% | 1 |
+| medio | vittoria | 3:31 | 0 | 73% | 3 |
+| bravo | vittoria | 3:20 | 0 | 90% | 3 |
+| ansioso | vittoria | 3:09 | 0 | 68% | 1 |
+| sprecone | sconfitta | 3:00 | 0 | 83% | 0 |
+| turista | sconfitta | 5:39 | 0 | 27% | 0 |
+| abbattuto | sconfitta | 2:19 | 0 | 0% | 0 |
 
 ## Che cosa è storico
 

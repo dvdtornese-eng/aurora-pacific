@@ -1,6 +1,8 @@
 extends "res://prove/nucleo/base_giocate.gd"
 ## L'operazione 3, Midway, giocata nel motore vero. Le prime tre missioni stanno ancora in prove/nucleo.
 
+const Attese := preload("res://prove/campagna/attese.gd")
+
 
 ## su otto semi, a bravura 0,5, se ne vincono sette. Conta anche come: la seconda ondata arriva e il giocatore ci mette del suo
 func prova_yorktown() -> void:
@@ -88,3 +90,10 @@ func prova_scorta_su_midway() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op3-g1", 0.5, 3)
 	verifica(b.storia.scattati.has(&"in_mezzo") and b.storia.scattati.has(&"in_mezzo_2"), "li fa girare tutte e due le volte")
 	verifica((b.gruppi[&"guida"].membri[0].danni as Danni).perdita > 0.0, "la guida torna con la sua riga bianca")
+
+
+## 2/1/27: col pollice il primo colpo arrivava a 74 s: ci si tuffava sulla Kaga solo dopo un minuto di volo
+func prova_sulla_kaga_ci_si_tuffa_entro_50_secondi() -> void:
+	var m: Dictionary = Attese.misura(&"op3-m3")
+	verifica(float(m.quando.get(&"giu", INF)) <= 50.0, "la picchiata comincia a %.0f s" % m.quando.get(&"giu", INF))
+	verifica(m.primo <= 60.0, "il primo nemico entro un minuto (a %.0f s)" % m.primo)

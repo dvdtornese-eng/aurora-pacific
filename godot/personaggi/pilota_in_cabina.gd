@@ -18,7 +18,9 @@ const LONTANI: Dictionary[int, String] = {
 }
 ## dagli occhi al centro della testa, che è l'origine del modello
 const OCCHI_TESTA: Vector3 = Vector3(0.0, -0.01, 0.095)
-const SPANNA: float = 0.52                   ## m dalla camera: dalla cabina, più vicino di così del pilota non si disegna niente
+const SPANNA: float = 0.10                   ## m dalla camera: dalla cabina, più vicino di così del pilota non si disegna niente
+## dalla cabina testa, collo e petto si chiudono in fondo alla schiena: davanti agli occhi restano maniche intere, mani e gambe
+const VIA_DAGLI_OCCHI: Dictionary[StringName, StringName] = {&"Testa": &"Bacino", &"Collo": &"Bacino", &"Petto": &"Bacino", &"Colonna": &"Bacino", &"SpallaDx": &"BraccioDx", &"SpallaSx": &"BraccioSx"}
 ## m: oltre non si disegna, se chi lo mette a sedere non dice dove finisce il vetro (il modello lontano dell'aereo è tutto chiuso)
 const VISTO_FINO_A: float = 160.0
 ## m: più in là basta la versione da lontano. Dove gli aerei perdono presto il dettaglio (telefono) la perde prima anche lui
@@ -37,7 +39,9 @@ const SEDUTO: float = 0.07
 const SCHIACCIATO: float = -0.05
 const APPESO: float = 0.13
 const NEMICO_VISTO: float = 2500.0            ## m: più lontano non lo segue con la testa
-const INGOMBRO: AABB = AABB(Vector3(-0.5, -1.1, -0.9), Vector3(1.0, 1.4, 1.4))
+const CORTO: String = "Pilota_corto"        ## la maglia ferma alle ginocchia (strumenti/personaggi/ginocchia.py)
+const OCCHI_SOLI: String = "_cabina"       ## fine del nome della maglia di sole braccia e gambe, al posto dell'altra dagli occhi
+const INGOMBRO: AABB = AABB(Vector3(-0.5, -1.1, -1.0), Vector3(1.0, 1.4, 1.5))
 const OCCHIATA: float = 5.2                   ## s fra un'occhiata intorno e l'altra
 
 ## le mani restano ferme sui comandi qualunque cosa faccia l'aereo (il trailer di Davide le vuole così)
@@ -111,11 +115,12 @@ var _cloche_z: Molla = Molla.new()
 var _manetta: Molla = Molla.new()
 
 
-static func per_squadra(squadra: int) -> PilotaInCabina:
+## `gambe`: fino ai piedi, per gli aerei con la pedaliera vera (InterniAereo). Negli altri il pavimento è più alto e si fermano alle ginocchia
+static func per_squadra(squadra: int, gambe: bool = false) -> PilotaInCabina:
 	var p: PilotaInCabina = PilotaInCabina.new()
 	p.name = "Pilota"
 	p._squadra = squadra
-	p._monta(MODELLI[squadra])
+	p._monta(MODELLI[squadra], gambe)
 	p._monta_lontano(squadra)
 	p._distanze()
 	return p
@@ -161,7 +166,7 @@ func segui(a: Aereo, delta: float) -> void:
 	var schiena: float = lerpf(SEDUTO, SCHIACCIATO, smoothstep(1.0, 4.5, g)) if g > 1.0 else lerpf(SEDUTO, APPESO, minf((1.0 - g) * 0.45, 1.0))
 	# per voltarsi indietro ci si stacca dallo schienale, spinta o no
 	schiena = lerpf(schiena, maxf(schiena, SEDUTO), minf(absf(oltre) * 2.5, 1.0))
-	var b_avanti: float = _busto_avanti.verso(schiena * sveglio + minf(0.14, absf(oltre) * 0.2) + maxf(0.0, alza - 0.2) * STACCA + accascia * 0.28, 5.0, passo)
+	var b_avanti: float = _busto_avanti.verso(schiena * sveglio + minf(0.14, absf(oltre) * 0.2) + maxf(0.0, alza - 0.2) * STACCA + accascia * 0.36, 5.0, passo)
 	# oltre i cinque g la testa comincia a pesare e il mento scende
 	var peso: float = deg_to_rad(clampf((g - 5.0) * 5.0, 0.0, 12.0)) + accascia * 0.6
 	if quanto > _stacco * 0.9:
@@ -193,6 +198,11 @@ func segui(a: Aereo, delta: float) -> void:
 	var sz: float = _manetta.verso(-(gas - 0.6) * MANETTA * fermo, 5.0, passo)
 	_tendi(_destro, _destro.riposo_polso + Vector3(dx, -absf(dx) * 0.2, dz), Quaternion.from_euler(Vector3(dz * 4.0, 0.0, -dx * 5.0)))
 	_tendi(_sinistro, _sinistro.riposo_polso + Vector3(0.0, 0.0, sz), Quaternion.IDENTITY)
+
+
+## quanto le mani hanno spostato i comandi dal riposo, in metri: cloche di lato, cloche avanti (−) e indietro, manetta
+func mani() -> Vector3:
+	return Vector3(_cloche_x.x, _cloche_z.x, _manetta.x)
 
 
 ## m dalla camera: da lontano si muovono solo testa e busto, e oltre la fine non si calcola niente
@@ -294,7 +304,7 @@ func _sorte(n: float) -> float:
 	return fposmod(sin(n * 127.1 + 311.7) * 43758.5453, 1.0)
 
 
-func _monta(via: String) -> void:
+func _monta(via: String, gambe: bool) -> void:
 	var scena: Node3D = (load(via) as PackedScene).instantiate() as Node3D
 	scena.position = OCCHI_TESTA
 	add_child(scena)
@@ -303,8 +313,13 @@ func _monta(via: String) -> void:
 		_osso[StringName(_ossa.get_bone_name(i))] = i
 	_destro = _braccio(&"BraccioDx", &"AvambraccioDx", &"ManoDx")
 	_sinistro = _braccio(&"BraccioSx", &"AvambraccioSx", &"ManoSx")
+	var corta: bool = not gambe and _ossa.has_node(NodePath(CORTO))
 	for n: Node in _ossa.find_children("*", "MeshInstance3D", true, false):
 		var m: MeshInstance3D = n as MeshInstance3D
+		if String(m.name).begins_with(CORTO) != corta:      # delle due maglie ne resta una, con la sua per gli occhi
+			m.free()
+			continue
+		m.visible = not String(m.name).ends_with(OCCHI_SOLI)
 		_vicini.append(m)
 		# si muove poco e sta dentro la cabina: un riquadro fisso costa meno che ricalcolarlo
 		m.custom_aabb = INGOMBRO
@@ -313,7 +328,17 @@ func _monta(via: String) -> void:
 ## Dagli occhi del pilota non si disegna ciò che sta a meno di una spanna da loro: testa, casco, colletto, cuffie e cinghie (22/12,
 ## visuali dalla cabina). L'osso della testa non si stringe: stirava il colletto in schegge davanti a chi guarda in basso (23/12)
 func _vicino_agli_occhi(sparisce: bool) -> void:
+	var due: bool = _vicini.any(func(x: MeshInstance3D) -> bool: return String(x.name).ends_with(OCCHI_SOLI))
 	for m: MeshInstance3D in _vicini:
+		if due:
+			m.visible = String(m.name).ends_with(OCCHI_SOLI) == sparisce
+		if sparisce != m.has_meta(&"pelle"):
+			if sparisce:
+				m.set_meta(&"pelle", m.skin)
+				m.skin = _senza_busto(m.skin)
+			else:
+				m.skin = m.get_meta(&"pelle")
+				m.remove_meta(&"pelle")
 		for i: int in m.mesh.get_surface_count():
 			var suo: BaseMaterial3D = _casco if _casco != null else m.mesh.surface_get_material(i) as BaseMaterial3D
 			if suo == null:
@@ -325,6 +350,19 @@ func _vicino_agli_occhi(sparisce: bool) -> void:
 				mt.distance_fade_max_distance = SPANNA + 0.01
 				_da_dentro[suo] = mt
 			m.set_surface_override_material(i, _da_dentro[suo] if sparisce else _casco)
+
+
+func _senza_busto(intera: Skin) -> Skin:
+	var p: Skin = intera.duplicate() as Skin
+	for i: int in p.get_bind_count():
+		var osso: StringName = p.get_bind_name(i)
+		if osso == &"":
+			osso = _ossa.get_bone_name(p.get_bind_bone(i))
+		if VIA_DAGLI_OCCHI.has(osso):
+			p.set_bind_name(i, VIA_DAGLI_OCCHI[osso])
+			p.set_bind_bone(i, _osso[VIA_DAGLI_OCCHI[osso]])
+			p.set_bind_pose(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3.ZERO))
+	return p
 
 
 ## il casco del colore scelto (solo chi gioca); un nome che non c'è, o «cuoio», lascia quello di serie

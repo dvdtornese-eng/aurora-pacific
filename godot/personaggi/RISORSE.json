@@ -58,39 +58,60 @@
    "autore": "Davide Tornese, con Meshy",
    "licenza": "meshy"
   },
-  {"file": "pilota-cabina/casco_*.png", "origine": "Maschera del casco: disegnata da strumenti/interfaccia/maschera_casco.py sulla UV del modello del pilota di cabina", "autore": "Progetto Aurora Pacific", "licenza": "propria"}, {
+  {
+   "file": "pilota-cabina/casco_*.png",
+   "origine": "Maschera del casco: disegnata da strumenti/interfaccia/maschera_casco.py sulla UV del modello del pilota di cabina",
+   "autore": "Progetto Aurora Pacific",
+   "licenza": "propria"
+  },
+  {
    "file": "pilota-cabina/usa.glb",
-   "origine": "Pilota americano seduto del gioco web (modelli/pilota-usa.glb), fatto con Meshy sull'account di Davide il 13/12/2026 (modello 01a26ebe-2db1-7711-9723-81ed724ccd0b)",
-   "autore": "Davide Tornese, con Meshy",
+   "origine": "Vestito del pilota americano del gioco web, fatto con Meshy il 13/12/2026; corpo, volto, mani e occhi dal pacchetto base di MakeHuman (MPFB 2, CC0): pelle young_caucasian_male",
+   "autore": "Progetto Aurora Pacific con Meshy; MakeHuman Community",
    "licenza": "meshy",
-   "modifiche": "Blender 5.3 (strumenti/personaggi/cabina.py): ossa dritte, mani chiuse sui comandi, taglio delle gambe pulito, pelle scaldata nella texture."
+   "modifiche": "Blender 5.3: volto, mani, casco, occhiali, maschera, salvagente e stivali nuovi, braccia sui comandi. Dagli occhi si vedono solo braccia e gambe chiuse (strumenti/personaggi/cabina_chiusa.py)."
   },
   {
    "file": "pilota-cabina/giap.glb",
-   "origine": "Pilota giapponese seduto del gioco web (modelli/pilota-giap.glb), fatto con Meshy sull'account di Davide il 13/12/2026 (modello 01a26ebe-2ab9-75ce-8693-191016bc973f)",
-   "autore": "Davide Tornese, con Meshy",
+   "origine": "Vestito del pilota giapponese del gioco web, fatto con Meshy il 13/12/2026 (modello 01a26ebe-2ab9-75ce-8693-191016bc973f); corpo, volto, mani e occhi dal pacchetto base di MakeHuman (MPFB 2, CC0): pelle young_asian_male",
+   "autore": "Progetto Aurora Pacific con Meshy; MakeHuman Community",
    "licenza": "meshy",
-   "modifiche": "Come il pilota americano in cabina."
+   "modifiche": "Blender 5.3: volto, mani, casco, occhiali e collo nuovi, braccia sui comandi. Dagli occhi si vedono solo braccia e gambe chiuse (strumenti/personaggi/cabina_chiusa.py)."
   },
   {
-   "file": "pilota-cabina/*_lontano.glb",
-   "origine": "I due piloti seduti qui sopra (stessi modelli Meshy), ridotti per essere visti da lontano",
-   "autore": "Davide Tornese, con Meshy",
+   "file": "pilota-cabina/usa_lontano.glb",
+   "origine": "Vestito del pilota americano del gioco web, fatto con Meshy il 13/12/2026; corpo, volto, mani e occhi dal pacchetto base di MakeHuman (MPFB 2, CC0): pelle young_caucasian_male",
+   "autore": "Progetto Aurora Pacific con Meshy; MakeHuman Community",
    "licenza": "meshy",
-   "modifiche": "Blender 5.3 (strumenti/personaggi/cabina_lontano.py): forma lisciata e ridotta a 290 triangoli, colore del modello vicino cotto in un'immagine da 256."
+   "modifiche": "Blender 5.3: volto, mani, casco, occhiali, maschera, salvagente e stivali nuovi, braccia sui comandi; ridotto a 284 triangoli per essere visto da lontano."
   },
   {
-   "file": "pilota-cabina/*.webp",
-   "origine": "Le texture dei file .glb accanto, estratte da Godot all'importazione",
-   "autore": "Davide Tornese, con Meshy",
-   "licenza": "meshy"
+   "file": "pilota-cabina/usa*.webp",
+   "origine": "Vestito del pilota americano del gioco web, fatto con Meshy il 13/12/2026; corpo, volto, mani e occhi dal pacchetto base di MakeHuman (MPFB 2, CC0): pelle young_caucasian_male; le immagini sono estratte da Godot all'importazione",
+   "autore": "Progetto Aurora Pacific con Meshy; MakeHuman Community",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3: volto, mani, casco, occhiali, maschera, salvagente e stivali nuovi, braccia sui comandi."
+  },
+  {
+   "file": "pilota-cabina/giap_lontano.glb",
+   "origine": "Vestito del pilota giapponese del gioco web, fatto con Meshy il 13/12/2026 (modello 01a26ebe-2ab9-75ce-8693-191016bc973f); corpo, volto, mani e occhi dal pacchetto base di MakeHuman (MPFB 2, CC0): pelle young_asian_male",
+   "autore": "Progetto Aurora Pacific con Meshy; MakeHuman Community",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3: volto, mani, casco, occhiali e collo nuovi, braccia sui comandi; ridotto a 284 triangoli per essere visto da lontano."
+  },
+  {
+   "file": "pilota-cabina/giap*.webp",
+   "origine": "Vestito del pilota giapponese del gioco web, fatto con Meshy il 13/12/2026 (modello 01a26ebe-2ab9-75ce-8693-191016bc973f); corpo, volto, mani e occhi dal pacchetto base di MakeHuman (MPFB 2, CC0): pelle young_asian_male; le immagini sono estratte da Godot all'importazione",
+   "autore": "Progetto Aurora Pacific con Meshy; MakeHuman Community",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3: volto, mani, casco, occhiali e collo nuovi, braccia sui comandi."
   },
   {
    "file": "paracadute/usa*.glb",
    "origine": "Pilota americano in piedi con le ossa di Meshy (pilota-usa-rig.glb), fatto con Meshy sull'account di Davide il 13/12/2026",
    "autore": "Davide Tornese, con Meshy",
    "licenza": "meshy",
-   "modifiche": "Blender 5.3 (strumenti/personaggi/paracadutista.py): messo appeso, mani chiuse sulle bretelle, 4.500 triangoli e 11 ossa; versione da lontano di 292 triangoli col colore cotto."
+   "modifiche": "Blender 5.3 (strumenti/personaggi/paracadutista.py): messo appeso, mani chiuse sulle bretelle, 4.500 triangoli e 11 ossa; versione da lontano di 292 triangoli col colore cotto. Testa, casco, occhiali e stoffa del pilota nuovo (strumenti/personaggi/paracadutista_nuovo.py); volto da MakeHuman (MPFB 2, CC0)."
   },
   {
    "file": "paracadute/giap*.glb",
