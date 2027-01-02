@@ -49,11 +49,11 @@ func prova_in_movimento_restano_larghe() -> void:
 		if b.passo_n % 120 != 0:
 			continue
 		for a: Nave in b.navi:
-			if not a.vivo or a.affonda:
+			if not a.vivo or a.affonda or a.immersa():      # sotto il mare non si urta nessuno
 				continue
 			var meno: float = INF
 			for o: Nave in b.navi:
-				if o != a and o.vivo and not o.affonda:
+				if o != a and o.vivo and not o.affonda and not o.immersa():
 					var d: float = Compiti.piano(a.pos, o.pos)
 					if d < IN_MARE and a.id < o.id:
 						verifica(false, "%s e %s a %.0f m dopo %.0f s" % [a.nome, o.nome, d, b.secondi()])

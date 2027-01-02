@@ -53,7 +53,7 @@ func prova_venti_minuti_sulla_mappa_nuova() -> void:
 				secche[n.nome] = "%.0f s [%d, %d]" % [b.secondi(), n.pos.x, n.pos.z]
 			fuori = maxf(fuori, Compiti.piano(n.pos, centro))
 			for x: Nave in b.navi:
-				if x.vivo and not x.affonda and n.squadra < x.squadra and Compiti.piano(n.pos, x.pos) < fra:
+				if x.vivo and not x.affonda and n.squadra < x.squadra and not n.immersa() and not x.immersa() and Compiti.piano(n.pos, x.pos) < fra:
 					fra = Compiti.piano(n.pos, x.pos)
 					chi_due = "%s e %s a %.0f s" % [n.nome, x.nome, b.secondi()]
 		for x: Veicolo in b.schiera.veicoli:
