@@ -212,10 +212,17 @@ func prova_perso_e_soggettiva() -> void:
 	var maglie: Array[Node] = p.find_children("*", "Skeleton3D", true, false)[0].find_children("*", "MeshInstance3D", true, false)
 	for m: Node in maglie:
 		var mt: BaseMaterial3D = (m as MeshInstance3D).get_active_material(0) as BaseMaterial3D
-		verifica(mt != null and mt.distance_fade_mode != BaseMaterial3D.DISTANCE_FADE_DISABLED and mt.distance_fade_min_distance > 0.45, "dalla cabina testa, colletto e cinghie non passano davanti agli occhi")
+		verifica(mt != null and mt.distance_fade_mode != BaseMaterial3D.DISTANCE_FADE_DISABLED and mt.distance_fade_min_distance > 0.25, "dalla cabina niente si disegna a ridosso degli occhi")
+		# testa, colletto e cinghie si chiudono sul bacino, le maniche restano intere (erano tagliate a brandelli a mezzo metro dagli occhi)
+		var pelle: Skin = (m as MeshInstance3D).skin
+		for i: int in pelle.get_bind_count():
+			var chiuso: bool = pelle.get_bind_pose(i).basis.get_scale().x < 0.01
+			var osso: String = (m as MeshInstance3D).skin.get_bind_name(i)
+			verifica(chiuso != (osso in ["AvambraccioDx", "ManoDx", "AvambraccioSx", "ManoSx"]) or osso in ["Bacino", "BraccioDx", "BraccioSx"], "dalla cabina %s %s" % [osso, "è sparito" if chiuso else "passa davanti agli occhi"])
 	p.in_soggettiva = false
 	for m: Node in maglie:
 		verifica(((m as MeshInstance3D).get_active_material(0) as BaseMaterial3D).distance_fade_mode == BaseMaterial3D.DISTANCE_FADE_DISABLED, "da fuori il pilota si vede intero")
+		verifica(range((m as MeshInstance3D).skin.get_bind_count()).all(func(i: int) -> bool: return (m as MeshInstance3D).skin.get_bind_pose(i).basis.get_scale().x > 0.5), "da fuori ha di nuovo testa e busto")
 	a.menomazioni.pilota = 0.0
 	_vola(p, a, 120)
 	verifica(p.posto(&"Testa").y < in_piedi - 0.02, "chi ha perso i sensi si accascia (%.3f m)" % (in_piedi - p.posto(&"Testa").y))

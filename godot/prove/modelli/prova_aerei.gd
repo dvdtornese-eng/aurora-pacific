@@ -1199,7 +1199,8 @@ func _triangoli(n: Node) -> int:
 ## i fianchi con numeri e stelle hanno abbastanza immagine: nel browser e sul telefono è larga 2048 punti, e a 131 punti per metro le scritte
 ## erano sgranate. Qui stanno gli aerei già rifiniti e quanti punti per metro devono avere (l'SBD ha il doppio della pelle: partiva da 103)
 func prova_scritte_nitide() -> void:
-	var minimi: Dictionary[String, float] = {"p51": 160.0, "p40": 160.0, "sbd": 140.0, "a6m": 155.0, "b25": 85.0, "tbf": 105.0}
+	var minimi: Dictionary[String, float] = {"p51": 160.0, "p40": 160.0, "sbd": 140.0, "a6m": 155.0, "b25": 85.0, "tbf": 105.0,
+			"p47": 144.0, "f4u": 150.0, "p38": 103.0, "f6f": 133.0, "g4m": 76.0}
 	for id: String in minimi:
 		var v: VistaAereo = _monta(id, "mobile")
 		var m: Mesh = (v.find_child("Corpo", true, false) as MeshInstance3D).mesh

@@ -18,7 +18,9 @@ const LONTANI: Dictionary[int, String] = {
 }
 ## dagli occhi al centro della testa, che è l'origine del modello
 const OCCHI_TESTA: Vector3 = Vector3(0.0, -0.01, 0.095)
-const SPANNA: float = 0.52                   ## m dalla camera: dalla cabina, più vicino di così del pilota non si disegna niente
+const SPANNA: float = 0.30                   ## m dalla camera: dalla cabina, più vicino di così del pilota non si disegna niente
+## dalla cabina testa, collo e petto si chiudono in fondo alla schiena: davanti agli occhi restano maniche intere, mani e gambe
+const VIA_DAGLI_OCCHI: Dictionary[StringName, StringName] = {&"Testa": &"Bacino", &"Collo": &"Bacino", &"Petto": &"Bacino", &"Colonna": &"Bacino", &"SpallaDx": &"BraccioDx", &"SpallaSx": &"BraccioSx"}
 ## m: oltre non si disegna, se chi lo mette a sedere non dice dove finisce il vetro (il modello lontano dell'aereo è tutto chiuso)
 const VISTO_FINO_A: float = 160.0
 ## m: più in là basta la versione da lontano. Dove gli aerei perdono presto il dettaglio (telefono) la perde prima anche lui
@@ -163,7 +165,7 @@ func segui(a: Aereo, delta: float) -> void:
 	var schiena: float = lerpf(SEDUTO, SCHIACCIATO, smoothstep(1.0, 4.5, g)) if g > 1.0 else lerpf(SEDUTO, APPESO, minf((1.0 - g) * 0.45, 1.0))
 	# per voltarsi indietro ci si stacca dallo schienale, spinta o no
 	schiena = lerpf(schiena, maxf(schiena, SEDUTO), minf(absf(oltre) * 2.5, 1.0))
-	var b_avanti: float = _busto_avanti.verso(schiena * sveglio + minf(0.14, absf(oltre) * 0.2) + maxf(0.0, alza - 0.2) * STACCA + accascia * 0.28, 5.0, passo)
+	var b_avanti: float = _busto_avanti.verso(schiena * sveglio + minf(0.14, absf(oltre) * 0.2) + maxf(0.0, alza - 0.2) * STACCA + accascia * 0.36, 5.0, passo)
 	# oltre i cinque g la testa comincia a pesare e il mento scende
 	var peso: float = deg_to_rad(clampf((g - 5.0) * 5.0, 0.0, 12.0)) + accascia * 0.6
 	if quanto > _stacco * 0.9:
@@ -324,6 +326,13 @@ func _monta(via: String, gambe: bool) -> void:
 ## visuali dalla cabina). L'osso della testa non si stringe: stirava il colletto in schegge davanti a chi guarda in basso (23/12)
 func _vicino_agli_occhi(sparisce: bool) -> void:
 	for m: MeshInstance3D in _vicini:
+		if sparisce != m.has_meta(&"pelle"):
+			if sparisce:
+				m.set_meta(&"pelle", m.skin)
+				m.skin = _senza_busto(m.skin)
+			else:
+				m.skin = m.get_meta(&"pelle")
+				m.remove_meta(&"pelle")
 		for i: int in m.mesh.get_surface_count():
 			var suo: BaseMaterial3D = _casco if _casco != null else m.mesh.surface_get_material(i) as BaseMaterial3D
 			if suo == null:
@@ -335,6 +344,19 @@ func _vicino_agli_occhi(sparisce: bool) -> void:
 				mt.distance_fade_max_distance = SPANNA + 0.01
 				_da_dentro[suo] = mt
 			m.set_surface_override_material(i, _da_dentro[suo] if sparisce else _casco)
+
+
+func _senza_busto(intera: Skin) -> Skin:
+	var p: Skin = intera.duplicate() as Skin
+	for i: int in p.get_bind_count():
+		var osso: StringName = p.get_bind_name(i)
+		if osso == &"":
+			osso = _ossa.get_bone_name(p.get_bind_bone(i))
+		if VIA_DAGLI_OCCHI.has(osso):
+			p.set_bind_name(i, VIA_DAGLI_OCCHI[osso])
+			p.set_bind_bone(i, _osso[VIA_DAGLI_OCCHI[osso]])
+			p.set_bind_pose(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3.ZERO))
+	return p
 
 
 ## il casco del colore scelto (solo chi gioca); un nome che non c'è, o «cuoio», lascia quello di serie

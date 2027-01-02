@@ -267,7 +267,8 @@ gli originali, uno per riga, sono in `docs/godot/g1/interfaccia/licenze-audio.cs
 
 | Cosa | Da dove viene | Licenza |
 | --- | --- | --- |
-| Pilota americano in cabina (`godot/personaggi/pilota-cabina/usa*`) | corpo, volto, mani, occhi, tuta e scarpe dal pacchetto base di MakeHuman (MPFB 2, http://www.makehumancommunity.org); posa, casco, occhiali, giubbotto, cinghie e immagini fatti da noi in Blender | CC0 1.0 |
+| Pilota americano in cabina (`godot/personaggi/pilota-cabina/usa*`) | vestito del nostro pilota fatto con Meshy il 13/12/2026; volto, mani e occhi dal pacchetto base di MakeHuman (MPFB 2, http://www.makehumancommunity.org); casco, occhiali, maschera, salvagente e stivali fatti da noi in Blender | Meshy (nostro account) e CC0 1.0 |
+| Pilota giapponese in cabina (`godot/personaggi/pilota-cabina/giap*`) | vestito del nostro pilota fatto con Meshy il 13/12/2026; volto, mani e occhi dal pacchetto base di MakeHuman (MPFB 2); casco, occhiali e collo fatti da noi in Blender | Meshy (nostro account) e CC0 1.0 |
 | Sedile, mensole, pedaliera, cloche e manetta (`godot/mezzi/aerei/p51/p51_interni*.glb`, `godot/mezzi/materiali/interni_usa_*.webp`) | geometria e immagini scritte dagli script in `godot/strumenti/modelli/interni/` | Nostro |
 
 ## Aerei del gioco nuovo in Godot da originali Sketchfab (22/12, `godot/mezzi/aerei/`)
