@@ -201,6 +201,9 @@ func preziosi(a_terra: bool = false) -> Array[StringName]:
 				if c.has("al_massimo"):
 					for g: Variant in _nomi(c["gruppo"]):
 						r.append(StringName(g))
+			"evento":                       # si perde quando quella nave va giù
+				if a_terra and c.get("evento", "") == "NAVE_AFFONDA" and c.has("chi"):
+					r.append(StringName(c["chi"]))
 			"bersagli":
 				if a_terra:
 					for x: Variant in c["elenco"]:
