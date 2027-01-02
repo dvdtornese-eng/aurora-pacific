@@ -295,6 +295,8 @@ func _spara_sulla_sabbia(b: Battaglia, dove: StringName) -> void:
 
 func prova_op10_m2_la_prima_rotta_lunga() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op10-m2", 0.5, 2)
+	# col seme 8 la scorta da sola ferma i passaggi: senza chi gioca la missione è persa lo stesso
+	verifica(_gioca(&"op10-m2", 0.0, 8).esito in NON_VINTA, "op10-m2: chi non spara non vince, nemmeno se la scorta fa da sola")
 	for id: StringName in [&"davanti", &"rotta_1", &"non_spara", &"bombe", &"taglio", &"ripresa", &"resta", &"arrivano_ultimi", &"costa", &"tre_ore"]:
 		verifica(b.storia.scattati.has(id), "op10-m2: si passa da «%s»" % id)
 	verifica(b.storia.scattati.get(&"rotta_1", 99.0) < 60.0, "op10-m2: il primo scontro è nel primo minuto")

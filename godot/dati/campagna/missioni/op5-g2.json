@@ -6,7 +6,7 @@
  "apertura_s": 15,
  "ambiente": {"mappa": "moresby", "data": "1943-04-12", "fuso": 10, "lat": -9.44, "lon": 147.2, "ora": 10.25, "livello": 0.25, "foschia": 0.15, "vento": [-3, 0, -1]},
  "area": {"centro": [7500, -3500], "raggio_m": 19000, "tetto_m": 6500, "richiamo": "op5-g2.radio.torna"},
- "regole": {"attaccanti_sul_giocatore_max": 1},
+ "regole": {"duello_suoi": 0, "attaccanti_sul_giocatore_max": 1},
  "punti": {"creste": [16300, 3400, -700], "campo": [2251, 3400, 164], "laggiu": [-2500, 2200, 2500]},
  "giocatore": {"tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "pos": [7386, 3570, -8557], "rotta": 211, "velocita": 95, "manetta": 0.8},
  "gruppi": [

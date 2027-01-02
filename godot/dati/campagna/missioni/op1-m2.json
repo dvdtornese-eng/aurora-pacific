@@ -2,7 +2,7 @@
  "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = la pista di Wake, 19,2825 N 166,6367 E. Tempi e distanze sono accorciati: quello che durò più di un'ora sta in cinque minuti. Tutti i numeri sono scelte di gioco da tarare, tranne quelli elencati in «storici». Dal 23/12 c'è il resto della forza d'invasione (Tatsuta, Mutsuki, Mochizuki, Oite, Kinryu Maru) [DA VERIFICARE su fonte].",
  "id": "op1-m2",
  "formato": 2,
- "durata_prevista_s": [205, 400],
+ "durata_prevista_s": [200, 400],
  "apertura_s": 15,
  "ambiente": { "mappa": "wake", "data": "1941-12-11", "fuso": 11, "lat": 19.2825, "lon": 166.6367, "ora": 7.0, "livello": 0.4, "foschia": 0.2, "vento": [-4, 0, 3] },
  "area": { "centro": [-5000, 5500], "raggio_m": 14000, "tetto_m": 4500, "richiamo": "op1-m2.radio.torna" },
@@ -18,7 +18,7 @@
 
  "giocatore": {
   "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "carico": "bombe_100_100",
-  "pos": [-4730, 3660, 1880], "rotta": 206, "velocita": 100, "manetta": 0.7
+  "pos": [-5960, 3660, 4400], "rotta": 206, "velocita": 100, "manetta": 0.7
  },
 
  "gruppi": [
@@ -158,11 +158,11 @@
     { "tipo": "ordigni", "gruppo": "giocatore", "al_massimo": 0 },
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "brucia", "secondi": 0 } } ] }, "allora": [
    { "tipo": "radio", "battuta": "op1-m2.radio.mitragliatrici", "da": "capo", "urgente": true } ] },
-  { "id": "ancora", "ripete_ogni_s": 26, "volte": 6, "se": { "tipo": "tutte", "di": [
+  { "id": "ancora", "ripete_ogni_s": 26, "volte": 7, "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "bombe_finite", "secondi": 18 },
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "brucia", "secondi": 0 } } ] }, "allora": [
    { "tipo": "radio", "battuta": ["op1-m2.radio.ancora_1", "op1-m2.radio.ancora_2"], "da": "due" } ] },
-  { "id": "aspetti", "ripete_ogni_s": 32, "volte": 5, "se": { "tipo": "tutte", "di": [
+  { "id": "aspetti", "ripete_ogni_s": 32, "volte": 6, "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "fuoco", "secondi": 55 },
     { "tipo": "non", "di": { "tipo": "evento", "evento": "SGANCIO", "chi": "giocatore", "almeno": 1 } } ] }, "allora": [
    { "tipo": "radio", "battuta": ["op1-m2.radio.aspetti", "op1-m2.radio.ancora_intero"], "da": "capo" } ] },

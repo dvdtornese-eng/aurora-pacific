@@ -54,9 +54,9 @@
  "inneschi": [
   {"id": "via", "se": {"tipo": "tempo", "secondi": 0}, "allora": [{"tipo": "fase", "id": "allarme"}, {"tipo": "proteggi", "gruppo": "rubino", "secondi": 420, "salute_minima": 0.5}]},
   {"id": "restate", "se": {"tipo": "tempo", "secondi": 1.5}, "allora": [{"tipo": "radio", "battuta": "op10-m4.radio.restate"}]},
-  {"id": "conto", "se": {"tipo": "tempo", "secondi": 10}, "allora": [{"tipo": "radio", "battuta": "op10-m4.radio.conto"}]},
-  {"id": "regola", "se": {"tipo": "tempo", "secondi": 16}, "allora": [{"tipo": "radio", "battuta": "op10-m4.radio.regola", "da": "rubino"}]},
-  {"id": "da_nord", "se": {"tipo": "tempo", "secondi": 22}, "allora": [{"tipo": "fase", "id": "da_nord"}, {"tipo": "entra", "gruppo": "n1"}, {"tipo": "entra", "gruppo": "n2"}, {"tipo": "entra", "gruppo": "n3"}, {"tipo": "radio", "battuta": "op10-m4.radio.da_nord", "urgente": true}]},
+  {"id": "conto", "se": {"tipo": "tempo", "secondi": 9}, "allora": [{"tipo": "radio", "battuta": "op10-m4.radio.conto"}]},
+  {"id": "regola", "se": {"tipo": "tempo", "secondi": 14}, "allora": [{"tipo": "radio", "battuta": "op10-m4.radio.regola", "da": "rubino"}]},
+  {"id": "da_nord", "se": {"tipo": "tempo", "secondi": 20}, "allora": [{"tipo": "fase", "id": "da_nord"}, {"tipo": "entra", "gruppo": "n1"}, {"tipo": "entra", "gruppo": "n2"}, {"tipo": "entra", "gruppo": "n3"}, {"tipo": "radio", "battuta": "op10-m4.radio.da_nord", "urgente": true}]},
   {"id": "piu_da_vicino", "se": {"tipo": "dopo", "innesco": "da_nord", "secondi": 7}, "allora": [{"tipo": "radio", "battuta": "op10-m4.radio.piu_da_vicino"}, {"tipo": "compito", "gruppo": "rubino", "compito": {"tipo": "attacca", "gruppi": ["n1"], "stile": "passata"}}]},
   {"id": "cortina", "se": {"tipo": "una", "di": [{"tipo": "distanza", "a": "n1", "b": "evans", "sotto_m": 4300}, {"tipo": "distanza", "a": "n2", "b": "evans", "sotto_m": 4300}, {"tipo": "distanza", "a": "n3", "b": "evans", "sotto_m": 4300}]}, "allora": [{"tipo": "contraerea", "stato": "fuoco"}]},
   {"id": "primo", "se": {"tipo": "abbattuti", "gruppo": ["n1", "n2", "n3"], "da": "giocatore", "almeno": 1}, "allora": [{"tipo": "radio", "battuta": "op10-m4.radio.primo"}]},
