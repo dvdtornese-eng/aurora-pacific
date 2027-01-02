@@ -10,8 +10,9 @@ func _aereo(modello: ModelloVolo) -> Aereo:
 
 
 ## vola con la leva come dicono le mosse [secondi, rollio] e conta i colpi d'ala alla fine
-func _colpi(modello: ModelloVolo, mosse: Array[Vector2], entro_s: float = 5.0) -> int:
+func _colpi(modello: ModelloVolo, mosse: Array[Vector2], entro_s: float = 5.0, alettoni: float = 1.0) -> int:
 	var a: Aereo = _aereo(modello)
+	a.menomazioni.rollio = alettoni
 	var mondo: MondoSim = MondoSim.new()
 	var g: Gesti = Gesti.new()
 	var n: int = 0
@@ -33,6 +34,14 @@ func prova_due_colpi_d_ala_si_contano() -> void:
 			uguale(_colpi(VoloArcade.new(), saluto), 2, "leva di qua e di là per %.1f s, volo semplice" % tieni)
 	var largo: Array[Vector2] = [Vector2(1.0, 0.0), Vector2(0.8, 1.0), Vector2(1.7, -1.0), Vector2(0.8, 1.0)]
 	verifica(_colpi(VoloFisico.new(SchedeVolo.scheda(&"a6m")), largo) >= 2, "anche con il volo vero")
+
+
+## op4-g1: con gli alettoni feriti le ali arrivano a 33 gradi, e il saluto non si contava più
+func prova_chi_e_ferito_puo_salutare() -> void:
+	var saluto: Array[Vector2] = [Vector2(1.0, 0.0), Vector2(0.6, 1.0), Vector2(0.6, -1.0), Vector2(1.0, 0.0)]
+	for alettoni: float in [0.8, 0.57] as Array[float]:
+		uguale(_colpi(VoloArcade.new(), saluto, 5.0, alettoni), 2, "alettoni al %d%%" % roundi(alettoni * 100.0))
+		uguale(_colpi(VoloArcade.new(), [Vector2(0.4, 0.5), Vector2(0.4, -0.5), Vector2(0.4, 0.5)] as Array[Vector2], 5.0, alettoni), 0, "le correzioni da ferito non sono un saluto")
 
 
 func prova_chi_vira_non_saluta() -> void:
