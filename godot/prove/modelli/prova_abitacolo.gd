@@ -114,6 +114,18 @@ func prova_strumenti_veri() -> void:
 ## dove ci sono sedile e mobili veri (InterniAereo) quelli vecchi del modello e quelli dipinti spariscono, cloche e manetta seguono le mani,
 ## e chi si siede dentro trova la forma piena
 func prova_interni_veri() -> void:
+	for id: String in ["p40", "f4f", "sbd", "a6m", "g3m"]:
+		var suo: VistaAereo = _monta(id)
+		var dentro: InterniAereo = suo.find_child("Interni", false, false) as InterniAereo
+		verifica(dentro != null, "%s ha perso sedile e interni" % id)
+		if dentro != null:
+			var tela: ShaderMaterial = (dentro.find_child("Sedile", true, false) as MeshInstance3D).get_surface_override_material(0) as ShaderMaterial
+			for quale: StringName in [&"colore", &"orm", &"normali"]:
+				verifica(tela.get_shader_parameter(quale) is Texture2D, "%s: agli interni manca l'immagine «%s»" % [id, quale])
+			# gli occhi stanno un busto sopra il cuscino: nel G3M erano 20 cm più giù e il pilota affondava nel pavimento
+			var cuscino: float = (dentro.find_child("Sedile", true, false) as MeshInstance3D).mesh.get_aabb().position.y
+			verifica(suo.punto(&"occhi").y - cuscino > 0.72, "%s: gli occhi sono solo %.2f m sopra i piedi del sedile" % [id, suo.punto(&"occhi").y - cuscino])
+		suo.free()
 	var v: VistaAereo = _monta("p51")
 	var interni: InterniAereo = v.find_child("Interni", false, false) as InterniAereo
 	verifica(interni != null, "il P-51D ha perso sedile e interni")
