@@ -689,14 +689,14 @@
      "svolgimento": [
       "0:00 a 3.660 metri sopra l'atollo: sotto, un cacciatorpediniere esplode sotto i cannoni della costa",
       "0:13 le navi sono fuori tiro dei cannoni: giù, due bombe piccole a testa",
-      "0:48 dentro la contraerea, senza un solo caccia nemico in cielo",
-      "1:30 il trasporto brucia (primo punto di ripresa); finite le bombe si continua con le mitragliatrici",
-      "1:40 il Due colpisce un cacciatorpediniere; gli altri tornano sull'isola a caricare altre bombe",
-      "2:20 il cacciatorpediniere rimasto indietro salta in aria da solo, davanti al muso",
-      "2:33 punto di ripresa: il Due ha il vetro pieno d'olio, bisogna volare piano davanti a lui",
-      "4:15 il Due scende sui sassi della spiaggia sud"
+      "0:29 dentro la contraerea, senza un solo caccia nemico in cielo",
+      "1:15 il trasporto brucia (primo punto di ripresa); finite le bombe si continua con le mitragliatrici",
+      "1:20 il Due colpisce un cacciatorpediniere; gli altri tornano sull'isola a caricare altre bombe",
+      "1:57 il cacciatorpediniere rimasto indietro salta in aria da solo, davanti al muso",
+      "2:12 punto di ripresa: il Due ha il vetro pieno d'olio, bisogna volare piano davanti a lui",
+      "3:54 il Due scende sui sassi della spiaggia sud"
      ],
-     "punto_di_ripresa": "2:33",
+     "punto_di_ripresa": "2:12",
      "obiettivi_dinamici": [
       {
        "se": "finiscono le bombe e il trasporto non brucia",
@@ -1431,15 +1431,16 @@
      "svolgimento": [
       "0:00 sopra i bombardieri, in tre, senza radio: chi vola pensa a voce bassa",
       "0:10 due colpi d'ala al Tre, che risponde mettendosi a testa in giù, con mezza polpetta di riso in mano",
-      "0:30 il capo batte le ali: bimotori più bassi, di fronte. Va lui; da vicino si vedono i dischi rossi: sono dell'Esercito",
-      "1:08 fermato o no, si torna sui propri bombardieri",
-      "1:17 Clark: gli aerei a terra in fila, poche nuvolette molto più sotto, le bombe tutte insieme",
-      "2:10 gli altri tre Zero scendono a mitragliare; il Tre vuole andare anche lui, e solo le ali possono dirgli di no",
-      "2:30 punto di ripresa: tre P-40 salgono verso i bombardieri; se il Tre è andato, ne ha uno dietro e non lo sa",
-      "3:55 punto di ripresa: altri tre P-40, da Iba, scendono dall'alto e tirano dritto",
-      "4:45 hanno finito la benzina: due colpi d'ala, e qualcuno risponde"
+      "0:23 il capo batte le ali: bimotori più bassi, di fronte. Va lui; da vicino si vedono i dischi rossi: sono dell'Esercito",
+      "0:52 fermato o no, si torna sui propri bombardieri",
+      "0:58 punto di ripresa: tre P-40 salgono verso i bombardieri",
+      "1:02 Clark: gli aerei a terra in fila, poche nuvolette molto più sotto, le bombe tutte insieme",
+      "2:00 gli altri tre Zero scendono a mitragliare; il Tre vuole andare anche lui, e solo le ali possono dirgli di no",
+      "2:36 se il Tre è andato, ne ha uno dietro e non lo sa",
+      "3:26 punto di ripresa: altri tre P-40, da Iba, scendono dall'alto e tirano dritto",
+      "4:10 hanno finito la benzina: due colpi d'ala, e qualcuno risponde"
      ],
-     "punto_di_ripresa": "3:55",
+     "punto_di_ripresa": "3:26",
      "obiettivi_dinamici": [
       {
        "se": "il capo punta sui bimotori dell'Esercito scambiandoli per nemici",
@@ -1579,16 +1580,16 @@
      ],
      "svolgimento": [
       "0:00 tremila metri, radio spenta: il Tre vola in coda a destra del capo",
-      "0:17 quattro caccia americani passano più in alto, in senso opposto: nessuno spara, nessuno si muove, e loro non vedono niente",
-      "0:38 il capo abbassa il muso e toglie motore: giù con lui, in planata",
-      "1:20 dentro la prima nuvola il capo sparisce; chi tiene la rotta lo ritrova dove l'aveva lasciato",
-      "2:20 davanti c'è la tenda di pioggia che copre l'isola",
-      "3:05 punto di ripresa: fuori dalla pioggia, la pista è lì; i caccia a terra sono in fila",
-      "3:20 il capo sgancia, e si sgancia con lui: caccia, officina, caccia, magazzino",
-      "3:55 due caccia scendono dalle nuvole: stretti al capo, verso ovest",
-      "4:45 dentro le nuvole: tutti battono le ali; chi pilota pensa a quelli fra le tende"
+      "0:26 il capo abbassa il muso e toglie motore: giù con lui, in planata",
+      "0:50 quattro caccia americani passano più in alto, in senso opposto: nessuno spara, nessuno si muove, e loro non vedono niente",
+      "1:10 dentro la prima nuvola il capo sparisce; chi tiene la rotta lo ritrova dove l'aveva lasciato",
+      "1:50 davanti c'è la tenda di pioggia che copre l'isola",
+      "2:10 punto di ripresa: fuori dalla pioggia, la pista è lì; i caccia a terra sono in fila",
+      "2:25 il capo sgancia, e si sgancia con lui: caccia, officina, caccia, magazzino",
+      "2:50 due caccia scendono dalle nuvole: stretti al capo, verso ovest",
+      "3:35 dentro le nuvole: tutti battono le ali; chi pilota pensa a quelli fra le tende"
      ],
-     "punto_di_ripresa": "3:10",
+     "punto_di_ripresa": "2:54",
      "obiettivi_dinamici": [
       {
        "se": "chi pilota si allontana dal capo mentre passano i quattro caccia",
