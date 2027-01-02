@@ -20,12 +20,12 @@
 
 | Gruppo | Quanti e che cosa | Partenza (x, z, oppure avanti, destra, su) | Quota | Rotta | Velocità m/s | Compito |
 |---|---|---|---|---|---|---|
-| giocatore | 1 f4f | -5400, 18300 | 2700 | 322 | 80 | il giocatore |
+| giocatore | 1 f4f | -5400, 18300 | 2400 | 322 | 80 | il giocatore |
 | capo | 1 f4f | +60, -45, +12 da giocatore |  |  |  | rotta |
 | tre | 1 f4f | -40, +60, -10 da giocatore |  |  |  | segui capo |
 | altri | 4 f4f | -160, -230, +40 da giocatore |  |  |  | segui capo |
-| betty_a | 9 g4m | -9471, 26800 | 3700 | 20 | 84 | bombarda fila_1, benzina, scorte |
-| zero_a | 5 a6m | -9104, 22000 | 4250 | 20 | 95 | attacca altri, capo, giocatore |
+| betty_a | 9 g4m | -9471, 29514 | 3700 | 20 | 84 | bombarda fila_1, benzina, scorte |
+| zero_a | 5 a6m | -9104, 29967 | 4250 | 20 | 95 | attacca altri, capo, giocatore |
 | betty_b | 8 g4m | -14229, 7137 | 3800 | 140 | 84 | bombarda officina, pagoda, radio, fila_2 |
 | zero_b | 3 a6m | -14829, 6637 | 4300 | 140 | 95 | attacca capo, giocatore, altri |
 | zero_solo | 1 a6m | -9500, 11300 | 800 | 180 | 120 | segui tre |
@@ -44,88 +44,90 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 0:00 | comincia la fase salita |  |
 | 0:00 | nuovo obiettivo: campo |  |
 | 0:01 |  | controllo: «Cactus a tutti. La bandiera bianca è su. Bombardieri in arrivo.» |
-| 0:06 | nuovo obiettivo: sopra |  |
-| 0:06 |  | capo: «Salite. Non cercateli, non parlatene. Salite e basta.» |
-| 0:12 |  | tre: «Sbuffa come mia nonna per le scale.» |
-| 0:16 |  | capo: «Giù un po' il muso, Tre. Prima si corre, poi si sale.» |
-| 0:22 |  | controllo: «Gli avvistatori hanno contato diciassette bombardieri. Il resto sono Zero.» |
-| 0:29 |  | capo: «Chi sta sopra spara per primo. L'altro passa il pranzo a guardare in su.» |
-| 0:35 |  | tre: «A nord-ovest niente. Magari hanno mangiato prima loro.» |
-| 0:38 | entra betty_a |  |
-| 0:38 | entra zero_a |  |
-| 0:38 | comincia la fase alle_spalle |  |
-| 0:38 |  | controllo: «Bandiera nera! Sono dietro di voi! Vengono dalle montagne! Dietro di voi!» |
-| 0:44 |  | capo: «Giratevi, tutti! E mentre girate continuate a salire!» |
-| 0:52 |  | tre: «Lassù con voi non ci arrivo. Resto quaggiù e li conto.» |
-| 1:02 |  | capo: «Ecco. Adesso sopra ci siamo noi.» |
-| 1:17 |  | tre: «Eccoli! Nove, come in parata! E quelli piccoli sopra!» |
-| 1:31 |  | capo: «Siamo sopra! Giù dritti, sparate, e fuori da sotto!» |
-| 1:31 | comincia la fase sopra |  |
-| 1:31 | obiettivo riuscito: sopra |  |
-| 1:39 |  | quattro: «Gli Zero li teniamo noi! Voi prendete quelli grossi!» |
-| 1:50 |  | tre: «Brucia! Gli hai solo toccato l'ala, e brucia!» |
-| 1:50 | cade betty_a (giocatore) |  |
-| 1:59 | cade zero_a (altri) |  |
-| 2:04 | cade betty_a (giocatore) |  |
-| 2:16 |  | controllo: «Sganciano! Nelle buche, tutti! Nelle buche!» |
-| 2:16 | comincia la fase bombe |  |
-| 2:23 |  | quattro: «Hanno sganciato. Girano sopra il Lunga, vanno a casa.» |
-| 2:28 |  | controllo: «Altri otto! Da nord-ovest! E questi le bombe le hanno ancora!» |
-| 2:29 | entra betty_b |  |
-| 2:29 | entra zero_b |  |
-| 2:29 | comincia la fase altri_otto |  |
-| 2:29 | nuovo obiettivo: risali |  |
-| 2:36 |  | capo: «Gli altri lasciateli andare, sono vuoti. Su! Si ricomincia da capo!» |
-| 2:44 | cade betty_a (capo) |  |
-| 2:44 |  | controllo: «La benzina! Hanno preso la benzina! Brucia tutto!» |
-| 2:44 | bersaglio perso: benzina |  |
-| 2:44 | bersaglio perso: scorte |  |
-| 2:44 | punto di ripresa |  |
-| 2:53 |  | capo: «Bene. Adesso lasciamo che vengano loro.» |
-| 3:03 |  | tre: «Il motore tossisce. Io scendo, se c'è ancora una pista.» |
-| 3:09 |  | capo: «Vai, Tre. Fai il giro largo, e guardati dietro.» |
-| 3:33 |  | capo: «Ancora sopra! Come prima, dritti in mezzo!» |
-| 3:33 | comincia la fase sopra |  |
-| 3:33 | obiettivo riuscito: risali |  |
-| 3:52 | cade betty_b (giocatore) |  |
-| 4:02 | cade betty_b (capo) |  |
-| 4:06 | cade betty_b (giocatore) |  |
-| 4:13 |  | controllo: «Si mettono in fila sul campo! Qualcuno li fermi!» |
-| 4:20 | cade betty_b (giocatore) |  |
-| 4:34 | cade betty_b (giocatore) |  |
-| 4:43 |  | controllo: «Eccole di nuovo! Giù la testa!» |
-| 4:44 | comincia la fase bombe |  |
-| 5:11 |  | controllo: «Le bombe attraversano il campo! State giù! Ce ne sono altre!» |
-| 5:11 | bersaglio perso: fila_2 |  |
-| 5:38 |  | controllo: «Ci siamo ancora. Pieni di polvere, ma la pista è ancora una pista.» |
-| 5:42 | entra zero_solo |  |
-| 5:42 | comincia la fase finale |  |
-| 5:42 | nuovo obiettivo: tre |  |
-| 5:43 |  | tre: «Ruote giù. Vedo la pista. Sento quasi odore di pranzo.» |
-| 5:55 |  | controllo: «Wildcat in atterraggio! Hai uno Zero proprio dietro!» |
-| 6:01 |  | capo: «Vai giù! La quota ce l'hai, adesso spendila! Tutta!» |
-| 6:04 | cade zero_solo (giocatore) |  |
-| 6:04 | obiettivo riuscito: tre |  |
-| 6:06 |  | tre: «Non c'è più. Non c'è più. Fatemi respirare.» |
-| 6:09 | comincia la fase silenzio |  |
-| 6:09 | obiettivo riuscito: campo |  |
-| 6:09 | esito: vittoria |  |
-| 6:10 |  | controllo: «Cactus a tutti. Nessuna bandiera. Scendete, uno alla volta.» |
-| 6:16 |  | tre: «Che c'è per pranzo?» |
-| 6:20 |  | capo: «Come ieri. E domani, gli stessi ospiti.» |
+| 0:09 |  | capo: «Salite. Non cercateli, non parlatene. Salite e basta.» |
+| 0:09 | nuovo obiettivo: sopra |  |
+| 0:18 |  | tre: «Sbuffa come mia nonna per le scale.» |
+| 0:24 |  | capo: «Giù un po' il muso, Tre. Prima si corre, poi si sale.» |
+| 0:34 |  | controllo: «Gli avvistatori hanno contato diciassette bombardieri. Il resto sono Zero.» |
+| 0:43 |  | capo: «Chi sta sopra spara per primo. L'altro passa il pranzo a guardare in su.» |
+| 0:53 |  | tre: «A nord-ovest niente. Magari hanno mangiato prima loro.» |
+| 1:00 | entra betty_a |  |
+| 1:00 | entra zero_a |  |
+| 1:00 | comincia la fase alle_spalle |  |
+| 1:00 |  | controllo: «Bandiera nera! Sono dietro di voi! Vengono dalle montagne! Dietro di voi!» |
+| 1:05 |  | capo: «Giratevi, tutti! E mentre girate continuate a salire!» |
+| 1:13 |  | tre: «Lassù con voi non ci arrivo. Resto quaggiù e li conto.» |
+| 1:24 |  | capo: «Ancora troppo bassi. Su. Ancora un minuto, su.» |
+| 1:28 |  | capo: «Ecco. Adesso sopra ci siamo noi.» |
+| 2:03 |  | tre: «Eccoli! Nove, come in parata! E quelli piccoli sopra!» |
+| 2:18 |  | capo: «Siamo sopra! Giù dritti, sparate, e fuori da sotto!» |
+| 2:18 | comincia la fase sopra |  |
+| 2:18 | obiettivo riuscito: sopra |  |
+| 2:25 |  | quattro: «Gli Zero li teniamo noi! Voi prendete quelli grossi!» |
+| 2:38 |  | tre: «Brucia! Gli hai solo toccato l'ala, e brucia!» |
+| 2:39 | cade betty_a (giocatore) |  |
+| 2:45 | cade zero_a (altri) |  |
+| 2:53 | cade betty_a (giocatore) |  |
+| 3:07 | cade betty_a (giocatore) |  |
+| 3:08 |  | controllo: «Sganciano! Nelle buche, tutti! Nelle buche!» |
+| 3:08 | comincia la fase bombe |  |
+| 3:15 |  | quattro: «Hanno sganciato. Girano sopra il Lunga, vanno a casa.» |
+| 3:20 |  | controllo: «Altri otto! Da nord-ovest! E questi le bombe le hanno ancora!» |
+| 3:20 | entra betty_b |  |
+| 3:20 | entra zero_b |  |
+| 3:20 | comincia la fase altri_otto |  |
+| 3:20 | nuovo obiettivo: risali |  |
+| 3:27 |  | capo: «Gli altri lasciateli andare, sono vuoti. Su! Si ricomincia da capo!» |
+| 3:35 | cade betty_a (capo) |  |
+| 3:35 |  | controllo: «La benzina! Hanno preso la benzina! Brucia tutto!» |
+| 3:36 | bersaglio perso: benzina |  |
+| 3:36 | bersaglio perso: scorte |  |
+| 3:36 | punto di ripresa |  |
+| 3:44 |  | capo: «Bene. Adesso lasciamo che vengano loro.» |
+| 3:54 |  | tre: «Il motore tossisce. Io scendo, se c'è ancora una pista.» |
+| 4:00 |  | capo: «Vai, Tre. Fai il giro largo, e guardati dietro.» |
+| 4:26 |  | capo: «Ancora sopra! Come prima, dritti in mezzo!» |
+| 4:26 | comincia la fase sopra |  |
+| 4:26 | obiettivo riuscito: risali |  |
+| 4:44 | cade betty_b (giocatore) |  |
+| 4:55 | cade betty_b (capo) |  |
+| 4:58 | cade betty_b (giocatore) |  |
+| 5:05 |  | controllo: «Si mettono in fila sul campo! Qualcuno li fermi!» |
+| 5:12 | cade betty_b (giocatore) |  |
+| 5:26 | cade betty_b (giocatore) |  |
+| 5:35 | comincia la fase bombe |  |
+| 5:35 |  | controllo: «Eccole di nuovo! Giù la testa!» |
+| 6:02 |  | controllo: «Le bombe attraversano il campo! State giù! Ce ne sono altre!» |
+| 6:03 | bersaglio perso: fila_2 |  |
+| 6:29 |  | controllo: «Ci siamo ancora. Pieni di polvere, ma la pista è ancora una pista.» |
+| 6:33 | entra zero_solo |  |
+| 6:33 | comincia la fase finale |  |
+| 6:33 | nuovo obiettivo: tre |  |
+| 6:35 |  | tre: «Ruote giù. Vedo la pista. Sento quasi odore di pranzo.» |
+| 6:46 |  | controllo: «Wildcat in atterraggio! Hai uno Zero proprio dietro!» |
+| 6:52 |  | capo: «Vai giù! La quota ce l'hai, adesso spendila! Tutta!» |
+| 6:55 | cade zero_solo (giocatore) |  |
+| 6:55 | obiettivo riuscito: tre |  |
+| 6:58 |  | tre: «Non c'è più. Non c'è più. Fatemi respirare.» |
+| 7:00 | comincia la fase silenzio |  |
+| 7:00 | obiettivo riuscito: campo |  |
+| 7:00 | esito: vittoria |  |
+| 7:02 |  | controllo: «Cactus a tutti. Nessuna bandiera. Scendete, uno alla volta.» |
+| 7:07 |  | tre: «Che c'è per pranzo?» |
+| 7:11 |  | capo: «Come ieri. E domani, gli stessi ospiti.» |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Bersagli in piedi | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|---|
-| fermo | sconfitta | 5:20 | 0 | 1 su 7 | 100% | 0 |
-| scarso | vittoria | 6:29 | 4 | 3 su 7 | 37% | 2 |
-| medio | vittoria | 6:29 | 7 | 4 su 7 | 60% | 3 |
-| bravo | vittoria | 6:29 | 10 | 5 su 7 | 76% | 3 |
-| distratto | vittoria | 7:08 | 6 | 4 su 7 | 68% | 2 |
-| cacciatore | vittoria | 6:29 | 6 | 3 su 7 | 60% | 3 |
-| muro | vittoria | 4:23 | 17 | 7 su 7 | 83% | 2 |
-| abbattuto | sconfitta | 2:58 | 1 | 5 su 7 | 0% | 0 |
+| fermo | sconfitta | 6:12 | 0 | 1 su 7 | 100% | 0 |
+| scarso | vittoria | 7:20 | 4 | 3 su 7 | 34% | 2 |
+| medio | vittoria | 7:20 | 8 | 4 su 7 | 59% | 3 |
+| bravo | vittoria | 7:20 | 11 | 5 su 7 | 75% | 3 |
+| distratto | vittoria | 7:59 | 7 | 4 su 7 | 67% | 2 |
+| cacciatore | vittoria | 7:20 | 6 | 3 su 7 | 59% | 3 |
+| muro | vittoria | 5:14 | 17 | 7 su 7 | 83% | 2 |
+| abbattuto | sconfitta | 3:49 | 1 | 5 su 7 | 0% | 0 |
 
 ## Che cosa è storico
 

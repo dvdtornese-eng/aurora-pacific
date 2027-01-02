@@ -20,7 +20,7 @@
 
 | Gruppo | Quanti e che cosa | Partenza (x, z, oppure avanti, destra, su) | Quota | Rotta | Velocità m/s | Compito |
 |---|---|---|---|---|---|---|
-| giocatore | 1 sbd | -14900, 12190 | 2900 | 281 | 85 | il giocatore |
+| giocatore | 1 sbd | -13300, 12500 | 2900 | 281 | 85 | il giocatore |
 | capo | 3 sbd | +170, -60, +10 da giocatore |  |  |  | rotta |
 | due | 1 sbd | -35, +55, +6 da giocatore |  |  |  | segui giocatore |
 | altri | 3 sbd | -260, -190, +40 da giocatore |  |  |  | segui capo |
@@ -50,69 +50,69 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 0:00 | comincia la fase avvicinamento |  |
 | 0:00 | nuovo obiettivo: casse |  |
 | 0:01 |  | mitragliere: «All'alba ci hanno provato in tre, a decollare. Due sono ancora nei crateri.» |
-| 0:07 |  | capo: «Adesso siamo dodici. I meccanici ci hanno incollati stamattina. Non scuotetevi troppo.» |
-| 0:13 |  | mitragliere: «Questa benzina viene dagli aerei morti. L'ho succhiata io, col tubo. Che sapore.» |
-| 0:21 |  | due: «Eccoli. Cinque, in pieno giorno. Non si nascondono nemmeno.» |
-| 0:27 |  | capo: «E perché dovrebbero? Ci hanno sparato per due notti. Ci credono finiti.» |
-| 0:34 |  | mitragliere: «Zero sopra le navi! I nostri Wildcat gli vanno addosso. Tu tira dritto, tira dritto!» |
-| 0:58 | comincia la fase picchiata |  |
-| 0:58 | punto di ripresa |  |
-| 0:58 | nuovo obiettivo: nave |  |
-| 0:58 |  | capo: «Noi prendiamo il primo della fila. Tu scegline uno, e non sbagliare. Giù!» |
-| 1:07 |  | mitragliere: «I caccia sparano! Scendi ripido, ripidi non ci prendono mai!» |
-| 1:39 |  | due: «Il capo ha preso il primo! Volano camion giù dal ponte!» |
-| 1:39 | nave colpita sasako (copione) |  |
-| 1:50 |  | capo: «Un momento. Quello è l'idrovolante del generale. Chi ha appeso due siluri all'idrovolante del generale?» |
-| 2:01 |  | mitragliere: «Andata! Tira su! Adesso, tira su!» |
-| 2:01 | il giocatore sgancia su azumasan |  |
-| 2:01 | nave colpita sasako (copione) |  |
-| 2:01 | nave colpita sasako (copione) |  |
-| 2:04 |  | due: «L'ha presa! Con quella vasca da bagno! E adesso scappa con gli Zero in coda!» |
-| 2:05 | nave colpita azumasan (giocatore) |  |
-| 2:05 | obiettivo riuscito: nave |  |
-| 2:11 |  | mitragliere: «Dritta nella stiva! Brucia! Quella non va più da nessuna parte!» |
-| 2:16 |  | due: «Guarda la spiaggia. È vuota. Scaricano da stanotte, e sulla sabbia non c'è niente?» |
-| 2:23 |  | mitragliere: «Allora sta tutto sotto le palme. Scendi lungo gli alberi. Basso. Diamo un'occhiata.» |
-| 2:23 | comincia la fase ricerca |  |
-| 2:23 | punto di ripresa |  |
-| 2:23 | nuovo obiettivo: trova |  |
-| 2:49 |  | mitragliere: «Traccianti! Dagli alberi, vicino alla prima nave!» |
-| 2:49 | obiettivo riuscito: trova |  |
-| 2:54 |  | mitragliere: «Nessuno mette una mitragliera a difendere una palma. Dove sparano, lì c'è la roba.» |
-| 2:54 | comincia la fase caccia |  |
-| 3:00 | il giocatore sgancia su casse_1 |  |
-| 3:07 |  | mitragliere: «Guarda che roba! Benzina! Una montagna di fusti!» |
-| 3:07 | bersaglio perso: casse_1 |  |
-| 3:11 | entra zero_bassi |  |
-| 3:16 |  | due: «Hanno più benzina loro sotto un albero che noi su tutta l'isola.» |
-| 3:23 |  | mitragliere: «Sparano ancora, quindi la roba è ancora lì. Fai il giro e torna.» |
-| 3:30 |  | due: «Una mitragliera, dietro la punta! Vedo dei teloni sotto i rami!» |
-| 3:41 | il giocatore sgancia su casse_2 |  |
-| 3:47 |  | mitragliere: «Due Zero, ci scendono addosso! Tienilo fermo, devo mirare!» |
-| 3:48 | bersaglio perso: casse_2 |  |
-| 3:53 |  | due: «Due! Scommetto che il fumo lo vedono dal campo!» |
-| 3:58 |  | due: «Resta basso, a filo degli alberi! Qui sotto non gli piace!» |
-| 4:03 |  | mitragliere: «Ce n'è un altro. Deve esserci. Da dove non ci hanno ancora sparato?» |
-| 4:17 |  | mitragliere: «Un altro passaggio e poi a casa davvero. Promettimelo.» |
-| 4:36 |  | capo: «Può bastare. Il resto lo fanno gli altri. Torna, finché l'elica gira.» |
-| 4:38 | obiettivo riuscito: casse |  |
-| 4:38 | esito: vittoria |  |
-| 4:43 |  | mitragliere: «Si torna con i vapori. Se il motore si ferma, è colpa del tubo.» |
-| 4:43 | comincia la fase silenzio |  |
-| 4:51 |  | due: «Le navi bruciano, le casse bruciano. Ma gli uomini sono a terra. Hai visto quanti?» |
+| 0:11 |  | capo: «Adesso siamo dodici. I meccanici ci hanno incollati stamattina. Non scuotetevi troppo.» |
+| 0:23 |  | mitragliere: «Questa benzina viene dagli aerei morti. L'ho succhiata io, col tubo. Che sapore.» |
+| 0:36 |  | due: «Eccoli. Cinque, in pieno giorno. Non si nascondono nemmeno.» |
+| 0:48 |  | capo: «E perché dovrebbero? Ci hanno sparato per due notti. Ci credono finiti.» |
+| 0:58 |  | mitragliere: «Zero sopra le navi! I nostri Wildcat gli vanno addosso. Tu tira dritto, tira dritto!» |
+| 1:15 | comincia la fase picchiata |  |
+| 1:15 | punto di ripresa |  |
+| 1:15 | nuovo obiettivo: nave |  |
+| 1:15 |  | capo: «Noi prendiamo il primo della fila. Tu scegline uno, e non sbagliare. Giù!» |
+| 1:24 |  | mitragliere: «I caccia sparano! Scendi ripido, ripidi non ci prendono mai!» |
+| 1:56 |  | due: «Il capo ha preso il primo! Volano camion giù dal ponte!» |
+| 1:56 | nave colpita sasako (copione) |  |
+| 2:07 |  | capo: «Un momento. Quello è l'idrovolante del generale. Chi ha appeso due siluri all'idrovolante del generale?» |
+| 2:18 |  | due: «L'ha presa! Con quella vasca da bagno! E adesso scappa con gli Zero in coda!» |
+| 2:18 | nave colpita sasako (copione) |  |
+| 2:18 | nave colpita sasako (copione) |  |
+| 2:19 | il giocatore sgancia su azumasan |  |
+| 2:23 | nave colpita azumasan (giocatore) |  |
+| 2:23 | obiettivo riuscito: nave |  |
+| 2:25 |  | mitragliere: «Andata! Tira su! Adesso, tira su!» |
+| 2:28 |  | mitragliere: «Dritta nella stiva! Brucia! Quella non va più da nessuna parte!» |
+| 2:33 |  | due: «Guarda la spiaggia. È vuota. Scaricano da stanotte, e sulla sabbia non c'è niente?» |
+| 2:41 |  | mitragliere: «Allora sta tutto sotto le palme. Scendi lungo gli alberi. Basso. Diamo un'occhiata.» |
+| 2:41 | comincia la fase ricerca |  |
+| 2:41 | punto di ripresa |  |
+| 2:41 | nuovo obiettivo: trova |  |
+| 3:07 |  | mitragliere: «Traccianti! Dagli alberi, vicino alla prima nave!» |
+| 3:07 | obiettivo riuscito: trova |  |
+| 3:12 |  | mitragliere: «Nessuno mette una mitragliera a difendere una palma. Dove sparano, lì c'è la roba.» |
+| 3:12 | comincia la fase caccia |  |
+| 3:18 | il giocatore sgancia su casse_1 |  |
+| 3:25 |  | mitragliere: «Guarda che roba! Benzina! Una montagna di fusti!» |
+| 3:25 | bersaglio perso: casse_1 |  |
+| 3:29 | entra zero_bassi |  |
+| 3:34 |  | due: «Hanno più benzina loro sotto un albero che noi su tutta l'isola.» |
+| 3:41 |  | mitragliere: «Sparano ancora, quindi la roba è ancora lì. Fai il giro e torna.» |
+| 3:48 |  | due: «Una mitragliera, dietro la punta! Vedo dei teloni sotto i rami!» |
+| 3:59 | il giocatore sgancia su casse_2 |  |
+| 4:05 |  | mitragliere: «Due Zero, ci scendono addosso! Tienilo fermo, devo mirare!» |
+| 4:06 | bersaglio perso: casse_2 |  |
+| 4:11 |  | due: «Due! Scommetto che il fumo lo vedono dal campo!» |
+| 4:16 |  | due: «Resta basso, a filo degli alberi! Qui sotto non gli piace!» |
+| 4:21 |  | mitragliere: «Ce n'è un altro. Deve esserci. Da dove non ci hanno ancora sparato?» |
+| 4:35 |  | mitragliere: «Un altro passaggio e poi a casa davvero. Promettimelo.» |
+| 4:54 |  | capo: «Può bastare. Il resto lo fanno gli altri. Torna, finché l'elica gira.» |
+| 4:56 | obiettivo riuscito: casse |  |
+| 4:56 | esito: vittoria |  |
+| 5:01 | comincia la fase silenzio |  |
+| 5:01 |  | mitragliere: «Si torna con i vapori. Se il motore si ferma, è colpa del tubo.» |
+| 5:09 |  | due: «Le navi bruciano, le casse bruciano. Ma gli uomini sono a terra. Hai visto quanti?» |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
-| fermo | sconfitta | 6:30 | 0 | 97% | 0 |
-| scarso | vittoria | 5:02 | 0 | 50% | 1 |
-| medio | vittoria | 4:56 | 0 | 65% | 2 |
-| bravo | vittoria | 4:36 | 0 | 82% | 3 |
-| asso | vittoria | 5:16 | 0 | 93% | 3 |
-| turista | sconfitta | 6:24 | 0 | 92% | 0 |
-| sprecone | sconfitta | 6:04 | 0 | 58% | 0 |
-| abbattuto | sconfitta | 3:21 | 0 | 0% | 0 |
+| fermo | sconfitta | 6:55 | 0 | 97% | 0 |
+| scarso | vittoria | 5:19 | 0 | 49% | 1 |
+| medio | vittoria | 5:14 | 0 | 65% | 2 |
+| bravo | vittoria | 4:54 | 0 | 82% | 3 |
+| asso | vittoria | 5:32 | 0 | 93% | 3 |
+| turista | sconfitta | 6:42 | 0 | 92% | 0 |
+| sprecone | sconfitta | 6:20 | 0 | 58% | 0 |
+| abbattuto | sconfitta | 3:39 | 0 | 0% | 0 |
 
 ## Che cosa è storico
 

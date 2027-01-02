@@ -36,10 +36,10 @@
 | nagara | incrociatore | -30171, -32095 | 330 | 30 |
 | scorta_est | cacciatorpediniere | -28378, -30590 | 330 | 30 |
 | scorta_sud | cacciatorpediniere | -29856, -28351 | 330 | 30 |
-| enterprise | portaerei | -3872, -1317 | 110 | 22 |
-| sudakota | corazzata | -4974, -335 | 110 | 22 |
-| maury | cacciatorpediniere | -2437, -1752 | 110 | 22 |
-| mahan | cacciatorpediniere | -5179, -2112 | 110 | 22 |
+| enterprise | portaerei | -872, -317 | 110 | 22 |
+| sudakota | corazzata | -1974, 665 | 110 | 22 |
+| maury | cacciatorpediniere | 563, -752 | 110 | 22 |
+| mahan | cacciatorpediniere | -2179, -1112 | 110 | 22 |
 | hornet | portaerei | -7470, -2868 | 75 | 0 |
 | northampton | incrociatore | -6730, -3584 | 60 | 0 |
 | russell | cacciatorpediniere | -7652, -3161 | 95 | 0 |
@@ -78,46 +78,46 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 1:06 |  | coda: «Uno in coda! Ci penso io. Tu vola.» |
 | 1:15 | salto: op4-m3.scritta.ritorno |  |
 | 1:15 | comincia la fase ritorno |  |
-| 1:17 |  | coda: «Fumo davanti. Dev'essere la Hornet.» |
 | 1:18 | punto di ripresa |  |
-| 1:21 |  | io: «Bene. Ho benzina per un appontaggio. Due, se va bene.» |
-| 1:26 |  | coda: «Non si muove. Perché non si muove?» |
-| 1:28 | nuovo obiettivo: altra |  |
-| 1:30 |  | coda: «L'incrociatore lampeggia. Andate... sulla... Enterprise.» |
-| 1:34 |  | io: «A poppa non c'è nessuno che ci faccia scendere.» |
-| 1:38 |  | coda: «Le mie lettere sono tutte su quella nave.» |
-| 1:57 |  | io: «Eccola. Dritta davanti. Lei si muove ancora.» |
-| 2:00 |  | coda: «Ci sparano addosso! Siamo noi! Siamo noi!» |
-| 2:04 |  | nave: «A tutte le navi, cessate il fuoco! Sono dei nostri!» |
-| 2:06 | comincia la fase appontaggio |  |
-| 2:09 |  | coda: «Il ponte è pieno a prua. Ruote giù, e prendi il primo cavo.» |
-| 2:21 |  | coda: «Vedo le palette. Io le leggo, tu vola.» |
-| 2:36 |  | coda: «Braccia aperte. Gli va bene. Resta così.» |
-| 2:40 |  | coda: «Palette in alto. Siamo alti.» |
-| 2:45 |  | coda: «Palette in alto. Siamo alti.» |
-| 2:50 |  | coda: «Ancora bene. Tienilo proprio così.» |
-| 2:58 |  | coda: «Vieni a destra. Poco.» |
-| 3:03 |  | coda: «Vieni a destra. Poco.» |
-| 3:06 |  | coda: «Ci siamo quasi. Gli vedo la faccia.» |
-| 3:17 |  | coda: «Il cavo! Ci ha presi!» |
-| 3:17 | prende il cavo: enterprise |  |
-| 3:17 | comincia la fase a_bordo |  |
-| 3:20 | obiettivo riuscito: casa |  |
-| 3:20 | obiettivo riuscito: altra |  |
-| 3:20 | esito: vittoria |  |
-| 3:20 |  | coda: «Ci spingono già avanti. Ce n'è un altro subito dietro.» |
+| 1:19 |  | coda: «Fumo davanti. Dev'essere la Hornet.» |
+| 1:25 |  | io: «Bene. Ho benzina per un appontaggio. Due, se va bene.» |
+| 1:30 |  | coda: «Non si muove. Perché non si muove?» |
+| 1:38 |  | coda: «L'incrociatore lampeggia. Andate... sulla... Enterprise.» |
+| 1:38 | nuovo obiettivo: altra |  |
+| 1:42 |  | io: «A poppa non c'è nessuno che ci faccia scendere.» |
+| 1:47 |  | coda: «Le mie lettere sono tutte su quella nave.» |
+| 2:11 |  | io: «Eccola. Dritta davanti. Lei si muove ancora.» |
+| 2:23 |  | coda: «Ci sparano addosso! Siamo noi! Siamo noi!» |
+| 2:29 |  | nave: «A tutte le navi, cessate il fuoco! Sono dei nostri!» |
+| 2:52 |  | coda: «Il ponte è pieno a prua. Ruote giù, e prendi il primo cavo.» |
+| 2:53 | comincia la fase appontaggio |  |
+| 3:12 |  | coda: «Vedo le palette. Io le leggo, tu vola.» |
+| 3:26 |  | coda: «Braccia aperte. Gli va bene. Resta così.» |
+| 3:31 |  | coda: «Palette in alto. Siamo alti.» |
+| 3:36 |  | coda: «Palette in alto. Siamo alti.» |
+| 3:41 |  | coda: «Ancora bene. Tienilo proprio così.» |
+| 3:49 |  | coda: «Vieni a destra. Poco.» |
+| 3:54 |  | coda: «Vieni a destra. Poco.» |
+| 3:57 |  | coda: «Ci siamo quasi. Gli vedo la faccia.» |
+| 4:08 |  | coda: «Il cavo! Ci ha presi!» |
+| 4:08 | prende il cavo: enterprise |  |
+| 4:08 | comincia la fase a_bordo |  |
+| 4:10 | obiettivo riuscito: casa |  |
+| 4:10 | obiettivo riuscito: altra |  |
+| 4:10 | esito: vittoria |  |
+| 4:11 |  | coda: «Ci spingono già avanti. Ce n'è un altro subito dietro.» |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
 | fermo | sconfitta | 1:49 | 0 | 100% | 0 |
-| scarso | vittoria | 5:23 | 0 | 78% | 1 |
-| medio | vittoria | 3:26 | 0 | 86% | 3 |
-| bravo | vittoria | 3:26 | 0 | 92% | 3 |
-| lento | vittoria | 5:18 | 0 | 84% | 1 |
-| testardo | sconfitta | 6:41 | 0 | 81% | 0 |
-| fedele | sconfitta | 6:41 | 0 | 90% | 0 |
+| scarso | vittoria | 6:20 | 0 | 77% | 1 |
+| medio | vittoria | 4:18 | 0 | 86% | 3 |
+| bravo | vittoria | 4:18 | 0 | 91% | 3 |
+| lento | vittoria | 6:10 | 0 | 83% | 1 |
+| testardo | sconfitta | 6:56 | 0 | 80% | 0 |
+| fedele | sconfitta | 6:56 | 0 | 90% | 0 |
 | abbattuto | sconfitta | 1:16 | 0 | 0% | 0 |
 
 ## Che cosa è storico

@@ -1,8 +1,6 @@
 extends "res://prove/nucleo/base_giocate.gd"
 ## L'operazione 4, Guadalcanal, giocata nel motore vero.
 
-const Attese := preload("res://prove/campagna/attese.gd")
-
 
 ## conta anche come si vince: il giocatore ne abbatte più dei compagni, e il secondo gruppo arriva davvero
 func prova_enterprise() -> void:
@@ -76,16 +74,3 @@ func prova_la_rotta_lunga() -> void:
 	verifica(b.vivi(&"zoppo") == 1 and b.storia.scattati.has(&"al_passo"), "quello con un motore solo torna, e lui gli vola piano accanto")
 	verifica(b.storia.scattati.has(&"sveglio"), "il Tre lo sveglia lui, battendo le ali")
 	verifica(b.storia.scattati.has(&"di_passata_su"), "durante il lancio delle bombe arrivano due caccia: non si vola nel vuoto (22/12)")
-
-
-## 2/1/27: prima il primo nemico arrivava a 63 s (op4-s1) e a 133 s (op4-m2)
-func prova_il_primo_nemico_di_guadalcanal_entro_un_minuto() -> void:
-	for id: StringName in [&"op4-s1", &"op4-m2"]:
-		var m: Dictionary = Attese.misura(id)
-		verifica(m.primo <= 60.0, "%s: il primo nemico entro un minuto (a %.0f s)" % [id, m.primo])
-
-
-## 2/1/27: dopo il taglio si volava quasi due minuti col pollice fino al cavo (191 s senza nemici al pilota di prova)
-func prova_il_ritorno_sulla_enterprise_non_e_lungo() -> void:
-	var m: Dictionary = Attese.misura(&"op4-m3")
-	verifica(m.vuoto <= 150.0, "il tratto più lungo senza nemici dura %.0f s" % m.vuoto)

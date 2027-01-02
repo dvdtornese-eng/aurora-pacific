@@ -322,11 +322,3 @@ func prova_op10_m2_davanti_ai_bombardieri() -> void:
 			vivi += int(a.vivo)
 		uguale(vivi, 3 if bravura > 0.0 else 2, "op10-m2: B-29 della prima sezione ancora in volo, con bravura %.1f" % bravura)
 		uguale(b.storia.scattati.has(&"rotta_1"), bravura > 0.0, "op10-m2: l'ondata si rompe solo se qualcuno le va incontro")
-
-
-## il primo nemico entro un minuto e nessun tratto di oltre un minuto e mezzo senza niente entro 2500 m (anche a terra)
-func prova_op10_il_primo_nemico_entro_un_minuto() -> void:
-	for id: StringName in [&"op10-m1", &"op10-s2"]:
-		var t: Array[float] = preload("res://prove/campagna/prova_op6.gd").nemici_e_vuoti(id)
-		verifica(t[0] <= 60.0, "%s: il primo nemico entro un minuto (a %.0f s)" % [id, t[0]])
-		verifica(t[1] <= 90.0, "%s: mai un minuto e mezzo senza nemici (%.0f s)" % [id, t[1]])

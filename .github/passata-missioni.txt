@@ -4,4 +4,3 @@
 02/01: campagna adattata e correzioni del motore (regole 94)
 02/01: ultimi ritocchi a op8-g1, op9-g1, op10-m2
 02/01: attese operazione 1 e op4-g1
-02/01: attese operazioni 2-9 e saluto con le ali (regole 96)

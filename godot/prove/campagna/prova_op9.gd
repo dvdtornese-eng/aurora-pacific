@@ -1,8 +1,6 @@
 extends "res://prove/nucleo/base_giocate.gd"
 ## Operazione 9, il Golfo di Leyte: ogni missione si vince giocando e non si vince a mani ferme.
 
-const Obiettivi := preload("res://interfaccia/hud/obiettivi.gd")
-
 
 ## op9-g2: due gruppi di Avenger arrivano insieme. Chi va dagli hangar li tiene in piedi, i parcheggi no, e la radio lo sa
 func prova_op9_g2_gli_hangar() -> void:
@@ -432,23 +430,3 @@ func _cannonate(in_aria: bool) -> void:
 	else:
 		verifica(prima_acqua - prima_vampa > 9.0, "le granate ci mettono il loro tempo")
 	uguale(nostra.bombe, 0, "le cannonate da sole non fanno danno")
-
-
-## il primo nemico entro un minuto e nessun tratto di oltre un minuto e mezzo senza niente entro 2500 m (anche a terra)
-func prova_op9_il_primo_nemico_entro_un_minuto() -> void:
-	for id: StringName in [&"op9-g1"]:
-		var t: Array[float] = preload("res://prove/campagna/prova_op6.gd").nemici_e_vuoti(id)
-		verifica(t[0] <= 60.0, "%s: il primo nemico entro un minuto (a %.0f s)" % [id, t[0]])
-		verifica(t[1] <= 90.0, "%s: mai un minuto e mezzo senza nemici (%.0f s)" % [id, t[1]])
-
-
-## op9-g1: il ricognitore ha un segno da quando la radio lo annuncia. Senza, il segno andava sulla Zuikaku («torna») e chi
-## giocava col pollice faceva due minuti senza vedere un nemico
-func prova_op9_g1_il_ricognitore_ha_un_segno() -> void:
-	var b: Battaglia = Battaglia.new()
-	var dati: Dictionary = Campagna.missione(&"op9-g1").duplicate(true)
-	b.prepara(dati, 1)
-	b.passo(ComandiVolo.new())
-	var o: Obiettivi = Obiettivi.new()
-	o.stati["esca"] = 0
-	uguale(Array(o.luoghi(b, dati, false)), [b.primo_di(&"ricognitore").pos], "si segna il ricognitore, non la portaerei")
