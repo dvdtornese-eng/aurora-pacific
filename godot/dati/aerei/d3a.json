@@ -27,7 +27,7 @@
   "rollio_kmh_gradi": [[200, 55], [300, 68], [450, 42]]
  },
  "armamento": {
-  "gruppi": [{"arma": "tipo97", "comando": "fuoco", "colpi": 1000, "bocche": [[-0.14, 0.47, -1.08], [0.14, 0.47, -1.08]]}],
+  "gruppi": [{"arma": "tipo97", "comando": "fuoco", "colpi": 1000, "bocche": [[-0.14, 0.47, -2.3], [0.14, 0.47, -2.3]]}],
   "torrette": [{"nome": "REAR GUN", "arma": "tipo92", "pos": [0, 0.9, 3.04], "asse": [0, 0.25, 1], "cos": 0.2, "canne": 1, "colpi": 500, "portata": 480}]
  },
  "postazioni": [

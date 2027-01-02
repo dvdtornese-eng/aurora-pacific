@@ -306,7 +306,7 @@ func compito(b: Battaglia, x: Dictionary, v: Volo) -> Dictionary:
 		"atterra":
 			c.merge({"pista": x["pista"], "punti": x["punti"], "posto": x["posto"]})
 		"ricognizione":                        # passa sui punti scritti nello scenario, resta a guardare e torna a riferire
-			c.merge({"tipo": "rotta", "punti": x["punti"], "poi": "gira"}, true)
+			c.merge({"tipo": "rotta", "punti": x["punti"], "poi": "gira", "osserva": true}, true)
 		"mitraglia":
 			var d: Vector3 = b.luogo(StringName(v.bersagli[0])) - _partenza(b, v)
 			c.merge({"rotta": rad_to_deg(Numeri.arcotan2(d.x, -d.z)), "giro": "destra", "quota_m": 24, "ogni_s": 22})

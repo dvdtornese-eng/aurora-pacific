@@ -76,11 +76,12 @@ func prova_il_tasto_del_telefono_da_gli_ordini() -> void:
 	var comandi: ComandiGiocatore = ComandiGiocatore.new()
 	var chi: PilotaMissione = PilotaMissione.per(&"op10-s1", 1) as PilotaMissione
 	chi.bravura = 0.5
-	while not b.finita and b.secondi() < 200.0 and (b.nemici_di(b.giocatore.squadra).is_empty() or Ordini.gregari(b).is_empty()):
+	# «attacca» vale per chi è qui attorno (Ordini.IN_VISTA), come nella Battaglia aperta: si aspetta che un nemico ci arrivi
+	while not b.finita and b.secondi() < 200.0 and (Ordini._vicino(b) == null or Ordini.gregari(b).is_empty()):
 		b.eventi.clear()
 		b.passo(chi.decidi(b))
 		b.passo_n += 1
-	verifica(not b.finita and not Ordini.gregari(b).is_empty() and not b.nemici_di(b.giocatore.squadra).is_empty(), "c'è un nemico e un gregario che ascolta")
+	verifica(not b.finita and not Ordini.gregari(b).is_empty() and Ordini._vicino(b) != null, "c'è un nemico qui attorno e un gregario che ascolta")
 	for atteso: Ordini.Ordine in [Ordini.Ordine.ATTACCA, Ordini.Ordine.COPRIMI]:
 		comandi._premi_gregario()
 		var c: ComandiVolo = ComandiVolo.new()

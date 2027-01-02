@@ -1197,9 +1197,10 @@ func _triangoli(n: Node) -> int:
 
 
 ## i fianchi con numeri e stelle hanno abbastanza immagine: nel browser e sul telefono è larga 2048 punti, e a 131 punti per metro le scritte
-## erano sgranate. Qui stanno gli aerei già rifiniti
+## erano sgranate. Qui stanno gli aerei già rifiniti e quanti punti per metro devono avere (l'SBD ha il doppio della pelle: partiva da 103)
 func prova_scritte_nitide() -> void:
-	for id: String in ["p51"]:
+	var minimi: Dictionary[String, float] = {"p51": 160.0, "p40": 160.0, "sbd": 140.0}
+	for id: String in minimi:
 		var v: VistaAereo = _monta(id, "mobile")
 		var m: Mesh = (v.find_child("Corpo", true, false) as MeshInstance3D).mesh
 		var pelle: float = 0.0
@@ -1217,5 +1218,5 @@ func prova_scritte_nitide() -> void:
 				pelle += n.length()
 				immagine += absf((uv[t[i + 1]] - uv[t[i]]).cross(uv[t[i + 2]] - uv[t[i]]))
 		var fitta: float = 2048.0 * sqrt(immagine / maxf(pelle, 0.001))
-		verifica(fitta > 160.0, "%s: sui fianchi solo %.0f punti per metro, le scritte sono sgranate" % [id, fitta])
+		verifica(fitta > minimi[id], "%s: sui fianchi solo %.0f punti per metro, le scritte sono sgranate" % [id, fitta])
 		v.queue_free()
