@@ -72,18 +72,6 @@ lights_and_shadows/directional_shadow/size.mobile=2048
 
 [shader_globals]
 
-baglio_dove={
-"type": "mat4",
-"value": Projection(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-}
-baglio_dati={
-"type": "mat4",
-"value": Projection(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-}
-baglio_moto={
-"type": "mat4",
-"value": Projection(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-}
 origine={
 "type": "vec3",
 "value": Vector3(0, 0, 0)

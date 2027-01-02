@@ -11,8 +11,7 @@ extends Node3D
 const FUMO: int = 4                      ## gli strati di RicetteScoppi.AEREI
 const FIAMMA: int = 5
 const VAPORE: int = 6
-const ALONE_FUOCO: int = 7
-const FIAMME: int = 5                    ## per focolaio: posti in fondo al disegno, riscritti a ogni fotogramma per restare sul ponte (l'ultimo è il chiarore)
+const FIAMME: int = 5                    ## per focolaio: posti in fondo al disegno, riscritti a ogni fotogramma per restare sul ponte
 const DURA_FUMO: float = 21.0            ## s di vita di uno sbuffo: finito l'ultimo, il disegno torna libero
 const VICINI: float = 24.0               ## m: un colpo così vicino a un focolaio lo ingrossa, non ne apre un altro
 const SPENTO_A: float = 0.4              ## m sul mare: sotto, l'acqua è arrivata sul fuoco
@@ -46,7 +45,6 @@ class Stato:
 
 var scoppi: Scoppi
 var chiazze: Chiazze
-var lampi: LuciLampo                     ## le stesse poche luci degli scoppi
 var lancia: Callable                     ## Effetti.lancia: con luce, scossa e ciò che resta sull'acqua
 var viste: Dictionary[int, VistaMezzo] = {}
 var massimo: int = 10                    ## navi che bruciano insieme
@@ -148,7 +146,7 @@ func affonda(v: VistaMezzo, come: StringName) -> void:
 		f.forza = minf(f.forza + 0.3, 1.3)
 	if s.come == &"esplosa":
 		# la santabarbara: il lampo a prua, subito dopo quello a poppa, e l'acqua che si alza da tutti e due i fianchi
-		lancia.call(&"deposito", _sulla_nave(s, Vector3(0.0, n.ponte() + 3.0, -n.lunga() * 0.22)), Vector3.UP, 2.4, v.mezzo.vel)
+		lancia.call(&"bomba_nave", _sulla_nave(s, Vector3(0.0, n.ponte() + 3.0, -n.lunga() * 0.22)), Vector3.UP, 3.3, v.mezzo.vel)
 		lancia.call(&"siluro", _sul_mare(s, n.larga() * 0.5, -n.lunga() * 0.22), Vector3.UP, 0.9)
 		brucia(v, Vector3(0.0, n.ponte(), -n.lunga() * 0.22), 1.3)
 
@@ -220,11 +218,7 @@ func _esce(s: Stato, f: Focolaio, k: int, p: Vector3, dt: float) -> void:
 			Mondo.tempo - f.conto / al_secondo, lerpf(0.55, 1.35, f.forza) * lerpf(0.6, 1.0, cresce), lerpf(0.7, 1.0, f.forza), seme)
 		s.n += 1
 		s.fumo_fino = Mondo.tempo + DURA_FUMO
-		# il chiarore sul ponte e sullo scafo trema con le fiamme: dove le luci vere ci sono, a ogni sbuffo una fioca e breve
-		if lampi != null and s.n % 2 == 0:
-			lampi.tremola(p + Vector3.UP * 7.0, RicetteScoppi.ALONE, 1.6 + 1.6 * fposmod(seme * 13.0, 1.0), 30.0 + 20.0 * f.forza, 0.5, s.vista.mezzo.vel)
-	scoppi.sbuffo(rid, posti + k * FIAMME + FIAMME - 1, ALONE_FUOCO, p + Vector3.UP * 3.0, Vector3.ZERO, f.nato, f.forza * cresce, 1.0, 0.43 * k)
-	for i: int in FIAMME - 1:
+	for i: int in FIAMME:
 		var a: float = i * 2.4 + k
 		var q: Vector3 = p + Vector3(cos(a), 0.0, sin(a)) * 3.4 * f.forza * (0.35 + 0.16 * i)
 		scoppi.sbuffo(rid, posti + k * FIAMME + i, FIAMMA, q, (Vector3.UP + Vector3(cos(a), 0.0, sin(a)) * 0.16).normalized(), f.nato - 0.27 * i,

@@ -21,12 +21,6 @@ const FINE_SCIA := 2400.0
 const MARGINE_SCIA := 340.0
 ## con la profondità a 24 bit il mare arretra di questi passi di profondità (vedi `arretramento`)
 const PASSI_24_BIT := 2.0
-## quanti colpi in acqua il mare tiene insieme (come IMPATTI_MAX in impatti.gdshaderinc), e quanti sul telefono e nel browser
-const IMPATTI := 32
-const IMPATTI_LEGGERO := 20
-## sotto questo raggio un colpo è «piccolo» (una mitragliera): oltre LONTANI m dalla camera non si segna nemmeno
-const PICCOLO := 7.0
-const LONTANI := 2500.0
 
 var _camera: Camera3D
 var _scena: ScenaVolo
@@ -40,9 +34,6 @@ var _passo: float = 1.0
 var _m: int = 32
 var _n_anelli: int = 7
 var _scafi_max: int = 8
-var _impatti_max: int = IMPATTI
-var _impatti: Array[Vector4] = []        # x, z (vere), ora, raggio (negativo = ribolle), come in impatti.gdshaderinc
-var _impatti_nuovi: bool = false
 var _scafi: Array[Dictionary] = []
 var _rotte: Dictionary[int, RottaNave] = {}      # per nodo: la rotta recente, per la scia in virata
 var _fondale_vecchio: Texture = null
@@ -55,8 +46,6 @@ var _fondale_quote: Vector2 = ProjectSettings.get_setting("shader_globals/fondal
 
 
 func _ready() -> void:
-	# una partita nuova (o ricominciata) riparte col mare liscio, anche se il tempo torna indietro prima del primo colpo
-	Sessione.partita_iniziata.connect(stacco)
 	# il profilo arriva subito dopo: se non arriva, si parte col profilo pieno
 	_predefinito.call_deferred()
 
@@ -77,7 +66,6 @@ func imposta_scena(s: ScenaVolo) -> void:
 func imposta_profilo(p: ProfiloGrafico) -> void:
 	_prepara(p.mare_cascate, p.mare_passo, p.mare_anelli)
 	_scafi_max = 4 if p.mare_scie_px <= 512 else SCAFI
-	_impatti_max = IMPATTI_LEGGERO if p.leggero() else IMPATTI
 	for m: ShaderMaterial in [_mat, _mat_gonna]:
 		m.set_shader_parameter(&"tre_cascate", p.mare_cascate >= 3)
 		m.set_shader_parameter(&"caustiche_accese", p.mare_caustiche)
@@ -131,7 +119,6 @@ func _prepara(cascate: int, passo: float, anelli: int) -> void:
 		_anelli.append(n)
 	var mezzo: float = _m * _passo * pow(2.0, _n_anelli - 1)
 	_gonna = _istanza(MagliaMare.gonna(mezzo, GONNA_FINO_A, 2 * _m), _mat_gonna)
-	_impatti_nuovi = true
 	_gonna.custom_aabb = AABB(Vector3(-GONNA_FINO_A, -1, -GONNA_FINO_A), Vector3(2 * GONNA_FINO_A, GONNA_ALTA, 2 * GONNA_FINO_A))
 
 
@@ -180,101 +167,6 @@ func aggiungi_scafo(nodo: Node3D, lungo: float, largo: float, nodi: float, galle
 	_aggiorna_scafi()
 
 
-## quanto resta sul mare un colpo di quel raggio (s): gemella di durata_impatto in impatti.gdshaderinc
-static func durata_impatto(raggio: float) -> float:
-	return 80.0 if raggio < 0.0 else 3.5 + raggio * 0.3
-
-
-## il mare partecipa al combattimento: dagli eventi della partita (li porta ScenaVolo) sa dove qualcosa ha toccato l'acqua. Gli
-## schizzi e le colonne sono degli effetti: qui restano anello, acqua smossa e schiuma
-func evento(e: Evento) -> void:
-	match e.tipo:
-		Evento.Tipo.COLPO_MARE: impatto(e.pos, clampf(3.4 * pow(maxf(e.forza, 1.0) / 12.7, 0.6), 2.8, 16.0))
-		Evento.Tipo.SCOPPIO_BOMBA:
-			if e.nome == &"mare" and e.forza > 0.0:      # forza 0: non è scoppiata (un siluro a fine corsa non fa niente)
-				impatto(e.pos, 27.0 * clampf(e.forza, 0.35, 2.2))
-		Evento.Tipo.SILURO_A_SEGNO:
-			var fuori: Vector3 = e.pos + Vector3(e.verso.x, 0.0, e.verso.z).normalized() * 3.0      # dalla parte di chi l'ha lanciato
-			impatto(fuori, 32.0 * clampf(e.forza, 0.7, 1.4) if e.forza > 0.0 else 6.0)
-		Evento.Tipo.SILURO_IN_ACQUA: impatto(e.pos, 7.0)
-		Evento.Tipo.SCHIANTO_MARE: impatto(e.pos, 17.0 * clampf(e.vel.length() / 110.0, 0.55, 1.25))
-		Evento.Tipo.RIMBALZO:
-			if e.nome == &"mare":
-				impatto(e.pos, 9.0)
-		Evento.Tipo.NAVE_AFFONDA: _affonda(e)
-
-
-## un colpo in acqua nel punto vero `pos`, largo `raggio` m (negativo: il mare che ribolle a lungo)
-func impatto(pos: Vector3, raggio: float) -> void:
-	var ora: float = Mondo.tempo
-	# il tempo è tornato indietro (replay, missione nuova): i colpi di prima non valgono più
-	if not _impatti.is_empty() and ora < _impatti.back().z - 0.5:
-		_impatti.clear()
-	_impatti = _impatti.filter(func(c: Vector4) -> bool: return ora - c.z < durata_impatto(c.w))
-	var qui := Vector2(pos.x, pos.z)
-	if raggio > 0.0 and raggio < PICCOLO:
-		if qui.distance_to(Vector2(_occhio_vero(pos).x, _occhio_vero(pos).z)) > LONTANI:
-			return
-		# una raffica mette più colpi nello stesso punto: ne basta uno
-		for c: Vector4 in _impatti:
-			if ora - c.z < 0.4 and c.w > 0.0 and Vector2(c.x, c.y).distance_squared_to(qui) < raggio * raggio:
-				return
-	if _impatti.size() >= _impatti_max:
-		# lascia il posto quello che conta meno: piccolo e quasi finito. Un colpo di mitragliera non toglie il posto a una bomba
-		var peggio: int = 0
-		for i: int in _impatti.size():
-			if _conta(_impatti[i], ora) < _conta(_impatti[peggio], ora):
-				peggio = i
-		if _conta(_impatti[peggio], ora) > absf(raggio):
-			return
-		_impatti.remove_at(peggio)
-	_impatti.append(Vector4(pos.x, pos.z, ora, raggio))
-	_impatti_nuovi = true
-
-
-func _conta(c: Vector4, ora: float) -> float:
-	return absf(c.w) * (1.0 - (ora - c.z) / durata_impatto(c.w))
-
-
-## missione nuova o salto: il mare torna liscio
-func svuota_impatti() -> void:
-	_impatti.clear()
-	_impatti_nuovi = true
-
-
-func stacco(_p: Variant) -> void:
-	svuota_impatti()
-
-
-# una nave che va giù: il mare le ribolle attorno finché non si è chiuso sopra, e se salta in aria parte un anello grande
-func _affonda(e: Evento) -> void:
-	var lunga: float = 110.0
-	var v: VistaMezzo = _scena.viste.get(e.chi) if _scena != null else null
-	if v != null:
-		lunga = v.misure().z
-	impatto(e.pos, -(30.0 if e.nome == &"sotto" else lunga * 0.42))
-	if e.nome == &"esplosa":
-		impatto(e.pos, 60.0)
-
-
-func _manda_impatti() -> void:
-	_impatti_nuovi = false
-	var dati := PackedVector4Array()
-	dati.resize(IMPATTI)
-	var riquadro := Rect2()
-	for i: int in _impatti.size():
-		var c: Vector4 = _impatti[i]
-		dati[i] = c
-		# fin dove può arrivare: il ribollio a 1,9 raggi, l'anello fin dove lo porta il tempo
-		var fin: float = absf(c.w) * (1.9 if c.w < 0.0 else maxf(0.35 + 0.75 * sqrt(durata_impatto(c.w)), 1.8) + 0.3) + 12.0
-		var suo := Rect2(c.x - fin, c.y - fin, 2.0 * fin, 2.0 * fin)
-		riquadro = suo if i == 0 else riquadro.merge(suo)
-	for m: ShaderMaterial in [_mat, _mat_gonna]:
-		m.set_shader_parameter(&"n_impatti", _impatti.size())
-		m.set_shader_parameter(&"impatti", dati)
-		m.set_shader_parameter(&"impatti_riquadro", Vector4(riquadro.position.x, riquadro.position.y, riquadro.end.x, riquadro.end.y))
-
-
 func _rotta(nodo: Node3D) -> RottaNave:
 	var id: int = nodo.get_instance_id()
 	if not _rotte.has(id):
@@ -292,8 +184,6 @@ func _process(_delta: float) -> void:
 	_segui(_camera.global_position)
 	_segui_fondale()
 	_aggiorna_scafi()
-	if _impatti_nuovi:
-		_manda_impatti()
 
 
 ## la mappa delle isole cambia con la missione: quando cambia si rifanno la copia per il processore e la barriera

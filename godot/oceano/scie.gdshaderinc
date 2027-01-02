@@ -158,12 +158,6 @@ Scia leggi_scie(vec2 p, vec2 dpx, vec2 dpy, float impronta) {
 			q = max(q, velo * nasce * mix(1.0, 0.55 + 0.90 * sbuffo, smoothstep(10.0, 90.0, y)));
 			s.aria = max(s.aria, forza * nasce * (dentro * 0.75 * exp(-y / 520.0) + dentro_cuore * 0.45 * exp(-y / 260.0)));
 			s.liscio = max(s.liscio, forza * nasce * (1.0 - smoothstep(0.55, 1.70, al / larga)) * exp(-y / 1100.0));
-			// subito a poppa l'acqua non è liscia: ribolle, a gobbe di pochi metri ferme sull'acqua
-			float smossa = forza * nasce * dentro_cuore * exp(-y / 150.0) * (1.0 - smoothstep(1.0, 3.5, impronta));
-			if (smossa > 0.01) {
-				vec2 gobbe = vec2(grumo(w / vec2(6.0, 4.5), 0.0), grumo(w / vec2(4.5, 6.0) + 17.0, 0.0)) - 0.5;
-				s.pendenza += gobbe * smossa * 0.75;
-			}
 		}
 
 		// ---- i bracci della V: creste corte sfalsate, con un po' di schiuma solo vicino alla nave ----

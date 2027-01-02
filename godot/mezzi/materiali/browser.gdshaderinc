@@ -18,9 +18,6 @@
 // 1 sugli aerei, 0 su navi e mezzi (Vestito): dice chi ha il tetto allo specchio del sole
 uniform float lustro : hint_range(0.0, 2.0) = 1.0;
 #ifdef NEL_BROWSER
-#include "res://effetti/bagliori.gdshaderinc"
-// quanto il bagliore di scoppi e fuochi pesa sulla vernice
-const float BROWSER_BAGLIORE = 2.4;
 
 // quanto il cielo di Godot (che lo campiona tutto) è più forte dei tre punti letti qui: tarato con strumenti/modelli/tara_browser.sh
 const vec3 BROWSER_CIELO = vec3(3.0, 2.7, 2.1);
@@ -100,8 +97,7 @@ vec3 browser_orizzonte() {
 #define BROWSER_RIEMPI(rilievo_qui) \
 	vec3 bn = vec3((NORMAL_MAP.xy * 2.0 - 1.0) * (rilievo_qui), 0.0); \
 	bn.z = sqrt(max(1.0 - dot(bn.xy, bn.xy), 0.0)); \
-	v_riempie = browser_riempi(da_foto(ALBEDO), AO, ROUGHNESS, METALLIC, normalize(TANGENT * bn.x + BINORMAL * bn.y + NORMAL * bn.z), VIEW, VIEW_MATRIX, v_cielo_su, v_cielo_giu, v_cielo_qui); \
-	v_riempie.rgb += da_foto(ALBEDO) * BROWSER_BAGLIORE * AO * baglio_su((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz + vec3(origine.x, 0.0, origine.z), normalize(mat3(INV_VIEW_MATRIX) * NORMAL), 0.25);
+	v_riempie = browser_riempi(da_foto(ALBEDO), AO, ROUGHNESS, METALLIC, normalize(TANGENT * bn.x + BINORMAL * bn.y + NORMAL * bn.z), VIEW, VIEW_MATRIX, v_cielo_su, v_cielo_giu, v_cielo_qui);
 
 #define BROWSER_SOLE SPECULAR_LIGHT += browser_luce(ALBEDO, NORMAL, LIGHT, VIEW, ROUGHNESS, METALLIC, SPECULAR_AMOUNT, ATTENUATION * LIGHT_COLOR, VIEW_MATRIX, v_riempie, v_aria);
 
