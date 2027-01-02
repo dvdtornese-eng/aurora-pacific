@@ -121,7 +121,6 @@ Bombe, siluri e navi:
 | `RIMBALZO` | una bomba ritardata tocca e non scoppia ancora | `nome` = `mare` (salta via), `nave` (è arrivata alla fiancata rimbalzando, `chi` = la nave) o `diretta` (l'ha presa senza toccare l'acqua: vale la metà); lo scoppio arriva dopo, con `SCOPPIO_BOMBA` |
 | `ALLARME` | una formazione con bombe o siluri arriva a 6 km da ciò che deve colpire (in ogni missione, per tutte e due le parti, una volta per ondata) | `nome` = `base` o `nave`, `chi` = il bersaglio, `da` = il capo della formazione, `pos` = il bersaglio, `forza` = quanti aerei |
 | `SILURO_A_SEGNO` | arriva sulla fiancata | `forza` 0 = ha battuto senza scoppiare |
-| `GRANATA` | un cannone di bordo tira: una per ogni colonna d'acqua | `pos` e `vel` della granata, `forza` = s che le mancano; chi disegna la fa vedere in volo |
 | `NAVE_COLPITA` | una bomba o un siluro a segno | `forza` = integrità rimasta |
 | `NAVE_AFFONDA` | comincia ad andare giù | `nome` = `di_lato`, `di_prua`, `esplosa` o `sotto` (sommergibile, senza fuoco); quanto manca lo dice `Nave.allagamento`, 0..1 |
 | `PERDITA` | un serbatoio bucato perde carburante, e ogni volta che perde di più | `chi` = l'aereo, `pos` = da dove esce, `forza` = quanto, 0..1; 0 = finito o svuotato. Gli effetti ne fanno la riga bianca dietro l'ala |

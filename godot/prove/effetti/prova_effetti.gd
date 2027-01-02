@@ -502,12 +502,6 @@ func prova_il_colpo_a_segno_ferma_il_suo_tracciante() -> void:
 ## alle sei .50 di un caccia, a destra e a sinistra a turno: se ne vedono 12, come nel vecchio gioco, ciascuno con la sua vampa e
 ## sfalsati fra loro (tavola di Davide, 24/12)
 ## Davide, 24/12: sparano insieme tutte le mitragliatrici vere, ognuna dalla sua canna, al più dieci raffiche al secondo
-## di navi e terra: la contraerea e le granate dei cannoni di bordo
-func _di_bordo(t: Dictionary) -> bool:
-	var nome: String = String(t["nome"])
-	return nome.begins_with("contraerea") or nome == "granata"
-
-
 func prova_gli_spari_si_contano() -> void:
 	var e: Effetti = _effetti()
 	var a: Aereo = _aereo(1, &"f6f")
@@ -540,9 +534,8 @@ func prova_gli_spari_si_contano() -> void:
 	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
 	verifica(codice.contains("return da + vel * s;") and not codice.contains("t * t"), "dritta: nessuna caduta disegnata")
 	for t: Dictionary in Traccianti.TIPI:
-		# la granata di bordo si segue da chilometri: 90 m sono pochi punti, e da vicino li ferma CORTA_BORDO
-		var massimo: float = 90.0 if t["nome"] == &"granata" else (20.0 if _di_bordo(t) else 8.0)
-		verifica(float(t["lungo"]) <= massimo, "%s: un puntino, non una riga (%.0f m)" % [t["nome"], t["lungo"]])
+		var di_bordo: bool = String(t["nome"]).begins_with("contraerea")
+		verifica(float(t["lungo"]) <= (20.0 if di_bordo else 8.0), "%s: un puntino, non una riga (%.0f m)" % [t["nome"], t["lungo"]])
 
 
 ## Davide, 24/12: «allontanandosi dall'aereo non c'è prospettiva» e «più sottili». La riga si stringe con la distanza, e dove è più sottile
@@ -586,7 +579,7 @@ func prova_lo_sparo_e_aria_e_fumo_non_una_linea_gialla() -> void:
 	var rete: PackedVector3Array = _effetti().traccianti._mm.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	uguale(rete.size(), (Traccianti.TRATTI + 1) * 2 + 6, "nel disegno c'è la striscia della scia")
 	for t: Dictionary in Traccianti.TIPI:
-		var di_bordo: bool = _di_bordo(t)
+		var di_bordo: bool = String(t["nome"]).begins_with("contraerea")
 		if di_bordo:      # Davide, 25/12: «quelli delle navi molto più sottili e semplici, senza fumi»
 			uguale(float(t["scia"]), 0.0, "%s: niente scia di fumo" % t["nome"])
 		else:
@@ -622,7 +615,7 @@ func prova_i_traccianti_si_spengono() -> void:
 	uguale(e.traccianti.in_volo(), 0, "dopo un secondo e tre decimi nel cielo non ne resta nessuno")
 	uguale(String(Traccianti.TIPI[Traccianti.DI_BORDO_AEREI]["nome"]).get_slice("_", 0), "contraerea", "le armi degli aerei stanno davanti, poi la contraerea")
 	for t: Dictionary in Traccianti.TIPI:
-		var di_bordo: bool = _di_bordo(t)
+		var di_bordo: bool = String(t["nome"]).begins_with("contraerea")
 		verifica(float(t["brucia"]) / Traccianti.LENTO <= (2.5 if di_bordo else 1.0), "%s si spegne presto" % t["nome"])
 	# lo shader fa gli stessi conti di traccianti.gd: il numero scritto due volte deve essere lo stesso
 	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code

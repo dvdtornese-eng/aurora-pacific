@@ -45,8 +45,6 @@ enum Tipo {
 	RIMBALZO,           ## una bomba ritardata tocca e non scoppia ancora: nome = mare (salta via), nave (è contro la fiancata, chi = la nave)
 	ALLARME,            ## una formazione con bombe o siluri è a 6 km da ciò che deve colpire: nome = base, nave; chi = il bersaglio, da = il capo,
 						## pos = il bersaglio, forza = quanti sono. Una volta per ondata
-	GRANATA,            ## una granata di bordo è in volo e si vede: pos = dov'è, vel = la sua velocità, forza = s che le mancano, chi e da = la nave,
-						## arma = granata_<calibro>. Ogni colonna d'acqua di un cannone di bordo ha la sua
 }
 
 var tipo: Tipo
@@ -58,7 +56,6 @@ var pos: Vector3 = Vector3.ZERO    ## coordinate della SIMULAZIONE (in scena: Mo
 var verso: Vector3 = Vector3.UP    ## direzione utile: del colpo, della normale, del moto
 var vel: Vector3 = Vector3.ZERO    ## velocità del mezzo in quel momento: fumo e rottami la ereditano
 var forza: float = 1.0
-var arma: StringName = &""         ## con che cosa: il tipo dell'ordigno, granata_<calibro>; &"fine_corsa" = siluro che affonda senza toccare
 
 
 func _init(t: Tipo = Tipo.SPARO, p: Vector3 = Vector3.ZERO) -> void:

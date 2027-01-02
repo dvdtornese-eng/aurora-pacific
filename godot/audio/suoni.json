@@ -142,7 +142,7 @@
   "COLLISIONE": { "suoni": ["strappo"], "su_di_me": ["strappo_mio"] },
   "SGANCIO": { "suoni": ["sgancio"], "su_di_me": ["sgancio_mio"], "per_nome": { "razzo": ["razzo"] }, "su_di_me_per_nome": { "razzo": ["razzo_mio"] } },
   "ALLARME": { "suoni": ["sirena"], "per_nome": { "nave": ["allarme_nave"] }, "ai_miei": ["sirena_mia"], "ai_miei_per_nome": { "nave": ["allarme_mio"] }, "subito": true },
-  "SCOPPIO_BOMBA": { "suoni": ["esplosione"], "lontano": ["esplosione_lontana"], "lontano_per_nome": { "mare": [] }, "da_metri": 800, "per_nome": { "mare": ["colonna", "tuffo"], "terra": ["esplosione"] } },
+  "SCOPPIO_BOMBA": { "suoni": ["esplosione"], "lontano": ["esplosione_lontana"], "da_metri": 800, "per_nome": { "mare": ["colonna", "tuffo"], "terra": ["esplosione"] } },
   "SILURO_IN_ACQUA": { "suoni": ["tuffo"] },
   "RIMBALZO": { "suoni": ["tuffo"], "per_nome": { "nave": ["lamiera"], "diretta": ["lamiera"] } },
   "SILURO_A_SEGNO": { "suoni": ["siluro", "colonna"], "lontano": ["esplosione_lontana"], "da_metri": 1200, "a_vuoto": ["lamiera"] },
@@ -162,7 +162,6 @@
   "DECOLLO": "lo racconta già il motore",
   "ORDINE": "l'ordine si sente alla radio (evento RADIO)",
   "OBIETTIVO": "lo mostra l'interfaccia",
-  "GRANATA": "la granata in volo si vede soltanto: suonano il cannone (SALVA_NAVE) e l'acqua che salta",
   "PERDITA": "il carburante che esce si vede soltanto",
   "SALTO": "la scena si fa nera e ricomincia altrove: si vede soltanto"
  },
