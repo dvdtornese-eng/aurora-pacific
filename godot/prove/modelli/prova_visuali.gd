@@ -232,7 +232,7 @@ func prova_pavimento_non_sembra_cielo() -> void:
 				x.decompress()
 		var pezzi: Array[Dictionary] = []
 		for n: MeshInstance3D in v.find_children("*", "MeshInstance3D", true, false):
-			if not n.is_visible_in_tree():
+			if not n.is_visible_in_tree() or n.name in [&"Cloche", &"Manetta"]:      # i comandi sono di metallo chiaro, il pavimento è sotto
 				continue
 			for i: int in n.mesh.get_surface_count():
 				var m: Material = n.mesh.surface_get_material(i)

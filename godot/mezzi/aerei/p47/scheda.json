@@ -227,9 +227,10 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 59960,
+  "vicino": 59065,
   "lontano": 2797
  },
  "texture_px": 4096,
- "elica_verso": 1
+ "elica_verso": 1,
+ "interni": "usa"
 }
