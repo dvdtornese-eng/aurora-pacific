@@ -61,10 +61,11 @@ func prova_i_colpi_dei_bot_si_fermano_a_uno_su_tre() -> void:
 	b.passo(ComandiVolo.new())
 	b.passo_n += 1
 	var membri: Array[Mezzo] = _membri(b)
+	var bot: int = b.aerei.filter(func(a: Aereo) -> bool: return a != b.giocatore)[0].id      # -1 sarebbe la missione (prova qui sotto)
 	var navi: int = 0
 	for m: Mezzo in membri:
 		navi += int(m is Nave)
-		_picchia(b, m, -1)
+		_picchia(b, m, bot)
 	var conto: Dictionary = {}
 	_conta(b, conto)
 	verifica(conto.size() >= 8 and navi >= 20, "gruppi %d e navi %d: la Battaglia aperta ne ha di più" % [conto.size(), navi])
@@ -76,6 +77,19 @@ func prova_i_colpi_dei_bot_si_fermano_a_uno_su_tre() -> void:
 		if m.squadra != b.giocatore.squadra:
 			_picchia(b, m, b.giocatore.id)
 			verifica(_distrutto(m), "chi gioca non riesce a distruggere %s del gruppo %s" % [m.tipo, b._gruppo_scenario(m)[0]])
+
+
+## ciò che la storia fa cadere (azione «colpisci», da nessuno) cade sempre, anche quando i bot hanno già finito il loro terzo
+func prova_la_missione_abbatte_cio_che_vuole() -> void:
+	var b: Battaglia = _apri(1)
+	b.passo(ComandiVolo.new())
+	b.passo_n += 1
+	for m: Mezzo in _membri(b):
+		if m is Nave and (m as Nave).resiste <= 0:       # questa la scena la tiene a galla
+			continue
+		for volta: int in 5:                # le corazzate reggono molte bombe
+			_picchia(b, m, -1)
+		verifica(_distrutto(m), "la missione non riesce ad abbattere %s" % m.tipo)
 
 
 func prova_senza_chi_gioca_nessun_gruppo_passa_un_terzo() -> void:
