@@ -323,7 +323,7 @@ def _ruota(v, da, a):
 def raddrizza(prim, come=True):
     """canne storte nel modello rispetto al loro «riposo»: girano attorno alla bocca, che resta dov'è, fino al -Z del perno (la linea dei colpi).
     come = {"castello": verso, "giunto": punto} quando la canna è anche piegata rispetto al castello: prima si allinea a quello."""
-    punti = [v for p in prim for v in p['pos']]
+    punti = [p['pos'][i] for p in prim for i in set(p['idx'])]      # su un aereo appena montato «pos» ha i vertici di tutto il Corpo
     davanti = min(v[2] for v in punti)
     bocca = [v for v in punti if v[2] < davanti + 0.01]
     bocca = tuple(sum(c) / len(bocca) for c in zip(*bocca))
@@ -352,7 +352,7 @@ def raddrizza(prim, come=True):
                     nor[i] = _ruota(nor[i], verso, castello)
         out.append(dict(p, pos=pos, nor=nor))
     if come is not True:
-        punti = [v for p in out for v in p['pos']]
+        punti = [p['pos'][i] for p in out for i in set(p['idx'])]
         davanti = min(v[2] for v in punti)
         bocca = [v for v in punti if v[2] < davanti + 0.01]
         bocca = tuple(sum(c) / len(bocca) for c in zip(*bocca))
