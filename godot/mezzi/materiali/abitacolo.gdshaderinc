@@ -12,7 +12,6 @@ uniform sampler2D abitacolo_disegno : source_color, hint_default_transparent, fi
 uniform float strumenti = 0.0;
 uniform vec4 abitacolo = vec4(0.0);
 uniform vec3 ab_interno : source_color = vec3(0.34, 0.40, 0.26);   // la vernice di dentro: cambia con la nazione
-uniform float interni = 0.0;      // 1 = sono i mobili veri della cabina (sedile, mensole, pedaliera), 2 = l'aereo che li ha: niente mobili dipinti
 uniform vec4 canna = vec4(0.0);   // le armi delle postazioni: x = z della bocca nella maglia, y = lunghezza, w = accesa
 uniform vec4 volo_a = vec4(150.0, 0.0, 0.0, 0.0);   // nodi, quota (m), prua (rad, 0 = nord, + = destra), salita (m/s)
 uniform vec4 volo_b = vec4(0.6, 0.6, 0.0, 0.0);     // giri 0..1, manetta 0..1, rollio (rad, + = ala destra giù), beccheggio
@@ -95,9 +94,6 @@ float ab_cabina(vec3 normale, inout vec3 col, inout float ruvido, inout float me
 	if (abs(q.x) > 0.8 * largo || q.y > 0.45 || q.y < -1.35 || q.z < -1.2 * largo || q.z > 0.95) {
 		return 0.0;
 	}
-	if (interni == 1.0) {
-		return 0.2;                                               // hanno già la loro vernice: solo un po' di luce
-	}
 	float sotto = smoothstep(-0.13, -0.24, q.y);                  // sotto il bordo dell'abitacolo
 	// graffi, sporco e scrostature: su tutto, anche sui montanti del tettuccio
 	float fine = ab_grana(p * 140.0);
@@ -142,9 +138,6 @@ float ab_cabina(vec3 normale, inout vec3 col, inout float ruvido, inout float me
 		vec3 dentro_col = mix(col, ab_interno * (0.70 + 0.18 * grosso) + scrosta * 0.12, 0.8);
 		col = mix(col, dentro_col * (1.0 + 0.45 * ab_viti(p, n, 0.038, 0.11, 0.0028, punto)), montante);
 		ruvido = mix(ruvido, 0.45 + 0.3 * grosso, montante);
-	}
-	if (interni == 2.0) {
-		return mix(0.03, 0.28, montante);
 	}
 	// mensole, sedile e pavimento guardano in su; le fiancate guardano l'asse del pilota (le facce di fuori guardano in là)
 	bool piano = n.y > 0.72 && q.y < -0.3 && abs(q.x) < 0.5 * largo && q.z > -1.05 * largo;

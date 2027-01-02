@@ -4,15 +4,13 @@ extends RefCounted
 ## (piene o a metà misura), così un telefono non apre mai quelle da 4096. Nel profilo High il colore è pieno, rilievo e materiali a metà.
 ##   <cartella>/<id>[_<materiale>][_<livrea>]_colore.webp · <id>[_<materiale>]_orm.webp · <id>[_<materiale>]_normali.webp
 ## e gli stessi con _telefono alla fine. Il nome del materiale nel .glb dice il file: «vernice» resta senza nome, «lontano» ha solo il
-## colore, «vetro» non ha immagini, «cruscotto» prende gli strumenti comuni a tutti gli aerei (strumenti/modelli/cruscotto.py), «interni» i mobili della cabina (InterniAereo). I materiali si tengono in memoria una volta sola: venti Zero uguali usano lo stesso.
+## colore, «vetro» non ha immagini, «cruscotto» prende gli strumenti comuni a tutti gli aerei (strumenti/modelli/cruscotto.py). I materiali si tengono in memoria una volta sola: venti Zero uguali usano lo stesso.
 
 const VERNICE: Shader = preload("res://mezzi/materiali/vernice.gdshader")
 const VETRO: Shader = preload("res://mezzi/materiali/vetro.gdshader")
 const ELICA: Shader = preload("res://mezzi/materiali/elica.gdshader")
 const DISCO: Shader = preload("res://mezzi/materiali/elica_disco.gdshader")
 const CRUSCOTTO: String = "res://mezzi/materiali/cruscotto"
-## le immagini di sedili, mensole e pedaliere: una serie per nazione, comune ai suoi aerei (voce «interni» della scheda)
-const INTERNI: String = "res://mezzi/materiali/interni_"
 ## la parte ferma al centro dell'elica, in parti del raggio
 const MOZZO: float = 0.16
 ## pezzi la cui ombra si nota solo da vicino e su uno schermo grande
@@ -79,8 +77,6 @@ static func _vesti(radice: Node, scheda: SchedaMezzo, livrea: String, telefono: 
 				var pelle: ShaderMaterial = _vernice(base_immagini(scheda, nome), livrea, telefono, rilievo_mezzo, gira, al_chiuso) as ShaderMaterial
 				pelle.set_shader_parameter(&"lustro", 1.0 if scheda.categoria == &"aereo" else 0.0)
 				pelle.set_shader_parameter(&"strumenti", 1.0 if nome == "cruscotto" else 0.0)    # le lancette sul disegno
-				if scheda.grezza.has("interni"):
-					pelle.set_shader_parameter(&"interni", 1.0 if nome == "interni" else 2.0)
 				n.set_surface_override_material(i, pelle)
 
 
@@ -89,8 +85,6 @@ static func _vesti(radice: Node, scheda: SchedaMezzo, livrea: String, telefono: 
 static func base_immagini(scheda: SchedaMezzo, nome: String) -> String:
 	if nome == "cruscotto":
 		return CRUSCOTTO
-	if nome == "interni":
-		return INTERNI + String(scheda.grezza["interni"])
 	var cartella: String = scheda.scena.get_base_dir()
 	var di: String = String(scheda.id)
 	if nome != "lontano" and scheda.grezza.has("veste"):
@@ -126,11 +120,6 @@ static func disco(scheda: SchedaMezzo) -> MeshInstance3D:
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.visible = false
 	return n
-
-
-## i mobili della cabina di un aereo, che stanno in un file a parte
-static func metti_interni(radice: Node, scheda: SchedaMezzo, profilo: ProfiloGrafico, in_mostra: bool = false) -> void:
-	_vesti(radice, scheda, "", profilo.leggero(), profilo.leggero() or (profilo.mezzi_rilievo_mezzo and not in_mostra), in_mostra and RenderingServer.get_current_rendering_method() == "gl_compatibility")
 
 
 static func _maglie(radice: Node) -> Array[MeshInstance3D]:
@@ -241,7 +230,7 @@ static func immagini(scheda: SchedaMezzo, profilo: ProfiloGrafico, livrea: Strin
 	var telefono: bool = profilo.leggero()
 	var rilievo_mezzo: bool = telefono or profilo.mezzi_rilievo_mezzo
 	var t: PackedStringArray = []
-	for nome: String in ["vernice", "lontano"] + (scheda.grezza.get("materiali", []) as Array) + (["interni"] if scheda.grezza.has("interni") else []):
+	for nome: String in ["vernice", "lontano"] + (scheda.grezza.get("materiali", []) as Array):
 		var base: String = base_immagini(scheda, nome)
 		var tinta: String = _quale(base + "_" + livrea + "_colore", telefono, true) if livrea != "" else ""
 		for f: String in [tinta if tinta != "" else _quale(base + "_colore", telefono), _quale(base + "_orm", rilievo_mezzo), _quale(base + "_normali", rilievo_mezzo)]:

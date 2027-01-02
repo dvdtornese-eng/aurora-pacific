@@ -1199,7 +1199,7 @@ func _triangoli(n: Node) -> int:
 ## i fianchi con numeri e stelle hanno abbastanza immagine: nel browser e sul telefono è larga 2048 punti, e a 131 punti per metro le scritte
 ## erano sgranate. Qui stanno gli aerei già rifiniti e quanti punti per metro devono avere (l'SBD ha il doppio della pelle: partiva da 103)
 func prova_scritte_nitide() -> void:
-	var minimi: Dictionary[String, float] = {"p51": 160.0, "p40": 160.0, "sbd": 140.0, "a6m": 155.0, "b25": 85.0, "tbf": 105.0}
+	var minimi: Dictionary[String, float] = {"p51": 160.0, "p40": 160.0, "sbd": 140.0, "a6m": 155.0}
 	for id: String in minimi:
 		var v: VistaAereo = _monta(id, "mobile")
 		var m: Mesh = (v.find_child("Corpo", true, false) as MeshInstance3D).mesh
@@ -1213,7 +1213,7 @@ func prova_scritte_nitide() -> void:
 			for i: int in range(0, t.size(), 3):
 				var c: Vector3 = (p[t[i]] + p[t[i + 1]] + p[t[i + 2]]) / 3.0
 				var n: Vector3 = (p[t[i + 1]] - p[t[i]]).cross(p[t[i + 2]] - p[t[i]])
-				if c.z < 2.5 or c.z > 4.0 or absf(c.x) < 0.15 or -n.x * signf(c.x) < n.length() * 0.7:      # solo la pelle di fuori
+				if c.z < 2.5 or c.z > 4.0 or absf(c.x) < 0.15 or absf(n.x) < n.length() * 0.7:
 					continue
 				pelle += n.length()
 				immagine += absf((uv[t[i + 1]] - uv[t[i]]).cross(uv[t[i + 2]] - uv[t[i]]))

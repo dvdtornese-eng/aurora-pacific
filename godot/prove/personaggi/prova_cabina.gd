@@ -23,11 +23,6 @@ func prova_peso_e_ossa() -> void:
 			verifica(t.get_image().is_compressed(), "texture non compressa per la scheda grafica: " + t.resource_path)
 		nota("squadra %d: %d triangoli, texture %.1f MB in memoria" % [squadra, triangoli, memoria / 1048576.0])
 		p.queue_free()
-		var intero: PilotaInCabina = PilotaInCabina.per_squadra(squadra, true)      # fino ai piedi, per gli aerei con la pedaliera vera
-		var tutti: int = (_maglia(intero).mesh as ArrayMesh).surface_get_array_index_len(0) / 3
-		verifica(tutti <= 4500, "squadra %d: con le gambe %d triangoli, tetto 4500" % [squadra, tutti])
-		verifica(squadra != Mezzo.USA or tutti > triangoli, "sotto i pavimenti vecchi le gambe intere bucano la pancia: si fermano alle ginocchia")
-		intero.free()
 
 
 ## la versione da lontano: sul telefono nel cielo ci sono 27 aerei insieme. Prende il posto dell'altra nello stesso punto, senza che

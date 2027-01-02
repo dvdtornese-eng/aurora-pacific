@@ -263,13 +263,6 @@ gli originali, uno per riga, sono in `docs/godot/g1/interfaccia/licenze-audio.cs
 | «Americana», «Thaxted» | Kevin MacLeod, i file già elencati sopra — tagliati | CC BY 4.0, credito nel gioco |
 | Restano: clic dei menu, squelch e fruscio della radio; la musica hawaiana della radio di Honolulu | Sintetizzati da `prepara_suoni.py` (melodia composta per questo gioco) | Nostri |
 
-## Cabine e piloti del gioco nuovo in Godot (2/1/2027)
-
-| Cosa | Da dove viene | Licenza |
-| --- | --- | --- |
-| Pilota americano in cabina (`godot/personaggi/pilota-cabina/usa*`) | corpo, volto, mani, occhi, tuta e scarpe dal pacchetto base di MakeHuman (MPFB 2, http://www.makehumancommunity.org); posa, casco, occhiali, giubbotto, cinghie e immagini fatti da noi in Blender | CC0 1.0 |
-| Sedile, mensole, pedaliera, cloche e manetta (`godot/mezzi/aerei/p51/p51_interni*.glb`, `godot/mezzi/materiali/interni_usa_*.webp`) | geometria e immagini scritte dagli script in `godot/strumenti/modelli/interni/` | Nostro |
-
 ## Aerei del gioco nuovo in Godot da originali Sketchfab (22/12, `godot/mezzi/aerei/`)
 
 Le modifiche a ogni originale sono scritte nel suo `RISORSE.json`; le fa `godot/strumenti/modelli/monta_pezzi.py` con la ricetta dell'aereo.
