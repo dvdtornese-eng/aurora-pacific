@@ -1,0 +1,93 @@
+{
+ "categoria": "nave",
+ "versione": 1,
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 9000,
+  "lontano": 900
+ },
+ "texture": {
+  "vicino": 1024,
+  "lontano": 128
+ },
+ "lontano_da": 700,
+ "scheda": {
+  "pescaggio": 2.7
+ },
+ "involucri_lontano": [{"z": [-5, 3.6], "triangoli": 420}, {"y": [12, 27], "z": [3.0, 12.9], "triangoli": 160}, {"y": [16, 27], "z": [9.0, 25], "triangoli": 60}],
+ "lontano_intero": true,
+ "sporge": 0.05,
+ "raggio": 0.6,
+ "ombra_m": 1.2,
+ "lontano_cuoci": [
+  0.3,
+  1.2
+ ],
+ "salda": 0.002,
+ "id": "gato",
+ "nome": "Sommergibile classe Gato",
+ "uso": "Sommergibile americano della Battaglia aperta.",
+ "origine": {
+  "avanti": "-x",
+  "destra": "y",
+  "alto": "z"
+ },
+ "misure": {
+  "larghezza": 8.31,
+  "lunghezza": 95.0,
+  "altezza": 19.7
+ },
+ "quota": -2.7,
+ "livrea": {
+  "chiaro": 1,
+  "dettaglio": 0.6,
+  "zone": [
+   {
+    "colore": "#3B4145",
+    "ruvido": 0.55,
+    "metallo": 0.25
+   },
+   {
+    "colore": "#2C2F31",
+    "ruvido": 0.75,
+    "su": [
+     0.8,
+     1.0
+    ],
+    "z": [
+     0.2,
+     3.0
+    ]
+   },
+   {
+    "colore": "#332826",
+    "z": [
+     -9,
+     0.15
+    ]
+   }
+  ],
+  "colature": "#2A2B29",
+  "sabbia": "#3B4145"
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«Sommergibile classe Gato», fatto con Meshy sull'account del proprietario il 18/12/2026",
+   "autore": "proprietario del gioco, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender (strumenti/modelli/prepara_edificio.py): misure vere, opera viva abbassata sotto il mare, livrea 1942, copia lontana."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale; tinte e sporco dati dallo script",
+   "autore": "proprietario del gioco, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "fonti": {
+  "misure": "lunghezza 95,0 m e larghezza 8,31 m: https://en.wikipedia.org/wiki/Gato-class_submarine; altezze in scala sul modello [DA VERIFICARE]"
+ }
+}

@@ -136,6 +136,7 @@
     12.45
    ]
   ],
+  "equipaggio": [[0.33, -0.16, -3.95]],
   "occhi": [
    [
     -0.33,
@@ -171,7 +172,7 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 39301,
+  "vicino": 38839,
   "lontano": 2800
  },
  "texture_px": 4096,
@@ -199,5 +200,6 @@
    0.28,
    0.5
   ]
- ]
+ ],
+ "interni": "usa"
 }
