@@ -20,6 +20,7 @@ const REGOLATE: Dictionary = {
 	"op7-s2": {"navi_come_prima": true},
 	"op8-g1": {"duello_suoi": 0},
 	"op8-m3": {"duello_suoi": 0},
+	"op9-g1": {"duello_suoi": 0},
 	"op9-m1": {"duello_suoi": 0, "duello_chiama_m": 1800},
 	"op9-m2": {"navi_come_prima": true},
 	"op9-s1": {"duello_suoi": 1, "duello_chiama_m": 1800},
