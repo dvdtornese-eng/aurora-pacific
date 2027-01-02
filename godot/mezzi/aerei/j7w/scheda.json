@@ -144,9 +144,10 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 40544,
+  "vicino": 40072,
   "lontano": 2799
  },
  "texture_px": 4096,
- "elica_verso": 1
+ "elica_verso": 1,
+ "interni": "giappone"
 }
