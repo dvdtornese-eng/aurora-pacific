@@ -22,7 +22,10 @@ static func tutti() -> Array[StringName]:
 
 ## il modello e le sue immagini piene: nell'hangar l'aereo si guarda da vicino, anche sul telefono
 static func pacchetto(s: SchedaMezzo) -> Array[StringName]:
-	return Taglio.con_immagini(Taglio.di(s.scena))
+	var t: Array[StringName] = Taglio.con_immagini(Taglio.di(s.scena))
+	if s.grezza.has("interni"):
+		t.append(Taglio.di(Vestito.base_immagini(s, "interni") + "_colore.webp"))
+	return t
 
 
 static func _trova(da_scaricare: bool) -> Array[StringName]:
