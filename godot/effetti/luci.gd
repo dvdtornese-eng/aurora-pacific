@@ -58,6 +58,22 @@ func accendi(pos: Vector3, colore: Color, forza: float, raggio: float, secondi: 
 	scelto.luce.omni_range = raggio
 
 
+## il bagliore di un incendio: fioco e breve, prende solo una luce che non sta facendo niente e non conta fra i lampi grandi
+func tremola(pos: Vector3, colore: Color, forza: float, raggio: float, secondi: float, vel: Vector3 = Vector3.ZERO) -> void:
+	if not vere:
+		return
+	for l: Lampo in _lampi:
+		if _forza(l) <= 0.0:
+			l.pos = pos
+			l.vel = vel
+			l.nato = Mondo.tempo
+			l.durata = secondi
+			l.forza = forza
+			l.luce.light_color = colore
+			l.luce.omni_range = raggio
+			return
+
+
 func _addosso(pos: Vector3, raggio: float) -> bool:
 	return is_instance_valid(camera) and camera.is_inside_tree() and Mondo.in_simulazione(camera.global_position).distance_to(pos) < raggio
 

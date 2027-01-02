@@ -17,7 +17,8 @@ const SCIA_PEZZI: Vector2i = Vector2i(3, 2)         ## quanti pezzi la lasciano:
 const SCIA_PEZZI_VISTA_M: float = 1500.0
 const FUOCO_SUL_MARE: float = 28.0        ## secondi di carburante acceso dopo un tuffo
 const FUOCO_A_TERRA: float = 90.0
-const SPRUZZI: Array[StringName] = [&"bomba_mare", &"siluro", &"tuffo"]      ## a volarci attraverso, bagnano il parabrezza
+const DEPOSITI: Array[StringName] = [&"deposito_carburante", &"serbatoi_carburante"]    ## saltano con le secondarie a catena
+const SPRUZZI: Array[StringName] = [&"bomba_mare", &"siluro", &"tuffo", &"granata_mare"]      ## a volarci attraverso, bagnano il parabrezza
 const GRANATE: Array[Color] = [Color(1.0, 0.36, 0.54), Color(0.34, 0.68, 0.40), Color(1.0, 0.74, 0.22), Color(0.88, 0.24, 0.18), Color(0.58, 0.36, 0.90)]   ## il colorante delle granate giapponesi, uno per nave [tinte da tarare a occhio]
 const FUORI_DAL_MARE: PackedStringArray = ["punta_sx", "punta_dx", "ala_sx", "deriva", "piano_dx", "alettone_dx"]      ## ciò che un tuffo butta in aria
 
@@ -100,6 +101,7 @@ func _init() -> void:
 	navi.scoppi = scoppi
 	navi.chiazze = chiazze
 	navi.lancia = lancia
+	navi.lampi = luci
 	terra.metti_scoppi(scoppi)
 	terra.chiazze = chiazze
 	terra.lancia = lancia
@@ -390,6 +392,7 @@ func _sotto_la_contraerea(e: Evento) -> void:
 func _lascia(tipo: StringName, pos: Vector3, scala: float) -> void:
 	match tipo:
 		&"bomba_mare", &"siluro": chiazze.sul_mare(pos, 30.0 * scala, 50.0)
+		&"granata_mare": chiazze.sul_mare(pos, 16.0 * scala, 30.0)
 		&"tuffo": chiazze.sul_mare(pos, 19.0 * scala, 34.0)
 		&"fuoco_mare": chiazze.sul_mare(pos, 24.0 * scala, 150.0, 1.0)
 		&"bomba_terra": chiazze.sulla_terra(pos, 15.0 * scala, 1.0, _isole)
@@ -458,7 +461,8 @@ func evento(e: Evento) -> void:
 				if scoppi.distanza(e.pos) < SCIA_PEZZI_VISTA_M:
 					_scie_ai_pezzi(scoppio, _tipo(e.chi))
 			elif not terra.salta(e):
-				lancia(&"bomba_nave", e.pos, Vector3.UP, clampf(e.forza, 0.5, 2.5), e.vel)
+				var m: Mezzo = _vista(e.chi).mezzo if _vista(e.chi) != null else null
+				lancia(&"deposito" if m != null and m.tipo in DEPOSITI else &"bomba_nave", e.pos, Vector3.UP, clampf(e.forza, 0.5, 2.5), e.vel)
 		Evento.Tipo.COLLISIONE:
 			lancia(&"aereo", _sul_mezzo(e), Vector3.UP, 0.45, e.vel)
 		Evento.Tipo.SCHIANTO_MARE: _tuffo(e)
@@ -516,8 +520,12 @@ func _bomba(e: Evento) -> void:
 			_: scoppi.colpetto(&"lamiera", e.pos, 3.0, Vector3.UP, e.vel)
 		return
 	var tipo: StringName = {&"mare": &"bomba_mare", &"terra": &"bomba_terra"}.get(e.nome, &"bomba_nave")
-	lancia(tipo, Vector3(e.pos.x, 0.0, e.pos.z) if tipo == &"bomba_mare" else e.pos, Vector3.UP, clampf(e.forza, 0.35, 2.2),
-		Vector3.ZERO, colore_granata(e.da) if tipo == &"bomba_mare" else Color.WHITE)
+	var in_mare: bool = tipo == &"bomba_mare"
+	# chi tira è una nave: la sua è una granata, non una bomba
+	if tipo != &"bomba_terra" and _vista(e.da) != null and _vista(e.da).mezzo is Nave:
+		tipo = &"granata_mare" if in_mare else &"granata_nave"
+	lancia(tipo, Vector3(e.pos.x, 0.0, e.pos.z) if in_mare else e.pos, Vector3.UP, clampf(e.forza, 0.35, 2.2),
+		Vector3.ZERO, colore_granata(e.da) if in_mare else Color.WHITE)
 
 
 ## L'acqua che si alza è bianca. Solo dove la missione lo chiede (`ambiente.granate_colorate`: Samar, dove la radio lo racconta) vale il colorante
