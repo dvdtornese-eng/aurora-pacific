@@ -1,5 +1,5 @@
 extends Prova
-## La giocabilità della Battaglia aperta vale in tutta la campagna, in tutte le 80 missioni. In quindici è regolata (le «regole»
+## La giocabilità della Battaglia aperta vale in tutta la campagna, in tutte le 80 missioni. In alcune è regolata (le «regole»
 ## della missione): duello con un solo caccia che ti sta addosso, navi di scena che prendono i colpi di una volta.
 ## Qui sta l'elenco, perché nessuna cambi senza accorgersene.
 
@@ -8,14 +8,19 @@ const REGOLATE: Dictionary = {
 	"op1-m3": {"duello_suoi": 1, "duello_chiama_m": 1800},
 	"op10-m2": {"duello_suoi": 1, "duello_chiama_m": 1800},
 	"op2-g2": {"duello_suoi": 1, "duello_chiama_m": 900, "navi_come_prima": true},
+	"op2-m3": {"duello_suoi": 1, "duello_chiama_m": 1800},
 	"op3-m1": {"duello_suoi": 1, "duello_chiama_m": 1800},
 	"op4-g1": {"duello_suoi": 1, "duello_chiama_m": 900},
-	"op4-m4": {"duello_suoi": 1, "duello_chiama_m": 1800, "navi_come_prima": true},
+	"op4-m4": {"duello_suoi": 0, "duello_chiama_m": 1800, "navi_come_prima": true},
+	"op5-g2": {"duello_suoi": 0},
+	"op6-g1": {"duello_suoi": 1, "duello_chiama_m": 1800},
 	"op6-g2": {"duello_suoi": 1, "duello_chiama_m": 1800},
 	"op6-m3": {"duello_suoi": 1, "duello_chiama_m": 1800},
 	"op7-g2": {"duello_suoi": 1, "duello_chiama_m": 1800},
 	"op7-s2": {"navi_come_prima": true},
-	"op9-m1": {"duello_suoi": 1, "duello_chiama_m": 1800},
+	"op8-g1": {"duello_suoi": 0},
+	"op8-m3": {"duello_suoi": 0},
+	"op9-m1": {"duello_suoi": 0, "duello_chiama_m": 1800},
 	"op9-m2": {"navi_come_prima": true},
 	"op9-s1": {"duello_suoi": 1, "duello_chiama_m": 1800},
 	"op9-s2": {"duello_suoi": 1, "duello_chiama_m": 1800},

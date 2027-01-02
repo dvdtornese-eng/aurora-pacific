@@ -34,17 +34,17 @@
  ],
 
  "navi": [
-  { "id": "hayate", "tipo": "hayate", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-5000, 0, 3500], "rotta": 220, "nodi": 12, "resiste": 4, "compito": { "tipo": "naviga", "schiva_m": 900 } },
-  { "id": "kisaragi", "tipo": "kisaragi", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-10500, 0, 6900], "rotta": 220, "nodi": 9, "resiste": 5, "compito": { "tipo": "naviga", "schiva_m": 900 } },
-  { "id": "tenryu", "tipo": "tenryu", "classe": "incrociatore", "parte": "giappone", "pos": [-8800, 0, 8500], "rotta": 220, "nodi": 18, "compito": { "tipo": "naviga", "schiva_m": 1500 } },
-  { "id": "trasporto", "tipo": "kongomaru", "classe": "trasporto", "parte": "giappone", "pos": [-8300, 0, 9300], "rotta": 220, "nodi": 18, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "yubari", "tipo": "yubari", "classe": "incrociatore", "parte": "giappone", "pos": [-7000, 0, 8700], "rotta": 220, "nodi": 18, "compito": { "tipo": "naviga", "schiva_m": 1500 } },
-  { "id": "yayoi", "tipo": "yayoi", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-9300, 0, 11300], "rotta": 220, "nodi": 18, "compito": { "tipo": "naviga", "schiva_m": 900 } },
-  {"id": "tatsuta", "tipo": "tatsuta", "classe": "incrociatore", "parte": "giappone", "pos": [-10400, 0, 10200], "rotta": 220, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 1500}},
-  {"id": "mutsuki", "tipo": "mutsuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-6100, 0, 10100], "rotta": 220, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 900}},
-  {"id": "mochizuki", "tipo": "mochizuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-11500, 0, 8200], "rotta": 220, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 900}},
-  {"id": "oite", "tipo": "oite", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-7700, 0, 11200], "rotta": 220, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 900}},
-  {"id": "kinryumaru", "tipo": "kinryumaru", "classe": "trasporto", "parte": "giappone", "pos": [-9600, 0, 10300], "rotta": 220, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 0}}
+  { "id": "hayate", "tipo": "hayate", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-4120, 0, 1700], "rotta": 220, "nodi": 12, "resiste": 4, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "kisaragi", "tipo": "kisaragi", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-9620, 0, 5100], "rotta": 220, "nodi": 9, "resiste": 5, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "tenryu", "tipo": "tenryu", "classe": "incrociatore", "parte": "giappone", "pos": [-7920, 0, 6700], "rotta": 220, "nodi": 18, "compito": { "tipo": "naviga", "schiva_m": 1500 } },
+  { "id": "trasporto", "tipo": "kongomaru", "classe": "trasporto", "parte": "giappone", "pos": [-7420, 0, 7500], "rotta": 220, "nodi": 18, "compito": { "tipo": "naviga", "schiva_m": 0 } },
+  { "id": "yubari", "tipo": "yubari", "classe": "incrociatore", "parte": "giappone", "pos": [-6120, 0, 6900], "rotta": 220, "nodi": 18, "compito": { "tipo": "naviga", "schiva_m": 1500 } },
+  { "id": "yayoi", "tipo": "yayoi", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-8420, 0, 9500], "rotta": 220, "nodi": 18, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  {"id": "tatsuta", "tipo": "tatsuta", "classe": "incrociatore", "parte": "giappone", "pos": [-9520, 0, 8400], "rotta": 220, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 1500}},
+  {"id": "mutsuki", "tipo": "mutsuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-5220, 0, 8300], "rotta": 220, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "mochizuki", "tipo": "mochizuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-10620, 0, 6400], "rotta": 220, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "oite", "tipo": "oite", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-6820, 0, 9400], "rotta": 220, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "kinryumaru", "tipo": "kinryumaru", "classe": "trasporto", "parte": "giappone", "pos": [-8720, 0, 8500], "rotta": 220, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 0}}
  ],
 
  "bersagli": [],
@@ -167,11 +167,11 @@
     { "tipo": "non", "di": { "tipo": "evento", "evento": "SGANCIO", "chi": "giocatore", "almeno": 1 } } ] }, "allora": [
    { "tipo": "radio", "battuta": ["op1-m2.radio.aspetti", "op1-m2.radio.ancora_intero"], "da": "capo" } ] },
   { "id": "quasi_fuori", "se": { "tipo": "tutte", "di": [
-    { "tipo": "distanza", "a": "trasporto", "b": "pista", "sopra_m": 14300 },
+    { "tipo": "distanza", "a": "trasporto", "b": "pista", "sopra_m": 12400 },
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "brucia", "secondi": 0 } } ] }, "allora": [
    { "tipo": "radio", "battuta": "op1-m2.radio.quasi_fuori", "da": "capo", "urgente": true } ] },
   { "id": "troppo_lontano", "se": { "tipo": "tutte", "di": [
-    { "tipo": "distanza", "a": "trasporto", "b": "pista", "sopra_m": 15000 },
+    { "tipo": "distanza", "a": "trasporto", "b": "pista", "sopra_m": 13100 },
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "brucia", "secondi": 0 } } ] }, "allora": [
    { "tipo": "radio", "battuta": "op1-m2.radio.persi", "da": "capo", "urgente": true } ] },
 
