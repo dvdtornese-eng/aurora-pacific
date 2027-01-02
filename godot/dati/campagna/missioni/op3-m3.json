@@ -17,7 +17,7 @@
 
  "giocatore": {
   "tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "carico": "bombe_500_100_100",
-  "pos": [6050, 4570, 2523], "rotta": 285, "velocita": 82, "manetta": 0.7
+  "pos": [4700, 4570, 2161], "rotta": 285, "velocita": 82, "manetta": 0.7
  },
 
  "gruppi": [

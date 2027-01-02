@@ -16,7 +16,9 @@ var _parte: int = 0
 
 
 func guarda(a: Aereo, t: float) -> void:
-	var parte: int = 0 if absf(a.bancata) < CONTA_DA else (1 if a.bancata > 0.0 else -1)
+	# con gli alettoni feriti la leva a fondo inclina meno: si conta in proporzione, ma mai sotto la metà
+	var conta_da: float = CONTA_DA * clampf(a.menomazioni.rollio, 0.5, 1.0)
+	var parte: int = 0 if absf(a.bancata) < conta_da else (1 if a.bancata > 0.0 else -1)
 	if parte != _parte and parte != 0:
 		colpi.append(Vector2(t, parte))
 		while t - colpi[0].x > RICORDA:

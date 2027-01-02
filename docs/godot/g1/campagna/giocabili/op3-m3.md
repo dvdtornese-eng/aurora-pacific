@@ -20,7 +20,7 @@
 
 | Gruppo | Quanti e che cosa | Partenza (x, z, oppure avanti, destra, su) | Quota | Rotta | Velocità m/s | Compito |
 |---|---|---|---|---|---|---|
-| giocatore | 1 sbd | 6050, 2523 | 4570 | 285 | 82 | il giocatore |
+| giocatore | 1 sbd | 4700, 2161 | 4570 | 285 | 82 | il giocatore |
 | capo | 1 sbd | +75, -50, +8 da giocatore |  |  |  | picchiata kaga |
 | testa | 2 sbd | +130, -110, +14 da giocatore |  |  |  | picchiata kaga |
 | compagni | 2 sbd | -60, +45, -4 da giocatore |  |  |  | picchiata kaga |
@@ -54,78 +54,78 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 0:01 |  | capo: «Eccole, proprio sotto di noi. Non ci hanno visti.» |
 | 0:06 |  | mitragliere: «Quassù nemmeno un caccia. E allora dove sono?» |
 | 0:16 |  | capo: «Noi prendiamo la portaerei a sinistra. Quella a destra è della Sesta bombardieri.» |
-| 0:28 |  | mitragliere: «Trovati. Giù sull'acqua, a destra. Danno la caccia ai nostri siluranti.» |
-| 0:43 |  | capo: «Aprite i freni. Guardate me: quando scendo, contate fino a tre e venite.» |
-| 1:03 | comincia la fase picchiata |  |
-| 1:03 | punto di ripresa |  |
-| 1:03 |  | capo: «Ci siamo. Giù!» |
-| 1:21 |  | mitragliere: «Diecimila.» |
-| 1:26 |  | mitragliere: «Ottomila.» |
-| 1:32 |  | mitragliere: «Seimila. Tienila lì.» |
-| 1:37 |  | mitragliere: «Quattro. Ferma...» |
-| 1:41 |  | mitragliere: «Sgancia! Adesso!» |
-| 1:42 | il giocatore sgancia su kaga |  |
-| 1:43 |  | mitragliere: «Bomba fuori! Tira su!» |
-| 1:47 |  | mitragliere: «Presa! Dritta nel ponte di volo!» |
-| 1:47 | nave colpita kaga (giocatore) |  |
-| 1:47 | comincia la fase uscita |  |
-| 1:52 |  | capo: «Bassi, e fuori! C'è un varco a sud, fra i cacciatorpediniere.» |
-| 1:52 | punto di ripresa |  |
-| 1:52 | cade testa (copione) |  |
-| 1:59 |  | mitragliere: «Due colpi a segno, uno dietro l'altro! Brucia da prua a poppa!» |
-| 1:59 | nave colpita kaga (copione) |  |
-| 1:59 | nave colpita kaga (copione) |  |
-| 2:06 |  | mitragliere: «Due Zero, bassi, dietro di noi. Tienilo dritto, a loro ci penso io.» |
-| 2:06 | comincia la fase caccia |  |
-| 2:07 | nave colpita akagi (copione) |  |
-| 2:12 | nuovo obiettivo: stringiti |  |
-| 2:13 |  | otto: «Nove, qui Otto. Siamo davanti a te, io e il Dieci. Vieni vicino.» |
-| 2:15 | nave colpita soryu (copione) |  |
-| 2:15 | nave colpita soryu (copione) |  |
-| 2:15 | nave colpita soryu (copione) |  |
-| 2:19 |  | capo: «Nove, il varco è alla tua destra.» |
-| 2:22 |  | otto: «Eccoti. Resta stretto. Tre mitraglieri valgono più di uno.» |
-| 2:32 |  | mitragliere: «Uno dei nostri brucia. Non vedo chi è.» |
-| 2:32 | cade testa (copione) |  |
-| 2:35 | cade zero_coda (copione) |  |
-| 2:35 | obiettivo riuscito: stringiti |  |
-| 2:37 |  | mitragliere: «Preso! È finito in mezzo a tutti e tre! L'altro se ne va.» |
-| 2:47 |  | mitragliere: «Sono seduto all'indietro e vedo tutto. Tre portaerei. Bruciano tutte e tre.» |
-| 2:47 | comincia la fase tre_fuochi |  |
-| 2:47 | entra zero_fronte |  |
-| 2:56 |  | capo: «Dovevano essere quattro. Qualcuno ha visto la quarta?» |
-| 3:22 |  | otto: «Altri due, proprio di fronte! Armi di prua, Nove, tocca a te!» |
-| 3:22 | comincia la fase di_fronte |  |
-| 3:22 | nuovo obiettivo: davanti |  |
-| 3:41 |  | otto: «L'hai preso! Con un bombardiere! Non ci crederà nessuno!» |
-| 3:41 | cade zero_fronte (giocatore) |  |
-| 3:41 | obiettivo riuscito: davanti |  |
-| 4:00 |  | mitragliere: «Dietro nessuno. Davanti nessuno. Mi sa che è finita.» |
-| 4:01 | comincia la fase appello |  |
-| 4:08 |  | capo: «Sesta esplorante, appello.» |
-| 4:12 |  | otto: «Otto e Dieci. Più buchi che aereo, ma voliamo.» |
-| 4:17 |  | mitragliere: «Il Nove c'è.» |
-| 4:22 |  | capo: «Tre? ... Tre, rispondi.» |
-| 4:47 | obiettivo riuscito: bomba |  |
-| 4:47 | esito: vittoria |  |
-| 4:47 |  | capo: «Va bene. Occhio al carburante, la strada è lunga.» |
-| 4:47 | comincia la fase casa |  |
+| 0:24 |  | capo: «Aprite i freni. Guardate me: quando scendo, contate fino a tre e venite.» |
+| 0:30 |  | mitragliere: «Trovati. Giù sull'acqua, a destra. Danno la caccia ai nostri siluranti.» |
+| 0:45 | comincia la fase picchiata |  |
+| 0:45 | punto di ripresa |  |
+| 0:45 |  | capo: «Ci siamo. Giù!» |
+| 1:03 |  | mitragliere: «Diecimila.» |
+| 1:08 |  | mitragliere: «Ottomila.» |
+| 1:14 |  | mitragliere: «Seimila. Tienila lì.» |
+| 1:19 |  | mitragliere: «Quattro. Ferma...» |
+| 1:22 |  | mitragliere: «Sgancia! Adesso!» |
+| 1:24 | il giocatore sgancia su kaga |  |
+| 1:25 |  | mitragliere: «Bomba fuori! Tira su!» |
+| 1:29 |  | mitragliere: «Presa! Dritta nel ponte di volo!» |
+| 1:29 | nave colpita kaga (giocatore) |  |
+| 1:29 | comincia la fase uscita |  |
+| 1:34 |  | capo: «Bassi, e fuori! C'è un varco a sud, fra i cacciatorpediniere.» |
+| 1:34 | punto di ripresa |  |
+| 1:34 | cade testa (copione) |  |
+| 1:41 |  | mitragliere: «Due colpi a segno, uno dietro l'altro! Brucia da prua a poppa!» |
+| 1:41 | nave colpita kaga (copione) |  |
+| 1:41 | nave colpita kaga (copione) |  |
+| 1:48 |  | mitragliere: «Due Zero, bassi, dietro di noi. Tienilo dritto, a loro ci penso io.» |
+| 1:48 | comincia la fase caccia |  |
+| 1:49 | nave colpita akagi (copione) |  |
+| 1:53 | nuovo obiettivo: stringiti |  |
+| 1:54 |  | otto: «Nove, qui Otto. Siamo davanti a te, io e il Dieci. Vieni vicino.» |
+| 2:01 |  | capo: «Nove, il varco è alla tua destra.» |
+| 2:02 | nave colpita soryu (copione) |  |
+| 2:02 | nave colpita soryu (copione) |  |
+| 2:02 | nave colpita soryu (copione) |  |
+| 2:04 |  | otto: «Eccoti. Resta stretto. Tre mitraglieri valgono più di uno.» |
+| 2:14 |  | mitragliere: «Uno dei nostri brucia. Non vedo chi è.» |
+| 2:14 | cade testa (copione) |  |
+| 2:17 | cade zero_coda (copione) |  |
+| 2:17 | obiettivo riuscito: stringiti |  |
+| 2:19 |  | mitragliere: «Preso! È finito in mezzo a tutti e tre! L'altro se ne va.» |
+| 2:29 |  | mitragliere: «Sono seduto all'indietro e vedo tutto. Tre portaerei. Bruciano tutte e tre.» |
+| 2:29 | comincia la fase tre_fuochi |  |
+| 2:29 | entra zero_fronte |  |
+| 2:38 |  | capo: «Dovevano essere quattro. Qualcuno ha visto la quarta?» |
+| 3:05 |  | otto: «Altri due, proprio di fronte! Armi di prua, Nove, tocca a te!» |
+| 3:05 | comincia la fase di_fronte |  |
+| 3:05 | nuovo obiettivo: davanti |  |
+| 3:23 |  | otto: «L'hai preso! Con un bombardiere! Non ci crederà nessuno!» |
+| 3:24 | cade zero_fronte (giocatore) |  |
+| 3:24 | obiettivo riuscito: davanti |  |
+| 3:43 |  | mitragliere: «Dietro nessuno. Davanti nessuno. Mi sa che è finita.» |
+| 3:43 | comincia la fase appello |  |
+| 3:50 |  | capo: «Sesta esplorante, appello.» |
+| 3:54 |  | otto: «Otto e Dieci. Più buchi che aereo, ma voliamo.» |
+| 3:59 |  | mitragliere: «Il Nove c'è.» |
+| 4:04 |  | capo: «Tre? ... Tre, rispondi.» |
+| 4:30 | obiettivo riuscito: bomba |  |
+| 4:30 | esito: vittoria |  |
+| 4:30 |  | capo: «Va bene. Occhio al carburante, la strada è lunga.» |
+| 4:30 | comincia la fase casa |  |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
-| fermo | sconfitta | 2:45 | 0 | 100% | 0 |
-| scarso | vittoria | 5:24 | 0 | 6% | 1 |
-| medio | vittoria | 4:59 | 1 | 44% | 2 |
-| bravo | vittoria | 4:53 | 2 | 70% | 3 |
-| asso | vittoria | 4:45 | 2 | 85% | 3 |
-| distratto | vittoria | 5:48 | 0 | 5% | 1 |
-| solitario | vittoria | 6:22 | 0 | 27% | 2 |
-| sprecone | sconfitta | 2:52 | 0 | 66% | 0 |
-| indeciso | sconfitta | 3:47 | 0 | 83% | 0 |
-| lento | sconfitta | 2:45 | 0 | 100% | 0 |
-| abbattuto | sconfitta | 2:26 | 0 | 0% | 0 |
+| fermo | sconfitta | 2:27 | 0 | 100% | 0 |
+| scarso | vittoria | 5:10 | 0 | 5% | 1 |
+| medio | vittoria | 4:42 | 1 | 44% | 2 |
+| bravo | vittoria | 4:36 | 2 | 70% | 3 |
+| asso | vittoria | 4:28 | 2 | 85% | 3 |
+| distratto | vittoria | 5:32 | 0 | 5% | 1 |
+| solitario | vittoria | 6:01 | 0 | 28% | 2 |
+| sprecone | sconfitta | 2:37 | 0 | 64% | 0 |
+| indeciso | sconfitta | 3:29 | 0 | 86% | 0 |
+| lento | sconfitta | 2:27 | 0 | 100% | 0 |
+| abbattuto | sconfitta | 2:07 | 0 | 0% | 0 |
 
 ## Che cosa è storico
 
