@@ -116,6 +116,9 @@ static func _di(v: String) -> StringName:
 				if n == PARTENZA:
 					return MAI if misura == RIDOTTE else PARTENZA
 				return StringName(n + misura)
+			# sedili, mensole e comandi di una nazione: stesse immagini per tutti i suoi aerei (InterniAereo), li chiede Scorta con l'aereo
+			if p[1] == "materiali" and p.size() == 3 and p[2].begins_with("interni_"):
+				return StringName("interni-" + p[2].get_slice("_", 1))
 		"effetti":
 			if v.begins_with("effetti/rottami/maglie/"):
 				if not p[3].get_basename().ends_with("_telefono"):
