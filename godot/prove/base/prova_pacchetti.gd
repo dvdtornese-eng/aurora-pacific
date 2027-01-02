@@ -62,6 +62,7 @@ func prova_la_regola() -> void:
 	uguale(Taglio.di("mezzi/navi/akagi/akagi_colore.webp"), &"navi-akagi", "una nave, senza res://")
 	uguale(Taglio.di("res://mezzi/navi/akagi/scheda.json"), Taglio.PARTENZA, "le schede servono sempre")
 	uguale(Taglio.di("res://mezzi/materiali/vernice.gdshader"), Taglio.PARTENZA, "i materiali sono di tutti")
+	uguale(Taglio.di("res://mezzi/materiali/interni_usa_orm_telefono.webp"), &"interni-usa", "sedili e comandi arrivano con chi li porta")
 	uguale(Taglio.di("res://effetti/rottami/maglie/a6m_telefono.res"), &"aerei-a6m", "i rottami viaggiano col loro aereo")
 	uguale(Taglio.di("res://dati/mappe/midway.bin"), &"mappa-midway", "le quote")
 	uguale(Taglio.di("res://dati/mappe/midway.json"), Taglio.PARTENZA, "che la mappa c'è lo si sa subito")

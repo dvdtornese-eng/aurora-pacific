@@ -43,6 +43,9 @@ void fragment() {
 	vec3 m = texture(orm, UV, -nitido).rgb;
 	ALBEDO = texture(colore, UV, -nitido).rgb;
 	ALBEDO *= velatura;
+	if (interni == 1.0) {
+		ALBEDO *= COLOR.rgb;                    // l'ombra di contatto fra i pezzi della cabina
+	}
 	AO = m.r;
 	AO_LIGHT_AFFECT = 0.15;
 	ROUGHNESS = max(m.g, ruvidita_minima);
