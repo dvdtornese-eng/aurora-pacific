@@ -69,6 +69,9 @@ var gira: float = 0.0                  ## …e quanto stava girando (rad/s)
 var primo: int = -1                    ## il caccia con cui chi gioca sta duellando adesso
 
 
+var _cima: float = INF                  ## m: la quota dove combatte questa battaglia, più su il duello riscende
+
+
 func prepara() -> void:
 	dati = DatiAerei.leggi_json(FILE)
 
@@ -88,6 +91,10 @@ func passo(b: Battaglia) -> void:
 
 func _arruola(b: Battaglia, io: Aereo) -> void:
 	var n: Dictionary = dati["duello"]
+	# dove la battaglia sta sotto le nuvole il duello ci torna: di cabrata in cabrata restava in alto per minuti
+	_cima = b.infinita.dati.get("quota_massima_m", INF) if b.infinita != null else INF
+	for q: Duellante in duellanti.values():
+		q.quota = minf(q.quota, _cima)
 	for id: int in duellanti.keys():
 		var a: Aereo = b.aereo_di(id)
 		if a == null or not a.vivo or io == null or not b.inseguimento.suoi.has(id) or a.pos.distance_to(io.pos) > float(n["esce_m"]) \
@@ -282,8 +289,10 @@ func _conduci(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 			var meta: Vector3 = _ritrovo(b, io, a, float(n["davanti_m"]), vel, _quota_giusta(io, q))
 			if meta == Vector3.ZERO and avanti < 0.0 and (tempo >= 0.7 or stessa < 0.0):
 				meta = io.pos + io.vel * clampf(d / 260.0, 0.0, 3.0)      # davanti non ci arriva più: si gira e lo insegue, invece di andarsene dritto
+				if io.pos.y > _cima:
+					meta.y = _quota_giusta(io, q)
 			elif tempo < 0.7 or meta == Vector3.ZERO:
-				meta = a.pos + (q.fianco + Vector3.UP * clampf((io.pos.y - a.pos.y) / 200.0, -0.4, 0.4)) * 300.0
+				meta = a.pos + (q.fianco + Vector3.UP * clampf(((_quota_giusta(io, q) if io.pos.y > _cima else io.pos.y) - a.pos.y) / 200.0, -0.4, 0.4)) * 300.0
 			_verso(it, a, meta, vel)
 			if tempo > 0.7 and mirino > float(n["ripreso_cos"]) and d > float(n["rompe_da_m"]) or tempo > float(n["allarga_s"]):
 				_dopo(b, io, a, q, avanti, stessa)
@@ -412,9 +421,15 @@ static func _allarga(b: Battaglia, io: Aereo, a: Aereo, q: Duellante) -> void:
 	q.fianco = (lato + Vector3(io.vel.x, 0.0, io.vel.z).normalized() * 0.25).normalized()
 
 
+## già sopra la quota della battaglia non si fanno le figure che salgono e basta (cabrata, Immelmann)
+func _troppo_su(a: Aereo, m: Dictionary) -> bool:
+	return a.pos.y > _cima and float(m.get("alto", 0.0)) >= 1.0
+
+
 ## la quota a cui portare il duello: quella del duello, ma mai fuori dal quadro di chi gioca
 func _quota_giusta(io: Aereo, q: Duellante) -> float:
-	return io.pos.y + clampf(q.quota - io.pos.y, -float(dati["duello"]["sotto_m"]), float(dati["duello"]["sotto_m"]))
+	var sotto: float = float(dati["duello"]["sotto_m"]) * (float(dati["duello"]["riporta_giu"]) if io.pos.y > _cima else 1.0)
+	return io.pos.y + clampf(q.quota - io.pos.y, -sotto, float(dati["duello"]["sotto_m"]))
 
 
 ## dove farsi ritrovare: il primo punto davanti al muso di chi gioca, se continua a girare così, a cui si arriva in tempo. ZERO se non ce n'è
@@ -526,7 +541,7 @@ func _rovescio(b: Battaglia, a: Aereo, q: Duellante) -> String:
 	var suo: Dictionary = dati["caratteri"][carattere(a)]
 	var pesi: Dictionary = {}
 	for nome: String in dati["rovesci"]:
-		if alto >= float((dati["manovre"][nome] as Dictionary).get("quota_m", 0.0)):
+		if alto >= float((dati["manovre"][nome] as Dictionary).get("quota_m", 0.0)) and not _troppo_su(a, dati["manovre"][nome]):
 			pesi[nome] = float(suo.get(nome, 1.0)) * maxf(0.1, 1.0 - clampf((a.pos.y - q.quota) / 90.0, -1.5, 1.5) * float((dati["manovre"][nome] as Dictionary).get("alto", 0.0)))
 	return _a_sorte(q, pesi)
 
@@ -544,7 +559,7 @@ func _scegli(b: Battaglia, io: Aereo, a: Aereo, q: Duellante, secca: bool) -> St
 			continue
 		var m: Dictionary = dati["manovre"][nome]
 		if m.get("dritta", false) and _era_dritta(q) or secca and not m.get("secca", false) or _liv(a) < int(m.get("liv", 0)) or alto < float(m.get("quota_m", 0.0)) \
-				or d < float(m.get("da_m", 0.0)) or d > float(m.get("a_m", INF)):
+				or d < float(m.get("da_m", 0.0)) or d > float(m.get("a_m", INF)) or _troppo_su(a, m):
 			continue
 		var peso: float = float(m["peso"]) * float(suo.get(nome, 1.0)) * maxf(0.15, 1.0 - sopra * float(m.get("alto", 0.0)))
 		if nome == q.prima or nome == q.prima_ancora:

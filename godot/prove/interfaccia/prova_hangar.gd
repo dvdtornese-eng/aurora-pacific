@@ -238,6 +238,7 @@ func prova_cambio_rapido_senza_doppioni() -> void:
 ## Mostrare un aereo la prima volta fermava tutto per 0,6-0,75 secondi. Qui il tempo si misura sul processore, senza scheda grafica;
 ## il tetto è largo perché le macchine delle prove sono lente e fanno altro: conta il migliore di cinque.
 func prova_montare_un_aereo_non_ferma_il_gioco() -> void:
+	var tempi: Dictionary[StringName, int] = {}
 	for id: StringName in CatalogoHangar.aerei():
 		var s: SchedaMezzo = CatalogoHangar.scheda(id)
 		var scena: PackedScene = load(s.scena) as PackedScene
@@ -254,12 +255,14 @@ func prova_montare_un_aereo_non_ferma_il_gioco() -> void:
 			a.prepara(s, scena, HangarScena.MUSO)
 			meglio = minf(meglio, (Time.get_ticks_usec() - t) / 1000.0)
 		verifica(meglio < 300.0, "%s si monta in %.0f ms (tetto 300)" % [id, meglio])
+		tempi[id] = roundi(meglio)
 		# gli estremi toccano davvero i bordi dell'ingombro
 		var scatola: AABB = AABB(a.punti[0], Vector3.ZERO)
 		for q: Vector3 in a.punti:
 			scatola = scatola.expand(q)
 		vicino(scatola.position.distance_to(a.ingombro.position) + scatola.end.distance_to(a.ingombro.end), 0.0, 0.02, "%s: i punti estremi arrivano ai bordi" % id)
 		a.free()
+	nota("millisecondi per montarli: %s" % str(tempi))
 
 
 func prova_sui_telefoni_la_scena_si_ferma() -> void:
