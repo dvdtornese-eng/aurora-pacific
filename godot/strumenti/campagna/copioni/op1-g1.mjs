@@ -14,11 +14,13 @@ const chi = g => ({ ...g, piano: [
   { ...COI_NOSTRI, velocita: 80, finche: dopo('nemici', 2) },
   ...(g.ferma ? [{ ...DAL_CAPO, finche: dopo(g.ferma === 'tardi' ? 'devo_battere' : 'dischi', 2) }, { ...DAL_CAPO, entro_m: 250 }, ALI]
     : g.guarda === false ? [] : [{ ...DAL_CAPO, velocita: 110, finche: dopo('da_solo', 2) }]),
-  { ...COI_NOSTRI, velocita: 125, finche: dopo('vuole_andare', g.trattiene === 'tardi' ? 9 : 3) },
-  ...(g.trattiene ? [{ ...ALI, velocita: 75 }] : []),
-  ...(g.mitraglia ? [{ fai: 'vai', a: [400, 700, 900], velocita: 125, finche: dopo('muso_lungo', 25) }] : []),
   { ...COI_NOSTRI, velocita: 125, finche: dopo('muso_lungo', 1) },
-  ...(g.salva ? [{ fai: 'caccia', gruppi: ['quarto'], velocita: 150, finche: una(dopo('tre_salvo'), dopo('tre_perso')) }] : []),
+  ...(g.mitraglia ? [{ fai: 'vai', a: [400, 700, 900], velocita: 125, finche: dopo('altri_tre', 10) }]
+    : [{ fai: 'caccia', gruppi: ['p40a'], velocita: 125, poi_avanti: true, finche: dopo('vuole_andare', g.trattiene === 'tardi' ? 9 : 3) }]),
+  { ...COI_NOSTRI, velocita: 110, finche: dopo('vuole_andare', g.trattiene === 'tardi' ? 9 : 3) },
+  ...(g.trattiene ? [{ fai: 'vai', a: 'tre', velocita: 110, entro_m: 300 }, { ...ALI, velocita: 75 }] : []),
+  ...(g.salva ? [{ fai: 'caccia', gruppi: ['p40a'], velocita: 125, poi_avanti: true, finche: dopo('dietro_al_tre') },
+    { fai: 'caccia', gruppi: ['quarto'], velocita: 150, finche: una(dopo('tre_salvo'), dopo('tre_perso')) }] : []),
   { fai: 'caccia', gruppi: ['p40a'], velocita: 125, poi_avanti: true, finche: dopo('altri_tre', 1) },
   { ...COI_NOSTRI, quota: 5800, velocita: 125, finche: dopo('altri_tre', 1) },
   { fai: 'caccia', gruppi: ['p40b'], velocita: 125, poi_avanti: true, finche: dopo('e_finita', 4) },
