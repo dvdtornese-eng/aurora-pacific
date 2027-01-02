@@ -916,7 +916,7 @@ func _aiuta_il_rimbalzo(v: Vector3) -> Vector3:
 	var meglio: float = 60.0
 	var r: Vector3 = v
 	for n: Nave in navi:
-		if n.squadra == giocatore.squadra or not n.vivo:
+		if n.squadra == giocatore.squadra or not n.vivo or n.immersa():
 			continue
 		var li: Vector3 = n.pos + n.vel * (Compiti.piano(giocatore.pos, n.pos) / maxf(h.length(), 1.0))
 		var d: Vector3 = Vector3(li.x - giocatore.pos.x, 0.0, li.z - giocatore.pos.z)
@@ -1180,7 +1180,7 @@ func _in_aria(o: Ordigno) -> bool:
 	var prima: Vector3 = o.pos
 	o.cade(DT)
 	for n: Nave in navi:
-		if n.allagamento > 0.8 or prima.y > n.pos.y + n.alta() + 60.0:
+		if n.allagamento > 0.8 or n.immersa() or prima.y > n.pos.y + n.alta() + 60.0:
 			continue
 		# dall'alto conta la pianta della nave alla quota del ponte; di lato, a volo basso, la fiancata
 		var t: float = n.taglia(prima, o.pos)
@@ -1215,6 +1215,8 @@ func _in_aria(o: Ordigno) -> bool:
 		_rimbalzo(o, &"mare", -1)
 		return true
 	var e: Evento = _scoppio(o, &"mare" if suolo <= 0.3 else &"terra", o.scala())
+	if e.nome == &"mare":
+		schiera.sommergibili.bomba_in_acqua(self, o)
 	for x: Installazione in installazioni.values():
 		if Compiti.piano(x.pos, o.pos) <= o.arriva_a(x.raggio * o.potenza):
 			e.chi = x.id
@@ -1250,7 +1252,7 @@ func _rimbalzo(o: Ordigno, dove: StringName, chi: int) -> void:
 func _in_acqua(o: Ordigno) -> bool:
 	var corre: bool = o.corre(DT)
 	for n: Nave in navi:
-		if n.allagamento > 0.4 or not n.sulla_pianta(n.dentro(o.pos)):
+		if n.allagamento > 0.4 or n.immersa() or not n.sulla_pianta(n.dentro(o.pos)):
 			continue
 		var scoppia: bool = not o.guasto and o.corsa > Ordigno.ARMA
 		var e: Evento = evento(Evento.Tipo.SILURO_A_SEGNO, Vector3(o.pos.x, 0.0, o.pos.z), n.id, o.padrone)
@@ -1849,6 +1851,8 @@ func pianta(gruppo: StringName) -> void:
 func colpisci(nome: StringName, da: int) -> void:
 	if per_nave.has(nome):
 		var n: Nave = per_nave[nome]
+		if n.immersa():          # la salva partita prima che si immergesse finisce in mare
+			return
 		var dove: Vector3 = n.pos + n.assetto * Vector3(n.larga() * caso.tra(-0.3, 0.3), n.ponte(), n.lunga() * caso.tra(-0.35, 0.35))
 		var b: Evento = evento(Evento.Tipo.SCOPPIO_BOMBA, dove, n.id, da)
 		b.nome = &"nave"

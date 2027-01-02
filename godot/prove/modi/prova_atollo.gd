@@ -111,12 +111,12 @@ func prova_va_avanti_da_sola() -> void:
 	verifica(allarmi >= 1, "e quando un'ondata arriva suonano le sirene")
 
 
-## m fra le due navi nemiche più vicine
+## m fra le due navi di superficie nemiche più vicine (i sommergibili vanno fra le flotte avversarie: è il loro mestiere)
 func _fra_le_flotte(b: Battaglia) -> float:
 	var m: float = INF
 	for n: Nave in b.navi:
 		for x: Nave in b.navi:
-			if n.squadra < x.squadra and n.vivo and x.vivo:
+			if n.squadra < x.squadra and n.vivo and x.vivo and n.classe != &"sommergibile" and x.classe != &"sommergibile":
 				m = minf(m, Compiti.piano(n.pos, x.pos))
 	return m
 
@@ -272,7 +272,8 @@ func prova_lo_schieramento_e_quello_di_midway() -> void:
 ## «più aerei, più navi, più mezzi da sbarco, più mezzi» (Davide, 29/12): le quantità approvate. Sull'iPhone gli aerei restano quanti erano
 func prova_le_quantita_approvate() -> void:
 	var b: Battaglia = _apri(1)
-	uguale(b.navi.size(), 40, "navi")
+	uguale(b.navi.filter(func(n: Nave) -> bool: return n.classe != &"sommergibile").size(), 40, "navi di superficie")
+	uguale(b.navi.filter(func(n: Nave) -> bool: return n.classe == &"sommergibile").size(), 4, "e i sommergibili")
 	var trasporti: int = b.navi.filter(func(n: Nave) -> bool: return n.classe == &"trasporto").size()
 	verifica(trasporti >= 5, "con più trasporti (%d)" % trasporti)
 	var edifici: int = 0
@@ -290,7 +291,7 @@ func prova_le_quantita_approvate() -> void:
 	for v: Dictionary in b._dati["agenti"]:
 		if v["cosa"] == "sbarco":
 			scialuppe += int(v["quanti"])
-		elif v["cosa"] != "nave":
+		elif v["cosa"] != "nave" and v["cosa"] != "sommergibile":
 			a_terra += int(v["quanti"])
 			in_giro += int(v["quanti"]) if v["compito"] == "pattuglia" else 0
 	uguale(a_terra, 60, "mezzi a terra")
