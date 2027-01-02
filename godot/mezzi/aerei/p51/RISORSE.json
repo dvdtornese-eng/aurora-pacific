@@ -1,13 +1,6 @@
 {
  "risorse": [
   {
-   "file": "p51_interni*.glb",
-   "origine": "Sedile, mensole, pedaliera, cloche e manetta: geometria nuova scritta da strumenti/modelli/interni/interni.py",
-   "autore": "progetto Aurora Pacific",
-   "licenza": "propria",
-   "modifiche": "Fatti in Blender 5.3; i mobili di prima li toglie strumenti/modelli/via_mobili.py"
-  },
-  {
    "file": "*.glb",
    "origine": "https://sketchfab.com/3d-models/71c8215f3295450992867ce3df5ea008 «P-51D Mustang — North American»",
    "autore": "mgg8 (Sketchfab)",

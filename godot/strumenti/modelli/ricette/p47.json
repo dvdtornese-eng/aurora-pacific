@@ -347,7 +347,7 @@
   {
    "gruppo": "sportelli",
    "nota": "portello interno del vano: chiuso copre il vano dipinto",
-   "colore": "#7D848D",
+   "colore": "#7D8489",
    "ruvido": 0.6,
    "vernice": false,
    "nodo": "Portello",
@@ -374,7 +374,7 @@
   {
    "gruppo": "lembi",
    "nota": "portello della gamba: largo com'era, chiuso sporgeva davanti all'ala",
-   "colore": "#7D848D",
+   "colore": "#7D8489",
    "ruvido": 0.6,
    "nodo": "Carrello",
    "lati": "dx",
@@ -598,7 +598,7 @@
    "gruppo": "telai",
    "nota": "base del parabrezza e specchietto",
    "materiale": "Palette.*001",
-   "colore": "#494A32",
+   "colore": "#494A35",
    "ruvido": 0.6,
    "facce": [
     108,
@@ -646,7 +646,7 @@
    "gruppo": "telai",
    "nota": "archi, soglia e montanti del tettuccio",
    "materiale": "Palette.*001",
-   "colore": "#494A32",
+   "colore": "#494A35",
    "ruvido": 0.6,
    "facce": [
     60,
@@ -711,7 +711,7 @@
    "gruppo": "particolari",
    "nota": "prese ai fianchi, del colore dell'aereo",
    "materiale": "Palette.*001",
-   "colore": "#494A32",
+   "colore": "#494A35",
    "ruvido": 0.6,
    "vernice": true,
    "facce": [
@@ -815,26 +815,11 @@
   {
    "gruppo": "fusoliera",
    "nota": "fianchi accanto alla cabina: sotto il binario del tettuccio si vedeva il cielo",
-   "scatola": [
-    [
-     0,
-     0.75
-    ],
-    [
-     -0.55,
-     0.98
-    ],
-    [
-     0.15,
-     2.6
-    ]
-   ],
+   "scatola": [[0, 0.75], [-0.55, 0.98], [0.15, 2.6]],
    "colore": "#3A4230",
    "ruvido": 0.8,
    "dentro": 0.012,
-   "fino_a": [
-    "telai"
-   ],
+   "fino_a": ["telai"],
    "salto": 0.08
   },
   {
@@ -944,17 +929,17 @@
    "nero": "#1c1d1f"
   },
   "forza": 0.0,
-  "macchie": 0.015,
+  "macchie": 0.1,
   "nudo": {
    "metallo": 0.88,
    "ruvido": 0.42
   },
   "zone": [
    {
-    "colore": "#B4B7B6"
+    "colore": "#B4B7B9"
    },
    {
-    "colore": "#7D848D",
+    "colore": "#7D8489",
     "z": [
      -1.76,
      9
@@ -962,7 +947,7 @@
     "sfuma": 0.01
    },
    {
-    "colore": "#494A32",
+    "colore": "#494A35",
     "x": [
      0,
      0.72
@@ -984,7 +969,7 @@
     "onda": 0.05
    },
    {
-    "colore": "#494A32",
+    "colore": "#494A35",
     "x": [
      0.62,
      7
@@ -1001,7 +986,7 @@
     "sfuma": 0.05
    },
    {
-    "colore": "#7D848D",
+    "colore": "#7D8489",
     "z": [
      -1.76,
      9
@@ -1014,7 +999,7 @@
    },
    {
     "nota": "sotto la coda il grigio risale",
-    "colore": "#7D848D",
+    "colore": "#7D8489",
     "x": [
      0,
      0.4
@@ -1031,7 +1016,7 @@
    },
    {
     "nota": "piani di coda, deriva e timone in alluminio",
-    "colore": "#B4B7B6",
+    "colore": "#B4B7B9",
     "metallo": 1,
     "x": [
      0.35,
@@ -1048,7 +1033,7 @@
     "sfuma": 0.01
    },
    {
-    "colore": "#B4B7B6",
+    "colore": "#B4B7B9",
     "metallo": 1,
     "x": [
      0,
@@ -1065,7 +1050,7 @@
     "sfuma": 0.01
    },
    {
-    "colore": "#A6AEAE",
+    "colore": "#A6A9AB",
     "metallo": 0.4,
     "x": [
      0,
@@ -1083,7 +1068,7 @@
    },
    {
     "nota": "alette del cofano, estremità e strisce dello squadrone",
-    "colore": "#325C9C",
+    "colore": "#2F5C9C",
     "x": [
      0,
      0.8
@@ -1099,7 +1084,7 @@
     "sfuma": 0.006
    },
    {
-    "colore": "#325C9C",
+    "colore": "#2F5C9C",
     "x": [
      5.86,
      6.4
@@ -1111,7 +1096,7 @@
     "sfuma": 0.006
    },
    {
-    "colore": "#325C9C",
+    "colore": "#2F5C9C",
     "x": [
      1.25,
      1.6
@@ -1127,7 +1112,7 @@
     "sfuma": 0.006
    },
    {
-    "colore": "#325C9C",
+    "colore": "#2F5C9C",
     "x": [
      0,
      0.12
@@ -1144,7 +1129,7 @@
    },
    {
     "nota": "antiriflesso sul cofano",
-    "colore": "#494A32",
+    "colore": "#494A35",
     "su": [
      0.6,
      2
@@ -1166,7 +1151,7 @@
    },
    {
     "nota": "elica nera, punte gialle, ogiva blu",
-    "colore": "#1A191B",
+    "colore": "#17191B",
     "raggio": [
      0.01,
      2.1,
@@ -1180,7 +1165,7 @@
     "sfuma": 0.004
    },
    {
-    "colore": "#D7A520",
+    "colore": "#D9A520",
     "raggio": [
      0.01,
      2.1,
@@ -1194,7 +1179,7 @@
     "sfuma": 0.004
    },
    {
-    "colore": "#325C9C",
+    "colore": "#2F5C9C",
     "raggio": [
      0.01,
      0.2
@@ -1247,8 +1232,7 @@
       -0.75,
       1.6
      ]
-    },
-    "toni": 0.015
+    }
    },
    {
     "asse": "x",
@@ -1276,8 +1260,7 @@
       -0.7,
       1.7
      ]
-    },
-    "toni": 0.015
+    }
    },
    {
     "asse": "z",
@@ -1303,8 +1286,7 @@
       -2.85,
       6.4
      ]
-    },
-    "toni": 0.015
+    }
    },
    {
     "asse": "y",
@@ -1322,8 +1304,7 @@
       -2.8,
       6.0
      ]
-    },
-    "toni": 0.015
+    }
    },
    {
     "asse": "x",
@@ -1346,8 +1327,7 @@
       5.4,
       7.2
      ]
-    },
-    "toni": 0.015
+    }
    },
    {
     "asse": "y",
@@ -1370,8 +1350,7 @@
       5.4,
       7.4
      ]
-    },
-    "toni": 0.015
+    }
    }
   ],
   "insegne": [
@@ -1432,76 +1411,11 @@
     ],
     "misura": 1.62
    }
-  ],
-  "spazzola": 0.03,
-  "lamiere": [
-   {
-    "z": [
-     -2.62,
-     -1.76,
-     -1.46,
-     -0.75,
-     0.15,
-     2.6,
-     3.1,
-     3.6,
-     4.15,
-     4.7,
-     5.3
-    ],
-    "quanto": 0.045,
-    "dove": {
-     "x": [
-      0,
-      0.8
-     ],
-     "y": [
-      -2,
-      1.6
-     ],
-     "z": [
-      -2.92,
-      5.6
-     ]
-    },
-    "y": [
-     -0.55,
-     -0.1,
-     0.4
-    ]
-   },
-   {
-    "x": [
-     1.75,
-     2.66,
-     3.68,
-     4.9
-    ],
-    "corda": [
-     0.1,
-     0.6
-    ],
-    "quanto": 0.03,
-    "dove": {
-     "x": [
-      0.8,
-      6
-     ],
-     "y": [
-      -0.8,
-      0.1
-     ],
-     "z": [
-      -0.7,
-      1.7
-     ]
-    }
-   }
   ]
  },
  "usura": {
   "metallo": "#8E918F",
-  "scaglie": 0.3,
+  "scaglie": 0.2,
   "metallico": 0.5,
   "fumo": [
    {
@@ -1545,7 +1459,7 @@
       0.1
      ]
     },
-    "quanto": 0.11
+    "quanto": 0.22
    },
    {
     "dove": {
@@ -1566,7 +1480,7 @@
       0.1
      ]
     },
-    "quanto": 0.13
+    "quanto": 0.26
    },
    {
     "dove": {
@@ -1587,7 +1501,7 @@
       0.1
      ]
     },
-    "quanto": 0.065
+    "quanto": 0.13
    },
    {
     "dove": {
@@ -1604,7 +1518,7 @@
       0.2
      ]
     },
-    "quanto": 0.09
+    "quanto": 0.18
    },
    {
     "dove": {
@@ -1621,7 +1535,7 @@
       5.4
      ]
     },
-    "quanto": 0.055
+    "quanto": 0.11
    }
   ]
  },
@@ -1817,34 +1731,10 @@
      0.2
     ]
    ],
-   "dorso": [
-    [
-     0.31,
-     1.69,
-     3.03
-    ]
-   ],
-   "ala": [
-    [
-     3.42,
-     0.66,
-     1.38
-    ]
-   ],
-   "muso": [
-    [
-     0.0,
-     1.33,
-     -0.94
-    ]
-   ],
-   "coda": [
-    [
-     0.0,
-     2.9,
-     7.22
-    ]
-   ]
+   "dorso": [[0.31, 1.69, 3.03]],
+   "ala": [[3.42, 0.66, 1.38]],
+   "muso": [[0.0, 1.33, -0.94]],
+   "coda": [[0.0, 2.9, 7.22]]
   },
   "da_rifare": [
    "Il tettuccio è a goccia: il 318° gruppo nel giugno 1944 aveva i P-47D col dorso alto (razorback). Il modello a goccia è il più pulito che abbiamo.",
@@ -1856,50 +1746,5 @@
    "livrea": "P-47D «Miss Mary Lou», 19° squadrone, Saipan 1944: verde oliva 41 e grigio 43, cofano e piani di coda in alluminio, alette del cofano, estremità, ogiva e strisce di coda blu (http://www.modelingmadness.com/review/allies/us/kolp47.htm). Larghezza e posto delle strisce [DA VERIFICARE]"
   }
  },
- "rivesti": {
-  "ammorbidisci": {
-   "rilievo": 0.6,
-   "pezze": 1
-  }
- },
- "densita": {
-  "fusoliera": 1.4,
-  "coda": 1.1,
-  "derive": 1.4,
-  "timone": 1.4,
-  "elica": 0.6,
-  "motore": 0.45,
-  "scarichi": 0.65,
-  "telai": 0.65,
-  "cabina": 0.5,
-  "vasca": 0.5,
-  "particolari": 0.65,
-  "ruotino": 0.5,
-  "carrello": 0.5
- },
- "ritocchi_pelle": [
-  {
-   "fai": "schiarisci",
-   "nota": "la fodera della cabina sfiora il dorso e lo macchiava di nero",
-   "scatola": [
-    [
-     -0.7,
-     0.7
-    ],
-    [
-     0.2,
-     1.6
-    ],
-    [
-     0,
-     6
-    ]
-   ],
-   "verso": [
-    0,
-    1,
-    0
-   ]
-  }
- ]
+ "rivesti": {"centine": 0.62, "corde": [0.14, 0.34, 0.58, 0.76], "tela": [], "togli_scaglie": false, "tono": 0.8, "giunto": 0.55, "sole": 0.25, "sporco": 0.35, "consumo": 0.0, "mezza": 0.72, "alta": 1.15, "coda_z": 4.6, "asse": [[-3.1, -0.1], [0, 0.0], [2.9, 0.15], [4.9, 0.12], [7.3, 0.2]], "ordinate": 0.72, "correnti": 10, "non_vernice": ["#2F5C9C", "#17191B", "#D9A520"], "metallo_nudo": 0.8, "fumo": [{"da": [0.6, -0.62, -1.1], "lungo": 1.8, "largo": 0.14, "spesso": 0.2, "forza": 0.45}, {"da": [0.0, -0.8, 4.55], "lungo": 1.6, "largo": 0.2, "spesso": 0.3, "forza": 0.6}]}
 }

@@ -104,8 +104,6 @@ static func _mezzo(t: PackedStringArray, s: SchedaMezzo, livrea: String, profilo
 	# nel browser chi chiede i pacchetti di una missione non passa un profilo: a una nave ricavata serve anche quello della sua base
 	if profilo == null and s.grezza.has("veste"):
 		immagini = [Vestito.base_immagini(s, "vernice") + "_colore.webp"]
-	if profilo == null and s.grezza.has("interni"):
-		immagini.append(Vestito.base_immagini(s, "interni") + "_colore.webp")
 	for via: String in [s.scena] + immagini:
 		if not via in t:
 			t.append(via)
