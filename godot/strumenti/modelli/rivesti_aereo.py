@@ -429,8 +429,6 @@ def ammorbidisci(q, m, col, ruv, met, nor):
         g = col.max(-1)
         d = np.abs(col / np.maximum(g, 1e-4)[..., None] - k / k.max()).max(-1)
         qui = m & (d < .12) & (g > k.max() * .4) & (g < k.max() * 2.2)
-        if not qui.any():      # una tinta della ricetta che su questa livrea non c'è
-            continue
         vale = np.clip(1.5 - np.abs(np.log(np.maximum(g, 1e-4) / np.median(g[qui]))) / .3, 0, 1) * np.clip((.12 - d) / .04, 0, 1)      # il fumo e le linee restano, senza un taglio netto
         for a in (g, ruv, met):
             medio = np.median(a[qui])
@@ -440,13 +438,7 @@ def ammorbidisci(q, m, col, ruv, met, nor):
                 col = np.where(qui[..., None], col * r[..., None], col)
             else:
                 a[qui] = (a * r)[qui]
-    nor = smussa(nor, m, q['rilievo'], 14, q.get('chiodi'))
-    if 'resto' in q:      # carrello, motore, tettuccio: quanto resta delle loro pieghe, che nell'originale sono più marcate che negli altri aerei
-        n = nor * 2 - 1
-        n[~m, :2] *= q['resto']
-        n[~m, 2] = np.sqrt(np.clip(1 - (n[~m, :2] ** 2).sum(-1), .01, 1))
-        nor = n * .5 + .5
-    return np.clip(col, 0, 1), ruv, met, nor
+    return np.clip(col, 0, 1), ruv, met, smussa(nor, m, q['rilievo'], 14, q.get('chiodi'))
 
 
 def rivesti(nome, da=None, fuori=None, lato=None, solo_livrea=None):

@@ -354,7 +354,7 @@
    "gruppo": "eliche",
    "nodo": "Elica",
    "lati": "2",
-   "colore": "#1A2222",
+   "colore": "#1C1D1E",
    "ruvido": 0.5,
    "vernice": true,
    "facce": [
@@ -380,7 +380,7 @@
    "gruppo": "eliche",
    "nodo": "Elica",
    "lati": "2",
-   "colore": "#1A2222",
+   "colore": "#1C1D1E",
    "ruvido": 0.5,
    "vernice": true,
    "facce": [
@@ -1151,8 +1151,477 @@
  "texture": 4096,
  "ruvido": 0.66,
  "normali_esatte": true,
- "livrea": {"nota": "Esercito USA, Midway, 4 giugno 1942: verde oliva sopra, grigio neutro sotto, sei stelle senza punto rosso e senza barre, U.S. ARMY sotto le ali, matricola gialla", "classi": {"oliva": "#4c4a37", "grigio": "#7f8488"}, "forza": 0.0, "macchie": 0.015, "zone": [{"colore": "#4C4A3B"}, {"colore": "#7C848D", "su": [-2, -0.4], "sfuma_su": 0.16, "onda": 0.03}, {"nota": "fianchi bassi della fusoliera", "colore": "#7C848D", "x": [0, 1.3], "y": [-2, -0.52], "sfuma": 0.1, "onda": 0.08}, {"nota": "fianchi bassi delle gondole", "colore": "#7C848D", "x": [2.5, 4.2], "y": [-2, -0.34], "z": [-3.3, 3.3], "sfuma": 0.08, "onda": 0.06}, {"nota": "eliche nere, mozzi di metallo, punte gialle", "colore": "#1A2222", "raggio": [0.26, 2.2, 3.34, 0], "z": [-3.8, -3.05], "sfuma": 0.004}, {"colore": "#7C7C85", "raggio": [0.26, 0.3, 3.34, 0], "z": [-3.8, -3.05], "sfuma": 0.004}, {"colore": "#C69D32", "raggio": [0.26, 2.2, 3.34, 1.95], "z": [-3.6, -3.2], "sfuma": 0.004}, {"nota": "antiriflesso davanti alla cabina", "colore": "#33342A", "su": [0.55, 2], "sfuma_su": 0.08, "x": [-0.5, 0.5], "y": [0.3, 1.1], "z": [-6.0, -4.9], "sfuma": 0.02}], "corda": [{"x": [1.0, 4.2, 9.23], "davanti": [-1.345, -0.92, -0.15], "dietro": [2.63, 2.28, 1.64]}], "linee": [{"asse": "corda", "linee": [0.13, 0.36, 0.56], "dove": {"x": [1.0, 9.5], "y": [-0.1, 0.75], "z": [-1.5, 2.7]}, "toni": 0.015}, {"asse": "x", "linee": [1.6, 2.4, 4.4, 5.2, 6.0, 6.8, 7.6, 8.4, 9.1], "dove": {"x": [1.2, 9.7], "y": [-0.1, 0.75], "z": [-1.4, 2.4]}, "toni": 0.015}, {"asse": "z", "linee": [-5.8, -4.9, -3.2, -2.2, -1.1, 0.2, 1.5, 2.7, 3.8, 5.2, 6.4, 7.8, 9.0], "dove": {"x": [0, 1.25], "z": [-7, 9.5]}, "toni": 0.015}, {"asse": "y", "linee": [-0.6, 0.0, 0.55], "dove": {"x": [0.2, 1.25], "z": [-5.8, 8.9]}, "toni": 0.015}, {"asse": "z", "linee": [-1.9, -0.9, 0.4, 1.6], "dove": {"x": [2.5, 4.2], "y": [-0.9, 1.1], "z": [-2.0, 3]}, "toni": 0.015}, {"asse": "x", "linee": [0.9, 1.7, 2.5, 3.3], "dove": {"x": [0.3, 4.3], "y": [0.6, 1.4], "z": [7.0, 9.5]}, "toni": 0.015}, {"asse": "y", "linee": [1.4, 1.9, 2.4, 2.9], "dove": {"x": [0, 0.2], "y": [1.2, 3.5], "z": [6.2, 9.4]}, "toni": 0.015}], "insegne": [{"forma": "stella", "lato": "sopra", "centro": [7.5, 0.5], "misura": 1.45, "specchio": true}, {"forma": "stella", "lato": "sotto", "centro": [7.5, 0.5], "misura": 1.45, "specchio": true}, {"forma": "stella", "lato": "fianchi", "centro": [7.1, -0.03], "misura": 0.95}, {"forma": "testo", "testo": "U.S.", "colore": "#1F2226", "lato": "sotto", "centro": [5.5, 0.55], "misura": 1.0, "solo": {"x": [4.3, 6.7]}}, {"forma": "testo", "testo": "ARMY", "colore": "#1F2226", "lato": "sotto", "centro": [-5.5, 0.55], "misura": 1.7}, {"forma": "testo", "testo": "01391", "colore": "#C69D32", "lato": "fianchi", "centro": [5.55, 0.2], "misura": 0.85}], "spazzola": 0.03, "lamiere": [{"z": [-5.8, -4.9, -3.2, -2.2, -1.1, 0.2, 1.5, 2.7, 3.8, 5.2, 6.4, 7.8, 9.0], "quanto": 0.045, "dove": {"x": [0, 1.3], "y": [-2, 1.6], "z": [-6.1, 9.3]}, "y": [-0.6, 0.0, 0.55]}, {"x": [2.4, 5.2, 6.8, 8.4], "corda": [0.13, 0.56], "quanto": 0.03, "dove": {"x": [1.2, 9.7], "y": [-0.1, 0.75], "z": [-1.4, 2.4]}}]},
- "usura": {"metallo": "#9A9C9B", "scaglie": 0.3, "metallico": 0.5, "fumo": [{"da": [4.0, 0.1, -1.7], "lungo": 2.6, "largo": 0.2, "forza": 0.5}], "consumo": [{"dove": {"su": [-0.2, 2], "x": [1.0, 9.6], "z": [-1.6, -0.4], "y": [-0.1, 0.8]}, "quanto": 0.09}, {"dove": {"su": [0.3, 2], "x": [1.0, 2.6], "z": [-1.2, 2.6], "y": [-0.1, 0.8]}, "quanto": 0.11}, {"dove": {"x": [0, 1.3], "y": [-0.6, 1.2], "z": [-7, -2]}, "quanto": 0.07}, {"dove": {"x": [2.4, 4.2], "y": [-0.9, 1.1], "z": [-3.3, 0]}, "quanto": 0.09}]},
+ "livrea": {
+  "nota": "Esercito USA, Midway, 4 giugno 1942: verde oliva sopra, grigio neutro sotto, sei stelle senza punto rosso e senza barre, U.S. ARMY sotto le ali, matricola gialla",
+  "classi": {
+   "oliva": "#4c4a37",
+   "grigio": "#7f8488"
+  },
+  "forza": 0.0,
+  "macchie": 0.15,
+  "zone": [
+   {
+    "colore": "#4C4A37"
+   },
+   {
+    "colore": "#7F8488",
+    "su": [
+     -2,
+     -0.4
+    ],
+    "sfuma_su": 0.16,
+    "onda": 0.03
+   },
+   {
+    "nota": "fianchi bassi della fusoliera",
+    "colore": "#7F8488",
+    "x": [
+     0,
+     1.3
+    ],
+    "y": [
+     -2,
+     -0.52
+    ],
+    "sfuma": 0.1,
+    "onda": 0.08
+   },
+   {
+    "nota": "fianchi bassi delle gondole",
+    "colore": "#7F8488",
+    "x": [
+     2.5,
+     4.2
+    ],
+    "y": [
+     -2,
+     -0.34
+    ],
+    "z": [
+     -3.3,
+     3.3
+    ],
+    "sfuma": 0.08,
+    "onda": 0.06
+   },
+   {
+    "nota": "eliche nere, mozzi di metallo, punte gialle",
+    "colore": "#1C1D1E",
+    "raggio": [
+     0.26,
+     2.2,
+     3.34,
+     0
+    ],
+    "z": [
+     -3.8,
+     -3.05
+    ],
+    "sfuma": 0.004
+   },
+   {
+    "colore": "#7C7F80",
+    "raggio": [
+     0.26,
+     0.3,
+     3.34,
+     0
+    ],
+    "z": [
+     -3.8,
+     -3.05
+    ],
+    "sfuma": 0.004
+   },
+   {
+    "colore": "#C9A02E",
+    "raggio": [
+     0.26,
+     2.2,
+     3.34,
+     1.95
+    ],
+    "z": [
+     -3.6,
+     -3.2
+    ],
+    "sfuma": 0.004
+   },
+   {
+    "nota": "antiriflesso davanti alla cabina",
+    "colore": "#33342A",
+    "su": [
+     0.55,
+     2
+    ],
+    "sfuma_su": 0.08,
+    "x": [
+     -0.5,
+     0.5
+    ],
+    "y": [
+     0.3,
+     1.1
+    ],
+    "z": [
+     -6.0,
+     -4.9
+    ],
+    "sfuma": 0.02
+   }
+  ],
+  "corda": [
+   {
+    "x": [
+     1.0,
+     4.2,
+     9.23
+    ],
+    "davanti": [
+     -1.345,
+     -0.92,
+     -0.15
+    ],
+    "dietro": [
+     2.63,
+     2.28,
+     1.64
+    ]
+   }
+  ],
+  "linee": [
+   {
+    "asse": "corda",
+    "linee": [
+     0.13,
+     0.36,
+     0.56
+    ],
+    "dove": {
+     "x": [
+      1.0,
+      9.5
+     ],
+     "y": [
+      -0.1,
+      0.75
+     ],
+     "z": [
+      -1.5,
+      2.7
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     1.6,
+     2.4,
+     4.4,
+     5.2,
+     6.0,
+     6.8,
+     7.6,
+     8.4,
+     9.1
+    ],
+    "dove": {
+     "x": [
+      1.2,
+      9.7
+     ],
+     "y": [
+      -0.1,
+      0.75
+     ],
+     "z": [
+      -1.4,
+      2.4
+     ]
+    }
+   },
+   {
+    "asse": "z",
+    "linee": [
+     -5.8,
+     -4.9,
+     -3.2,
+     -2.2,
+     -1.1,
+     0.2,
+     1.5,
+     2.7,
+     3.8,
+     5.2,
+     6.4,
+     7.8,
+     9.0
+    ],
+    "dove": {
+     "x": [
+      0,
+      1.25
+     ],
+     "z": [
+      -7,
+      9.5
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     -0.6,
+     0.0,
+     0.55
+    ],
+    "dove": {
+     "x": [
+      0.2,
+      1.25
+     ],
+     "z": [
+      -5.8,
+      8.9
+     ]
+    }
+   },
+   {
+    "asse": "z",
+    "linee": [
+     -1.9,
+     -0.9,
+     0.4,
+     1.6
+    ],
+    "dove": {
+     "x": [
+      2.5,
+      4.2
+     ],
+     "y": [
+      -0.9,
+      1.1
+     ],
+     "z": [
+      -2.0,
+      3
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     0.9,
+     1.7,
+     2.5,
+     3.3
+    ],
+    "dove": {
+     "x": [
+      0.3,
+      4.3
+     ],
+     "y": [
+      0.6,
+      1.4
+     ],
+     "z": [
+      7.0,
+      9.5
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     1.4,
+     1.9,
+     2.4,
+     2.9
+    ],
+    "dove": {
+     "x": [
+      0,
+      0.2
+     ],
+     "y": [
+      1.2,
+      3.5
+     ],
+     "z": [
+      6.2,
+      9.4
+     ]
+    }
+   }
+  ],
+  "insegne": [
+   {
+    "forma": "stella",
+    "lato": "sopra",
+    "centro": [
+     7.5,
+     0.5
+    ],
+    "misura": 1.45,
+    "specchio": true
+   },
+   {
+    "forma": "stella",
+    "lato": "sotto",
+    "centro": [
+     7.5,
+     0.5
+    ],
+    "misura": 1.45,
+    "specchio": true
+   },
+   {
+    "forma": "stella",
+    "lato": "fianchi",
+    "centro": [
+     7.1,
+     -0.03
+    ],
+    "misura": 0.95
+   },
+   {
+    "forma": "testo",
+    "testo": "U.S.",
+    "colore": "#1F2226",
+    "lato": "sotto",
+    "centro": [
+     5.5,
+     0.55
+    ],
+    "misura": 1.0,
+    "solo": {
+     "x": [
+      4.3,
+      6.7
+     ]
+    }
+   },
+   {
+    "forma": "testo",
+    "testo": "ARMY",
+    "colore": "#1F2226",
+    "lato": "sotto",
+    "centro": [
+     -5.5,
+     0.55
+    ],
+    "misura": 1.7
+   },
+   {
+    "forma": "testo",
+    "testo": "01391",
+    "colore": "#C9A02E",
+    "lato": "fianchi",
+    "centro": [
+     5.55,
+     0.2
+    ],
+    "misura": 0.85
+   }
+  ]
+ },
+ "usura": {
+  "metallo": "#9A9C9B",
+  "scaglie": 0.4,
+  "metallico": 0.5,
+  "fumo": [
+   {
+    "da": [
+     4.0,
+     0.1,
+     -1.7
+    ],
+    "lungo": 2.6,
+    "largo": 0.2,
+    "forza": 0.5
+   }
+  ],
+  "consumo": [
+   {
+    "dove": {
+     "su": [
+      -0.2,
+      2
+     ],
+     "x": [
+      1.0,
+      9.6
+     ],
+     "z": [
+      -1.6,
+      -0.4
+     ],
+     "y": [
+      -0.1,
+      0.8
+     ]
+    },
+    "quanto": 0.18
+   },
+   {
+    "dove": {
+     "su": [
+      0.3,
+      2
+     ],
+     "x": [
+      1.0,
+      2.6
+     ],
+     "z": [
+      -1.2,
+      2.6
+     ],
+     "y": [
+      -0.1,
+      0.8
+     ]
+    },
+    "quanto": 0.22
+   },
+   {
+    "dove": {
+     "x": [
+      0,
+      1.3
+     ],
+     "y": [
+      -0.6,
+      1.2
+     ],
+     "z": [
+      -7,
+      -2
+     ]
+    },
+    "quanto": 0.14
+   },
+   {
+    "dove": {
+     "x": [
+      2.4,
+      4.2
+     ],
+     "y": [
+      -0.9,
+      1.1
+     ],
+     "z": [
+      -3.3,
+      0
+     ]
+    },
+    "quanto": 0.18
+   }
+  ]
+ },
  "risorse": [
   {
    "file": "*.glb",
@@ -1274,7 +1743,6 @@
      9.1
     ]
    ],
-   "equipaggio": [[0.3, 0.885, -4.12]],
    "occhi": [
     [
      -0.3,
@@ -1489,8 +1957,6 @@
   "raggio": 1.9,
   "minimo": 0.6
  },
- "ritocchi_pelle": [{"fai": "tondo", "nodi": ["Elica"], "scatola": [[-0.27, 0.27], [-0.27, 0.27], [-0.35, 0.2]], "livelli": 3},
-  {"scatola": [[-0.75, 0.75], [-0.3, 1.05], [-5.95, -5.75]], "verso": [0, 0, 1], "fai": "vernicia", "colore": "#3c4434", "ruvido": 0.85, "rilievo": false, "nodi": ["Corpo"]}],
- "rivesti": {"ammorbidisci": {"rilievo": 0.6, "pezze": 1}},
- "densita": {"Timone": 1.4, "fusoliera": 1.4, "coda": 1.1, "derive": 1.4, "eliche": 0.6, "motori": 0.45, "particolari": 0.65, "carrello": 0.5, "cabina": 0.5}
+ "ritocchi_pelle": [{"fai": "tondo", "nodi": ["Elica"], "scatola": [[-0.27, 0.27], [-0.27, 0.27], [-0.35, 0.2]], "livelli": 3}],
+ "rivesti": {"centine": 0.95, "corde": [0.14, 0.34, 0.58, 0.76], "tela": ["Alettone", "Equilibratore", "Timone"], "togli_scaglie": true, "tono": 0.55, "giunto": 0.55, "sole": 0.6, "sporco": 0.6, "consumo": 0.45, "mezza": 1.22, "alta": 1.45, "coda_z": 6.6, "asse": [[-7.7, 0.0], [-5, -0.1], [-1.2, -0.15], [2.8, -0.2], [4.8, -0.15], [10, 0.1]], "ordinate": 1.0, "correnti": 12, "gondole": [{"x": 3.34, "y": 0.1, "raggio": 1.05, "z": [-3.6, 2.6]}], "non_vernice": ["#1C1D1E", "#C9A02E"], "fumo": [{"da": [4.0, 0.1, -1.7], "lungo": 2.8, "largo": 0.22, "spesso": 0.5, "forza": 0.55}], "passi": [{"x": [1.05, 2.1], "z": [-1.5, 1.2], "quanto": 0.1}]}
 }

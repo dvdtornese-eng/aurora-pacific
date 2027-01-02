@@ -149,7 +149,7 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 36871,
+  "vicino": 39893,
   "lontano": 2423
  },
  "texture_px": 4096,
@@ -179,6 +179,5 @@
  ],
  "torrette_occhi": [
   null
- ],
- "interni": "usa"
+ ]
 }

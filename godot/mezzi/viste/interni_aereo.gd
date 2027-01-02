@@ -16,9 +16,9 @@ var _manetta: Node3D
 var _scheda: SchedaMezzo
 
 
-## null se l'aereo non li ha, o se le loro immagini non sono ancora arrivate: nel browser menu e primo hangar si aprono con la partenza sola
+## null se l'aereo non li ha
 static func di(scheda: SchedaMezzo, profilo: ProfiloGrafico, in_mostra: bool = false) -> InterniAereo:
-	if scheda == null or not scheda.grezza.has("interni") or not ResourceLoader.exists(Vestito.base_immagini(scheda, "interni") + "_colore.webp"):
+	if scheda == null or not scheda.grezza.has("interni"):
 		return null
 	var n: InterniAereo = InterniAereo.new()
 	n.name = "Interni"

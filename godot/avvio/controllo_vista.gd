@@ -76,20 +76,14 @@ static func misure(s: ScenaVolo, b: Battaglia) -> Dictionary:
 		var a: Aereo = va.mezzo as Aereo if va != null else null
 		if a != null and a.vivo and not a.a_terra and a.secondi_carrello > 0.0 and a.pos.y > RUOTE_DENTRO_SOPRA_M and va._carrello > 0.05:
 			ruote.append("%s a %d m" % [a.tipo, roundi(a.pos.y)])
-	var vicine: float = navi_vicine(b)
-	return {"ruote_fuori": ruote, "navi_m": roundi(vicine) if vicine < INF else -1}
-
-
-## m fra le due navi a galla più vicine, INF se non ce ne sono due. Un sommergibile immerso passa sotto le altre: non conta
-static func navi_vicine(b: Battaglia) -> float:
 	var vicine: float = INF
 	for i: int in b.navi.size():
 		for j: int in range(i + 1, b.navi.size()):
 			var x: Nave = b.navi[i]
 			var y: Nave = b.navi[j]
-			if x.vivo and y.vivo and not x.immersa() and not y.immersa():
+			if x.vivo and y.vivo:
 				vicine = minf(vicine, Vector2(x.pos.x - y.pos.x, x.pos.z - y.pos.z).length())
-	return vicine
+	return {"ruote_fuori": ruote, "navi_m": roundi(vicine) if vicine < INF else -1}
 
 
 static func _nemico_vicino(b: Battaglia) -> Aereo:

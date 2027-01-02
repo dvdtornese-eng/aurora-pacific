@@ -11,7 +11,6 @@ const GONNA_ALTA := 20000.0
 const ALTEZZA_BOX := 24.0
 ## a pieno carico il galleggiante di un idrovolante sta un po' più giù dello zero del modello
 const PESCA_IDRO := 0.12
-const SOTTO_M := 4.0                                 ## m: a questa profondità il ponte di un sommergibile è coperto, e la scia dello scafo è finita
 const SHADER := preload("res://oceano/mare.gdshader")
 const TRAMA_SCHIUMA: String = "res://oceano/dati/schiuma.png"   # si carica col mare: nel browser arriva dopo il menu
 
@@ -192,7 +191,7 @@ func evento(e: Evento) -> void:
 	match e.tipo:
 		Evento.Tipo.COLPO_MARE: impatto(e.pos, clampf(3.4 * pow(maxf(e.forza, 1.0) / 12.7, 0.6), 2.8, 16.0))
 		Evento.Tipo.SCOPPIO_BOMBA:
-			if (e.nome == &"mare" or e.nome == &"profondita") and e.forza > 0.0:      # forza 0: non è scoppiata (un siluro a fine corsa non fa niente)
+			if e.nome == &"mare" and e.forza > 0.0:      # forza 0: non è scoppiata (un siluro a fine corsa non fa niente)
 				impatto(e.pos, 27.0 * clampf(e.forza, 0.35, 2.2))
 		Evento.Tipo.SILURO_A_SEGNO:
 			var fuori: Vector3 = e.pos + Vector3(e.verso.x, 0.0, e.verso.z).normalized() * 3.0      # dalla parte di chi l'ha lanciato
@@ -374,13 +373,13 @@ func _aggiorna_scafi() -> void:
 	if _scena != null:
 		for v: VistaMezzo in _scena.viste.values():
 			var nave := v.mezzo as Nave
-			if nave != null and nave.allagamento < 0.9 and nave.quota_m < SOTTO_M:      # un sommergibile sotto non fa scia
+			if nave != null and nave.allagamento < 0.9:
 				var m: Vector3 = v.misure()
 				if nave.classe == &"idrovolante" and not nave.affonda:      # dieci metri di galleggiante: segue le onde che si vedono, se no ci vola sopra
 					var qui: Vector3 = Mondo.in_simulazione(v.global_position)
 					m.x *= 0.12                                                    # nell'acqua c'è il galleggiante, non l'apertura alare
 					_galleggia({"nodo": v, "lungo": m.z, "largo": m.x, "quota": -PESCA_IDRO}, Vector2(qui.x, qui.z), _prua(v))
-				_segna(tutti, v, Mondo.in_simulazione(v.global_position), _prua(v), Vector3(m.z, m.x, Vector2(nave.vel.x, nave.vel.z).length() * (1.0 - nave.quota_m / SOTTO_M)))
+				_segna(tutti, v, Mondo.in_simulazione(v.global_position), _prua(v), Vector3(m.z, m.x, Vector2(nave.vel.x, nave.vel.z).length()))
 	# le rotte di navi sparite si buttano
 	if _rotte.size() > tutti.size():
 		var vive: Array = tutti.map(func(t: Dictionary) -> int: return t["id"])

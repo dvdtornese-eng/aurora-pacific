@@ -204,7 +204,7 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 59481,
+  "vicino": 59737,
   "lontano": 2745
  },
  "texture_px": 4096,
@@ -224,6 +224,5 @@
    "id": "vf17-1",
    "nome": "VF-17 «Jolly Rogers», numero 1 del comandante Blackburn, Isole Salomone 1943-44"
   }
- ],
- "interni": "usa"
+ ]
 }
