@@ -1,2 +1,3 @@
 29/12: duello ravvicinato in campagna (regole 65)
 29/12: giocabilità nuova in tutte le 80 (regole 67)
+02/01: motore comune in campagna (a54dfc15, regole 92), misura di partenza
