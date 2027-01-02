@@ -200,3 +200,23 @@ func prova_op8_s2_chi_sbaglia_le_bombe_non_perde() -> void:
 		b.passo_n += 1
 	verifica(b.storia.scattati.has(&"vado_io"), "op8-s2: il Quattro si offre")
 	verifica(b.storia.scattati.has(&"tagliata"), "op8-s2: e la pista è spezzata lo stesso")
+
+
+## op8-s1: gli aerosiluranti cadono vicino al campo. Dopo di loro non c'è più nessuno fino a terra, e col pollice da 8 km erano
+## 99 s di solo volo. La strada si misura qui: il pilota di prova atterra più largo di chi gioca, il suo tempo non dice niente
+func prova_op8_s1_il_campo_e_vicino_quando_finisce_la_caccia() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op8-s1").duplicate(true), 1)
+	var chi: PilotaFinto = PilotaMissione.per(&"op8-s1", 1)
+	chi.bravura = 0.5
+	var primo: float = INF
+	while not b.finita and not b.storia.scattati.has(&"finita_j") and b.secondi() < 400.0:
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+		var nemici: Array = (b.aerei as Array) + (b.navi as Array)
+		if nemici.any(func(x: Mezzo) -> bool: return x.vivo and x.squadra != b.giocatore.squadra and x.pos.distance_to(b.giocatore.pos) <= 2500.0):
+			primo = minf(primo, b.secondi())
+	verifica(primo <= 60.0, "op8-s1: il primo nemico entro un minuto (a %.0f s)" % primo)
+	var lontano: float = b.giocatore.pos.distance_to(Vector3(-1270, 115, 514))
+	verifica(b.storia.scattati.has(&"finita_j") and lontano < 7000.0, "op8-s1: finita la caccia il campo è vicino (a %.0f m)" % lontano)
