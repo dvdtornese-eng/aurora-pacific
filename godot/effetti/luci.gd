@@ -27,6 +27,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	for l: Lampo in _lampi:
 		l.luce.queue_free()
 	_lampi.clear()
+	Bagliori.quante = clampi(p.luci_lampo_max * 2, 0, 2 if Schermo.e_telefono() else Bagliori.POSTI)
 	for i: int in p.luci_lampo_max:
 		var l := Lampo.new()
 		l.luce = OmniLight3D.new()
@@ -47,7 +48,10 @@ func accendi(pos: Vector3, colore: Color, forza: float, raggio: float, secondi: 
 		if ora < meno:
 			meno = ora
 			scelto = l
-	if scelto == null or (_addosso(pos, raggio) and not _ci_sta()):
+	if _addosso(pos, raggio) and not _ci_sta():
+		return
+	Bagliori.lampo(pos, raggio, clampf(forza / 7.0, 0.5, 1.6), secondi, vel)      # anche dove le luci vere non ci sono o sono finite
+	if scelto == null:
 		return
 	scelto.pos = pos
 	scelto.vel = vel
@@ -56,6 +60,23 @@ func accendi(pos: Vector3, colore: Color, forza: float, raggio: float, secondi: 
 	scelto.forza = forza
 	scelto.luce.light_color = colore
 	scelto.luce.omni_range = raggio
+
+
+## il bagliore di un incendio: fioco e breve, prende solo una luce che non sta facendo niente e non conta fra i lampi grandi
+func tremola(pos: Vector3, colore: Color, forza: float, raggio: float, secondi: float, vel: Vector3 = Vector3.ZERO) -> void:
+	Bagliori.fuoco(pos, raggio * 1.6, 1.0, vel)
+	if not vere:
+		return
+	for l: Lampo in _lampi:
+		if _forza(l) <= 0.0:
+			l.pos = pos
+			l.vel = vel
+			l.nato = Mondo.tempo
+			l.durata = secondi
+			l.forza = forza
+			l.luce.light_color = colore
+			l.luce.omni_range = raggio
+			return
 
 
 func _addosso(pos: Vector3, raggio: float) -> bool:
@@ -78,6 +99,7 @@ func accesi_ora() -> int:
 
 func svuota() -> void:
 	_grandi.clear()
+	Bagliori.svuota()
 	for l: Lampo in _lampi:
 		l.forza = 0.0
 		l.luce.visible = false

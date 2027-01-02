@@ -44,7 +44,7 @@ static var _tutto: bool = OS.get_cmdline_user_args().has("--prepara=tutto")
 ## nel menu anche battaglia, piloti ed effetti, metà di tutto il codice, e prima della barra si aspettava il doppio (22/12). Perciò effetti e
 ## ricette qui si chiamano per percorso, e nel browser questi si leggono a menu aperto, uno ogni pochi fotogrammi (leggi_il_volo). L'ordine
 ## conta: prima chi non ha bisogno degli altri, così nessuno si sente. Il resto (nucleo/battaglia.gd) arriva con la prima missione.
-const BATTAGLIA: PackedStringArray = ["effetti/scoppi/ricette.gd", "effetti/armi_viste.gd", "effetti/sedici_bit.gd", "effetti/scoppi/scoppi.gd", "effetti/traccianti/traccianti.gd",
+const BATTAGLIA: PackedStringArray = ["effetti/scoppi/ricette.gd", "effetti/armi_viste.gd", "effetti/sedici_bit.gd", "effetti/bagliori.gd", "effetti/scoppi/scoppi.gd", "effetti/traccianti/traccianti.gd",
 	"effetti/nastri/nastri.gd", "effetti/sul_modello.gd", "effetti/notte/luci_notte.gd", "effetti/aerei.gd", "effetti/luci.gd",
 	"effetti/chiazze/chiazze.gd", "effetti/scie/scie_mare.gd", "effetti/navi.gd", "effetti/colonne/colonne.gd", "nucleo/ia/formazione.gd",
 	"nucleo/ia/squadriglia.gd"]

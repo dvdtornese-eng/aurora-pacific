@@ -204,7 +204,7 @@
   {
    "gruppo": "elica",
    "nodo": "Elica",
-   "colore": "#4A3024",
+   "colore": "#4A3222",
    "ruvido": 0.5,
    "vernice": true,
    "facce": [
@@ -230,7 +230,7 @@
    "gruppo": "elica",
    "nodo": "Elica",
    "nota": "ogiva",
-   "colore": "#343E33",
+   "colore": "#344333",
    "ruvido": 0.5,
    "vernice": true,
    "facce": [
@@ -517,7 +517,7 @@
    "gruppo": "scarichi",
    "nota": "condotto lungo sopra gli scarichi, del colore dell'aereo",
    "materiale": "Palette.*001",
-   "colore": "#343E33",
+   "colore": "#344333",
    "ruvido": 0.6,
    "facce": [
     64,
@@ -564,7 +564,7 @@
    "gruppo": "telai",
    "nota": "montanti del tettuccio",
    "materiale": "Palette.*001",
-   "colore": "#343E33",
+   "colore": "#344333",
    "ruvido": 0.6,
    "facce": [
     224,
@@ -589,7 +589,7 @@
    "gruppo": "telai",
    "nota": "asta dell'antenna e regoli del parabrezza",
    "materiale": "Palette.*001",
-   "colore": "#343E33",
+   "colore": "#344333",
    "ruvido": 0.6,
    "facce": [
     40,
@@ -927,454 +927,8 @@
  "texture": 4096,
  "ruvido": 0.6,
  "normali_esatte": true,
- "livrea": {
-  "nota": "Gruppo 601, Mar delle Filippine, giugno 1944: verde scuro della marina sopra, grigio sotto, bordo d'entrata giallo, coccarde col bordo bianco",
-  "classi": {
-   "verde": "#343e33",
-   "grigio": "#8f958b"
-  },
-  "forza": 0.0,
-  "macchie": 0.15,
-  "zone": [
-   {
-    "colore": "#8F958B"
-   },
-   {
-    "colore": "#343E33",
-    "su": [
-     -0.45,
-     2
-    ],
-    "sfuma_su": 0.12,
-    "y": [
-     -0.36,
-     9
-    ],
-    "sfuma": 0.05,
-    "onda": 0.05
-   },
-   {
-    "colore": "#8F958B",
-    "su": [
-     -2,
-     -0.45
-    ],
-    "sfuma_su": 0.12
-   },
-   {
-    "nota": "deriva e timone verdi fino in fondo",
-    "colore": "#343E33",
-    "x": [
-     -0.1,
-     0.1
-    ],
-    "y": [
-     0.05,
-     2
-    ],
-    "z": [
-     4.9,
-     7.0
-    ],
-    "sfuma": 0.04
-   },
-   {
-    "nota": "raccordi dell'ala",
-    "colore": "#343E33",
-    "su": [
-     0.25,
-     2
-    ],
-    "sfuma_su": 0.2,
-    "z": [
-     -0.7,
-     2.2
-    ],
-    "sfuma": 0.05
-   },
-   {
-    "nota": "bordo d'entrata giallo, per riconoscersi",
-    "colore": "#C08A2C",
-    "x": [
-     0.5,
-     2.9
-    ],
-    "z": [
-     -1.0,
-     -0.42
-    ],
-    "y": [
-     -0.6,
-     0.1
-    ],
-    "sfuma": 0.004
-   },
-   {
-    "nota": "antiriflesso davanti al parabrezza",
-    "colore": "#1F2226",
-    "su": [
-     0.6,
-     2
-    ],
-    "sfuma_su": 0.08,
-    "x": [
-     -0.24,
-     0.24
-    ],
-    "y": [
-     0.3,
-     0.95
-    ],
-    "z": [
-     -2.75,
-     -0.3
-    ],
-    "sfuma": 0.01
-   },
-   {
-    "nota": "elica marrone, punte gialle",
-    "colore": "#4A3024",
-    "raggio": [
-     0.12,
-     1.75,
-     0,
-     0.3
-    ],
-    "z": [
-     -3.1,
-     -2.76
-    ],
-    "sfuma": 0.004
-   },
-   {
-    "colore": "#C08A2C",
-    "raggio": [
-     0.12,
-     1.75,
-     0,
-     1.48
-    ],
-    "z": [
-     -3.1,
-     -2.76
-    ],
-    "sfuma": 0.004
-   }
-  ],
-  "corda": [
-   {
-    "x": [
-     0.5,
-     5.5
-    ],
-    "davanti": [
-     -0.695,
-     -0.445
-    ],
-    "dietro": [
-     1.907,
-     1.007
-    ]
-   }
-  ],
-  "linee": [
-   {
-    "asse": "corda",
-    "linee": [
-     0.13,
-     0.36,
-     0.56
-    ],
-    "dove": {
-     "x": [
-      0.5,
-      5.5
-     ],
-     "y": [
-      -0.6,
-      0.15
-     ],
-     "z": [
-      -0.8,
-      1.9
-     ]
-    }
-   },
-   {
-    "asse": "x",
-    "linee": [
-     0.97,
-     1.55,
-     2.15,
-     2.75,
-     3.45,
-     4.1,
-     4.75,
-     5.3
-    ],
-    "dove": {
-     "x": [
-      0.6,
-      5.6
-     ],
-     "y": [
-      -0.6,
-      0.15
-     ],
-     "z": [
-      -0.7,
-      1.7
-     ]
-    }
-   },
-   {
-    "asse": "z",
-    "linee": [
-     -2.1,
-     -1.3,
-     -0.6,
-     3.4,
-     3.95,
-     4.6,
-     5.2
-    ],
-    "dove": {
-     "x": [
-      0,
-      0.5
-     ],
-     "z": [
-      -2.7,
-      5.6
-     ]
-    }
-   },
-   {
-    "asse": "y",
-    "linee": [
-     -0.35,
-     0.05,
-     0.35
-    ],
-    "dove": {
-     "x": [
-      0.1,
-      0.5
-     ],
-     "z": [
-      -2.6,
-      5.6
-     ]
-    }
-   },
-   {
-    "asse": "x",
-    "linee": [
-     0.6,
-     1.1,
-     1.6,
-     2.1
-    ],
-    "dove": {
-     "x": [
-      0.2,
-      2.6
-     ],
-     "y": [
-      0.15,
-      0.45
-     ],
-     "z": [
-      5.0,
-      6.7
-     ]
-    }
-   },
-   {
-    "asse": "y",
-    "linee": [
-     0.55,
-     0.9,
-     1.3
-    ],
-    "dove": {
-     "x": [
-      0,
-      0.11
-     ],
-     "y": [
-      0.4,
-      1.8
-     ],
-     "z": [
-      5.0,
-      6.95
-     ]
-    }
-   }
-  ],
-  "insegne": [
-   {
-    "forma": "hinomaru",
-    "nota": "vano della ruota: dipinto",
-    "lato": "sotto",
-    "centro": [
-     0.9,
-     -0.28
-    ],
-    "misura": 0.68,
-    "colore": "#1A1D18",
-    "specchio": true
-   },
-   {
-    "forma": "hinomaru",
-    "lato": "sopra",
-    "centro": [
-     4.15,
-     0.28
-    ],
-    "misura": 0.96,
-    "bordo": 0.05,
-    "specchio": true
-   },
-   {
-    "forma": "hinomaru",
-    "lato": "sotto",
-    "centro": [
-     4.15,
-     0.28
-    ],
-    "misura": 0.96,
-    "specchio": true
-   },
-   {
-    "forma": "hinomaru",
-    "lato": "fianchi",
-    "centro": [
-     3.98,
-     0.1
-    ],
-    "misura": 0.72,
-    "bordo": 0.04
-   }
-  ]
- },
- "usura": {
-  "metallo": "#8E918F",
-  "scaglie": 0.5,
-  "metallico": 0.5,
-  "fumo": [
-   {
-    "da": [
-     0.45,
-     0.0,
-     -1.1
-    ],
-    "lungo": 2.4,
-    "largo": 0.13,
-    "forza": 0.6
-   }
-  ],
-  "consumo": [
-   {
-    "dove": {
-     "su": [
-      -0.2,
-      2
-     ],
-     "x": [
-      0.5,
-      5.6
-     ],
-     "z": [
-      -0.8,
-      -0.2
-     ],
-     "y": [
-      -0.6,
-      0.15
-     ]
-    },
-    "quanto": 0.22
-   },
-   {
-    "dove": {
-     "su": [
-      0.3,
-      2
-     ],
-     "x": [
-      0.5,
-      1.8
-     ],
-     "z": [
-      -0.7,
-      1.9
-     ],
-     "y": [
-      -0.6,
-      0.1
-     ]
-    },
-    "quanto": 0.26
-   },
-   {
-    "dove": {
-     "su": [
-      0.2,
-      2
-     ],
-     "x": [
-      1.8,
-      5.6
-     ],
-     "z": [
-      -0.7,
-      1.6
-     ],
-     "y": [
-      -0.6,
-      0.2
-     ]
-    },
-    "quanto": 0.14
-   },
-   {
-    "dove": {
-     "x": [
-      0,
-      0.5
-     ],
-     "y": [
-      -0.4,
-      0.9
-     ],
-     "z": [
-      -2.8,
-      0
-     ]
-    },
-    "quanto": 0.2
-   },
-   {
-    "dove": {
-     "x": [
-      0,
-      0.5
-     ],
-     "y": [
-      -0.4,
-      0.9
-     ],
-     "z": [
-      0,
-      6
-     ]
-    },
-    "quanto": 0.13
-   }
-  ]
- },
+ "livrea": {"nota": "Gruppo 601, Mar delle Filippine, giugno 1944: verde scuro della marina sopra, grigio sotto, bordo d'entrata giallo, coccarde col bordo bianco", "classi": {"verde": "#343e33", "grigio": "#8f958b"}, "forza": 0.0, "macchie": 0.015, "zone": [{"colore": "#8D958B"}, {"colore": "#344333", "su": [-0.45, 2], "sfuma_su": 0.12, "y": [-0.36, 9], "sfuma": 0.05, "onda": 0.05}, {"colore": "#8D958B", "su": [-2, -0.45], "sfuma_su": 0.12}, {"nota": "deriva e timone verdi fino in fondo", "colore": "#344333", "x": [-0.1, 0.1], "y": [0.05, 2], "z": [4.9, 7.0], "sfuma": 0.04}, {"nota": "raccordi dell'ala", "colore": "#344333", "su": [0.25, 2], "sfuma_su": 0.2, "z": [-0.7, 2.2], "sfuma": 0.05}, {"nota": "bordo d'entrata giallo, per riconoscersi", "colore": "#C08D2C", "x": [0.5, 2.9], "z": [-1.0, -0.42], "y": [-0.6, 0.1], "sfuma": 0.004}, {"nota": "antiriflesso davanti al parabrezza", "colore": "#22222A", "su": [0.6, 2], "sfuma_su": 0.08, "x": [-0.24, 0.24], "y": [0.3, 0.95], "z": [-2.75, -0.3], "sfuma": 0.01}, {"nota": "elica marrone, punte gialle", "colore": "#4A3222", "raggio": [0.12, 1.75, 0, 0.3], "z": [-3.1, -2.76], "sfuma": 0.004}, {"colore": "#C08D2C", "raggio": [0.12, 1.75, 0, 1.48], "z": [-3.1, -2.76], "sfuma": 0.004}], "corda": [{"x": [0.5, 5.5], "davanti": [-0.695, -0.445], "dietro": [1.907, 1.007]}], "linee": [{"asse": "corda", "linee": [0.13, 0.36, 0.56], "dove": {"x": [0.5, 5.5], "y": [-0.6, 0.15], "z": [-0.8, 1.9]}, "toni": 0.015}, {"asse": "x", "linee": [0.97, 1.55, 2.15, 2.75, 3.45, 4.1, 4.75, 5.3], "dove": {"x": [0.6, 5.6], "y": [-0.6, 0.15], "z": [-0.7, 1.7]}, "toni": 0.015}, {"asse": "z", "linee": [-2.1, -1.3, -0.6, 3.4, 3.95, 4.6, 5.2], "dove": {"x": [0, 0.5], "z": [-2.7, 5.6]}, "toni": 0.015}, {"asse": "y", "linee": [-0.35, 0.05, 0.35], "dove": {"x": [0.1, 0.5], "z": [-2.6, 5.6]}, "toni": 0.015}, {"asse": "x", "linee": [0.6, 1.1, 1.6, 2.1], "dove": {"x": [0.2, 2.6], "y": [0.15, 0.45], "z": [5.0, 6.7]}, "toni": 0.015}, {"asse": "y", "linee": [0.55, 0.9, 1.3], "dove": {"x": [0, 0.11], "y": [0.4, 1.8], "z": [5.0, 6.95]}, "toni": 0.015}], "insegne": [{"forma": "hinomaru", "nota": "vano della ruota: dipinto", "lato": "sotto", "centro": [0.9, -0.28], "misura": 0.68, "colore": "#1A1D18", "specchio": true}, {"forma": "hinomaru", "lato": "sopra", "centro": [4.15, 0.28], "misura": 0.96, "bordo": 0.05, "specchio": true}, {"forma": "hinomaru", "lato": "sotto", "centro": [4.15, 0.28], "misura": 0.96, "specchio": true}, {"forma": "hinomaru", "lato": "fianchi", "centro": [3.98, 0.1], "misura": 0.72, "bordo": 0.04}], "spazzola": 0.03, "lamiere": [{"z": [-2.1, -1.3, -0.6, 3.4, 3.95, 4.6, 5.2], "quanto": 0.045, "dove": {"x": [0, 0.55], "y": [-2, 1.6], "z": [-2.4, 5.5]}, "y": [-0.35, 0.05, 0.35]}, {"x": [1.55, 2.75, 4.1, 5.3], "corda": [0.13, 0.56], "quanto": 0.03, "dove": {"x": [0.6, 5.6], "y": [-0.6, 0.15], "z": [-0.7, 1.7]}}]},
+ "usura": {"metallo": "#8E918F", "scaglie": 0.3, "metallico": 0.5, "fumo": [{"da": [0.45, 0.0, -1.1], "lungo": 2.4, "largo": 0.13, "forza": 0.6}], "consumo": [{"dove": {"su": [-0.2, 2], "x": [0.5, 5.6], "z": [-0.8, -0.2], "y": [-0.6, 0.15]}, "quanto": 0.11}, {"dove": {"su": [0.3, 2], "x": [0.5, 1.8], "z": [-0.7, 1.9], "y": [-0.6, 0.1]}, "quanto": 0.13}, {"dove": {"su": [0.2, 2], "x": [1.8, 5.6], "z": [-0.7, 1.6], "y": [-0.6, 0.2]}, "quanto": 0.07}, {"dove": {"x": [0, 0.5], "y": [-0.4, 0.9], "z": [-2.8, 0]}, "quanto": 0.1}, {"dove": {"x": [0, 0.5], "y": [-0.4, 0.9], "z": [0, 6]}, "quanto": 0.065}]},
  "risorse": [
   {
    "file": "*.glb",
@@ -1488,5 +1042,6 @@
   }
  },
  "cruscotto": {"disegno": "giappone", "scatola": [[-0.27, 0.27], [0.5, 0.83], [-0.06, 0.12]], "alto": 0.795, "largo": 0.5},
- "rivesti": {"centine": 0.62, "corde": [0.14, 0.34, 0.58, 0.76], "tela": ["Alettone", "Equilibratore", "Timone"], "togli_scaglie": true, "tono": 0.55, "giunto": 0.55, "sole": 0.6, "sporco": 0.6, "consumo": 0.5, "mezza": 0.55, "alta": 1.0, "coda_z": 4.4, "asse": [[-3.3, 0.05], [0, 0.1], [3, 0.1], [5.2, 0.2], [7, 0.3]], "ordinate": 0.62, "correnti": 10, "non_vernice": ["#C08A2C", "#4A3024"], "fumo": [{"da": [0.5, 0.0, -1.1], "lungo": 2.6, "largo": 0.16, "spesso": 0.2, "forza": 0.6}], "passi": [{"x": [0.55, 1.1], "z": [-0.6, 1.2], "quanto": 0.1}]}
+ "rivesti": {"ammorbidisci": {"rilievo": 0.6, "pezze": 1}},
+ "densita": {"Timone": 1.4, "fusoliera": 1.4, "coda": 1.1, "derive": 1.4, "elica": 0.6, "scarichi": 0.65, "telai": 0.65, "cabina": 0.5, "vasca": 0.5, "particolari": 0.65, "ruotino": 0.5, "carrello": 0.5}
 }

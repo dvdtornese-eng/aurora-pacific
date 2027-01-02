@@ -1,6 +1,13 @@
 {
  "risorse": [
   {
+   "file": "b17_interni*.glb",
+   "origine": "Sedile, mensole, pedaliera, cloche e manetta: geometria nuova scritta da strumenti/modelli/interni/interni.py",
+   "autore": "progetto Aurora Pacific",
+   "licenza": "propria",
+   "modifiche": "Fatti in Blender 5.3; i mobili di prima li toglie strumenti/modelli/via_mobili.py"
+  },
+  {
    "file": "*.glb",
    "origine": "https://sketchfab.com/3d-models/bf5fc68669524279aaa9c8f2ac75e3a6 «B-17G Flying Fortress - Mary Alice» («AI-assisted procedural Blender model», dice la pagina), file scaricato da https://airmuseums.co.uk/models/aircraft/boeing-b-17-flying-fortress.glb",
    "autore": "mgg8 (Sketchfab)",

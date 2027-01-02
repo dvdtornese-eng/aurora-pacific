@@ -3303,61 +3303,6 @@
    "verso": 0.3
   }
  ],
- "ritocchi_pelle": [
-  {"scatola": [[-0.36, 0.36], [-0.2, -0.08], [-0.46, 0.65]], "verso": [0, 1, 0], "fai": "vernicia", "colore": "#35443a", "ruvido": 0.85, "rilievo": false, "nodi": ["Corpo"]},
-    {"scatola": [[-0.36, 0.36], [-0.14, 0.2], [-0.45, -0.33]], "verso": [0, 0, 1], "fai": "vernicia", "colore": "#2a362f", "ruvido": 0.85, "rilievo": false, "nodi": ["Corpo"]},
-  {
-   "scatola": [
-    [
-     4.95,
-     5.65
-    ],
-    [
-     -0.3,
-     0.3
-    ],
-    [
-     0.05,
-     0.8
-    ]
-   ],
-   "verso": [
-    0,
-    1,
-    0
-   ],
-   "fai": "spiana",
-   "sfuma": 0.05,
-   "specchio": true
-  },
-  {
-   "scatola": [
-    [
-     -0.32,
-     0.32
-    ],
-    [
-     0.56,
-     0.8
-    ],
-    [
-     -0.5,
-     -0.32
-    ]
-   ],
-   "verso": [
-    0,
-    1,
-    0
-   ],
-   "fai": "copia",
-   "da": [
-    0,
-    0,
-    -0.2
-   ],
-   "sfuma": 0.01
-  }
- ],
- "rivesti": {"tinta": [1.1, 1.09, 1.07], "mezza": 0.72, "alta": 0.9, "coda_z": 4.5, "asse": [[-3, -0.05], [0, 0], [3, 0], [7.2, 0.3]], "tela": ["Alettone", "Equilibratore", "Timone"], "ordinate": 0.85, "correnti": 10, "centine": 0.75, "corde": [0.14, 0.4, 0.66, 0.8], "tono": 0.42, "giunto": 0.62, "sole": 0.5, "sporco": 0.55, "consumo": 0.4}
+ "ritocchi_pelle": [{"scatola": [[4.95, 5.65], [-0.3, 0.3], [0.05, 0.8]], "verso": [0, 1, 0], "fai": "spiana", "sfuma": 0.05, "specchio": true}, {"scatola": [[-0.32, 0.32], [0.56, 0.8], [-0.5, -0.32]], "verso": [0, 1, 0], "fai": "copia", "da": [0, 0, -0.2], "sfuma": 0.01}],
+ "rivesti": {"ammorbidisci": {"rilievo": 0.5, "resto": 0.82, "pezze": 0.4, "fini": 3, "vernici": ["#A1A196", "#36422F", "#D9D6CC", "#A09D84"]}}
 }

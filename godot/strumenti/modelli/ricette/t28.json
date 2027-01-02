@@ -777,19 +777,7 @@
  ],
  "texture": 2048,
  "ruvido": 0.5,
- "livrea": {
-  "nome": "US Navy, addestratore",
-  "classi": {
-   "tutto": "#a9b3ae"
-  },
-  "forza": 0.0,
-  "macchie": 0.0,
-  "zone": [
-   {
-    "colore": "#a9b3ae"
-   }
-  ]
- },
+ "livrea": {"nome": "US Navy, addestratore", "classi": {"tutto": "#AEB6AE"}, "forza": 0.0, "macchie": 0.015, "zone": [{"colore": "#AEB6AE"}], "spazzola": 0.03, "lamiere": []},
  "elica": {
   "centro": [
    0,
@@ -962,5 +950,7 @@
    "modifiche": "Modificato: texture ricotte sul modello del gioco."
   }
  ],
- "rivesti": {"rilievo": 0.3, "tinta": [0.95, 0.95, 0.95], "tolleranza": 0.32, "mezza": 0.8, "alta": 1.25, "coda_z": 4.2, "asse": [[-3.3, -0.05], [0, 0.2], [2, 0.3], [4, 0], [7.1, 0.3]], "tela": ["Alettone", "Equilibratore", "Timone"], "ordinate": 0.85, "correnti": 10, "centine": 0.75, "corde": [0.14, 0.4, 0.66, 0.8], "tono": 0.42, "giunto": 0.62, "sole": 0.3, "sporco": 0.35, "consumo": 0.25}
+ "rivesti": {"ammorbidisci": {"rilievo": 0.6, "pezze": 1}},
+ "densita": {"fusoliera": 1.4, "motore": 0.45, "pale": 0.6, "Timone": 1.4, "carrello": 0.5, "carrello_muso": 0.5, "cabina": 0.5},
+ "usura": {"metallo": "#8E918F", "fumo": []}
 }
