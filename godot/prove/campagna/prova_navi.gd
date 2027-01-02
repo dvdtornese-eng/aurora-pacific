@@ -71,7 +71,7 @@ const GENERE := {
 	"incrociatore": ["agano", "aoba", "atlanta", "minneapolis", "mogami", "nagara", "northampton", "oyodo", "pensacola", "takao", "tone", "yubari"],
 	"cacciatorpediniere": ["akizuki", "fletcher", "fubuki", "mutsuki", "porter", "sims"],
 	"trasporto": ["trasporto", "petroliera"], "petroliera": ["petroliera"],
-	"sommergibile": ["periscopio"],                                  # «trasporto»: una petroliera è anche un mercantile
+	"sommergibile": ["gato", "i15", "periscopio"],                                  # «trasporto»: una petroliera è anche un mercantile
 	"idrovolante": ["lvt", "mezzo_da_sbarco", "os2u", "pbm", "pby_ammarato"],
 }
 
