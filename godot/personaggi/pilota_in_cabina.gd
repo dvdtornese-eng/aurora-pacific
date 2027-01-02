@@ -37,7 +37,8 @@ const SEDUTO: float = 0.07
 const SCHIACCIATO: float = -0.05
 const APPESO: float = 0.13
 const NEMICO_VISTO: float = 2500.0            ## m: più lontano non lo segue con la testa
-const INGOMBRO: AABB = AABB(Vector3(-0.5, -1.1, -0.9), Vector3(1.0, 1.4, 1.4))
+const CORTO: String = "Pilota_corto"        ## la maglia ferma alle ginocchia (strumenti/personaggi/ginocchia.py)
+const INGOMBRO: AABB = AABB(Vector3(-0.5, -1.1, -1.0), Vector3(1.0, 1.4, 1.5))
 const OCCHIATA: float = 5.2                   ## s fra un'occhiata intorno e l'altra
 
 ## le mani restano ferme sui comandi qualunque cosa faccia l'aereo (il trailer di Davide le vuole così)
@@ -111,11 +112,12 @@ var _cloche_z: Molla = Molla.new()
 var _manetta: Molla = Molla.new()
 
 
-static func per_squadra(squadra: int) -> PilotaInCabina:
+## `gambe`: fino ai piedi, per gli aerei con la pedaliera vera (InterniAereo). Negli altri il pavimento è più alto e si fermano alle ginocchia
+static func per_squadra(squadra: int, gambe: bool = false) -> PilotaInCabina:
 	var p: PilotaInCabina = PilotaInCabina.new()
 	p.name = "Pilota"
 	p._squadra = squadra
-	p._monta(MODELLI[squadra])
+	p._monta(MODELLI[squadra], gambe)
 	p._monta_lontano(squadra)
 	p._distanze()
 	return p
@@ -193,6 +195,11 @@ func segui(a: Aereo, delta: float) -> void:
 	var sz: float = _manetta.verso(-(gas - 0.6) * MANETTA * fermo, 5.0, passo)
 	_tendi(_destro, _destro.riposo_polso + Vector3(dx, -absf(dx) * 0.2, dz), Quaternion.from_euler(Vector3(dz * 4.0, 0.0, -dx * 5.0)))
 	_tendi(_sinistro, _sinistro.riposo_polso + Vector3(0.0, 0.0, sz), Quaternion.IDENTITY)
+
+
+## quanto le mani hanno spostato i comandi dal riposo, in metri: cloche di lato, cloche avanti (−) e indietro, manetta
+func mani() -> Vector3:
+	return Vector3(_cloche_x.x, _cloche_z.x, _manetta.x)
 
 
 ## m dalla camera: da lontano si muovono solo testa e busto, e oltre la fine non si calcola niente
@@ -294,7 +301,7 @@ func _sorte(n: float) -> float:
 	return fposmod(sin(n * 127.1 + 311.7) * 43758.5453, 1.0)
 
 
-func _monta(via: String) -> void:
+func _monta(via: String, gambe: bool) -> void:
 	var scena: Node3D = (load(via) as PackedScene).instantiate() as Node3D
 	scena.position = OCCHI_TESTA
 	add_child(scena)
@@ -305,6 +312,9 @@ func _monta(via: String) -> void:
 	_sinistro = _braccio(&"BraccioSx", &"AvambraccioSx", &"ManoSx")
 	for n: Node in _ossa.find_children("*", "MeshInstance3D", true, false):
 		var m: MeshInstance3D = n as MeshInstance3D
+		if m.name == CORTO if gambe else m.name != CORTO and _ossa.has_node(NodePath(CORTO)):      # delle due maglie ne resta una
+			m.free()
+			continue
 		_vicini.append(m)
 		# si muove poco e sta dentro la cabina: un riquadro fisso costa meno che ricalcolarlo
 		m.custom_aabb = INGOMBRO
