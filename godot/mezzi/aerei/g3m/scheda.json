@@ -35,14 +35,14 @@
   "occhi": [
    [
     -0.3,
-    0.47,
+    0.59,
     -2.25
    ]
   ],
   "equipaggio": [
    [
     0.3,
-    0.47,
+    0.59,
     -2.25
    ]
   ],
@@ -171,7 +171,7 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 39559,
+  "vicino": 39135,
   "lontano": 2749
  },
  "texture_px": 4096,
@@ -206,5 +206,6 @@
    0.08,
    -0.1
   ]
- ]
+ ],
+ "interni": "giappone"
 }

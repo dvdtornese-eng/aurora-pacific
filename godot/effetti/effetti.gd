@@ -17,7 +17,8 @@ const SCIA_PEZZI: Vector2i = Vector2i(3, 2)         ## quanti pezzi la lasciano:
 const SCIA_PEZZI_VISTA_M: float = 1500.0
 const FUOCO_SUL_MARE: float = 28.0        ## secondi di carburante acceso dopo un tuffo
 const FUOCO_A_TERRA: float = 90.0
-const SPRUZZI: Array[StringName] = [&"bomba_mare", &"siluro", &"tuffo"]      ## a volarci attraverso, bagnano il parabrezza
+const DEPOSITI: Array[StringName] = [&"deposito_carburante", &"serbatoi_carburante"]    ## saltano con le secondarie a catena
+const SPRUZZI: Array[StringName] = [&"bomba_mare", &"siluro", &"tuffo", &"granata_mare"]      ## a volarci attraverso, bagnano il parabrezza
 const GRANATE: Array[Color] = [Color(1.0, 0.36, 0.54), Color(0.34, 0.68, 0.40), Color(1.0, 0.74, 0.22), Color(0.88, 0.24, 0.18), Color(0.58, 0.36, 0.90)]   ## il colorante delle granate giapponesi, uno per nave [tinte da tarare a occhio]
 const FUORI_DAL_MARE: PackedStringArray = ["punta_sx", "punta_dx", "ala_sx", "deriva", "piano_dx", "alettone_dx"]      ## ciò che un tuffo butta in aria
 
@@ -59,6 +60,7 @@ var luci: LuciLampo = LuciLampo.new()
 var chiazze: Chiazze = Chiazze.new()
 var scie: ScieMare = ScieMare.new()
 var navi: EffettiNavi = EffettiNavi.new()
+var sommergibili: EffettiSommergibili = EffettiSommergibili.new()
 var terra: EffettiTerra = EffettiTerra.new()
 var notte: EffettiNotte = EffettiNotte.new()
 var rovesci: Rovesci = Rovesci.new()
@@ -107,6 +109,7 @@ func _init() -> void:
 	navi.scoppi = scoppi
 	navi.chiazze = chiazze
 	navi.lancia = lancia
+	navi.lampi = luci
 	terra.metti_scoppi(scoppi)
 	terra.chiazze = chiazze
 	terra.lancia = lancia
@@ -407,6 +410,7 @@ func _sotto_la_contraerea(e: Evento) -> void:
 func _lascia(tipo: StringName, pos: Vector3, scala: float) -> void:
 	match tipo:
 		&"bomba_mare", &"siluro": chiazze.sul_mare(pos, 30.0 * scala, 50.0)
+		&"granata_mare": chiazze.sul_mare(pos, 16.0 * scala, 30.0)
 		&"tuffo": chiazze.sul_mare(pos, 19.0 * scala, 34.0)
 		&"fuoco_mare": chiazze.sul_mare(pos, 24.0 * scala, 150.0, 1.0)
 		&"bomba_terra": chiazze.sulla_terra(pos, 15.0 * scala, 1.0, _isole)
@@ -484,14 +488,15 @@ func _disegna_evento(e: Evento) -> void:
 				if scoppi.distanza(e.pos) < SCIA_PEZZI_VISTA_M:
 					_scie_ai_pezzi(scoppio, _tipo(e.chi))
 			elif not terra.salta(e):
-				lancia(&"bomba_nave", e.pos, Vector3.UP, clampf(e.forza, 0.5, 2.5), e.vel)
+				var m: Mezzo = _vista(e.chi).mezzo if _vista(e.chi) != null else null
+				lancia(&"deposito" if m != null and m.tipo in DEPOSITI else &"bomba_nave", e.pos, Vector3.UP, clampf(e.forza, 0.5, 2.5), e.vel)
 		Evento.Tipo.COLLISIONE:
 			lancia(&"aereo", _sul_mezzo(e), Vector3.UP, 0.45, e.vel)
 		Evento.Tipo.SCHIANTO_MARE: _tuffo(e)
 		Evento.Tipo.SCHIANTO_TERRA: _schianto(e)
 		Evento.Tipo.SCOPPIO_BOMBA: _bomba(e)
 		Evento.Tipo.SILURO_IN_ACQUA:
-			lancia(&"tuffo", Vector3(e.pos.x, 0.0, e.pos.z), Vector3.UP, 0.35)
+			lancia(&"ribolle" if _sotto_acqua(e.da) else &"tuffo", Vector3(e.pos.x, 0.0, e.pos.z), Vector3.UP, 0.35)
 			chiazze.prendi_onde(scie.materiale)
 			scie.corre(e.chi, e.pos, e.vel)
 		Evento.Tipo.RIMBALZO:
@@ -545,10 +550,6 @@ func _bomba(e: Evento) -> void:
 	if e.arma == &"fine_corsa":
 		scie.finisce_vicino(e.pos)      # affonda senza toccare niente: nessuno schizzo dal nulla
 		return
-	if e.nome == &"mare" and e.forza > 0.0 and di_cannone(e):
-		# un proiettile di cannone alza acqua e basta: niente lampo né fiamme come una bomba
-		lancia(&"tuffo", Vector3(e.pos.x, 0.0, e.pos.z), Vector3.UP, clampf(e.forza * 0.7, 0.3, 1.4), Vector3.ZERO, colore_granata(e.da))
-		return
 	if e.forza <= 0.0:
 		match e.nome:
 			&"mare":
@@ -557,9 +558,14 @@ func _bomba(e: Evento) -> void:
 			&"terra": scoppi.colpetto(&"terra", e.pos, 3.0, Vector3.UP, Vector3.ZERO, e.pos.y)
 			_: scoppi.colpetto(&"lamiera", e.pos, 3.0, Vector3.UP, e.vel)
 		return
-	var tipo: StringName = {&"mare": &"bomba_mare", &"terra": &"bomba_terra"}.get(e.nome, &"bomba_nave")
-	lancia(tipo, Vector3(e.pos.x, 0.0, e.pos.z) if tipo == &"bomba_mare" else e.pos, Vector3.UP, clampf(e.forza, 0.35, 2.2),
-		Vector3.ZERO, colore_granata(e.da) if tipo == &"bomba_mare" else Color.WHITE)
+	var tipo: StringName = {&"mare": &"bomba_mare", &"profondita": &"bomba_mare", &"terra": &"bomba_terra"}.get(e.nome, &"bomba_nave")
+	var in_mare: bool = tipo == &"bomba_mare"
+	# chi tira è un cannone: la sua è una granata, non una bomba (lo dice l'arma, anche se la nave non è più in scena).
+	# Le cariche di profondità restano cariche
+	if tipo != &"bomba_terra" and e.nome != &"profondita" and di_cannone(e):
+		tipo = &"granata_mare" if in_mare else &"granata_nave"
+	lancia(tipo, Vector3(e.pos.x, 0.0, e.pos.z) if in_mare else e.pos, Vector3.UP, clampf(e.forza, 0.35, 2.2),
+		Vector3.ZERO, colore_granata(e.da) if in_mare else Color.WHITE)
 
 
 ## L'acqua che si alza è bianca. Solo dove la missione lo chiede (`ambiente.granate_colorate`: Samar, dove la radio lo racconta) vale il colorante
@@ -610,7 +616,7 @@ func _raso() -> void:
 		var suolo: float = _suolo(qui)
 		var via := Vector3(v.mezzo.vel.x, 0.0, v.mezzo.vel.z)
 		var forza: float = smuove(qui.y - suolo - Rullaggio.ruote(v.mezzo.tipo), via.length())
-		if forza < 0.06 or _navi_in_scena().any(func(n: Nave) -> bool: return n.sulla_pianta(n.dentro(qui), 8.0)):
+		if forza < 0.06 or _navi_in_scena().any(func(n: Nave) -> bool: return not n.immersa() and n.sulla_pianta(n.dentro(qui), 8.0)):
 			continue
 		altri += int(not suo)
 		var mare: bool = suolo <= 0.05
@@ -636,13 +642,21 @@ func _in_acqua() -> void:
 	for chi: int in viste:
 		var m: Mezzo = viste[chi].mezzo
 		if m is Nave:
-			if (m as Nave).classe == &"sommergibile" and m.vivo and not (m as Nave).affonda:
+			if Nave.PERISCOPIO_M.has(m.tipo):
+				if m.vivo and not (m as Nave).affonda:
+					sommergibili.fotogramma(chi, m as Nave, Mondo.in_simulazione(viste[chi].global_position), lancia, chiazze, scie)
+			elif (m as Nave).classe == &"sommergibile" and m.vivo and not (m as Nave).affonda:
 				if scie.quante() == 0:
 					chiazze.prendi_onde(scie.materiale)
 				scie.periscopio(chi, Mondo.in_simulazione(viste[chi].global_position), m.vel)
 		elif scie.in_corsa(chi):
 			_siluri[chi] = true
 	scie.fotogramma()
+
+
+func _sotto_acqua(chi: int) -> bool:
+	var v: VistaMezzo = _vista(chi)
+	return v != null and v.mezzo is Nave and (v.mezzo as Nave).immersa()
 
 
 # un colpo a segno. Chi spara deve capire che ha preso: il centro si vede anche a trecento metri, e qualche tracciante schizza via

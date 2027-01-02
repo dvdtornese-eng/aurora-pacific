@@ -157,7 +157,7 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 57688,
+  "vicino": 54743,
   "lontano": 2597
  },
  "texture_px": 4096,
@@ -185,5 +185,6 @@
    "id": "wake-1941",
    "nome": "Marines VMF-211, Wake dicembre 1941"
   }
- ]
+ ],
+ "interni": "usa"
 }

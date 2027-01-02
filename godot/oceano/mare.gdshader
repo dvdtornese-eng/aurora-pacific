@@ -6,6 +6,7 @@ render_mode unshaded, world_vertex_coords, cull_back;
 #include "res://comune/aria.gdshaderinc"
 #include "res://oceano/onde.gdshaderinc"
 #include "res://oceano/scie.gdshaderinc"
+#include "res://oceano/impatti.gdshaderinc"
 #include "res://oceano/piega.gdshaderinc"
 
 uniform sampler2DArray pend0 : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -279,6 +280,9 @@ void fragment() {
 	Scia scia = Scia(0.0, 0.0, 0.0, 0.5, vec2(0.0));
 	if (n_scafi > 0) {
 		scia = leggi_scie(p, dpx, dpy, impronta);
+	}
+	if (n_impatti > 0 && all(greaterThan(p, impatti_riquadro.xy)) && all(lessThan(p, impatti_riquadro.zw))) {
+		leggi_impatti(scia, p, dpx, dpy, impronta);
 	}
 	float piatto = 1.0 - 0.5 * scia.liscio;
 	vec2 g = s0.xy * a0 + (s1.xy + s2.xy) * vivo * piatto + scia.pendenza;

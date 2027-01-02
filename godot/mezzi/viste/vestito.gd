@@ -99,6 +99,11 @@ static func base_immagini(scheda: SchedaMezzo, nome: String) -> String:
 	return "%s/%s%s" % [cartella, di, "" if nome == "vernice" else "_" + nome]
 
 
+## gli interni delle due nazioni hanno colori e scritte loro, ma bugne e materiali sono gli stessi: un'immagine sola
+static func _rilievo(base: String) -> String:
+	return INTERNI.trim_suffix("_") if base.begins_with(INTERNI) else base
+
+
 ## fin dove l'elica resta piena quando le pale spariscono, in metri. Un'ogiva grande (P-38) lo dice nella scheda con «mozzo», se no si sgrana
 static func mozzo_di(scheda: SchedaMezzo) -> float:
 	return scheda.grezza.get("mozzo", float(scheda.grezza.get("elica_raggio", 0.0)) * MOZZO)
@@ -206,9 +211,9 @@ static func _vernice(base: String, livrea: String, telefono: bool, rilievo_mezzo
 	if tinta == null:
 		push_error("manca la texture " + base + "_colore.webp")
 	m.set_shader_parameter(&"colore", tinta)
-	var orm: Texture2D = _immagine(base + "_orm", rilievo_mezzo)
+	var orm: Texture2D = _immagine(_rilievo(base) + "_orm", rilievo_mezzo)
 	m.set_shader_parameter(&"orm", orm if orm != null else _opaca())
-	m.set_shader_parameter(&"normali", _immagine(base + "_normali", rilievo_mezzo))
+	m.set_shader_parameter(&"normali", _immagine(_rilievo(base) + "_normali", rilievo_mezzo))
 	_fatti[chiave] = m
 	return m
 
@@ -244,7 +249,7 @@ static func immagini(scheda: SchedaMezzo, profilo: ProfiloGrafico, livrea: Strin
 	for nome: String in ["vernice", "lontano"] + (scheda.grezza.get("materiali", []) as Array) + (["interni"] if scheda.grezza.has("interni") else []):
 		var base: String = base_immagini(scheda, nome)
 		var tinta: String = _quale(base + "_" + livrea + "_colore", telefono, true) if livrea != "" else ""
-		for f: String in [tinta if tinta != "" else _quale(base + "_colore", telefono), _quale(base + "_orm", rilievo_mezzo), _quale(base + "_normali", rilievo_mezzo)]:
+		for f: String in [tinta if tinta != "" else _quale(base + "_colore", telefono), _quale(_rilievo(base) + "_orm", rilievo_mezzo), _quale(_rilievo(base) + "_normali", rilievo_mezzo)]:
 			if f != "" and not f in t:
 				t.append(f)
 	return t
