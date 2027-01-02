@@ -234,7 +234,7 @@ func _dei_miei(id: int) -> bool:
 
 
 func _metti_in_coda(chiavi: Array, e: Evento, subito: bool, db: float = 0.0, scala: float = 1.0, riga: Dictionary = {}) -> void:
-	var voce_in_coda: Dictionary = {"chiavi": chiavi, "pos": e.pos, "quando": _ora, "db": db, "scala": scala, "riga": riga}
+	var voce_in_coda: Dictionary = {"chiavi": chiavi, "nome": String(e.nome), "pos": e.pos, "quando": _ora, "db": db, "scala": scala, "riga": riga}
 	if subito:
 		_suona(voce_in_coda, false, 0.0)
 	elif riga.get("subito", false):
@@ -247,7 +247,8 @@ func _suona(v: Dictionary, nel_mondo: bool, distanza: float) -> void:
 	var riga: Dictionary = v["riga"]
 	var chiavi: Array = v["chiavi"]
 	if riga.has("lontano") and distanza > float(riga["da_metri"]):
-		chiavi = riga["lontano"]
+		# uno schizzo lontano non è uno scoppio: per certi nomi il suono da lontano è un altro, o nessuno
+		chiavi = (riga.get("lontano_per_nome", {}) as Dictionary).get(v.get("nome", ""), riga["lontano"])
 	for chiave: String in chiavi:
 		var s: SchedaSuono = tab.scheda(StringName(chiave))
 		if s == null:
