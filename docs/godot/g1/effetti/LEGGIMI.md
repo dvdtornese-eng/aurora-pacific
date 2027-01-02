@@ -245,6 +245,12 @@ Provato con OpenGL ES 3.2 senza `GL_OES_texture_float_linear`: fori, bruciature 
 16 bit (`FORMAT_RGBAH`), mai a 32: Godot la converte e il secondo aggiornamento viene rifiutato. A 16 bit gli interi sono esatti fino a 2048.
 Notte e rovescio visti anche nei formati iPad 1180×820 e 820×1180.
 
+## Nessuno scoppio senza causa
+
+- Un effetto nasce da un `Evento` o dal suo seguito. `effetti/registro.gd` tiene di ognuno evento, autore, arma, punto, ora e se è ancora acceso; ciò che nasce senza causa si conta in `senza_causa`. Nel diario: `-- --registro-effetti`, nel browser `?registro=1`.
+- Un colpo di cannone in mare ha prima la sua `GRANATA` in volo (un anello di traccianti suo, `Traccianti.GRANATE`) e alza solo acqua (`tuffo`): mai la ricetta di una bomba, e da lontano non tuona.
+- Un siluro a fine corsa (`arma` = `fine_corsa`) non fa niente. Prova: `prove/effetti/prova_causa.gd`.
+
 ## Non verificato
 - Fotogrammi al secondo, calore e memoria su iPhone vero; sovradisegno col fumo addosso alla camera.
 - Quanto dopo il siluro affiorano le bolle (3 secondi nel codice) [DA VERIFICARE con fotografie dell'epoca].

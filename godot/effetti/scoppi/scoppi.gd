@@ -35,6 +35,7 @@ class Posto:
 	var nato: float = 0.0
 	var largo: float = 60.0
 
+var annota: Callable            ## (nome, pos, id) a ogni effetto che nasce: il registro di chi li ha causati
 var _posti: Array[Posto] = []
 var _quanti: int = POSTI_PC
 var _numero: int = 0
@@ -159,6 +160,8 @@ func lancia(nome: StringName, pos: Vector3, scala: float = 1.0, verso: Vector3 =
 	p.nodo.set_instance_shader_parameter(&"spento", 1.0e9)
 	p.nodo.set_instance_shader_parameter(&"deriva", vel if continuo else Vector3.ZERO)
 	_scatola(p)
+	if annota.is_valid():
+		annota.call(nome, pos, p.id)
 	return p.id
 
 
@@ -218,6 +221,8 @@ func colpetto(nome: StringName, pos: Vector3, scala: float = 1.0, verso: Vector3
 				_dati[o + 13] = t.g
 				_dati[o + 14] = t.b
 	_colpetto_n = _in_anello(_colpetti, COLPETTI, _colpetto_n, n)
+	if annota.is_valid():
+		annota.call(nome, pos, -1)
 
 
 ## uno scoppio contraereo lontano: una salva di tre (o `salva`) in un disegno che è sempre quello, senza occupare i posti degli effetti interi. Il primo
