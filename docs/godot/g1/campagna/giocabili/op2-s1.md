@@ -21,9 +21,9 @@
 |---|---|---|---|---|---|---|
 | giocatore | 1 sbd | 6200, 2200 | 560 | 310 | 82 | il giocatore |
 | idro | 1 b5n | 5600, 900 | 420 | 230 | 80 | rotta |
-| bombardieri | 6 sbd | 9600, 9900 | 1150 | 322 | 78 | rotta |
-| siluranti | 3 tbd | 10200, 10200 | 850 | 322 | 78 | rotta |
-| caccia | 3 f4f | 9200, 10300 | 1500 | 322 | 78 | rotta |
+| bombardieri | 6 sbd | 7700, 7600 | 1150 | 322 | 78 | rotta |
+| siluranti | 3 tbd | 8300, 7900 | 850 | 322 | 78 | rotta |
+| caccia | 3 f4f | 7300, 8000 | 1500 | 322 | 78 | rotta |
 
 | Nave | Classe | Partenza (x, z) | Rotta | Nodi |
 |---|---|---|---|---|
@@ -31,8 +31,8 @@
 | kako | incrociatore | -707, -843 | 140 | 19 |
 | tenryu | incrociatore | -1992, 1672 | 140 | 19 |
 | tatsuta | incrociatore | -2699, 829 | 140 | 19 |
-| yorktown | portaerei | 9500, 11300 | 140 | 10 |
-| portland | incrociatore | 10700, 10900 | 140 | 10 |
+| yorktown | portaerei | 7600, 9000 | 140 | 10 |
+| portland | incrociatore | 8800, 8600 | 140 | 10 |
 
 Finché manca il modello giusto: `kako` usa `aoba`, `tenryu` usa `nagara`, `portland` usa `northampton`.
 
@@ -78,35 +78,34 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 2:14 | entra caccia |  |
 | 2:14 | comincia la fase stormo |  |
 | 2:20 |  | io: «Non ci ha visti. Guarda in basso, come facevamo noi.» |
-| 2:54 |  | mitragliere: «Guardi su! È il gruppo aereo al completo. Il nostro e quello della Lexington!» |
-| 3:00 |  | io: «Tutto questo per quattro incrociatori?» |
-| 3:16 |  | mitragliere: «Altre due miglia. Mi sembra già di sentire il caffè.» |
-| 3:22 |  | io: «Eccola. Radio spenta. Il foglio lo buttiamo sul ponte.» |
-| 3:22 | comincia la fase consegna |  |
-| 3:22 | punto di ripresa |  |
-| 3:31 |  | mitragliere: «Le nostre navi sono lì, signore. Tra poco le vede.» |
-| 3:46 |  | mitragliere: «Basso e lento sul ponte, signore. A lanciare ci penso io.» |
-| 3:57 |  | mitragliere: «Apra i freni, signore. Se andiamo troppo veloci gli arrivano coriandoli.» |
-| 4:11 |  | mitragliere: «Torna indietro. Le ha viste, signore. Sta parlando alla radio.» |
-| 4:12 | obiettivo fallito: idro |  |
-| 4:17 |  | mitragliere: «Troppo veloci! Finisce in mare. Rifacciamo il giro!» |
-| 4:21 | comincia la fase domanda |  |
-| 4:22 |  | mitragliere: «Foglio lanciato! Un marinaio l'ha preso! Corre!» |
-| 4:28 |  | nave: «Ricognitore, abbiamo il foglio. Dice incrociatori. Le due portaerei dove sono?» |
-| 4:34 |  | io: «Quali portaerei?» |
-| 4:38 |  | nave: «Le due che hai segnalato. Novanta aerei sono appena partiti per affondarle.» |
-| 4:44 |  | mitragliere: «Il cifrario, signore. È spostato di una riga.» |
-| 4:45 | obiettivo riuscito: rapporto |  |
-| 4:45 | esito: vittoria |  |
+| 2:37 |  | mitragliere: «Guardi su! È il gruppo aereo al completo. Il nostro e quello della Lexington!» |
+| 2:43 |  | io: «Tutto questo per quattro incrociatori?» |
+| 2:50 |  | io: «Eccola. Radio spenta. Il foglio lo buttiamo sul ponte.» |
+| 2:50 | comincia la fase consegna |  |
+| 2:50 | punto di ripresa |  |
+| 3:14 |  | mitragliere: «Basso e lento sul ponte, signore. A lanciare ci penso io.» |
+| 3:25 |  | mitragliere: «Apra i freni, signore. Se andiamo troppo veloci gli arrivano coriandoli.» |
+| 3:30 |  | mitragliere: «Le nostre navi sono lì, signore. Tra poco le vede.» |
+| 3:43 |  | mitragliere: «Troppo veloci! Finisce in mare. Rifacciamo il giro!» |
+| 3:49 |  | mitragliere: «Foglio lanciato! Un marinaio l'ha preso! Corre!» |
+| 3:49 | comincia la fase domanda |  |
+| 3:49 | obiettivo fallito: idro |  |
+| 3:53 |  | nave: «Ricognitore, abbiamo il foglio. Dice incrociatori. Le due portaerei dove sono?» |
+| 3:59 |  | io: «Quali portaerei?» |
+| 4:01 |  | nave: «Le due che hai segnalato. Novanta aerei sono appena partiti per affondarle.» |
+| 4:06 | obiettivo riuscito: rapporto |  |
+| 4:06 | esito: vittoria |  |
+| 4:06 |  | mitragliere: «Torna indietro. Le ha viste, signore. Sta parlando alla radio.» |
+| 4:12 |  | mitragliere: «Il cifrario, signore. È spostato di una riga.» |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
 | fermo | sconfitta | 2:18 | 0 | 100% | 0 |
-| scarso | vittoria | 4:50 | 0 | 51% | 1 |
-| medio | vittoria | 4:52 | 0 | 79% | 2 |
-| bravo | vittoria | 5:14 | 1 | 87% | 3 |
+| scarso | vittoria | 4:12 | 0 | 51% | 1 |
+| medio | vittoria | 4:13 | 0 | 79% | 2 |
+| bravo | vittoria | 4:35 | 1 | 87% | 3 |
 | abbattuto | sconfitta | 0:58 | 0 | 0% | 0 |
 
 ## Che cosa è storico
