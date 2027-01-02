@@ -10,7 +10,7 @@
  "apertura_s": 15,
  "ambiente": {"mappa": "mare", "data": "1944-10-25", "fuso": 9, "lat": 18.6, "lon": 126.0, "ora": 7.9, "livello": 0.3, "foschia": 0.1, "vento": [-5, 0, 3]},
  "area": {"centro": [0, -1500], "raggio_m": 17000, "tetto_m": 5500, "richiamo": "op9-g1.radio.torna"},
- "regole": {"attaccanti_sul_giocatore_max": 2},
+ "regole": {"duello_suoi": 0, "attaccanti_sul_giocatore_max": 2},
  "punti": {"nord": [-600, 2600, -3000], "luzon": [-16000, 900, 2500], "a_sud": [3000, 900, 14500], "a_ovest": [-1500, 750, -3000]},
  "giocatore": {"tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "pos": [600, 1500, 500], "rotta": 165, "velocita": 92, "manetta": 0.8},
  "gruppi": [

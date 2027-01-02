@@ -638,9 +638,13 @@ func _sotto_tiro(b: Battaglia, io: Aereo) -> void:
 		var r: Vector3 = a.pos - io.pos
 		var d: float = maxf(r.length(), 1.0)
 		var preso: bool = p.colpito_da == io.id and (x == null and p.tempo - p.colpito_a < 0.2 or x != null and p.colpito_a > x.colpito_a)
-		var guardato: bool = d < float(n["vicino_m"]) or d < float(n["guarda_m"]) and r.dot(muso) > float(n["guarda_cos"]) * d
+		# chi fa da guida o da occhio va guardato e seguito: scarta solo se gli si spara
+		var guardato: bool = a.ruolo != &"ricognitore" and (d < float(n["vicino_m"]) or d < float(n["guarda_m"]) and r.dot(muso) > float(n["guarda_cos"]) * d)
 		if io.comandi.fuoco and d < float(n["spara_m"]) and r.dot(muso) > float(n["spara_cos"]) * d:
 			preso = true
+		var g: GruppoMissione = b.gruppi.get(b.gruppo_di(a.id))
+		if g != null and Inseguimento._ordine_di_buttarsi(b, g):      # va fino in fondo: si ferma solo abbattendolo
+			continue
 		if x == null:
 			if not preso and not guardato:
 				continue
@@ -654,7 +658,6 @@ func _sotto_tiro(b: Battaglia, io: Aereo) -> void:
 				x.lato = -x.lato
 			x.colpito_a = p.colpito_a
 			x.fino = b.passo_n + int(float(n["dura_s"]) / Battaglia.DT)
-		var g: GruppoMissione = b.gruppi.get(b.gruppo_di(a.id))
 		var ferito: bool = p.colpito_da == io.id and p.tempo - p.colpito_a < 2.5
 		var giu: bool = not ferito and g != null and g.fase.get(a.id, Compiti.Fase.ARRIVA) == Compiti.Fase.GIU    # in picchiata o in finale: già non va dritto
 		if b.passo_n <= x.fino and giu:
