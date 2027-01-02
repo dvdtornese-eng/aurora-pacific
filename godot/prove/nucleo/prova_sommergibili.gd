@@ -115,3 +115,26 @@ func prova_la_scia_esce_dal_periscopio_del_modello() -> void:
 		verifica(quanti > 0, "%s: a quota periscopio qualcosa resta fuori" % tipo)
 		var cima: float = somma / maxi(quanti, 1)
 		verifica(absf(cima - float(EffettiSommergibili.CIMA_AVANTI_M[tipo])) < 2.0, "%s: la punta è a %.1f m dal centro, la scia esce a %.1f" % [tipo, cima, EffettiSommergibili.CIMA_AVANTI_M[tipo]])
+
+
+## col seme del giro di controllo nel browser (che dura pochi secondi di gioco): si parte larghi e in acqua fonda, e nel primo minuto nessuna
+## nave a galla sta a meno di 700 m da un'altra
+func prova_nella_battaglia_aperta_stanno_larghi() -> void:
+	var b: Battaglia = _apri(Modi.missione(&"atollo", {"seme": 7}), 7)
+	for x: Nave in b.navi:
+		if Nave.PERISCOPIO_M.has(x.tipo):
+			verifica(b.schiera.flotta.acque.acqua(x.pos), "%s parte in acqua fonda" % x.nome)
+			for y: Nave in b.navi:
+				var d: float = Compiti.piano(x.pos, y.pos)
+				verifica(y == x or d >= Sommergibili.LARGO_M, "%s parte a %.0f m da %s" % [x.nome, d, y.nome])
+	var c: ComandiVolo = ComandiVolo.new()
+	var meno: float = INF
+	var quando: float = 0.0
+	while b.secondi() < 60.0:
+		b.eventi.clear()
+		b.passo(c)
+		b.passo_n += 1
+		if b.passo_n % 30 == 0 and ControlloVista.navi_vicine(b) < meno:
+			meno = ControlloVista.navi_vicine(b)
+			quando = b.secondi()
+	verifica(meno >= 700.0, "due navi a galla a %.0f m dopo %.0f s" % [meno, quando])
