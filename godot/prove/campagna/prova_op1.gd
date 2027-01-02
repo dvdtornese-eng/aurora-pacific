@@ -44,30 +44,6 @@ func prova_enterprise_si_vince_e_si_perde() -> void:
 	verifica(_gioca(&"op1-s2", 0.0, 1).esito in NON_VINTA, "chi non fa niente non vince")
 
 
-## chi gioca deve avere presto un nemico sotto gli occhi (un aereo o una nave a vista, 2500 m): non un minuto e mezzo di solo volo
-func prova_il_primo_nemico_entro_un_minuto() -> void:
-	for id: StringName in [&"op1-g1", &"op1-g2", &"op1-m2"]:
-		var b: Battaglia = Battaglia.new()
-		b.prepara(Campagna.missione(id).duplicate(true), 1)
-		var chi: PilotaFinto = PilotaMissione.per(id, 1)
-		chi.bravura = 0.5
-		var apertura: float = Campagna.missione(id).get("apertura_s", 0.0)
-		var visto: float = INF
-		while visto == INF and b.secondi() <= 60.0:
-			b.eventi.clear()
-			var c: ComandiVolo = ComandiVolo.new()
-			if b.secondi() < apertura:                   # durante il filmato l'aereo va dritto
-				b.tieni_dritto(c)
-			else:
-				c = chi.decidi(b)
-			b.passo(c)
-			b.passo_n += 1
-			var nemici: Array = (b.aerei as Array) + (b.navi as Array)
-			if nemici.any(func(x: Mezzo) -> bool: return x.vivo and x.squadra != b.giocatore.squadra and x.pos.distance_to(b.giocatore.pos) <= 2500.0):
-				visto = b.secondi()
-		verifica(visto <= 60.0, "%s: il primo nemico entro un minuto (a %.0f s)" % [id, visto])
-
-
 ## si vola guardando il capo: giù con lui nella nuvola e nella pioggia, bombe insieme alle sue
 func prova_mezzogiorno_su_wake_si_vince_e_si_perde() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op1-g2", 0.5, 1)

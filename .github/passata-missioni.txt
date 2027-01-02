@@ -3,4 +3,3 @@
 02/01: motore comune in campagna (a54dfc15, regole 92), misura di partenza
 02/01: campagna adattata e correzioni del motore (regole 94)
 02/01: ultimi ritocchi a op8-g1, op9-g1, op10-m2
-02/01: attese operazione 1 e op4-g1
