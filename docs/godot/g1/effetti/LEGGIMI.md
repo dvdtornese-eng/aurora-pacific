@@ -248,7 +248,7 @@ Notte e rovescio visti anche nei formati iPad 1180×820 e 820×1180.
 ## Nessuno scoppio senza causa
 
 - Un effetto nasce da un `Evento` o dal suo seguito. `effetti/registro.gd` tiene di ognuno evento, autore, arma, punto, ora e se è ancora acceso; ciò che nasce senza causa si conta in `senza_causa`. Nel diario: `-- --registro-effetti`, nel browser `?registro=1`.
-- Un colpo di cannone in mare ha prima la sua `GRANATA` in volo (un anello di traccianti suo, `Traccianti.GRANATE`) e alza solo acqua (`tuffo`): mai la ricetta di una bomba, e da lontano non tuona.
+- Un colpo di cannone in mare ha prima la sua `GRANATA` in volo (un anello di traccianti suo, `Traccianti.GRANATE`) e alza solo acqua (`granata_mare`): mai la ricetta di una bomba, e da lontano non tuona.
 - Un siluro a fine corsa (`arma` = `fine_corsa`) non fa niente. Prova: `prove/effetti/prova_causa.gd`.
 
 ## Non verificato

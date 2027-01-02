@@ -6,7 +6,9 @@ render_mode unshaded, world_vertex_coords, cull_back;
 #include "res://comune/aria.gdshaderinc"
 #include "res://oceano/onde.gdshaderinc"
 #include "res://oceano/scie.gdshaderinc"
+#include "res://oceano/impatti.gdshaderinc"
 #include "res://oceano/piega.gdshaderinc"
+#include "res://effetti/bagliori.gdshaderinc"
 
 uniform sampler2DArray pend0 : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray pend1 : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -279,6 +281,9 @@ void fragment() {
 	Scia scia = Scia(0.0, 0.0, 0.0, 0.5, vec2(0.0));
 	if (n_scafi > 0) {
 		scia = leggi_scie(p, dpx, dpy, impronta);
+	}
+	if (n_impatti > 0 && all(greaterThan(p, impatti_riquadro.xy)) && all(lessThan(p, impatti_riquadro.zw))) {
+		leggi_impatti(scia, p, dpx, dpy, impronta);
 	}
 	float piatto = 1.0 - 0.5 * scia.liscio;
 	vec2 g = s0.xy * a0 + (s1.xy + s2.xy) * vivo * piatto + scia.pendenza;
@@ -575,6 +580,7 @@ void fragment() {
 	vec3 sole_bianco = mix(sole_mite, vec3(dot(sole_mite, vec3(0.3, 0.55, 0.15))), 0.45);
 	vec3 luce_schiuma = sole_bianco * (0.34 + 0.45 * max(dot(n, sole_dir), 0.0)) * (0.35 + 0.65 * giorno) + luce_diffusa * 0.95;
 	col = mix(col, BIANCO_SCHIUMA * luce_schiuma * (0.80 + 0.36 * grana) * (1.0 + 0.45 * tempesta), bianca);
+	col += baglio_mare(punto, n, V, g, var, bianca);
 
 	// le ombre delle nuvole al largo (nuvole.gd le segna nel verde): solo dove quelle nuvole si vedono, oltre il raggio
 	// sgombro di meteo.gd (15,3-20,7 km). A filo d'acqua il mare è quasi tutto riflesso: si scurisce il colore intero
