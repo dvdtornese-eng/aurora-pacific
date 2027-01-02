@@ -198,14 +198,12 @@ func _leggi_maglie(modello: Node3D, vertici_servono: bool) -> void:
 			m.visible = m.mesh != null and m.visibility_range_begin <= 0.0
 			continue
 		var elica: bool = false
-		var dentro: bool = false      # sedile e comandi stanno chiusi nella fusoliera: né bordi né ombra, solo tempo in più
 		var su: Node = m
 		while su != modello:
 			elica = elica or String(su.name).begins_with("Elica")
-			dentro = dentro or su is InterniAereo
 			su = su.get_parent()
 		var t: Transform3D = _rispetto_a(m, _posa)
-		if vertici_servono and not dentro:   # l'involucro lo calcola il motore: provare ogni vertice qui fermava il gioco 0,7 secondi
+		if vertici_servono:   # l'involucro lo calcola il motore: provare ogni vertice qui fermava il gioco 0,7 secondi
 			var esterni: PackedVector3Array = t * m.mesh.create_convex_shape(true, false).points
 			if elica:
 				_guscio_pale.append_array(esterni)
@@ -215,7 +213,7 @@ func _leggi_maglie(modello: Node3D, vertici_servono: bool) -> void:
 			superfici += 1
 			# quanti indici, senza leggere i vertici (lo sanno le maglie importate; per le altre si leggono)
 			var indici_n: int = m.mesh.call(&"surface_get_array_index_len", i) if m.mesh.has_method(&"surface_get_array_index_len") else 0
-			if indici_n == 0 or (vertici_servono and not elica and not dentro):
+			if indici_n == 0 or (vertici_servono and not elica):
 				var arrays: Array = m.mesh.surface_get_arrays(i)
 				var vertici: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 				var indici: Variant = arrays[Mesh.ARRAY_INDEX]
@@ -223,7 +221,7 @@ func _leggi_maglie(modello: Node3D, vertici_servono: bool) -> void:
 				vertici = t * vertici
 				var quanti: int = lista.size() if not lista.is_empty() else vertici.size()
 				indici_n = quanti
-				if vertici_servono and not elica and not dentro:   # l'elica in moto non tocca terra: non conta per l'appoggio
+				if vertici_servono and not elica:   # l'elica in moto non tocca terra: non conta per l'appoggio
 					for k: int in quanti:
 						_faccette.append(vertici[lista[k]] if not lista.is_empty() else vertici[k])
 			triangoli += indici_n / 3
@@ -414,20 +412,15 @@ static func _cuoci_ombra(faccette: PackedVector3Array, posa: Posa) -> void:
 	posa.ombra_img = img
 
 
-## ogni punto diventa la media di cinque lungo la riga (passo 1) o la colonna (passo n); la somma scorre, non si rifà a ogni punto
 static func _sfuma(v: PackedFloat32Array, n: int, passo: int) -> PackedFloat32Array:
 	var r: PackedFloat32Array = PackedFloat32Array()
 	r.resize(v.size())
-	for riga: int in n:
-		var i: int = riga * (n if passo == 1 else 1)
-		var somma: float = v[i] + v[i + passo]
-		for k: int in n:
-			if k + 2 < n:
-				somma += v[i + 2 * passo]
-			if k > 2:
-				somma -= v[i - 3 * passo]
-			r[i] = somma * 0.2
-			i += passo
+	for i: int in v.size():
+		var somma: float = 0.0
+		for k: int in range(-2, 3):
+			var j: int = i + k * passo
+			somma += v[j] if j >= 0 and j < v.size() and (passo > 1 or j / n == i / n) else 0.0
+		r[i] = somma * 0.2
 	return r
 
 
