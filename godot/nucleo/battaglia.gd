@@ -1265,7 +1265,7 @@ func _in_acqua(o: Ordigno) -> bool:
 	if corre and mondo.quota_suolo(o.pos.x, o.pos.z) <= 0.3:
 		return true
 	o.pos.y = 0.0
-	_scoppio(o, &"mare", 0.0)
+	_scoppio(o, &"mare", 0.0).arma = &"fine_corsa"      # non ha toccato niente: in scena non deve succedere niente
 	return false
 
 
@@ -1274,6 +1274,7 @@ func _scoppio(o: Ordigno, dove: StringName, forza: float) -> Evento:
 	e.nome = dove
 	e.forza = forza
 	e.verso = Vector3.UP
+	e.arma = o.tipo
 	return e
 
 

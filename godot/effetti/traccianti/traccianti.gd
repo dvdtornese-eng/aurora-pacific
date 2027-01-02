@@ -30,11 +30,15 @@ const TIPI: Array[Dictionary] = [
 	{"nome": &"usa_20", "raggio": 0.06, "lungo": 7.0, "scia": 0.45, "resta": 0.80, "vampa": 0.32, "brucia": 0.50},
 	{"nome": &"contraerea_40", "raggio": 0.06, "lungo": 20.0, "scia": 0.0, "resta": 0.0, "vampa": 0.80, "brucia": 2.50},
 	{"nome": &"contraerea_25", "raggio": 0.05, "lungo": 18.0, "scia": 0.0, "resta": 0.0, "vampa": 0.60, "brucia": 2.20},
+	# la granata di un cannone di bordo: la si segue da chilometri, quindi il tratto è più lungo degli altri (sullo schermo lo ferma
+	# CORTA_BORDO); sottile e senza fumo come quelli di bordo. Quanto vive non è `brucia`: è il suo volo (vedi granata())
+	{"nome": &"granata", "raggio": 0.06, "lungo": 90.0, "scia": 0.0, "resta": 0.0, "vampa": 0.80, "brucia": 2.50},
 ]
 
 const VAMPE: int = 192          # posti dell'anello delle vampe
 const SBUFFI: int = 256         # posti dell'anello degli sbuffi
 const COLPI: int = 2048         # posti dell'anello dei colpi
+const GRANATE: int = 256        # le granate di bordo volano per secondi: un anello loro, se no i colpi fitti le cancellano a mezz'aria
 const DURATA_VAMPA: float = 0.045
 const DURATA_VAMPA_NAVE: float = 0.12      ## le bocche di bordo lampeggiano più a lungo: si devono vedere arrivando
 const MAI: float = 1.0e6        # «fermato dopo» di chi non ha toccato niente
@@ -57,6 +61,8 @@ const NIENTE := Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vec
 var giocatore: int = -1                 ## chi gioca: i suoi colpi tengono la scia anche da vicino
 var _indice: Dictionary[StringName, int] = {}
 var _mm: MultiMesh
+var _mmg: MultiMesh             # le granate di bordo: stessa rete e stesso materiale, disegno a parte
+var _granata_n: int = 0         # quante ne sono partite
 var _rid: RID
 var _materiale: ShaderMaterial
 var _colpi: int = COLPI
@@ -140,6 +146,26 @@ func svuota() -> void:
 	for i: int in VAMPE + SBUFFI:
 		RenderingServer.multimesh_instance_set_transform(_rid, i, NIENTE)
 	_mm.visible_instance_count = 0
+	_granata_n = 0
+	_mmg.visible_instance_count = 0
+
+
+## Una granata di bordo in volo: è in `da`, va a velocità `vel` e le mancano `mancano` secondi. Si disegna come i colpi di navi e terra
+## (una linea breve e sottile) finché arriva, e lì si ferma: è la causa che si vede della colonna d'acqua che segue
+func granata(da: Vector3, vel: Vector3, mancano: float, nato: float = Mondo.tempo) -> void:
+	if not (da.is_finite() and vel.is_finite()) or mancano <= 0.0:
+		return
+	var n: int = _granata_n % GRANATE
+	_granata_n += 1
+	# «brucia» più di quanto vola (lo shader la sbiadisce nell'ultimo terzo) e si ferma all'arrivo
+	RenderingServer.multimesh_instance_set_transform(_mmg.get_rid(), n, Transform3D(da, vel,
+			Vector3(mancano * 1.5, mancano, float(_indice[&"granata"]) + _seme(_granata_n * 13) * 0.99), Vector3(nato, DI_ALTRI, 0.0)))
+	_mmg.visible_instance_count = mini(_granata_n, GRANATE)
+
+
+## quante granate sono partite da quando si è svuotato
+func granate_partite() -> int:
+	return _granata_n
 
 
 ## `dopo`: il colpo si vede solo da quando è in volo da questi secondi (navi e terra), e da allora resta `vita`
@@ -368,3 +394,12 @@ func _crea_disegno() -> void:
 	nodo.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	nodo.top_level = true
 	add_child(nodo)
+	_mmg = MultiMesh.new()
+	_mmg.transform_format = MultiMesh.TRANSFORM_3D
+	_mmg.mesh = rete
+	_mmg.instance_count = GRANATE
+	_mmg.visible_instance_count = 0
+	_mmg.custom_aabb = tutto
+	var altro: MultiMeshInstance3D = nodo.duplicate() as MultiMeshInstance3D
+	altro.multimesh = _mmg
+	add_child(altro)

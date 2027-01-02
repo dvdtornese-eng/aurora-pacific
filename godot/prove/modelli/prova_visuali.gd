@@ -224,21 +224,24 @@ func prova_pavimento_non_sembra_cielo() -> void:
 		if not SchedaMezzo.di(StringName(id)).punti.has(&"occhi") or not ResourceLoader.exists(tinta):
 			continue
 		var v: VistaAereo = _monta(id)
-		var img: Image = (load(tinta) as Texture2D).get_image()
-		if img.is_compressed():
-			img.decompress()
+		var immagini: Dictionary[String, Image] = {"vernice": (load(tinta) as Texture2D).get_image()}
+		if v.scheda.grezza.has("interni"):                             # il pavimento sta nei mobili a parte, con le loro immagini
+			immagini["interni"] = (load(Vestito.base_immagini(v.scheda, "interni") + "_colore.webp") as Texture2D).get_image()
+		for x: Image in immagini.values():
+			if x.is_compressed():
+				x.decompress()
 		var pezzi: Array[Dictionary] = []
 		for n: MeshInstance3D in v.find_children("*", "MeshInstance3D", true, false):
 			if not n.is_visible_in_tree():
 				continue
 			for i: int in n.mesh.get_surface_count():
 				var m: Material = n.mesh.surface_get_material(i)
-				if m == null or m.resource_name != "vernice":          # solo l'aereo: chi ci sta seduto coprirebbe il pavimento
+				if m == null or not immagini.has(m.resource_name):          # solo l'aereo: chi ci sta seduto coprirebbe il pavimento
 					continue
 				var sola: ArrayMesh = ArrayMesh.new()
 				var dati: Array = n.mesh.surface_get_arrays(i)
 				sola.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, dati)
-				pezzi.append({"rete": sola.generate_triangle_mesh(), "facce": sola.get_faces(), "dati": dati,
+				pezzi.append({"rete": sola.generate_triangle_mesh(), "facce": sola.get_faces(), "dati": dati, "img": immagini[m.resource_name],
 					"posa": (v.global_transform.affine_inverse() * n.global_transform)})
 		var occhi: Vector3 = v.punto(&"occhi")
 		var cielo: int = 0
@@ -264,6 +267,7 @@ func prova_pavimento_non_sembra_cielo() -> void:
 					var uv: PackedVector2Array = q["dati"][Mesh.ARRAY_TEX_UV]
 					var b: Vector3 = Geometry3D.get_triangle_barycentric_coords(qui, f[k], f[k + 1], f[k + 2])
 					var c: Vector2 = uv[tre[k]] * b.x + uv[tre[k + 1]] * b.y + uv[tre[k + 2]] * b.z
+					var img: Image = q["img"]
 					colore = img.get_pixel(clampi(int(fposmod(c.x, 1.0) * img.get_width()), 0, img.get_width() - 1), clampi(int(fposmod(c.y, 1.0) * img.get_height()), 0, img.get_height() - 1))
 				if vicino_a < INF:
 					raggi += 1
