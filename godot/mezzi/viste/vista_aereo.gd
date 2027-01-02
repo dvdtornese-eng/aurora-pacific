@@ -36,6 +36,7 @@ var _freni: float = 0.0                   ## freni in picchiata: 0 chiusi, 1 ape
 var _anim: AnimationPlayer
 var _carrello: float = 0.0
 var _pilota: PilotaInCabina
+var _interni: InterniAereo
 var _abitacolo: Abitacolo
 var _equipaggio: Array[PilotaInCabina] = []
 var _appesi: Array[Node3D] = []           ## bombe, razzi o siluri ancora attaccati
@@ -218,11 +219,14 @@ func _montato() -> void:
 	_mostra_carrello()
 	_appendi()
 	if scheda != null and scheda.punti.has(&"occhi"):
-		_pilota = PilotaInCabina.per_squadra(mezzo.squadra)
+		_pilota = PilotaInCabina.per_squadra(mezzo.squadra, scheda.grezza.has("interni"))
 		add_child(_pilota)
 		_pilota.siedi(punto(&"occhi"), Vestito.stacco_di(scheda, profilo))
 		if mezzo.scritte.has("casco"):
 			_pilota.casco(StringName(mezzo.scritte["casco"]))
+		_interni = InterniAereo.di(scheda, profilo)
+		if _interni != null:
+			add_child(_interni)
 	for posto: StringName in [&"equipaggio", &"mitragliere"]:
 		for occhi: Vector3 in (scheda.punti.get(posto, []) if scheda != null else []):
 			var p: PilotaInCabina = PilotaInCabina.per_squadra(mezzo.squadra)
@@ -474,6 +478,8 @@ func abitacolo(si: bool, attorno: Vector3 = Vector3.INF) -> void:
 		return
 	if _abitacolo == null:
 		_abitacolo = Abitacolo.new(self)
+		if _interni != null:
+			_interni.pieni()
 	_abitacolo.accendi(attorno if attorno.is_finite() else punto(&"occhi"))
 	_mirino_vero(not attorno.is_finite())
 
@@ -566,6 +572,8 @@ func _anima(delta: float) -> void:
 	_gira(&"Flap_dx", Vector3.RIGHT, flap)
 	if _pilota != null:
 		_pilota.segui(a, delta)
+		if _interni != null:
+			_interni.segui(_pilota.mani())
 	if _abitacolo != null:
 		_abitacolo.aggiorna(a, delta)
 	for p: PilotaInCabina in _equipaggio:

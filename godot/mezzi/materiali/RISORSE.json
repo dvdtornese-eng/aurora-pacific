@@ -11,6 +11,12 @@
    "origine": "Fiancate, pavimento e mensole della cabina viste da dentro, disegnati da strumenti/modelli/disegna_abitacolo.py; nessuna immagine di altri",
    "autore": "progetto Aurora Pacific",
    "licenza": "propria"
+  },
+  {
+   "file": "interni_usa_*.webp",
+   "origine": "Vernici, pelle, tela, quadri e targhette degli interni americani, disegnati da strumenti/modelli/interni/disegna_interni.py; nessuna immagine di altri, scritte col carattere DIN Condensed ridotto a punti",
+   "autore": "progetto Aurora Pacific",
+   "licenza": "propria"
   }
  ]
 }
