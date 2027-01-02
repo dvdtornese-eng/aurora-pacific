@@ -22,7 +22,7 @@ Voce «rivesti» della ricetta, metri nel sistema del gioco (x destra, y alto, -
   tinta      per quanto si moltiplica il colore di partenza, tre numeri; togli_scaglie: via le macchie bianche dipinte dalla catena
   rilievo    (1) quanto resta del rilievo dell'originale, dove ha pieghe e bozzi
   ammorbidisci  al posto di tutto il resto, per chi ha già la pelle dell'originale: {"rilievo": quanto resta di giunti e chiodi, "pezze": quanto resta
-             delle differenze fra una lamiera e l'altra nelle tinte di "vernici", "fini": punti sotto cui il segno resta intero}
+             delle differenze fra una lamiera e l'altra nelle tinte di "vernici"}
   passi      [{"x": [..], "z": [..], "quanto"}] dove si cammina sull'ala
 """
 import json
@@ -432,8 +432,7 @@ def ammorbidisci(q, m, col, ruv, met, nor):
         vale = np.clip(1.5 - np.abs(np.log(np.maximum(g, 1e-4) / np.median(g[qui]))) / .3, 0, 1) * np.clip((.12 - d) / .04, 0, 1)      # il fumo e le linee restano, senza un taglio netto
         for a in (g, ruv, met):
             medio = np.median(a[qui])
-            largo = ndimage.gaussian_filter(a, q['fini']) if 'fini' in q else a      # i segni più sottili di così (chiodi, fili dei giunti) restano
-            r = (medio + (largo - medio) * (1 - (1 - q['pezze']) * vale)) / np.maximum(largo, 1e-4)
+            r = (medio + (a - medio) * (1 - (1 - q['pezze']) * vale)) / np.maximum(a, 1e-4)
             if a is g:
                 col = np.where(qui[..., None], col * r[..., None], col)
             else:
