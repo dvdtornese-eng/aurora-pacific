@@ -69,14 +69,14 @@
    "origine": "Vestito del pilota americano del gioco web, fatto con Meshy il 13/12/2026; corpo, volto, mani e occhi dal pacchetto base di MakeHuman (MPFB 2, CC0): pelle young_caucasian_male",
    "autore": "Progetto Aurora Pacific con Meshy; MakeHuman Community",
    "licenza": "meshy",
-   "modifiche": "Blender 5.3: volto, mani, casco, occhiali, maschera, salvagente e stivali nuovi, braccia sui comandi."
+   "modifiche": "Blender 5.3: volto, mani, casco, occhiali, maschera, salvagente e stivali nuovi, braccia sui comandi. Dagli occhi si vedono solo braccia e gambe chiuse (strumenti/personaggi/cabina_chiusa.py)."
   },
   {
    "file": "pilota-cabina/giap.glb",
    "origine": "Vestito del pilota giapponese del gioco web, fatto con Meshy il 13/12/2026 (modello 01a26ebe-2ab9-75ce-8693-191016bc973f); corpo, volto, mani e occhi dal pacchetto base di MakeHuman (MPFB 2, CC0): pelle young_asian_male",
    "autore": "Progetto Aurora Pacific con Meshy; MakeHuman Community",
    "licenza": "meshy",
-   "modifiche": "Blender 5.3: volto, mani, casco, occhiali e collo nuovi, braccia sui comandi."
+   "modifiche": "Blender 5.3: volto, mani, casco, occhiali e collo nuovi, braccia sui comandi. Dagli occhi si vedono solo braccia e gambe chiuse (strumenti/personaggi/cabina_chiusa.py)."
   },
   {
    "file": "pilota-cabina/usa_lontano.glb",
@@ -111,7 +111,7 @@
    "origine": "Pilota americano in piedi con le ossa di Meshy (pilota-usa-rig.glb), fatto con Meshy sull'account di Davide il 13/12/2026",
    "autore": "Davide Tornese, con Meshy",
    "licenza": "meshy",
-   "modifiche": "Blender 5.3 (strumenti/personaggi/paracadutista.py): messo appeso, mani chiuse sulle bretelle, 4.500 triangoli e 11 ossa; versione da lontano di 292 triangoli col colore cotto."
+   "modifiche": "Blender 5.3 (strumenti/personaggi/paracadutista.py): messo appeso, mani chiuse sulle bretelle, 4.500 triangoli e 11 ossa; versione da lontano di 292 triangoli col colore cotto. Testa, casco, occhiali e stoffa del pilota nuovo (strumenti/personaggi/paracadutista_nuovo.py); volto da MakeHuman (MPFB 2, CC0)."
   },
   {
    "file": "paracadute/giap*.glb",

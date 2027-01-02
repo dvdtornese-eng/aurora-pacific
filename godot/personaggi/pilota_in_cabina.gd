@@ -40,6 +40,7 @@ const SCHIACCIATO: float = -0.05
 const APPESO: float = 0.13
 const NEMICO_VISTO: float = 2500.0            ## m: più lontano non lo segue con la testa
 const CORTO: String = "Pilota_corto"        ## la maglia ferma alle ginocchia (strumenti/personaggi/ginocchia.py)
+const OCCHI_SOLI: String = "_cabina"       ## fine del nome della maglia di sole braccia e gambe, al posto dell'altra dagli occhi
 const INGOMBRO: AABB = AABB(Vector3(-0.5, -1.1, -1.0), Vector3(1.0, 1.4, 1.5))
 const OCCHIATA: float = 5.2                   ## s fra un'occhiata intorno e l'altra
 
@@ -312,11 +313,13 @@ func _monta(via: String, gambe: bool) -> void:
 		_osso[StringName(_ossa.get_bone_name(i))] = i
 	_destro = _braccio(&"BraccioDx", &"AvambraccioDx", &"ManoDx")
 	_sinistro = _braccio(&"BraccioSx", &"AvambraccioSx", &"ManoSx")
+	var corta: bool = not gambe and _ossa.has_node(NodePath(CORTO))
 	for n: Node in _ossa.find_children("*", "MeshInstance3D", true, false):
 		var m: MeshInstance3D = n as MeshInstance3D
-		if m.name == CORTO if gambe else m.name != CORTO and _ossa.has_node(NodePath(CORTO)):      # delle due maglie ne resta una
+		if String(m.name).begins_with(CORTO) != corta:      # delle due maglie ne resta una, con la sua per gli occhi
 			m.free()
 			continue
+		m.visible = not String(m.name).ends_with(OCCHI_SOLI)
 		_vicini.append(m)
 		# si muove poco e sta dentro la cabina: un riquadro fisso costa meno che ricalcolarlo
 		m.custom_aabb = INGOMBRO
@@ -325,7 +328,10 @@ func _monta(via: String, gambe: bool) -> void:
 ## Dagli occhi del pilota non si disegna ciò che sta a meno di una spanna da loro: testa, casco, colletto, cuffie e cinghie (22/12,
 ## visuali dalla cabina). L'osso della testa non si stringe: stirava il colletto in schegge davanti a chi guarda in basso (23/12)
 func _vicino_agli_occhi(sparisce: bool) -> void:
+	var due: bool = _vicini.any(func(x: MeshInstance3D) -> bool: return String(x.name).ends_with(OCCHI_SOLI))
 	for m: MeshInstance3D in _vicini:
+		if due:
+			m.visible = String(m.name).ends_with(OCCHI_SOLI) == sparisce
 		if sparisce != m.has_meta(&"pelle"):
 			if sparisce:
 				m.set_meta(&"pelle", m.skin)
