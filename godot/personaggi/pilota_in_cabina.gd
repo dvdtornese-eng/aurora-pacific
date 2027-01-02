@@ -18,7 +18,7 @@ const LONTANI: Dictionary[int, String] = {
 }
 ## dagli occhi al centro della testa, che è l'origine del modello
 const OCCHI_TESTA: Vector3 = Vector3(0.0, -0.01, 0.095)
-const SPANNA: float = 0.10                   ## m dalla camera: dalla cabina, più vicino di così del pilota non si disegna niente
+const SPANNA: float = 0.30                   ## m dalla camera: dalla cabina, più vicino di così del pilota non si disegna niente
 ## dalla cabina testa, collo e petto si chiudono in fondo alla schiena: davanti agli occhi restano maniche intere, mani e gambe
 const VIA_DAGLI_OCCHI: Dictionary[StringName, StringName] = {&"Testa": &"Bacino", &"Collo": &"Bacino", &"Petto": &"Bacino", &"Colonna": &"Bacino", &"SpallaDx": &"BraccioDx", &"SpallaSx": &"BraccioSx"}
 ## m: oltre non si disegna, se chi lo mette a sedere non dice dove finisce il vetro (il modello lontano dell'aereo è tutto chiuso)

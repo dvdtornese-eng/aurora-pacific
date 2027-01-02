@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://5b45gw6s151f"
-path.s3tc="res://.godot/imported/gato_normali.webp-42446e80f1fa32be57b8bb2e5f0f17da.s3tc.ctex"
-path.etc2="res://.godot/imported/gato_normali.webp-42446e80f1fa32be57b8bb2e5f0f17da.etc2.ctex"
+uid="uid://kd3kqma31rbe"
+path.s3tc="res://.godot/imported/interni_usa_normali_telefono.webp-c9a8b51354b18e3d23dc600f68aabce2.s3tc.ctex"
+path.etc2="res://.godot/imported/interni_usa_normali_telefono.webp-c9a8b51354b18e3d23dc600f68aabce2.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://mezzi/navi/gato/gato_normali.webp"
-dest_files=["res://.godot/imported/gato_normali.webp-42446e80f1fa32be57b8bb2e5f0f17da.s3tc.ctex", "res://.godot/imported/gato_normali.webp-42446e80f1fa32be57b8bb2e5f0f17da.etc2.ctex"]
+source_file="res://mezzi/materiali/interni_usa_normali_telefono.webp"
+dest_files=["res://.godot/imported/interni_usa_normali_telefono.webp-c9a8b51354b18e3d23dc600f68aabce2.s3tc.ctex", "res://.godot/imported/interni_usa_normali_telefono.webp-c9a8b51354b18e3d23dc600f68aabce2.etc2.ctex"]
 
 [params]
 
@@ -41,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=0

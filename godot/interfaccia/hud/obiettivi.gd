@@ -494,7 +494,7 @@ func _cerca(p: Partita, nome: String) -> Array[Mezzo]:
 	if nome == NAVE_VICINA:
 		var vicina: Nave = null
 		for n: Nave in p.navi:
-			if n.vivo and not n.immersa() and n.squadra != p.giocatore.squadra and not _colpite.has(n.id) and (vicina == null or n.pos.distance_squared_to(p.giocatore.pos) < vicina.pos.distance_squared_to(p.giocatore.pos)):
+			if n.vivo and n.squadra != p.giocatore.squadra and not _colpite.has(n.id) and (vicina == null or n.pos.distance_squared_to(p.giocatore.pos) < vicina.pos.distance_squared_to(p.giocatore.pos)):
 				vicina = n
 		if vicina != null:
 			v.append(vicina)

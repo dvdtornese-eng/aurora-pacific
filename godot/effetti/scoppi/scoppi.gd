@@ -11,7 +11,6 @@ extends Node3D
 
 ## tenuto in memoria con lo script: liberato alla chiusura della scena, il programma della scheda si rifà in volo
 const SHADER: Shader = preload("res://effetti/scoppi/particelle.gdshader")
-const RUMORE: Texture3D = preload("res://effetti/danni/rumore.png")
 const POSTI_PC: int = 28          ## effetti interi insieme
 const POSTI_TELEFONO: int = 14
 const VICINO_DA_VEDERE: float = 5000.0      ## m: oltre, una bomba è un puntino e il posto lo cede
@@ -290,7 +289,7 @@ func sbuffo(rid: RID, posto: int, strato: int, pos: Vector3, vel: Vector3, nato:
 	RenderingServer.multimesh_instance_set_transform(rid, posto, Transform3D(pos, vel,
 		Vector3(_fra(s["r0"]) * scala, _fra(s["r1"]) * scala, _fra(s["vita"])), Vector3(nato, _fra(s["angolo"]), _fra(s["giro"]))))
 	RenderingServer.multimesh_instance_set_color(rid, posto, Color(t.r, t.g, t.b, float(s["opacita"]) * opacita))
-	RenderingServer.multimesh_instance_set_custom_data(rid, posto, Color(strato * 64.0 + (0 if (s["celle"] as Array).is_empty() else int(s["celle"][0])), seme, 1.0, 0.0))
+	RenderingServer.multimesh_instance_set_custom_data(rid, posto, Color(strato * 64.0, seme, 1.0, 0.0))
 
 
 ## un disegno solo per `copie` esemplari di una ricetta di RicetteScoppi.LUNGHE: lo riempie Colonne con `righe`
@@ -365,8 +364,8 @@ func _riempi(s: Dictionary, n: int, pos: Vector3, scala: float, verso: Vector3, 
 		var p0: Vector3 = pos + nuvola + Vector3(0.0, float(s["alzata"]) * scala, 0.0)
 		var parte: Vector3 = _nel_cono(asse, coseno)
 		var v0: Vector3
-		if forma == 1 or forma == 3:
-			# la forma «asse» non si muove (e per l'«anello» è il verso del suo piano)
+		if forma == 1:
+			# la forma «asse» non si muove: qui sta la direzione in cui cresce
 			v0 = (Vector3.UP if s["asse_su"] else asse) + Vector3(_caso.randf_range(-1.0, 1.0), 0.0, _caso.randf_range(-1.0, 1.0)) * float(s["asse_piega"])
 			if nuvola.length_squared() > 0.01:
 				v0 += nuvola.normalized() * float(s["asse_piega"]) * 0.8     # i getti di lato si aprono verso fuori
@@ -489,7 +488,7 @@ const _BASE: Dictionary = {
 	"n": 1, "ritardo": [0.0, 0.0], "vita": [1.0, 1.0], "r0": [1.0, 1.0], "r1": [1.0, 1.0], "vel": [0.0, 0.0], "angolo": [0.0, 0.0], "giro": [0.0, 0.0],
 	"disegno": "a", "forma": "sfera", "posto": 0.0, "schiaccia": 1.0, "cono": 180.0, "eredita": 0.0, "attrito": 1.0, "spinta": 0.0, "vento": 0.5,
 	"cresce": 0.55, "compare": 0.02, "sparisce": 0.6, "contatto": 0.0, "emissione": 0.0, "spegne": 0.0, "giorno": 1.0, "sotto": 0.0, "cala": 6.0, "primo": 0.0, "posa": 0.02,
-	"acqua": false, "neutro": 0.0, "ripete": false, "a_passo": false, "fisso": false, "in_scala": false, "in_fila": 0.0, "salva": 1, "sparpaglia": 0.0, "stretto": 0.0, "lontano": 0.0, "dirada": 0.0, "senza_aria": 0.0, "tinta": Color.WHITE, "opacita": 1.0, "fino_a": 1.0e6, "pelle": false, "alzata": 0.0, "asse_piega": 0.0, "asse_su": true,
+	"acqua": false, "neutro": 0.0, "ripete": false, "a_passo": false, "fisso": false, "in_scala": false, "in_fila": 0.0, "salva": 1, "sparpaglia": 0.0, "lontano": 0.0, "dirada": 0.0, "senza_aria": 0.0, "tinta": Color.WHITE, "opacita": 1.0, "fino_a": 1.0e6, "pelle": false, "alzata": 0.0, "asse_piega": 0.0, "asse_su": true,
 }
 
 
@@ -508,7 +507,7 @@ func _completa(strati: Array, fogli: Array) -> Array:
 		var s: Dictionary = _BASE.duplicate()
 		s.merge(grezzo, true)
 		s["indice"] = tutti.size()
-		s["forma_n"] = ["sfera", "asse", "scintilla", "anello"].find(s["forma"])
+		s["forma_n"] = ["sfera", "asse", "scintilla"].find(s["forma"])
 		s["tinta2"] = (grezzo.get("tinta2", s["tinta"]) as Color).srgb_to_linear()
 		s["tinta"] = (s["tinta"] as Color).srgb_to_linear()
 		var d: Variant = s["disegno"]
@@ -534,7 +533,7 @@ func _materiale(strati: Array, fogli: Array) -> ShaderMaterial:
 		misura.append(Vector4(s["cresce"], s["compare"], s["sparisce"], s["contatto"]))
 		foglio.append(Vector4(s["foglio_n"], s["tempo"], s["posa"] if s["forma"] == "scintilla" else s["dirada"], 1.0 if s["ripete"] else 0.0))
 		luce.append(Vector4(-1.0 if s["acqua"] else float(s["emissione"]), s["spegne"], s["giorno"], s["sotto"]))
-		altro.append(Vector4(s["primo"], s["cala"], float(s["sparpaglia"]) - float(s["stretto"]), s["lontano"] if float(s["lontano"]) > 0.0 else -float(s["senza_aria"])))
+		altro.append(Vector4(s["primo"], s["cala"], s["sparpaglia"], s["lontano"] if float(s["lontano"]) > 0.0 else -float(s["senza_aria"])))
 	assert(strati.size() <= 16, "Scoppi: troppi strati")
 	m.set_shader_parameter(&"moto", moto)
 	m.set_shader_parameter(&"misura", misura)
@@ -554,9 +553,6 @@ func _materiale(strati: Array, fogli: Array) -> ShaderMaterial:
 	m.set_shader_parameter(&"perno", Vector4(perni[0].x, perni[0].y, perni[1].x, perni[1].y))
 	m.set_shader_parameter(&"moto_max", Vector2(spinte[0], spinte[1]))
 	m.set_shader_parameter(&"minuti", _foglio("minuti"))
-	m.set_shader_parameter(&"rumore", RUMORE)
-	# fumo sfrangiato e braci: due letture in più per punto, non dove le particelle sono ridotte all'osso
-	m.set_shader_parameter(&"grana_forza", 1.0 if _densita >= 0.7 else 0.0)
 	return m
 
 

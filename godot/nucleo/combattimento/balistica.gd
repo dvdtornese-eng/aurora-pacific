@@ -272,7 +272,7 @@ func _screma(navi: Array[Nave]) -> void:
 	for k: int in navi.size():
 		var n: Nave = navi[k]
 		_centro[k] = n.pos
-		_portata[k] = -1.0 if n.allagamento > 0.8 or n.immersa() else n.lunga() * 0.5 + 25.0
+		_portata[k] = -1.0 if n.allagamento > 0.8 else n.lunga() * 0.5 + 25.0
 		_cima[k] = n.pos.y + n.alta() + 20.0
 
 

@@ -32,7 +32,6 @@
  "mozzo": 0.42,
  "elica_pale": 3,
  "punti": {
-  "equipaggio": [[0.38, 1.18, -2.46]],
   "occhi": [
    [
     -0.38,
@@ -167,7 +166,7 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 38656,
+  "vicino": 39245,
   "lontano": 2799
  },
  "texture_px": 4096,
@@ -231,6 +230,5 @@
   "apre": 100,
   "siluri": false,
   "gonfia": 1.0
- },
- "interni": "giappone"
+ }
 }

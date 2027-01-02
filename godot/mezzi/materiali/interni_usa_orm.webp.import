@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dvrovshbx68bq"
-path.s3tc="res://.godot/imported/interni_normali.webp-74f49c1199f2e64880deac5e6b47e558.s3tc.ctex"
-path.etc2="res://.godot/imported/interni_normali.webp-74f49c1199f2e64880deac5e6b47e558.etc2.ctex"
+uid="uid://c4b354gmgkcqh"
+path.bptc="res://.godot/imported/interni_usa_orm.webp-02bd90257c68137545dfd67259f7e630.bptc.ctex"
+path.astc="res://.godot/imported/interni_usa_orm.webp-02bd90257c68137545dfd67259f7e630.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,19 +12,19 @@ metadata={
 
 [deps]
 
-source_file="res://mezzi/materiali/interni_normali.webp"
-dest_files=["res://.godot/imported/interni_normali.webp-74f49c1199f2e64880deac5e6b47e558.s3tc.ctex", "res://.godot/imported/interni_normali.webp-74f49c1199f2e64880deac5e6b47e558.etc2.ctex"]
+source_file="res://mezzi/materiali/interni_usa_orm.webp"
+dest_files=["res://.godot/imported/interni_usa_orm.webp-02bd90257c68137545dfd67259f7e630.bptc.ctex", "res://.godot/imported/interni_usa_orm.webp-02bd90257c68137545dfd67259f7e630.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=1
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

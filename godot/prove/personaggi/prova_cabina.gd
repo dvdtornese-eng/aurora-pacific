@@ -212,7 +212,7 @@ func prova_perso_e_soggettiva() -> void:
 	var maglie: Array[Node] = p.find_children("*", "Skeleton3D", true, false)[0].find_children("*", "MeshInstance3D", true, false)
 	for m: Node in maglie:
 		var mt: BaseMaterial3D = (m as MeshInstance3D).get_active_material(0) as BaseMaterial3D
-		verifica(mt != null and mt.distance_fade_mode != BaseMaterial3D.DISTANCE_FADE_DISABLED and mt.distance_fade_min_distance > 0.05, "dalla cabina niente si disegna a ridosso degli occhi")
+		verifica(mt != null and mt.distance_fade_mode != BaseMaterial3D.DISTANCE_FADE_DISABLED and mt.distance_fade_min_distance > 0.25, "dalla cabina niente si disegna a ridosso degli occhi")
 		# testa, colletto e cinghie si chiudono sul bacino, le maniche restano intere (erano tagliate a brandelli a mezzo metro dagli occhi)
 		var pelle: Skin = (m as MeshInstance3D).skin
 		for i: int in pelle.get_bind_count():

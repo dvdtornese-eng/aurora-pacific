@@ -21,7 +21,7 @@ const MISURE: Dictionary[StringName, Array] = {
 const LUNGHE: Dictionary[StringName, float] = {
 	&"hiryu": 227.0, &"soryu": 227.0, &"akagi": 260.0, &"kaga": 247.0, &"lexington": 270.0, &"yorktown": 246.0, &"haruna": 222.0,
 	&"nagara": 162.0, &"tenryu": 142.0, &"yubari": 139.0, &"minneapolis": 179.0, &"indianapolis": 186.0, &"essex": 266.0, &"independence": 190.0, &"casablanca": 156.0,
-	&"gato": 95.0, &"i15": 108.7, &"fubuki": 118.0, &"hagikaze": 118.0, &"maikaze": 118.0, &"hayate": 102.0, &"kisaragi": 102.0, &"yayoi": 102.0,
+	&"fubuki": 118.0, &"hagikaze": 118.0, &"maikaze": 118.0, &"hayate": 102.0, &"kisaragi": 102.0, &"yayoi": 102.0,
 	&"pbm": 24.4, &"lvt": 7.95,                      # sull'acqua: le misure vere, uguali a quelle dei loro modelli
 }
 ## quanto è lungo il modello che si vede (quello suo, o quello della gemella che lo fa: «ripiego_modelli»): il minimo di ogni classe, e chi
@@ -39,12 +39,6 @@ const SAGOME: Dictionary[StringName, float] = {
 const PONTI: Dictionary[StringName, float] = {&"akagi": 19.943, &"kaga": 21.616, &"hiryu": 12.758, &"soryu": 12.758, &"yorktown": 17.18,
 		&"shokaku": 14.057, &"zuikaku": 14.057, &"shoho": 11.36, &"zuiho": 11.36, &"lexington": 16.075, &"essex": 16.874, &"independence": 13.593, &"casablanca": 12.243}
 const IMMERSIONE: float = 6.0      ## m sotto il pelo dell'acqua: un siluro la prende fin lì
-## sommergibili veri (quelli che si immergono): quanto scendono a quota periscopio, così dal mare esce solo la cima (m sotto il galleggiamento
-## da emersi; dalle schede dei modelli, la prova controlla), e quanto è alta la torretta da emersi
-const PERISCOPIO_M: Dictionary[StringName, float] = {&"gato": 15.8, &"i15": 18.4}
-const TORRETTA_M: float = 9.0
-const PROFONDO_M: float = 55.0      ## m: qui non lo si vede e non lo raggiungono che le cariche di profondità
-const IMMERSA_M: float = 2.5        ## m: più giù di così il ponte è sott'acqua: niente cannoni, raffiche, siluri
 
 var nome: StringName = &""         ## l'id nella missione
 var insegna: String = ""           ## il nome che si legge a schermo, quando il modello è quello di una gemella (formato 20): «LEXINGTON» su una Essex
@@ -55,8 +49,6 @@ var timone: float = 0.0            ## -1..1, per la scia; + = a dritta
 var integrita: float = 1.0         ## 0..1
 var allagamento: float = 0.0       ## 0..1: quanto è già sott'acqua
 var affonda: bool = false
-var quota_m: float = 0.0           ## sommergibile: m sotto il galleggiamento da emerso; 0 = in superficie
-var quota_voluta: float = 0.0      ## dove sta andando (Sommergibili)
 var sbanda: float = 0.0            ## rad, + = a dritta: quanto sta inclinata una nave ferita che resta a galla (azione «sbanda»)
 var appruata: float = 0.0          ## rad, + = la prua è bassa
 var sbanda_voluta: float = 0.0     ## dove arriverà: l'acqua entra piano
@@ -123,12 +115,8 @@ func ponte() -> float:
 	return PONTI.get(tipo, MISURE[classe][2])
 
 
-func immersa() -> bool:
-	return quota_m > IMMERSA_M
-
-
 func alta() -> float:
-	return TORRETTA_M if PERISCOPIO_M.has(tipo) else MISURE[classe][3]
+	return MISURE[classe][3]
 
 
 func raggio_virata() -> float:

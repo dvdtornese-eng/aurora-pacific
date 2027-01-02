@@ -67,7 +67,7 @@ func prova_ogni_colonna_d_acqua_ha_la_sua_granata() -> void:
 			fx.evento(e)
 			if di_bordo:
 				for v: Dictionary in fx.registro.voci().slice(-(fx.registro.nati - nati)) if fx.registro.nati > nati else []:
-					come_bombe += int(not v["ricetta"] in [&"granata_mare", &"tuffo", &"mare", &"nebbia_mare"])
+					come_bombe += int(not v["ricetta"] in [&"tuffo", &"mare", &"nebbia_mare"])
 		if b.passo_n % 4 == 0:
 			fx.fotogramma(4.0 * Partita.DT)
 	nota("%d colonne d'acqua di cannoni, %d granate viste, %d effetti nati" % [colonne, fx.traccianti.granate_partite(), fx.registro.nati])
