@@ -1,6 +1,8 @@
 """Il pilota visto dai suoi occhi: braccia e gambe in una maglia a parte, e da fuori resta com'era.
 
-  blender -b --factory-startup --python-exit-code 1 --python cabina_chiusa.py -- pilota.glb uscita.glb        (solo numpy)
+  blender -b --factory-startup --python-exit-code 1 --python cabina_chiusa.py -- pilota.glb uscita.glb [cosce] [usa]        (solo numpy)
+
+Con "cosce" (e "usa" per l'americano, che siede a ginocchia più alte e ha un altro atlante) il grembo non è un fondo piatto: due cosce e il bacino tondi, con le pieghe, sulla stoffa dei calzoni dell'atlante.
 
 Dagli occhi il gioco ripiega Petto, Colonna, Collo e Testa sul Bacino e le spalle sul giunto del braccio: i pesi mescolati del busto diventavano teli dalla spalla ai fianchi, e correggerli
 sulla maglia intera si vedeva da fuori. Quindi: Pilota e Pilota_corto restano (rifatte solo le normali rovesciate, i triangoli neri sulla coscia), e accanto nascono Pilota_cabina e
@@ -8,7 +10,26 @@ Pilota_corto_cabina, che il gioco disegna al loro posto solo dagli occhi (pilota
 import json, struct, sys, collections
 import numpy as np
 
-ENTRA, ESCE = sys.argv[sys.argv.index('--') + 1:][:2]
+ENTRA, ESCE, *ALTRO = sys.argv[sys.argv.index('--') + 1:]
+COSCE = 'cosce' in ALTRO
+# per nazione: anelli (z, x, y, raggio x, raggio y) di una coscia e del bacino; riquadri di stoffa dei calzoni e delle cinghie nell'atlante (pixel su 1024)
+FORME = {
+    'giap': dict(
+        coscia=((0.085, 0.095, -0.750, 0.070, 0.060), (0.03, 0.104, -0.714, 0.100, 0.094), (-0.03, 0.110, -0.702, 0.108, 0.104), (-0.08, 0.116, -0.702, 0.103, 0.102),
+                (-0.13, 0.123, -0.705, 0.098, 0.098), (-0.18, 0.130, -0.708, 0.093, 0.094), (-0.24, 0.138, -0.712, 0.090, 0.090), (-0.30, 0.145, -0.715, 0.086, 0.087),
+                (-0.37, 0.148, -0.724, 0.068, 0.070)),
+        bacino=((0.19, -0.750, 0.130, 0.055), (0.14, -0.732, 0.172, 0.088), (0.09, -0.720, 0.190, 0.105), (0.04, -0.720, 0.188, 0.103), (-0.01, -0.738, 0.155, 0.080),
+                (-0.07, -0.762, 0.105, 0.055), (-0.14, -0.775, 0.060, 0.030)),
+        calzoni=(8, 40, 228, 196), sedere=(622, 92, 850, 240), cinghia=650),
+    'usa': dict(
+        coscia=((0.085, 0.085, -0.735, 0.070, 0.060), (0.03, 0.093, -0.700, 0.095, 0.092), (-0.03, 0.098, -0.672, 0.096, 0.100), (-0.09, 0.104, -0.655, 0.093, 0.102),
+                (-0.15, 0.116, -0.642, 0.092, 0.099), (-0.21, 0.132, -0.630, 0.090, 0.093), (-0.27, 0.150, -0.620, 0.090, 0.090), (-0.33, 0.166, -0.610, 0.090, 0.090),
+                (-0.41, 0.184, -0.604, 0.074, 0.074)),
+        bacino=((0.19, -0.740, 0.130, 0.055), (0.14, -0.712, 0.170, 0.090), (0.09, -0.692, 0.186, 0.098), (0.04, -0.690, 0.180, 0.100), (-0.01, -0.708, 0.142, 0.082),
+                (-0.07, -0.730, 0.094, 0.060), (-0.14, -0.742, 0.052, 0.032)),
+        calzoni=(30, 100, 225, 250), sedere=(420, 206, 606, 366), cinghia=650),
+}
+FORMA = FORME['usa' if 'usa' in ALTRO else 'giap']
 d = open(ENTRA, 'rb').read(); n = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + n]); bin_ = d[28 + n:]
 TETTO, VITA = 4499, -0.56
 TIPI = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}; QUANTI = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
@@ -231,7 +252,34 @@ def cabina(A, F):
             tappi[lato] += len(giro)
     # ---- il grembo: l'orlo lasciato dal busto è grande e aggrovigliato, cucito giro per giro faceva lame. Si chiude con un fondo unico
     # e convesso, appena sotto l'orlo, pesato sul bacino
+    if COSCE:
+        N, F, parte, pesi = grembo_tondo(N, F, parte, pesi, IDX['gambe'][0])
+        P = N['POSITION']; D = P
+        tappi['grembo'] = 'tondo'
+    else:
+        P, F, D, tappi['grembo'] = grembo_piatto(A, N, F, parte, pesi, vecchio, D, orli, APERTI_DA_SEMPRE, IDX['gambe'][0])
+    tappi = dict(tappi)
+
+    # ---- via i punti rimasti soli, pesi a quattro ossa
+    usati, F = np.unique(F, return_inverse=True); F = F.reshape(-1, 3)
+    N = {k: a[usati] for k, a in N.items()}; pesi = np.array(pesi)[usati]
+    primi = np.argsort(-pesi, axis=1)[:, :4]
+    N['JOINTS_0'] = primi.astype(N['JOINTS_0'].dtype)
+    val = np.take_along_axis(pesi, primi, 1); N['JOINTS_0'][val == 0] = 0
+    N['WEIGHTS_0'] = (val / val.sum(1, keepdims=True)).astype(np.float32)
+    for f, k in zip(F, parte):                                           # la regola: nessuna faccia a cavallo di due parti
+        buone = set(IDX[k])
+        assert all(N['JOINTS_0'][v, c] in buone for v in f for c in range(4) if N['WEIGHTS_0'][v, c] > 0), k
+    assert len(F) <= TETTO and len(N['POSITION']) < 65535
+    print('    per gli occhi: %d triangoli, tappi %s' % (len(F), tappi))
+    return N, F
+
+
+def grembo_piatto(A, N, F, parte, pesi, vecchio, D, orli, APERTI_DA_SEMPRE, bacino):
+    """un fondo unico e convesso appena sotto l'orlo lasciato dal busto"""
+    P = N['POSITION']
     mie = [f for f, k in zip(F, parte) if k == 'gambe']
+
     orlo = np.unique([v for a_, b_ in orli(mie, D).values() for v in (a_, b_)
                       if frozenset((tuple(np.round(A['POSITION'][vecchio[a_]], 3)), tuple(np.round(A['POSITION'][vecchio[b_]], 3)))) not in APERTI_DA_SEMPRE and D[v, 1] < VITA])
     q = sorted({(round(float(D[v, 0]), 4), round(float(D[v, 2]), 4)) for v in orlo})
@@ -257,7 +305,7 @@ def cabina(A, F):
         for k in N:
             N[k] = np.concatenate([N[k], N[k][base:base + 1]])
         P = N['POSITION']; P[i] = (x_, basso, z_); D = np.concatenate([D, P[i:i + 1]])
-        w = np.zeros(len(NOMI)); w[IDX['gambe'][0]] = 1; pesi.append(w)
+        w = np.zeros(len(NOMI)); w[bacino] = 1; pesi.append(w)
         N['NORMAL'][i] = (0, 1, 0); N['TEXCOORD_0'][i] = N['TEXCOORD_0'][base] + (np.array((x_, z_)) - centro) * 0.04
         N['COLOR_0'][i, :3] = (N['COLOR_0'][base, :3] * 0.8).astype(N['COLOR_0'].dtype)
     for c in range(len(giro)):
@@ -265,22 +313,78 @@ def cabina(A, F):
         if np.cross(D[t[1]] - D[t[0]], D[t[2]] - D[t[0]])[1] < 0:
             t[0], t[1] = t[1], t[0]
         F = np.concatenate([F, [t]]); parte.append('gambe')
-    tappi['grembo'] = len(giro)
-    tappi = dict(tappi)
+    return P, F, D, len(giro)
 
-    # ---- via i punti rimasti soli, pesi a quattro ossa
-    usati, F = np.unique(F, return_inverse=True); F = F.reshape(-1, 3)
-    N = {k: a[usati] for k, a in N.items()}; pesi = np.array(pesi)[usati]
-    primi = np.argsort(-pesi, axis=1)[:, :4]
-    N['JOINTS_0'] = primi.astype(N['JOINTS_0'].dtype)
-    val = np.take_along_axis(pesi, primi, 1); N['JOINTS_0'][val == 0] = 0
-    N['WEIGHTS_0'] = (val / val.sum(1, keepdims=True)).astype(np.float32)
-    for f, k in zip(F, parte):                                           # la regola: nessuna faccia a cavallo di due parti
-        buone = set(IDX[k])
-        assert all(N['JOINTS_0'][v, c] in buone for v in f for c in range(4) if N['WEIGHTS_0'][v, c] > 0), k
-    assert len(F) <= TETTO and len(N['POSITION']) < 65535
-    print('    per gli occhi: %d triangoli, tappi %s' % (len(F), tappi))
-    return N, F
+
+def grembo_tondo(N, F, parte, pesi, bacino):
+    """due cosce e il bacino come tubi aperti sotto, con le pieghe: si vedono solo dagli occhi, guardando in basso"""
+    zona = N['POSITION'][F]
+    via = np.array([k == 'gambe' for k in parte]) & (zona[:, :, 2].min(1) > -0.30) & (np.abs(zona[:, :, 0]).max(1) < 0.27)     # il vecchio fianco a brandelli
+    F = F[~via]; parte = [k for k, v in zip(parte, via) if not v]
+    cosce = np.unique(F[np.array([k == 'gambe' for k in parte])])
+    colore = np.median(N['COLOR_0'][cosce, :3].astype(float), axis=0)
+    base = cosce[0]; pieno = 1.0 if N['COLOR_0'].dtype == np.float32 else np.iinfo(N['COLOR_0'].dtype).max
+    P, UV, TINTA, facce, fuori = [], [], [], [], []
+
+    def tubo(anelli, spicchi, da, a, uv_riq, verso, fase, chiudi):
+        """anelli: (z, centro x, centro y, raggio x, raggio y); verso = +1 o -1 gira l'angolo dal fianco esterno"""
+        primo = len(P); noti = np.array(anelli, float)[::-1]
+        zz = np.linspace(anelli[0][0], anelli[-1][0], int(round((anelli[0][0] - anelli[-1][0]) / 0.028)) + 1)       # anelli fitti, sennò le pieghe sono sfaccettature
+        anelli = [(z, *(np.interp(z, noti[:, 0], noti[:, c]) for c in range(1, 5))) for z in zz]
+        for z, cx, cy, rx, ry in anelli:
+            lungo = (zz[0] - z) / (zz[0] - zz[-1])
+            for i in range(spicchi + 1):
+                t = i / spicchi; q = np.radians(da + (a - da) * t)
+                onda = np.sin(z * 2 * np.pi / 0.115 + 1.9 * q + fase) * (0.40 + 0.60 * np.clip(1 - (-z) / 0.24, 0, 1))      # più fitte al fianco
+                k = 1 + 0.10 * onda
+                P.append((cx + verso * rx * k * np.cos(q), cy + ry * k * np.sin(q), z)); fuori.append((verso * np.cos(q) / rx, np.sin(q) / ry, 0))
+                UV.append(((uv_riq[0] + (uv_riq[2] - uv_riq[0]) * t) / 1024, (uv_riq[1] + (uv_riq[3] - uv_riq[1]) * lungo) / 1024))
+                TINTA.append(0.98 + 0.45 * onda + 0.14 * np.sin(q) - 0.35 * max(0, -np.cos(q)))                      # creste chiare, interno in ombra
+        n = spicchi + 1
+        for r in range(len(anelli) - 1):
+            for i in range(spicchi):
+                p0 = primo + r * n + i
+                facce.extend([(p0, p0 + 1, p0 + n + 1), (p0, p0 + n + 1, p0 + n)])
+        if chiudi:                                                            # il fondo dietro
+            z, cx, cy, rx, ry = anelli[0]; c = len(P)
+            P.append((cx, cy - 0.3 * ry, z + 0.015)); fuori.append((0, 0.3, 1)); UV.append(((uv_riq[0] + uv_riq[2]) / 2048, uv_riq[1] / 1024)); TINTA.append(0.75)
+            facce.extend((c, primo + i, primo + i + 1) for i in range(spicchi))
+        return primo, n, zz
+
+    def cinghia(coscia, z0, larga, sbieco):
+        """la cinghia del paracadute attorno alla coscia: segue la stoffa, 7 mm sopra"""
+        primo, n, zz = coscia; base_ = len(P)
+        for bordo, dz in enumerate((larga / 2, -larga / 2)):
+            for i in range(n):
+                z = z0 + dz + sbieco * (1 - i / (n - 1))                  # più indietro sul fianco di fuori
+                colonna = np.array([P[primo + r * n + i] for r in range(len(zz))])
+                o = np.array(fuori[primo + i]); o /= np.linalg.norm(o)
+                P.append((np.interp(z, zz[::-1], colonna[::-1, 0]) + 0.007 * o[0], np.interp(z, zz[::-1], colonna[::-1, 1]) + 0.007 * o[1], z))
+                fuori.append(fuori[primo + i]); UV.append(((FORMA['cinghia'] + 108 * i / (n - 1)) / 1024, (662 + 40 * bordo) / 1024)); TINTA.append(0.92)
+        facce.extend(t for i in range(n - 1) for t in ((base_ + i, base_ + i + 1, base_ + i + n + 1), (base_ + i, base_ + i + n + 1, base_ + i + n)))
+
+    for s_, fase in ((1, 0.0), (-1, 2.3)):
+        coscia = tubo([(z, s_ * cx, cy, rx, ry) for z, cx, cy, rx, ry in FORMA['coscia']], 9, -35, 215, FORMA['calzoni'], s_, fase, False)
+        cinghia(coscia, -0.085, 0.028, 0.045)
+    tubo([(z, 0, cy, rx, ry) for z, cy, rx, ry in FORMA['bacino']], 10, -10, 190, FORMA['sedere'], 1, 1.1, True)
+
+    P, UV, facce = np.array(P), np.array(UV), np.array(facce); fuori = np.array(fuori, float); fuori /= np.linalg.norm(fuori, axis=1)[:, None]
+    nor = np.zeros_like(P)
+    for f in facce:
+        g = np.cross(P[f[1]] - P[f[0]], P[f[2]] - P[f[0]])
+        if g @ fuori[f].sum(0) < 0:
+            f[1], f[2] = f[2], f[1]; g = -g
+        nor[f] += g
+    nor /= np.maximum(np.linalg.norm(nor, axis=1), 1e-12)[:, None]
+    n0 = len(N['POSITION'])
+    for k in N:
+        N[k] = np.concatenate([N[k], np.repeat(N[k][base:base + 1], len(P), axis=0)])
+    N['POSITION'][n0:] = P; N['NORMAL'][n0:] = nor; N['TEXCOORD_0'][n0:] = UV
+    N['COLOR_0'][n0:, :3] = np.clip(colore[None, :] * np.clip(TINTA, 0.45, 1.15)[:, None], 0, pieno).astype(N['COLOR_0'].dtype)
+    w = np.zeros(len(NOMI)); w[bacino] = 1
+    pesi = list(pesi) + [w] * len(P)
+    F = np.concatenate([F, facce + n0]); parte = parte + ['gambe'] * len(facce)
+    return N, F, parte, pesi
 
 
 def in_posa(A):
