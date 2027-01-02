@@ -27,10 +27,10 @@
    "compito": { "tipo": "rotta", "punti": [[900, 320, 1450], [2600, 320, 900], [1200, 320, -500]], "poi": "gira" } },
 
   { "id": "nell", "tipo": "g3m", "parte": "giappone", "ruolo": "bombardiere", "quanti": 4, "formazione": "chutai", "esperienza": "veterano", "in_attesa": true,
-   "pos": [6628, 1200, 5965], "rotta": 333, "velocita": 94, "carico": "bombe_250_250",
+   "pos": [6628, 1200, 5965], "rotta": 333, "velocita": 98, "carico": "bombe_250_250",
    "compito": { "tipo": "bombarda", "bersagli": ["enterprise"], "aerei_per_bersaglio": 4, "separa_a_m": 0, "errore_m": 150, "uscita": "uscita_nord" } },
   { "id": "capofila", "tipo": "g3m", "parte": "giappone", "ruolo": "bombardiere", "quanti": 1, "formazione": "sezione", "esperienza": "asso", "in_attesa": true,
-   "accanto": { "a": "nell", "scarto": [45, 0, 5] }, "rotta": 333, "velocita": 94,
+   "accanto": { "a": "nell", "scarto": [45, 0, 5] }, "rotta": 333, "velocita": 98,
    "compito": { "tipo": "segui", "capo": "nell", "scarto": [45, 0, 5] } }
  ],
 

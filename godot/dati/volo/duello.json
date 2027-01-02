@@ -36,7 +36,6 @@
   "velocita": {
     "nota": "I nemici entro questa distanza non vanno mai più forte della crociera di chi gioca; mai sotto la minima del loro aereo più il margine, per restare in aria",
     "entro_m": 1500,
-    "entro_coda_m": 500,
     "margine_minima_ms": 2
   },
   "sotto_tiro": {

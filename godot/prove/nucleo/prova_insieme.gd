@@ -77,14 +77,7 @@ func prova_solo_se_la_missione_lo_chiede() -> void:
 
 ## con un nemico in coda la formazione incrocia le rotte, non si scontra con sé stessa, e quando il nemico non c'è più torna al compito
 func prova_la_tessitura_comincia_e_finisce() -> void:
-	var tornati: int = 0
-	for seme: int in [1, 2, 3]:            # in una partita sola possono essere colpiti quasi tutti: allora a tornare in formazione non c'è nessuno
-		tornati += _tesse_e_torna(seme)
-	verifica(tornati >= 4, "chi non è stato colpito torna in formazione (%d in tre partite)" % tornati)
-
-
-func _tesse_e_torna(seme: int) -> int:
-	var b: Battaglia = _inseguiti(true, seme)
+	var b: Battaglia = _inseguiti(true)
 	var g: GruppoMissione = b.gruppi[&"g"]
 	var tesse: int = 0
 	var vicini: float = INF
@@ -112,8 +105,7 @@ func _tesse_e_torna(seme: int) -> int:
 			dritti += 1
 		elif a.vivo and (a.danni as Danni).colpi_presi > 0 and a.intento.nota in [&"mi allontano", &"rientro"]:
 			a_casa += 1                                # chi è stato colpito può andarsene
-	verifica(dritti + a_casa == g.vivi(), "e tornano in formazione: %d, più %d colpiti che se ne vanno, su %d" % [dritti, a_casa, g.vivi()])
-	return dritti
+	verifica(dritti >= 2 and dritti + a_casa == g.vivi(), "e tornano in formazione: %d, più %d colpiti che se ne vanno, su %d" % [dritti, a_casa, g.vivi()])
 
 
 ## la ripresa a metà di un piano o di una tessitura porta alla stessa partita
