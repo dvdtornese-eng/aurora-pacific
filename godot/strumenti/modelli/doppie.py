@@ -33,8 +33,8 @@ def raggi(occhi):
             da.append(occhi); verso.append([np.sin(a) * np.cos(b), np.sin(b), -np.cos(a) * np.cos(b)])
     for lato in (-1, 1):
         for su in (.25, .7):
-            for z in np.arange(-.9, .9, .04):
-                for y in np.arange(-.5, .2, .03):
+            for z in np.arange(-.9, .9, .03):
+                for y in np.arange(-.5, .2, .02):
                     p = occhi + [lato * 1.9, su, 0]; d = occhi + [0, y, z] - p; da.append(p); verso.append(d / np.linalg.norm(d))
     return np.array(da), np.array(verso)
 
@@ -55,13 +55,15 @@ def di_spalle(tri, da, verso):
 def gira(g, p, facce, quali):
     """aggiunge alla primitiva le facce girate, 1,5 mm dietro a quelle vere: sullo stesso piano CampoVisivo ne incontra una sola"""
     f = facce[quali]; usati, nuovi = np.unique(f, return_inverse=True); base = len(g.dati[p['attributes']['POSITION']])
-    scosto = .0015 * g.dati[p['attributes']['NORMAL']][usati]
+    q = g.dati[p['attributes']['POSITION']][f].astype(float); m = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]); m /= np.linalg.norm(m, axis=1)[:, None] + 1e-12
+    scosto = np.zeros((len(usati), 3)); [np.add.at(scosto, nuovi.reshape(-1, 3)[:, k], m) for k in range(3)]      # le normali del modello a volte guardano altrove
+    scosto *= .0015 / (np.linalg.norm(scosto, axis=1)[:, None] + 1e-12)
     for k, i in list(p['attributes'].items()):
         x = g.dati[i][usati].copy()
         if k == 'NORMAL':
             x = -x
         elif k == 'POSITION':
-            x = x + scosto
+            x = (x + scosto).astype(x.dtype)
         y = np.concatenate([g.dati[i], x]); vecchio = g.j['accessors'][i]
         g.j['accessors'].append({**{c: w for c, w in vecchio.items() if c not in ('bufferView', 'byteOffset', 'count')}}); g.dati.append(y); p['attributes'][k] = len(g.dati) - 1
     p['indices'] = g.nuovo(np.concatenate([facce, nuovi.reshape(-1, 3)[:, ::-1] + base]).ravel().astype(np.uint16 if base + len(usati) < 65536 else np.uint32), 'SCALAR')
