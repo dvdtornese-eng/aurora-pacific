@@ -429,6 +429,9 @@ static func _difendi(b: Battaglia, g: GruppoMissione, chi: StringName, entro: fl
 	var protetti: GruppoMissione = b.gruppi[chi]
 	var minacce: Array[Aereo] = []
 	for o: Aereo in b.nemici_di(g.squadra):
+		var suo: GruppoMissione = b.gruppi.get(b.gruppo_di(o.id))
+		if suo != null and suo.compito.get("osserva", false):      # un ricognitore solo passa e guarda: non minaccia chi si protegge
+			continue
 		for a: Aereo in protetti.membri:
 			if a.vivo and not protetti.tolto.has(a.id) and (o.pos - a.pos).length_squared() < entro * entro:
 				minacce.append(o)
