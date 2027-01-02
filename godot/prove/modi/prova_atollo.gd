@@ -653,7 +653,7 @@ func prova_chi_torna_e_un_altra_nave() -> void:
 	_passo(b, ComandiVolo.new())
 	var nomi: Dictionary[String, int] = {}
 	for d: Dictionary in b._dati["navi"]:
-		verifica((d["nomi"] as Array).size() >= 3 and b.per_nave[StringName(d["id"])].insegna == String(d["id"]).to_upper(), "%s si chiama col suo nome (%s)" % [d["id"], b.per_nave[StringName(d["id"])].insegna])
+		verifica((d["nomi"] as Array).size() >= 3 and b.per_nave[StringName(d["id"])].insegna == String(d["nomi"][0]).to_upper(), "%s si chiama col suo nome (%s)" % [d["id"], b.per_nave[StringName(d["id"])].insegna])
 		for n: String in d["nomi"]:
 			nomi[n] = nomi.get(n, 0) + 1
 	uguale(nomi.keys().filter(func(n: String) -> bool: return nomi[n] > 1), [], "nessuna nave ha il nome di un'altra")

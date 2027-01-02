@@ -21,6 +21,7 @@ const CARICA_RAGGIO_M: float = 70.0
 const CARICA_DANNO: float = 0.3         ## in bombe: ne regge sei
 const BOMBA_VICINO_M: float = 28.0      ## una bomba in acqua così vicina a uno a quota periscopio lo prende
 const CROCIERA_NODI: float = 18.0
+const BORDO_M: float = 1500.0           ## m dal bordo dell'area di gioco: oltre non va
 const LARGO_M: float = 700.0            ## da emerso sta almeno così lontano dalle altre navi; con una più vicina non riemerge
 const AVVICINA_NODI: float = 11.0
 const FUGA_NODI: float = 7.0
@@ -218,8 +219,9 @@ func _rotta(b: Battaglia, p: Battello, n: Nave, v: Dictionary, preda: Nave) -> v
 	if dove == Vector3.INF:
 		var centro: Array = v.get("punto", [n.pos.x, n.pos.z])
 		if p.meta == Vector3.INF or Compiti.piano(n.pos, p.meta) < 300.0:
-			p.meta = Vector3(float(centro[0]) + caso.tra(-1800.0, 1800.0), 0.0, float(centro[1]) + caso.tra(-1800.0, 1800.0))
+			p.meta = _dentro(b, Vector3(float(centro[0]) + caso.tra(-1800.0, 1800.0), 0.0, float(centro[1]) + caso.tra(-1800.0, 1800.0)))
 		dove = p.meta
+	dove = _dentro(b, dove)
 	var rotta: float = Numeri.arcotan2(dove.x - n.pos.x, -(dove.z - n.pos.z))
 	for s: float in SCARTI:
 		var r: float = rotta + s
@@ -228,6 +230,13 @@ func _rotta(b: Battaglia, p: Battello, n: Nave, v: Dictionary, preda: Nave) -> v
 			n.nodi_ordinati = nodi if s == 0.0 else maxf(nodi, Flotta.GIRO_NODI)      # piano una nave quasi non gira e scivola sulle secche
 			return
 	n.nodi_ordinati = 0.0                          # acqua bassa da ogni parte: si ferma
+
+
+## il punto, o il più vicino che sta dentro l'area di gioco
+func _dentro(b: Battaglia, p: Vector3) -> Vector3:
+	var via: Vector3 = Vector3(p.x - b._centro.x, 0.0, p.z - b._centro.z)
+	var limite: float = b._raggio - BORDO_M
+	return p if via.length() <= limite else Vector3(b._centro.x, 0.0, b._centro.z) + via.normalized() * limite
 
 
 ## la nave a galla più vicina entro LARGO_M, o niente
@@ -345,7 +354,7 @@ func _rinasce(b: Battaglia, p: Battello, t: float) -> void:
 	if ogni <= 0.0 or t - p.morto_a < ogni:
 		return
 	var centro: Array = v.get("punto", [0.0, 0.0])
-	var q: Vector3 = Vector3(float(centro[0]) + caso.tra(-3000.0, 3000.0), 0.0, float(centro[1]) + caso.tra(-3000.0, 3000.0))
+	var q: Vector3 = _dentro(b, Vector3(float(centro[0]) + caso.tra(-3000.0, 3000.0), 0.0, float(centro[1]) + caso.tra(-3000.0, 3000.0)))
 	if not acque.acqua(q) or not Riserve.fuori_vista(b, q) or b.navi.any(func(x: Nave) -> bool: return x.vivo and Compiti.piano(x.pos, q) < 600.0):
 		return
 	Riserve.nave(b, p.nave, q, rad_to_deg(Numeri.arcotan2(float(centro[0]) - q.x, -(float(centro[1]) - q.z))))

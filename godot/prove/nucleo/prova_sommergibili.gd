@@ -90,3 +90,28 @@ func prova_quota_periscopio_come_il_modello() -> void:
 		var s: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://mezzi/navi/%s/scheda.json" % tipo))
 		var cima: float = float(s["scatola"][1][1])
 		verifica(cima - float(Nave.PERISCOPIO_M[tipo]) > 0.2 and cima - float(Nave.PERISCOPIO_M[tipo]) < 4.0, "%s: cima %.1f, quota periscopio %.1f" % [tipo, cima, Nave.PERISCOPIO_M[tipo]])
+
+
+## la scia esce da dove il modello buca l'acqua, non dal centro dello scafo
+func prova_la_scia_esce_dal_periscopio_del_modello() -> void:
+	for tipo: StringName in Nave.PERISCOPIO_M:
+		var modello: Node3D = (load("res://mezzi/navi/%s/%s.glb" % [tipo, tipo]) as PackedScene).instantiate() as Node3D
+		var somma: float = 0.0
+		var quanti: int = 0
+		for m: MeshInstance3D in modello.find_children("*", "MeshInstance3D", true, false):
+			var t: Transform3D = m.transform
+			var su: Node = m.get_parent()
+			while su != modello:
+				t = (su as Node3D).transform * t
+				su = su.get_parent()
+			for s: int in m.mesh.get_surface_count():
+				var punti: PackedVector3Array = m.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
+				for v: Vector3 in punti:
+					var q: Vector3 = t * v
+					if q.y > float(Nave.PERISCOPIO_M[tipo]):
+						somma -= q.z          # nel modello la prua è verso -z
+						quanti += 1
+		modello.free()
+		verifica(quanti > 0, "%s: a quota periscopio qualcosa resta fuori" % tipo)
+		var cima: float = somma / maxi(quanti, 1)
+		verifica(absf(cima - float(EffettiSommergibili.CIMA_AVANTI_M[tipo])) < 2.0, "%s: la punta è a %.1f m dal centro, la scia esce a %.1f" % [tipo, cima, EffettiSommergibili.CIMA_AVANTI_M[tipo]])
